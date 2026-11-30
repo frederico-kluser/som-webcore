@@ -65,8 +65,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 95 (23 feitos, 11 descartados) · **arestas:** 160.
-- **Esforço relativo:** 42/302 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 95 (24 feitos, 11 descartados) · **arestas:** 160.
+- **Esforço relativo:** 45/302 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (103 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `DA-01` → `A-03` → `A-05` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -1142,7 +1142,7 @@ flowchart LR
     P02["P-02 · Contrato de decisão v0"]:::done
     P03["P-03 · Workspace e CI de código"]:::done
     DP01{"DP-01 · o motor nosso nasce de um fork do motor leve existente ou do zero?"}:::fork
-    P04["P-04 · Oráculo e corpus dourado"]:::todo
+    P04["P-04 · Oráculo e corpus dourado"]:::done
     P11["P-11 · Harness de benchmark"]:::todo
     P06["P-06 · Contêiner de pesos v0"]:::off
     K01["K-01 · Base do fork"]:::done
