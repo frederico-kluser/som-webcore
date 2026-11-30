@@ -12,6 +12,8 @@
 // --timeout  seconds to wait for the result (default 900)
 // --sample   seconds between memory samples of the Chrome processes (default 5; 0 = off)
 // --keep-data keep Chrome's data (by default it is cleared before the run: no restored tabs, no cache)
+// --package  browser package (default com.android.chrome; org.chromium.chrome for a Chromium
+//            snapshot build installed with adb install — see EMULADOR.md, section 7)
 //
 // After the page posts its result, the runner adds `device` (build, Chrome version, flags) and
 // `androidMemory` (PSS of every Chrome process over time, from `dumpsys meminfo`) to the JSON.
@@ -37,7 +39,7 @@ const flags = opt("flags", "");
 const port = Number(opt("port", "8377"));
 const timeout = Number(opt("timeout", "900")) * 1000;
 const sampleEvery = Number(opt("sample", "5")) * 1000;
-const CHROME = "com.android.chrome";
+const CHROME = opt("package", "com.android.chrome");
 
 function fail(what, how) { console.error(`Erro: ${what} — Solução: ${how}`); process.exit(1); }
 if (!path || !resultName) fail("faltam --path ou --result", "passe o caminho da página e o nome do arquivo de resultado");
@@ -135,7 +137,7 @@ if (!ok) {
 
 const data = JSON.parse(readFileSync(resultFile, "utf8"));
 data.device = device;
-data.androidMemory = { method: "dumpsys meminfo --package com.android.chrome (Total PSS by process), bytes", samples };
+data.androidMemory = { method: `dumpsys meminfo --package ${CHROME} (Total PSS by process), bytes`, samples };
 writeFileSync(resultFile, JSON.stringify(data, null, 2));
 console.log(`result: ${resultFile} (${samples.length} memory samples)`);
 if (!ok) process.exit(1);

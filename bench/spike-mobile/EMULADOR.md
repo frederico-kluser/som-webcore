@@ -104,3 +104,47 @@ WebAssembly, nas quatro: SIMD **sim**, SIMD relaxado **sim**, JSPI **não**, `Fl
 ## 6. Repetição
 
 Seguindo só este arquivo, uma segunda execução — emulador reiniciado pela skill (linha de comando com `-no-window -gpu swiftshader_indirect`; renderizador WebGL SwiftShader) e a mesma sonda — chegou ao mesmo resultado: [`2026-11-21-emulador-probe-repeticao.json`](../results/2026-11-21-emulador-probe-repeticao.json).
+
+## 7. WebGPU no emulador: Chromium x86-64 e GPU do host
+
+Acrescentado em 2026-11-30 ([ADR 0007](../../docs/adr/0007-ambiente-de-teste-no-acer.md)). A seção 5 continua certa para o **Chrome 133 da imagem**; com um Chromium atual e a GPU do computador, o emulador desta máquina **tem WebGPU**.
+
+**1. O navegador.** O build oficial de desenvolvimento do Chromium para Android x86_64 sai a cada revisão no bucket público `chromium-browser-snapshots`, prefixo `AndroidDesktop_x64` (o prefixo `Android_Arm64` é ARM e o `Android`, ARM de 32 bits). Revisão usada: **1757859** (Chromium **160.0.8195.0**, de 2026-11-30; `REVISIONS` traz o Dawn `edffdfe2e088` e o ANGLE `bd9c87d854be`).
+
+```bash
+R=1757859   # ou: curl -s https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/LAST_CHANGE
+curl -sO "https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/$R/chrome-android-desktop.zip"
+unzip -o chrome-android-desktop.zip chrome-android-desktop/apks/ChromePublic.apk
+adb -s emulator-5554 install -r -g chrome-android-desktop/apks/ChromePublic.apk   # pacote org.chromium.chrome, ABI x86_64
+```
+
+**2. O emulador com a GPU do host e Vulkan**, com janela (o modo usado nesta medição):
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd jev_playstore_36 -port 5554 -no-boot-anim -no-snapshot -accel on -netfast -no-metrics -no-audio -gpu host -feature Vulkan,GLDirectMem
+```
+
+O log do emulador confirma a GPU: `Selecting Vulkan device: NVIDIA GeForce RTX 4070 Laptop GPU` e `guestVulkanMaxApiVersion: 1.3.0`. Se o emulador parar numa janela de consentimento de relatórios de falha (de uma sessão antiga), a preferência fica em `HKCU\Software\Android Open Source Project\Emulator\set\crashReportPreference` (`2` = nunca enviar, sem perguntar).
+
+**3. A página**, pelo mesmo executor, com `--package`:
+
+```bash
+export MSYS_NO_PATHCONV=1
+node bench/spike-mobile/run-android.mjs --package org.chromium.chrome \
+     --result 2026-11-30-emulador-chromium160-gpuhost-flags-webgpu \
+     --path "/probe.html?name=2026-11-30-emulador-chromium160-gpuhost-flags-webgpu" \
+     --flags "--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist"
+```
+
+**Resultados** **[MEDIDO em 2026-11-30]**:
+
+| Chromium | GPU do emulador | Flags | `requestAdapter()` | `requestDevice()` | Arquivo |
+|---|---|---|---|---|---|
+| 160.0.8195.0 x86_64 | `host` (Vulkan 1.3, RTX 4070) | nenhuma | `null` | — | [`…-gpuhost-sem-flags.json`](../results/2026-11-30-emulador-chromium160-gpuhost-sem-flags.json) |
+| 160.0.8195.0 x86_64 | `host` (Vulkan 1.3, RTX 4070) | `--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist` | `nvidia` / `lovelace`, nos dois `powerPreference` | sim | [`…-gpuhost-flags-webgpu.json`](../results/2026-11-30-emulador-chromium160-gpuhost-flags-webgpu.json) |
+
+Sem flags não há adaptador; a causa provável é a lista de bloqueio de GPUs do Chrome, que o guia da WebGPU manda contornar com `enable-unsafe-webgpu` e `ignore-gpu-blocklist` **[REPORTADO: [WebGPU troubleshooting](https://developer.chrome.com/docs/web-platform/webgpu/troubleshooting-tips), consultado em 2026-11-30]**. Com elas, o adaptador traz `shader-f16`, `subgroups`, `timestamp-query`, `maxBufferSize` de 4.294.967.292 B e `maxStorageBufferBindingSize` de 2.147.483.644 B. O WebGL do mesmo Chromium é `ANGLE (NVIDIA, Vulkan 1.3.0 …)`. WebAssembly: SIMD, SIMD relaxado e JSPI sim; threads só com isolamento de origem.
+
+**Um motor de verdade:** a página de teste com o `@johnhenry` em WebGPU (`f32`, TS-Ettin-17M) rodou 66 decisões de primeira passada e 120 quentes: p50 **6,85 ms**, p95 16,8 ms — [`2026-11-30-emulador-chromium160-gpuhost-jh-webgpu-f32-17m.json`](../results/2026-11-30-emulador-chromium160-gpuhost-jh-webgpu-f32-17m.json).
+
+**O que isto mede e o que não mede.** É o Chrome para Android de verdade (o mesmo código do navegador, as mesmas regras de memória do Android, o Dawn sobre Vulkan), numa GPU de desktop: serve para saber se funciona, quanto baixa, quanta memória os processos usam (PSS) e para comparar motores. **Não** é latência de celular: o processador é x86 e a GPU é uma RTX 4070. Nenhum aparelho Android tem esta GPU; os limites e recursos de um celular são emulados à parte (o perfil do aparelho, [ADR 0007](../../docs/adr/0007-ambiente-de-teste-no-acer.md), decisão 4).
