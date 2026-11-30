@@ -10213,6 +10213,126 @@
    "tokens": 48
   },
   {
+   "id": "structured/pt/pedido",
+   "lang": "pt",
+   "tags": [
+    "choice",
+    "structured"
+   ],
+   "apiValid": true,
+   "question": {
+    "id": "structured_pt_pedido",
+    "type": "choice",
+    "prompt": "Qual setor deve atender este pedido?",
+    "options": [
+     {
+      "label": "financeiro",
+      "description": "Cobranças, faturas, estornos e pagamentos"
+     },
+     {
+      "label": "entregas",
+      "description": "Prazos, rastreio, extravio e avarias no transporte"
+     },
+     {
+      "label": "suporte",
+      "description": "Problemas técnicos com aparelhos, aplicativos e conexão"
+     },
+     {
+      "label": "cadastro",
+      "description": "Dados da conta, senha, bloqueio e acesso"
+     }
+    ]
+   },
+   "input": "{\"cliente\":\"Ana\",\"itens\":[{\"qtd\":1,\"sku\":\"LQ-200\"}],\"pedido\":48213,\"status\":\"entregue com avaria\",\"valor\":349.9}",
+   "tokens": 131
+  },
+  {
+   "id": "structured/pt/urgencia",
+   "lang": "pt",
+   "tags": [
+    "score",
+    "structured"
+   ],
+   "apiValid": true,
+   "question": {
+    "id": "structured_pt_urgencia",
+    "type": "score",
+    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência deste chamado?"
+   },
+   "input": "{\"chamado\":77,\"idoso_em_casa\":true,\"texto\":\"sem luz desde ontem\"}",
+   "tokens": 62
+  },
+  {
+   "id": "structured/en/ticket",
+   "lang": "en",
+   "tags": [
+    "boolean",
+    "structured"
+   ],
+   "apiValid": true,
+   "question": {
+    "id": "structured_en_ticket",
+    "type": "boolean",
+    "prompt": "Is the customer likely to cancel?"
+   },
+   "input": "{\"customer\":\"Bob\",\"days_open\":6,\"messages\":[\"app crashes on login\",\"still broken after update\"],\"plan\":\"pro\"}",
+   "tokens": 53
+  },
+  {
+   "id": "structured/en/listing",
+   "lang": "en",
+   "tags": [
+    "choice",
+    "structured"
+   ],
+   "apiValid": true,
+   "question": {
+    "id": "structured_en_listing",
+    "type": "choice",
+    "prompt": "Which team should handle this message?",
+    "options": [
+     {
+      "label": "billing",
+      "description": "Charges, invoices, refunds and payments"
+     },
+     {
+      "label": "shipping",
+      "description": "Delivery times, tracking, lost or damaged parcels"
+     },
+     {
+      "label": "tech",
+      "description": "Technical problems with devices, apps and connections"
+     },
+     {
+      "label": "account",
+      "description": "Account data, password, lockouts and access"
+     },
+     {
+      "label": "sales",
+      "description": "Pre-purchase questions, prices and availability"
+     },
+     {
+      "label": "returns",
+      "description": "Size, color or product swaps and returns"
+     },
+     {
+      "label": "health",
+      "description": "Symptoms, medication, tests and appointments"
+     },
+     {
+      "label": "housing",
+      "description": "Renting, buying and selling homes"
+     },
+     {
+      "label": "building",
+      "description": "Building manager, fees, works and common areas"
+     }
+    ]
+   },
+   "input": "{\"issue\":\"leak in garage\",\"listing\":\"2br flat\",\"manager_replied\":false}",
+   "tokens": 124
+  },
+  {
    "id": "model/empty-instructions/pt",
    "lang": "pt",
    "tags": [

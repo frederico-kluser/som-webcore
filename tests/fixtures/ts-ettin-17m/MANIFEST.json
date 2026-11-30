@@ -13,27 +13,27 @@
   "numpy": "2.5.5"
  },
  "stats": {
-  "requests": 340,
-  "apiValid": 334,
+  "requests": 344,
+  "apiValid": 338,
   "tokens": [
    8,
    1024
   ],
   "ties": 0,
-  "nearTies": 43,
+  "nearTies": 44,
   "byType": {
-   "boolean": 88,
-   "choice": 156,
-   "score": 96
+   "boolean": 89,
+   "choice": 158,
+   "score": 97
   },
   "byLang": {
-   "pt": 167,
-   "en": 173
+   "pt": 169,
+   "en": 175
   }
  },
  "files": {
-  "corpus.json": "7bc902517c7ca4090790ec603bbe3b3cc4659724644502fbf1876a042bfd103c",
-  "reference.json": "c0225792ca0ec8a6266a857463104626e8223487faa1b3bff55af667727c2530",
+  "corpus.json": "6c746aba4f686090a11b20288a1b34f375aaae05c7b2f5a0a74baf149326817a",
+  "reference.json": "a15b3ab95fa25b43b2fd8d5f6761e6d68b59adf46d666b012fc3e6284776cde7",
   "layers.json": "8b15aa587d074f84409248d29483e22288f0ea8a6278e529207a87af35719ae5"
  },
  "activations": null
