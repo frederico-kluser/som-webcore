@@ -360,7 +360,7 @@ export class WebGpuEncoder {
       if (l > 0) step('norm', { 0: P, 1: whole(a.x), 2: normRange(l), 3: whole(a.h) }, rows);
       step('gemmQkv', { 0: P, 1: whole(l > 0 ? a.h : a.x), 2: mat(l, 'attn.Wqkv.weight'), 3: whole(a.qkv) }, tiles(3 * H));
       step('rope', { 0: P, 1: whole(a.qkv), 2: whole(r.cos), 3: whole(r.sin) }, (L) => grid1d(Math.ceil((L * 2 * s.heads * (s.headDim / 2)) / 64)));
-      step(kind === 'full' ? 'attnFull' : 'attnSliding', { 0: P, 1: whole(a.qkv), 2: whole(a.att) }, (L) => [L, s.heads]);
+      step(kind === 'full' ? 'attnFull' : 'attnSliding', { 0: P, 1: whole(a.qkv), 2: whole(a.att) }, (L) => [Math.ceil(L / 16), s.heads]);
       step('gemmWo', { 0: P, 1: whole(a.att), 2: mat(l, 'attn.Wo.weight'), 3: whole(a.x) }, tiles(H));
       step('norm', { 0: P, 1: whole(a.x), 2: normRange(s.layers + l), 3: whole(a.h) }, rows);
       step('gemmWi', { 0: P, 1: whole(a.h), 2: mat(l, 'mlp.Wi.weight'), 3: whole(a.m) }, tiles(2 * s.I));
@@ -438,6 +438,48 @@ export class WebGpuEncoder {
     out.set(new Float32Array(this.#fixed.staging.getMappedRange(0, bytes)));
     this.#fixed.staging.unmap();
     if (this.#loss.message) throw new Error(`the GPU device was lost: ${this.#loss.message}`);
+    return out;
+  }
+
+  /**
+   * GPU time per kernel for one sequence (diagnostics; needs the device's `timestamp-query`
+   * feature): each step runs in its own pass between two timestamps. Returns { name: ms } summed
+   * over the layers. Allocates, so never on the decision path.
+   * @param {Sequence} q
+   * @returns {Promise<Record<string, number>>}
+   */
+  async profile(q) {
+    const dev = this.#device;
+    if (!dev.features.has('timestamp-query')) throw new Error('profile() needs a device with the timestamp-query feature');
+    await this.run([q]); // sizes the arena and fills the params
+    const steps = /** @type {any[]} */ (this.#steps);
+    const n = steps.length;
+    const set = dev.createQuerySet({ type: 'timestamp', count: 2 * n });
+    const resolve = dev.createBuffer({ size: 16 * n, usage: 0x200 | COPY_SRC });
+    const read = dev.createBuffer({ size: 16 * n, usage: MAP_READ | COPY_DST });
+    const enc = dev.createCommandEncoder();
+    steps.forEach((st, i) => {
+      const pass = enc.beginComputePass({ timestampWrites: { querySet: set, beginningOfPassWriteIndex: 2 * i, endOfPassWriteIndex: 2 * i + 1 } });
+      const [x, y] = st.grid(q.ids.length, q.positions.length);
+      pass.setPipeline(st.pipe);
+      pass.setBindGroup(0, st.group);
+      pass.dispatchWorkgroups(x, y);
+      pass.end();
+    });
+    enc.resolveQuerySet(set, 0, 2 * n, resolve, 0);
+    enc.copyBufferToBuffer(resolve, 0, read, 0, 16 * n);
+    dev.queue.submit([enc.finish()]);
+    await read.mapAsync(MAP_MODE_READ);
+    const t = new BigUint64Array(read.getMappedRange().slice(0));
+    read.unmap();
+    for (const b of [read, resolve]) b.destroy();
+    set.destroy();
+    /** @type {Record<string, number>} */
+    const out = {};
+    steps.forEach((st, i) => {
+      const name = st.pipe.label || `step${i}`;
+      out[name] = (out[name] ?? 0) + Number(t[2 * i + 1] - t[2 * i]) / 1e6;
+    });
     return out;
   }
 

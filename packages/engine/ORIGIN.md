@@ -8,7 +8,9 @@ O motor de decisão (`packages/engine`) é deste projeto, sob Apache-2.0, e nasc
 |---|---|---|---|
 | polinômio de `erf_` e `gelu_` em WGSL (`ERF_WGSL`) | [`src/webgpu/kernels.js`](src/webgpu/kernels.js) | `@johnhenry/backend-webgpu` 0.6.0, `src/kernels.ts` (`HELPERS`), repositório `johnhenry/laya-js`, tag `@johnhenry/backend-webgpu@0.6.0`, commit `8c4d3bdafc30` (2026-10-02); pacote npm conferido pelo `bench/spike-mobile/package-lock.json` | MIT, Copyright (c) 2026 John Henry — texto em [`LICENSE-MIT-johnhenry`](LICENSE-MIT-johnhenry) |
 
-Copiado sem mudança; o cabeçalho do arquivo e o comentário do trecho apontam para cá.
+| o kernel de atenção (`attentionKernel`): *flash attention* com blocos em registradores — pontuações 2×2 por thread em `vec4`, softmax incremental com 4 faixas por linha, `P·V` com 2 linhas × 2 `vec4` por thread | [`src/webgpu/kernels.js`](src/webgpu/kernels.js) | adaptado de `sdpaFastKernel` no mesmo arquivo e versão do upstream; **modificado** por este projeto em 2026-11-30: 16 consultas e 64 threads por workgroup (em vez de 32 e 128), para caber nos 16 KiB padrão de memória de workgroup; Q, K e V lidos direto do buffer `qkv`; sem buffer de máscara — a janela é calculada e os blocos de chaves fora dela não são visitados | MIT, Copyright (c) 2026 John Henry |
+
+O `erf` foi copiado sem mudança; a atenção, adaptada como descrito. O cabeçalho do arquivo e o comentário de cada trecho apontam para cá.
 
 ## Código escrito a partir de outra fonte (comportamento, não texto)
 

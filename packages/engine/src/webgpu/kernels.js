@@ -6,9 +6,9 @@
 // most 256 invocations and 8 KiB of workgroup memory per kernel, inside the WebGPU defaults that
 // every adapter grants. Every kernel reads the sequence length from the per-sequence uniform `P`.
 //
-// The erf polynomial in ERF_WGSL is copied from @johnhenry/backend-webgpu 0.6.0, src/kernels.ts
-// (MIT, Copyright (c) 2026 John Henry; see packages/engine/ORIGIN.md); everything else is this
-// project's (Apache-2.0).
+// The erf polynomial in ERF_WGSL is copied from @johnhenry/backend-webgpu 0.6.0, src/kernels.ts, and
+// the attention kernel is adapted from its sdpaFastKernel (MIT, Copyright (c) 2026 John Henry; see
+// packages/engine/ORIGIN.md); everything else is this project's (Apache-2.0).
 
 /** Per-sequence uniform: one struct, written once per sequence. */
 export const PARAMS_WGSL = /* wgsl */ `
@@ -170,8 +170,12 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
 }
 
 /**
- * Y[M, N] = X[M, K] · W[N, K]^T (+ R), tiles of 64×64 with steps of 16 along K, 256 threads each
- * computing 4×4 outputs; 8 KiB of workgroup memory. W is f32, or FP16 packed two per u32 along K.
+ * Y[M, N] = X[M, K] · W[N, K]^T (+ R), tiles of 64×64 with steps of 16 along K and 256 threads, each
+ * computing 4×4 outputs with vec4 arithmetic. Both tiles sit transposed in workgroup memory as
+ * vec4 (k-major: 4 consecutive rows per vec4), so in the inner loop thread (tx, ty) reads
+ * As[k][ty] and Bs[k][tx] — consecutive threads, consecutive 16-byte words, no bank conflicts;
+ * 8 KiB of workgroup memory. Function-scope vectors are written by component; workgroup memory
+ * only by whole vec4. W is f32, or FP16 packed two per u32 along K (`unpack2x16float`).
  * With `residual`, Y is read and added in place (Y = R + X·W^T): each output is read and written by
  * the same thread. Bindings: 0 P, 1 X, 2 W, 3 Y. M = P.L rows; N and K fixed.
  * @param {{ N: number, K: number, wdtype: 'f32' | 'f16', residual: boolean, wOffset: number }} o
@@ -180,22 +184,18 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
 export function gemmKernel({ N, K, wdtype, residual, wOffset }) {
   if (K % 16 !== 0) throw new RangeError(`gemm: K = ${K} must be a multiple of 16`);
   const wArray = wdtype === 'f32' ? 'array<f32>' : 'array<u32>';
-  // Each thread loads 4 values of the 64×16 W tile: rows (lid / 4), k offset (lid % 4) * 4.
+  // Thread lid loads column k = lid % 16 of rows 4·(lid / 16) … +3 of each tile — consecutive
+  // threads read consecutive k of a row (coalesced) — and stores them as one vec4 (no partial writes).
   const loadW = wdtype === 'f32'
-    ? `let wr = n0 + br; let wk = k0 + bk;
-      if (wr < N) {
-        let wi = WOFF + wr * K + wk;
-        Bs[br][bk] = w[wi]; Bs[br][bk + 1u] = w[wi + 1u]; Bs[br][bk + 2u] = w[wi + 2u]; Bs[br][bk + 3u] = w[wi + 3u];
-      } else {
-        Bs[br][bk] = 0.0; Bs[br][bk + 1u] = 0.0; Bs[br][bk + 2u] = 0.0; Bs[br][bk + 3u] = 0.0;
+    ? `var wv = vec4<f32>(0.0);
+      for (var c = 0u; c < 4u; c = c + 1u) {
+        let r = n0 + r4 * 4u + c;
+        if (r < N) { wv[c] = w[WOFF + r * K + k0 + kc]; }
       }`
-    : `let wr = n0 + br; let wk = k0 + bk;
-      if (wr < N) {
-        let wi = WOFF + (wr * K + wk) / 2u;
-        let a = unpack2x16float(w[wi]); let b = unpack2x16float(w[wi + 1u]);
-        Bs[br][bk] = a.x; Bs[br][bk + 1u] = a.y; Bs[br][bk + 2u] = b.x; Bs[br][bk + 3u] = b.y;
-      } else {
-        Bs[br][bk] = 0.0; Bs[br][bk + 1u] = 0.0; Bs[br][bk + 2u] = 0.0; Bs[br][bk + 3u] = 0.0;
+    : `var wv = vec4<f32>(0.0);
+      for (var c = 0u; c < 4u; c = c + 1u) {
+        let r = n0 + r4 * 4u + c;
+        if (r < N) { let e = r * K + k0 + kc; wv[c] = unpack2x16float(w[WOFF + e / 2u])[e % 2u]; }
       }`;
   return /* wgsl */ `${PARAMS_WGSL}
 const N = ${N}u;
@@ -205,34 +205,34 @@ const WOFF = ${wOffset}u;
 @group(0) @binding(1) var<storage, read> xin: array<f32>;
 @group(0) @binding(2) var<storage, read> w: ${wArray};
 @group(0) @binding(3) var<storage, read_write> y: array<f32>;
-var<workgroup> As: array<array<f32, 16>, 64>;
-var<workgroup> Bs: array<array<f32, 16>, 64>;
+var<workgroup> As: array<vec4<f32>, 256>;
+var<workgroup> Bs: array<vec4<f32>, 256>;
 @compute @workgroup_size(16, 16)
 fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) l: vec3<u32>, @builtin(local_invocation_index) lid: u32) {
   let M = P.L;
   let m0 = wid.y * 64u;
   let n0 = wid.x * 64u;
   if (m0 >= M) { return; }
-  let br = lid / 4u;
-  let bk = (lid % 4u) * 4u;
-  var acc: array<array<f32, 4>, 4>;
+  let kc = lid % 16u;
+  let r4 = lid / 16u;
+  var acc: array<vec4<f32>, 4>;
   for (var k0 = 0u; k0 < K; k0 = k0 + 16u) {
-    let ar = m0 + br; let ak = k0 + bk;
-    if (ar < M) {
-      let ai = ar * K + ak;
-      As[br][bk] = xin[ai]; As[br][bk + 1u] = xin[ai + 1u]; As[br][bk + 2u] = xin[ai + 2u]; As[br][bk + 3u] = xin[ai + 3u];
-    } else {
-      As[br][bk] = 0.0; As[br][bk + 1u] = 0.0; As[br][bk + 2u] = 0.0; As[br][bk + 3u] = 0.0;
+    var xv = vec4<f32>(0.0);
+    for (var c = 0u; c < 4u; c = c + 1u) {
+      let r = m0 + r4 * 4u + c;
+      if (r < M) { xv[c] = xin[r * K + k0 + kc]; }
     }
     ${loadW}
+    As[kc * 16u + r4] = xv;
+    Bs[kc * 16u + r4] = wv;
     workgroupBarrier();
     for (var kk = 0u; kk < 16u; kk = kk + 1u) {
-      var a: array<f32, 4>;
-      var b: array<f32, 4>;
-      for (var i = 0u; i < 4u; i = i + 1u) { a[i] = As[l.y * 4u + i][kk]; b[i] = Bs[l.x * 4u + i][kk]; }
-      for (var i = 0u; i < 4u; i = i + 1u) {
-        for (var j = 0u; j < 4u; j = j + 1u) { acc[i][j] = fma(a[i], b[j], acc[i][j]); }
-      }
+      let a = As[kk * 16u + l.y];
+      let b = Bs[kk * 16u + l.x];
+      acc[0] = fma(vec4<f32>(a.x), b, acc[0]);
+      acc[1] = fma(vec4<f32>(a.y), b, acc[1]);
+      acc[2] = fma(vec4<f32>(a.z), b, acc[2]);
+      acc[3] = fma(vec4<f32>(a.w), b, acc[3]);
     }
     workgroupBarrier();
   }
@@ -287,88 +287,165 @@ fn main(@builtin(global_invocation_id) g: vec3<u32>, @builtin(num_workgroups) nw
 }
 
 /**
- * Attention for one query row and one head per workgroup (D threads, D = head size), online
- * softmax over tiles of D keys: no L×L matrix, any length. Keys visible: every valid token
- * (global layers) or |i − j| ≤ window (sliding layers) — the mask is computed, never stored.
- * Bindings: 0 P, 1 qkv [L, 3H], 2 out [L, H].
+ * Attention, flash style, register-blocked — adapted from `sdpaFastKernel` of
+ * @johnhenry/backend-webgpu 0.6.0, src/kernels.ts (MIT, Copyright (c) 2026 John Henry; see
+ * packages/engine/ORIGIN.md). Changes: 16 queries and 64 threads per workgroup instead of 32 and 128
+ * (13.6 KiB of workgroup memory, inside the WebGPU default of 16 KiB); Q, K and V read straight from
+ * the qkv buffer [L, 3H]; no mask buffer — the window is computed (|i − j| ≤ window in sliding
+ * layers) and the key tiles outside it are never visited; head size 64.
+ * One workgroup per (block of 16 queries, head). Scores: thread t takes rows 2·(t / 8) + {0, 1} and
+ * keys 2·(t % 8) + {0, 1} of the tile, with vec4 dot products; online softmax with 4 lanes per row;
+ * P·V: thread t accumulates rows 2·(t / 8) + {0, 1}, vec4 columns t % 8 and t % 8 + 8.
+ * Bindings: 0 P, 1 qkv [L, 3H] (read as vec4), 2 out [L, H]. Grid: (ceil(L / 16), heads).
  * @param {{ H: number, headDim: number, window: number | null, scale: number }} o
  */
 export function attentionKernel({ H, headDim, window, scale }) {
-  if (headDim > 256 || (headDim & (headDim - 1)) !== 0) throw new RangeError(`attention: head size ${headDim} must be a power of two up to 256`);
-  const D = headDim;
+  if (headDim !== 64) throw new RangeError(`attention: head size ${headDim}; the kernel is written for 64`);
   const range = window === null
-    ? 'let jStart = 0u; let jEnd = P.L;'
-    : `let jStart = select(0u, t - ${window}u, t > ${window}u); let jEnd = min(P.L, t + ${window + 1}u);`;
+    ? 'let kLo = 0u; let kHi = P.L;'
+    : `let kLo = (select(0u, q0 - ${window}u, q0 > ${window}u) / BKV) * BKV; let kHi = min(P.L, q0 + BQ + ${window}u);`;
+  const visible = window === null ? 'true' : `abs(i32(qg) - i32(kg)) <= ${window}`;
   return /* wgsl */ `${PARAMS_WGSL}
-const H = ${H}u;
-const D = ${D}u;
+const H4 = ${H / 4}u;
+const D4 = 16u;
+const KP = 17u;
+const BQ = 16u;
+const BKV = 16u;
+const WG = 64u;
 const SCALE = ${scale};
+const NEG = -3.0e38;
 @group(0) @binding(0) var<uniform> P: Params;
-@group(0) @binding(1) var<storage, read> qkv: array<f32>;
+@group(0) @binding(1) var<storage, read> qkv: array<vec4<f32>>;
 @group(0) @binding(2) var<storage, read_write> outp: array<f32>;
-var<workgroup> qv: array<f32, ${D}>;
-var<workgroup> sc: array<f32, ${D}>;
-var<workgroup> red: array<f32, ${D}>;
-fn reduceMax(v: f32, lid: u32) -> f32 {
-  red[lid] = v;
-  workgroupBarrier();
-  for (var s = ${D / 2}u; s > 0u; s = s >> 1u) {
-    if (lid < s) { red[lid] = max(red[lid], red[lid + s]); }
-    workgroupBarrier();
-  }
-  let r = red[0];
-  workgroupBarrier();
-  return r;
-}
-fn reduceSum(v: f32, lid: u32) -> f32 {
-  red[lid] = v;
-  workgroupBarrier();
-  for (var s = ${D / 2}u; s > 0u; s = s >> 1u) {
-    if (lid < s) { red[lid] = red[lid] + red[lid + s]; }
-    workgroupBarrier();
-  }
-  let r = red[0];
-  workgroupBarrier();
-  return r;
-}
-@compute @workgroup_size(${D})
+var<workgroup> Qs: array<vec4<f32>, 256>;
+var<workgroup> Ks: array<vec4<f32>, 272>;
+var<workgroup> Vs: array<vec4<f32>, 256>;
+var<workgroup> S: array<f32, 272>;
+var<workgroup> red: array<f32, 64>;
+var<workgroup> Ms: array<f32, 16>;
+var<workgroup> Ls: array<f32, 16>;
+var<workgroup> Al: array<f32, 16>;
+@compute @workgroup_size(64)
 fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) lid: u32) {
-  let t = wid.x;
-  let head = wid.y;
-  if (t >= P.L) { return; }
-  let row3 = 3u * H;
-  qv[lid] = qkv[t * row3 + head * D + lid];
-  workgroupBarrier();
+  let q0 = wid.x * BQ;
+  let h = wid.y;
+  if (q0 >= P.L) { return; }
+  let row4 = 3u * H4;
+  let sr = (lid / 8u) * 2u;
+  let sc = (lid % 8u) * 2u;
+  let rr = lid / 4u;
+  let lane = lid % 4u;
+  let orow = (lid / 8u) * 2u;
+  let ocol = lid % 8u;
+  for (var t = lid; t < BQ * D4; t = t + WG) {
+    var x = vec4<f32>(0.0);
+    let qi = q0 + t / D4;
+    if (qi < P.L) { x = qkv[qi * row4 + h * D4 + t % D4] * SCALE; }
+    Qs[t] = x;
+  }
+  if (lid < BQ) { Ms[lid] = NEG; Ls[lid] = 0.0; }
+  var o00 = vec4<f32>(0.0);
+  var o01 = vec4<f32>(0.0);
+  var o10 = vec4<f32>(0.0);
+  var o11 = vec4<f32>(0.0);
   ${range}
-  var m = -3.0e38;
-  var l = 0.0;
-  var o = 0.0;
-  for (var j0 = jStart; j0 < jEnd; j0 = j0 + D) {
-    let j = j0 + lid;
-    var s = -3.0e38;
-    if (j < jEnd) {
-      let kb = j * row3 + H + head * D;
-      var acc = 0.0;
-      for (var d = 0u; d < D; d = d + 1u) { acc = fma(qv[d], qkv[kb + d], acc); }
-      s = acc * SCALE;
+  for (var kt = kLo; kt < kHi; kt = kt + BKV) {
+    for (var t = lid; t < BKV * D4; t = t + WG) {
+      let kj = t / D4;
+      let d = t % D4;
+      var kx = vec4<f32>(0.0);
+      var vx = vec4<f32>(0.0);
+      if (kt + kj < kHi) {
+        let base = (kt + kj) * row4 + h * D4 + d;
+        kx = qkv[base + H4];
+        vx = qkv[base + 2u * H4];
+      }
+      Ks[kj * KP + d] = kx;
+      Vs[t] = vx;
     }
-    let mTile = reduceMax(s, lid);
-    let mNew = max(m, mTile);
-    let alpha = exp(m - mNew);
-    var p = 0.0;
-    if (j < jEnd) { p = exp(s - mNew); }
-    sc[lid] = p;
-    let lTile = reduceSum(p, lid);
-    l = l * alpha + lTile;
-    o = o * alpha;
-    let n = min(D, jEnd - j0);
-    for (var u = 0u; u < n; u = u + 1u) {
-      o = fma(sc[u], qkv[(j0 + u) * row3 + 2u * H + head * D + lid], o);
+    workgroupBarrier();
+    var s00 = 0.0;
+    var s01 = 0.0;
+    var s10 = 0.0;
+    var s11 = 0.0;
+    for (var d = 0u; d < D4; d = d + 1u) {
+      let qa = Qs[sr * D4 + d];
+      let qb = Qs[(sr + 1u) * D4 + d];
+      let ka = Ks[sc * KP + d];
+      let kb = Ks[(sc + 1u) * KP + d];
+      s00 = s00 + dot(qa, ka);
+      s01 = s01 + dot(qa, kb);
+      s10 = s10 + dot(qb, ka);
+      s11 = s11 + dot(qb, kb);
     }
-    m = mNew;
+    for (var a = 0u; a < 2u; a = a + 1u) {
+      for (var c = 0u; c < 2u; c = c + 1u) {
+        let qg = q0 + sr + a;
+        let kg = kt + sc + c;
+        var s = select(select(s11, s10, c == 0u), select(s01, s00, c == 0u), a == 0u);
+        if (qg >= P.L || kg >= kHi || !(${visible})) { s = NEG; }
+        S[(sr + a) * 17u + sc + c] = s;
+      }
+    }
+    workgroupBarrier();
+    // Online softmax: 4 lanes per row, 4 keys per lane.
+    let sb = rr * 17u + lane * 4u;
+    var lm = NEG;
+    for (var j = 0u; j < 4u; j = j + 1u) { lm = max(lm, S[sb + j]); }
+    red[lid] = lm;
+    workgroupBarrier();
+    let mprev = Ms[rr];
+    let mnew = max(mprev, max(max(red[rr * 4u], red[rr * 4u + 1u]), max(red[rr * 4u + 2u], red[rr * 4u + 3u])));
+    let live = mnew > -1.0e38;
+    var ls = 0.0;
+    for (var j = 0u; j < 4u; j = j + 1u) {
+      let s = S[sb + j];
+      var p = 0.0;
+      if (live && s > -1.0e38) { p = exp(s - mnew); }
+      S[sb + j] = p;
+      ls = ls + p;
+    }
+    workgroupBarrier();
+    red[lid] = ls;
+    workgroupBarrier();
+    if (lane == 0u) {
+      let alpha = select(1.0, exp(mprev - mnew), live);
+      Ls[rr] = Ls[rr] * alpha + red[lid] + red[lid + 1u] + red[lid + 2u] + red[lid + 3u];
+      Ms[rr] = mnew;
+      Al[rr] = alpha;
+    }
+    workgroupBarrier();
+    let al0 = Al[orow];
+    let al1 = Al[orow + 1u];
+    o00 = o00 * al0;
+    o01 = o01 * al0;
+    o10 = o10 * al1;
+    o11 = o11 * al1;
+    for (var j = 0u; j < BKV; j = j + 1u) {
+      let p0 = S[orow * 17u + j];
+      let p1 = S[(orow + 1u) * 17u + j];
+      let v0 = Vs[j * D4 + ocol];
+      let v1 = Vs[j * D4 + ocol + 8u];
+      o00 = o00 + p0 * v0;
+      o01 = o01 + p0 * v1;
+      o10 = o10 + p1 * v0;
+      o11 = o11 + p1 * v1;
+    }
     workgroupBarrier();
   }
-  outp[t * H + head * D + lid] = o / l;
+  for (var a = 0u; a < 2u; a = a + 1u) {
+    let qg = q0 + orow + a;
+    if (qg < P.L) {
+      let inv = 1.0 / Ls[orow + a];
+      let x0 = select(o10, o00, a == 0u) * inv;
+      let x1 = select(o11, o01, a == 0u) * inv;
+      let ob = qg * H4 * 4u + h * 64u;
+      for (var c = 0u; c < 4u; c = c + 1u) {
+        outp[ob + ocol * 4u + c] = x0[c];
+        outp[ob + (ocol + 8u) * 4u + c] = x1[c];
+      }
+    }
+  }
 }`;
 }
 

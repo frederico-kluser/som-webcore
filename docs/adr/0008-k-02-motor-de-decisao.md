@@ -23,11 +23,11 @@ A `K-02` pede pesos em FP16 com aritmética em f32, embeddings em 8 bits, nenhum
 4. **Carga em streaming:** o arquivo passa por um único bloco de trabalho de 1 MiB e vai direto ao buffer da GPU, no offset certo, com espera pela fila a cada 64 MiB; nunca fica inteiro na memória do JS.
 5. **Cabeça e calibração no host**, em f64; **embeddings na GPU** em 8 bits na PoC (21,5 MB de pesos na GPU) — passá-los ao host ou ao OPFS é da `C-03`, para vocabulários grandes.
 6. **Cadeia de oráculos:** PyTorch FP32 → a referência em CPU deste pacote (`src/cpu.js`, f64, sobre os mesmos pesos do artefato) → kernels WGSL. O `backend-cpu` do upstream sai da cadeia.
-7. **Do upstream fica só o que foi copiado:** o polinômio de `erf`/GELU em WGSL (MIT), registrado em [`packages/engine/ORIGIN.md`](../../packages/engine/ORIGIN.md) e no `NOTICE`. O plano de acompanhar o upstream da ADR 0006 (decisão 5) deixa de valer para o runtime e os kernels: não há código dele para atualizar.
+7. **Do upstream fica só o que foi copiado ou adaptado, com registro:** o polinômio de `erf`/GELU em WGSL, copiado, e o kernel de atenção, adaptado do `sdpaFastKernel` (MIT) — o perfil mostrou que a atenção escrita aqui primeiro custava 64 de 81 ms por passada de 512 tokens na Intel UHD, e a adaptação a levou para 9 ms ([relatório, seção 4](../reports/motor-de-decisao.md#4-os-kernels-o-perfil-por-kernel-e-o-que-mudou)). Os dois estão em [`packages/engine/ORIGIN.md`](../../packages/engine/ORIGIN.md) e no `NOTICE`. O plano de acompanhar o upstream da ADR 0006 (decisão 5) vale para esses kernels: uma correção no `sdpaFastKernel` do upstream é comparada e trazida; o runtime não tem código dele.
 
 ## Resultado (K-02)
 
-Medido nesta máquina, no Dawn do Node sobre D3D12 (RTX 4070 e Intel UHD), nas 340 requisições do corpus dourado da `P-04` **[MEDIDO: [relatório](../reports/motor-de-decisao.md)]**: pesos FP32 com máx. |Δp| 1,8e-6; FP16 com 7,6e-4 e top-1 de 100%; o artefato padrão com 9,1e-3 e top-1 de 99,41% — as tolerâncias de G1. Primeira visita com o artefato padrão: 20,64 MB com brotli (25,49 MB brutos).
+Medido nesta máquina, no Dawn do Node sobre D3D12 (RTX 4070 e Intel UHD), nas 344 requisições do corpus dourado da `P-04` **[MEDIDO: [relatório](../reports/motor-de-decisao.md)]**: pesos FP32 com máx. |Δp| de 1,5e-6 a 3,7e-6; FP16 com 7,6e-4 e top-1 de 100%; o artefato padrão com 9,1e-3 e top-1 de 99,42% — as tolerâncias de G1. Primeira visita com o artefato padrão: 20,64 MB com brotli (25,49 MB brutos).
 
 ## Alternativas consideradas
 

@@ -1,6 +1,6 @@
 // A tiny random ModernBERT in memory, as a safetensors file in each of the engine's weight formats,
 // so every WGSL kernel is checked against the CPU reference without downloading a model:
-// two heads of 32 (multi-head), a sliding window of 4 with sequences longer than it, two RoPE
+// two heads of 64 (multi-head), a sliding window of 4 with sequences longer than it, two RoPE
 // bases (one per layer kind), an MLP width that is not a multiple of 64, and sequences longer
 // than one 64-row tile.
 
@@ -9,7 +9,7 @@ import { uniform } from './prng.js';
 
 export const TINY_CONFIG = Object.freeze({
   model_type: 'modernbert',
-  hidden_size: 64,
+  hidden_size: 128,
   intermediate_size: 96,
   num_hidden_layers: 3,
   num_attention_heads: 2,
