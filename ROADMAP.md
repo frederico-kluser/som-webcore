@@ -119,14 +119,20 @@ flowchart LR
 ## 4. Onde estamos, o que falta e o que mudou no plano
 
 <a id="estado"></a>
-### 4.1 Onde estamos (2026-11-23)
+### 4.1 Onde estamos (2026-11-25)
 
 **O que já existe**, tudo em `main`:
 
 - a superfície da Decisions API fixada e conferida contra o Chrome 157 e o 160, com 72 casos de validação comparados ([especificação](docs/spec/decisions-api-surface.md));
 - a bancada (`bench/spike-mobile/`): a página de teste escrita só com a Decisions API, os adaptadores do ONNX Runtime Web e do `@johnhenry`, a referência em Python e os executores do emulador Android, do simulador de iOS e do desktop;
 - o laboratório de aparelho, com QR e HTTPS local, que já mediu um iPhone real em três rodadas ([relatório, seção 9](docs/reports/teste-mobile.md#9-iphone-real-pelo-laboratório-de-aparelho-complemento-2026-11-22));
-- as decisões do marco T: motor nosso em WebGPU, nascido de um fork do `@johnhenry` ([ADRs 0001 a 0004](docs/adr/)).
+- as decisões do marco T: motor nosso em WebGPU, nascido de um fork do `@johnhenry` ([ADRs 0001 a 0004](docs/adr/));
+- o catálogo com o TS-Ettin-17M fixado por revisão e SHA-256 (`P-01`, `models/catalog.json`);
+- o workspace npm com `packages/core` e `packages/engine`, a CI de código nos três sistemas e a paridade WebGPU num adaptador de software (`P-03`, PR #38);
+- a base do fork auditada, com cada trava de memória ligada à atividade que a resolve (`K-01`, [relatório](docs/reports/base-do-fork.md));
+- o orçamento de memória por aparelho, medido no iPhone e no desktop (`C-01`, [relatório](docs/reports/orcamento-memoria.md)).
+
+**Fechado depois da revisão de 2026-11-23:** `P-01`, `P-03`, `K-01` e `C-01`. **O próximo nó é o `P-02`** (o contrato de decisão v0): dele dependem o `P-04`, o `P-11` e todo o `K-*`, e nada disso começa antes. A pesquisa que informa a `DC-01` está em [docs/reports/pesquisa-modelos-browser.md](docs/reports/pesquisa-modelos-browser.md), fechada em 2026-11-25.
 
 **O que os logs mostram** **[MEDIDO]** (`bench/results/2026-11-22-iphone-*` e o [relatório do marco T](docs/reports/teste-mobile.md)):
 
@@ -200,6 +206,24 @@ A auditoria de 2026-11-21 conferiu os dois relatórios de pesquisa e o README co
 | 18 | API própria (`som.decide`, `som.eval`, `noul`), com um “mapeamento” para a do Chrome | Para mostrar o trabalho ao time do Chrome e a pares, a API tem de ser a **mesma** | [Padrão de chamada](#padrao-chamada) idêntico à Decisions API (`T-05`); os nomes do JEV saem da superfície pública |
 | 19 | Um único caminho depois do teste, decidido pelo agente | O caminho depende do que o teste mostrar, e a escolha é do usuário | [Bifurcações](#bifurcacoes) `DT-01`, `GT` e `DP-01`, com ramos opcionais, prompt e validação por atividade e consulta ao usuário em cada uma |
 | 20 | “A flag do Chrome ainda não foi conferida”; a prévia só existiria no Edge Canary | A API está no Chrome estável 157 e no Canary 160, atrás da flag `decisions-api`; a implementação tem o membro `preference`, que o explainer não descreve, e num perfil novo o modelo aparece como indisponível | [Ambiente verificado](#ambiente); `T-05` captura a superfície da implementação; nova bifurcação `DT-02` |
+
+---
+
+<a id="correcoes-2026-11-25"></a>
+### 4.5 O que a pesquisa de 2026-11-25 corrigiu
+
+Gatilho: o pedido do dono — «que modelos poderemos rodar, por exemplo se roda um Laya ou até mesmo um MFM3 Decision?». A evidência é a [pesquisa profunda](docs/reports/pesquisa-modelos-browser.md), com 75 fontes primárias e verificação byte a byte na API do Hugging Face; o detalhe, com fonte por item, está na [errata](research/ERRATA.md#8-auditoria-de-2026-11-25-a-linha-de-montagem-de-modelos). Duas respostas diretas: **o Laya roda** (encoder de 421M, q4 de 467 MB, WebGPU com 361 ms medidos pelo autor) e **«MFM3 Decision» não existe** — o nome não devolve nada no Hugging Face, e o que existe é a família `LFM3` da Liquid AI e, para decisão, a `d1`, com *bundle* mínimo de ~1,95 GB e licença não-OSI.
+
+| # | O plano dizia | O que é verdade | Consequência no roadmap |
+|---:|---|---|---|
+| 33 | «Nenhum candidato acima de 150M tem exportação para navegador publicada» (ADR 0005, a trilha C e o relatório 3) | **É falso.** O Laya 421M corre em WebGPU (q4 de 467 MB, p50 **361 ms**, demo vivo; fp32 de 1,69 GB, 265 ms) e a `julia-1` tem adaptador WebGPU **oficial** (75,47 ms por decisão, 100/100 iguais à referência). O que falta é exportação **oficial de primeira parte** e prova **nossa**, não exportação nenhuma | O porto (`C-02`, `C-04`) deixa de se justificar pela ausência de exportações e passa a justificar-se pela **cabeça de decisão**, pela calibração e pela memória medida; cada candidato é avaliado por bytes, licença e cabeça |
+| 34 | `laya-multilingual` «em q8 (332,2 MB)», na faixa ≤ 400 MB | **Não existe artefacto q8.** O repositório oficial só tem `model.safetensors` fp16 (643,8 MB); o único artefacto de browser é um ONNX fp16 de **647.389.759 B (617,4 MiB)** e é **só o encoder** (`ModernBertForMaskedLM`), sem cabeça de decisão | A linha muda de **≤ 400 MB para ≤ 1 GB**, cita os bytes medidos (ou marca a projeção como **[HIPÓTESE]**), e a `C-04` passa a incluir a **cabeça e a calibração**, que nenhum artefacto traz |
+| 35 | `tasksource-decider-nano` «284,2 MiB publicados» | Os 284,2 MiB são o `model.safetensors` de 298.044.578 B do modelo **base**; o repositório ONNX publica **oito** variantes, das quais a q4f16 tem **139.968.832 B** e a int8 **149.775.179 B** | A linha cita a variante concreta com bytes medidos; o degrau fica como estava |
+| 36 | `vela3-fast` «int8 de ~363 MiB, estimado» | O int8 publicado por terceiros tem **452.419.048 B (431,5 MiB)** — 19 % acima da estimativa | A linha muda para **≤ 1 GB** |
+| 37 | `jev-ettin-150m-v16` sem repositório identificado | O repositório é **`Elfsong/jev-ettin-150m-v16`** (Apache-2.0 com `LICENSE` e `NOTICE`, 149.610.241 parâmetros, 598 MB em F32) e **não publica ONNX** | Nome corrigido; a conversão continua a ser nossa (`C-02`) |
+| 38 | A escada não tinha nenhum candidato com português **medido** | A `julia-1` (144,3M, Apache-2.0, Q8 de 168,2 MB, ONNX + adaptador WebGPU oficiais) mede **86,25 % em MASSIVE pt-PT** e não constava de inventário nenhum | Entra como candidato da faixa ≤ 400 MB; a `DC-01` ganha uma atividade nova para a portar (`C-06` ou `C-02`) |
+
+**O degrau ≤ 25 MB deixou de ser incógnita.** O próprio modelo da PoC, em int8 publicado (17.180.077 B) mais tokenizador (3.583.508 B), dá **20.766.767 B (19,8 MiB)**: o alvo do portão `GT` é atingível, com ~4 MiB de folga para o runtime. Nenhum outro decisor cabe nesse degrau — e **nenhum dos dois degraus baixos declara português**, o que mantém a `C-09` antes da `DC-01`.
 
 ---
 
@@ -1251,17 +1275,18 @@ A trilha nasceu do pedido do dono de 2026-11-23 ([ADR 0005](docs/adr/0005-replan
 
 | Faixa de pesos | Candidatos | Arquitetura | Português | Full | Como chega ao fork |
 |---|---|---|---|---:|---|
-| ≤ 25 MB, na primeira visita | TS-Ettin-17M em `q8emb32-f16` | ModernBERT (Ettin) | não declarado | — | M1 |
-| ≤ 100 MB | TS-Ettin-32M e 68M | ModernBERT (Ettin) | não declarado | — | `C-02` |
-| ≤ 400 MB | tasksource-decider-nano (284,2 MiB publicados) | ModernBERT | não declarado | 19,85 | `C-02`, mesmos kernels |
-| ≤ 400 MB | jev-ettin-150m-v16; TS-Ettin-150M | ModernBERT (Ettin) | não declarado | 18,52 · — | `C-02` |
-| ≤ 400 MB | TS-moBERTo-150M (o Dinah-1 renomeado; int8 de 143,7 MiB) | ModernBERT | **sim** (acurácia de 0,780 em pt, segundo os autores) | 16,36 | `C-02` |
-| ≤ 400 MB | laya-multilingual em q8 (332,2 MB) | mmBERT, vocabulário de 256 mil | **sim** (51 idiomas) | sem nota (o Laya inglês: 9,21) | `DC-01` → `C-04` |
-| ≤ 400 MB | vela3-fast (int8 de ~363 MiB, estimado) | UltraBERT-380M com adaptadores | não declarado | 29,27 | `DC-01` → atividade nova |
+| ≤ 25 MB, na primeira visita | TS-Ettin-17M (int8 publicado de 17,18 MB; 20,77 MB com o tokenizador) | ModernBERT (Ettin) | não declarado (`[en]` no cartão) | — | M1 |
+| ≤ 100 MB | TS-Ettin-32M e 68M (int8 de 32,5 MB e 69,3 MB) | ModernBERT (Ettin) | não declarado (`[en]`) | — | `C-02` |
+| ≤ 400 MB | tasksource-decider-nano (q4f16 de 133,5 MiB; int8 de 142,8 MiB — os 284,2 MiB eram o `safetensors` do modelo **base**) | ModernBERT | não declarado | 19,85 | `C-02`, mesmos kernels |
+| ≤ 400 MB | jev-ettin-150m-v16 (`Elfsong/`, 598 MB em F32, sem ONNX publicado); TS-Ettin-150M (int8 de 143,7 MiB) | ModernBERT (Ettin) | não declarado (`[en]`) | 18,52 · — | `C-02` |
+| ≤ 400 MB | TS-moBERTo-150M (o Dinah-1 renomeado; int8 de 150,7 MB) | ModernBERT | **sim** (acurácia de 0,780 em pt, segundo os autores) | 16,36 | `C-02` |
+| ≤ 400 MB | julia-1 (`SupersonicLabs`, mmBERT-small 144,3M; Q8 de 168,2 MB, ONNX + adaptador WebGPU **oficiais**) | mmBERT | **sim e medido** (86,25 % em MASSIVE pt-PT) | sem nota no índice (73,15 % no typed-decisions do autor) | `DC-01` → atividade nova |
+| ≤ 1 GB | vela3-fast (int8 de 431,5 MiB, **medido** e não estimado) | UltraBERT-380M com adaptadores | não declarado | 29,27 | `DC-01` → atividade nova |
+| ≤ 1 GB | laya-multilingual (fp16 ONNX de 617,4 MiB, **só o encoder**, sem cabeça de decisão; **não existe artefacto q8**) | mmBERT, vocabulário de 256 mil | **sim** (51 idiomas, inclui pt) | sem nota (o Laya inglês: 9,21) | `DC-01` → `C-04` |
 | ≤ 1 GB | Adjudex-0.8B v6; GS1-0.8B (q4 de ~0,45 a 0,55 GB, estimado; sem exportação para navegador) | decodificador Qwen3.5 com a cabeça de cada família | não declarado | 33,05 · 31,09 | `DC-01` → `C-06` |
 | pouco acima de 1 GB | Stealth Sheep 2B (q4 de ~1,1 a 1,4 GB, estimado) | decodificador | não declarado | 41,09 | `C-06` e `C-07`, se couber |
 
-Três leituras guiam a ordem **[REPORTADO]**. O salto que importa é de encoder (~20) para decodificador pequeno (~33); de 0,8B para 2B, o ganho é menor. Os modelos que o Chrome está ligando não são os mais fortes (o Laya marca 9,21; o adaptador do EmbeddingGemma 2, 7,41), e a API idêntica não obriga a usá-los. E nenhum candidato acima de 150M tem exportação para navegador publicada: cada faixa nova exige produzir e validar a sua. Fora da licença padrão, só por opção explícita no catálogo: CC BY-NC (Crivo, Amber, Meteor, entre outros), licenças com teto de faturamento (d1-omni, GLiDE) e os termos do Gemma (o EmbeddingGemma-300m do Chrome); o EmbeddingGemma 2 tem Apache-2.0. **O português é o ponto mais fraco da evidência:** o índice só mede inglês, e o único modelo com nota que declara pt é o TS-moBERTo-150M — daí a `C-09`.
+Três leituras guiam a ordem **[REPORTADO]**. O salto que importa é de encoder (~20) para decodificador pequeno (~33); de 0,8B para 2B, o ganho é menor. Os modelos que o Chrome está ligando não são os mais fortes (o Laya marca 9,21; o adaptador do EmbeddingGemma 2, 7,41), e a API idêntica não obriga a usá-los. **E há exportações para navegador acima de 150M** — o que a pesquisa de 2026-11-25 corrigiu —, mas quase todas são de terceiros e sem prova de execução: só o Laya 421M em q4 (467 MB, p50 361 ms medido pelo autor) e a `julia-1` (Q8 de 168,2 MB, adaptador oficial, 75,47 ms) têm as duas coisas; o resto exige que **nós** produzamos e validemos a exportação ([pesquisa](docs/reports/pesquisa-modelos-browser.md)). Fora da licença padrão, só por opção explícita no catálogo: CC BY-NC (Crivo, Amber, Meteor, entre outros), licenças com teto de faturamento (d1-omni e LFM da Liquid, GLiDE da Fastino — regimes distintos) e os termos do Gemma (o EmbeddingGemma-300m do Chrome); o EmbeddingGemma 2 tem Apache-2.0. **O português é o ponto mais fraco da evidência:** o índice só mede inglês, e o único modelo **com nota no índice** que declara pt é o TS-moBERTo-150M — a `julia-1`, sem nota no índice, tem pt medido (86,25 % em MASSIVE pt-PT); daí a `C-09`.
 
 | ID | Atividade | Depende de | Entregável | Critério de aceite | Tam. | Estado |
 |---|---|---|---|---|:---:|---|

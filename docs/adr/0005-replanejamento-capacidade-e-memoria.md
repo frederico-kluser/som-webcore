@@ -66,3 +66,13 @@
 - Se o dono recusar a trilha C, as atividades `C-*` e a `DC-01` passam a `descartada`, e a `B-01` e a `B-02` voltam a `a fazer` numa nova ADR.
 - Se o `G1` mandar pivotar para um motor de terceiros, a trilha C continua sobre ele: o orçamento medido (`C-01`), a avaliação em português (`C-09`) e a escolha por `preference` (`C-08`) valem para qualquer motor; os portes (`C-04` a `C-06`) são reavaliados.
 - Se o Chrome remover `preference`, a escolha de faixa fica só no ponto de configuração; o código da aplicação não muda.
+
+## Correção datada (2026-11-25)
+
+A [pesquisa profunda](../reports/pesquisa-modelos-browser.md) verificou na fonte primária o que esta ADR afirmava sobre exportações e tamanhos. **A decisão não muda**; três premissas mudam:
+
+- **«Nenhum acima de 150M tem exportação para navegador publicada» é falso.** O Laya 421M corre em WebGPU com q4 de 467 MB (p50 361 ms, demo vivo) e a `julia-1` tem adaptador WebGPU oficial (75,47 ms por decisão). O que continua a faltar é exportação **oficial de primeira parte, com a cabeça de decisão e a calibração** — não exportação nenhuma. Cada faixa nova continua a exigir que a produzamos e validemos; a diferença é que a prova de que é possível deixou de ser hipótese.
+- **O `laya-multilingual` não tem artefacto q8.** O único artefacto de browser é um ONNX fp16 de 617,4 MiB, e é **só o encoder**. Na trilha C, aquele modelo passa da faixa ≤ 400 MB para ≤ 1 GB, e a `C-04` passa a incluir a cabeça e a calibração.
+- **O degrau ≤ 25 MB é atingível com o modelo da PoC:** 17,18 MB de int8 publicado mais 3,58 MB de tokenizador dão 20,77 MB. O alvo do `GT` deixa de ser uma incógnita.
+
+Registo completo, com fontes e bytes ficheiro a ficheiro: [errata](../../research/ERRATA.md#8-auditoria-de-2026-11-25-a-linha-de-montagem-de-modelos) e [§4.5 do roadmap](../../ROADMAP.md#correcoes-2026-11-25).

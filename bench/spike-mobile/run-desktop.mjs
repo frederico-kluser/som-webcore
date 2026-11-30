@@ -174,6 +174,9 @@ async function closeBrowser() {
 const flags = [
   `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--no-first-run", "--no-default-browser-check",
   "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
+  // The bench runs on the Mac mini, and the owner's rule is that nothing this project starts may be
+  // audible there. The emulator already runs with -no-audio; this is the browser's half of the rule.
+  "--mute-audio",
 ];
 // macOS: a new profile asks the login Keychain for "Chrome Safe Storage", and a browser started from
 // an SSH session can hang on that prompt (seen on the Mac mini, 2026-11-21); automation uses a mock.
