@@ -328,7 +328,8 @@ export function createDecisionModelClass(backend, classOptions = {}) {
         const questions = /** @type {NonNullable<typeof opts.questions>} */ (opts.questions);
         const layouts = questions.map(layoutOf);
         // The schema is translated once, here; each decide() only adds the input.
-        const compiled = questions.map((q, i) => model.compile(q, layouts[i]));
+        // The backend may compile in a worker: compile() can return a promise.
+        const compiled = await Promise.all(questions.map((q, i) => model.compile(q, layouts[i])));
         return new DecisionModel(token, { host, layouts, compiled, preference: opts.preference });
       } catch (error) {
         host.detach();

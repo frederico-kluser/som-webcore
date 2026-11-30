@@ -12,6 +12,9 @@
 // --timeout  seconds to wait for the result (default 900)
 // --sample   seconds between memory samples of the Chrome processes (default 5; 0 = off)
 // --keep-data keep Chrome's data (by default it is cleared before the run: no restored tabs, no cache)
+// --click    CSS selector clicked through the DevTools protocol (adb forward to the browser's
+//            devtools socket) after the first result, giving the page real transient user
+//            activation; then the runner waits for a second post (like run-desktop.mjs --click)
 // --package  browser package (default com.android.chrome; org.chromium.chrome for a Chromium
 //            snapshot build installed with adb install — see EMULADOR.md, section 7)
 //
@@ -129,6 +132,29 @@ while (Date.now() - start < timeout) {
   }
   if (mtime() > before) { ok = true; break; }
   await sleep(500);
+}
+// --click: the second phase of a page that waits for a gesture (surface.html?activate=1).
+const clickSelector = opt("click", "");
+if (ok && clickSelector) {
+  adb("forward", "tcp:9229", "localabstract:chrome_devtools_remote");
+  const targets = await (await fetch("http://127.0.0.1:9229/json")).json();
+  const target = targets.find((t) => t.type === "page" && t.url.startsWith(url.split("?")[0]));
+  if (!target) fail("a página não apareceu no protocolo de depuração", "confira o adb forward e o pacote do navegador");
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+  const clicked = new Promise((r) => ws.addEventListener("message", r, { once: true }));
+  ws.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression: `document.querySelector(${JSON.stringify(clickSelector)}).click()`, userGesture: true } }));
+  await clicked;
+  ws.close();
+  adb("forward", "--remove", "tcp:9229");
+  console.log(`clicked ${clickSelector} through CDP (user activation)`);
+  const second = mtime();
+  ok = false;
+  const t1 = Date.now();
+  while (Date.now() - t1 < timeout) {
+    if (mtime() > second) { ok = true; break; }
+    await sleep(500);
+  }
 }
 if (!ok) {
   await writeTimeoutResult({ resultFile, resultName, pageUrl: url, seconds: timeout / 1000, port, runner: "run-android.mjs" });

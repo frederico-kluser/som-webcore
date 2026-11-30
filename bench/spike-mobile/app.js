@@ -223,7 +223,7 @@ async function main() {
     }
     report.answers.push(answer);
   }
-  report.engineInfo = binding.describe();
+  report.engineInfo = await binding.describe();
   report.availability = availability;
   if (lab) report.ledger.afterFirstPass = lab.ledger.snapshot(64);
   await memory("after-first-pass");
