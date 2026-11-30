@@ -11,8 +11,9 @@ Third-party source code in this repository is limited to what
 packages/engine/ORIGIN.md lists, each piece with its license:
 
 - packages/engine/src/webgpu/kernels.js contains the erf/GELU polynomial in
-  WGSL from @johnhenry/backend-webgpu 0.6.0 (laya-js, by John Henry),
-  Copyright (c) 2026 John Henry, licensed under the MIT License (see
+  WGSL and an attention kernel adapted from sdpaFastKernel, both from
+  @johnhenry/backend-webgpu 0.6.0 (laya-js, by John Henry), Copyright (c)
+  2026 John Henry, licensed under the MIT License (see
   packages/engine/LICENSE-MIT-johnhenry).
 
 The decision engine (packages/engine) began as a fork of laya-js

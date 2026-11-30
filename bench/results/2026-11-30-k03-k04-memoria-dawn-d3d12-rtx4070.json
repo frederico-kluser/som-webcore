@@ -6,83 +6,83 @@
  "loads": [
   {
    "load": 1,
-   "ms": 143,
-   "peakAboveBaseMiB": 9.226203918457031,
+   "ms": 182,
+   "peakAboveBaseMiB": 9.226264953613281,
    "gpuBytes": 28006544,
    "gpuBytesAfterDestroy": 0,
-   "settledDeltaMiB": 0.529632568359375
+   "settledDeltaMiB": 0.5313644409179688
   },
   {
    "load": 2,
-   "ms": 126,
+   "ms": 164,
    "peakAboveBaseMiB": 8.6536865234375,
    "gpuBytes": 28006544,
    "gpuBytesAfterDestroy": 0,
-   "settledDeltaMiB": 0.6284866333007812
+   "settledDeltaMiB": 0.630218505859375
   },
   {
    "load": 3,
-   "ms": 126,
+   "ms": 163,
    "peakAboveBaseMiB": 8.460868835449219,
    "gpuBytes": 28006544,
    "gpuBytesAfterDestroy": 0,
-   "settledDeltaMiB": 0.6419754028320312
+   "settledDeltaMiB": 0.6449356079101562
   },
   {
    "load": 4,
-   "ms": 125,
-   "peakAboveBaseMiB": 8.4697265625,
+   "ms": 159,
+   "peakAboveBaseMiB": 8.468734741210938,
    "gpuBytes": 28006544,
    "gpuBytesAfterDestroy": 0,
-   "settledDeltaMiB": 0.6466293334960938
+   "settledDeltaMiB": 0.6485977172851562
   },
   {
    "load": 5,
-   "ms": 125,
+   "ms": 161,
    "peakAboveBaseMiB": 8.452972412109375,
    "gpuBytes": 28006544,
    "gpuBytesAfterDestroy": 0,
-   "settledDeltaMiB": 0.6481399536132812
+   "settledDeltaMiB": 0.6500625610351562
   },
   {
    "load": 6,
-   "ms": 123,
-   "peakAboveBaseMiB": 8.472892761230469,
+   "ms": 161,
+   "peakAboveBaseMiB": 8.454017639160156,
    "gpuBytes": 28006544,
    "gpuBytesAfterDestroy": 0,
-   "settledDeltaMiB": 0.6522903442382812
+   "settledDeltaMiB": 0.6542282104492188
   },
   {
    "load": 7,
-   "ms": 123,
+   "ms": 160,
    "peakAboveBaseMiB": 8.454216003417969,
    "gpuBytes": 28006544,
    "gpuBytesAfterDestroy": 0,
-   "settledDeltaMiB": 0.665985107421875
+   "settledDeltaMiB": 0.6610870361328125
   },
   {
    "load": 8,
-   "ms": 125,
-   "peakAboveBaseMiB": 8.458641052246094,
+   "ms": 161,
+   "peakAboveBaseMiB": 8.471900939941406,
    "gpuBytes": 28006544,
    "gpuBytesAfterDestroy": 0,
-   "settledDeltaMiB": -0.33868408203125
+   "settledDeltaMiB": -0.34403228759765625
   },
   {
    "load": 9,
-   "ms": 125,
-   "peakAboveBaseMiB": 8.461868286132812,
+   "ms": 161,
+   "peakAboveBaseMiB": 8.454994201660156,
    "gpuBytes": 28006544,
    "gpuBytesAfterDestroy": 0,
-   "settledDeltaMiB": -0.30068206787109375
+   "settledDeltaMiB": -0.302947998046875
   },
   {
    "load": 10,
-   "ms": 124,
-   "peakAboveBaseMiB": 8.53118896484375,
+   "ms": 163,
+   "peakAboveBaseMiB": 8.462272644042969,
    "gpuBytes": 28006544,
    "gpuBytesAfterDestroy": 0,
-   "settledDeltaMiB": -0.26605224609375
+   "settledDeltaMiB": -0.27114105224609375
   }
  ],
  "decisions": {
@@ -114,52 +114,52 @@
   "samples": [
    {
     "decisions": 100,
-    "settledMiB": -0.01126861572265625,
+    "settledMiB": -0.02086639404296875,
     "gpuBytes": 28006544
    },
    {
     "decisions": 200,
-    "settledMiB": 0.043121337890625,
+    "settledMiB": 0.01770782470703125,
     "gpuBytes": 28006544
    },
    {
     "decisions": 300,
-    "settledMiB": 0.044158935546875,
+    "settledMiB": 0.00400543212890625,
     "gpuBytes": 28006544
    },
    {
     "decisions": 400,
-    "settledMiB": 0.00374603271484375,
+    "settledMiB": -0.00360870361328125,
     "gpuBytes": 28006544
    },
    {
     "decisions": 500,
-    "settledMiB": 0.0447998046875,
+    "settledMiB": 0.01800537109375,
     "gpuBytes": 28006544
    },
    {
     "decisions": 600,
-    "settledMiB": 0.04491424560546875,
+    "settledMiB": 0.00370025634765625,
     "gpuBytes": 28006544
    },
    {
     "decisions": 700,
-    "settledMiB": 0.00492095947265625,
+    "settledMiB": 0.00002288818359375,
     "gpuBytes": 28006544
    },
    {
     "decisions": 800,
-    "settledMiB": 0.00821685791015625,
+    "settledMiB": 0.0090789794921875,
     "gpuBytes": 28006544
    },
    {
     "decisions": 900,
-    "settledMiB": 0.0611724853515625,
+    "settledMiB": 0.02101898193359375,
     "gpuBytes": 28006544
    },
    {
     "decisions": 1000,
-    "settledMiB": 0.0193328857421875,
+    "settledMiB": 0.01442718505859375,
     "gpuBytes": 28006544
    }
   ]

@@ -12,7 +12,7 @@ Atividades `K-03` e `K-04` do [roadmap](../../ROADMAP.md#m1), sobre o motor da [
 
 | Ambiente | Cargas | Tempo por carga | Pico do JS acima da base | GPU viva depois de `destroy()` | Falhas | Dados |
 |---|---:|---:|---:|---:|---|---|
-| Node 22, Dawn sobre D3D12 (RTX 4070), arquivo por `FileHandle.read` | 10 | 123–143 ms | **9,23 MiB** (heap V8 + `ArrayBuffer`) | 0 B nas 10 | nenhuma | `bench/results/2026-11-30-k03-k04-memoria-dawn-d3d12-rtx4070.json` |
+| Node 22, Dawn sobre D3D12 (RTX 4070), arquivo por `FileHandle.read` | 10 | 159–182 ms | **9,23 MiB** (heap V8 + `ArrayBuffer`) | 0 B nas 10 | nenhuma | `bench/results/2026-11-30-k03-k04-memoria-dawn-d3d12-rtx4070.json` |
 | Chrome Canary 160 (D3D12, Intel UHD), perfil do iPhone emulado, `fetch().body` | 30 (10 × 3 páginas na mesma aba) | 54–132 ms | **≤ 9,69 MiB** (`usedJSHeapSize`, memória precisa) | 0 B nas 30 | nenhuma | `bench/results/2026-11-30-k03-k04-chrome-canary-d3d12-iphone-emulado-pagina-{1,2,3}.json` |
 | Chromium 160 no emulador Android (Vulkan pela RTX 4070), perfil do iPhone emulado | 30 (10 × 3 páginas) | 499–872 ms | **≤ 9,36 MiB** | 0 B nas 30 | nenhuma | `bench/results/2026-11-30-k03-k04-emulador-chromium160-vulkan-iphone-emulado-pagina-{1,2,3}.json` |
 
@@ -26,7 +26,7 @@ Todos **[MEDIDO]**. O orçamento da `K-03` é de 2 blocos + 16 MiB = **24 MiB** 
 
 | Ambiente | Decisões | Memória assentada | Bytes de GPU | Buffers / bind groups criados depois do aquecimento | GPU viva depois de `destroy()` | Dados |
 |---|---:|---:|---:|---:|---:|---|
-| Node 22, Dawn D3D12 (RTX 4070) | 1.000 | **±0,061 MiB** (heap V8 + `ArrayBuffer`) | 28.006.544 B, constantes | 17 → 17 / 64 → 64 | 0 B | `…-memoria-dawn-d3d12-rtx4070.json` |
+| Node 22, Dawn D3D12 (RTX 4070) | 1.000 | **±0,021 MiB** (heap V8 + `ArrayBuffer`) | 28.006.544 B, constantes | 17 → 17 / 64 → 64 | 0 B | `…-memoria-dawn-d3d12-rtx4070.json` |
 | Chrome Canary 160, perfil do iPhone | 3 páginas × 5 ciclos × 1.000 | **≤ 0,044 MiB** (`usedJSHeapSize` depois de `gc()`) | constantes | 0 / 0 em todos os ciclos | 0 B nos 15 ciclos | `…-chrome-canary-d3d12-iphone-emulado-pagina-*.json` |
 | Chromium 160 no emulador Android, perfil do iPhone | 3 páginas × 5 ciclos × 1.000 | **≤ 0,10 MiB** | constantes | 0 / 0 | 0 B nos 15 ciclos | `…-emulador-chromium160-vulkan-iphone-emulado-pagina-*.json` |
 
