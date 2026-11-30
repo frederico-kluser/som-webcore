@@ -65,8 +65,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 95 (25 feitos, 11 descartados) · **arestas:** 160.
-- **Esforço relativo:** 53/302 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 95 (27 feitos, 11 descartados) · **arestas:** 160.
+- **Esforço relativo:** 64/302 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (103 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `DA-01` → `A-03` → `A-05` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -993,6 +993,20 @@ Atividade C-09 do ROADMAP.md: medir a qualidade das decisões em português, ant
 
 **Validação:** ≥ 300 decisões com gabarito revisto pelo dono · acurácia e ECE por candidato, com intervalo de confiança · temperaturas publicadas · revisões e hashes dos modelos registrados.
 
+<!-- prompt:C-02 -->
+#### `C-02` — Escada ModernBERT no motor
+
+```text
+Atividade C-02 do ROADMAP.md: os checkpoints de decisão da família que o motor já executa, cada um com a sua cabeça e a sua calibração.
+1. Para cada candidato da tabela da trilha C nesta família — TS-Ettin 32M, 68M e 150M, TS-moBERTo-150M e, conforme a licença e o formato da cabeça, tasksource-decider-nano e Elfsong/jev-ettin-150m-v16 —: leia na fonte a licença, o config.json e o código de referência (dinah.py ou equivalente); fixe a revisão e o SHA-256 de cada arquivo em models/catalog.json; diga se a cabeça é a do TS-Ettin (scorer sobre os [OPT]) ou outra, e não porte o que não tiver referência executável.
+2. Generalize o oráculo (tools/reference/) por modelo: o mesmo corpus da P-04, com fixtures em tests/fixtures/<modelo>/; para os modelos grandes, as fixtures que pesarem demais viram comando.
+3. Converta cada um com tools/convert/convert.py (f32, f16 e q8f16) e rode a paridade do motor (packages/engine, CPU e WebGPU) nas tolerâncias de G1. Nenhuma dimensão fixa nos shaders: o encoder lê tudo do config.json.
+4. Meça cada um no Chrome de desktop e no Chromium do emulador Android com o perfil do iPhone emulado (bench/spike-mobile/engine.html, ADR 0007): tempo de carga, latência por decisão, pico de memória e 10 sessões seguidas sem queda.
+Entregável: entradas no catálogo, conversões, fixtures e uma seção do relatório de capacidade (docs/reports/escada-modernbert.md). Pesos nunca entram no git.
+```
+
+**Validação:** cada modelo com revisão, hashes e licença lida na fonte · paridade nas tolerâncias de G1, no CPU e no WebGPU · nenhuma dimensão fixa nos shaders · medidas por modelo no perfil emulado, com o ambiente declarado.
+
 ### Bifurcações abertas
 
 <!-- prompt:DC-01 -->
@@ -1124,8 +1138,8 @@ Cada decisão vira uma ADR em `docs/adr/` quando a atividade correspondente come
 | `DP-01` | **Bifurcação DP-01** — o motor nosso nasce de um fork do motor leve existente ou do zero? | `GT` (se motor nosso) | ADR com a decisão | [consulta ao usuário](#bifurcacoes) feita e respondida | — | feito |
 | `K-01` | **Base do fork** — licença, o que sai, o que muda, a auditoria de memória do motor e o plano para acompanhar o upstream | `DP-01` (se fork) | `docs/reports/base-do-fork.md`, ADR, cadeia de oráculos do fork em `docs/METHODOLOGY.md` | a licença permite o fork e a redistribuição; lista do que será removido; cada trava de memória (arquivo inteiro no JS, cópias do `writeBuffer`, pool de até 1 GiB, readback de `[B, L, H]`, cálculo em f16, heap +50 MiB em 200 decisões) com evidência e a atividade que a resolve; estado do upstream e plano para acompanhá-lo ([relatório](docs/reports/base-do-fork.md), [ADR 0006](docs/adr/0006-k-01-base-do-fork.md)) | S | feito |
 | `K-02` | **Fork enxuto para modelos de decisão** — só os pacotes que a decisão usa; pesos com embeddings de 8 bits e o resto em FP16, aritmética em f32; cabeça do TS-Ettin no host | `K-01`, `P-03`, `P-04` | `packages/engine` (o fork, com os avisos de licença), conversor em `tools/convert/`, testes de paridade | paridade com a referência nas tolerâncias de G1; primeira visita — runtime, pesos e tokenizador — ≤ 25 MB com o artefato que acerta; `NOTICE` preservado e mudanças marcadas (Apache-2.0) (340 requisições, no Dawn sobre D3D12: FP32 Δp 1,8e-6, FP16 7,6e-4, artefato padrão 9,1e-3 com top-1 de 99,41%; primeira visita de 20,6 MB com brotli; [relatório](docs/reports/motor-de-decisao.md), [ADR 0008](docs/adr/0008-k-02-motor-de-decisao.md)) | L | feito |
-| `K-03` | **Carga sem dupla residência** — pesos em streaming, da rede ou do OPFS, direto para os buffers da GPU, em blocos de 1 a 4 MiB, com integridade por bloco; no Safari, o *staging* do `writeBuffer` fica no processo de GPU, que tem orçamento próprio: blocos pequenos e espera pela fila | `K-02` | módulo de carga em `packages/engine` | pico do heap JS durante a carga ≤ 2 blocos + 16 MiB **[ALVO]**; tensores idênticos, bit a bit, aos da carga de referência; arquivo corrompido rejeitado, com tudo liberado; no iPhone, 10 cargas seguidas na mesma aba sem `Out of memory`, recarga nem `device.lost` | M | a fazer |
-| `K-04` | **Memória fixa e sem vazamento** — arena por sessão, pool limitado, coleta dos `[OPT]` na GPU, uma passada por command buffer, `destroy()` e ociosidade liberando a GPU — no Safari 26.6, a coleta não enxerga a memória de GPU, e só o `destroy()` explícito a devolve | `K-02` | gestor de memória em `packages/engine` | 1.000 decisões com heap JS em ± 1 MiB depois do aquecimento e bytes de GPU constantes; nenhum `GPUBuffer` nem bind group criado por decisão; bytes de GPU vivos = 0 depois de `destroy()`; no iPhone, 5 ciclos `create()` → 200 decisões → `destroy()` na mesma aba e 3 páginas seguidas no mesmo processo, sem `Out of memory` nem recarga | L | a fazer |
+| `K-03` | **Carga sem dupla residência** — pesos em streaming, da rede ou do OPFS, direto para os buffers da GPU, em blocos de 1 a 4 MiB, com integridade por bloco; no Safari, o *staging* do `writeBuffer` fica no processo de GPU, que tem orçamento próprio: blocos pequenos e espera pela fila | `K-02` | módulo de carga em `packages/engine` | pico do heap JS durante a carga ≤ 2 blocos + 16 MiB **[ALVO]**; tensores idênticos, bit a bit, aos da carga de referência; arquivo corrompido rejeitado, com tudo liberado; no iPhone, 10 cargas seguidas na mesma aba sem `Out of memory`, recarga nem `device.lost` (pico de 9,2–9,7 MiB no Node, no Chrome e no emulador Android; bit a bit; bloco corrompido aborta com 0 B vivos; 30 cargas no perfil do iPhone emulado; iPhone real não medido — [relatório](docs/reports/memoria-do-motor.md)) | M | feito |
+| `K-04` | **Memória fixa e sem vazamento** — arena por sessão, pool limitado, coleta dos `[OPT]` na GPU, uma passada por command buffer, `destroy()` e ociosidade liberando a GPU — no Safari 26.6, a coleta não enxerga a memória de GPU, e só o `destroy()` explícito a devolve | `K-02` | gestor de memória em `packages/engine` | 1.000 decisões com heap JS em ± 1 MiB depois do aquecimento e bytes de GPU constantes; nenhum `GPUBuffer` nem bind group criado por decisão; bytes de GPU vivos = 0 depois de `destroy()`; no iPhone, 5 ciclos `create()` → 200 decisões → `destroy()` na mesma aba e 3 páginas seguidas no mesmo processo, sem `Out of memory` nem recarga (1.000 decisões com ±0,06 MiB, 17 → 17 buffers e 64 → 64 bind groups; 3 páginas × 5 ciclos × 1.000 no Chrome e no emulador, perfil do iPhone emulado; iPhone real não medido — [relatório](docs/reports/memoria-do-motor.md)) | L | feito |
 | `K-05` | **`DecisionModel` sobre o fork** — a superfície de `T-05` com o comportamento do Chrome, num Worker onde a WebGPU estiver exposta a workers, com um modelo por página partilhado pelas sessões | `P-02`, `K-03`, `K-04` | `packages/core` | a página de conformidade e a de teste rodam sem alteração sobre a biblioteca e sobre o nativo; `compare_surface.py` sem diferença não justificada; não substitui o `DecisionModel` nativo quando ele existe; a memória não cresce com o número de `create()` | M | a fazer |
 | `P-11` | **Harness de benchmark** — protocolo, página de medição e esquema de relatório, com memória e travas | `P-02`, `P-03` | `bench/harness/`, `bench/schema/report.schema.json` | mede arranque frio, latência quente (p50, p95 e p99 com N ≥ 200), tamanho do bundle, pior frame e memória (heap JS, bytes de GPU, PSS ou RSS onde houver), e quantas sessões seguidas cabem antes da primeira falha; coeficiente de variação do p50 ≤ 10% entre execuções; relatórios validam contra o esquema; roda pelo laboratório de aparelho sem mudança | M | a fazer |
 | `P-12` | **Baseline ONNX Runtime Web** — o mesmo checkpoint em ORT Web (Wasm e WebGPU), sob o mesmo protocolo | `P-04`, `P-11` | `bench/baseline-ort/` | reproduz as probabilidades da referência (`Δp` ≤ 1e-3 em FP32), exportando um ONNX de operadores padrão se o grafo publicado não rodar em WebGPU; relatório no esquema, com versões e hashes fixados — a 1.31.1, porque o repositório-fonte do ONNX Runtime estava fora do ar e a 1.32 não saiu no npm **[REPORTADO, 2026-11-23]**; as travas do iPhone medidas no mesmo protocolo | M | a fazer |
@@ -1153,8 +1167,8 @@ flowchart LR
     K02["K-02 · Fork enxuto para modelos de decisão"]:::done
     L02["L-02 · Carga leve em celular"]:::off
     P08["P-08 · Kernels WGSL v0"]:::off
-    K03["K-03 · Carga sem dupla residência"]:::todo
-    K04["K-04 · Memória fixa e sem vazamento"]:::todo
+    K03["K-03 · Carga sem dupla residência"]:::done
+    K04["K-04 · Memória fixa e sem vazamento"]:::done
     P09["P-09 · Motor nativo ponta a ponta"]:::off
     K05["K-05 · `DecisionModel` sobre o fork"]:::todo
     P10["P-10 · Alvo web"]:::off

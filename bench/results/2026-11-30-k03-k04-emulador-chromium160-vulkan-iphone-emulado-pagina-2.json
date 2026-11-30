@@ -1,0 +1,274 @@
+{
+ "kind": "engine-memory-browser",
+ "startedAt": "2026-11-30T22:21:15.299Z",
+ "page": "http://localhost:8379/engine.html?profile=iphone&loads=10&cycles=5&decisions=1000&rounds=3&name=2026-11-30-k03-k04-emulador-chromium160-vulkan-iphone-emulado&round=2",
+ "options": {
+  "variant": "q8f16",
+  "loads": 10,
+  "cycles": 5,
+  "decisions": 1000,
+  "rounds": 3,
+  "round": 2,
+  "profile": "iphone",
+  "name": "2026-11-30-k03-k04-emulador-chromium160-vulkan-iphone-emulado"
+ },
+ "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Mobile Safari/537.36",
+ "crossOriginIsolated": false,
+ "profile": {
+  "gpuBudgetBytes": 1744830464,
+  "note": "emulated iPhone (Safari 26.6.3, lab 2026-11-22/23): default limits (within the iPhone adapter: 1 GiB buffer and binding, 32 KiB workgroup memory), no optional feature (no subgroups), tab budget 1,664 MiB of GPU (C-01)"
+ },
+ "loads": [
+  {
+   "load": 1,
+   "ms": 872,
+   "heapBase": 42392773,
+   "heapPeakAboveBaseMiB": 0,
+   "gpuWeightBytes": 21514512,
+   "ledgerPeakBytes": 28006544,
+   "ledgerLiveAfterDestroy": 0,
+   "engineLiveAfterDestroy": 0,
+   "lost": null
+  },
+  {
+   "load": 2,
+   "ms": 723,
+   "heapBase": 20699965,
+   "heapPeakAboveBaseMiB": 8.630288124084473,
+   "gpuWeightBytes": 21514512,
+   "ledgerPeakBytes": 28006544,
+   "ledgerLiveAfterDestroy": 0,
+   "engineLiveAfterDestroy": 0,
+   "lost": null
+  },
+  {
+   "load": 3,
+   "ms": 499,
+   "heapBase": 29751867,
+   "heapPeakAboveBaseMiB": 8.59890365600586,
+   "gpuWeightBytes": 21514512,
+   "ledgerPeakBytes": 28006544,
+   "ledgerLiveAfterDestroy": 0,
+   "engineLiveAfterDestroy": 0,
+   "lost": null
+  },
+  {
+   "load": 4,
+   "ms": 519,
+   "heapBase": 38770446,
+   "heapPeakAboveBaseMiB": 8.596805572509766,
+   "gpuWeightBytes": 21514512,
+   "ledgerPeakBytes": 28006544,
+   "ledgerLiveAfterDestroy": 0,
+   "engineLiveAfterDestroy": 0,
+   "lost": null
+  },
+  {
+   "load": 5,
+   "ms": 569,
+   "heapBase": 47786831,
+   "heapPeakAboveBaseMiB": 8.59268569946289,
+   "gpuWeightBytes": 21514512,
+   "ledgerPeakBytes": 28006544,
+   "ledgerLiveAfterDestroy": 0,
+   "engineLiveAfterDestroy": 0,
+   "lost": null
+  },
+  {
+   "load": 6,
+   "ms": 549,
+   "heapBase": 56798958,
+   "heapPeakAboveBaseMiB": 4.351131439208984,
+   "gpuWeightBytes": 21514512,
+   "ledgerPeakBytes": 28006544,
+   "ledgerLiveAfterDestroy": 0,
+   "engineLiveAfterDestroy": 0,
+   "lost": null
+  },
+  {
+   "load": 7,
+   "ms": 456,
+   "heapBase": 20715761,
+   "heapPeakAboveBaseMiB": 8.613341331481934,
+   "gpuWeightBytes": 21514512,
+   "ledgerPeakBytes": 28006544,
+   "ledgerLiveAfterDestroy": 0,
+   "engineLiveAfterDestroy": 0,
+   "lost": null
+  },
+  {
+   "load": 8,
+   "ms": 587,
+   "heapBase": 29749659,
+   "heapPeakAboveBaseMiB": 8.58914566040039,
+   "gpuWeightBytes": 21514512,
+   "ledgerPeakBytes": 28006544,
+   "ledgerLiveAfterDestroy": 0,
+   "engineLiveAfterDestroy": 0,
+   "lost": null
+  },
+  {
+   "load": 9,
+   "ms": 529,
+   "heapBase": 38758260,
+   "heapPeakAboveBaseMiB": 8.591911315917969,
+   "gpuWeightBytes": 21514512,
+   "ledgerPeakBytes": 28006544,
+   "ledgerLiveAfterDestroy": 0,
+   "engineLiveAfterDestroy": 0,
+   "lost": null
+  },
+  {
+   "load": 10,
+   "ms": 460,
+   "heapBase": 47769823,
+   "heapPeakAboveBaseMiB": 8.588386535644531,
+   "gpuWeightBytes": 21514512,
+   "ledgerPeakBytes": 28006544,
+   "ledgerLiveAfterDestroy": 0,
+   "engineLiveAfterDestroy": 0,
+   "lost": null
+  }
+ ],
+ "cycles": [
+  {
+   "cycle": 1,
+   "decisions": 1000,
+   "msPerDecision": 17.77749999999814,
+   "buffersAfterWarm": 0,
+   "bindGroupsAfterWarm": 0,
+   "settledHeapDriftMiB": [
+    -0.000335693359375,
+    0.02957916259765625,
+    0.0298919677734375,
+    0.029987335205078125,
+    0.030208587646484375,
+    0.030178070068359375,
+    0.030178070068359375,
+    0.030483245849609375,
+    0.030452728271484375,
+    0.030467987060546875
+   ],
+   "gpuBytesWarm": 33644688,
+   "gpuBytesEnd": 33644688,
+   "ledgerLiveAfterDestroy": 0,
+   "heapBefore": 11767464,
+   "heapAfter": 13064238,
+   "lost": null
+  },
+  {
+   "cycle": 2,
+   "decisions": 1000,
+   "msPerDecision": 17.864900000001303,
+   "buffersAfterWarm": 0,
+   "bindGroupsAfterWarm": 0,
+   "settledHeapDriftMiB": [
+    -0.000003814697265625,
+    0.00054168701171875,
+    0.00060272216796875,
+    0.00052642822265625,
+    0.000530242919921875,
+    0.06859207153320312,
+    0.068603515625,
+    0.068634033203125,
+    0.068603515625,
+    0.0686187744140625
+   ],
+   "gpuBytesWarm": 33644688,
+   "gpuBytesEnd": 33644688,
+   "ledgerLiveAfterDestroy": 0,
+   "heapBefore": 13067422,
+   "heapAfter": 13138286,
+   "lost": null
+  },
+  {
+   "cycle": 3,
+   "decisions": 1000,
+   "msPerDecision": 18.307800000001677,
+   "buffersAfterWarm": 0,
+   "bindGroupsAfterWarm": 0,
+   "settledHeapDriftMiB": [
+    -0.000019073486328125,
+    0.000102996826171875,
+    0.00017547607421875,
+    0.00009918212890625,
+    0.000102996826171875,
+    0.00008392333984375,
+    0.000072479248046875,
+    0.00011444091796875,
+    0.00008392333984375,
+    0.00009918212890625
+   ],
+   "gpuBytesWarm": 33644688,
+   "gpuBytesEnd": 33644688,
+   "ledgerLiveAfterDestroy": 0,
+   "heapBefore": 13139519,
+   "heapAfter": 12780898,
+   "lost": null
+  },
+  {
+   "cycle": 4,
+   "decisions": 1000,
+   "msPerDecision": 17.42799999999907,
+   "buffersAfterWarm": 0,
+   "bindGroupsAfterWarm": 0,
+   "settledHeapDriftMiB": [
+    -0.00005340576171875,
+    0.06288909912109375,
+    0.06386566162109375,
+    0.06380081176757812,
+    0.06381607055664062,
+    0.06386566162109375,
+    0.06386566162109375,
+    0.06389617919921875,
+    0.06386566162109375,
+    0.06388092041015625
+   ],
+   "gpuBytesWarm": 33644688,
+   "gpuBytesEnd": 33644688,
+   "ledgerLiveAfterDestroy": 0,
+   "heapBefore": 12782100,
+   "heapAfter": 12849362,
+   "lost": null
+  },
+  {
+   "cycle": 5,
+   "decisions": 1000,
+   "msPerDecision": 17.688700000000185,
+   "buffersAfterWarm": 0,
+   "bindGroupsAfterWarm": 0,
+   "settledHeapDriftMiB": [
+    -0.000030517578125,
+    0.000102996826171875,
+    0.000164031982421875,
+    0.000087738037109375,
+    0.000102996826171875,
+    0.000072479248046875,
+    0.000072479248046875,
+    0.000102996826171875,
+    0.000072479248046875,
+    0.000087738037109375
+   ],
+   "gpuBytesWarm": 33644688,
+   "gpuBytesEnd": 33644688,
+   "ledgerLiveAfterDestroy": 0,
+   "heapBefore": 12850633,
+   "heapAfter": 12784618,
+   "lost": null
+  }
+ ],
+ "fatal": null,
+ "adapter": {
+  "vendor": "nvidia",
+  "architecture": "lovelace",
+  "description": ""
+ },
+ "ledger": {
+  "peakBytes": 33644688,
+  "liveBytes": 0,
+  "created": 300,
+  "killed": null
+ },
+ "lost": null,
+ "finishedAt": "2026-11-30T22:23:11.476Z"
+}

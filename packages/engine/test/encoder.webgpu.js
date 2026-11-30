@@ -107,3 +107,24 @@ test('with a manifest, a corrupted block aborts the load and frees every GPU buf
   assert.ok(stats.buffersCreated > 0, 'the load had started');
   assert.equal(stats.liveBytes, 0, 'every buffer freed');
 });
+
+test('the streamed load puts every tensor on the GPU bit for bit', async (t) => {
+  const dev = await device(t);
+  if (!dev) return;
+  const { readAllTensors: readAll } = await import('../src/cpu.js');
+  for (const variant of /** @type {const} */ (['f32', 'f16', 'q8'])) {
+    const bytes = tinyModel(variant);
+    const { encoder } = await loadWebGpuEncoder({ device: dev, spec, source: chunked(bytes, 333) });
+    const gpu = await encoder.readWeights();
+    const { tensors } = await readAll(chunked(bytes, 1 << 20));
+    const plan = encoder.layout;
+    /** @param {Uint8Array} region @param {Uint8Array} want @param {string} what */
+    const same = (region, want, what) => assert.ok(Buffer.from(region).equals(Buffer.from(want)), `${variant}: ${what}`);
+    const bytesOf = (/** @type {string} */ name) => /** @type {{ bytes: Uint8Array }} */ (tensors.get(name)).bytes;
+    same(gpu.emb.subarray(0, plan.emb.bytes), bytesOf(plan.emb.name), 'embeddings');
+    if (plan.scale) same(gpu.scale.subarray(0, plan.scale.bytes), bytesOf(plan.scale.name), 'scales');
+    for (const [name, m] of plan.matrices) same(gpu.mat.subarray(m.offset, m.offset + m.bytes), bytesOf(name), name);
+    for (const [name, slot] of plan.norms) same(gpu.norm.subarray(slot * spec.H * 4, (slot + 1) * spec.H * 4), bytesOf(name), name);
+    encoder.destroy();
+  }
+});

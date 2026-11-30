@@ -95,7 +95,8 @@ test('K-03 and K-04: memory of the engine with TS-Ettin-17M (q8f16)', { timeout:
   const { encoder, extra } = await loadWebGpuEncoder({ device: ctx.device, spec, source: createReadStream(m.weights), manifest: m.manifest });
   const codec = new TsEttinCodec(m.config, new Tokenizer(m.tokenizerJson, m.tokenizerConfig));
   const mdl = createTsEttinModel({ codec, head: new TsEttinHead(extra, spec.H), encoder });
-  const requests = fixtures().corpus.requests.filter((/** @type {any} */ r) => r.apiValid && r.tokens <= 512);
+  const maxTokens = Math.min(512, Number(process.env.SOM_PARITY_MAX_TOKENS ?? Infinity));
+  const requests = fixtures().corpus.requests.filter((/** @type {any} */ r) => r.apiValid && r.tokens <= maxTokens);
   const compiled = requests.map((/** @type {any} */ r) => mdl.compile(r.question));
   // Warm-up: every request once, so the arena reaches its size and the code its steady state.
   for (let i = 0; i < requests.length; i += 1) await mdl.score([compiled[i]], requests[i].input);

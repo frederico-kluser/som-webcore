@@ -1,0 +1,301 @@
+{
+  "kind": "engine-memory-browser",
+  "startedAt": "2026-11-30T22:17:27.182Z",
+  "page": "http://localhost:8379/engine.html?profile=iphone&loads=10&cycles=5&decisions=1000&rounds=3&name=2026-11-30-k03-k04-chrome-canary-d3d12-iphone-emulado&round=3",
+  "options": {
+    "variant": "q8f16",
+    "loads": 10,
+    "cycles": 5,
+    "decisions": 1000,
+    "rounds": 3,
+    "round": 3,
+    "profile": "iphone",
+    "name": "2026-11-30-k03-k04-chrome-canary-d3d12-iphone-emulado"
+  },
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+  "crossOriginIsolated": false,
+  "profile": {
+    "gpuBudgetBytes": 1744830464,
+    "note": "emulated iPhone (Safari 26.6.3, lab 2026-11-22/23): default limits (within the iPhone adapter: 1 GiB buffer and binding, 32 KiB workgroup memory), no optional feature (no subgroups), tab budget 1,664 MiB of GPU (C-01)"
+  },
+  "loads": [
+    {
+      "load": 1,
+      "ms": 149,
+      "heapBase": 39227665,
+      "heapPeakAboveBaseMiB": 0,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 2,
+      "ms": 115,
+      "heapBase": 34223129,
+      "heapPeakAboveBaseMiB": 9.014354705810547,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 3,
+      "ms": 88,
+      "heapBase": 43680874,
+      "heapPeakAboveBaseMiB": 9.000850677490234,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 4,
+      "ms": 178,
+      "heapBase": 53120909,
+      "heapPeakAboveBaseMiB": 8.991443634033203,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 5,
+      "ms": 159,
+      "heapBase": 12152070,
+      "heapPeakAboveBaseMiB": 9.68763542175293,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 6,
+      "ms": 113,
+      "heapBase": 22318934,
+      "heapPeakAboveBaseMiB": 8.990245819091797,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 7,
+      "ms": 143,
+      "heapBase": 31756442,
+      "heapPeakAboveBaseMiB": 9.038402557373047,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 8,
+      "ms": 167,
+      "heapBase": 41236048,
+      "heapPeakAboveBaseMiB": 9.026924133300781,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 9,
+      "ms": 112,
+      "heapBase": 50705680,
+      "heapPeakAboveBaseMiB": 9.004310607910156,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 10,
+      "ms": 103,
+      "heapBase": 60149674,
+      "heapPeakAboveBaseMiB": 8.9866943359375,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    }
+  ],
+  "cycles": [
+    {
+      "cycle": 1,
+      "decisions": 1000,
+      "msPerDecision": 15.770699999988079,
+      "buffersAfterWarm": 0,
+      "bindGroupsAfterWarm": 0,
+      "settledHeapDriftMiB": [
+        0.0229644775390625,
+        0.0233612060546875,
+        0.024383544921875,
+        0.024524688720703125,
+        0.025829315185546875,
+        0.030635833740234375,
+        0.030635833740234375,
+        0.030803680419921875,
+        0.030773162841796875,
+        0.031063079833984375
+      ],
+      "gpuBytesWarm": 33644688,
+      "gpuBytesEnd": 33644688,
+      "ledgerLiveAfterDestroy": 0,
+      "heapBefore": 69575062,
+      "heapAfter": 12977975,
+      "lost": null
+    },
+    {
+      "cycle": 2,
+      "decisions": 1000,
+      "msPerDecision": 15.897000000029802,
+      "buffersAfterWarm": 0,
+      "bindGroupsAfterWarm": 0,
+      "settledHeapDriftMiB": [
+        -0.000072479248046875,
+        0.00006103515625,
+        0.0001220703125,
+        0.0000457763671875,
+        -0.0013275146484375,
+        -0.0013580322265625,
+        -0.0013580322265625,
+        -0.0013275146484375,
+        -0.0013580322265625,
+        -0.0013427734375
+      ],
+      "gpuBytesWarm": 33644688,
+      "gpuBytesEnd": 33644688,
+      "ledgerLiveAfterDestroy": 0,
+      "heapBefore": 12981158,
+      "heapAfter": 12978179,
+      "lost": null
+    },
+    {
+      "cycle": 3,
+      "decisions": 1000,
+      "msPerDecision": 16.1185000000298,
+      "buffersAfterWarm": 0,
+      "bindGroupsAfterWarm": 0,
+      "settledHeapDriftMiB": [
+        -0.00005340576171875,
+        0.000080108642578125,
+        0.000141143798828125,
+        0.000682830810546875,
+        0.000698089599609375,
+        0.000667572021484375,
+        0.000667572021484375,
+        0.000698089599609375,
+        0.000667572021484375,
+        0.000682830810546875
+      ],
+      "gpuBytesWarm": 33644688,
+      "gpuBytesEnd": 33644688,
+      "ledgerLiveAfterDestroy": 0,
+      "heapBefore": 12979411,
+      "heapAfter": 12979931,
+      "lost": null
+    },
+    {
+      "cycle": 4,
+      "decisions": 1000,
+      "msPerDecision": 15.92,
+      "buffersAfterWarm": 0,
+      "bindGroupsAfterWarm": 0,
+      "settledHeapDriftMiB": [
+        -0.000110626220703125,
+        0.00002288818359375,
+        0.00008392333984375,
+        0.00000762939453125,
+        0.00002288818359375,
+        -0.00000762939453125,
+        -0.00000762939453125,
+        0.00002288818359375,
+        -0.00000762939453125,
+        0.00000762939453125
+      ],
+      "gpuBytesWarm": 33644688,
+      "gpuBytesEnd": 33644688,
+      "ledgerLiveAfterDestroy": 0,
+      "heapBefore": 12981132,
+      "heapAfter": 12984151,
+      "lost": null
+    },
+    {
+      "cycle": 5,
+      "decisions": 1000,
+      "msPerDecision": 18.48589999997616,
+      "buffersAfterWarm": 0,
+      "bindGroupsAfterWarm": 0,
+      "settledHeapDriftMiB": [
+        -0.0001220703125,
+        0.000011444091796875,
+        0.000072479248046875,
+        -0.001766204833984375,
+        -0.00176239013671875,
+        -0.001781463623046875,
+        -0.00179290771484375,
+        -0.00176239013671875,
+        -0.001781463623046875,
+        -0.001766204833984375
+      ],
+      "gpuBytesWarm": 33644688,
+      "gpuBytesEnd": 33644688,
+      "ledgerLiveAfterDestroy": 0,
+      "heapBefore": 12985433,
+      "heapAfter": 12983815,
+      "lost": null
+    }
+  ],
+  "fatal": null,
+  "adapter": {
+    "vendor": "intel",
+    "architecture": "gen-12lp",
+    "description": ""
+  },
+  "ledger": {
+    "peakBytes": 33644688,
+    "liveBytes": 0,
+    "created": 300,
+    "killed": null
+  },
+  "lost": null,
+  "finishedAt": "2026-11-30T22:19:05.082Z",
+  "browser": {
+    "name": "canary",
+    "executable": "C:\\Users\\kluse\\AppData\\Local\\Google\\Chrome SxS\\Application\\chrome.exe",
+    "flags": [
+      "--remote-debugging-port=9333",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--mute-audio",
+      "--enable-precise-memory-info",
+      "--js-flags=--expose-gc"
+    ],
+    "headless": false
+  },
+  "desktopMemory": {
+    "method": "RSS (ps) of the browser process started by the runner and of every process under it, every 500 ms, bytes, keyed <kind>#<pid> (kind from Chrome's --type= switch)",
+    "rootPid": 46312,
+    "samples": [],
+    "footprint": null,
+    "peaks": {
+      "rss": {},
+      "footprint": {},
+      "footprintLifetimePeak": {}
+    }
+  }
+}

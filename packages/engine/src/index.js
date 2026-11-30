@@ -9,4 +9,4 @@ export { erf, gelu, layerNormInPlace, ropeTables } from './math.js';
 export { detectPrefix, layerMatrixShapes, modernBertSpec, normSlots, planWeights } from './modernbert.js';
 export { createTsEttinModel, NOUL_FALSE_DEFAULT, quotaError, TsEttinCodec, TsEttinHead } from './models/ts-ettin.js';
 export { chunksOf, DTYPE_BYTES, parseHeader, readSafetensors } from './safetensors.js';
-export { DRAIN_EVERY, loadWebGpuEncoder, UPLOAD_BLOCK, WebGpuEncoder } from './webgpu/encoder.js';
+export { DRAIN_EVERY, loadWebGpuEncoder, MAX_IN_FLIGHT, UPLOAD_BLOCK, WebGpuEncoder } from './webgpu/encoder.js';

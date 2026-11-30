@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engine memory bench</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "@huggingface/tokenizers": "/node_modules/@huggingface/tokenizers/dist/tokenizers.min.mjs"
+    }
+  }
+  </script>
+  <style>body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; } pre { white-space: pre-wrap; font-size: 12px; }</style>
+</head>
+<body>
+  <h1>Engine memory bench (K-03, K-04)</h1>
+  <p>Loads the decision engine (<code>packages/engine</code>) with TS-Ettin-17M again and again, then runs cycles of load → decisions → <code>destroy()</code>, and posts the JSON. <code>?profile=iphone</code> runs under the iPhone's measured WebGPU limits and tab budget (ADR 0007).</p>
+  <pre id="out">running…</pre>
+  <script type="module" src="engine-bench.js"></script>
+</body>
+</html>

@@ -39,6 +39,8 @@ const MAP_MODE_READ = 0x01;
 export const UPLOAD_BLOCK = 1 << 20;
 /** Wait for the queue after this many bytes written, so staging memory does not pile up (K-03). */
 export const DRAIN_EVERY = 64 << 20;
+/** Command buffers (one per sequence) queued before waiting for the GPU (K-04). */
+export const MAX_IN_FLIGHT = 2;
 
 /**
  * @typedef {object} EncoderStats
@@ -160,10 +162,10 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
         plan = planWeights(spec, h);
         metadata = h.metadata;
         total = h.dataOffset + h.dataBytes;
-        weights.mat = alloc.make(plan.matrixBytes, STORAGE | COPY_DST, 'weights: layer matrices');
-        weights.norm = alloc.make(plan.normBytes, STORAGE | COPY_DST, 'weights: norms');
-        weights.emb = alloc.make(plan.emb.bytes, STORAGE | COPY_DST, 'weights: token embeddings');
-        if (plan.scale) weights.scale = alloc.make(plan.scale.bytes, STORAGE | COPY_DST, 'weights: embedding scales');
+        weights.mat = alloc.make(plan.matrixBytes, STORAGE | COPY_DST | COPY_SRC, 'weights: layer matrices');
+        weights.norm = alloc.make(plan.normBytes, STORAGE | COPY_DST | COPY_SRC, 'weights: norms');
+        weights.emb = alloc.make(plan.emb.bytes, STORAGE | COPY_DST | COPY_SRC, 'weights: token embeddings');
+        if (plan.scale) weights.scale = alloc.make(plan.scale.bytes, STORAGE | COPY_DST | COPY_SRC, 'weights: embedding scales');
         stats.weightBytes = stats.liveBytes;
         for (const t of plan.extra) extra.set(t.name, { dtype: t.dtype, shape: t.shape, bytes: new Uint8Array(t.bytes) });
         delivered = h.dataOffset;
@@ -426,6 +428,9 @@ export class WebGpuEncoder {
       dev.queue.submit([enc.finish()]);
       this.#stats.submits += 1;
       this.#stats.sequences += 1;
+      // At most MAX_IN_FLIGHT command buffers queued: WebKit neither joins command buffers nor
+      // passes, and a long run of submits can stall its queue (ROADMAP §6.2, decision 9).
+      if ((i + 1) % MAX_IN_FLIGHT === 0 && i + 1 < sequences.length) await dev.queue.onSubmittedWorkDone();
     }
     const bytes = base * s.H * 4;
     await this.#fixed.staging.mapAsync(MAP_MODE_READ, 0, bytes);
@@ -434,6 +439,32 @@ export class WebGpuEncoder {
     this.#fixed.staging.unmap();
     if (this.#loss.message) throw new Error(`the GPU device was lost: ${this.#loss.message}`);
     return out;
+  }
+
+  /**
+   * The weight buffers as the GPU holds them, read back (tests: the streamed load must give the
+   * same bytes as the file). Not for production use: it allocates staging buffers.
+   * @returns {Promise<Record<string, Uint8Array>>}
+   */
+  async readWeights() {
+    /** @type {Record<string, Uint8Array>} */
+    const out = {};
+    for (const [name, buffer] of Object.entries(this.#w)) {
+      const staging = this.#device.createBuffer({ size: buffer.size, usage: MAP_READ | COPY_DST });
+      const enc = this.#device.createCommandEncoder();
+      enc.copyBufferToBuffer(buffer, 0, staging, 0, buffer.size);
+      this.#device.queue.submit([enc.finish()]);
+      await staging.mapAsync(MAP_MODE_READ);
+      out[name] = new Uint8Array(staging.getMappedRange().slice(0));
+      staging.unmap();
+      staging.destroy();
+    }
+    return out;
+  }
+
+  /** Where each weight tensor sits in the weight buffers (tests). */
+  get layout() {
+    return this.#plan;
   }
 
   /** Frees every GPU buffer of the encoder (weights, arena, fixed buffers). Idempotent. */

@@ -1,0 +1,959 @@
+{
+  "kind": "engine-memory-browser",
+  "startedAt": "2026-11-30T22:23:11.589Z",
+  "page": "http://localhost:8379/engine.html?profile=iphone&loads=10&cycles=5&decisions=1000&rounds=3&name=2026-11-30-k03-k04-emulador-chromium160-vulkan-iphone-emulado&round=3",
+  "options": {
+    "variant": "q8f16",
+    "loads": 10,
+    "cycles": 5,
+    "decisions": 1000,
+    "rounds": 3,
+    "round": 3,
+    "profile": "iphone",
+    "name": "2026-11-30-k03-k04-emulador-chromium160-vulkan-iphone-emulado"
+  },
+  "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Mobile Safari/537.36",
+  "crossOriginIsolated": false,
+  "profile": {
+    "gpuBudgetBytes": 1744830464,
+    "note": "emulated iPhone (Safari 26.6.3, lab 2026-11-22/23): default limits (within the iPhone adapter: 1 GiB buffer and binding, 32 KiB workgroup memory), no optional feature (no subgroups), tab budget 1,664 MiB of GPU (C-01)"
+  },
+  "loads": [
+    {
+      "load": 1,
+      "ms": 722,
+      "heapBase": 42576440,
+      "heapPeakAboveBaseMiB": 0,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 2,
+      "ms": 696,
+      "heapBase": 20690005,
+      "heapPeakAboveBaseMiB": 8.633946418762207,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 3,
+      "ms": 817,
+      "heapBase": 29745743,
+      "heapPeakAboveBaseMiB": 8.635852813720703,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 4,
+      "ms": 744,
+      "heapBase": 38803066,
+      "heapPeakAboveBaseMiB": 8.62460708618164,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 5,
+      "ms": 737,
+      "heapBase": 47848591,
+      "heapPeakAboveBaseMiB": 8.613021850585938,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 6,
+      "ms": 386,
+      "heapBase": 11769310,
+      "heapPeakAboveBaseMiB": 8.60702133178711,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 7,
+      "ms": 552,
+      "heapBase": 20798475,
+      "heapPeakAboveBaseMiB": 8.58987045288086,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 8,
+      "ms": 612,
+      "heapBase": 29807774,
+      "heapPeakAboveBaseMiB": 8.595417022705078,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 9,
+      "ms": 588,
+      "heapBase": 38822951,
+      "heapPeakAboveBaseMiB": 8.60906982421875,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    },
+    {
+      "load": 10,
+      "ms": 535,
+      "heapBase": 47852506,
+      "heapPeakAboveBaseMiB": 4.327785491943359,
+      "gpuWeightBytes": 21514512,
+      "ledgerPeakBytes": 28006544,
+      "ledgerLiveAfterDestroy": 0,
+      "engineLiveAfterDestroy": 0,
+      "lost": null
+    }
+  ],
+  "cycles": [
+    {
+      "cycle": 1,
+      "decisions": 1000,
+      "msPerDecision": 17.797799999999814,
+      "buffersAfterWarm": 0,
+      "bindGroupsAfterWarm": 0,
+      "settledHeapDriftMiB": [
+        -0.000377655029296875,
+        0.02941131591796875,
+        0.029506683349609375,
+        0.03037261962890625,
+        0.03052520751953125,
+        0.03058624267578125,
+        0.03058624267578125,
+        0.03061676025390625,
+        0.03072357177734375,
+        0.03073883056640625
+      ],
+      "gpuBytesWarm": 33644688,
+      "gpuBytesEnd": 33644688,
+      "ledgerLiveAfterDestroy": 0,
+      "heapBefore": 20721417,
+      "heapAfter": 13053098,
+      "lost": null
+    },
+    {
+      "cycle": 2,
+      "decisions": 1000,
+      "msPerDecision": 17.544800000000745,
+      "buffersAfterWarm": 0,
+      "bindGroupsAfterWarm": 0,
+      "settledHeapDriftMiB": [
+        -0.0000152587890625,
+        0.000118255615234375,
+        0.000179290771484375,
+        0.000102996826171875,
+        0.000118255615234375,
+        0.0685577392578125,
+        0.0685577392578125,
+        0.0685882568359375,
+        0.0685577392578125,
+        0.068572998046875
+      ],
+      "gpuBytesWarm": 33644688,
+      "gpuBytesEnd": 33644688,
+      "ledgerLiveAfterDestroy": 0,
+      "heapBefore": 13056282,
+      "heapAfter": 13126930,
+      "lost": null
+    },
+    {
+      "cycle": 3,
+      "decisions": 1000,
+      "msPerDecision": 18.128799999998883,
+      "buffersAfterWarm": 0,
+      "bindGroupsAfterWarm": 0,
+      "settledHeapDriftMiB": [
+        -0.000019073486328125,
+        0.00011444091796875,
+        0.00017547607421875,
+        0.00009918212890625,
+        0.00011444091796875,
+        0.00008392333984375,
+        0.00008392333984375,
+        0.00011444091796875,
+        0.00008392333984375,
+        0.00009918212890625
+      ],
+      "gpuBytesWarm": 33644688,
+      "gpuBytesEnd": 33644688,
+      "ledgerLiveAfterDestroy": 0,
+      "heapBefore": 13128163,
+      "heapAfter": 12768722,
+      "lost": null
+    },
+    {
+      "cycle": 4,
+      "decisions": 1000,
+      "msPerDecision": 17.650200000002048,
+      "buffersAfterWarm": 0,
+      "bindGroupsAfterWarm": 0,
+      "settledHeapDriftMiB": [
+        -0.000064849853515625,
+        0.06288909912109375,
+        0.06296157836914062,
+        0.06288528442382812,
+        0.06288909912109375,
+        0.06287002563476562,
+        0.06287002563476562,
+        0.06290054321289062,
+        0.06287002563476562,
+        0.06288528442382812
+      ],
+      "gpuBytesWarm": 33644688,
+      "gpuBytesEnd": 33644688,
+      "ledgerLiveAfterDestroy": 0,
+      "heapBefore": 12769924,
+      "heapAfter": 12835998,
+      "lost": null
+    },
+    {
+      "cycle": 5,
+      "decisions": 1000,
+      "msPerDecision": 17.757900000001303,
+      "buffersAfterWarm": 0,
+      "bindGroupsAfterWarm": 0,
+      "settledHeapDriftMiB": [
+        -0.000030517578125,
+        0.000102996826171875,
+        0.000164031982421875,
+        0.0000762939453125,
+        0.000102996826171875,
+        0.000072479248046875,
+        0.000072479248046875,
+        0.000820159912109375,
+        0.0007781982421875,
+        0.00079345703125
+      ],
+      "gpuBytesWarm": 33644688,
+      "gpuBytesEnd": 33644688,
+      "ledgerLiveAfterDestroy": 0,
+      "heapBefore": 12837269,
+      "heapAfter": 12772190,
+      "lost": null
+    }
+  ],
+  "fatal": null,
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "lovelace",
+    "description": ""
+  },
+  "ledger": {
+    "peakBytes": 33644688,
+    "liveBytes": 0,
+    "created": 300,
+    "killed": null
+  },
+  "lost": null,
+  "finishedAt": "2026-11-30T22:25:08.843Z",
+  "device": {
+    "serial": "emulator-5554",
+    "emulatorCommandLine": "C:\\Users\\kluse\\AppData\\Local\\Android\\Sdk\\emulator\\qemu\\windows-x86_64\\qemu-system-x86_64.exe -avd jev_playstore_36 -port 5554 -no-boot-anim -no-snapshot -accel on -netfast -no-metrics -no-audio -gpu host -feature Vulkan,GLDirectMem",
+    "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "androidRelease": "16",
+    "sdk": "36",
+    "model": "sdk_gphone64_x86_64",
+    "emulatorGpuMode": null,
+    "vulkan": "ranchu",
+    "chrome": "160.0.8195.0",
+    "chromeFlags": "--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist --enable-precise-memory-info --js-flags=--expose-gc",
+    "chromeDataCleared": true
+  },
+  "androidMemory": {
+    "method": "dumpsys meminfo --package org.chromium.chrome (Total PSS by process), bytes",
+    "samples": [
+      {
+        "t": 0,
+        "pss": {}
+      },
+      {
+        "t": 5439,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 79085568,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_2#8796": 29182976,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_0#8683": 35190784,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 44865536,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 125173760,
+          "org.chromium.chrome#8595": 168511488
+        }
+      },
+      {
+        "t": 10421,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 77962240,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_2#8796": 30314496,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_0#8683": 36320256,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 45925376,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 113838080,
+          "org.chromium.chrome#8595": 150535168
+        }
+      },
+      {
+        "t": 15375,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 78656512,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_2#8796": 29507584,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_0#8683": 36005888,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 44909568,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 91663360,
+          "org.chromium.chrome#8595": 137280512
+        }
+      },
+      {
+        "t": 20206,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 77847552,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_2#8796": 29510656,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_0#8683": 36013056,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 44908544,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 91851776,
+          "org.chromium.chrome#8595": 137083904
+        }
+      },
+      {
+        "t": 25089,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 77859840,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_2#8796": 29511680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_0#8683": 36014080,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 44909568,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 91721728,
+          "org.chromium.chrome#8595": 137018368
+        }
+      },
+      {
+        "t": 30033,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 77859840,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_2#8796": 29510656,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_0#8683": 36013056,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 44908544,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 91806720,
+          "org.chromium.chrome#8595": 137014272
+        }
+      },
+      {
+        "t": 35401,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 80079872,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_2#8796": 34375680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50811904,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 102046720,
+          "org.chromium.chrome#8595": 141171712
+        }
+      },
+      {
+        "t": 40243,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 80088064,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_2#8796": 34375680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50816000,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 102120448,
+          "org.chromium.chrome#8595": 141089792
+        }
+      },
+      {
+        "t": 45109,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 80088064,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_2#8796": 34375680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50811904,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 100604928,
+          "org.chromium.chrome#8595": 141077504
+        }
+      },
+      {
+        "t": 50446,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 80088064,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_2#8796": 34375680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50811904,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 100490240,
+          "org.chromium.chrome#8595": 141077504
+        }
+      },
+      {
+        "t": 55330,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 80126976,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_2#8796": 34375680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50811904,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 101057536,
+          "org.chromium.chrome#8595": 141147136
+        }
+      },
+      {
+        "t": 60208,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 80112640,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_2#8796": 34375680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50811904,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 101043200,
+          "org.chromium.chrome#8595": 141155328
+        }
+      },
+      {
+        "t": 65081,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 81335296,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59546624,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 107276288,
+          "org.chromium.chrome#8595": 147372032
+        }
+      },
+      {
+        "t": 70502,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 80897024,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59551744,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 107486208,
+          "org.chromium.chrome#8595": 144336896
+        }
+      },
+      {
+        "t": 75332,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 81624064,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59551744,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 107058176,
+          "org.chromium.chrome#8595": 144548864
+        }
+      },
+      {
+        "t": 80168,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 81024000,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59555840,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 107555840,
+          "org.chromium.chrome#8595": 144454656
+        }
+      },
+      {
+        "t": 85470,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 81024000,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59559936,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 107936768,
+          "org.chromium.chrome#8595": 158327808
+        }
+      },
+      {
+        "t": 90269,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 80819200,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59559936,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 107817984,
+          "org.chromium.chrome#8595": 158663680
+        }
+      },
+      {
+        "t": 95031,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 81548288,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59564032,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 107355136,
+          "org.chromium.chrome#8595": 157713408
+        }
+      },
+      {
+        "t": 100344,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 81576960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59564032,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 107789312,
+          "org.chromium.chrome#8595": 157656064
+        }
+      },
+      {
+        "t": 105213,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 76743680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59564032,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 103091200,
+          "org.chromium.chrome#8595": 157266944
+        }
+      },
+      {
+        "t": 110030,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 76743680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59564032,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 103123968,
+          "org.chromium.chrome#8595": 157258752
+        }
+      },
+      {
+        "t": 115345,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 76743680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59564032,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 102988800,
+          "org.chromium.chrome#8595": 157279232
+        }
+      },
+      {
+        "t": 120205,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 79476736,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_28#9610": 33873920,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50843648,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 129599488,
+          "org.chromium.chrome#8595": 157067264
+        }
+      },
+      {
+        "t": 125085,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 78092288,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_28#9610": 35143680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50873344,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 128712704,
+          "org.chromium.chrome#8595": 153587712
+        }
+      },
+      {
+        "t": 130462,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 77090816,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_28#9610": 34344960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50859008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 114026496,
+          "org.chromium.chrome#8595": 153535488
+        }
+      },
+      {
+        "t": 135386,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 76869632,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_28#9610": 34344960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50859008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 114059264,
+          "org.chromium.chrome#8595": 153527296
+        }
+      },
+      {
+        "t": 140240,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 76869632,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_28#9610": 34344960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50859008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 113907712,
+          "org.chromium.chrome#8595": 153527296
+        }
+      },
+      {
+        "t": 145063,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 76869632,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_28#9610": 34344960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50859008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 113973248,
+          "org.chromium.chrome#8595": 154117120
+        }
+      },
+      {
+        "t": 150463,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 77643776,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_28#9610": 34344960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50859008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 113547264,
+          "org.chromium.chrome#8595": 153527296
+        }
+      },
+      {
+        "t": 155321,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 76840960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_28#9610": 34344960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50859008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 113379328,
+          "org.chromium.chrome#8595": 153535488
+        }
+      },
+      {
+        "t": 160163,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 76840960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_28#9610": 34344960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50859008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 112433152,
+          "org.chromium.chrome#8595": 153527296
+        }
+      },
+      {
+        "t": 165009,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 76845056,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_28#9610": 34344960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50859008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 112744448,
+          "org.chromium.chrome#8595": 153527296
+        }
+      },
+      {
+        "t": 170389,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 77631488,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_28#9610": 34344960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50859008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 115423232,
+          "org.chromium.chrome#8595": 153699328
+        }
+      },
+      {
+        "t": 175290,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 76742656,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_28#9610": 34344960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50859008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 115349504,
+          "org.chromium.chrome#8595": 153527296
+        }
+      },
+      {
+        "t": 180125,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 79440896,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59534336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 123090944,
+          "org.chromium.chrome#8595": 156982272
+        }
+      },
+      {
+        "t": 185435,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 79432704,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59534336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 123021312,
+          "org.chromium.chrome#8595": 156904448
+        }
+      },
+      {
+        "t": 190297,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 84366336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59534336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 127610880,
+          "org.chromium.chrome#8595": 157060096
+        }
+      },
+      {
+        "t": 195123,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83926016,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59534336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 127051776,
+          "org.chromium.chrome#8595": 157064192
+        }
+      },
+      {
+        "t": 200454,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83594240,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59534336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 127772672,
+          "org.chromium.chrome#8595": 156875776
+        }
+      },
+      {
+        "t": 205283,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83594240,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59534336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 127285248,
+          "org.chromium.chrome#8595": 156875776
+        }
+      },
+      {
+        "t": 210089,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83594240,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59534336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 127498240,
+          "org.chromium.chrome#8595": 156875776
+        }
+      },
+      {
+        "t": 215439,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83508224,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59534336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 127117312,
+          "org.chromium.chrome#8595": 156892160
+        }
+      },
+      {
+        "t": 220329,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83512320,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59534336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 127186944,
+          "org.chromium.chrome#8595": 156879872
+        }
+      },
+      {
+        "t": 225120,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83516416,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59534336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 127133696,
+          "org.chromium.chrome#8595": 156879872
+        }
+      },
+      {
+        "t": 230456,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83520512,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 59534336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 127059968,
+          "org.chromium.chrome#8595": 156748800
+        }
+      },
+      {
+        "t": 235325,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 77777920,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_29#9844": 33312768,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50868224,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 163261440,
+          "org.chromium.chrome#8595": 157326336
+        }
+      },
+      {
+        "t": 240222,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 79531008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_29#9844": 34540544,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50868224,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 148091904,
+          "org.chromium.chrome#8595": 153775104
+        }
+      },
+      {
+        "t": 245103,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 79617024,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_29#9844": 34304000,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50845696,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 131515392,
+          "org.chromium.chrome#8595": 153567232
+        }
+      },
+      {
+        "t": 250023,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 78521344,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_29#9844": 34308096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50845696,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 131716096,
+          "org.chromium.chrome#8595": 153559040
+        }
+      },
+      {
+        "t": 255422,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 78525440,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_29#9844": 34308096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50845696,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 131818496,
+          "org.chromium.chrome#8595": 153559040
+        }
+      },
+      {
+        "t": 260369,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 78525440,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_29#9844": 34308096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50845696,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 131904512,
+          "org.chromium.chrome#8595": 153559040
+        }
+      },
+      {
+        "t": 265208,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 81351680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_29#9844": 34308096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50845696,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 131261440,
+          "org.chromium.chrome#8595": 153710592
+        }
+      },
+      {
+        "t": 270025,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 81409024,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_29#9844": 34308096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50845696,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 130573312,
+          "org.chromium.chrome#8595": 153559040
+        }
+      },
+      {
+        "t": 275424,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 80610304,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_29#9844": 34308096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50845696,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 130708480,
+          "org.chromium.chrome#8595": 153600000
+        }
+      },
+      {
+        "t": 280293,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 80610304,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_29#9844": 34308096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50845696,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 130974720,
+          "org.chromium.chrome#8595": 153526272
+        }
+      },
+      {
+        "t": 285180,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 81361920,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_29#9844": 34308096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50845696,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 130063360,
+          "org.chromium.chrome#8595": 153526272
+        }
+      },
+      {
+        "t": 290038,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 80524288,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_29#9844": 34308096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 50845696,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 130229248,
+          "org.chromium.chrome#8595": 153526272
+        }
+      },
+      {
+        "t": 295357,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83670016,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 60451840,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 138891264,
+          "org.chromium.chrome#8595": 159300608
+        }
+      },
+      {
+        "t": 300187,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83988480,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 60451840,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 138891264,
+          "org.chromium.chrome#8595": 159280128
+        }
+      },
+      {
+        "t": 305018,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83316736,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 60444672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 139171840,
+          "org.chromium.chrome#8595": 157376512
+        }
+      },
+      {
+        "t": 310365,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 84099072,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 60444672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 138938368,
+          "org.chromium.chrome#8595": 157343744
+        }
+      },
+      {
+        "t": 315219,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83451904,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 60444672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 139061248,
+          "org.chromium.chrome#8595": 157343744
+        }
+      },
+      {
+        "t": 320046,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83329024,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 60444672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 138577920,
+          "org.chromium.chrome#8595": 157175808
+        }
+      },
+      {
+        "t": 325389,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83329024,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 60444672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 138758144,
+          "org.chromium.chrome#8595": 157175808
+        }
+      },
+      {
+        "t": 330230,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 84066304,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 60444672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 138913792,
+          "org.chromium.chrome#8595": 157310976
+        }
+      },
+      {
+        "t": 335056,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83329024,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 60444672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 138274816,
+          "org.chromium.chrome#8595": 157163520
+        }
+      },
+      {
+        "t": 340352,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83329024,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 60444672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 138221568,
+          "org.chromium.chrome#8595": 157163520
+        }
+      },
+      {
+        "t": 345196,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#8707": 83329024,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_3#8826": 60444672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8595_1#8749": 138618880,
+          "org.chromium.chrome#8595": 157155328
+        }
+      }
+    ]
+  }
+}
