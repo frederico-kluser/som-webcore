@@ -36,6 +36,7 @@ python3 -m unittest discover -s tests/tools -v                # o corpus e os ha
 | `boolean/` | 15 perguntas em cada idioma |
 | `length/` | sequências de 16 a 1.024 tokens, com o comprimento exato atingido pelo construtor |
 | `unicode/` | emoji, sequências ZWJ, bandeiras, letras matemáticas, CJK extensão B, gótico, símbolos musicais e acentos combinados |
+| `structured/` | estado estruturado: objetos em JSON compacto com chaves ordenadas, como o `dinah.py` os renderiza |
 | `model/` | instruções vazias e entrada vazia (o mínimo, 8 tokens), que a API recusa e o modelo aceita |
 
 A tradução de cada pergunta para o formato do modelo é a da [RFC-0001, seção 3.1](../../docs/rfcs/0001-decision-contract.md#31-ts-ettin-o-dinahpy-do-checkpoint); o decodificador, o do Chrome (seção 2.2).

@@ -10,6 +10,7 @@ sequence. The corpus contains:
   length    total sequences from 8 to 1,024 tokens (the exact length is a target the builder hits)
   unicode   characters outside the BMP (emoji, ZWJ sequences, flags, mathematical letters, CJK
             extension B, Gothic, musical symbols) and combining marks, in prompts, options and inputs
+  structured  state as compact JSON with sorted keys (dinah.py renders objects that way)
   model     requests the API never sends (empty instructions, empty input), for the model level only
 
 Lengths are counted with the pinned tokenizer, exactly as dinah.py builds the sequence. The
@@ -341,6 +342,23 @@ def unicode_requests():
     return out
 
 
+def structured_requests():
+    """State as compact JSON with sorted keys, as dinah.py renders objects (METHODOLOGY §6, golden corpus)."""
+    import json as _json
+
+    def state(obj):
+        return _json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+    out = []
+    order = {"cliente": "Ana", "pedido": 48213, "itens": [{"sku": "LQ-200", "qtd": 1}], "status": "entregue com avaria", "valor": 349.9}
+    out.append(request("structured/pt/pedido", "pt", "choice", "Qual setor deve atender este pedido?", state(order), options_of(CHOICE_LISTS["pt"][0][1][:4]), ("structured",)))
+    out.append(request("structured/pt/urgencia", "pt", "score", "De 1 (baixa) a 5 (alta), qual a urgência deste chamado?", state({"chamado": 77, "texto": "sem luz desde ontem", "idoso_em_casa": True}), None, ("structured",)))
+    ticket = {"customer": "Bob", "plan": "pro", "messages": ["app crashes on login", "still broken after update"], "days_open": 6}
+    out.append(request("structured/en/ticket", "en", "boolean", "Is the customer likely to cancel?", state(ticket), None, ("structured",)))
+    out.append(request("structured/en/listing", "en", "choice", "Which team should handle this message?", state({"listing": "2br flat", "issue": "leak in garage", "manager_replied": False}), options_of(CHOICE_LISTS["en"][0][1][:9]), ("structured",)))
+    return out
+
+
 def model_level_requests():
     """Requests the Decisions API rejects (blank prompt or input) but the model format accepts."""
     out = []
@@ -356,7 +374,7 @@ def model_level_requests():
 
 def build(directory: Path) -> dict:
     tokens = Tokens(directory)
-    requests = bench_requests() + choice_requests() + score_requests() + boolean_requests() + length_requests(tokens) + unicode_requests() + model_level_requests()
+    requests = bench_requests() + choice_requests() + score_requests() + boolean_requests() + length_requests(tokens) + unicode_requests() + structured_requests() + model_level_requests()
     seen = set()
     for r in requests:
         if r["id"] in seen:
