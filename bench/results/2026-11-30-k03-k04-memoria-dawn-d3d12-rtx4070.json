@@ -1,0 +1,167 @@
+{
+ "kind": "engine-memory",
+ "adapter": "nvidia · lovelace · nvidia-geforce-rtx-4070-laptop-gpu · D3D12 driver version 32.0.16.2101",
+ "variant": "q8f16",
+ "node": "v22.23.1",
+ "loads": [
+  {
+   "load": 1,
+   "ms": 143,
+   "peakAboveBaseMiB": 9.226203918457031,
+   "gpuBytes": 28006544,
+   "gpuBytesAfterDestroy": 0,
+   "settledDeltaMiB": 0.529632568359375
+  },
+  {
+   "load": 2,
+   "ms": 126,
+   "peakAboveBaseMiB": 8.6536865234375,
+   "gpuBytes": 28006544,
+   "gpuBytesAfterDestroy": 0,
+   "settledDeltaMiB": 0.6284866333007812
+  },
+  {
+   "load": 3,
+   "ms": 126,
+   "peakAboveBaseMiB": 8.460868835449219,
+   "gpuBytes": 28006544,
+   "gpuBytesAfterDestroy": 0,
+   "settledDeltaMiB": 0.6419754028320312
+  },
+  {
+   "load": 4,
+   "ms": 125,
+   "peakAboveBaseMiB": 8.4697265625,
+   "gpuBytes": 28006544,
+   "gpuBytesAfterDestroy": 0,
+   "settledDeltaMiB": 0.6466293334960938
+  },
+  {
+   "load": 5,
+   "ms": 125,
+   "peakAboveBaseMiB": 8.452972412109375,
+   "gpuBytes": 28006544,
+   "gpuBytesAfterDestroy": 0,
+   "settledDeltaMiB": 0.6481399536132812
+  },
+  {
+   "load": 6,
+   "ms": 123,
+   "peakAboveBaseMiB": 8.472892761230469,
+   "gpuBytes": 28006544,
+   "gpuBytesAfterDestroy": 0,
+   "settledDeltaMiB": 0.6522903442382812
+  },
+  {
+   "load": 7,
+   "ms": 123,
+   "peakAboveBaseMiB": 8.454216003417969,
+   "gpuBytes": 28006544,
+   "gpuBytesAfterDestroy": 0,
+   "settledDeltaMiB": 0.665985107421875
+  },
+  {
+   "load": 8,
+   "ms": 125,
+   "peakAboveBaseMiB": 8.458641052246094,
+   "gpuBytes": 28006544,
+   "gpuBytesAfterDestroy": 0,
+   "settledDeltaMiB": -0.33868408203125
+  },
+  {
+   "load": 9,
+   "ms": 125,
+   "peakAboveBaseMiB": 8.461868286132812,
+   "gpuBytes": 28006544,
+   "gpuBytesAfterDestroy": 0,
+   "settledDeltaMiB": -0.30068206787109375
+  },
+  {
+   "load": 10,
+   "ms": 124,
+   "peakAboveBaseMiB": 8.53118896484375,
+   "gpuBytes": 28006544,
+   "gpuBytesAfterDestroy": 0,
+   "settledDeltaMiB": -0.26605224609375
+  }
+ ],
+ "decisions": {
+  "n": 1000,
+  "warm": {
+   "buffersCreated": 17,
+   "bindGroupsCreated": 64,
+   "pipelines": 11,
+   "liveBytes": 28006544,
+   "weightBytes": 21514512,
+   "arenaBytes": 5638144,
+   "capacity": 512,
+   "sequences": 325,
+   "submits": 325,
+   "uploadWrites": 59
+  },
+  "end": {
+   "buffersCreated": 17,
+   "bindGroupsCreated": 64,
+   "pipelines": 11,
+   "liveBytes": 28006544,
+   "weightBytes": 21514512,
+   "arenaBytes": 5638144,
+   "capacity": 512,
+   "sequences": 1325,
+   "submits": 1325,
+   "uploadWrites": 59
+  },
+  "samples": [
+   {
+    "decisions": 100,
+    "settledMiB": -0.01126861572265625,
+    "gpuBytes": 28006544
+   },
+   {
+    "decisions": 200,
+    "settledMiB": 0.043121337890625,
+    "gpuBytes": 28006544
+   },
+   {
+    "decisions": 300,
+    "settledMiB": 0.044158935546875,
+    "gpuBytes": 28006544
+   },
+   {
+    "decisions": 400,
+    "settledMiB": 0.00374603271484375,
+    "gpuBytes": 28006544
+   },
+   {
+    "decisions": 500,
+    "settledMiB": 0.0447998046875,
+    "gpuBytes": 28006544
+   },
+   {
+    "decisions": 600,
+    "settledMiB": 0.04491424560546875,
+    "gpuBytes": 28006544
+   },
+   {
+    "decisions": 700,
+    "settledMiB": 0.00492095947265625,
+    "gpuBytes": 28006544
+   },
+   {
+    "decisions": 800,
+    "settledMiB": 0.00821685791015625,
+    "gpuBytes": 28006544
+   },
+   {
+    "decisions": 900,
+    "settledMiB": 0.0611724853515625,
+    "gpuBytes": 28006544
+   },
+   {
+    "decisions": 1000,
+    "settledMiB": 0.0193328857421875,
+    "gpuBytes": 28006544
+   }
+  ]
+ }
+}

@@ -4,6 +4,7 @@
 
 export { CpuEncoder, decodeTensor, readAllTensors } from './cpu.js';
 export { fromHalfBits, packHalfPairs, toHalfBits } from './half.js';
+export { IntegrityError, sha256Hex, verifiedBlocks } from './integrity.js';
 export { erf, gelu, layerNormInPlace, ropeTables } from './math.js';
 export { detectPrefix, layerMatrixShapes, modernBertSpec, normSlots, planWeights } from './modernbert.js';
 export { createTsEttinModel, NOUL_FALSE_DEFAULT, quotaError, TsEttinCodec, TsEttinHead } from './models/ts-ettin.js';

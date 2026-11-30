@@ -86,3 +86,24 @@ test('a sequence above the limit is a QuotaExceededError, and nothing is truncat
   await assert.rejects(encoder.run([sequence(65, 2, 1)]), (e) => e instanceof Error && e.name === 'QuotaExceededError');
   encoder.destroy();
 });
+
+test('with a manifest, a corrupted block aborts the load and frees every GPU buffer', async (t) => {
+  const dev = await device(t);
+  if (!dev) return;
+  const { createHash } = await import('node:crypto');
+  const { IntegrityError } = await import('../src/integrity.js');
+  const bytes = tinyModel('q8');
+  const blockSize = 4096;
+  const blocks = [];
+  for (let i = 0; i < bytes.length; i += blockSize) blocks.push(createHash('sha256').update(bytes.subarray(i, i + blockSize)).digest('hex'));
+  const manifest = { size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), blockSize, blocks };
+  const good = await loadWebGpuEncoder({ device: dev, spec, source: chunked(bytes, 1000), manifest });
+  good.encoder.destroy();
+  const bad = Uint8Array.from(bytes);
+  bad[bytes.length - 100] ^= 0x40;
+  /** @type {Record<string, number>} */
+  const stats = {};
+  await assert.rejects(loadWebGpuEncoder({ device: dev, spec, source: chunked(bad, 1000), manifest, stats }), (e) => e instanceof IntegrityError);
+  assert.ok(stats.buffersCreated > 0, 'the load had started');
+  assert.equal(stats.liveBytes, 0, 'every buffer freed');
+});

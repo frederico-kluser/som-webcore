@@ -1,14 +1,18 @@
 // The WebGPU encoder of the decision engine: a ModernBERT pass per sequence, on a static plan.
 //
 // What makes it different from a general tensor library (ADR 0008), and what K-04 measures:
-//   - weights stream from the file straight into GPU buffers, in blocks below 4 MiB, through one
-//     reused 1 MiB work block; the file is never whole in JavaScript memory (K-03);
+//   - weights stream from the file into ONE reused block (blocks.js: a BYOB read where the source
+//     allows), each block checked by SHA-256 when there is a manifest (integrity.js), and every
+//     tensor piece is written to its GPU buffer straight from that block, in writes of at most
+//     1 MiB; the file is never whole in JavaScript memory, and loading leaves no garbage (K-03);
 //   - pipelines and bind groups are made once; per sequence there is one uniform write, the token
 //     ids, one command buffer and no GPUBuffer or bind group creation (the arena only grows when a
 //     longer sequence than ever before arrives);
 //   - only the [OPT] rows come back (K × H floats), normalized on the GPU;
 //   - destroy() frees every buffer, and the stats say how many bytes are alive.
 
+import { blocksOf } from '../blocks.js';
+import { verifiedBlocks } from '../integrity.js';
 import { planWeights } from '../modernbert.js';
 import { ropeTables } from '../math.js';
 import { readSafetensors } from '../safetensors.js';
@@ -57,35 +61,68 @@ export const DRAIN_EVERY = 64 << 20;
  */
 
 /**
+ * GPU buffers with bookkeeping. Kept apart from the loader so that a long-lived encoder never holds
+ * the loader's scope (its block buffer, the head tensors) through these closures.
+ * @param {GPUDevice} device
+ * @param {EncoderStats} stats
+ */
+function allocator(device, stats) {
+  /** @type {Set<GPUBuffer>} */
+  const owned = new Set();
+  return {
+    owned,
+    /** @param {number} size @param {number} usage @param {string} label */
+    make(size, usage, label) {
+      const padded = Math.max(16, Math.ceil(size / 16) * 16);
+      const buffer = device.createBuffer({ size: padded, usage, label });
+      stats.buffersCreated += 1;
+      stats.liveBytes += padded;
+      owned.add(buffer);
+      return buffer;
+    },
+    /** @param {GPUBuffer} buffer */
+    free(buffer) {
+      if (!owned.delete(buffer)) return;
+      stats.liveBytes -= buffer.size;
+      buffer.destroy();
+    },
+  };
+}
+
+/** Device loss, watched once per device: no encoder is kept alive by the device's `lost` promise. */
+const lostDevices = new WeakMap();
+/** @param {GPUDevice} device @returns {{ message: string | null }} */
+function lossOf(device) {
+  let state = lostDevices.get(device);
+  if (!state) {
+    const record = { message: /** @type {string | null} */ (null) };
+    state = record;
+    lostDevices.set(device, record);
+    device.lost?.then((info) => {
+      record.message = info?.message || 'device lost';
+    });
+  }
+  return state;
+}
+
+/**
  * Loads a ModernBERT encoder from a safetensors stream onto a GPU device.
  * @param {object} o
  * @param {GPUDevice} o.device
  * @param {import('../modernbert.js').ModernBertSpec} o.spec
- * @param {AsyncIterable<Uint8Array> | ReadableStream<Uint8Array>} o.source the weights file, as a stream
+ * @param {import('../blocks.js').ByteSource} o.source the weights file: fetch().body, a FileHandle-like reader, or chunks
  * @param {(fraction: number) => void} [o.onProgress]
  * @param {number} [o.maxRows] [OPT] rows one run may return (questions × options; default 16 × 26)
  * @param {number} [o.initialTokens] the arena's first capacity
  * @param {number} [o.maxTokens] the most tokens a sequence may have (default: the model's limit)
+ * @param {import('../integrity.js').WeightsManifest} [o.manifest] when given, every block is checked
+ *   by SHA-256 before it reaches the GPU, and a mismatch aborts the load and frees everything (K-03)
+ * @param {Partial<EncoderStats>} [o.stats] an object to fill with the statistics (also after a failure)
  * @returns {Promise<{ encoder: WebGpuEncoder, extra: Map<string, { dtype: string, shape: number[], bytes: Uint8Array }>, metadata: Record<string, string> }>}
  */
-export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxRows = 16 * 26, initialTokens = 512, maxTokens = spec.maxTokens }) {
-  const stats = /** @type {EncoderStats} */ ({ buffersCreated: 0, bindGroupsCreated: 0, pipelines: 0, liveBytes: 0, weightBytes: 0, arenaBytes: 0, capacity: 0, sequences: 0, submits: 0, uploadWrites: 0 });
-  /** @type {Set<GPUBuffer>} */
-  const owned = new Set();
-  const makeBuffer = (/** @type {number} */ size, /** @type {number} */ usage, /** @type {string} */ label) => {
-    const padded = Math.max(16, Math.ceil(size / 16) * 16);
-    const buffer = device.createBuffer({ size: padded, usage, label });
-    stats.buffersCreated += 1;
-    stats.liveBytes += padded;
-    owned.add(buffer);
-    return buffer;
-  };
-  const freeBuffer = (/** @type {GPUBuffer} */ buffer) => {
-    if (!owned.delete(buffer)) return;
-    stats.liveBytes -= buffer.size;
-    buffer.destroy();
-  };
-
+export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxRows = 16 * 26, initialTokens = 512, maxTokens = spec.maxTokens, manifest, stats: given }) {
+  const stats = /** @type {EncoderStats} */ (Object.assign(given ?? {}, { buffersCreated: 0, bindGroupsCreated: 0, pipelines: 0, liveBytes: 0, weightBytes: 0, arenaBytes: 0, capacity: 0, sequences: 0, submits: 0, uploadWrites: 0 }));
+  const alloc = allocator(device, stats);
   /** @type {ReturnType<typeof planWeights> | null} */
   let plan = null;
   /** @type {Record<string, GPUBuffer>} */
@@ -98,83 +135,64 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
   let delivered = 0;
   let sinceDrain = 0;
 
-  // One reused work block: bytes for one destination, contiguous, flushed when full or at a tensor's end.
-  const work = new Uint8Array(UPLOAD_BLOCK);
-  /** @type {GPUBuffer | null} */
-  let target = null;
-  let targetStart = 0;
-  let filled = 0;
-  const flush = async () => {
-    if (target && filled > 0) {
-      device.queue.writeBuffer(target, targetStart, work, 0, filled);
-      stats.uploadWrites += 1;
-      sinceDrain += filled;
-      targetStart += filled;
-      filled = 0;
-      if (sinceDrain >= DRAIN_EVERY) {
-        sinceDrain = 0;
-        await device.queue.onSubmittedWorkDone();
-      }
-    }
-  };
-
   /** @param {import('../safetensors.js').TensorInfo} t @param {number} within */
   const destination = (t, within) => {
-    const p = /** @type {NonNullable<typeof plan>} */ (plan);
-    if (t.name === p.emb.name) return { buffer: weights.emb, offset: within };
-    if (p.scale && t.name === p.scale.name) return { buffer: weights.scale, offset: within };
-    const m = p.matrices.get(t.name);
+    const pl = /** @type {NonNullable<typeof plan>} */ (plan);
+    if (t.name === pl.emb.name) return { buffer: weights.emb, offset: within };
+    if (pl.scale && t.name === pl.scale.name) return { buffer: weights.scale, offset: within };
+    const m = pl.matrices.get(t.name);
     if (m) return { buffer: weights.mat, offset: m.offset + within };
-    const slot = p.norms.get(t.name);
+    const slot = pl.norms.get(t.name);
     if (slot !== undefined) return { buffer: weights.norm, offset: slot * spec.H * 4 + within };
     return null;
   };
 
+  // Blocks of the source, verified against the manifest when there is one. Tensor pieces inside a
+  // block start and end on 4-byte boundaries (the data section starts at 8 + N with N padded to 8,
+  // and every tensor size is a multiple of 4), so each piece goes to the GPU straight from the block.
+  const blocks = manifest ? verifiedBlocks(source, manifest) : blocksOf(source, UPLOAD_BLOCK);
   device.pushErrorScope('out-of-memory');
   device.pushErrorScope('validation');
   try {
-    await readSafetensors(source, {
+    await readSafetensors(blocks, {
       header(h) {
+        if (h.dataOffset % 4 !== 0) throw new TypeError(`the data section starts at byte ${h.dataOffset}, not on a 4-byte boundary`);
         plan = planWeights(spec, h);
         metadata = h.metadata;
         total = h.dataOffset + h.dataBytes;
-        weights.mat = makeBuffer(plan.matrixBytes, STORAGE | COPY_DST, 'weights: layer matrices');
-        weights.norm = makeBuffer(plan.normBytes, STORAGE | COPY_DST, 'weights: norms');
-        weights.emb = makeBuffer(plan.emb.bytes, STORAGE | COPY_DST, 'weights: token embeddings');
-        if (plan.scale) weights.scale = makeBuffer(plan.scale.bytes, STORAGE | COPY_DST, 'weights: embedding scales');
+        weights.mat = alloc.make(plan.matrixBytes, STORAGE | COPY_DST, 'weights: layer matrices');
+        weights.norm = alloc.make(plan.normBytes, STORAGE | COPY_DST, 'weights: norms');
+        weights.emb = alloc.make(plan.emb.bytes, STORAGE | COPY_DST, 'weights: token embeddings');
+        if (plan.scale) weights.scale = alloc.make(plan.scale.bytes, STORAGE | COPY_DST, 'weights: embedding scales');
         stats.weightBytes = stats.liveBytes;
         for (const t of plan.extra) extra.set(t.name, { dtype: t.dtype, shape: t.shape, bytes: new Uint8Array(t.bytes) });
         delivered = h.dataOffset;
       },
       async data(t, bytes, within) {
         delivered += bytes.length;
-        const host = extra.get(t.name);
-        if (host) {
-          host.bytes.set(bytes, within);
+        const hostCopy = extra.get(t.name);
+        if (hostCopy) {
+          hostCopy.bytes.set(bytes, within);
         } else {
           const d = /** @type {{ buffer: GPUBuffer, offset: number }} */ (destination(t, within));
-          let at = 0;
-          while (at < bytes.length) {
-            if (target !== d.buffer || targetStart + filled !== d.offset + at) {
-              await flush();
-              target = d.buffer;
-              targetStart = d.offset + at;
+          if (bytes.length % 4 !== 0 || d.offset % 4 !== 0) throw new RangeError(`${t.name}: a piece of ${bytes.length} bytes at ${within} is not 4-byte aligned`);
+          for (let at = 0; at < bytes.length; at += UPLOAD_BLOCK) {
+            const n = Math.min(UPLOAD_BLOCK, bytes.length - at);
+            device.queue.writeBuffer(d.buffer, d.offset + at, bytes, at, n);
+            stats.uploadWrites += 1;
+            sinceDrain += n;
+            if (sinceDrain >= DRAIN_EVERY) {
+              sinceDrain = 0;
+              await device.queue.onSubmittedWorkDone();
             }
-            const take = Math.min(UPLOAD_BLOCK - filled, bytes.length - at);
-            work.set(bytes.subarray(at, at + take), filled);
-            filled += take;
-            at += take;
-            if (filled === UPLOAD_BLOCK) await flush();
           }
-          if (within + bytes.length === t.bytes) await flush(); // tensor complete: sizes are multiples of 4
         }
         onProgress?.(total ? delivered / total : 0);
       },
     });
-    await flush();
     await device.queue.onSubmittedWorkDone();
   } catch (error) {
-    for (const b of [...owned]) freeBuffer(b);
+    for (const b of [...alloc.owned]) alloc.free(b);
     await device.popErrorScope().catch(() => null);
     await device.popErrorScope().catch(() => null);
     throw error;
@@ -182,10 +200,10 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
   const validation = await device.popErrorScope();
   const oom = await device.popErrorScope();
   if (validation || oom) {
-    for (const b of [...owned]) freeBuffer(b);
+    for (const b of [...alloc.owned]) alloc.free(b);
     throw new Error(`WebGPU error while loading the weights: ${(validation ?? oom)?.message}`);
   }
-  const encoder = new WebGpuEncoder({ device, spec, plan: /** @type {NonNullable<typeof plan>} */ (plan), weights, stats, makeBuffer, freeBuffer, owned, maxRows, initialTokens, maxTokens });
+  const encoder = new WebGpuEncoder({ device, spec, plan: /** @type {NonNullable<typeof plan>} */ (plan), weights, stats, alloc, maxRows, initialTokens, maxTokens });
   return { encoder, extra, metadata };
 }
 
@@ -213,8 +231,8 @@ export class WebGpuEncoder {
   #idsHost;
   #posHost;
   #destroyed = false;
-  /** @type {string | null} */
-  #lost = null;
+  /** @type {{ message: string | null }} */
+  #loss;
 
   /** @param {any} o */
   constructor(o) {
@@ -223,16 +241,14 @@ export class WebGpuEncoder {
     this.#plan = /** @type {ReturnType<typeof planWeights>} */ (o.plan);
     this.#w = o.weights;
     this.#stats = /** @type {EncoderStats} */ (o.stats);
-    this.#make = o.makeBuffer;
-    this.#free = o.freeBuffer;
-    this.#owned = o.owned;
+    this.#make = o.alloc.make;
+    this.#free = o.alloc.free;
+    this.#owned = o.alloc.owned;
     this.#maxRows = o.maxRows;
     this.#maxTokens = Math.min(o.maxTokens, this.#spec.maxTokens);
     this.#posHost = new Uint32Array(this.#maxRows);
     this.#idsHost = new Uint32Array(0);
-    this.#device.lost?.then((info) => {
-      this.#lost = info?.message || 'device lost';
-    });
+    this.#loss = lossOf(this.#device);
     this.#buildPipelines();
     this.#fixed.params = this.#make(256, UNIFORM | COPY_DST, 'per-sequence params');
     this.#fixed.pos = this.#make(this.#maxRows * 4, STORAGE | COPY_DST, '[OPT] positions');
@@ -361,7 +377,7 @@ export class WebGpuEncoder {
    */
   async run(sequences) {
     if (this.#destroyed) throw new Error('the encoder was destroyed');
-    if (this.#lost) throw new Error(`the GPU device was lost: ${this.#lost}`);
+    if (this.#loss.message) throw new Error(`the GPU device was lost: ${this.#loss.message}`);
     const s = this.#spec;
     let need = 0;
     let rowsTotal = 0;
@@ -416,7 +432,7 @@ export class WebGpuEncoder {
     const out = new Float32Array(base * s.H);
     out.set(new Float32Array(this.#fixed.staging.getMappedRange(0, bytes)));
     this.#fixed.staging.unmap();
-    if (this.#lost) throw new Error(`the GPU device was lost: ${this.#lost}`);
+    if (this.#loss.message) throw new Error(`the GPU device was lost: ${this.#loss.message}`);
     return out;
   }
 
