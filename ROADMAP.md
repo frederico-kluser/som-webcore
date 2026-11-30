@@ -119,14 +119,20 @@ flowchart LR
 ## 4. Onde estamos, o que falta e o que mudou no plano
 
 <a id="estado"></a>
-### 4.1 Onde estamos (2026-11-23)
+### 4.1 Onde estamos (2026-11-25)
 
 **O que já existe**, tudo em `main`:
 
 - a superfície da Decisions API fixada e conferida contra o Chrome 157 e o 160, com 72 casos de validação comparados ([especificação](docs/spec/decisions-api-surface.md));
 - a bancada (`bench/spike-mobile/`): a página de teste escrita só com a Decisions API, os adaptadores do ONNX Runtime Web e do `@johnhenry`, a referência em Python e os executores do emulador Android, do simulador de iOS e do desktop;
 - o laboratório de aparelho, com QR e HTTPS local, que já mediu um iPhone real em três rodadas ([relatório, seção 9](docs/reports/teste-mobile.md#9-iphone-real-pelo-laboratório-de-aparelho-complemento-2026-11-22));
-- as decisões do marco T: motor nosso em WebGPU, nascido de um fork do `@johnhenry` ([ADRs 0001 a 0004](docs/adr/)).
+- as decisões do marco T: motor nosso em WebGPU, nascido de um fork do `@johnhenry` ([ADRs 0001 a 0004](docs/adr/));
+- o catálogo com o TS-Ettin-17M fixado por revisão e SHA-256 (`P-01`, `models/catalog.json`);
+- o workspace npm com `packages/core` e `packages/engine`, a CI de código nos três sistemas e a paridade WebGPU num adaptador de software (`P-03`, PR #38);
+- a base do fork auditada, com cada trava de memória ligada à atividade que a resolve (`K-01`, [relatório](docs/reports/base-do-fork.md));
+- o orçamento de memória por aparelho, medido no iPhone e no desktop (`C-01`, [relatório](docs/reports/orcamento-memoria.md)).
+
+**Fechado depois da revisão de 2026-11-23:** `P-01`, `P-03`, `K-01` e `C-01`. **O próximo nó é o `P-02`** (o contrato de decisão v0): dele dependem o `P-04`, o `P-11` e todo o `K-*`, e nada disso começa antes. A pesquisa que informa a `DC-01` está em [docs/reports/pesquisa-modelos-browser.md](docs/reports/pesquisa-modelos-browser.md), fechada em 2026-11-25.
 
 **O que os logs mostram** **[MEDIDO]** (`bench/results/2026-11-22-iphone-*` e o [relatório do marco T](docs/reports/teste-mobile.md)):
 
@@ -200,6 +206,24 @@ A auditoria de 2026-11-21 conferiu os dois relatórios de pesquisa e o README co
 | 18 | API própria (`som.decide`, `som.eval`, `noul`), com um “mapeamento” para a do Chrome | Para mostrar o trabalho ao time do Chrome e a pares, a API tem de ser a **mesma** | [Padrão de chamada](#padrao-chamada) idêntico à Decisions API (`T-05`); os nomes do JEV saem da superfície pública |
 | 19 | Um único caminho depois do teste, decidido pelo agente | O caminho depende do que o teste mostrar, e a escolha é do usuário | [Bifurcações](#bifurcacoes) `DT-01`, `GT` e `DP-01`, com ramos opcionais, prompt e validação por atividade e consulta ao usuário em cada uma |
 | 20 | “A flag do Chrome ainda não foi conferida”; a prévia só existiria no Edge Canary | A API está no Chrome estável 157 e no Canary 160, atrás da flag `decisions-api`; a implementação tem o membro `preference`, que o explainer não descreve, e num perfil novo o modelo aparece como indisponível | [Ambiente verificado](#ambiente); `T-05` captura a superfície da implementação; nova bifurcação `DT-02` |
+
+---
+
+<a id="correcoes-2026-11-25"></a>
+### 4.5 O que a pesquisa de 2026-11-25 corrigiu
+
+Gatilho: o pedido do dono — «que modelos poderemos rodar, por exemplo se roda um Laya ou até mesmo um MFM3 Decision?». A evidência é a [pesquisa profunda](docs/reports/pesquisa-modelos-browser.md), com 75 fontes primárias e verificação byte a byte na API do Hugging Face; o detalhe, com fonte por item, está na [errata](research/ERRATA.md#8-auditoria-de-2026-11-25-a-linha-de-montagem-de-modelos). Duas respostas diretas: **o Laya roda** (encoder de 421M, q4 de 467 MB, WebGPU com 361 ms medidos pelo autor) e **«MFM3 Decision» não existe** — o nome não devolve nada no Hugging Face, e o que existe é a família `LFM3` da Liquid AI e, para decisão, a `d1`, com *bundle* mínimo de ~1,95 GB e licença não-OSI.
+
+| # | O plano dizia | O que é verdade | Consequência no roadmap |
+|---:|---|---|---|
+| 33 | «Nenhum candidato acima de 150M tem exportação para navegador publicada» (ADR 0005, a trilha C e o relatório 3) | **É falso.** O Laya 421M corre em WebGPU (q4 de 467 MB, p50 **361 ms**, demo vivo; fp32 de 1,69 GB, 265 ms) e a `julia-1` tem adaptador WebGPU **oficial** (75,47 ms por decisão, 100/100 iguais à referência). O que falta é exportação **oficial de primeira parte** e prova **nossa**, não exportação nenhuma | O porto (`C-02`, `C-04`) deixa de se justificar pela ausência de exportações e passa a justificar-se pela **cabeça de decisão**, pela calibração e pela memória medida; cada candidato é avaliado por bytes, licença e cabeça |
+| 34 | `laya-multilingual` «em q8 (332,2 MB)», na faixa ≤ 400 MB | **Não existe artefacto q8.** O repositório oficial só tem `model.safetensors` fp16 (643,8 MB); o único artefacto de browser é um ONNX fp16 de **647.389.759 B (617,4 MiB)** e é **só o encoder** (`ModernBertForMaskedLM`), sem cabeça de decisão | A linha muda de **≤ 400 MB para ≤ 1 GB**, cita os bytes medidos (ou marca a projeção como **[HIPÓTESE]**), e a `C-04` passa a incluir a **cabeça e a calibração**, que nenhum artefacto traz |
+| 35 | `tasksource-decider-nano` «284,2 MiB publicados» | Os 284,2 MiB são o `model.safetensors` de 298.044.578 B do modelo **base**; o repositório ONNX publica **oito** variantes, das quais a q4f16 tem **139.968.832 B** e a int8 **149.775.179 B** | A linha cita a variante concreta com bytes medidos; o degrau fica como estava |
+| 36 | `vela3-fast` «int8 de ~363 MiB, estimado» | O int8 publicado por terceiros tem **452.419.048 B (431,5 MiB)** — 19 % acima da estimativa | A linha muda para **≤ 1 GB** |
+| 37 | `jev-ettin-150m-v16` sem repositório identificado | O repositório é **`Elfsong/jev-ettin-150m-v16`** (Apache-2.0 com `LICENSE` e `NOTICE`, 149.610.241 parâmetros, 598 MB em F32) e **não publica ONNX** | Nome corrigido; a conversão continua a ser nossa (`C-02`) |
+| 38 | A escada não tinha nenhum candidato com português **medido** | A `julia-1` (144,3M, Apache-2.0, Q8 de 168,2 MB, ONNX + adaptador WebGPU oficiais) mede **86,25 % em MASSIVE pt-PT** e não constava de inventário nenhum | Entra como candidato da faixa ≤ 400 MB; a `DC-01` ganha uma atividade nova para a portar (`C-06` ou `C-02`) |
+
+**O degrau ≤ 25 MB deixou de ser incógnita.** O próprio modelo da PoC, em int8 publicado (17.180.077 B) mais tokenizador (3.583.508 B), dá **20.766.767 B (19,8 MiB)**: o alvo do portão `GT` é atingível, com ~4 MiB de folga para o runtime. Nenhum outro decisor cabe nesse degrau — e **nenhum dos dois degraus baixos declara português**, o que mantém a `C-09` antes da `DC-01`.
 
 ---
 
@@ -338,10 +362,13 @@ O que foi conferido na máquina de desenvolvimento em 2026-11-21, antes de qualq
 | Modelo embutido | `availability()` devolveu `unavailable` num perfil novo, em modo headless | **[MEDIDO na `T-05`]** no Canary 160, num perfil de teste com o interruptor “On-device AI” ligado, fica `downloadable`; com um gesto do usuário o `create()` baixa o modelo do backend padrão (`embedding-gemma-v1`, só inglês) e passa a `available`. No estável 157 continua `unavailable` ([especificação](docs/spec/decisions-api-surface.md#5-availability)) |
 | Edge estável | 158.0.4370.33; o binário contém a mesma API | Não testado em execução; o Edge Canary não está instalado |
 | Emulador Android | aceleração WHPX utilizável; aparelhos virtuais `jev_playstore_36`, `jev_google_36` e `jev_atd_36` (Android 36, x86_64) | Usar o `jev_playstore_36`. Na `T-07` a imagem de sistema do Android 36 estava ausente e foi reinstalada; o Chrome é o 133 da imagem, porque a Play Store pede uma conta Google que o emulador não tem ([EMULADOR.md](bench/spike-mobile/EMULADOR.md)). A `T-08` rodou no emulador arm64 do Mac mini, com o mesmo Chrome 133 ([MACMINI.md](bench/spike-mobile/MACMINI.md#7-emulador-android-no-mac-t-08)) |
-| GPU do emulador | `hw.gpu.mode=swiftshader_indirect` — por software | **[MEDIDO na `T-07`]** sem WebGPU no Chrome do emulador: `requestAdapter()` devolve `null` com GPU por software e com `-gpu host`, com e sem `--enable-unsafe-webgpu`. No emulador arm64 do Mac mini, com as flags inseguras, o Chrome entrega adaptador, mas nenhum dispositivo |
+| GPU do emulador | `hw.gpu.mode=swiftshader_indirect` — por software | **[MEDIDO na `T-07`]** sem WebGPU no Chrome 133 do emulador: `requestAdapter()` devolve `null` com GPU por software e com `-gpu host`, com e sem `--enable-unsafe-webgpu`. No emulador arm64 do Mac mini, com as flags inseguras, o Chrome entrega adaptador, mas nenhum dispositivo. **Superado em 2026-11-30** para o Chromium 160 com `-gpu host` e Vulkan (linha “Chromium x86_64 no emulador”) |
 | Simulador de iOS (Mac mini) | Mac mini M1 de 16 GB, macOS 27.2, Xcode 27.1; iOS 27.0 (24A434) com Mobile Safari 27.0 | **[MEDIDO em 2026-11-21, no Mac mini]** `navigator.gpu` existe, mas `requestAdapter()` devolve `null`; Wasm com SIMD e JSPI, threads só com isolamento de origem. Serve para o WebKit do iOS, não como latência de iPhone ([MACMINI.md](bench/spike-mobile/MACMINI.md)) |
 | iPhone do dono, pelo laboratório (2026-11-22) | Safari 26.6.3 (o user agent diz `iPhone OS 18_7`); WebGPU `apple`, com `shader-f16`; `maxBufferSize` e `maxStorageBufferBindingSize` de 1.073.741.824 B; quota da origem de 41.231.686.042 B; Wasm com SIMD, threads só com isolamento de origem, sem JSPI nem relaxed SIMD | **[MEDIDO]** O 1 GiB é o teto do próprio WebKit, igual para todo iPhone recente **[REPORTADO]**. A memória do Wasm do ONNX Runtime fica presa no processo do Safari; o motor em JS + WebGPU segue ([relatório, seção 9](docs/reports/teste-mobile.md#9-iphone-real-pelo-laboratório-de-aparelho-complemento-2026-11-22)) |
 | Chrome em 2026-11-23 | Canary 160.0.8179.0 · Dev 160.0.8171.0 · Beta 159.0.8154.13 · Stable 157, com o 158 em liberação gradual desde 19/11 | **[REPORTADO]** não há 161 antes do corte do M160, em 30/11; a Decisions API segue “Proposed”, em dev trial desde o 157 |
+| Onde se roda (2026-11-30) | só o Acer: o Mac mini não é usado, e o laboratório de aparelho sai do caminho de execução ([ADR 0007](docs/adr/0007-ambiente-de-teste-no-acer.md)) | **[instrução do dono]** Android pelo emulador com WebGPU (linha abaixo); o iPhone por um **perfil emulado** — limites e recursos do adaptador e teto de memória da aba medidos na `C-01` —, nunca apresentado como medida de iPhone |
+| Chromium x86_64 no emulador (2026-11-30) | Chromium 160.0.8195.0, build oficial de desenvolvimento `AndroidDesktop_x64` (revisão 1757859), instalado por `adb install` no `jev_playstore_36`, com o emulador em `-gpu host -feature Vulkan,GLDirectMem` | **[MEDIDO]** com `--enable-unsafe-webgpu --ignore-gpu-blocklist`: adaptador `nvidia`/`lovelace` e dispositivo, `shader-f16` e `subgroups`, pelo Vulkan 1.3 do emulador sobre a RTX 4070; sem as flags, nenhum adaptador. O `@johnhenry` em WebGPU rodou nele (p50 quente de 6,85 ms, indicativo) — [EMULADOR.md, seção 7](bench/spike-mobile/EMULADOR.md#7-webgpu-no-emulador-chromium-x86-64-e-gpu-do-host) |
+| Chrome nesta máquina (2026-11-30) | estável 158.0.8127.38; Canary 160.0.8174.2; Edge 158.0.4370.45 | o estável passou do 157 para o 158 |
 | Node, npm e bun | 22.23.1, 10.9.8 e 1.4.4 | Suficiente para a página de teste; TypeScript via `npx` |
 | Python | 3.12.10, com `.venv` na raiz: torch 2.15.0 (CPU), transformers 5.24.0, onnxruntime 1.32.0 | Pronto para gerar as respostas de referência (`T-09`) |
 | Rust | 1.99.1 | Só será usado se o portão `GT` escolher um motor nosso |
@@ -368,6 +395,8 @@ Uma **bifurcação** é um ponto em que o caminho se divide e a escolha é do us
 4. **Perguntar.** A consulta vai ao usuário num documento de decisão aberto no Plannotator (`plannotator annotate <arquivo> --gate`), com um bloco `:::question` por decisão. Sem Plannotator, pela ferramenta de perguntas do agente.
 5. **Esperar.** Sem resposta, nada avança. Não existe ramo padrão por omissão, e uma resposta genérica como “vamos lá” não escolhe um ramo.
 6. **Registrar.** A resposta vira ADR em `docs/adr/`. No mesmo PR, a bifurcação passa a `feito` e as atividades dos ramos não escolhidos passam a `descartada`.
+
+**Delegação do dono (desde 2026-11-30, [ADR 0007](docs/adr/0007-ambiente-de-teste-no-acer.md)).** O dono mandou não lhe perguntar nada até o fim do projeto. Os passos 1 a 3 continuam valendo; nos passos 4 e 5, o agente decide pelo ramo que a evidência recomenda e a ADR registra “decidido por delegação do dono”, como na [ADR 0002](docs/adr/0002-dt-01-seguir-com-o-emulador.md). Continuam com o dono: falar fora do repositório (`S-04`, `S-06`), credenciais e contas pessoais, e a revisão humana do gabarito em português (`C-09`).
 
 | Bifurcação | Pergunta | Ramos | Evidência exigida |
 |---|---|---|---|
@@ -503,7 +532,7 @@ Cada bloco é o texto a entregar ao agente de código, dentro deste repositório
 - Fazer só esta atividade e parar. Não começar a seguinte.
 - Todo número leva rótulo (medido, reportado, alvo ou hipótese) e fonte.
 - Ao chegar a uma bifurcação, parar e seguir o [protocolo de consulta](#bifurcacoes).
-- Desenvolver no Acer; rodar e testar no Mac mini, com tudo no HD externo (regra do dono). Aparelho real só pelo laboratório (skill `som-webcore-device-lab`).
+- Desenvolver, rodar e testar no Acer — o Mac mini não é usado ([ADR 0007](docs/adr/0007-ambiente-de-teste-no-acer.md), regra do dono de 2026-11-30). Android pelo emulador com WebGPU (skill `/android-agent-skill`, [EMULADOR.md, seção 7](bench/spike-mobile/EMULADOR.md#7-webgpu-no-emulador-chromium-x86-64-e-gpu-do-host)); o que o emulador não oferece é emulado — o iPhone, por um perfil com os limites, os recursos e o teto de memória medidos —, com o ambiente declarado em cada número. Critério “no iPhone” sem aparelho: perfil emulado mais “iPhone real: não medido”.
 - Quem toca no caminho de carga ou de decisão mede a memória (critério global 10): heap JS, bytes de GPU e sessões seguidas no iPhone.
 - Ao terminar: rodar a validação, mudar o estado da atividade na tabela, rodar `python3 scripts/roadmap.py render` e `python3 scripts/check-docs.py`, e abrir o PR conforme o `AGENTS.md`.
 
@@ -1265,17 +1294,18 @@ A trilha nasceu do pedido do dono de 2026-11-23 ([ADR 0005](docs/adr/0005-replan
 
 | Faixa de pesos | Candidatos | Arquitetura | Português | Full | Como chega ao fork |
 |---|---|---|---|---:|---|
-| ≤ 25 MB, na primeira visita | TS-Ettin-17M em `q8emb32-f16` | ModernBERT (Ettin) | não declarado | — | M1 |
-| ≤ 100 MB | TS-Ettin-32M e 68M | ModernBERT (Ettin) | não declarado | — | `C-02` |
-| ≤ 400 MB | tasksource-decider-nano (284,2 MiB publicados) | ModernBERT | não declarado | 19,85 | `C-02`, mesmos kernels |
-| ≤ 400 MB | jev-ettin-150m-v16; TS-Ettin-150M | ModernBERT (Ettin) | não declarado | 18,52 · — | `C-02` |
-| ≤ 400 MB | TS-moBERTo-150M (o Dinah-1 renomeado; int8 de 143,7 MiB) | ModernBERT | **sim** (acurácia de 0,780 em pt, segundo os autores) | 16,36 | `C-02` |
-| ≤ 400 MB | laya-multilingual em q8 (332,2 MB) | mmBERT, vocabulário de 256 mil | **sim** (51 idiomas) | sem nota (o Laya inglês: 9,21) | `DC-01` → `C-04` |
-| ≤ 400 MB | vela3-fast (int8 de ~363 MiB, estimado) | UltraBERT-380M com adaptadores | não declarado | 29,27 | `DC-01` → atividade nova |
+| ≤ 25 MB, na primeira visita | TS-Ettin-17M (int8 publicado de 17,18 MB; 20,77 MB com o tokenizador) | ModernBERT (Ettin) | não declarado (`[en]` no cartão) | — | M1 |
+| ≤ 100 MB | TS-Ettin-32M e 68M (int8 de 32,5 MB e 69,3 MB) | ModernBERT (Ettin) | não declarado (`[en]`) | — | `C-02` |
+| ≤ 400 MB | tasksource-decider-nano (q4f16 de 133,5 MiB; int8 de 142,8 MiB — os 284,2 MiB eram o `safetensors` do modelo **base**) | ModernBERT | não declarado | 19,85 | `C-02`, mesmos kernels |
+| ≤ 400 MB | jev-ettin-150m-v16 (`Elfsong/`, 598 MB em F32, sem ONNX publicado); TS-Ettin-150M (int8 de 143,7 MiB) | ModernBERT (Ettin) | não declarado (`[en]`) | 18,52 · — | `C-02` |
+| ≤ 400 MB | TS-moBERTo-150M (o Dinah-1 renomeado; int8 de 150,7 MB) | ModernBERT | **sim** (acurácia de 0,780 em pt, segundo os autores) | 16,36 | `C-02` |
+| ≤ 400 MB | julia-1 (`SupersonicLabs`, mmBERT-small 144,3M; Q8 de 168,2 MB, ONNX + adaptador WebGPU **oficiais**) | mmBERT | **sim e medido** (86,25 % em MASSIVE pt-PT) | sem nota no índice (73,15 % no typed-decisions do autor) | `DC-01` → atividade nova |
+| ≤ 1 GB | vela3-fast (int8 de 431,5 MiB, **medido** e não estimado) | UltraBERT-380M com adaptadores | não declarado | 29,27 | `DC-01` → atividade nova |
+| ≤ 1 GB | laya-multilingual (fp16 ONNX de 617,4 MiB, **só o encoder**, sem cabeça de decisão; **não existe artefacto q8**) | mmBERT, vocabulário de 256 mil | **sim** (51 idiomas, inclui pt) | sem nota (o Laya inglês: 9,21) | `DC-01` → `C-04` |
 | ≤ 1 GB | Adjudex-0.8B v6; GS1-0.8B (q4 de ~0,45 a 0,55 GB, estimado; sem exportação para navegador) | decodificador Qwen3.5 com a cabeça de cada família | não declarado | 33,05 · 31,09 | `DC-01` → `C-06` |
 | pouco acima de 1 GB | Stealth Sheep 2B (q4 de ~1,1 a 1,4 GB, estimado) | decodificador | não declarado | 41,09 | `C-06` e `C-07`, se couber |
 
-Três leituras guiam a ordem **[REPORTADO]**. O salto que importa é de encoder (~20) para decodificador pequeno (~33); de 0,8B para 2B, o ganho é menor. Os modelos que o Chrome está ligando não são os mais fortes (o Laya marca 9,21; o adaptador do EmbeddingGemma 2, 7,41), e a API idêntica não obriga a usá-los. E nenhum candidato acima de 150M tem exportação para navegador publicada: cada faixa nova exige produzir e validar a sua. Fora da licença padrão, só por opção explícita no catálogo: CC BY-NC (Crivo, Amber, Meteor, entre outros), licenças com teto de faturamento (d1-omni, GLiDE) e os termos do Gemma (o EmbeddingGemma-300m do Chrome); o EmbeddingGemma 2 tem Apache-2.0. **O português é o ponto mais fraco da evidência:** o índice só mede inglês, e o único modelo com nota que declara pt é o TS-moBERTo-150M — daí a `C-09`.
+Três leituras guiam a ordem **[REPORTADO]**. O salto que importa é de encoder (~20) para decodificador pequeno (~33); de 0,8B para 2B, o ganho é menor. Os modelos que o Chrome está ligando não são os mais fortes (o Laya marca 9,21; o adaptador do EmbeddingGemma 2, 7,41), e a API idêntica não obriga a usá-los. **E há exportações para navegador acima de 150M** — o que a pesquisa de 2026-11-25 corrigiu —, mas quase todas são de terceiros e sem prova de execução: só o Laya 421M em q4 (467 MB, p50 361 ms medido pelo autor) e a `julia-1` (Q8 de 168,2 MB, adaptador oficial, 75,47 ms) têm as duas coisas; o resto exige que **nós** produzamos e validemos a exportação ([pesquisa](docs/reports/pesquisa-modelos-browser.md)). Fora da licença padrão, só por opção explícita no catálogo: CC BY-NC (Crivo, Amber, Meteor, entre outros), licenças com teto de faturamento (d1-omni e LFM da Liquid, GLiDE da Fastino — regimes distintos) e os termos do Gemma (o EmbeddingGemma-300m do Chrome); o EmbeddingGemma 2 tem Apache-2.0. **O português é o ponto mais fraco da evidência:** o índice só mede inglês, e o único modelo **com nota no índice** que declara pt é o TS-moBERTo-150M — a `julia-1`, sem nota no índice, tem pt medido (86,25 % em MASSIVE pt-PT); daí a `C-09`.
 
 | ID | Atividade | Depende de | Entregável | Critério de aceite | Tam. | Estado |
 |---|---|---|---|---|:---:|---|
@@ -1793,7 +1823,7 @@ Os riscos técnicos do motor estão na [seção 7 do README](README.md#riscos). 
 | 13 | O ONNX Runtime some como baseline | o repositório-fonte e a organização no GitHub fora do ar; a 1.32 saiu no PyPI e não no npm **[REPORTADO]** | Baseline fixado em 1.31.1, com hashes (`P-12`); a `DA-01` pesa esse risco antes de o ONNX Runtime virar caminho de produto |
 | 14 | Os modelos mais fortes têm licença restritiva | CC BY-NC, licenças com teto de faturamento (LFM, Fastino) ou termos próprios (Gemma) **[REPORTADO]** | Política de licenças no catálogo, permissiva por padrão (`B-06`); a `DC-01` pesa a licença de cada família |
 | 15 | O membro `preference` sai da implementação | não está no explainer, e nenhum backend do Chrome o lê **[REPORTADO]** | A escolha do degrau continua no ponto de configuração separado; o código da aplicação não muda ([o padrão na prática](#padrao-pratica)) |
-| 16 | Nenhum Android real medido | a trilha C chega ao G3 sem dado de Android; cerca de 26% dos Android têm binding de 128 MiB **[REPORTADO]** | Fatias com dynamic offsets (`C-03`); laboratório com um Android real assim que houver aparelho (`C-01`, `P-14`, `A-05`) |
+| 16 | Nenhum Android real medido | a trilha C chega ao G3 sem dado de Android; cerca de 26% dos Android têm binding de 128 MiB **[REPORTADO]** | Fatias com dynamic offsets (`C-03`); desde 2026-11-30, o Chrome para Android com WebGPU no emulador e o piso de binding emulado ([ADR 0007](docs/adr/0007-ambiente-de-teste-no-acer.md)); um Android real assim que houver aparelho (`C-01`, `P-14`, `A-05`) |
 | 17 | Picos do compilador de Wasm do Safari 26 | o WebContent morre por *per-process-limit* durante trabalho em Wasm, sem relação com o tamanho dos dados — candidato para as quedas do ONNX Runtime em WebGPU **[REPORTADO; a ligação é HIPÓTESE]** | caminho principal sem Wasm; a `DA-01` pesa isso em todo ramo com Wasm; o livro-caixa da GPU na `C-01` separa pico do compilador de crescimento da GPU |
 | 18 | O processo de GPU do Safari morre por memória | o *staging* do `writeBuffer` e o heap do processo de GPU ficam fora da conta da aba, com orçamento próprio **[REPORTADO]** | blocos pequenos e espera pela fila (`K-03`, `C-07`); rampa de `writeBuffer` na `C-01`; `device.lost` tratado como queda (`A-04`) |
 

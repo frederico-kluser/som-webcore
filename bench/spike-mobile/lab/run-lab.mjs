@@ -91,6 +91,8 @@ const flags = [
   `--user-data-dir=${profile}`, `--remote-debugging-port=${cdpPort}`, "--no-first-run", "--no-default-browser-check",
   "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
   "--hide-crash-restore-bubble", "--enable-precise-memory-info", ...tlsFlags,
+  // The owner's rule for the Mac mini, where the bench runs: nothing this project starts may be audible.
+  "--mute-audio",
 ];
 // macOS: a new profile asks the login Keychain for "Chrome Safe Storage"; automation uses a mock.
 if (process.platform === "darwin") flags.push("--use-mock-keychain");
