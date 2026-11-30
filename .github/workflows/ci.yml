@@ -7,7 +7,8 @@
 #
 #   code    lint (ESLint + tsc) e testes unitários em Node, em Linux, macOS e Windows;
 #   webgpu  paridade WebGPU no Dawn sobre um adaptador de software (lavapipe, Vulkan
-#           na CPU) e validação de todo WGSL pelo Tint — sem adaptador, falha.
+#           na CPU), validação de todo WGSL pelo Tint e o motor com o modelo fixado contra o
+#           oráculo da P-04 — sem adaptador ou sem modelo, falha.
 #
 # Actions fixadas por SHA. Se atualizar uma action, troque o SHA e o comentário
 # (bash C:/Users/kluse/.dsh/skills/opensource-project/scripts/oss-pin-actions.sh).
@@ -61,7 +62,7 @@ jobs:
   webgpu:
     name: webgpu (software adapter)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       SOM_REQUIRE_WEBGPU: "1"
     steps:
@@ -85,8 +86,32 @@ jobs:
       - name: WGSL validation (Tint)
         run: npm run validate:wgsl
 
-      - name: WebGPU parity (Dawn)
-        run: npm run test:webgpu
+      # The pinned model (SHA-256 against models/catalog.json) and the engine's weight artifacts
+      # (tools/convert/convert.py), cached by the catalog and the converter: weights never enter git.
+      - name: Model cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/som-webcore/models
+          key: models-${{ hashFiles('models/catalog.json', 'tools/convert/convert.py') }}
+
+      - name: Pinned model and weight artifacts
+        run: |
+          python3 tools/fetch_model.py ts-ettin-17m --only config.json tokenizer.json tokenizer_config.json special_tokens_map.json model.safetensors
+          python3 -m venv "$RUNNER_TEMP/convert"
+          "$RUNNER_TEMP/convert/bin/pip" install --quiet numpy==2.5.5 safetensors==0.8.0
+          "$RUNNER_TEMP/convert/bin/python" -I tools/convert/convert.py
+
+      # Every kernel against the CPU reference, then TS-Ettin-17M against the oracle (P-04): the
+      # software adapter is slow, so requests up to 256 tokens on WebGPU and 64 on the CPU here;
+      # the whole corpus runs on real GPUs (docs/reports/motor-de-decisao.md).
+      - name: WebGPU parity (Dawn) and the engine against the oracle
+        env:
+          SOM_REQUIRE_MODEL: "1"
+          SOM_PARITY_MAX_TOKENS: "256"
+          SOM_CPU_MAX_TOKENS: "64"
+        run: |
+          npm run test:webgpu
+          node --test packages/engine/test/parity-cpu.test.js
 
   build:
     name: build

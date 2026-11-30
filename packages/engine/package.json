@@ -2,7 +2,7 @@
   "name": "@som-web/engine",
   "private": true,
   "version": "0.0.0",
-  "description": "The engine: the fork of the light ModernBERT engine (JavaScript + WGSL), filled by activity K-02.",
+  "description": "The decision engine: a ModernBERT encoder in WGSL on a static plan (no allocation per decision), its CPU reference and the TS-Ettin checkpoints (K-02).",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
@@ -11,5 +11,16 @@
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
     "test:webgpu": "node --test \"test/**/*.webgpu.js\""
-  }
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "0.2.0"
+  },
+  "files": [
+    "src",
+    "ORIGIN.md",
+    "LICENSE-MIT-johnhenry"
+  ]
 }

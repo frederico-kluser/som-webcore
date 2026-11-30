@@ -1,0 +1,88 @@
+// Every WGSL kernel of the encoder against the CPU reference, on a tiny random model in each weight
+// format (METHODOLOGY §6: "kernel WGSL contra o backend CPU do fork", absolute error ≤ 1e-4), plus
+// the static plan's promises (K-02/K-04): no buffer or bind group per sequence after warm-up, the
+// arena grows only for a longer sequence, and destroy() leaves zero live bytes.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { CpuEncoder, readAllTensors } from '../src/cpu.js';
+import { modernBertSpec } from '../src/modernbert.js';
+import { loadWebGpuEncoder } from '../src/webgpu/encoder.js';
+import { requestDawnDevice, webgpuRequired } from './helpers/dawn.js';
+import { uniform } from './helpers/prng.js';
+import { chunked, TINY_CONFIG, tinyModel } from './helpers/tiny-model.js';
+
+const spec = modernBertSpec(TINY_CONFIG);
+
+/** @param {number} L @param {number} K @param {number} seed */
+function sequence(L, K, seed) {
+  const r = uniform(seed);
+  const ids = Array.from({ length: L }, () => Math.floor(((r() + 1) / 2) * TINY_CONFIG.vocab_size));
+  const positions = Array.from({ length: K }, (_, k) => Math.min(L - 1, Math.floor((k * L) / K) + (k % 2)));
+  return { ids, positions };
+}
+
+/** @param {import('node:test').TestContext} t */
+async function device(t) {
+  const ctx = await requestDawnDevice();
+  if ('reason' in ctx) {
+    if (webgpuRequired) assert.fail(`${ctx.reason} (SOM_REQUIRE_WEBGPU=1)`);
+    t.skip(ctx.reason);
+    return null;
+  }
+  t.diagnostic(`adapter: ${ctx.description}`);
+  return ctx.device;
+}
+
+for (const variant of /** @type {const} */ (['f32', 'f16', 'q8'])) {
+  test(`encoder (${variant} weights) matches the CPU reference within 1e-4`, async (t) => {
+    const dev = await device(t);
+    if (!dev) return;
+    const bytes = tinyModel(variant);
+    const { encoder } = await loadWebGpuEncoder({ device: dev, spec, source: chunked(bytes, 4093), initialTokens: 16 });
+    const { header, tensors } = await readAllTensors(chunked(bytes, 1 << 20));
+    const cpu = new CpuEncoder(spec, header, tensors);
+    const sequences = [sequence(1, 1, 1), sequence(5, 2, 2), sequence(9, 3, 3), sequence(70, 4, 4), sequence(200, 5, 5)];
+    const gpu = await encoder.run(sequences);
+    const ref = cpu.run(sequences);
+    assert.equal(gpu.length, ref.length);
+    let max = 0;
+    for (let i = 0; i < ref.length; i += 1) max = Math.max(max, Math.abs(gpu[i] - ref[i]));
+    t.diagnostic(`max |gpu - cpu| = ${max.toExponential(2)} over ${ref.length} values`);
+    assert.ok(max <= 1e-4, `max abs error ${max}`);
+    encoder.destroy();
+    assert.equal(encoder.stats.liveBytes, 0);
+  });
+}
+
+test('the static plan creates nothing per sequence after warm-up', async (t) => {
+  const dev = await device(t);
+  if (!dev) return;
+  const { encoder } = await loadWebGpuEncoder({ device: dev, spec, source: chunked(tinyModel('q8'), 65536), initialTokens: 64 });
+  await encoder.run([sequence(60, 3, 9)]);
+  const warm = encoder.stats;
+  for (let i = 0; i < 50; i += 1) await encoder.run([sequence(5 + (i % 50), 2 + (i % 3), 100 + i), sequence(40, 2, 200 + i)]);
+  const after = encoder.stats;
+  assert.equal(after.buffersCreated, warm.buffersCreated, 'no GPUBuffer per sequence');
+  assert.equal(after.bindGroupsCreated, warm.bindGroupsCreated, 'no bind group per sequence');
+  assert.equal(after.liveBytes, warm.liveBytes, 'GPU bytes constant');
+  // A longer sequence grows the arena once (to the next power of two), then nothing again.
+  await encoder.run([sequence(100, 2, 7)]);
+  const grown = encoder.stats;
+  assert.equal(grown.capacity, 128);
+  assert.ok(grown.buffersCreated > after.buffersCreated);
+  await encoder.run([sequence(120, 2, 8)]);
+  assert.equal(encoder.stats.buffersCreated, grown.buffersCreated);
+  encoder.destroy();
+  assert.equal(encoder.stats.liveBytes, 0);
+  await assert.rejects(encoder.run([sequence(5, 2, 1)]), /destroyed/);
+});
+
+test('a sequence above the limit is a QuotaExceededError, and nothing is truncated', async (t) => {
+  const dev = await device(t);
+  if (!dev) return;
+  const { encoder } = await loadWebGpuEncoder({ device: dev, spec, source: chunked(tinyModel('f16'), 65536), maxTokens: 64 });
+  await assert.rejects(encoder.run([sequence(65, 2, 1)]), (e) => e instanceof Error && e.name === 'QuotaExceededError');
+  encoder.destroy();
+});

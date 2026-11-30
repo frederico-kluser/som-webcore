@@ -38,12 +38,13 @@ som-webcore/
 │
 ├── tools/                       ✅ ferramentas offline (Python)
 │   ├── fetch_model.py           ✅ baixa um modelo fixado e confere os hashes                     P-01
-│   ├── reference/               roda a referência upstream (PyTorch) e gera fixtures             P-04
+│   ├── reference/               ✅ roda a referência upstream (PyTorch) e gera fixtures             P-04
+│   ├── convert/                 ✅ converte o checkpoint fixado nos artefatos de pesos do motor     K-02
 │   └── convert/                 conversor de pesos: embeddings de 8 bits, resto em FP16          K-02
 │
 ├── tests/
 │   ├── tools/                   ✅ testes das ferramentas Python                                  P-01
-│   └── fixtures/                vetores dourados pequenos, versionados                           P-04
+│   └── fixtures/                ✅ vetores dourados pequenos, versionados                           P-04
 │
 ├── conformance/                 vetores e executor públicos, neutros de motor                    B-09
 │
@@ -94,7 +95,7 @@ O workspace é npm (`workspaces` no `package.json` da raiz), com um lockfile só
 | Pacote | Conteúdo | Observações |
 |---|---|---|
 | `packages/core` (`@som-web/core`) | a API pública — `DecisionModel` com a superfície e o comportamento do Chrome ([`decisions-api-surface.md`](spec/decisions-api-surface.md)): validação, `availability()`, `create()` com `monitor`, `preference`, `decide()`, `destroy()`; o Worker, o carregador e o ponto de configuração separado (catálogo, orçamento, política de licenças) | contrato na RFC-0001 (`P-02`), implementação sobre o motor na `K-05`; nunca substitui o `DecisionModel` nativo quando ele existe. O nome publicado é decidido na `A-08`; `@som-web/core` é provisório |
-| `packages/engine` (`@som-web/engine`) | o fork do motor leve (`@johnhenry`, ver [base do fork](reports/base-do-fork.md)): backend de tensores, backend CPU (a referência em f32), backend WebGPU com os kernels WGSL e o grafo do ModernBERT | preenchido na `K-02`, com o arquivo de origem (repositório, tag, commit e integridade de cada pacote trazido), os avisos de licença (MIT e Apache-2.0, `NOTICE`) e as mudanças marcadas. Até lá só tem a infraestrutura de teste da `P-03` |
+| `packages/engine` (`@som-web/engine`) | o motor de decisão, nascido do fork do motor leve ([ADR 0008](adr/0008-k-02-motor-de-decisao.md)): o leitor de safetensors em streaming (`src/safetensors.js`), o encoder ModernBERT em WGSL sobre um plano estático (`src/webgpu/`), a referência em CPU em f64 (`src/cpu.js`) e os checkpoints TS-Ettin — tradução das perguntas e cabeça de decisão (`src/models/ts-ettin.js`) | `K-02`; a origem do trecho copiado do upstream e a licença dele em `ORIGIN.md` e `LICENSE-MIT-johnhenry` |
 | `packages/react` | hook opcional | `A-08`; nunca dependência de `core` |
 
 Regras: ESM apenas; JavaScript com tipos em JSDoc e declarações `.d.ts`, verificados por `tsc`; nenhum pacote baixa pesos na instalação; o Worker é empacotado de forma que funcione em Vite, webpack e Next sem configuração extra.
@@ -108,14 +109,14 @@ Cada pacote tem `src/` (código) e `test/` (testes): `*.test.js` roda em Node se
 
 ```mermaid
 flowchart BT
-    engine["packages/engine<br/>(fork: tensores, CPU, WebGPU, ModernBERT)"]
+    engine["packages/engine<br/>(encoder WGSL, referência CPU, TS-Ettin)"]
     core["packages/core<br/>(DecisionModel)"] --> engine
     react["packages/react"] --> core
     tools[("tools/ (Python)")] -.fixtures e pesos convertidos.-> engine
 ```
 
 1. **As setas só apontam para baixo.** `engine` não conhece `core` nem a Decisions API: recebe tensores e IDs de tokens e devolve vetores. A tradução de cada tipo de pergunta para o formato do modelo vive em `core`.
-2. **O backend CPU do fork nunca importa WebGPU.** Ele é o oráculo interno, em f32, contra o qual os kernels são comparados (cadeia de oráculos, [metodologia, seção 6](METHODOLOGY.md#6-paridade-numérica)).
+2. **A referência em CPU do motor nunca importa WebGPU.** Ela é o oráculo interno, em f64, contra o qual os kernels são comparados (cadeia de oráculos, [metodologia, seção 6](METHODOLOGY.md#6-paridade-numérica)).
 3. **Só `core` conhece o navegador** (Worker, OPFS, ativação do usuário); o `engine` roda igual em Node (Dawn) e no navegador.
 4. **Nenhum framework de ML no runtime.** ONNX Runtime, Transformers.js e PyTorch aparecem apenas em `bench/` e `tools/`, nunca em `packages/`. O `webgpu` (Dawn em Node) é dependência de desenvolvimento, só para os testes.
 5. **Dependência nova no runtime exige justificativa no PR**: tamanho no bundle, licença e alternativa considerada.
@@ -149,7 +150,7 @@ O workflow `.github/workflows/ci.yml` tem três jobs:
 
 | Você tem… | Vai para… |
 |---|---|
-| Um kernel novo ou uma variante otimizada | `packages/engine/`, em arquivo `.wgsl`, com teste de paridade WebGPU × backend CPU em `packages/engine/test/*.webgpu.js` |
+| Um kernel novo ou uma variante otimizada | `packages/engine/src/webgpu/kernels.js`, com teste de paridade WebGPU × referência em CPU em `packages/engine/test/*.webgpu.js` |
 | Um teste de um módulo | `test/` do pacote: `*.test.js` sem GPU, `*.webgpu.js` com GPU |
 | Um vetor dourado | `tests/fixtures/<modelo>/` se for pequeno; se for grande, um comando em `tools/reference/` que o gera |
 | Um resultado de benchmark | `bench/results/<data>-<maquina>-<navegador>.json`, validado pelo esquema |
