@@ -31,6 +31,7 @@ som-webcore/
 ├── packages/                    ✅ código JavaScript — ver seção 2
 │   ├── core/                    ✅ a API pública: DecisionModel idêntico ao do Chrome            P-03 → P-02 → K-05
 │   │   ├── src/                 ✅ conversão e validação do Chrome, decodificador, ciclo de vida, configuração  P-02
+│   │   │                           e o backend sobre o motor: catálogo, armazenamento local, worker        K-05
 │   │   ├── types/               ✅ tipos TypeScript da superfície, da configuração e do backend    P-02
 │   │   ├── types-check/         ✅ exemplos do explainer e do roadmap, compilados contra os tipos  P-02
 │   │   └── schema/              ✅ JSON Schema do esquema de perguntas                             P-02
