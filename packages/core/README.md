@@ -10,7 +10,7 @@ const options = {
   questions: [
     { id: 'refund', type: 'boolean', prompt: 'Does the customer ask for a refund?' },
     { id: 'topic', type: 'choice', prompt: 'What is the message about?', options: [{ label: 'billing' }, { label: 'delivery' }, { label: 'other' }] },
-    { id: 'urgency', type: 'score', prompt: 'From 1 (low) to 5 (high), how urgent is it?' },
+    { id: 'urgency', type: 'score', prompt: 'From 1 (low) to 5 (high), how urgent is it?', options: [{ label: '1' }, { label: '2' }, { label: '3' }, { label: '4' }, { label: '5' }] },
   ],
 };
 
@@ -18,7 +18,7 @@ if ((await DecisionModel.availability(options)) !== 'unavailable') {
   // Com o modelo ainda por baixar, create() precisa de um gesto do usuário (como no Chrome).
   const model = await DecisionModel.create({ ...options, monitor: (m) => m.addEventListener('downloadprogress', (e) => console.log(e.loaded)) });
   const result = await model.decide('I was charged twice for my order.');
-  console.log(result.refund.label, result.topic.probabilities, result.urgency.expectedScore);
+  console.log(result.refund.label, result.topic.probabilities, result.urgency.score);
   model.destroy();
 }
 ```

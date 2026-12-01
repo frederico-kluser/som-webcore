@@ -2,12 +2,14 @@
 // Chrome and documented by the explainer. Specification and per-member provenance:
 // docs/spec/decisions-api-surface.md.
 //
-// Sources (checked 2026-11-21):
+// Sources (checked 2026-12-01):
+//   [CR]   Chromium main at 160.0.8195.0 — the same files, plus decision_model_schema_compiler.cc
+//          (the reference build of RFC-0003)
 //   [I157] Chrome 157.0.8103.79 — third_party/blink/renderer/modules/ai/decision_model.idl at that tag
 //   [I160] Chrome 160.0.8174.2  — the same file at that tag
-//   [RT]   runtime capture in both browsers: bench/results/2026-11-21-surface-chrome-*.json
+//   [RT]   runtime capture in both browsers: bench/results/2026-11-21-surface-chrome-*.json (I160)
 //   [EX]   explainer github.com/explainers-by-googlers/decisions-api, commit
-//          5ce6e10a81f766efaec670282696c0c57ba2de50 (2026-11-11), README.md
+//          78816abdc66594a00e4d03ae942a36faa0f24c2a (2026-11-26), README.md
 // Version-specific members that are left out on purpose (see the specification):
 //   `context` (option; I157 only, removed from EX in commit a25ccc9) and
 //   `devTrialBackend` (option; I160 only, marked "Dev Trial Only").
@@ -41,7 +43,7 @@ interface DecisionModelQuestion {
   id: string;
   prompt: string;
   type: DecisionModelQuestionType;
-  /** Required for "choice" (2–26), optional for "score" (2–9 in I157, 2–11 in I160; default "1"–"5"), forbidden for "boolean". */
+  /** Required for "choice" (2–26) and for "score" (2–11; RFC-0003), forbidden for "boolean". */
   options?: DecisionModelOption[];
 }
 
@@ -77,18 +79,18 @@ interface DecisionModelDecideOptions {
 }
 
 /**
- * [I157][I160] decision_model.idl (`DecisionModelDecision`) · [EX] "Potential Solution".
+ * [CR][I160] decision_model.idl (`DecisionModelDecision`) · [EX] "Potential Solution".
  * The IDL marks every member optional; the implementation always sets id, label, confidence and
- * probabilities, and sets expectedScore only for "score" questions ([I160] DecisionModelSchemaCompiler::DecodeResult, [RT]).
+ * probabilities, and sets score only for "score" questions ([CR] DecisionModelSchemaCompiler::DecodeResult).
  */
 interface DecisionModelDecision {
   id: string;
   label: string;
-  /** Only for "score": sum of value × probability, value = the numeric label when every label is a finite number, else the 1-based position. */
-  expectedScore?: number;
-  /** Implementation: the probability of the winning label. [EX] says it should not equal the top probability. */
+  /** Only for "score": Σ i·pᵢ over the 0-based option positions (0 … N − 1); the labels are display-only (RFC-0003). */
+  score?: number;
+  /** Implementation: the probability of the winning label. [EX] describes a normalized confidence the implementation does not have. */
   confidence: number;
-  /** Keyed by option label; "true"/"false" for "boolean"; "1"–"5" for "score" without options. */
+  /** Keyed by option label, in option order; "true"/"false" for "boolean". */
   probabilities: Record<string, number>;
 }
 

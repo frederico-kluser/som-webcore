@@ -213,12 +213,13 @@ def evaluate(dataset: list[dict], run: dict) -> dict:
     result["crossValidated"] = metrics(rows, cv)
     result["crossValidated"]["eceCI95"] = bootstrap(rows, cv, "ece")
     result["temperatures"] = {g: round(fit_temperature([r for r in rows if group_key(r) == g]), 4) for g in sorted({group_key(r) for r in rows})}
-    # As perguntas score: tolerância de um nível e o nível esperado (Σ i·p, com os níveis 1 a 5).
+    # As perguntas score: tolerância de um nível e o nível esperado (RFC-0003: 1 + Σ i·p, com as posições
+    # em base 0 e os rótulos "1" a "5" só para exibir).
     score = [r for r in rows if r["type"] == "score"]
     if score:
         probs = [softmax(r["logits"], published(r)) for r in score]
         top = [argmax(p) + 1 for p in probs]
-        expected = [sum((i + 1) * pi for i, pi in enumerate(p)) for p in probs]
+        expected = [1.0 + sum(i * pi for i, pi in enumerate(p)) for p in probs]
         result["score"] = {"n": len(score), "exact": sum(t == r["goldLevel"] for t, r in zip(top, score)) / len(score),
                            "withinOne": sum(abs(t - r["goldLevel"]) <= 1 for t, r in zip(top, score)) / len(score),
                            "expectedLevelMae": sum(abs(e - r["goldLevel"]) for e, r in zip(expected, score)) / len(score)}

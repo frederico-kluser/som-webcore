@@ -12,14 +12,12 @@ export interface NormalizedQuestion {
   options: { label: string; description?: string }[] | undefined;
 }
 
-/** The labels and score values a result carries, in option order. */
+/** The labels a result carries, in option order. */
 export interface QuestionLayout {
   id: string;
   type: 'boolean' | 'choice' | 'score';
-  /** "true", "false" for boolean; "1"–"5" for score without options; else the option labels. */
+  /** "true" and "false" for boolean; one per option label otherwise (RFC-0003: score labels are display-only). */
   labels: string[];
-  /** Score questions: the numeric labels when all are finite numbers, else 1…N. Null otherwise. */
-  values: number[] | null;
 }
 
 export interface SelectRequest {

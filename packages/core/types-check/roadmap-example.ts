@@ -19,13 +19,15 @@ const schema = {
     { id: "urgencia", type: "score", prompt: "De 1 (baixa) a 5 (alta), qual a urgência?" }
   ]
 } satisfies DecisionModelCreateOptions;
+// The roadmap example predates RFC-0003: at run time a "score" question now needs its explicit options
+// (2–11). The declaration keeps `options?` because the WebIDL marks it optional for every question type.
 
 const status = await DecisionModel.availability(schema);
 if (status === "available" || status === "downloadable") {
   const model = await DecisionModel.create(schema);
   const result = await model.decide("Fui cobrado duas vezes e preciso disso resolvido hoje.");
   // result.assunto  -> { id, label, confidence, probabilities }
-  // result.urgencia -> { id, label, confidence, probabilities, expectedScore }
+  // result.urgencia -> { id, label, confidence, probabilities, score }
   model.destroy();
   void result;
 }
