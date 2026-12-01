@@ -5,7 +5,9 @@
 // Integrity: the small files are checked by SHA-256 when read; the weights, block by block against
 // their manifest, as they stream to the GPU (packages/engine, K-03). A file that fails is dropped.
 // A stored file that stops arriving is opened again and resumed at the same byte (resumableBody).
-// OPFS, resumable downloads and quota handling come with A-02.
+// A file larger than PART_BYTES is stored in parts, each fetched with a byte range: Chromium on
+// Android refuses one Cache Storage entry of Laya's size, and an interrupted download resumes from
+// the parts it already has. OPFS and quota handling come with A-02.
 
 /** @typedef {import('./catalog.js').CatalogModel} CatalogModel */
 /** @typedef {import('./catalog.js').CatalogFile} CatalogFile */
@@ -15,6 +17,16 @@ const filesOf = (m) => [m.files.config, ...(m.files.agentConfig ? [m.files.agent
 // The "complete" marker of a model. A query, not a fragment: Cache Storage ignores fragments when it
 // matches URLs, and a fragment here would overwrite the weights' own entry.
 const marker = (/** @type {CatalogModel} */ m) => `${m.files.weights.url}${m.files.weights.url.includes('?') ? '&' : '?'}som-complete=${m.files.weights.sha256}`;
+
+/**
+ * Files above this size are stored in parts of this size. Chromium 160 on Android (emulator,
+ * 2026-12-01) stores a 300 MB Cache Storage entry but refuses one of 500 MB with "Cache.put()
+ * encountered a network error", with 8.6 GB of quota free; Laya's weights are 842 MB.
+ */
+export const PART_BYTES = 128 * 1024 * 1024;
+
+/** The key of part `i` of a file: a query, not a fragment (Cache Storage ignores fragments). @param {string} url @param {number} i */
+const partUrl = (url, i) => `${url}${url.includes('?') ? '&' : '?'}som-part=${i}`;
 
 /** Whether the store has the URL; the body of the match, never read, is released at once. @param {Cache} cache @param {string} url */
 async function present(cache, url) {
@@ -125,8 +137,53 @@ async function sha256(bytes) {
 }
 
 /**
- * @param {{ cacheName?: string, fetcher?: typeof fetch, cacheStorage?: CacheStorage, stallMs?: number }} [options]
- *   stallMs: how long a read of a stored file may go without a byte before it is resumed (10 s)
+ * The bytes of `body` in consecutive pieces of the given sizes: a stream per piece, read in order
+ * (each one is consumed before the next is asked for).
+ * @param {ReadableStream<Uint8Array>} body
+ */
+function splitter(body) {
+  const reader = body.getReader();
+  /** @type {Uint8Array | null} */
+  let carry = null;
+  return {
+    /** The next `length` bytes as a stream. @param {number} length */
+    next(length) {
+      let left = length;
+      return new ReadableStream({
+        async pull(controller) {
+          if (left === 0) {
+            controller.close();
+            return;
+          }
+          let chunk = carry;
+          carry = null;
+          if (!chunk) {
+            const { value, done } = await reader.read();
+            if (done) {
+              controller.error(new Error(`the response ended ${left} bytes early`));
+              return;
+            }
+            chunk = value;
+          }
+          if (chunk.byteLength > left) {
+            carry = chunk.subarray(left);
+            chunk = chunk.subarray(0, left);
+          }
+          left -= chunk.byteLength;
+          controller.enqueue(chunk);
+        },
+      });
+    },
+    cancel() {
+      return reader.cancel().catch(() => {});
+    },
+  };
+}
+
+/**
+ * @param {{ cacheName?: string, fetcher?: typeof fetch, cacheStorage?: CacheStorage, stallMs?: number, partBytes?: number }} [options]
+ *   stallMs: how long a read of a stored file may go without a byte before it is resumed (10 s);
+ *   partBytes: the size of the parts a large file is stored in (PART_BYTES)
  */
 export function createStore(options = {}) {
   const cacheName = options.cacheName ?? 'som-models-v1';
@@ -136,8 +193,74 @@ export function createStore(options = {}) {
   const downloads = new Map();
   const open = () => /** @type {CacheStorage} */ (storage).open(cacheName);
   const stallMs = options.stallMs ?? 10_000;
-  /** Diagnostics: reads of a stored file that stopped and were resumed. */
-  const stats = { stalls: 0 };
+  const partBytes = options.partBytes ?? PART_BYTES;
+  /** How many parts a file is stored in (0: one entry). @param {CatalogFile} f */
+  const partsOf = (f) => (f.size > partBytes ? Math.ceil(f.size / partBytes) : 0);
+  /** Diagnostics: reads of a stored file that stopped and were resumed; byte-range requests made. */
+  const stats = { stalls: 0, ranges: 0 };
+
+  /**
+   * Stores a large file in parts, each fetched with a byte range; the parts already stored are kept,
+   * so an interrupted download resumes where it stopped. A server that answers a range with the
+   * whole file (HTTP 200) is read once and split.
+   * @param {Cache} cache @param {CatalogFile} f @param {(bytes: number) => void} progress
+   */
+  const downloadParts = async (cache, f, progress) => {
+    const parts = partsOf(f);
+    /** @type {ReturnType<typeof splitter> | null} */
+    let whole = null;
+    try {
+      for (let i = 0; i < parts; i += 1) {
+        const key = partUrl(f.url, i);
+        const start = i * partBytes;
+        const length = Math.min(partBytes, f.size - start);
+        const stored = await present(cache, key);
+        let body;
+        if (whole) {
+          body = whole.next(length);
+          if (stored) {
+            await body.pipeTo(new WritableStream());
+            progress(length);
+            continue;
+          }
+        } else {
+          if (stored) {
+            progress(length);
+            continue;
+          }
+          const response = await fetcher(f.url, { headers: { Range: `bytes=${start}-${start + length - 1}` } });
+          stats.ranges += 1;
+          if (response.status === 206) {
+            const expected = `bytes ${start}-${start + length - 1}/${f.size}`;
+            const got = response.headers.get('Content-Range');
+            if (got && got !== expected) throw new Error(`download ${f.url}: Content-Range ${got}, expected ${expected}`);
+            body = /** @type {ReadableStream<Uint8Array>} */ (response.body);
+          } else if (response.ok && response.body) {
+            whole = splitter(response.body);
+            if (start > 0) await whole.next(start).pipeTo(new WritableStream());
+            body = whole.next(length);
+          } else {
+            throw new Error(`download ${f.url}: HTTP ${response.status}`);
+          }
+        }
+        let got = 0;
+        const counted = body.pipeThrough(new TransformStream({
+          transform(chunk, controller) {
+            got += chunk.byteLength;
+            progress(chunk.byteLength);
+            controller.enqueue(chunk);
+          },
+        }));
+        await cache.put(key, new Response(counted, { headers: { 'Content-Type': 'application/octet-stream', 'X-Som-Part': `${i}/${parts}` } }));
+        if (got !== length) {
+          await cache.delete(key);
+          throw new Error(`download ${f.url}: part ${i} has ${got} bytes, expected ${length}`);
+        }
+      }
+    } finally {
+      await whole?.cancel();
+    }
+  };
 
   return {
     /** Whether files can be kept at all (Cache Storage exists in secure contexts). */
@@ -171,6 +294,13 @@ export function createStore(options = {}) {
         let done = 0;
         onProgress?.(0);
         for (const f of files) {
+          if (partsOf(f)) {
+            await downloadParts(cache, f, (bytes) => {
+              done += bytes;
+              onProgress?.(Math.min(1, done / total));
+            });
+            continue;
+          }
           if (await present(cache, f.url)) {
             done += f.size;
             onProgress?.(done / total);
@@ -222,7 +352,49 @@ export function createStore(options = {}) {
      * @param {CatalogFile} f
      */
     async stream(f) {
-      const stored = storage ? await (await open()).match(f.url) : undefined;
+      const parts = partsOf(f);
+      if (parts && storage && (await present(await open(), partUrl(f.url, 0)))) {
+        // The parts, one after the other, each read with resumableBody.
+        let i = 0;
+        /** @type {ReadableStreamDefaultReader<Uint8Array> | null} */
+        let reader = null;
+        return new ReadableStream({
+          async pull(controller) {
+            for (;;) {
+              if (!reader) {
+                if (i >= parts) {
+                  controller.close();
+                  return;
+                }
+                const key = partUrl(f.url, i);
+                const first = await (await open()).match(key);
+                if (!first?.body) {
+                  controller.error(new Error(`${key}: a stored part is missing`));
+                  return;
+                }
+                reader = resumableBody(first, async () => (await open()).match(key), {
+                  stallMs,
+                  onStall: () => {
+                    stats.stalls += 1;
+                  },
+                }).getReader();
+              }
+              const { value, done } = await reader.read();
+              if (done) {
+                reader = null;
+                i += 1;
+                continue;
+              }
+              controller.enqueue(value);
+              return;
+            }
+          },
+          cancel(reason) {
+            return reader?.cancel(reason);
+          },
+        });
+      }
+      const stored = !parts && storage ? await (await open()).match(f.url) : undefined;
       if (stored?.ok && stored.body) {
         return resumableBody(stored, async () => (await open()).match(f.url), {
           stallMs,
@@ -240,7 +412,8 @@ export function createStore(options = {}) {
     async forget(m) {
       if (!storage) return;
       const cache = await open();
-      await Promise.all([marker(m), ...filesOf(m).map((f) => f.url)].map((u) => cache.delete(u)));
+      const urls = filesOf(m).flatMap((f) => [f.url, ...Array.from({ length: partsOf(f) }, (_, i) => partUrl(f.url, i))]);
+      await Promise.all([marker(m), ...urls].map((u) => cache.delete(u)));
     },
   };
 }

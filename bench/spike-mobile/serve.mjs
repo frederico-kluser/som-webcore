@@ -49,6 +49,10 @@ const arg = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null
 const TLS = arg("--tls-cert") && arg("--tls-key") ? { cert: readFileSync(arg("--tls-cert")), key: readFileSync(arg("--tls-key")) } : null;
 const CA = arg("--ca-port") && arg("--ca-file") ? { port: Number(arg("--ca-port")), file: arg("--ca-file") } : null;
 const COMPRESS = !args.includes("--no-compress");
+// --drop-weights-at <bytes>: the first response for each weights file (.safetensors, .onnx) is cut
+// after that many bytes, once — a network drop, to test that the model store resumes (A-02).
+const DROP_AT = Number(arg("--drop-weights-at") || 0) || null;
+const DROPPED = new Set();
 const BR_CACHE = join(tmpdir(), "som-spike-br");
 const PROGRESS = new Map();
 
@@ -298,9 +302,33 @@ async function handler(req, res) {
       res.writeHead(200, { ...headers, "Content-Encoding": encoding, "Content-Length": data.length, Vary: "Accept-Encoding" });
       return res.end(req.method === "HEAD" ? undefined : data);
     }
-    res.writeHead(200, { ...headers, "Content-Length": stat.size });
+    // A single byte range, as GitHub Pages and CDNs answer it: the model store resumes an
+    // interrupted download from the bytes it already has (A-02). Every range served is logged.
+    const range = /^bytes=(\d+)-(\d*)$/.exec(String(req.headers.range || ""));
+    let start = 0;
+    let end = stat.size - 1;
+    if (range) {
+      start = Number(range[1]);
+      end = range[2] ? Math.min(Number(range[2]), stat.size - 1) : stat.size - 1;
+      if (start >= stat.size || start > end) {
+        res.writeHead(416, { ...headers, "Content-Range": `bytes */${stat.size}` });
+        return res.end();
+      }
+      console.log(`[range] ${url.pathname} bytes=${start}-${end}/${stat.size}`);
+      res.writeHead(206, { ...headers, "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${stat.size}`, "Content-Length": end - start + 1 });
+    } else {
+      res.writeHead(200, { ...headers, "Accept-Ranges": "bytes", "Content-Length": stat.size });
+    }
     if (req.method === "HEAD") return res.end();
-    createReadStream(file).pipe(res);
+    if (DROP_AT && WEIGHTS.has(ext) && !DROPPED.has(file) && end - start + 1 > DROP_AT) {
+      DROPPED.add(file);
+      console.log(`[drop] ${url.pathname}: the connection is cut after ${DROP_AT} bytes`);
+      const stream = createReadStream(file, { start, end: start + DROP_AT - 1 });
+      stream.on("end", () => res.destroy());
+      stream.pipe(res, { end: false });
+      return;
+    }
+    createReadStream(file, { start, end }).pipe(res);
   } catch (error) {
     console.error(`[error] ${req.method} ${req.url}: ${error.message}`);
     if (!res.headersSent) send(res, 500, { ok: false, error: error.message });
