@@ -22,9 +22,9 @@
 
 > ## Regra máxima do projeto
 >
-> **Rodar no navegador modelos como o Laya e o LFM3.** É isso que decide o que se constrói e o que se mede — **não a latência: até 1 segundo por decisão é aceitável.** Quando capacidade de modelo e velocidade competem, vence a capacidade: um modelo mais forte que roda certo em até 1 s vale mais que um menor e mais rápido. A correção não se afrouxa: paridade com a referência de cada modelo, pesos conferidos por SHA-256 e nenhuma rede durante `decide()`. — *o dono do projeto, 2026-12-01 ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md))*
+> **Rodar no navegador modelos como o Laya e o LFM3.** É isso que decide o que se constrói e o que se mede — **não a latência: até 1 segundo por decisão é aceitável.** Quando capacidade de modelo e velocidade competem, vence a capacidade: um modelo mais forte que roda certo em até 1 s vale mais que um menor e mais rápido. A correção não se afrouxa: paridade com a referência de cada modelo, pesos conferidos por SHA-256 e nenhuma rede durante `decide()`. — *o dono do projeto, 2026-11-30 ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md))*
 >
-> - **Laya** — o modelo de decisão do Google (Decision Maker): um encoder ModernBERT com cabeça de decisão tipada, em inglês (ModernBERT-large) e multilíngue (mmBERT-base); o Chromium está ligando um backend `laya` à Decisions API **[REPORTADO]**. É a família que o motor deste projeto já executa.
+> - **Laya** — o modelo de decisão de pesos abertos da ConvAI Innovations (Apache-2.0): um encoder ModernBERT com cabeça de decisão tipada, em inglês (ModernBERT-large, 421M de parâmetros) e multilíngue (mmBERT-base, 100+ idiomas). O Chromium o adotou como backend `laya` da Decisions API: o mesmo modelo, reempacotado em TFLite com pesos int8, na CPU do computador (CLs 8600368 e 8797626, de novembro de 2026, lidos na fonte). É a família que o motor deste projeto já executa.
 > - **LFM3** — a família de modelos de pesos abertos da Liquid AI, na faixa de 2B parâmetros (LFM3-1.7B: decodificador híbrido de convoluções curtas e atenção) **[REPORTADO]**.
 
 <a id="status"></a>
