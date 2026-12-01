@@ -65,8 +65,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 95 (33 feitos, 11 descartados) · **arestas:** 160.
-- **Esforço relativo:** 77/302 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 95 (34 feitos, 11 descartados) · **arestas:** 160.
+- **Esforço relativo:** 80/302 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (103 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `DA-01` → `A-03` → `A-05` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -1455,7 +1455,7 @@ flowchart LR
 | ID | Atividade | Depende de | Entregável | Critério de aceite | Tam. | Estado |
 |---|---|---|---|---|:---:|---|
 | `DA-01` | **Bifurcação DA-01** — o que fazer onde não há WebGPU? | `G1` | ADR com a decisão | [consulta ao usuário](#bifurcacoes) feita e respondida | — | a fazer |
-| `A-01` | **Ciclo de vida no Worker** — fila, cancelamento por `signal` (`AbortSignal`), `destroy()` e liberação por ociosidade, como no Chrome | `G1` | `packages/core` | 10.000 decisões sem crescimento de memória (heap JS e bytes de GPU); cancelar libera os recursos; nenhuma tarefa longa (> 50 ms) na thread principal atribuível à biblioteca; nenhum nome fora da Decisions API na superfície | M | a fazer |
+| `A-01` | **Ciclo de vida no Worker** — fila, cancelamento por `signal` (`AbortSignal`), `destroy()` e liberação por ociosidade, como no Chrome | `G1` | `packages/core` | 10.000 decisões sem crescimento de memória (heap JS e bytes de GPU); cancelar libera os recursos; nenhuma tarefa longa (> 50 ms) na thread principal atribuível à biblioteca; nenhum nome fora da Decisions API na superfície (10.000 decisões no Chrome Canary e no Chromium do emulador Android: bytes de GPU, buffers e bind groups constantes, heap sem tendência, 0 tarefas longas; cancelamento na fila e em curso testado; [relatório](docs/reports/ciclo-de-vida.md)) | M | feito |
 | `A-02` | **Cache OPFS e integridade** — download em blocos e retomável (`Range`), hash por bloco, nomes versionados, quota e `navigator.storage.persist()` | `G1` | módulo de cache em `packages/core` | segunda visita com zero bytes de rede para pesos; download interrompido retoma; arquivo corrompido é detectado e refeito; quota insuficiente gera erro tipado; o arquivo nunca fica inteiro na memória do JS; sem OPFS, cai para a rede sem travar; a remoção do armazenamento pelo Safari depois de 7 dias sem interação **[REPORTADO]** é detectada e refeita sem erro | L | a fazer |
 | `A-03` | **Caminho sem WebGPU** — o ramo escolhido na `DA-01` | `DA-01` | backend escolhido, em `packages/engine` | mesmo contrato e mesmas respostas, na tolerância da variante; seleção automática na ausência de WebGPU; latência medida e publicada — alvo inicial **[ALVO]**: p50 ≤ 150 ms (17M, 128 tokens, 1 thread, notebook de referência); no iPhone, 20 sessões seguidas sem `Out of memory` | L | a fazer |
 | `A-04` | **Recuperação de falhas** — `device.lost`, falta de memória (erro de escopo e aba morta) e aba em segundo plano | `A-01`, `A-02` | taxonomia de erros implementada | perda de dispositivo forçada → decisão seguinte em ≤ 1 s, sem rede; falta de memória simulada → a sessão desce um degrau em vez de falhar; aba morta durante a carga no iPhone → a página seguinte desce um degrau sozinha (marcador gravado antes da carga); testes de injeção de falha na CI | M | a fazer |
@@ -1472,7 +1472,7 @@ flowchart LR
 flowchart LR
     G1(["G1"]):::ext
     DA01{"DA-01 · o que fazer onde não há WebGPU?"}:::fork
-    A01["A-01 · Ciclo de vida no Worker"]:::todo
+    A01["A-01 · Ciclo de vida no Worker"]:::done
     A02["A-02 · Cache OPFS e integridade"]:::todo
     A06["A-06 · Formato de pesos v1"]:::todo
     A03["A-03 · Caminho sem WebGPU"]:::todo
