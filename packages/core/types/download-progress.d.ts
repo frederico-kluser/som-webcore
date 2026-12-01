@@ -7,6 +7,11 @@ import type { DecisionModelCreateCoreOptions, CreateMonitor } from './index.js';
 /** Where the download of the model stands (RFC-0006 §2.4). */
 export type DownloadState = "none" | "downloading" | "complete" | "error";
 
+/** The shortest interval watchDownloadProgress() uses. */
+export declare const MIN_INTERVAL_MS: 100;
+/** The default interval of watchDownloadProgress(). */
+export declare const DEFAULT_INTERVAL_MS: 250;
+
 /** The bytes of the model: how many are stored and how many the catalog sums. */
 export interface DownloadBytes {
   /** Bytes already downloaded and accounted for: stored files count fully, including one that came from the shared storage. */
