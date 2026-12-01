@@ -81,8 +81,10 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createSto
       mark(`som:load:stored:${m.tier}`);
       const dev = await device();
       mark(`som:load:device:${m.tier}`);
-      const [configBytes, tokBytes, tokConfigBytes, manifestBytes] = await Promise.all([
+      const laya = m.format === 'laya';
+      const [configBytes, tokBytes, tokConfigBytes, manifestBytes, agentBytes] = await Promise.all([
         store.bytes(m.files.config), store.bytes(m.files.tokenizer), store.bytes(m.files.tokenizerConfig), store.bytes(m.files.weights.manifest),
+        laya && m.files.agentConfig ? store.bytes(m.files.agentConfig) : null,
       ]);
       const decoder = new TextDecoder();
       const config = JSON.parse(decoder.decode(configBytes));
@@ -98,6 +100,8 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createSto
           source: await store.stream(m.files.weights),
           manifest,
           maxTokens: m.maxTokens,
+          // Laya's decision head runs on the GPU, after the encoder (engine models/laya.js).
+          ...(laya ? { head: /** @type {const} */ ('laya') } : {}),
           onProgress: (/** @type {number} */ f) => onProgress(downloadShare + f * (1 - downloadShare)),
         });
       } catch (error) {
@@ -105,8 +109,18 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createSto
         throw error;
       }
       mark(`som:load:weights:${m.tier}`);
-      const codec = new engine.TsEttinCodec(config, new Tokenizer(JSON.parse(decoder.decode(tokBytes)), JSON.parse(decoder.decode(tokConfigBytes))), m.maxTokens);
-      const model = engine.createTsEttinModel({ codec, head: new engine.TsEttinHead(loaded.extra, spec.H), encoder: loaded.encoder });
+      const tokenizer = new Tokenizer(JSON.parse(decoder.decode(tokBytes)), JSON.parse(decoder.decode(tokConfigBytes)));
+      let model;
+      if (laya) {
+        if (!agentBytes) throw new TypeError(`catalog: ${m.id} (laya) has no agentConfig`);
+        // Chrome frames the question within the model's longest sequence (maxSeqLen); the engine runs
+        // at most encoder.maxTokens, which WebGPU's default limits may set lower (6,393 for Laya).
+        const codec = new engine.LayaCodec(JSON.parse(decoder.decode(agentBytes)), tokenizer, { maxSeqLen: m.maxTokens, maxTokens: loaded.encoder.maxTokens });
+        model = engine.createLayaModel({ codec, encoder: loaded.encoder });
+      } else {
+        const codec = new engine.TsEttinCodec(config, tokenizer, m.maxTokens);
+        model = engine.createTsEttinModel({ codec, head: new engine.TsEttinHead(loaded.extra, spec.H), encoder: loaded.encoder });
+      }
       models.set(m.tier, { model });
       mark(`som:load:done:${m.tier}`);
       onProgress(1);
