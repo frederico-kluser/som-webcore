@@ -18,6 +18,7 @@
     "test": "npm test --workspaces",
     "test:webgpu": "npm run test:webgpu --workspaces --if-present",
     "playground": "node examples/playground/scripts/serve.mjs",
+    "test:laya-real": "npm run test:laya-real --workspace packages/engine",
     "validate:wgsl": "node scripts/validate-wgsl.mjs",
     "validate:reports": "node scripts/validate-reports.mjs"
   },

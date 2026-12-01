@@ -9,7 +9,8 @@
 #   webgpu  paridade WebGPU no Dawn sobre um adaptador de software (lavapipe, Vulkan
 #           na CPU), validação de todo WGSL pelo Tint e o motor com o Laya sintético de teste
 #           (R-01) contra o oráculo — sem adaptador ou sem modelo, falha. Os 644 MB do modelo
-#           de produto não entram na CI de cada PR: a rotina agendada da R-10 é que os roda.
+#           de produto não entram na CI de cada PR: a rotina agendada da R-10
+#           (.github/workflows/agendado.yml) é que os roda.
 #
 # Actions fixadas por SHA. Se atualizar uma action, troque o SHA e o comentário
 # (bash C:/Users/kluse/.dsh/skills/opensource-project/scripts/oss-pin-actions.sh).
