@@ -63,7 +63,7 @@ let bytes = 0;
 for (const m of catalog.models) {
   const source = pinned.find((/** @type {any} */ p) => p.id === m.id);
   if (m.format === 'laya') {
-    // Laya's files are served by Hugging Face at the pinned revision (842 MB of weights do not fit
+    // Laya's files are served by Hugging Face at the pinned revision (644 MB of weights do not fit
     // GitHub Pages); the site carries only this project's block manifest of the weights.
     const resolve = `https://huggingface.co/${source.repo}/resolve/${source.revision}/`;
     for (const f of [m.files.config, m.files.agentConfig, m.files.tokenizer, m.files.tokenizerConfig, m.files.weights]) {

@@ -95,9 +95,9 @@ function renderQuestions() {
   });
 }
 
-/** The model the page asks for: "speed" (the default, the smallest), "capability" (Laya) or "multilingual". */
+/** The model the page asks for: "speed" (the default, the smallest) or "multilingual" (the Laya, ADR 0014). */
 const chosen = () => /** @type {HTMLSelectElement} */ ($('model')).value;
-const SIZES = { speed: '≈ 22 MB', capability: '≈ 842 MB', multilingual: '≈ 644 MB' };
+const SIZES = { speed: '≈ 22 MB', multilingual: '≈ 644 MB' };
 
 /** The create() options for the current questions. */
 function schema() {
@@ -263,8 +263,8 @@ async function main() {
   loadPreset(0);
   const model = /** @type {HTMLSelectElement} */ ($('model'));
   const asked = new URLSearchParams(location.search).get('modelo');
-  if (asked === 'laya') model.value = 'capability';
-  if (asked === 'laya-multilingue') model.value = 'multilingual';
+  // ?modelo=laya was the English Laya, which left the catalog (ADR 0014): both links now open the multilingual one.
+  if (asked === 'laya' || asked === 'laya-multilingue') model.value = 'multilingual';
   model.addEventListener('change', () => {
     session?.destroy();
     session = null;
