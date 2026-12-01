@@ -49,6 +49,8 @@ Pela regra máxima, a latência é medida e publicada, com 1 s como linha de ref
 | Canary 160, Intel UHD | primeira: 842 MB do servidor local para o Cache Storage | 11,6 s até a primeira decisão | 746 ms / 2,26 s / 4,49 s | 4,6 ms | 0 |
 | Canary 160, RTX 4070 | segunda: pesos já guardados | 2,0 s no primeiro `create()` | 77 ms / 156 ms / 217 ms | 16,9 ms | 0 |
 
+**Pelo site de demonstração**, como um visitante: `?modelo=laya` num perfil novo do Canary (Intel UHD), com os arquivos vindos do próprio Hugging Face na revisão fixada — CORS, faixas de bytes e partes —, a primeira decisão saiu 94 s depois do clique (download de 842 MB incluído) e as seguintes, de 3 perguntas, em ~750 ms cada **[MEDIDO: [`…-laya-demo-huggingface-canary-intel`](../../bench/results/2026-12-01-laya-demo-huggingface-canary-intel.json)]**. O modelo padrão do site continua o TS-Ettin; o teste de rede zero da demo passou (0 requisições nas decisões).
+
 **Memória** **[MEDIDO]**: 871 MB vivos na GPU depois do `create()` (842 MB de pesos) e 900 MB depois das decisões quentes, porque a arena cresce com a entrada mais longa; heap JS abaixo de 4 MB; pico de 1.740 MiB de memória de GPU compartilhada no processo de GPU do Chrome, na Intel UHD (contador de memória de GPU por processo do Windows).
 
 **Leitura:** numa GPU dedicada, o Laya decide bem abaixo de 1 s em qualquer tamanho do corpus. Numa GPU integrada fraca, entradas acima de ~256 tokens passam de 1 s — o que a regra máxima aceita para validar a ideia; acelerar a GEMM nessas GPUs é trabalho seguinte, não condição.
