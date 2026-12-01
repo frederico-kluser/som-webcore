@@ -2,6 +2,8 @@
 
 O conjunto de decisões em português do Brasil e a avaliação do Laya multilíngue sobre ele. O relatório está em [`docs/reports/avaliacao-ptbr.md`](../../docs/reports/avaliacao-ptbr.md).
 
+A implementação é compartilhada com a avaliação em inglês (`R-08`) em [`tools/eval/core.py`](../eval/core.py); este diretório é o conjunto em pt-BR e o `evaluate.py` daqui só declara os dados e delega. Os comandos e o comportamento são os mesmos da `C-09`.
+
 ## O conjunto
 
 - **311 decisões tipadas**: 105 `boolean`, 131 `choice` (4 a 8 opções) e 75 `score` (5 níveis), em quatro temas:
