@@ -1,0 +1,216 @@
+// The DecisionBackend of @som-web/core over @som-web/engine (activity K-05; RFC-0001 §2.6).
+//
+// Where the engine runs: in a module worker when the browser exposes WebGPU to workers (the
+// decisions then never compete with the page's frames), else in the page. Either way there is one
+// engine host per page, one GPU device and at most one loaded model per tier, shared by every
+// session (the reference counting is decision-model.js's).
+//
+// availability(): "unavailable" without WebGPU, without a catalog, or when no model fits the
+// policy; "available" when every file of the chosen tier is in the local store; "downloading"
+// while this page downloads it; else "downloadable".
+
+import { loadCatalog, pickTier } from './catalog.js';
+
+/** @typedef {import('./catalog.js').CatalogModel} CatalogModel */
+
+/**
+ * @typedef {object} EngineHost
+ * @property {() => Promise<boolean>} probe
+ * @property {(m: CatalogModel) => Promise<boolean>} isStored
+ * @property {(m: CatalogModel, onProgress: (f: number) => void) => Promise<void>} load
+ * @property {(tier: string, question: any) => any} compile
+ * @property {(tier: string, compiled: any[], input: string) => Promise<ArrayLike<number>[]>} score
+ * @property {(tier: string) => void | Promise<void>} unload
+ */
+
+/**
+ * A host behind a worker's messages.
+ * @param {Worker} worker
+ * @returns {EngineHost & { init(urls: Record<string, string>): Promise<void>, terminate(): void }}
+ */
+function workerHost(worker) {
+  let next = 1;
+  /** @type {Map<number, { resolve: (v: any) => void, reject: (e: any) => void, onProgress?: (f: number) => void }>} */
+  const pending = new Map();
+  worker.addEventListener('message', (event) => {
+    const { id, ok, value, error, progress } = /** @type {any} */ (event).data ?? {};
+    const p = pending.get(id);
+    if (!p) return;
+    if (progress !== undefined) {
+      p.onProgress?.(progress);
+      return;
+    }
+    pending.delete(id);
+    if (ok) p.resolve(value);
+    else p.reject(Object.assign(new Error(error?.message ?? 'worker error'), { name: error?.name ?? 'Error' }));
+  });
+  worker.addEventListener('error', (event) => {
+    const reason = Object.assign(new Error(`the decision worker failed: ${/** @type {ErrorEvent} */ (event).message ?? 'error'}`), { name: 'OperationError' });
+    for (const p of pending.values()) p.reject(reason);
+    pending.clear();
+  });
+  const call = (/** @type {string} */ op, /** @type {any[]} */ args, /** @type {Record<string, any>} */ extra = {}, /** @type {((f: number) => void) | undefined} */ onProgress = undefined) =>
+    new Promise((resolve, reject) => {
+      const id = next;
+      next += 1;
+      pending.set(id, { resolve, reject, onProgress });
+      worker.postMessage({ id, op, args, ...extra });
+    });
+  return {
+    async init(urls) {
+      await call('init', [], { urls });
+    },
+    probe: () => /** @type {Promise<boolean>} */ (call('probe', [])),
+    isStored: (m) => /** @type {Promise<boolean>} */ (call('isStored', [m])),
+    load: async (m, onProgress) => {
+      await call('load', [m], {}, onProgress);
+    },
+    compile: (tier, q) => call('compile', [tier, q]),
+    score: (tier, compiled, input) => /** @type {Promise<ArrayLike<number>[]>} */ (call('score', [tier, compiled, input])),
+    unload: async (tier) => {
+      await call('unload', [tier]);
+    },
+    terminate: () => worker.terminate(),
+  };
+}
+
+/**
+ * @param {{ mode?: 'auto' | 'worker' | 'page', fetcher?: typeof fetch, hostFactory?: () => Promise<EngineHost> }} [options]
+ *   mode: where the engine runs (default "auto": a worker if WebGPU is there, else the page);
+ *   hostFactory: replaces the host (tests)
+ */
+export function createEngineBackend(options = {}) {
+  const mode = options.mode ?? 'auto';
+  /** @type {Promise<{ host: EngineHost, where: 'worker' | 'page' } | null> | null} */
+  let hostPromise = null;
+  /** @type {{ source: unknown, models: Promise<CatalogModel[]> } | null} */
+  let catalog = null;
+  /** @type {string[] | null} */
+  let catalogLanguages = null;
+  /** @type {Set<string>} */
+  const loading = new Set();
+
+  async function pageHost() {
+    if (options.hostFactory) return options.hostFactory();
+    const [engine, tokenizers, hostModule] = await Promise.all([
+      import('@som-web/engine'),
+      import('@huggingface/tokenizers'),
+      import('./engine-host.js'),
+    ]);
+    return hostModule.createEngineHost({ engine, Tokenizer: tokenizers.Tokenizer, fetcher: options.fetcher });
+  }
+
+  async function startWorker() {
+    const meta = /** @type {any} */ (import.meta);
+    if (typeof Worker !== 'function' || typeof meta.resolve !== 'function') return null;
+    let worker;
+    try {
+      const urls = {
+        engine: meta.resolve('@som-web/engine'),
+        tokenizers: meta.resolve('@huggingface/tokenizers'),
+        host: new URL('./engine-host.js', import.meta.url).href,
+      };
+      worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'som-decisions' });
+      const proxy = workerHost(worker);
+      await proxy.init(urls);
+      if (!(await proxy.probe())) {
+        proxy.terminate();
+        return null;
+      }
+      return proxy;
+    } catch {
+      worker?.terminate();
+      return null;
+    }
+  }
+
+  function getHost() {
+    if (!hostPromise) {
+      hostPromise = (async () => {
+        if (mode !== 'page' && !options.hostFactory) {
+          const viaWorker = await startWorker();
+          if (viaWorker) return { host: viaWorker, where: /** @type {const} */ ('worker') };
+          if (mode === 'worker') return null;
+        }
+        const host = await pageHost();
+        return (await host.probe()) ? { host, where: /** @type {const} */ ('page') } : null;
+      })().catch(() => null);
+    }
+    return hostPromise;
+  }
+
+  /** @param {unknown} source */
+  function getCatalog(source) {
+    if (!catalog || catalog.source !== source) {
+      const models = loadCatalog(/** @type {any} */ (source), options.fetcher);
+      catalog = { source, models };
+      models.then((list) => {
+        catalogLanguages = [...new Set(list.flatMap((m) => m.languages))];
+      }, () => {});
+    }
+    return catalog.models;
+  }
+
+  /** @param {string} tier */
+  async function modelOf(tier) {
+    const list = await /** @type {NonNullable<typeof catalog>} */ (catalog).models;
+    const m = list.find((x) => x.tier === tier);
+    if (!m) throw new Error(`unknown tier ${tier}`);
+    return m;
+  }
+
+  return {
+    /** Languages the catalog's models declare (English until a catalog says otherwise). */
+    get languages() {
+      return catalogLanguages ?? ['en'];
+    },
+
+    /** Where the engine runs, once it started: "worker", "page" or null (diagnostics). */
+    async where() {
+      return (await getHost())?.where ?? null;
+    },
+
+    /** @param {import('../types/backend.js').SelectRequest} request */
+    async select(request) {
+      const unavailable = { tier: 'none', availability: /** @type {const} */ ('unavailable') };
+      let models;
+      try {
+        models = await getCatalog(request.config.catalog);
+      } catch {
+        return unavailable;
+      }
+      const m = pickTier(models, {
+        preference: request.preference,
+        resident: request.resident,
+        licenses: request.config.licenses ?? ['permissive'],
+        downloadBudgetBytes: request.config.downloadBudgetBytes,
+      });
+      if (!m) return unavailable;
+      const got = await getHost();
+      if (!got) return unavailable;
+      if (await got.host.isStored(m)) return { tier: m.tier, availability: /** @type {const} */ ('available') };
+      return { tier: m.tier, availability: loading.has(m.tier) ? /** @type {const} */ ('downloading') : /** @type {const} */ ('downloadable') };
+    },
+
+    /** @param {{ tier: string, onProgress: (fraction: number) => void }} request */
+    async load({ tier, onProgress }) {
+      const got = await getHost();
+      if (!got) throw Object.assign(new Error('The model is not available on this device.'), { name: 'NotSupportedError' });
+      const { host } = got;
+      const m = await modelOf(tier);
+      loading.add(tier);
+      try {
+        await host.load(m, onProgress);
+      } finally {
+        loading.delete(tier);
+      }
+      return {
+        /** @param {any} question */
+        compile: (question) => host.compile(tier, question),
+        /** @param {any[]} compiled @param {string} input */
+        score: (compiled, input) => host.score(tier, compiled, input),
+        unload: () => host.unload(tier),
+      };
+    },
+  };
+}

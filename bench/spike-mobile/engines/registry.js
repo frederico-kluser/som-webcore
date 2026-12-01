@@ -8,6 +8,7 @@
 //   jh-webgpu  -> @johnhenry ModernBERT, WebGPU (variants: f32, f16)
 //   core-<engine> -> @som-web/core (packages/core): the library's DecisionModel, with Chrome's
 //                 behaviour (RFC-0001), over one of the engines above, e.g. core-jh-webgpu
+//   core-som   -> the library itself: @som-web/core over the decision engine (K-05)
 
 // Engines are imported on demand, so a run downloads only the runtime it measures.
 import { createDecisionModelClass } from "../polyfill/decision-model.js";
@@ -95,7 +96,24 @@ async function getCoreDecisionModel({ engine, entry, base, chosen, threads, opti
   };
 }
 
+// The library as an application gets it (K-05): @som-web/core's DecisionModel over the decision
+// engine of packages/engine, configured with the local runtime catalog (scripts/runtime-catalog.mjs
+// writes it into the model cache, served at /models/catalog.json). Engine in a worker where the
+// browser exposes WebGPU to workers. The local store is Cache Storage: a fresh profile downloads.
+async function getLibraryDecisionModel() {
+  const core = await import("/packages/core/src/index.js");
+  core.configure({ catalog: new URL("/models/catalog.json", location.href).href });
+  const backend = core.createEngineBackend();
+  return {
+    DecisionModel: core.createDecisionModelClass(backend),
+    variant: "q8f16",
+    describe: async () => ({ library: "@som-web/core over @som-web/engine", where: await backend.where(), catalog: "/models/catalog.json" }),
+    async dispose() {},
+  };
+}
+
 export async function getDecisionModel({ engine, model, variant, threads, optimization }) {
+  if (engine === "core-som") return getLibraryDecisionModel();
   if (engine === "native") {
     if (typeof globalThis.DecisionModel === "undefined") throw new Error("this browser has no native DecisionModel (enable chrome://flags/#decisions-api)");
     return { DecisionModel: globalThis.DecisionModel, describe: () => ({ runtime: "native" }), variant: null };

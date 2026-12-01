@@ -1,0 +1,4265 @@
+{
+  "kind": "decision-model-surface",
+  "implementation": "core-som",
+  "startedAt": "2026-11-30T22:37:14.363Z",
+  "page": "http://localhost:8380/surface.html?engine=core-som&activate=1&name=2026-11-30-surface-acer-core-som-canary-160",
+  "cases": [
+    {
+      "name": "no-arguments",
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': DecisionModel requires a non-empty questions array.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "empty-options",
+      "schema": {},
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': DecisionModel requires a non-empty questions array.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "empty-questions",
+      "schema": {
+        "questions": []
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': DecisionModel requires a non-empty questions array.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': DecisionModel requires a non-empty questions array.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "boolean-minimal",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "NotAllowedError",
+          "message": "Requires a user gesture when availability is \"downloading\" or \"downloadable\".",
+          "constructor": "DOMException"
+        }
+      }
+    },
+    {
+      "name": "roadmap-example",
+      "schema": {
+        "expectedInputs": [
+          {
+            "type": "text",
+            "languages": [
+              "pt",
+              "en"
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "quer_reembolso",
+            "type": "boolean",
+            "prompt": "O cliente pede reembolso?"
+          },
+          {
+            "id": "assunto",
+            "type": "choice",
+            "prompt": "Qual é o assunto da mensagem?",
+            "options": [
+              {
+                "label": "pagamento",
+                "description": "Cobrança, fatura ou estorno"
+              },
+              {
+                "label": "entrega",
+                "description": "Prazo, rastreio ou extravio"
+              },
+              {
+                "label": "outro",
+                "description": "Qualquer outro assunto"
+              }
+            ]
+          },
+          {
+            "id": "urgencia",
+            "type": "score",
+            "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "unavailable"
+      }
+    },
+    {
+      "name": "languages-en",
+      "schema": {
+        "expectedInputs": [
+          {
+            "type": "text",
+            "languages": [
+              "en"
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      }
+    },
+    {
+      "name": "languages-pt",
+      "schema": {
+        "expectedInputs": [
+          {
+            "type": "text",
+            "languages": [
+              "pt"
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "unavailable"
+      }
+    },
+    {
+      "name": "languages-pt-BR",
+      "schema": {
+        "expectedInputs": [
+          {
+            "type": "text",
+            "languages": [
+              "pt-BR"
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "unavailable"
+      }
+    },
+    {
+      "name": "languages-xx",
+      "schema": {
+        "expectedInputs": [
+          {
+            "type": "text",
+            "languages": [
+              "xx"
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "unavailable"
+      }
+    },
+    {
+      "name": "languages-invalid-tag",
+      "schema": {
+        "expectedInputs": [
+          {
+            "type": "text",
+            "languages": [
+              "not a tag!"
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "RangeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Invalid language tag: not a tag!",
+          "constructor": "RangeError"
+        }
+      }
+    },
+    {
+      "name": "input-image",
+      "schema": {
+        "expectedInputs": [
+          {
+            "type": "image"
+          }
+        ],
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "unavailable"
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "NotSupportedError",
+          "message": "Only 'text' expectedInputs modality is currently supported.",
+          "constructor": "DOMException"
+        }
+      }
+    },
+    {
+      "name": "input-bogus-type",
+      "schema": {
+        "expectedInputs": [
+          {
+            "type": "bogus"
+          }
+        ],
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Failed to read the 'expectedInputs' property from 'DecisionModelCreateCoreOptions': Failed to read the 'type' property from 'LanguageModelExpected': The provided value 'bogus' is not a valid enum value of type LanguageModelMessageType.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "questions-16",
+      "schema": {
+        "questions": [
+          {
+            "id": "q0",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q1",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q2",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q3",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q4",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q5",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q6",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q7",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q8",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q9",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q10",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q11",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q12",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q13",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q14",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q15",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "NotAllowedError",
+          "message": "Requires a user gesture when availability is \"downloading\" or \"downloadable\".",
+          "constructor": "DOMException"
+        }
+      }
+    },
+    {
+      "name": "questions-17",
+      "schema": {
+        "questions": [
+          {
+            "id": "q0",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q1",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q2",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q3",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q4",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q5",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q6",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q7",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q8",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q9",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q10",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q11",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q12",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q13",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q14",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q15",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q16",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': DecisionModel supports at most 16 questions per schema.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': DecisionModel supports at most 16 questions per schema.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "choice-0-options",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "choice",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Choice DecisionModelQuestion requires between 2 and 26 options.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': Choice DecisionModelQuestion requires between 2 and 26 options.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "choice-1-option",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "choice",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "o1",
+                "description": "option 1"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Choice DecisionModelQuestion requires between 2 and 26 options.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': Choice DecisionModelQuestion requires between 2 and 26 options.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "choice-2-options",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "choice",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "o1",
+                "description": "option 1"
+              },
+              {
+                "label": "o2",
+                "description": "option 2"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "NotAllowedError",
+          "message": "Requires a user gesture when availability is \"downloading\" or \"downloadable\".",
+          "constructor": "DOMException"
+        }
+      }
+    },
+    {
+      "name": "choice-26-options",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "choice",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "o1",
+                "description": "option 1"
+              },
+              {
+                "label": "o2",
+                "description": "option 2"
+              },
+              {
+                "label": "o3",
+                "description": "option 3"
+              },
+              {
+                "label": "o4",
+                "description": "option 4"
+              },
+              {
+                "label": "o5",
+                "description": "option 5"
+              },
+              {
+                "label": "o6",
+                "description": "option 6"
+              },
+              {
+                "label": "o7",
+                "description": "option 7"
+              },
+              {
+                "label": "o8",
+                "description": "option 8"
+              },
+              {
+                "label": "o9",
+                "description": "option 9"
+              },
+              {
+                "label": "o10",
+                "description": "option 10"
+              },
+              {
+                "label": "o11",
+                "description": "option 11"
+              },
+              {
+                "label": "o12",
+                "description": "option 12"
+              },
+              {
+                "label": "o13",
+                "description": "option 13"
+              },
+              {
+                "label": "o14",
+                "description": "option 14"
+              },
+              {
+                "label": "o15",
+                "description": "option 15"
+              },
+              {
+                "label": "o16",
+                "description": "option 16"
+              },
+              {
+                "label": "o17",
+                "description": "option 17"
+              },
+              {
+                "label": "o18",
+                "description": "option 18"
+              },
+              {
+                "label": "o19",
+                "description": "option 19"
+              },
+              {
+                "label": "o20",
+                "description": "option 20"
+              },
+              {
+                "label": "o21",
+                "description": "option 21"
+              },
+              {
+                "label": "o22",
+                "description": "option 22"
+              },
+              {
+                "label": "o23",
+                "description": "option 23"
+              },
+              {
+                "label": "o24",
+                "description": "option 24"
+              },
+              {
+                "label": "o25",
+                "description": "option 25"
+              },
+              {
+                "label": "o26",
+                "description": "option 26"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "NotAllowedError",
+          "message": "Requires a user gesture when availability is \"downloading\" or \"downloadable\".",
+          "constructor": "DOMException"
+        }
+      }
+    },
+    {
+      "name": "choice-27-options",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "choice",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "o1",
+                "description": "option 1"
+              },
+              {
+                "label": "o2",
+                "description": "option 2"
+              },
+              {
+                "label": "o3",
+                "description": "option 3"
+              },
+              {
+                "label": "o4",
+                "description": "option 4"
+              },
+              {
+                "label": "o5",
+                "description": "option 5"
+              },
+              {
+                "label": "o6",
+                "description": "option 6"
+              },
+              {
+                "label": "o7",
+                "description": "option 7"
+              },
+              {
+                "label": "o8",
+                "description": "option 8"
+              },
+              {
+                "label": "o9",
+                "description": "option 9"
+              },
+              {
+                "label": "o10",
+                "description": "option 10"
+              },
+              {
+                "label": "o11",
+                "description": "option 11"
+              },
+              {
+                "label": "o12",
+                "description": "option 12"
+              },
+              {
+                "label": "o13",
+                "description": "option 13"
+              },
+              {
+                "label": "o14",
+                "description": "option 14"
+              },
+              {
+                "label": "o15",
+                "description": "option 15"
+              },
+              {
+                "label": "o16",
+                "description": "option 16"
+              },
+              {
+                "label": "o17",
+                "description": "option 17"
+              },
+              {
+                "label": "o18",
+                "description": "option 18"
+              },
+              {
+                "label": "o19",
+                "description": "option 19"
+              },
+              {
+                "label": "o20",
+                "description": "option 20"
+              },
+              {
+                "label": "o21",
+                "description": "option 21"
+              },
+              {
+                "label": "o22",
+                "description": "option 22"
+              },
+              {
+                "label": "o23",
+                "description": "option 23"
+              },
+              {
+                "label": "o24",
+                "description": "option 24"
+              },
+              {
+                "label": "o25",
+                "description": "option 25"
+              },
+              {
+                "label": "o26",
+                "description": "option 26"
+              },
+              {
+                "label": "o27",
+                "description": "option 27"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Choice DecisionModelQuestion requires between 2 and 26 options.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': Choice DecisionModelQuestion requires between 2 and 26 options.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "score-no-options",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "score",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "NotAllowedError",
+          "message": "Requires a user gesture when availability is \"downloading\" or \"downloadable\".",
+          "constructor": "DOMException"
+        }
+      }
+    },
+    {
+      "name": "score-empty-options",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "score",
+            "prompt": "Is this a test?",
+            "options": []
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Score DecisionModelQuestion options must have between 2 and 11 levels when specified.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': Score DecisionModelQuestion options must have between 2 and 11 levels when specified.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "score-1-level",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "score",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "1"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Score DecisionModelQuestion options must have between 2 and 11 levels when specified.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': Score DecisionModelQuestion options must have between 2 and 11 levels when specified.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "score-2-levels",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "score",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "1"
+              },
+              {
+                "label": "2"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "NotAllowedError",
+          "message": "Requires a user gesture when availability is \"downloading\" or \"downloadable\".",
+          "constructor": "DOMException"
+        }
+      }
+    },
+    {
+      "name": "score-9-levels",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "score",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "1"
+              },
+              {
+                "label": "2"
+              },
+              {
+                "label": "3"
+              },
+              {
+                "label": "4"
+              },
+              {
+                "label": "5"
+              },
+              {
+                "label": "6"
+              },
+              {
+                "label": "7"
+              },
+              {
+                "label": "8"
+              },
+              {
+                "label": "9"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "NotAllowedError",
+          "message": "Requires a user gesture when availability is \"downloading\" or \"downloadable\".",
+          "constructor": "DOMException"
+        }
+      }
+    },
+    {
+      "name": "score-10-levels",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "score",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "1"
+              },
+              {
+                "label": "2"
+              },
+              {
+                "label": "3"
+              },
+              {
+                "label": "4"
+              },
+              {
+                "label": "5"
+              },
+              {
+                "label": "6"
+              },
+              {
+                "label": "7"
+              },
+              {
+                "label": "8"
+              },
+              {
+                "label": "9"
+              },
+              {
+                "label": "10"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "NotAllowedError",
+          "message": "Requires a user gesture when availability is \"downloading\" or \"downloadable\".",
+          "constructor": "DOMException"
+        }
+      }
+    },
+    {
+      "name": "score-11-levels",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "score",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "1"
+              },
+              {
+                "label": "2"
+              },
+              {
+                "label": "3"
+              },
+              {
+                "label": "4"
+              },
+              {
+                "label": "5"
+              },
+              {
+                "label": "6"
+              },
+              {
+                "label": "7"
+              },
+              {
+                "label": "8"
+              },
+              {
+                "label": "9"
+              },
+              {
+                "label": "10"
+              },
+              {
+                "label": "11"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "NotAllowedError",
+          "message": "Requires a user gesture when availability is \"downloading\" or \"downloadable\".",
+          "constructor": "DOMException"
+        }
+      }
+    },
+    {
+      "name": "score-12-levels",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "score",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "1"
+              },
+              {
+                "label": "2"
+              },
+              {
+                "label": "3"
+              },
+              {
+                "label": "4"
+              },
+              {
+                "label": "5"
+              },
+              {
+                "label": "6"
+              },
+              {
+                "label": "7"
+              },
+              {
+                "label": "8"
+              },
+              {
+                "label": "9"
+              },
+              {
+                "label": "10"
+              },
+              {
+                "label": "11"
+              },
+              {
+                "label": "12"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Score DecisionModelQuestion options must have between 2 and 11 levels when specified.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': Score DecisionModelQuestion options must have between 2 and 11 levels when specified.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "boolean-empty-options",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?",
+            "options": []
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      }
+    },
+    {
+      "name": "boolean-1-option",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "o1",
+                "description": "option 1"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Boolean DecisionModelQuestion must not specify options.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "duplicate-question-id",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          },
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Duplicate DecisionModelQuestion id: 'q'.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': Duplicate DecisionModelQuestion id: 'q'.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "blank-question-id",
+      "schema": {
+        "questions": [
+          {
+            "id": "  ",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Each DecisionModelQuestion must have a non-empty id.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': Each DecisionModelQuestion must have a non-empty id.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "blank-prompt",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": " "
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Each DecisionModelQuestion must have a non-empty prompt.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': Each DecisionModelQuestion must have a non-empty prompt.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "missing-prompt",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean"
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Failed to read the 'questions' property from 'DecisionModelCreateCoreOptions': Failed to read the 'prompt' property from 'DecisionModelQuestion': Required member is undefined.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "duplicate-option-label",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "choice",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "a"
+              },
+              {
+                "label": "a"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Duplicate DecisionModelOption label: 'a'.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': Duplicate DecisionModelOption label: 'a'.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "blank-option-label",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "choice",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "a"
+              },
+              {
+                "label": " "
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Each DecisionModelOption must have a non-empty label.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': Each DecisionModelOption must have a non-empty label.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "option-without-description",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "choice",
+            "prompt": "Is this a test?",
+            "options": [
+              {
+                "label": "a"
+              },
+              {
+                "label": "b"
+              }
+            ]
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      }
+    },
+    {
+      "name": "unknown-question-type",
+      "schema": {
+        "questions": [
+          {
+            "id": "q",
+            "type": "rating",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Failed to read the 'questions' property from 'DecisionModelCreateCoreOptions': Failed to read the 'type' property from 'DecisionModelQuestion': The provided value 'rating' is not a valid enum value of type DecisionModelQuestionType.",
+          "constructor": "TypeError"
+        }
+      },
+      "create": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'create' on 'DecisionModel': Failed to read the 'questions' property from 'DecisionModelCreateCoreOptions': Failed to read the 'type' property from 'DecisionModelQuestion': The provided value 'rating' is not a valid enum value of type DecisionModelQuestionType.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "preference-speed",
+      "schema": {
+        "preference": "speed",
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      }
+    },
+    {
+      "name": "preference-capability",
+      "schema": {
+        "preference": "capability",
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      }
+    },
+    {
+      "name": "preference-bogus",
+      "schema": {
+        "preference": "bogus",
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Failed to read the 'preference' property from 'DecisionModelCreateCoreOptions': The provided value 'bogus' is not a valid enum value of type PerformancePreference.",
+          "constructor": "TypeError"
+        }
+      }
+    },
+    {
+      "name": "context-member",
+      "schema": {
+        "context": "Some shared context.",
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      }
+    },
+    {
+      "name": "backend-embedding-gemma-v1",
+      "schema": {
+        "devTrialBackend": "embedding-gemma-v1",
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      }
+    },
+    {
+      "name": "backend-language-model",
+      "schema": {
+        "devTrialBackend": "language-model",
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "unavailable"
+      }
+    },
+    {
+      "name": "backend-laya-en-wint8",
+      "schema": {
+        "devTrialBackend": "laya-en-wint8",
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      }
+    },
+    {
+      "name": "backend-laya-ml-wint8",
+      "schema": {
+        "devTrialBackend": "laya-ml-wint8",
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": true,
+        "value": "downloadable"
+      }
+    },
+    {
+      "name": "backend-bogus",
+      "schema": {
+        "devTrialBackend": "bogus",
+        "questions": [
+          {
+            "id": "q",
+            "type": "boolean",
+            "prompt": "Is this a test?"
+          }
+        ]
+      },
+      "availability": {
+        "ok": false,
+        "error": {
+          "name": "TypeError",
+          "message": "Failed to execute 'availability' on 'DecisionModel': Failed to read the 'devTrialBackend' property from 'DecisionModelCreateCoreOptions': The provided value 'bogus' is not a valid enum value of type DecisionModelBackend.",
+          "constructor": "TypeError"
+        }
+      }
+    }
+  ],
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+    "isSecureContext": true,
+    "crossOriginIsolated": false,
+    "hasDecisionModel": "undefined",
+    "hasLanguageModel": "function",
+    "hasCreateMonitor": "function",
+    "hasGpu": true,
+    "userAgentData": {
+      "architecture": "x86",
+      "brands": [
+        {
+          "brand": "Chromium",
+          "version": "160"
+        },
+        {
+          "brand": "Google Chrome",
+          "version": "160"
+        },
+        {
+          "brand": "Not)A;Brand",
+          "version": "99"
+        }
+      ],
+      "fullVersionList": [
+        {
+          "brand": "Chromium",
+          "version": "160.0.8174.2"
+        },
+        {
+          "brand": "Google Chrome",
+          "version": "160.0.8174.2"
+        },
+        {
+          "brand": "Not)A;Brand",
+          "version": "99.0.0.0"
+        }
+      ],
+      "mobile": false,
+      "model": "",
+      "platform": "Windows",
+      "platformVersion": "19.0.0"
+    }
+  },
+  "static": {
+    "length": {
+      "kind": "data",
+      "getter": false,
+      "setter": false,
+      "enumerable": false,
+      "configurable": true,
+      "writable": false,
+      "value": 0
+    },
+    "name": {
+      "kind": "data",
+      "getter": false,
+      "setter": false,
+      "enumerable": false,
+      "configurable": true,
+      "writable": false,
+      "value": "DecisionModel"
+    },
+    "prototype": {
+      "kind": "data",
+      "getter": false,
+      "setter": false,
+      "enumerable": false,
+      "configurable": false,
+      "writable": false
+    },
+    "availability": {
+      "kind": "method",
+      "length": 0,
+      "getter": false,
+      "setter": false,
+      "enumerable": true,
+      "configurable": true,
+      "writable": true,
+      "native": false
+    },
+    "create": {
+      "kind": "method",
+      "length": 0,
+      "getter": false,
+      "setter": false,
+      "enumerable": true,
+      "configurable": true,
+      "writable": true,
+      "native": false
+    }
+  },
+  "prototype": {
+    "constructor": {
+      "kind": "method",
+      "length": 0,
+      "getter": false,
+      "setter": false,
+      "enumerable": false,
+      "configurable": true,
+      "writable": true,
+      "native": false
+    },
+    "decide": {
+      "kind": "method",
+      "length": 1,
+      "getter": false,
+      "setter": false,
+      "enumerable": true,
+      "configurable": true,
+      "writable": true,
+      "native": false
+    },
+    "destroy": {
+      "kind": "method",
+      "length": 0,
+      "getter": false,
+      "setter": false,
+      "enumerable": true,
+      "configurable": true,
+      "writable": true,
+      "native": false
+    },
+    "preference": {
+      "kind": "accessor",
+      "getter": true,
+      "setter": false,
+      "enumerable": true,
+      "configurable": true
+    },
+    "Symbol(Symbol.toStringTag)": {
+      "kind": "data",
+      "getter": false,
+      "setter": false,
+      "enumerable": false,
+      "configurable": true,
+      "writable": false,
+      "value": "DecisionModel"
+    }
+  },
+  "prototypeParent": "Object.prototype",
+  "interfaceLength": 0,
+  "toStringTag": "DecisionModel",
+  "construct": {
+    "ok": false,
+    "error": {
+      "name": "TypeError",
+      "message": "Failed to construct 'DecisionModel': Illegal constructor",
+      "constructor": "TypeError"
+    }
+  },
+  "createWithoutActivation": {
+    "label": "without-activation",
+    "userActivation": {
+      "isActive": false,
+      "hasBeenActive": false
+    },
+    "monitorEvents": [],
+    "create": {
+      "ok": false,
+      "error": {
+        "name": "NotAllowedError",
+        "message": "Requires a user gesture when availability is \"downloading\" or \"downloadable\".",
+        "constructor": "DOMException"
+      }
+    }
+  },
+  "finishedAt": "2026-11-30T22:37:16.753Z",
+  "createWithActivation": {
+    "label": "with-activation",
+    "userActivation": {
+      "isActive": true,
+      "hasBeenActive": true
+    },
+    "monitorEvents": [
+      {
+        "loaded": 0,
+        "total": 1
+      },
+      {
+        "loaded": 0.00009389513766440809,
+        "total": 1
+      },
+      {
+        "loaded": 0.0024177288770808165,
+        "total": 1
+      },
+      {
+        "loaded": 0.004741562616497225,
+        "total": 1
+      },
+      {
+        "loaded": 0.0070653963559136335,
+        "total": 1
+      },
+      {
+        "loaded": 0.009389230095330041,
+        "total": 1
+      },
+      {
+        "loaded": 0.011713063834746448,
+        "total": 1
+      },
+      {
+        "loaded": 0.014036897574162857,
+        "total": 1
+      },
+      {
+        "loaded": 0.016360731313579263,
+        "total": 1
+      },
+      {
+        "loaded": 0.018017370600467916,
+        "total": 1
+      },
+      {
+        "loaded": 0.018684565052995674,
+        "total": 1
+      },
+      {
+        "loaded": 0.02100839879241208,
+        "total": 1
+      },
+      {
+        "loaded": 0.02333223253182849,
+        "total": 1
+      },
+      {
+        "loaded": 0.0256560662712449,
+        "total": 1
+      },
+      {
+        "loaded": 0.027312705558133546,
+        "total": 1
+      },
+      {
+        "loaded": 0.027979900010661307,
+        "total": 1
+      },
+      {
+        "loaded": 0.029636539297549957,
+        "total": 1
+      },
+      {
+        "loaded": 0.030303733750077715,
+        "total": 1
+      },
+      {
+        "loaded": 0.03252984279183434,
+        "total": 1
+      },
+      {
+        "loaded": 0.03262756748949412,
+        "total": 1
+      },
+      {
+        "loaded": 0.034905446508966015,
+        "total": 1
+      },
+      {
+        "loaded": 0.03495140122891053,
+        "total": 1
+      },
+      {
+        "loaded": 0.03717751027066716,
+        "total": 1
+      },
+      {
+        "loaded": 0.03727523496832694,
+        "total": 1
+      },
+      {
+        "loaded": 0.03959906870774335,
+        "total": 1
+      },
+      {
+        "loaded": 0.041825177749499974,
+        "total": 1
+      },
+      {
+        "loaded": 0.04192290244715975,
+        "total": 1
+      },
+      {
+        "loaded": 0.04420078146663165,
+        "total": 1
+      },
+      {
+        "loaded": 0.044246736186576166,
+        "total": 1
+      },
+      {
+        "loaded": 0.04590337547346481,
+        "total": 1
+      },
+      {
+        "loaded": 0.04657056992599257,
+        "total": 1
+      },
+      {
+        "loaded": 0.04889440366540898,
+        "total": 1
+      },
+      {
+        "loaded": 0.05055104295229763,
+        "total": 1
+      },
+      {
+        "loaded": 0.05121823740482539,
+        "total": 1
+      },
+      {
+        "loaded": 0.05349611642429729,
+        "total": 1
+      },
+      {
+        "loaded": 0.053542071144241796,
+        "total": 1
+      },
+      {
+        "loaded": 0.0558659048836582,
+        "total": 1
+      },
+      {
+        "loaded": 0.058143783903130096,
+        "total": 1
+      },
+      {
+        "loaded": 0.05818973862307462,
+        "total": 1
+      },
+      {
+        "loaded": 0.059846377909963264,
+        "total": 1
+      },
+      {
+        "loaded": 0.06051357236249102,
+        "total": 1
+      },
+      {
+        "loaded": 0.06279145138196292,
+        "total": 1
+      },
+      {
+        "loaded": 0.06283740610190743,
+        "total": 1
+      },
+      {
+        "loaded": 0.06506351514366406,
+        "total": 1
+      },
+      {
+        "loaded": 0.06738734888308046,
+        "total": 1
+      },
+      {
+        "loaded": 0.06748507358074025,
+        "total": 1
+      },
+      {
+        "loaded": 0.06980890732015665,
+        "total": 1
+      },
+      {
+        "loaded": 0.07213274105957307,
+        "total": 1
+      },
+      {
+        "loaded": 0.07378938034646171,
+        "total": 1
+      },
+      {
+        "loaded": 0.07445657479898947,
+        "total": 1
+      },
+      {
+        "loaded": 0.07611321408587812,
+        "total": 1
+      },
+      {
+        "loaded": 0.07678040853840587,
+        "total": 1
+      },
+      {
+        "loaded": 0.07843704782529454,
+        "total": 1
+      },
+      {
+        "loaded": 0.07910424227782228,
+        "total": 1
+      },
+      {
+        "loaded": 0.08076088156471094,
+        "total": 1
+      },
+      {
+        "loaded": 0.0814280760172387,
+        "total": 1
+      },
+      {
+        "loaded": 0.08370595503671059,
+        "total": 1
+      },
+      {
+        "loaded": 0.08375190975665511,
+        "total": 1
+      },
+      {
+        "loaded": 0.08540854904354375,
+        "total": 1
+      },
+      {
+        "loaded": 0.08607574349607151,
+        "total": 1
+      },
+      {
+        "loaded": 0.08773238278296017,
+        "total": 1
+      },
+      {
+        "loaded": 0.08839957723548791,
+        "total": 1
+      },
+      {
+        "loaded": 0.09062568627724454,
+        "total": 1
+      },
+      {
+        "loaded": 0.09072341097490433,
+        "total": 1
+      },
+      {
+        "loaded": 0.09300128999437622,
+        "total": 1
+      },
+      {
+        "loaded": 0.09304724471432074,
+        "total": 1
+      },
+      {
+        "loaded": 0.09470388400120938,
+        "total": 1
+      },
+      {
+        "loaded": 0.09537107845373714,
+        "total": 1
+      },
+      {
+        "loaded": 0.09764895747320905,
+        "total": 1
+      },
+      {
+        "loaded": 0.09769491219315356,
+        "total": 1
+      },
+      {
+        "loaded": 0.0993515514800422,
+        "total": 1
+      },
+      {
+        "loaded": 0.10001874593256996,
+        "total": 1
+      },
+      {
+        "loaded": 0.10167538521945861,
+        "total": 1
+      },
+      {
+        "loaded": 0.10234257967198636,
+        "total": 1
+      },
+      {
+        "loaded": 0.10456868871374299,
+        "total": 1
+      },
+      {
+        "loaded": 0.10466641341140277,
+        "total": 1
+      },
+      {
+        "loaded": 0.10694429243087468,
+        "total": 1
+      },
+      {
+        "loaded": 0.10699024715081919,
+        "total": 1
+      },
+      {
+        "loaded": 0.1092163561925758,
+        "total": 1
+      },
+      {
+        "loaded": 0.1093140808902356,
+        "total": 1
+      },
+      {
+        "loaded": 0.111637914629652,
+        "total": 1
+      },
+      {
+        "loaded": 0.11329455391654064,
+        "total": 1
+      },
+      {
+        "loaded": 0.11396174836906842,
+        "total": 1
+      },
+      {
+        "loaded": 0.11623962738854031,
+        "total": 1
+      },
+      {
+        "loaded": 0.1162855821084848,
+        "total": 1
+      },
+      {
+        "loaded": 0.11794222139537347,
+        "total": 1
+      },
+      {
+        "loaded": 0.11860941584790122,
+        "total": 1
+      },
+      {
+        "loaded": 0.12026605513478988,
+        "total": 1
+      },
+      {
+        "loaded": 0.12093324958731763,
+        "total": 1
+      },
+      {
+        "loaded": 0.12258988887420628,
+        "total": 1
+      },
+      {
+        "loaded": 0.12325708332673405,
+        "total": 1
+      },
+      {
+        "loaded": 0.12553496234620592,
+        "total": 1
+      },
+      {
+        "loaded": 0.12558091706615046,
+        "total": 1
+      },
+      {
+        "loaded": 0.12716110698868696,
+        "total": 1
+      },
+      {
+        "loaded": 0.12717383672978272,
+        "total": 1
+      },
+      {
+        "loaded": 0.12738017200397803,
+        "total": 1
+      },
+      {
+        "loaded": 0.13202783948281083,
+        "total": 1
+      },
+      {
+        "loaded": 0.1336844787696995,
+        "total": 1
+      },
+      {
+        "loaded": 0.13435167322222724,
+        "total": 1
+      },
+      {
+        "loaded": 0.13667550696164366,
+        "total": 1
+      },
+      {
+        "loaded": 0.13899934070106007,
+        "total": 1
+      },
+      {
+        "loaded": 0.14132317444047646,
+        "total": 1
+      },
+      {
+        "loaded": 0.14364700817989287,
+        "total": 1
+      },
+      {
+        "loaded": 0.1453036474667815,
+        "total": 1
+      },
+      {
+        "loaded": 0.14597084191930929,
+        "total": 1
+      },
+      {
+        "loaded": 0.14762748120619792,
+        "total": 1
+      },
+      {
+        "loaded": 0.1482946756587257,
+        "total": 1
+      },
+      {
+        "loaded": 0.1506185093981421,
+        "total": 1
+      },
+      {
+        "loaded": 0.1529423431375585,
+        "total": 1
+      },
+      {
+        "loaded": 0.15526617687697492,
+        "total": 1
+      },
+      {
+        "loaded": 0.15692281616386358,
+        "total": 1
+      },
+      {
+        "loaded": 0.15759001061639133,
+        "total": 1
+      },
+      {
+        "loaded": 0.15924664990328,
+        "total": 1
+      },
+      {
+        "loaded": 0.15991384435580774,
+        "total": 1
+      },
+      {
+        "loaded": 0.16223767809522416,
+        "total": 1
+      },
+      {
+        "loaded": 0.16456151183464057,
+        "total": 1
+      },
+      {
+        "loaded": 0.16688534557405696,
+        "total": 1
+      },
+      {
+        "loaded": 0.1685419848609456,
+        "total": 1
+      },
+      {
+        "loaded": 0.16920917931347335,
+        "total": 1
+      },
+      {
+        "loaded": 0.170865818600362,
+        "total": 1
+      },
+      {
+        "loaded": 0.17153301305288976,
+        "total": 1
+      },
+      {
+        "loaded": 0.17385684679230617,
+        "total": 1
+      },
+      {
+        "loaded": 0.1761806805317226,
+        "total": 1
+      },
+      {
+        "loaded": 0.178504514271139,
+        "total": 1
+      },
+      {
+        "loaded": 0.18016115355802764,
+        "total": 1
+      },
+      {
+        "loaded": 0.18082834801055542,
+        "total": 1
+      },
+      {
+        "loaded": 0.18248498729744406,
+        "total": 1
+      },
+      {
+        "loaded": 0.1831521817499718,
+        "total": 1
+      },
+      {
+        "loaded": 0.18480882103686047,
+        "total": 1
+      },
+      {
+        "loaded": 0.18547601548938822,
+        "total": 1
+      },
+      {
+        "loaded": 0.18713265477627689,
+        "total": 1
+      },
+      {
+        "loaded": 0.18779984922880463,
+        "total": 1
+      },
+      {
+        "loaded": 0.18945648851569327,
+        "total": 1
+      },
+      {
+        "loaded": 0.19012368296822105,
+        "total": 1
+      },
+      {
+        "loaded": 0.19244751670763746,
+        "total": 1
+      },
+      {
+        "loaded": 0.19477135044705385,
+        "total": 1
+      },
+      {
+        "loaded": 0.19709518418647026,
+        "total": 1
+      },
+      {
+        "loaded": 0.1987518234733589,
+        "total": 1
+      },
+      {
+        "loaded": 0.19941901792588668,
+        "total": 1
+      },
+      {
+        "loaded": 0.20107565721277532,
+        "total": 1
+      },
+      {
+        "loaded": 0.20174285166530306,
+        "total": 1
+      },
+      {
+        "loaded": 0.20339949095219173,
+        "total": 1
+      },
+      {
+        "loaded": 0.20406668540471948,
+        "total": 1
+      },
+      {
+        "loaded": 0.20572332469160814,
+        "total": 1
+      },
+      {
+        "loaded": 0.2063905191441359,
+        "total": 1
+      },
+      {
+        "loaded": 0.20804715843102456,
+        "total": 1
+      },
+      {
+        "loaded": 0.2087143528835523,
+        "total": 1
+      },
+      {
+        "loaded": 0.21037099217044097,
+        "total": 1
+      },
+      {
+        "loaded": 0.21103818662296872,
+        "total": 1
+      },
+      {
+        "loaded": 0.21269482590985736,
+        "total": 1
+      },
+      {
+        "loaded": 0.21336202036238514,
+        "total": 1
+      },
+      {
+        "loaded": 0.21501865964927377,
+        "total": 1
+      },
+      {
+        "loaded": 0.21568585410180155,
+        "total": 1
+      },
+      {
+        "loaded": 0.21734249338869016,
+        "total": 1
+      },
+      {
+        "loaded": 0.21800968784121794,
+        "total": 1
+      },
+      {
+        "loaded": 0.21966632712810658,
+        "total": 1
+      },
+      {
+        "loaded": 0.22033352158063435,
+        "total": 1
+      },
+      {
+        "loaded": 0.221990160867523,
+        "total": 1
+      },
+      {
+        "loaded": 0.22265735532005074,
+        "total": 1
+      },
+      {
+        "loaded": 0.22498118905946715,
+        "total": 1
+      },
+      {
+        "loaded": 0.2266378283463558,
+        "total": 1
+      },
+      {
+        "loaded": 0.22730502279888354,
+        "total": 1
+      },
+      {
+        "loaded": 0.22896166208577223,
+        "total": 1
+      },
+      {
+        "loaded": 0.22962885653829998,
+        "total": 1
+      },
+      {
+        "loaded": 0.23128549582518862,
+        "total": 1
+      },
+      {
+        "loaded": 0.23195269027771637,
+        "total": 1
+      },
+      {
+        "loaded": 0.23360932956460506,
+        "total": 1
+      },
+      {
+        "loaded": 0.2342765240171328,
+        "total": 1
+      },
+      {
+        "loaded": 0.23593316330402145,
+        "total": 1
+      },
+      {
+        "loaded": 0.2366003577565492,
+        "total": 1
+      },
+      {
+        "loaded": 0.23825699704343783,
+        "total": 1
+      },
+      {
+        "loaded": 0.23892419149596564,
+        "total": 1
+      },
+      {
+        "loaded": 0.24058083078285428,
+        "total": 1
+      },
+      {
+        "loaded": 0.24124802523538202,
+        "total": 1
+      },
+      {
+        "loaded": 0.24290466452227066,
+        "total": 1
+      },
+      {
+        "loaded": 0.2435718589747984,
+        "total": 1
+      },
+      {
+        "loaded": 0.24522849826168708,
+        "total": 1
+      },
+      {
+        "loaded": 0.24589569271421485,
+        "total": 1
+      },
+      {
+        "loaded": 0.24755233200110346,
+        "total": 1
+      },
+      {
+        "loaded": 0.24821952645363124,
+        "total": 1
+      },
+      {
+        "loaded": 0.2498761657405199,
+        "total": 1
+      },
+      {
+        "loaded": 0.2505433601930477,
+        "total": 1
+      },
+      {
+        "loaded": 0.2521999994799363,
+        "total": 1
+      },
+      {
+        "loaded": 0.25286719393246404,
+        "total": 1
+      },
+      {
+        "loaded": 0.25452383321935274,
+        "total": 1
+      },
+      {
+        "loaded": 0.2551910276718805,
+        "total": 1
+      },
+      {
+        "loaded": 0.25684766695876915,
+        "total": 1
+      },
+      {
+        "loaded": 0.25751486141129687,
+        "total": 1
+      },
+      {
+        "loaded": 0.2591715006981855,
+        "total": 1
+      },
+      {
+        "loaded": 0.2598386951507133,
+        "total": 1
+      },
+      {
+        "loaded": 0.2621625288901297,
+        "total": 1
+      },
+      {
+        "loaded": 0.2644863626295461,
+        "total": 1
+      },
+      {
+        "loaded": 0.2668101963689625,
+        "total": 1
+      },
+      {
+        "loaded": 0.26846683565585117,
+        "total": 1
+      },
+      {
+        "loaded": 0.2691340301083789,
+        "total": 1
+      },
+      {
+        "loaded": 0.2707906693952676,
+        "total": 1
+      },
+      {
+        "loaded": 0.27145786384779536,
+        "total": 1
+      },
+      {
+        "loaded": 0.2737816975872117,
+        "total": 1
+      },
+      {
+        "loaded": 0.27610553132662813,
+        "total": 1
+      },
+      {
+        "loaded": 0.2777621706135168,
+        "total": 1
+      },
+      {
+        "loaded": 0.27842936506604454,
+        "total": 1
+      },
+      {
+        "loaded": 0.2800860043529332,
+        "total": 1
+      },
+      {
+        "loaded": 0.28075319880546096,
+        "total": 1
+      },
+      {
+        "loaded": 0.28240983809234965,
+        "total": 1
+      },
+      {
+        "loaded": 0.28307703254487737,
+        "total": 1
+      },
+      {
+        "loaded": 0.284733671831766,
+        "total": 1
+      },
+      {
+        "loaded": 0.2854008662842938,
+        "total": 1
+      },
+      {
+        "loaded": 0.2877247000237102,
+        "total": 1
+      },
+      {
+        "loaded": 0.28938133931059884,
+        "total": 1
+      },
+      {
+        "loaded": 0.2900485337631266,
+        "total": 1
+      },
+      {
+        "loaded": 0.2917051730500152,
+        "total": 1
+      },
+      {
+        "loaded": 0.29237236750254303,
+        "total": 1
+      },
+      {
+        "loaded": 0.29402900678943167,
+        "total": 1
+      },
+      {
+        "loaded": 0.2946962012419594,
+        "total": 1
+      },
+      {
+        "loaded": 0.296352840528848,
+        "total": 1
+      },
+      {
+        "loaded": 0.2970200349813758,
+        "total": 1
+      },
+      {
+        "loaded": 0.2986766742682645,
+        "total": 1
+      },
+      {
+        "loaded": 0.2993438687207922,
+        "total": 1
+      },
+      {
+        "loaded": 0.30100050800768086,
+        "total": 1
+      },
+      {
+        "loaded": 0.30166770246020863,
+        "total": 1
+      },
+      {
+        "loaded": 0.3033243417470973,
+        "total": 1
+      },
+      {
+        "loaded": 0.30399153619962505,
+        "total": 1
+      },
+      {
+        "loaded": 0.3056481754865137,
+        "total": 1
+      },
+      {
+        "loaded": 0.30631536993904146,
+        "total": 1
+      },
+      {
+        "loaded": 0.3079720092259301,
+        "total": 1
+      },
+      {
+        "loaded": 0.3086392036784579,
+        "total": 1
+      },
+      {
+        "loaded": 0.3102958429653465,
+        "total": 1
+      },
+      {
+        "loaded": 0.3109630374178743,
+        "total": 1
+      },
+      {
+        "loaded": 0.3126196767047629,
+        "total": 1
+      },
+      {
+        "loaded": 0.31328687115729065,
+        "total": 1
+      },
+      {
+        "loaded": 0.31494351044417934,
+        "total": 1
+      },
+      {
+        "loaded": 0.3156107048967071,
+        "total": 1
+      },
+      {
+        "loaded": 0.3172673441835957,
+        "total": 1
+      },
+      {
+        "loaded": 0.3179345386361235,
+        "total": 1
+      },
+      {
+        "loaded": 0.3342013748120383,
+        "total": 1
+      },
+      {
+        "loaded": 0.3365252085514548,
+        "total": 1
+      },
+      {
+        "loaded": 0.343496709769704,
+        "total": 1
+      },
+      {
+        "loaded": 0.3458205435091204,
+        "total": 1
+      },
+      {
+        "loaded": 0.3481443772485368,
+        "total": 1
+      },
+      {
+        "loaded": 0.34980101653542545,
+        "total": 1
+      },
+      {
+        "loaded": 0.35046821098795317,
+        "total": 1
+      },
+      {
+        "loaded": 0.35212485027484186,
+        "total": 1
+      },
+      {
+        "loaded": 0.35279204472736964,
+        "total": 1
+      },
+      {
+        "loaded": 0.3544486840142583,
+        "total": 1
+      },
+      {
+        "loaded": 0.355115878466786,
+        "total": 1
+      },
+      {
+        "loaded": 0.35743971220620246,
+        "total": 1
+      },
+      {
+        "loaded": 0.3597635459456188,
+        "total": 1
+      },
+      {
+        "loaded": 0.36208737968503524,
+        "total": 1
+      },
+      {
+        "loaded": 0.36441121342445165,
+        "total": 1
+      },
+      {
+        "loaded": 0.36673504716386807,
+        "total": 1
+      },
+      {
+        "loaded": 0.3690588809032845,
+        "total": 1
+      },
+      {
+        "loaded": 0.3707155201901731,
+        "total": 1
+      },
+      {
+        "loaded": 0.3713827146427009,
+        "total": 1
+      },
+      {
+        "loaded": 0.37303935392958953,
+        "total": 1
+      },
+      {
+        "loaded": 0.3737065483821173,
+        "total": 1
+      },
+      {
+        "loaded": 0.37603038212153367,
+        "total": 1
+      },
+      {
+        "loaded": 0.3776870214084223,
+        "total": 1
+      },
+      {
+        "loaded": 0.3783542158609501,
+        "total": 1
+      },
+      {
+        "loaded": 0.3800108551478388,
+        "total": 1
+      },
+      {
+        "loaded": 0.3806780496003665,
+        "total": 1
+      },
+      {
+        "loaded": 0.38233468888725514,
+        "total": 1
+      },
+      {
+        "loaded": 0.3830018833397829,
+        "total": 1
+      },
+      {
+        "loaded": 0.3846585226266716,
+        "total": 1
+      },
+      {
+        "loaded": 0.3853257170791993,
+        "total": 1
+      },
+      {
+        "loaded": 0.38698235636608797,
+        "total": 1
+      },
+      {
+        "loaded": 0.38764955081861574,
+        "total": 1
+      },
+      {
+        "loaded": 0.38997338455803215,
+        "total": 1
+      },
+      {
+        "loaded": 0.39229721829744857,
+        "total": 1
+      },
+      {
+        "loaded": 0.3939538575843372,
+        "total": 1
+      },
+      {
+        "loaded": 0.3946210520368649,
+        "total": 1
+      },
+      {
+        "loaded": 0.3969448857762814,
+        "total": 1
+      },
+      {
+        "loaded": 0.39926871951569776,
+        "total": 1
+      },
+      {
+        "loaded": 0.40159255325511417,
+        "total": 1
+      },
+      {
+        "loaded": 0.4039163869945306,
+        "total": 1
+      },
+      {
+        "loaded": 0.4055730262814193,
+        "total": 1
+      },
+      {
+        "loaded": 0.406240220733947,
+        "total": 1
+      },
+      {
+        "loaded": 0.4085640544733634,
+        "total": 1
+      },
+      {
+        "loaded": 0.41088788821277983,
+        "total": 1
+      },
+      {
+        "loaded": 0.41321172195219624,
+        "total": 1
+      },
+      {
+        "loaded": 0.4155355556916126,
+        "total": 1
+      },
+      {
+        "loaded": 0.4171921949785013,
+        "total": 1
+      },
+      {
+        "loaded": 0.41785938943102907,
+        "total": 1
+      },
+      {
+        "loaded": 0.4195160287179177,
+        "total": 1
+      },
+      {
+        "loaded": 0.42018322317044543,
+        "total": 1
+      },
+      {
+        "loaded": 0.4218398624573341,
+        "total": 1
+      },
+      {
+        "loaded": 0.4225070569098619,
+        "total": 1
+      },
+      {
+        "loaded": 0.4241636961967505,
+        "total": 1
+      },
+      {
+        "loaded": 0.42483089064927826,
+        "total": 1
+      },
+      {
+        "loaded": 0.4264875299361669,
+        "total": 1
+      },
+      {
+        "loaded": 0.4271547243886947,
+        "total": 1
+      },
+      {
+        "loaded": 0.4288113636755833,
+        "total": 1
+      },
+      {
+        "loaded": 0.4294785581281111,
+        "total": 1
+      },
+      {
+        "loaded": 0.4311351974149997,
+        "total": 1
+      },
+      {
+        "loaded": 0.43180239186752745,
+        "total": 1
+      },
+      {
+        "loaded": 0.43345903115441614,
+        "total": 1
+      },
+      {
+        "loaded": 0.4341262256069439,
+        "total": 1
+      },
+      {
+        "loaded": 0.43578286489383256,
+        "total": 1
+      },
+      {
+        "loaded": 0.4364500593463603,
+        "total": 1
+      },
+      {
+        "loaded": 0.43810669863324897,
+        "total": 1
+      },
+      {
+        "loaded": 0.43877389308577674,
+        "total": 1
+      },
+      {
+        "loaded": 0.4404305323726654,
+        "total": 1
+      },
+      {
+        "loaded": 0.4410977268251931,
+        "total": 1
+      },
+      {
+        "loaded": 0.44275436611208174,
+        "total": 1
+      },
+      {
+        "loaded": 0.4434215605646096,
+        "total": 1
+      },
+      {
+        "loaded": 0.4450781998514982,
+        "total": 1
+      },
+      {
+        "loaded": 0.44574539430402593,
+        "total": 1
+      },
+      {
+        "loaded": 0.44740203359091457,
+        "total": 1
+      },
+      {
+        "loaded": 0.44806922804344235,
+        "total": 1
+      },
+      {
+        "loaded": 0.449725867330331,
+        "total": 1
+      },
+      {
+        "loaded": 0.4503930617828587,
+        "total": 1
+      },
+      {
+        "loaded": 0.4520497010697474,
+        "total": 1
+      },
+      {
+        "loaded": 0.4527168955222752,
+        "total": 1
+      },
+      {
+        "loaded": 0.4543735348091638,
+        "total": 1
+      },
+      {
+        "loaded": 0.4550407292616916,
+        "total": 1
+      },
+      {
+        "loaded": 0.4566973685485803,
+        "total": 1
+      },
+      {
+        "loaded": 0.457364563001108,
+        "total": 1
+      },
+      {
+        "loaded": 0.4590212022879966,
+        "total": 1
+      },
+      {
+        "loaded": 0.45968839674052436,
+        "total": 1
+      },
+      {
+        "loaded": 0.46134503602741306,
+        "total": 1
+      },
+      {
+        "loaded": 0.4620122304799408,
+        "total": 1
+      },
+      {
+        "loaded": 0.46433606421935725,
+        "total": 1
+      },
+      {
+        "loaded": 0.46599270350624583,
+        "total": 1
+      },
+      {
+        "loaded": 0.46665989795877355,
+        "total": 1
+      },
+      {
+        "loaded": 0.46831653724566225,
+        "total": 1
+      },
+      {
+        "loaded": 0.46898373169819,
+        "total": 1
+      },
+      {
+        "loaded": 0.4706403709850787,
+        "total": 1
+      },
+      {
+        "loaded": 0.47130756543760643,
+        "total": 1
+      },
+      {
+        "loaded": 0.47296420472449513,
+        "total": 1
+      },
+      {
+        "loaded": 0.4736313991770229,
+        "total": 1
+      },
+      {
+        "loaded": 0.4752880384639115,
+        "total": 1
+      },
+      {
+        "loaded": 0.4759552329164392,
+        "total": 1
+      },
+      {
+        "loaded": 0.4782790666558557,
+        "total": 1
+      },
+      {
+        "loaded": 0.4799357059427443,
+        "total": 1
+      },
+      {
+        "loaded": 0.4806029003952721,
+        "total": 1
+      },
+      {
+        "loaded": 0.48292673413468845,
+        "total": 1
+      },
+      {
+        "loaded": 0.4845833734215771,
+        "total": 1
+      },
+      {
+        "loaded": 0.48525056787410487,
+        "total": 1
+      },
+      {
+        "loaded": 0.48690720716099356,
+        "total": 1
+      },
+      {
+        "loaded": 0.4875744016135213,
+        "total": 1
+      },
+      {
+        "loaded": 0.48989823535293775,
+        "total": 1
+      },
+      {
+        "loaded": 0.49155487463982633,
+        "total": 1
+      },
+      {
+        "loaded": 0.49222206909235405,
+        "total": 1
+      },
+      {
+        "loaded": 0.49387870837924275,
+        "total": 1
+      },
+      {
+        "loaded": 0.4945459028317705,
+        "total": 1
+      },
+      {
+        "loaded": 0.4962025421186592,
+        "total": 1
+      },
+      {
+        "loaded": 0.49686973657118694,
+        "total": 1
+      },
+      {
+        "loaded": 0.4985263758580755,
+        "total": 1
+      },
+      {
+        "loaded": 0.4991935703106033,
+        "total": 1
+      },
+      {
+        "loaded": 0.5015174040500198,
+        "total": 1
+      },
+      {
+        "loaded": 0.5038412377894361,
+        "total": 1
+      },
+      {
+        "loaded": 0.5061650715288526,
+        "total": 1
+      },
+      {
+        "loaded": 0.5589460530829022,
+        "total": 1
+      },
+      {
+        "loaded": 0.5619370812748464,
+        "total": 1
+      },
+      {
+        "loaded": 0.5735562499719283,
+        "total": 1
+      },
+      {
+        "loaded": 0.5782039174507613,
+        "total": 1
+      },
+      {
+        "loaded": 0.582851584929594,
+        "total": 1
+      },
+      {
+        "loaded": 0.5874992524084269,
+        "total": 1
+      },
+      {
+        "loaded": 0.5898230861478432,
+        "total": 1
+      },
+      {
+        "loaded": 0.5921469198872596,
+        "total": 1
+      },
+      {
+        "loaded": 0.5938035591741483,
+        "total": 1
+      },
+      {
+        "loaded": 0.5944707536266761,
+        "total": 1
+      },
+      {
+        "loaded": 0.5961273929135646,
+        "total": 1
+      },
+      {
+        "loaded": 0.5967945873660925,
+        "total": 1
+      },
+      {
+        "loaded": 0.5984512266529811,
+        "total": 1
+      },
+      {
+        "loaded": 0.5991184211055088,
+        "total": 1
+      },
+      {
+        "loaded": 0.6007750603923976,
+        "total": 1
+      },
+      {
+        "loaded": 0.6014422548449253,
+        "total": 1
+      },
+      {
+        "loaded": 0.603098894131814,
+        "total": 1
+      },
+      {
+        "loaded": 0.6037660885843418,
+        "total": 1
+      },
+      {
+        "loaded": 0.6054227278712303,
+        "total": 1
+      },
+      {
+        "loaded": 0.606089922323758,
+        "total": 1
+      },
+      {
+        "loaded": 0.6077465616106468,
+        "total": 1
+      },
+      {
+        "loaded": 0.6084137560631745,
+        "total": 1
+      },
+      {
+        "loaded": 0.6100703953500632,
+        "total": 1
+      },
+      {
+        "loaded": 0.610737589802591,
+        "total": 1
+      },
+      {
+        "loaded": 0.6123942290894795,
+        "total": 1
+      },
+      {
+        "loaded": 0.6130614235420074,
+        "total": 1
+      },
+      {
+        "loaded": 0.614718062828896,
+        "total": 1
+      },
+      {
+        "loaded": 0.6153852572814237,
+        "total": 1
+      },
+      {
+        "loaded": 0.6170418965683124,
+        "total": 1
+      },
+      {
+        "loaded": 0.6177090910208402,
+        "total": 1
+      },
+      {
+        "loaded": 0.6200329247602566,
+        "total": 1
+      },
+      {
+        "loaded": 0.6216895640471451,
+        "total": 1
+      },
+      {
+        "loaded": 0.622356758499673,
+        "total": 1
+      },
+      {
+        "loaded": 0.6246805922390893,
+        "total": 1
+      },
+      {
+        "loaded": 0.6270044259785058,
+        "total": 1
+      },
+      {
+        "loaded": 0.6293282597179223,
+        "total": 1
+      },
+      {
+        "loaded": 0.6316520934573385,
+        "total": 1
+      },
+      {
+        "loaded": 0.6333087327442273,
+        "total": 1
+      },
+      {
+        "loaded": 0.633975927196755,
+        "total": 1
+      },
+      {
+        "loaded": 0.6356325664836437,
+        "total": 1
+      },
+      {
+        "loaded": 0.6362997609361715,
+        "total": 1
+      },
+      {
+        "loaded": 0.63795640022306,
+        "total": 1
+      },
+      {
+        "loaded": 0.6386235946755878,
+        "total": 1
+      },
+      {
+        "loaded": 0.6402802339624765,
+        "total": 1
+      },
+      {
+        "loaded": 0.6409474284150042,
+        "total": 1
+      },
+      {
+        "loaded": 0.6426040677018929,
+        "total": 1
+      },
+      {
+        "loaded": 0.6432712621544207,
+        "total": 1
+      },
+      {
+        "loaded": 0.6449279014413093,
+        "total": 1
+      },
+      {
+        "loaded": 0.6455950958938371,
+        "total": 1
+      },
+      {
+        "loaded": 0.6479189296332535,
+        "total": 1
+      },
+      {
+        "loaded": 0.6495755689201421,
+        "total": 1
+      },
+      {
+        "loaded": 0.6502427633726698,
+        "total": 1
+      },
+      {
+        "loaded": 0.6518994026595586,
+        "total": 1
+      },
+      {
+        "loaded": 0.6525665971120863,
+        "total": 1
+      },
+      {
+        "loaded": 0.6542232363989748,
+        "total": 1
+      },
+      {
+        "loaded": 0.6548904308515027,
+        "total": 1
+      },
+      {
+        "loaded": 0.6565470701383913,
+        "total": 1
+      },
+      {
+        "loaded": 0.657214264590919,
+        "total": 1
+      },
+      {
+        "loaded": 0.6588709038778078,
+        "total": 1
+      },
+      {
+        "loaded": 0.6595380983303355,
+        "total": 1
+      },
+      {
+        "loaded": 0.661861932069752,
+        "total": 1
+      },
+      {
+        "loaded": 0.6641857658091683,
+        "total": 1
+      },
+      {
+        "loaded": 0.6665095995485847,
+        "total": 1
+      },
+      {
+        "loaded": 0.6681662388354734,
+        "total": 1
+      },
+      {
+        "loaded": 0.6688334332880012,
+        "total": 1
+      },
+      {
+        "loaded": 0.6704900725748898,
+        "total": 1
+      },
+      {
+        "loaded": 0.6711572670274175,
+        "total": 1
+      },
+      {
+        "loaded": 0.6728139063143062,
+        "total": 1
+      },
+      {
+        "loaded": 0.673481100766834,
+        "total": 1
+      },
+      {
+        "loaded": 0.6751377400537226,
+        "total": 1
+      },
+      {
+        "loaded": 0.6758049345062503,
+        "total": 1
+      },
+      {
+        "loaded": 0.6774615737931391,
+        "total": 1
+      },
+      {
+        "loaded": 0.6781287682456668,
+        "total": 1
+      },
+      {
+        "loaded": 0.6797854075325553,
+        "total": 1
+      },
+      {
+        "loaded": 0.6804526019850832,
+        "total": 1
+      },
+      {
+        "loaded": 0.6821092412719718,
+        "total": 1
+      },
+      {
+        "loaded": 0.6827764357244995,
+        "total": 1
+      },
+      {
+        "loaded": 0.6844330750113883,
+        "total": 1
+      },
+      {
+        "loaded": 0.685100269463916,
+        "total": 1
+      },
+      {
+        "loaded": 0.6867569087508046,
+        "total": 1
+      },
+      {
+        "loaded": 0.6874241032033324,
+        "total": 1
+      },
+      {
+        "loaded": 0.689080742490221,
+        "total": 1
+      },
+      {
+        "loaded": 0.6897479369427488,
+        "total": 1
+      },
+      {
+        "loaded": 0.7222816092945785,
+        "total": 1
+      },
+      {
+        "loaded": 0.7541480871938805,
+        "total": 1
+      },
+      {
+        "loaded": 0.7617867828646574,
+        "total": 1
+      },
+      {
+        "loaded": 0.7734059515617395,
+        "total": 1
+      },
+      {
+        "loaded": 0.7780536190405722,
+        "total": 1
+      },
+      {
+        "loaded": 0.7803774527799887,
+        "total": 1
+      },
+      {
+        "loaded": 0.7850251202588215,
+        "total": 1
+      },
+      {
+        "loaded": 0.7873489539982379,
+        "total": 1
+      },
+      {
+        "loaded": 0.7890055932851266,
+        "total": 1
+      },
+      {
+        "loaded": 0.7896727877376544,
+        "total": 1
+      },
+      {
+        "loaded": 0.7919966214770708,
+        "total": 1
+      },
+      {
+        "loaded": 0.7936532607639594,
+        "total": 1
+      },
+      {
+        "loaded": 0.7943204552164871,
+        "total": 1
+      },
+      {
+        "loaded": 0.7959770945033758,
+        "total": 1
+      },
+      {
+        "loaded": 0.7966442889559036,
+        "total": 1
+      },
+      {
+        "loaded": 0.7983009282427923,
+        "total": 1
+      },
+      {
+        "loaded": 0.79896812269532,
+        "total": 1
+      },
+      {
+        "loaded": 0.8006247619822086,
+        "total": 1
+      },
+      {
+        "loaded": 0.8012919564347364,
+        "total": 1
+      },
+      {
+        "loaded": 0.802948595721625,
+        "total": 1
+      },
+      {
+        "loaded": 0.8036157901741527,
+        "total": 1
+      },
+      {
+        "loaded": 0.8052724294610415,
+        "total": 1
+      },
+      {
+        "loaded": 0.8059396239135692,
+        "total": 1
+      },
+      {
+        "loaded": 0.8075962632004579,
+        "total": 1
+      },
+      {
+        "loaded": 0.8082634576529857,
+        "total": 1
+      },
+      {
+        "loaded": 0.8099200969398742,
+        "total": 1
+      },
+      {
+        "loaded": 0.810587291392402,
+        "total": 1
+      },
+      {
+        "loaded": 0.8122439306792907,
+        "total": 1
+      },
+      {
+        "loaded": 0.8129111251318184,
+        "total": 1
+      },
+      {
+        "loaded": 0.8152349588712349,
+        "total": 1
+      },
+      {
+        "loaded": 0.8168915981581234,
+        "total": 1
+      },
+      {
+        "loaded": 0.8175587926106512,
+        "total": 1
+      },
+      {
+        "loaded": 0.8192154318975399,
+        "total": 1
+      },
+      {
+        "loaded": 0.8198826263500676,
+        "total": 1
+      },
+      {
+        "loaded": 0.8222064600894841,
+        "total": 1
+      },
+      {
+        "loaded": 0.8238630993763728,
+        "total": 1
+      },
+      {
+        "loaded": 0.8245302938289005,
+        "total": 1
+      },
+      {
+        "loaded": 0.8268541275683169,
+        "total": 1
+      },
+      {
+        "loaded": 0.8285107668552055,
+        "total": 1
+      },
+      {
+        "loaded": 0.8291779613077332,
+        "total": 1
+      },
+      {
+        "loaded": 0.8315017950471497,
+        "total": 1
+      },
+      {
+        "loaded": 0.8331584343340384,
+        "total": 1
+      },
+      {
+        "loaded": 0.8338256287865662,
+        "total": 1
+      },
+      {
+        "loaded": 0.8354822680734547,
+        "total": 1
+      },
+      {
+        "loaded": 0.8361494625259825,
+        "total": 1
+      },
+      {
+        "loaded": 0.8378061018128712,
+        "total": 1
+      },
+      {
+        "loaded": 0.8384732962653989,
+        "total": 1
+      },
+      {
+        "loaded": 0.8401299355522877,
+        "total": 1
+      },
+      {
+        "loaded": 0.8407971300048154,
+        "total": 1
+      },
+      {
+        "loaded": 0.8424537692917039,
+        "total": 1
+      },
+      {
+        "loaded": 0.8431209637442317,
+        "total": 1
+      },
+      {
+        "loaded": 0.8454447974836481,
+        "total": 1
+      },
+      {
+        "loaded": 0.8477686312230646,
+        "total": 1
+      },
+      {
+        "loaded": 0.850092464962481,
+        "total": 1
+      },
+      {
+        "loaded": 0.8524162987018974,
+        "total": 1
+      },
+      {
+        "loaded": 0.854072937988786,
+        "total": 1
+      },
+      {
+        "loaded": 0.8547401324413137,
+        "total": 1
+      },
+      {
+        "loaded": 0.8570639661807302,
+        "total": 1
+      },
+      {
+        "loaded": 0.8587206054676189,
+        "total": 1
+      },
+      {
+        "loaded": 0.8593877999201466,
+        "total": 1
+      },
+      {
+        "loaded": 0.861711633659563,
+        "total": 1
+      },
+      {
+        "loaded": 0.8640354673989794,
+        "total": 1
+      },
+      {
+        "loaded": 0.865692106685868,
+        "total": 1
+      },
+      {
+        "loaded": 0.8663593011383959,
+        "total": 1
+      },
+      {
+        "loaded": 0.8680159404252844,
+        "total": 1
+      },
+      {
+        "loaded": 0.8686831348778122,
+        "total": 1
+      },
+      {
+        "loaded": 0.8710069686172286,
+        "total": 1
+      },
+      {
+        "loaded": 0.8733308023566451,
+        "total": 1
+      },
+      {
+        "loaded": 0.8749874416435337,
+        "total": 1
+      },
+      {
+        "loaded": 0.8756546360960614,
+        "total": 1
+      },
+      {
+        "loaded": 0.9,
+        "total": 1
+      },
+      {
+        "loaded": 0.9000292255254124,
+        "total": 1
+      },
+      {
+        "loaded": 0.9000339251073882,
+        "total": 1
+      },
+      {
+        "loaded": 0.9000386246893641,
+        "total": 1
+      },
+      {
+        "loaded": 0.9000433242713399,
+        "total": 1
+      },
+      {
+        "loaded": 0.9000480238533158,
+        "total": 1
+      },
+      {
+        "loaded": 0.9012511168391346,
+        "total": 1
+      },
+      {
+        "loaded": 0.9012511351968767,
+        "total": 1
+      },
+      {
+        "loaded": 0.9012558347788525,
+        "total": 1
+      },
+      {
+        "loaded": 0.9012699335247801,
+        "total": 1
+      },
+      {
+        "loaded": 0.9018714800176896,
+        "total": 1
+      },
+      {
+        "loaded": 0.9036761194964178,
+        "total": 1
+      },
+      {
+        "loaded": 0.905480758975146,
+        "total": 1
+      },
+      {
+        "loaded": 0.9063830787145102,
+        "total": 1
+      },
+      {
+        "loaded": 0.906387778296486,
+        "total": 1
+      },
+      {
+        "loaded": 0.9069893247893954,
+        "total": 1
+      },
+      {
+        "loaded": 0.9087939642681236,
+        "total": 1
+      },
+      {
+        "loaded": 0.9087986638500996,
+        "total": 1
+      },
+      {
+        "loaded": 0.9106033033288278,
+        "total": 1
+      },
+      {
+        "loaded": 0.9115056230681918,
+        "total": 1
+      },
+      {
+        "loaded": 0.9115103226501677,
+        "total": 1
+      },
+      {
+        "loaded": 0.9121118691430772,
+        "total": 1
+      },
+      {
+        "loaded": 0.9139165086218054,
+        "total": 1
+      },
+      {
+        "loaded": 0.9139212082037812,
+        "total": 1
+      },
+      {
+        "loaded": 0.9157258476825095,
+        "total": 1
+      },
+      {
+        "loaded": 0.9166281674218736,
+        "total": 1
+      },
+      {
+        "loaded": 0.9166328670038495,
+        "total": 1
+      },
+      {
+        "loaded": 0.9172344134967588,
+        "total": 1
+      },
+      {
+        "loaded": 0.9190390529754872,
+        "total": 1
+      },
+      {
+        "loaded": 0.919043752557463,
+        "total": 1
+      },
+      {
+        "loaded": 0.9192494877731012,
+        "total": 1
+      },
+      {
+        "loaded": 0.9208483920361912,
+        "total": 1
+      },
+      {
+        "loaded": 0.9217507117755553,
+        "total": 1
+      },
+      {
+        "loaded": 0.9217554113575311,
+        "total": 1
+      },
+      {
+        "loaded": 0.9223569578504406,
+        "total": 1
+      },
+      {
+        "loaded": 0.9241615973291688,
+        "total": 1
+      },
+      {
+        "loaded": 0.9241662969111447,
+        "total": 1
+      },
+      {
+        "loaded": 0.9259709363898729,
+        "total": 1
+      },
+      {
+        "loaded": 0.9268732561292371,
+        "total": 1
+      },
+      {
+        "loaded": 0.9268779557112129,
+        "total": 1
+      },
+      {
+        "loaded": 0.9274795022041223,
+        "total": 1
+      },
+      {
+        "loaded": 0.9292841416828506,
+        "total": 1
+      },
+      {
+        "loaded": 0.9292888412648264,
+        "total": 1
+      },
+      {
+        "loaded": 0.9310934807435547,
+        "total": 1
+      },
+      {
+        "loaded": 0.9319958004829187,
+        "total": 1
+      },
+      {
+        "loaded": 0.9320005000648947,
+        "total": 1
+      },
+      {
+        "loaded": 0.9326020465578041,
+        "total": 1
+      },
+      {
+        "loaded": 0.9344066860365323,
+        "total": 1
+      },
+      {
+        "loaded": 0.9344113856185081,
+        "total": 1
+      },
+      {
+        "loaded": 0.9362160250972363,
+        "total": 1
+      },
+      {
+        "loaded": 0.9371183448366005,
+        "total": 1
+      },
+      {
+        "loaded": 0.9371230444185763,
+        "total": 1
+      },
+      {
+        "loaded": 0.9384989755462025,
+        "total": 1
+      },
+      {
+        "loaded": 0.9577484633193037,
+        "total": 1
+      },
+      {
+        "loaded": 0.976997951092405,
+        "total": 1
+      },
+      {
+        "loaded": 0.9962474388655063,
+        "total": 1
+      },
+      {
+        "loaded": 0.9963013555540339,
+        "total": 1
+      },
+      {
+        "loaded": 1,
+        "total": 1
+      }
+    ],
+    "create": {
+      "ok": true,
+      "value": "created"
+    },
+    "instanceMembers": {
+      "constructor": {
+        "kind": "method",
+        "length": 0,
+        "getter": false,
+        "setter": false,
+        "enumerable": false,
+        "configurable": true,
+        "writable": true,
+        "native": false
+      },
+      "decide": {
+        "kind": "method",
+        "length": 1,
+        "getter": false,
+        "setter": false,
+        "enumerable": true,
+        "configurable": true,
+        "writable": true,
+        "native": false
+      },
+      "destroy": {
+        "kind": "method",
+        "length": 0,
+        "getter": false,
+        "setter": false,
+        "enumerable": true,
+        "configurable": true,
+        "writable": true,
+        "native": false
+      },
+      "preference": {
+        "kind": "accessor",
+        "getter": true,
+        "setter": false,
+        "enumerable": true,
+        "configurable": true
+      },
+      "Symbol(Symbol.toStringTag)": {
+        "kind": "data",
+        "getter": false,
+        "setter": false,
+        "enumerable": false,
+        "configurable": true,
+        "writable": false,
+        "value": "DecisionModel"
+      }
+    },
+    "preference": "auto",
+    "result": {
+      "wants_refund": {
+        "confidence": 0.5368978977203369,
+        "id": "wants_refund",
+        "label": "false",
+        "probabilities": {
+          "true": 0.4631021022796631,
+          "false": 0.5368978977203369
+        }
+      },
+      "topic": {
+        "confidence": 0.41277608275413513,
+        "id": "topic",
+        "label": "payment",
+        "probabilities": {
+          "payment": 0.41277608275413513,
+          "delivery": 0.2540169656276703,
+          "other": 0.33320698142051697
+        }
+      },
+      "urgency": {
+        "confidence": 0.39405521750450134,
+        "expectedScore": 2.4555842876434326,
+        "id": "urgency",
+        "label": "1",
+        "probabilities": {
+          "1": 0.39405521750450134,
+          "2": 0.2044401317834854,
+          "3": 0.11243470013141632,
+          "4": 0.13000504672527313,
+          "5": 0.15906491875648499
+        }
+      }
+    },
+    "resultKeys": [
+      "wants_refund",
+      "topic",
+      "urgency"
+    ],
+    "resultFieldTypes": {
+      "wants_refund": {
+        "confidence": "number",
+        "id": "string",
+        "label": "string",
+        "probabilities": "object"
+      },
+      "topic": {
+        "confidence": "number",
+        "id": "string",
+        "label": "string",
+        "probabilities": "object"
+      },
+      "urgency": {
+        "confidence": "number",
+        "expectedScore": "number",
+        "id": "string",
+        "label": "string",
+        "probabilities": "object"
+      }
+    },
+    "decide": {
+      "ok": true,
+      "value": "decided"
+    },
+    "decideEmpty": {
+      "ok": false,
+      "error": {
+        "name": "TypeError",
+        "message": "Failed to execute 'decide' on 'DecisionModel': DecisionModel.decide() input cannot be empty.",
+        "constructor": "TypeError"
+      }
+    },
+    "decideAborted": {
+      "ok": false,
+      "error": {
+        "name": "AbortError",
+        "message": "Failed to execute 'decide' on 'DecisionModel': signal is aborted without reason",
+        "constructor": "DOMException"
+      }
+    },
+    "destroy": {
+      "ok": true
+    },
+    "decideAfterDestroy": {
+      "ok": false,
+      "error": {
+        "name": "AbortError",
+        "message": "Failed to execute 'decide' on 'DecisionModel': signal is aborted without reason",
+        "constructor": "DOMException"
+      }
+    }
+  },
+  "browser": {
+    "name": "canary",
+    "executable": "C:\\Users\\kluse\\AppData\\Local\\Google\\Chrome SxS\\Application\\chrome.exe",
+    "flags": [
+      "--remote-debugging-port=9333",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--mute-audio"
+    ],
+    "headless": false
+  },
+  "desktopMemory": {
+    "method": "RSS (ps) of the browser process started by the runner and of every process under it, every 500 ms, bytes, keyed <kind>#<pid> (kind from Chrome's --type= switch)",
+    "rootPid": 4452,
+    "samples": [],
+    "footprint": null,
+    "peaks": {
+      "rss": {},
+      "footprint": {},
+      "footprintLifetimePeak": {}
+    }
+  }
+}

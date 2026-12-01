@@ -1,0 +1,123 @@
+// The engine backend of @som-web/core (K-05) without a GPU: the catalog, the tier choice and the
+// availability states, over a fake engine host.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { downloadBytes, loadCatalog, pickTier } from '../src/catalog.js';
+import { createDecisionModelClass } from '../src/decision-model.js';
+import { createEngineBackend } from '../src/engine-backend.js';
+import { resetConfig } from '../src/config.js';
+
+const sha = (/** @type {string} */ c) => c.repeat(64);
+const file = (/** @type {string} */ url, /** @type {number} */ size, /** @type {string} */ c) => ({ url, size, sha256: sha(c) });
+const model = (/** @type {string} */ id, /** @type {number} */ rank, /** @type {string} */ category = 'permissive', /** @type {number} */ weights = 1000) => ({
+  id,
+  tier: `${id}/q8f16`,
+  format: 'ts-ettin',
+  languages: ['en'],
+  license: { spdx: 'Apache-2.0', category },
+  maxTokens: 8192,
+  rank,
+  files: {
+    config: file(`${id}/config.json`, 10, 'a'),
+    tokenizer: file(`${id}/tokenizer.json`, 20, 'b'),
+    tokenizerConfig: file(`${id}/tokenizer_config.json`, 5, 'c'),
+    weights: { ...file(`${id}/q8f16.safetensors`, weights, 'd'), manifest: file(`${id}/q8f16.manifest.json`, 7, 'e') },
+  },
+});
+const catalog = { schemaVersion: 1, models: [model('big', 3), model('small', 1), model('mid', 2, 'non-commercial')] };
+
+test('the catalog resolves URLs against its own URL and checks every file', async () => {
+  const fetcher = /** @type {typeof fetch} */ (async (url) => new Response(JSON.stringify(catalog), { status: String(url).endsWith('/models/catalog.json') ? 200 : 404 }));
+  const models = await loadCatalog('https://example.test/models/catalog.json', fetcher);
+  assert.equal(models[0].files.weights.url, 'https://example.test/models/big/q8f16.safetensors');
+  assert.equal(downloadBytes(models[1]), 10 + 20 + 5 + 1000 + 7);
+  await assert.rejects(loadCatalog('https://example.test/none.json', fetcher), /HTTP 404/);
+  await assert.rejects(loadCatalog({ schemaVersion: 2, models: [] }), /schemaVersion 1/);
+  await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...model('x', 1), files: {} }] }), /needs url, size and sha256/);
+});
+
+test('preference picks the tier, inside the licence policy and the download budget', async () => {
+  const models = await loadCatalog(catalog);
+  const pick = (/** @type {any} */ r) => pickTier(models, { resident: [], licenses: ['permissive'], ...r })?.id ?? null;
+  assert.equal(pick({ preference: 'speed' }), 'small');
+  assert.equal(pick({ preference: 'capability' }), 'big');
+  assert.equal(pick({ preference: 'auto' }), 'small');
+  assert.equal(pick({ preference: 'auto', resident: ['big/q8f16'] }), 'big');
+  assert.equal(pick({ preference: 'capability', licenses: ['permissive', 'non-commercial'] }), 'big');
+  assert.equal(pick({ preference: 'capability', downloadBudgetBytes: 500 }), null);
+  assert.equal(pick({ preference: 'speed', licenses: ['custom'] }), null);
+});
+
+/** A fake engine host: records calls, stores nothing until load(). */
+function fakeHost() {
+  const calls = /** @type {string[]} */ ([]);
+  /** @type {Set<string>} */
+  const stored = new Set();
+  /** @type {(() => void) | null} */
+  let release = null;
+  return {
+    calls,
+    stored,
+    hold() {
+      return new Promise((resolve) => {
+        release = () => resolve(undefined);
+      });
+    },
+    host: {
+      probe: async () => true,
+      isStored: async (/** @type {any} */ m) => stored.has(m.tier),
+      async load(/** @type {any} */ m, /** @type {(f: number) => void} */ onProgress) {
+        calls.push(`load ${m.tier}`);
+        onProgress(0.5);
+        if (release === null) await Promise.resolve();
+        else await new Promise((r) => setTimeout(r, 20));
+        stored.add(m.tier);
+        onProgress(1);
+      },
+      compile: (/** @type {string} */ tier, /** @type {any} */ q) => ({ tier, id: q.id, n: q.type === 'boolean' ? 2 : (q.options?.length ?? 5) }),
+      async score(/** @type {string} */ _tier, /** @type {any[]} */ compiled) {
+        return compiled.map((c) => Float64Array.from({ length: c.n }, (_, i) => (i === 0 ? 0.7 : 0.3 / (c.n - 1))));
+      },
+      unload: (/** @type {string} */ tier) => { calls.push(`unload ${tier}`); },
+    },
+  };
+}
+
+test('availability() goes downloadable → available, and one model serves every session', async () => {
+  resetConfig();
+  const fake = fakeHost();
+  const backend = createEngineBackend({ hostFactory: async () => fake.host });
+  const { configure } = await import('../src/config.js');
+  configure({ catalog, idleUnloadMs: Infinity });
+  const DecisionModel = createDecisionModelClass(backend, { hasActivation: () => true });
+  const schema = { questions: [{ id: 'q', type: /** @type {const} */ ('boolean'), prompt: 'Is it?' }] };
+  assert.equal(await DecisionModel.availability(schema), 'downloadable');
+  assert.equal(await DecisionModel.availability({ ...schema, preference: 'capability' }), 'downloadable');
+  const sessions = [];
+  for (let i = 0; i < 20; i += 1) sessions.push(await DecisionModel.create(schema));
+  assert.deepEqual(fake.calls, ['load small/q8f16'], 'one load for twenty create()');
+  assert.equal(await DecisionModel.availability(schema), 'available');
+  const r = await sessions[0].decide('text');
+  assert.equal(r.q.label, 'true');
+  assert.ok(Math.abs(r.q.probabilities.true - 0.7) < 1e-6);
+  for (const s of sessions) s.destroy();
+  await new Promise((r) => setTimeout(r, 0)); // the unload runs right after the last destroy(), in a microtask
+  assert.deepEqual(fake.calls, ['load small/q8f16', 'unload small/q8f16'], 'the last destroy() unloads');
+  resetConfig();
+});
+
+test('availability() is "unavailable" without a catalog or without an admissible model', async () => {
+  resetConfig();
+  const { configure } = await import('../src/config.js');
+  const fake = fakeHost();
+  const fetcher = /** @type {typeof fetch} */ (async () => new Response('nope', { status: 404 }));
+  const noCatalog = createDecisionModelClass(createEngineBackend({ hostFactory: async () => fake.host, fetcher }));
+  configure({ catalog: 'https://example.test/missing.json' });
+  assert.equal(await noCatalog.availability({}), 'unavailable');
+  configure({ catalog: { schemaVersion: 1, models: [model('nc', 1, 'non-commercial')] } });
+  const restricted = createDecisionModelClass(createEngineBackend({ hostFactory: async () => fake.host }));
+  assert.equal(await restricted.availability({}), 'unavailable');
+  resetConfig();
+});
