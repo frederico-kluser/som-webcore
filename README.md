@@ -80,7 +80,7 @@
 > - **The same API as Chrome's:** the same surface, the same validations, and the same messages. Where the browser has the native API, the library uses it ([RFC-0001](docs/rfcs/0001-decision-contract.md)).
 > - **The models:**
 >   - the **multilingual Laya** (644 MB, 100+ languages, English included; the English Laya was dropped, [ADR 0014](docs/adr/0014-so-o-laya-multilingue.md));
->   - **TS-Ettin-17M** (22 MB, English): the small rung and the CI model.
+>   - **TS-Ettin-17M** (22 MB, English): still the small rung and the CI model in `v0.2.0`. The owner decided on 2026-12-01 that there will be no small models ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)), and activity `R-01` removes it.
 > - **Device memory decides:**
 >   - the library computes the device's GPU band and picks the model that fits in it ([C-08](docs/reports/faixa-do-aparelho.md));
 >   - the embedding table stays off the GPU, and the multilingual Laya takes up 269.5 MB of GPU memory ([C-03](docs/reports/laya-no-navegador.md));
@@ -121,12 +121,15 @@
 > | 12-01 | the G1 gate and the top rule, only Laya ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)); Laya in the browser with parity, and `v0.1.0`; local and shared storage, failure recovery, the alpha npm package, the threat model, the v1 weights format, the device band, out-of-core execution, and the Portuguese evaluation; only the multilingual Laya, and `v0.2.0` |
 >
 > **What remains**, with the technical debt from the tests that did not run, is in the [roadmap](ROADMAP.md#o-que-falta). In short:
-> - the review of the Portuguese answer key, by the owner (`C-09`);
-> - Laya on a real iPhone and in real Safari, which require Apple hardware (`A-05`, `A-10`, `G2`). The real iPhone has only run the lightweight engine from milestone T;
-> - a physical Android device: so far, only the emulator;
-> - the implementation of [RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), `score` questions as in Chrome 160.0.8195 (`A-12`);
-> - calibrated 8-bit Laya (`A-07`) and the capability report (`C-10`);
-> - publishing to npm, which is up to the owner.
+> - **only the multilingual Laya:** remove the small model and move CI to a synthetic test model with Laya's architecture (`R-01`);
+> - **which quantized Laya runs on the device:** an analysis (`R-02`), then the implementation (`A-07`);
+> - **two methods beyond Google's API:** one returns how much of the download is done, the other reports the percentage at an interval (RFC and implementation: `R-03`, `R-04`);
+> - **a local demo:** a localhost server with a QR code (`R-05`), React download animations (`R-06`) and a playground (`R-07`);
+> - **quality:** the owner's review of the Portuguese answer key (`C-09`), an English evaluation (`R-08`) and the calibration decision (`R-11`);
+> - **the browser matrix with the multilingual Laya** (`R-09`) and scheduled CI runs with the real weights and fuzzing (`R-10`);
+> - **`score` questions as in Chrome 160.0.8195** ([RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), `A-12`);
+> - **real devices:** Laya on a real iPhone and in real Safari, which require Apple hardware (`A-05`, `A-10`, `G2`), and on a physical Android device (`C-10`). The real iPhone has only run the lightweight engine from milestone T;
+> - **`v0.3.0` and publishing to npm**, which is up to the owner (`R-12`, `R-13`).
 >
 > The architecture sections below describe the **v1.0.0 target**. What already exists is in the [roadmap](ROADMAP.md) and the [reports](docs/reports/).
 

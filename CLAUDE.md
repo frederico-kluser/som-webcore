@@ -12,6 +12,7 @@
 - **System One** é um modelo de decisão que responde às perguntas numa só passada, com probabilidades, sem gerar texto: o Laya, os d1 da Liquid AI. **LLMs** (modelos de chat que geram texto, como o LFM3-1.7B) **não se rodam agora** — nem pontuando as letras das opções numa passada, como faz o backend `language-model` do Chrome.
 - **Por enquanto, só o Laya.** Os outros modelos estão cancelados (`C-05`, `C-06`). Do LFM3, o que o dono quer é o **d1-Omni-2B** (decisão, sobre o LFM3-Omni-2B) — e não agora.
 - **Só o Laya multilíngue** (do dono, 2026-12-01): o catálogo e a biblioteca usam só o multilíngue, em todos os idiomas, inglês incluído; o Laya em inglês saiu ([ADR 0014](docs/adr/0014-so-o-laya-multilingue.md)).
+- **Sem modelos pequenos** (do dono, 2026-12-01): o TS-Ettin-17M sai do catálogo, da biblioteca e da demo, e a CI passa a usar um Laya sintético de teste ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md); atividade `R-01` do [roadmap](ROADMAP.md#o-que-falta)).
 - Ao escolher o que fazer, ao planejar e ao medir, a primeira pergunta é: **o modelo X roda certo no navegador?** A latência é medida e publicada, com 1 s como linha de referência, nunca como portão.
 - Nunca descarte, rebaixe nem adie um modelo mais forte, um aparelho ou um teste por ser mais lento — nem que as metas antigas de latência (os 150 ms do `GT`, do `G1` e da `A-03`), nem que 1 s por decisão.
 - A correção não se afrouxa: paridade com a referência de cada modelo, pesos conferidos por SHA-256, nenhuma rede durante `decide()`.

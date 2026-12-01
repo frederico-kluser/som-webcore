@@ -11,7 +11,8 @@ Este script, sem dependências externas:
   check   valida o grafo (IDs únicos, dependências existentes, sem ciclos,
           tamanhos e estados válidos, portões encadeados) e confirma que os
           blocos gerados no ROADMAP.md estão atualizados;
-  render  reescreve os blocos gerados (Mermaid, ondas e caminho crítico)
+  render  reescreve os blocos gerados (Mermaid, ondas, caminho crítico e o
+          índice dos prompts, que marca quais atividades já têm prompt)
           entre os marcadores `<!-- dag:begin:X -->` … `<!-- dag:end:X -->`;
   waves   imprime as ondas de execução (o que pode andar em paralelo);
   json    exporta o grafo em JSON (para issues, quadros e automações).
@@ -50,16 +51,17 @@ GROUPS = OrderedDict(
         ("M1", "Marco M1 — Prova de conceito (v0.1.0)"),
         ("C", "Trilha C — Capacidade: modelos maiores sem travas de memória"),
         ("M2", "Marco M2 — Alpha"),
+        ("R", "Marco R — Reta final: o Laya multilíngue no aparelho (v0.3.0)"),
         ("M3", "Marco M3 — Beta"),
         ("M4", "Marco M4 — v1.0.0"),
         ("S", "Trilha S — Padronização"),
         ("M5", "Marco M5 — Pós-1.0"),
     ]
 )
-PREFIX_GROUP = {"F": "M0", "T": "T", "P": "M1", "L": "M1", "K": "M1", "C": "C", "A": "M2", "B": "M3", "V": "M4",
-                "S": "S", "X": "M5", "DT": "T", "DP": "M1", "DC": "C", "DA": "M2"}  # D?: bifurcações de cada grupo
+PREFIX_GROUP = {"F": "M0", "T": "T", "P": "M1", "L": "M1", "K": "M1", "C": "C", "A": "M2", "R": "R", "B": "M3",
+                "V": "M4", "S": "S", "X": "M5", "DT": "T", "DP": "M1", "DC": "C", "DA": "M2"}  # D?: bifurcações de cada grupo
 # Grupos em execução: toda atividade deles precisa de prompt (além das desbloqueadas e das bifurcações).
-EM_EXECUCAO = {"M1"}
+EM_EXECUCAO = {"R"}
 GATE_GROUP = {"G0": "M0", "GT": "T", "G1": "M1", "G2": "M2", "G3": "M3", "G4": "M4"}
 # Ordem dos portões no tempo (GT vem entre G0 e G1; IDs nunca são renumerados).
 GATE_ORDER = ["G0", "GT", "G1", "G2", "G3", "G4"]
@@ -329,6 +331,30 @@ def render_critical(nodes, order):
     )
 
 
+def render_prompts(nodes, order, text):
+    """O índice do que falta: cada atividade aberta, se já pode começar e se já tem prompt."""
+    prompts = set(PROMPT_RE.findall(text))
+    anchors = set(re.findall(r'<a id="([^"]+)"></a>', text))
+    lines = [
+        "| Atividade | Estado | Pode começar? | Prompt |",
+        "|---|---|---|---|",
+    ]
+    for nid in order:
+        node = nodes[nid]
+        if node.state in ("feito", "descartada"):
+            continue
+        waiting = [d for d in node.deps if d in nodes and nodes[d].state not in ("feito", "descartada")]
+        ready = "sim" if not waiting else "não: espera " + ", ".join(f"`{d}`" for d in waiting)
+        anchor = "p-" + nid.lower()
+        if nid in prompts:
+            mark = f"✅ [prompt](#{anchor})" if anchor in anchors else "✅"
+        else:
+            mark = "— (escreve-se quando desbloquear)"
+        label = node.label.replace("|", "/")
+        lines.append(f"| `{nid}` · {label} | {node.state} | {ready} | {mark} |")
+    return "\n".join(lines)
+
+
 BLOCK_RE = re.compile(r"(<!-- dag:begin:([A-Za-z0-9]+) -->\n)(.*?)(<!-- dag:end:\2 -->)", re.S)
 
 
@@ -339,6 +365,8 @@ def regenerate(text, nodes, order):
         key = match.group(2)
         if key == "critical":
             body = render_critical(nodes, order)
+        elif key == "prompts":
+            body = render_prompts(nodes, order, text)
         elif key in GROUPS:
             body = render_group(nodes, order, key)
         else:
@@ -390,8 +418,8 @@ def cmd_check():
             if needs and node.id not in prompts:
                 errors.append(f"`{node.id}` não tem prompt — acrescente `<!-- prompt:{node.id} -->` com o prompt e a validação")
         present = {match[1] for match in BLOCK_RE.findall(text)}
-        for key in list(GROUPS) + ["critical"]:
-            has_nodes = key == "critical" or any(n.group == key for n in nodes.values())
+        for key in list(GROUPS) + ["critical", "prompts"]:
+            has_nodes = key in ("critical", "prompts") or any(n.group == key for n in nodes.values())
             if has_nodes and key not in present:
                 errors.append(f"falta o bloco gerado `<!-- dag:begin:{key} -->` no ROADMAP.md")
         if rendered != text:
