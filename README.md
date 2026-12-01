@@ -7,7 +7,7 @@
 **Web Inteligente e a Era das Condicionais Abstratas (JEV)**  
 *Uma infraestrutura open-source de inferência em passada única para democratizar a tomada de decisão no navegador.*
 
-[![Status](https://img.shields.io/badge/status-RFC%20%2F%20blueprint-22d3ee.svg)](#status)
+[![Status](https://img.shields.io/badge/status-v0.1.0%20prova%20de%20conceito-22d3ee.svg)](#status)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-blue.svg)](LICENSE)
 [![Plataforma](https://img.shields.io/badge/plataforma-WebGPU%20%2B%20Wasm32-7c3aed.svg)](#arquitetura)
 [![Linguagem](https://img.shields.io/badge/n%C3%BAcleo-Rust%20%2B%20WGSL-b7410e.svg)](#blueprint)
@@ -40,10 +40,11 @@
 
 > ### Status deste repositório
 >
-> **RFC / blueprint — documento v0.1.0 · revisão auditada de 2026-11-21.** A versão numera **este documento**; não há tag nem release de runtime nesta fase. A primeira tag do runtime será a `v0.1.0`, no fim da prova de conceito (marco M1 do [ROADMAP.md](ROADMAP.md)).
-> Este repositório contém (a) a **memória CoALA local** do projeto e (b) este **documento de arquitetura autossuficiente**, que consolida dois relatórios de pesquisa sobre o motor. **O runtime ainda não foi implementado.** Tudo o que aqui aparece marcado como “proposto”, “alvo” ou “segundo o relatório” é desenho e evidência compilada — não uma API estável nem uma especificação W3C.
+> **`v0.1.0` — prova de conceito, 2026-12-01.** O runtime existe e roda. A biblioteca [`@som-web/core`](packages/core/) dá ao navegador o `DecisionModel` da Decisions API do Chrome (a mesma superfície e as mesmas validações; usa o nativo quando o navegador o tem). Ela roda sobre o motor próprio [`@som-web/engine`](packages/engine/), escrito em WGSL só com o núcleo da WebGPU.
 >
-> O objetivo desta fase é permitir que qualquer pessoa entenda, critique e implemente o motor **sem precisar dos PDFs originais**. O código nascerá nas fases seguintes do [roadmap](#roadmap).
+> O catálogo tem três modelos de decisão System One: o TS-Ettin-17M (o padrão, 22 MB) e o **Laya** do Chrome, em inglês (842 MB) e multilíngue (644 MB, escolhido para o português). O Laya tem **paridade com a referência** (Δp ≤ 2,1e-5 nas 338 requisições do corpus) no Chrome do computador (RTX 4070 e Intel UHD), no Chromium do Android (emulador) e sob o perfil do iPhone emulado ([relatório](docs/reports/laya-no-navegador.md)). Onde há a Cross-Origin Storage, um download serve todos os sites ([relatório](docs/reports/armazenamento-compartilhado.md)). Demo: <https://frederico-kluser.github.io/som-webcore/>.
+>
+> **Ainda não:** o Safari e um iPhone de verdade (só o perfil emulado), o armazenamento OPFS (`A-02`), a tabela de embeddings fora da GPU (`C-03`), a avaliação em português com o gabarito revisto (`C-09`) e o pacote npm. As seções de arquitetura abaixo descrevem o **alvo da v1.0.0**. O que já existe está no [roadmap](ROADMAP.md) e nos [relatórios](docs/reports/).
 >
 > **O que mudou em 2026-11-21.** A pesquisa foi conferida em fontes primárias e os erros estão em [research/ERRATA.md](research/ERRATA.md). O planejamento passou a ser um DAG com critérios de aceite ([ROADMAP.md](ROADMAP.md)): primeiro o [marco T](ROADMAP.md#mt) — API idêntica à do Chrome e teste do motor leve existente no Android, que decide se o motor será o existente ou um nosso; depois uma **prova de conceito com um modelo de 17M de parâmetros** (TS-Ettin-17M); a **v1.0.0** analisa o dispositivo e recomenda o modelo ([seção 4.5](#analise-dispositivo)). As seções 2, 3 e 6 descrevem a **arquitetura-alvo da v1.0.0**; a PoC implementa um subconjunto deliberadamente simples.
 
@@ -109,13 +110,13 @@
 
 | Pergunta | Resposta curta |
 |---|---|
-| **O que é?** | Um runtime/SDK open-source, em Rust + WebGPU (wgpu/WGSL) compilado para Wasm32, para executar **System One Models (SOMs)** no navegador. |
+| **O que é?** | Um runtime/SDK open-source, em JavaScript + WebGPU (WGSL), para executar **System One Models (SOMs)** no navegador, pela Decisions API do Chrome. |
 | **O que ele faz?** | Recebe um estado, uma pergunta e opções; devolve uma **decisão tipada** (`choice`, `score`, `noul`) calibrada, em **uma única passada** não autorregressiva. |
 | **O que ele não faz?** | Não gera texto token a token, não mantém KV-Cache, não precisa de servidor, não envia dados do usuário para a nuvem. |
 | **Por que agora?** | WebGPU atingiu ~89% de cobertura; modelos SOM de 150M–600M cabem em 80–400 MB; o gargalo deixou de ser memória e passou a ser **computação e estabilidade do driver**. |
 | **Qual o alvo de latência?** | **[ALVO, ainda não medido]** **< 50 ms** por decisão em mobile para modelos de 150M em sequências de até ~240 tokens; 15–40 ms em desktop; modelos de 380–395M ficam em 80–88 tokens no mesmo alvo de p95. |
 | **Como?** | Streaming direto OPFS → VRAM, embeddings fora da GPU, quantização Q8_0/Q4_0, 6 shaders WGSL, calibração in-shader e **micro-readback de 64–256 bytes**. |
-| **Estado?** | **RFC/blueprint auditado.** Pesquisa conferida ([errata](research/ERRATA.md)) e plano em DAG ([ROADMAP.md](ROADMAP.md)). Código ainda não escrito. |
+| **Estado?** | **`v0.1.0`, a prova de conceito.** O `DecisionModel` roda no navegador sobre o motor próprio em WebGPU, com o TS-Ettin-17M e o Laya (inglês e multilíngue), com paridade com as referências ([status](#status)). |
 | **Por onde começa?** | Pelo **marco T do [roadmap](ROADMAP.md#mt)**: fixar a API idêntica à Decisions API do Chrome e testar, no Android, o motor leve que já existe com um modelo de 17M — antes de decidir se vale um motor nosso em WebGPU. **O celular é a prioridade.** |
 | **E a v1.0.0?** | O SDK **analisa o dispositivo** e baixa o modelo mais forte que couber no orçamento declarado — de 17M a 150M no catálogo padrão ([seção 4.5](#analise-dispositivo)). |
 | **Licença?** | **Apache-2.0** para o código/documentação. Os pesos dos modelos têm licenças próprias. |
@@ -1880,7 +1881,7 @@ O planejamento completo — atividades em DAG, critérios de aceite, portões e 
 |---|---|---|
 | **M0 — Fundação e auditoria** | documentação | Plano e pesquisa conferidos em fontes primárias ([errata](research/ERRATA.md)). **Concluído em 2026-11-21.** |
 | **Marco T — API igual à do Chrome e teste do motor existente** | — | Fixa a API idêntica à Decisions API, testa os motores que já existem (emulador Android, simulador de iOS, desktop e, depois, um iPhone real) e analisa se há uma janela para um motor nosso em WebGPU. **Concluído em 2026-11-22.** O motor existente (ONNX Runtime Web) não cumpre ao mesmo tempo a paridade e os 25 MB da primeira visita; o portão GT escolheu um motor nosso em WebGPU, e a bifurcação DP-01, um fork do motor leve `@johnhenry` ([ADRs 0001 a 0004](docs/adr/), [relatório](docs/reports/teste-mobile.md)). |
-| **M1 — Prova de conceito** | `v0.1.0` | O TS-Ettin-17M decide pelo `DecisionModel` da biblioteca, no iPhone e no desktop, com as mesmas probabilidades da referência, sobre o fork do motor leve — sem prender memória: pesos em streaming para a GPU, memória fixa por sessão e `destroy()` devolvendo tudo ([revisão de 2026-11-23](docs/adr/0005-replanejamento-capacidade-e-memoria.md)). **É o próximo passo:** a base do fork (`K-01`) e o tronco comum da PoC (`P-01` a `P-04`). |
+| **M1 — Prova de conceito** | `v0.1.0` | O TS-Ettin-17M decide pelo `DecisionModel` da biblioteca, no iPhone e no desktop, com as mesmas probabilidades da referência, sobre o fork do motor leve — sem prender memória: pesos em streaming para a GPU, memória fixa por sessão e `destroy()` devolvendo tudo ([revisão de 2026-11-23](docs/adr/0005-replanejamento-capacidade-e-memoria.md)). **Concluído em 2026-12-01 com a `v0.1.0`** — e o Laya, o modelo do Chrome, também roda (trilha C). |
 | **Trilha C — Capacidade** | até o G3 | O modelo de decisão mais forte que cada aparelho comporta, pela mesma API (`preference: "capability"`); o teto é o orçamento medido de cada aparelho, não um número de parâmetros. Começa pelo orçamento de memória no laboratório (`C-01`) e pela avaliação em português (`C-09`). |
 | **M2 — Alpha** | `v0.2`–`v0.4` | Offline com OPFS, caminho decidido para aparelhos sem WebGPU (`DA-01`), recuperação de falhas — inclusive da aba morta por falta de memória —, três motores de navegador, pacote npm alpha. |
 | **M3 — Beta** | `v0.5`–`v0.9` | Escolha automática do modelo pela API padrão (`preference`), análise do dispositivo ([4.5](#analise-dispositivo)), API candidata, conformidade. |
@@ -2030,7 +2031,7 @@ O d1-omni-600M suporta (SigLIP2 + FastConformer), mas a v0.1 foca no tronco text
 WebGPU não expõe a NPU. O benchmark do S26 mostra a NPU ~1,4–3,3× mais rápida que a GPU, mas não há API web padrão para acessá-la. WebNN é o caminho de futuro; o projeto nasce WebGPU-first e pode ganhar um backend WebNN quando estável.
 
 **14. Está pronto para produção?**
-**Não.** É um RFC/blueprint auditado. O runtime não foi implementado. O [ROADMAP.md](ROADMAP.md) define o que cada versão precisa provar, da prova de conceito (`v0.1.0`) à `v1.0.0`.
+**Ainda não.** A `v0.1.0` é a prova de conceito: o runtime roda e tem paridade com as referências, mas falta o que o [ROADMAP.md](ROADMAP.md) pede até a `v1.0.0` (OPFS, três motores de navegador, um iPhone de verdade, a API candidata).
 
 **15. Por que Apache-2.0?**
 É permissiva, tem concessão explícita de patentes e cláusula de retaliação — importante para um projeto de GPU/codecs que pode ser adotado por empresas. Os pesos dos modelos mantêm suas licenças.
@@ -2622,7 +2623,7 @@ Os dois PDFs foram produzidos em datas próximas, mas não são idênticos. Esta
   author       = {Kl{\"u}ser, Frederico},
   year         = {2026},
   howpublished = {\url{https://github.com/frederico-kluser/som-webcore}},
-  note         = {RFC/blueprint, documento v0.1.0 (sem tag de runtime)}
+  note         = {v0.1.0, prova de conceito}
 }
 ```
 

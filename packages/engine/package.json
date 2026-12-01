@@ -1,7 +1,7 @@
 {
   "name": "@som-web/engine",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The decision engine: a ModernBERT encoder in WGSL on a static plan (no allocation per decision), its CPU reference and the TS-Ettin checkpoints (K-02).",
   "license": "Apache-2.0",
   "type": "module",
