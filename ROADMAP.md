@@ -25,7 +25,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 **Onde estamos (`v0.2.0`, 2026-12-01).**
 - **A API:** a biblioteca [`@som-web/core`](packages/core/) dá a qualquer página a Decisions API do Chrome (`DecisionModel`), com a mesma superfície, as mesmas validações e as mesmas mensagens. Onde o navegador tem a API nativa, ela a usa.
 - **O modelo:** o **Laya multilíngue** roda no motor próprio em WebGPU ([`@som-web/engine`](packages/engine/)), com paridade com a referência. Ocupa 269,5 MB de GPU, com a tabela de embeddings fora dela. Acima da faixa do aparelho, roda fora do núcleo.
-- **Os primeiros passos da reta final:** a `R-01` já está na `main` — o produto tem um modelo só, o catálogo, a biblioteca, a demo e a CI rodam o **Laya sintético de teste** (1,9 MB, semente fixa), e o oráculo, as fixtures e as conversões do TS-Ettin saíram; a **RFC-0006** (o progresso do download) foi aceita e entra na `R-04`.
+- **Os primeiros passos da reta final:** a `R-01` já está na `main` — o produto tem um modelo só, o catálogo, a biblioteca, a demo e a CI rodam o **Laya sintético de teste** (1,9 MB, semente fixa), e o oráculo, as fixtures e as conversões do TS-Ettin saíram; a **RFC-0006** e os **dois métodos de progresso do download** (`R-03` e `R-04`) também.
 - **Os pesos:** ficam no OPFS, são conferidos bloco a bloco por SHA-256 e seguem o formato v1, com especificação e vetores de conformidade. Onde houver a Cross-Origin Storage, um download serve todos os sites.
 - **A robustez:** a decisão sobrevive à perda da GPU e desce de modo na falta de memória. A biblioteca roda sob CSP estrita.
 - **A distribuição:** o pacote npm alpha está pronto, falta publicar. A demo pública está no GitHub Pages.
@@ -34,7 +34,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 **O que o dono pediu em 2026-12-01** (entra no [marco R](#mr)):
 1. **Só o Laya multilíngue, sem modelos pequenos** ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)): `R-01`, feito.
 2. **Uma análise de qual versão quantizada do Laya usar no aparelho:** `R-02`. A implementação é a `A-07`.
-3. **Dois métodos além da API do Google** (RFC-0006 aceita: `R-03`; implementação: `R-04`):
+3. **Dois métodos além da API do Google** (RFC-0006 e implementação: `R-03` e `R-04`, feitos):
    - um que devolve quanto do download já terminou;
    - outro que avisa, a cada intervalo, a porcentagem.
 4. **Uma demo local no projeto:**
@@ -57,12 +57,11 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | `R-10` · Rotinas agendadas: os pesos do Laya e o *fuzzing* na CI | a fazer | sim | ✅ [prompt](#p-r-10) |
 | `A-07` · Quantização v1 | a fazer | não: espera `R-02` | ✅ [prompt](#p-a-07) |
 | `R-11` · Calibração na biblioteca | a fazer | não: espera `C-09`, `R-08` | ✅ [prompt](#p-r-11) |
-| `R-04` · O progresso do download na biblioteca | a fazer | sim | ✅ [prompt](#p-r-04) |
 | `R-05` · Demo local: servidor em localhost e QR code | a fazer | sim | ✅ [prompt](#p-r-05) |
 | `C-10` · Relatório de capacidade | a fazer | não: espera `C-09`, `A-07`, `R-08` | ✅ [prompt](#p-c-10) |
-| `R-06` · Animações do download em React | a fazer | não: espera `R-04`, `R-05` | ✅ [prompt](#p-r-06) |
+| `R-06` · Animações do download em React | a fazer | não: espera `R-05` | ✅ [prompt](#p-r-06) |
 | `R-07` · Playground da Decisions API | a fazer | não: espera `R-05` | ✅ [prompt](#p-r-07) |
-| `R-12` · Release `v0.3.0` | a fazer | não: espera `A-07`, `R-04`, `R-06`, `R-07`, `A-12` | ✅ [prompt](#p-r-12) |
+| `R-12` · Release `v0.3.0` | a fazer | não: espera `A-07`, `R-06`, `R-07`, `A-12` | ✅ [prompt](#p-r-12) |
 | `R-13` · Publicação no npm | a fazer | não: espera `R-12` | ✅ [prompt](#p-r-13) |
 | `A-10` · Relatório alpha | a fazer | não: espera `A-05`, `A-07`, `R-09`, `R-12` | ✅ [prompt](#p-a-10) |
 | `G2` · pronto para crescer | a fazer | não: espera `A-10` | ✅ [prompt](#p-g2) |
@@ -70,7 +69,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | `S-03` · Pacote de evidências | a fazer | não: espera `G2` | ✅ [prompt](#p-s-03) |
 | `B-11` · Matriz pública e regressão contínua | a fazer | não: espera `B-03`, `R-10` | ✅ [prompt](#p-b-11) |
 | `S-04` · Contribuição ao explainer e ao WebML Community Group | a fazer | não: espera `S-03` | ✅ [prompt](#p-s-04) |
-| `B-08` · API v1 candidata | a fazer | não: espera `G2`, `S-04`, `A-12`, `R-04` | ✅ [prompt](#p-b-08) |
+| `B-08` · API v1 candidata | a fazer | não: espera `G2`, `S-04`, `A-12` | ✅ [prompt](#p-b-08) |
 | `B-09` · Suíte de conformidade | a fazer | não: espera `B-08` | ✅ [prompt](#p-b-09) |
 | `B-10` · Documentação | a fazer | não: espera `B-08` | ✅ [prompt](#p-b-10) |
 | `S-05` · Polyfill e testes de conformidade | a fazer | não: espera `B-08`, `B-09`, `S-04` | ✅ [prompt](#p-s-05) |
@@ -92,7 +91,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 <!-- dag:end:prompts -->
 
 **A ordem sugerida:**
-1. **Já podem começar, em paralelo:** `R-02`, `R-04`, `R-05`, `R-08`, `R-09`, `R-10` e `A-12`. A revisão do gabarito da `C-09` é com o dono.
+1. **Já podem começar, em paralelo:** `R-02`, `R-05`, `R-08`, `R-09`, `R-10` e `A-12`. A revisão do gabarito da `C-09` é com o dono.
 2. **Depois:**
    - `A-07`, depois da análise da `R-02`;
    - `R-06` e `R-07`, sobre a `R-04`, a `R-05` e a `R-01`;
@@ -315,7 +314,7 @@ O que o dono pediu em 2026-12-01, mais a dívida técnica que dá para pagar sem
 | `R-01` | **Só o Laya multilíngue: sem modelos pequenos** — **feito em 2026-12-01**: o TS-Ettin-17M saiu do catálogo, da biblioteca, da demo, da CI e do oráculo ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)); a CI roda o **Laya sintético de teste** ([`tools/synthetic/`](tools/synthetic/README.md): 1,9 MB, 2 camadas, H = 128, semente fixa, formato de pesos v1, fora do catálogo), com as fixtures do oráculo em [`tests/fixtures/laya-synthetic/`](tests/fixtures/laya-synthetic/) | `C-04`, `A-08` | `models/catalog.json`, o gerador do modelo sintético em `tools/`, `tests/fixtures/`, CI, demo e documentação | o catálogo tem só o `laya-multilingual`; nenhuma referência de produto ao TS-Ettin; a CI fica verde com o modelo sintético (código, WebGPU por software, bundlers e CSP), com paridade contra o oráculo; `preference` documentada com um modelo só | L | feito |
 | `R-02` | **Análise: qual Laya quantizado usar no aparelho** — comparar as versões do Laya multilíngue: o F16 publicado, o 8 bits por bloco (já medido), o `laya-ml-wint8` que o Chrome usa (LiteRT, como referência), o 8 bits calibrado (GPTQ ou AWQ), a precisão mista e a tabela de embeddings em 4 bits no host | `C-04`, `C-03`, `A-06` | `docs/reports/laya-quantizado.md`, uma ADR com a escolha e `bench/results/` | para cada versão: Δp e top-1 contra o oráculo F16, acurácia e ECE no conjunto da `C-09`, tamanho do download, pico de GPU e p50/p95 nos ambientes de teste; uma ADR escolhe a versão, ou mantém a F16, dentro do orçamento de variante da metodologia | M | a fazer |
 | `R-03` | **RFC-0006: o progresso do download** — **feito em 2026-12-01**: a [RFC-0006](docs/rfcs/0006-progresso-do-download.md) define `downloadProgress()`, `watchDownloadProgress()` e `observeDownload()` como exportações de módulo (fora do `DecisionModel` global), com os tipos, os casos de borda, a privacidade e a convivência com o evento `downloadprogress`; a [superfície normativa](docs/spec/decisions-api-surface.md) ganha a seção das extensões aceitas por RFC; período de comentários encerrado pelo único mantenedor, sem objeção | `S-02`, `A-11` | `docs/rfcs/0006-progresso-do-download.md` e a superfície normativa | a RFC define os nomes, os tipos e onde os métodos vivem com e sem a API nativa, sem colidir com nomes do Chrome; define o que acontece sem download em curso e a privacidade (nenhuma pista do armazenamento de outros sites); o período de comentários está aberto | S | feito |
-| `R-04` | **O progresso do download na biblioteca** — implementar a RFC-0006 em `@som-web/core` | `R-03`, `A-08` | `packages/core`, tipos, testes e README | os dois métodos funcionam no caminho da biblioteca e sobre a API nativa (pelo `monitor`); testes de unidade e no navegador; o progresso bate com os bytes conferidos; nenhuma rede a mais; tipos e documentação publicados | M | a fazer |
+| `R-04` | **O progresso do download na biblioteca** — **feito em 2026-12-01**: `downloadProgress()`, `watchDownloadProgress()` e `observeDownload()` em `@som-web/core` ([RFC-0006](docs/rfcs/0006-progresso-do-download.md)), com o registo por página alimentado pelo backend e pelo `monitor` nativo; testes de unidade, de temporizador e no caminho completo com WebGPU, contando os bytes servidos; tipos públicos e README | `R-03`, `A-08` | `packages/core`, tipos, testes e README | os dois métodos funcionam no caminho da biblioteca e sobre a API nativa (pelo `monitor`); testes de unidade e no navegador; o progresso bate com os bytes conferidos; nenhuma rede a mais; tipos e documentação publicados | M | feito |
 | `R-05` | **Demo local: servidor em localhost e QR code** — `npm run playground` sobe a demo do projeto em HTTPS no computador e mostra um QR code para abrir no celular | `A-08`, `C-04` | `examples/playground/`, o servidor local e o README | sobe com um comando; o QR aparece no terminal e na página; abre no Android (por `adb reverse` ou HTTPS na rede local) e no iPhone (HTTPS com a CA local instalada), sempre em contexto seguro, com WebGPU; o modelo vem do cache local, conferido por SHA-256 | M | a fazer |
 | `R-06` | **Animações do download em React** — os estados de `availability()` e o progresso (porcentagem, bytes, velocidade e tempo restante), animados | `R-04`, `R-05` | `examples/playground/` | cada estado tem a sua animação; o progresso vem dos métodos da `R-04`; respeita `prefers-reduced-motion`; o leitor de tela anuncia o progresso (`aria-live`); um teste E2E cobre um download inteiro | M | a fazer |
 | `R-07` | **Playground da Decisions API** — montar perguntas `boolean`, `choice` e `score`, decidir sobre um texto e ver as probabilidades, a confiança, o tempo e o diagnóstico | `R-05`, `R-01` | `examples/playground/` | um editor de perguntas com as validações da API; exemplos em pt-BR e em inglês; o resultado com barras de probabilidade, confiança, tempo e diagnóstico; exportar e importar em JSON; um teste E2E na CI com o modelo sintético | M | a fazer |
@@ -347,7 +346,7 @@ flowchart LR
     R10["R-10 · Rotinas agendadas: os pesos do Laya e o *fuzzing* na CI"]:::todo
     R11["R-11 · Calibração na biblioteca"]:::todo
     R01["R-01 · Só o Laya multilíngue: sem modelos pequenos"]:::done
-    R04["R-04 · O progresso do download na biblioteca"]:::todo
+    R04["R-04 · O progresso do download na biblioteca"]:::done
     R05["R-05 · Demo local: servidor em localhost e QR code"]:::todo
     R06["R-06 · Animações do download em React"]:::todo
     R07["R-07 · Playground da Decisions API"]:::todo
@@ -849,8 +848,8 @@ flowchart LR
 ### 7.8 Os números do grafo
 
 <!-- dag:begin:critical -->
-- **Nós:** 110 (50 feitos, 19 descartados) · **arestas:** 193.
-- **Esforço relativo:** 143/290 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 110 (51 feitos, 19 descartados) · **arestas:** 193.
+- **Esforço relativo:** 146/290 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (102 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `R-01` → `R-07` → `R-12` → `A-10` → `G2` → `S-03` → `S-04` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -947,47 +946,6 @@ Escreva docs/reports/laya-quantizado.md, com a tabela comparativa e a explicaç�
 - [ ] Os dados de calibração separados do conjunto de avaliação, e a separação descrita.
 - [ ] Uma ADR com a escolha dentro do orçamento, ou com a decisão do dono registrada.
 - [ ] A hospedagem do artefato decidida na ADR.
-
-<a id="p-r-04"></a>
-<!-- prompt:R-04 -->
-#### `R-04` — O progresso do download na biblioteca
-
-- **Por quê:** a RFC-0006 define os métodos; esta atividade os entrega, com testes, tipos e documentação.
-- **Depende de:** `R-03` (a RFC aceita) e `A-08` (feito).
-- **Ler antes:**
-  - a RFC-0006;
-  - `packages/core/src/store.js`, `opfs-store.js`, `engine-backend.js` e `decision-model.js`;
-  - os tipos em `packages/core/types/`.
-- **Entregáveis:**
-  - o código em `packages/core`;
-  - os tipos públicos;
-  - os testes;
-  - o README do pacote.
-
-```text
-Atividade R-04 do ROADMAP.md: implementar a RFC-0006 em @som-web/core, depois de ela ser aceita.
-
-1. Contabilidade: conte os bytes conferidos de cada arquivo do modelo, depois da conferência por SHA-256 de cada bloco:
-   - ao baixar da rede;
-   - ao ler do OPFS;
-   - ao ler da Cross-Origin Storage.
-   O total vem do catálogo. Um arquivo que já estava guardado conta inteiro, sem rede.
-2. Métodos: implemente a consulta e a observação periódica exatamente como a RFC define, com o intervalo mínimo e a parada. O evento downloadprogress do monitor do create() continua igual ao do Chrome.
-3. Sobre a API nativa: derive o progresso do monitor. Onde não houver informação, siga a RFC.
-4. Testes:
-   - de unidade: o progresso cresce até 1, para quando o download para, e consultar não baixa nada;
-   - sem timers vivos depois de parar e sem vazamento entre sessões;
-   - no navegador: um download servido aos poucos, com a consulta e a observação conferidas contra os bytes servidos.
-5. Tipos (packages/core/types/), o README do pacote e um exemplo curto.
-6. Rode npm test, npm run lint, npm run test:webgpu e os exemplos dos bundlers.
-```
-
-**Critérios de aceite:**
-- [ ] Os dois métodos funcionam no caminho da biblioteca e sobre a API nativa.
-- [ ] O progresso bate com os bytes conferidos, inclusive com o modelo já guardado (1, sem rede).
-- [ ] Consultar não baixa nada; nenhum timer fica vivo depois de parar.
-- [ ] Testes de unidade e no navegador verdes na CI.
-- [ ] Tipos públicos e README publicados, com um exemplo.
 
 <a id="p-r-05"></a>
 <!-- prompt:R-05 -->

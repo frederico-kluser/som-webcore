@@ -15,8 +15,10 @@ import { test } from 'node:test';
 import { create, globals } from 'webgpu';
 
 import { configure, resetConfig } from '../src/config.js';
+import { downloadBytes } from '../src/catalog.js';
 import { createDecisionModelClass } from '../src/decision-model.js';
 import { createEngineBackend } from '../src/engine-backend.js';
+import { createDownloadProgress } from '../src/progress.js';
 
 const BASE = 'http://synthetic.test/models/';
 /** The synthetic Laya's budget: the whole checkpoint is one F16 block (R-01), so the engine's own
@@ -268,4 +270,109 @@ test('a load out of GPU memory steps down to the next tier, with the real engine
   assert.equal(diagnostics.counters.loads, 1, 'one model loaded: the smaller tier');
   session.destroy();
   resetConfig();
+});
+
+/** A minimal in-memory Cache Storage: the Web API the legacy store uses (the Node test has none). */
+function fakeCacheStorage() {
+  /** @type {Map<string, Map<string, Uint8Array>>} */
+  const caches = new Map();
+  /** @param {string} name */
+  const entriesOf = (name) => {
+    let entries = caches.get(name);
+    if (!entries) {
+      entries = new Map();
+      caches.set(name, entries);
+    }
+    return entries;
+  };
+  return {
+    caches,
+    /** @param {string} name */
+    async open(name) {
+      const entries = entriesOf(name);
+      return {
+        /** @param {string} url */
+        async match(url) {
+          const data = entries.get(String(url));
+          return data ? new Response(data.slice()) : undefined;
+        },
+        /** @param {string} url @param {Response} response */
+        async put(url, response) {
+          entries.set(String(url), new Uint8Array(await response.arrayBuffer()));
+        },
+        /** @param {string} url */
+        async delete(url) {
+          return entries.delete(String(url));
+        },
+      };
+    },
+  };
+}
+
+test('RFC-0006: the download is watched in bytes, then a stored model is 1 without a network (R-04)', { timeout: 600_000 }, async (t) => {
+  const setupData = await setup(t);
+  if (!setupData) return;
+  const { artifact, catalog, fetcher, oracle } = setupData;
+  dawnWithLedger();
+  resetConfig();
+  configure({ catalog, idleUnloadMs: Infinity });
+  const storage = fakeCacheStorage();
+  Object.defineProperty(globalThis, 'caches', { value: storage, configurable: true });
+  // The network counts every byte it served: the whole model once, and nothing after it is stored.
+  let served = 0;
+  const counting = /** @type {typeof fetch} */ (async (url) => {
+    const response = await fetcher(url);
+    if (!response.ok || !response.body) return response;
+    const reader = response.body.getReader();
+    return new Response(new ReadableStream({
+      async pull(controller) {
+        const { done, value } = await reader.read();
+        if (done) {
+          controller.close();
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 5)); // a download that takes long enough to be watched
+        served += value.byteLength;
+        controller.enqueue(value);
+      },
+    }), { status: response.status });
+  });
+  const tracker = createDownloadProgress();
+  const backend = createEngineBackend({ mode: 'page', fetcher: counting, progress: tracker.sink });
+  const DecisionModel = createDecisionModelClass(backend, { hasActivation: () => true, progress: tracker });
+  const request = oracle.corpus.requests.find((/** @type {any} */ x) => x.apiValid && x.question.type === 'choice');
+  const schema = { expectedInputs: [{ type: /** @type {const} */ ('text'), languages: ['pt'] }], questions: [request.question] };
+  const total = downloadBytes(catalog.models[0]);
+  assert.equal((await tracker.downloadProgress(schema)).state, 'none');
+  /** @type {import('../types/download-progress.js').DownloadProgress[]} */
+  const seen = [];
+  // The watch joins the download while it runs (it answers once and stops when there is none).
+  const creating = DecisionModel.create(schema);
+  while (!tracker.stats().some((entry) => entry.state === 'downloading')) await new Promise((resolve) => setTimeout(resolve, 1));
+  const stop = tracker.watchDownloadProgress((snapshot) => seen.push(snapshot), { intervalMs: 100 });
+  const session = await creating;
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  stop();
+  const last = /** @type {import('../types/download-progress.js').DownloadProgress} */ (seen.at(-1));
+  t.diagnostic(`snapshots: ${seen.map((s) => `${s.state}@${s.fraction.toFixed(2)}`).join(' ')}, served ${served} B of ${total}`);
+  assert.equal(last.state, 'complete');
+  assert.equal(last.fraction, 1);
+  assert.deepEqual(last.bytes, { loaded: total, total });
+  assert.equal(last.model, catalog.models[0].id);
+  assert.equal(served, total, 'the bytes accounted for are the bytes served');
+  assert.ok(seen.some((s) => s.state === 'downloading'), 'the watch saw the download running');
+  const fractions = seen.map((s) => s.fraction);
+  assert.deepEqual(fractions, [...fractions].sort((a, b) => a - b), 'never goes back');
+  // A stored model: complete at once, and a second create() reads it from the store, no new network.
+  const stored = await tracker.downloadProgress(schema);
+  assert.equal(stored.state, 'complete');
+  assert.equal(stored.fraction, 1);
+  const before = served;
+  const again = await DecisionModel.create(schema);
+  assert.equal(served, before, 'no byte from the network after the model is stored');
+  again.destroy();
+  session.destroy();
+  delete (/** @type {any} */ (globalThis)).caches;
+  resetConfig();
+  t.diagnostic(`checkpoint: ${artifact.pin.model} ${artifact.pin.revision}`);
 });
