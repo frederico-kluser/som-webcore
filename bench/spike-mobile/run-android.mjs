@@ -106,6 +106,9 @@ const device = {
 // is also a true first visit (no HTTP or code cache).
 device.chromeDataCleared = !argv.includes("--keep-data");
 if (device.chromeDataCleared) adb("shell", "pm", "clear", CHROME);
+// Android 13+: without the notification permission, the browser's first run shows its own prompt
+// over the page ("notifications make things easier"), which also slowed the measured page down.
+try { adb("shell", "pm", "grant", CHROME, "android.permission.POST_NOTIFICATIONS"); } catch { /* older Android */ }
 
 // Chrome flags: mark Chrome as the debug app so it reads the command-line file.
 const tmp = mkdtempSync(join(tmpdir(), "som-android-"));
@@ -123,6 +126,31 @@ const before = mtime();
 console.log(`open ${url} on ${serial} (Chrome ${device.chrome}, flags: ${flags || "none"})`);
 adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", `'${url}'`, CHROME);
 
+// The DevTools protocol of the browser (adb forward to its devtools socket).
+async function devtoolsTargets() {
+  adb("forward", "tcp:9229", "localabstract:chrome_devtools_remote");
+  return (await fetch("http://127.0.0.1:9229/json")).json();
+}
+// This run's page: the exact URL first (a kept profile restores the tabs of earlier runs, whose URLs
+// share the path), then the one carrying this result's name.
+const ownPage = (targets) => targets.find((t) => t.type === "page" && t.url === url)
+  ?? targets.find((t) => t.type === "page" && t.url.includes(`name=${resultName}`))
+  ?? targets.find((t) => t.type === "page" && t.url.startsWith(url.split("?")[0]));
+// With --keep-data the browser restores the tabs of the previous session: test pages that run again
+// next to this one (2026-11-21). Close every other page.
+if (!device.chromeDataCleared) {
+  await sleep(3000);
+  try {
+    const targets = await devtoolsTargets();
+    const mine = ownPage(targets);
+    for (const t of targets.filter((t) => t.type === "page" && t !== mine)) {
+      await fetch(`http://127.0.0.1:9229/json/close/${t.id}`);
+      console.log(`closed a restored tab: ${t.url.slice(0, 120)}`);
+    }
+    adb("forward", "--remove", "tcp:9229");
+  } catch { /* no devtools socket yet: nothing restored to close */ }
+}
+
 const samples = [];
 const start = Date.now();
 let ok = false;
@@ -136,9 +164,8 @@ while (Date.now() - start < timeout) {
 // --click: the second phase of a page that waits for a gesture (surface.html?activate=1).
 const clickSelector = opt("click", "");
 if (ok && clickSelector) {
-  adb("forward", "tcp:9229", "localabstract:chrome_devtools_remote");
-  const targets = await (await fetch("http://127.0.0.1:9229/json")).json();
-  const target = targets.find((t) => t.type === "page" && t.url.startsWith(url.split("?")[0]));
+  const targets = await devtoolsTargets();
+  const target = ownPage(targets);
   if (!target) fail("a página não apareceu no protocolo de depuração", "confira o adb forward e o pacote do navegador");
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener("open", r, { once: true }));
@@ -152,6 +179,10 @@ if (ok && clickSelector) {
   ok = false;
   const t1 = Date.now();
   while (Date.now() - t1 < timeout) {
+    // Memory samples go on after the click: the measured part of the page comes after it.
+    if (sampleEvery > 0 && Date.now() - start >= samples.length * sampleEvery) {
+      try { samples.push({ t: Date.now() - start, pss: chromeMemory() }); } catch { /* device busy */ }
+    }
     if (mtime() > second) { ok = true; break; }
     await sleep(500);
   }

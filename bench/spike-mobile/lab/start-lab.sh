@@ -2,7 +2,7 @@
 # Device lab: serves the test page to a real device (iPhone, Android) and prints the QR codes to open it.
 # Runs on the Mac mini (MACMINI.md, section 9), from the repository clone on the external disk.
 #
-#   bash bench/spike-mobile/lab/start-lab.sh [--label iphone] [--perfil completo|rapido|onnx|extra|memoria] [--modo local|local-http|tunel] [--porta 8390]
+#   bash bench/spike-mobile/lab/start-lab.sh [--label iphone] [--perfil completo|rapido|onnx|extra|memoria|harness] [--modo local|local-http|tunel] [--porta 8390]
 #
 # --perfil memoria (C-01): the memory budget (lab/memoria.js). Its pages fill memory until the tab dies,
 #   ON PURPOSE: warn the owner before each round, never in the everyday browser profile.
@@ -46,7 +46,7 @@ while [ $# -gt 0 ]; do
     *) echo "Erro: opção desconhecida $1 — Solução: use --label, --perfil, --modo, --porta, --novo-token ou --sem-token" >&2; exit 2 ;;
   esac
 done
-case "$PROFILE" in rapido|completo|onnx|extra|memoria) ;; *) echo "Erro: perfil $PROFILE — Solução: rapido, completo, onnx, extra ou memoria" >&2; exit 2 ;; esac
+case "$PROFILE" in rapido|completo|onnx|extra|memoria|harness) ;; *) echo "Erro: perfil $PROFILE — Solução: rapido, completo, onnx, extra, memoria ou harness" >&2; exit 2 ;; esac
 case "$MODE" in local|local-http|tunel) ;; *) echo "Erro: modo $MODE — Solução: local, local-http ou tunel" >&2; exit 2 ;; esac
 LABEL="$(echo "$LABEL" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9-' '-' | sed 's/-*$//')"
 SESSION="$(date +%F)-$LABEL-$(date +%H%M)"

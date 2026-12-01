@@ -148,3 +148,15 @@ Sem flags não há adaptador; a causa provável é a lista de bloqueio de GPUs d
 **Um motor de verdade:** a página de teste com o `@johnhenry` em WebGPU (`f32`, TS-Ettin-17M) rodou 66 decisões de primeira passada e 120 quentes: p50 **6,85 ms**, p95 16,8 ms — [`2026-11-30-emulador-chromium160-gpuhost-jh-webgpu-f32-17m.json`](../results/2026-11-30-emulador-chromium160-gpuhost-jh-webgpu-f32-17m.json).
 
 **O que isto mede e o que não mede.** É o Chrome para Android de verdade (o mesmo código do navegador, as mesmas regras de memória do Android, o Dawn sobre Vulkan), numa GPU de desktop: serve para saber se funciona, quanto baixa, quanta memória os processos usam (PSS) e para comparar motores. **Não** é latência de celular: o processador é x86 e a GPU é uma RTX 4070. Nenhum aparelho Android tem esta GPU; os limites e recursos de um celular são emulados à parte (o perfil do aparelho, [ADR 0007](../../docs/adr/0007-ambiente-de-teste-no-acer.md), decisão 4).
+
+## 8. O laboratório de aparelho no emulador
+
+Acrescentado em 2026-11-30 (`P-11`). O laboratório (`lab/`) roda inteiro nesta máquina, no navegador do emulador, sem o Mac mini: `lab/run-lab-android.mjs` sobe o `serve.mjs` em modo laboratório em `127.0.0.1` (o aparelho chega por `adb reverse`, e `http://localhost` é contexto seguro, sem certificado), põe o cookie do laboratório pelo protocolo de depuração (o token, feito só para a sessão, não aparece em URL, histórico nem linha de comando), abre `lab.html?auto=1` e, quando um passo mostra o botão `#go` (o download do modelo exige gesto), clica nele com ativação do usuário — o lugar do toque do dono. O PSS dos processos do navegador fica em `bench/results/<sessão>-android.json`, por passo.
+
+```bash
+node bench/spike-mobile/lab/run-lab-android.mjs --perfil harness --package org.chromium.chrome \
+     --flags "--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist"
+python3 bench/spike-mobile/lab/analyze.py <sessão>
+```
+
+O perfil `harness` roda o [harness de benchmark](../harness/README.md) com a biblioteca e com o ONNX Runtime Web (Wasm); `--apenas <tag>` e os outros perfis valem como no Mac.

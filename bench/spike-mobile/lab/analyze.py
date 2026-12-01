@@ -32,7 +32,7 @@ from web_vs_native import as_reference, cell  # noqa: E402
 from analyze_memoria import section as memory_section  # noqa: E402
 
 MB = 1_000_000
-Q8 = {"int8", "8bit", "q8emb-f16", "q8emb32-f16"}
+Q8 = {"int8", "8bit", "q8emb-f16", "q8emb32-f16", "q8f16"}  # q8f16: the library's own artifact (K-02), the same 8-bit tolerance
 SUMMARY_HEADER = (
     "| Execução | Motor | Variante | Modelo | Estado | 1ª resposta (ms) | 1ª passada p50 (ms) | Quente p50 / p95 / p99 (ms) "
     "| Quente p50 / p95: ≤ 128 tokens · > 128 (ms) | 1ª visita (MB) | Heap JS máx. (MB) | Memória máx. (MB; PSS no Android, RSS no simulador iOS) "
@@ -152,7 +152,8 @@ def main(argv: list[str]) -> int:
     say("")
 
     # Page runs.
-    page_steps = [s for s in steps if s.get("url", "").startswith("/index.html")]
+    # The test page of the T milestone and the benchmark harness (P-11): the same report fields.
+    page_steps = [s for s in steps if s.get("url", "").startswith(("/index.html", "/harness/"))]
     present_runs = [(s, RESULTS / f"{session}-{s['id']}.json") for s in page_steps if (RESULTS / f"{session}-{s['id']}.json").exists()]
     if present_runs:
         say("## Página de teste\n")
@@ -201,7 +202,12 @@ def main(argv: list[str]) -> int:
         fast = f"{p95:.1f} ms — {'sim' if p95 <= 150 else 'não'}" if p95 is not None else "—"
         endurance = (run.get("latency") or {}).get("endurance")
         holds = "—"
-        if endurance:
+        sessions = run.get("sessions") or None
+        if run.get("kind") == "som-bench-report" and sessions:
+            n = warm.get("n") or 0
+            holds = (f"{n} quentes; sessões seguidas {sessions.get('completed')}/{sessions.get('attempted')} — "
+                     f"{'sim' if n >= 200 and sessions.get('firstFailure') is None else 'não'}")
+        elif endurance:
             asked = int(cfg.get("endurance") or 0)
             n = len(endurance.get("samplesMs") or [])
             holds = f"{n}/{asked}, falhas {endurance.get('failures')} — {'sim' if n == asked and not endurance.get('failures') else 'não'}"

@@ -20,7 +20,13 @@ globalThis.addEventListener('message', async (/** @type {MessageEvent} */ event)
   const reply = (/** @type {any} */ message, /** @type {Transferable[]} */ list = []) => /** @type {any} */ (globalThis).postMessage({ id, ...message }, list);
   try {
     let value;
-    if (op === 'init') {
+    if (op === 'resources') {
+      // Diagnostics: what this worker fetched (the page's Resource Timing does not see it).
+      value = performance.getEntriesByType('resource').map((e) => {
+        const r = /** @type {PerformanceResourceTiming} */ (e);
+        return { name: r.name, transferSize: r.transferSize, encodedBodySize: r.encodedBodySize, decodedBodySize: r.decodedBodySize, durationMs: r.duration };
+      });
+    } else if (op === 'init') {
       const [engine, tokenizers, hostModule] = await Promise.all([import(urls.engine), import(urls.tokenizers), import(urls.host)]);
       host = hostModule.createEngineHost({ engine, Tokenizer: tokenizers.Tokenizer });
       value = true;
@@ -28,7 +34,7 @@ globalThis.addEventListener('message', async (/** @type {MessageEvent} */ event)
       throw new Error('the worker was not initialized');
     } else if (op === 'load') {
       value = await host.load(args[0], (/** @type {number} */ progress) => reply({ progress }));
-    } else if (op === 'probe' || op === 'isStored' || op === 'compile' || op === 'score' || op === 'unload') {
+    } else if (op === 'probe' || op === 'isStored' || op === 'compile' || op === 'score' || op === 'unload' || op === 'stats' || op === 'storeStats') {
       value = await host[op](...args);
     } else {
       throw new Error(`unknown operation ${op}`);

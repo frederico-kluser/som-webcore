@@ -102,6 +102,15 @@ PLANS.extra = [
 //   precisa: "limpo" — no memory that is never given back in the process (ramps and streaming)
 //   deixa: "wasm"    — leaves Wasm memories (slots) behind; "residuo": memory never given back too
 //   cai: true        — expected to crash the tab on a phone (no cap); depois: runs right after that step
+// The benchmark harness (P-11) in a lab session: the library and the T-milestone engines, one page
+// each, with the lab's ledgers and markers (start-lab.sh --perfil harness).
+const HARNESS = (engine, variant = "", extra = "") => `/harness/?engine=${engine}${variant ? `&variant=${variant}` : ""}&warm=200&sessions=20${extra}`;
+PLANS.harness = [
+  ...BASE_STEPS,
+  { id: "harness-core-som", url: HARNESS("core-som"), timeout: 900 },
+  { id: "harness-ort-wasm-q8emb32-f16-17m", url: HARNESS("ort-wasm", "q8emb32-f16"), timeout: 900 },
+];
+
 PLANS.memoria = [
   ...BASE_STEPS,
   { id: "vagas-ort", url: MEM("vagas", "ort"), precisa: "novo", deixa: "wasm", timeout: 300, tags: ["vagas"] },

@@ -107,7 +107,11 @@ async function getLibraryDecisionModel() {
   return {
     DecisionModel: core.createDecisionModelClass(backend),
     variant: "q8f16",
-    describe: async () => ({ library: "@som-web/core over @som-web/engine", where: await backend.where(), catalog: "/models/catalog.json" }),
+    describe: async () => {
+      const diagnostics = await backend.diagnostics();
+      // The tier is "<model>/<variant>" (scripts/runtime-catalog.mjs): the variant names the tolerance.
+      return { library: "@som-web/core over @som-web/engine", catalog: "/models/catalog.json", variant: diagnostics.tier?.split("/")[1] ?? null, ...diagnostics };
+    },
     async dispose() {},
   };
 }
@@ -121,7 +125,7 @@ export async function getDecisionModel({ engine, model, variant, threads, optimi
   const library = engine.startsWith("core-");
   if (library) engine = engine.slice("core-".length);
   if (!(engine in DEFAULT_VARIANT)) throw new Error(`unknown engine ${engine}`);
-  const manifest = await (await fetch("models.json", { cache: "no-store" })).json();
+  const manifest = await (await fetch("/models.json", { cache: "no-store" })).json(); // absolute: pages live in subfolders too (/harness/)
   const entry = manifest.models.find((m) => m.id === model);
   if (!entry) throw new Error(`unknown model ${model}`);
   const base = `/models/${entry.repo}/${entry.revision}`;

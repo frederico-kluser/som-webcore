@@ -1,0 +1,97 @@
+{
+  "session": "2026-11-30-emulador-2130",
+  "label": "emulador",
+  "profile": "harness",
+  "mode": "local-http",
+  "runner": "run-lab-android.mjs",
+  "createdAt": "2026-12-01T00:30:12.041Z",
+  "auto": true,
+  "apenas": null,
+  "teto": null,
+  "steps": [
+    {
+      "id": "sonda",
+      "url": "/probe.html",
+      "timeout": 90,
+      "limpa": true,
+      "status": "posted",
+      "attempts": 1,
+      "epoch": 0,
+      "epochReason": "início automático (processo não verificado)",
+      "before": [],
+      "startedAt": "2026-12-01T00:30:18.224Z",
+      "outcome": "environment-probe",
+      "note": "",
+      "endedAt": "2026-12-01T00:30:19.868Z"
+    },
+    {
+      "id": "ambiente",
+      "kind": "env",
+      "limpa": true,
+      "status": "ok",
+      "attempts": 1,
+      "epoch": 0,
+      "epochReason": "início automático (processo não verificado)",
+      "before": [
+        "sonda"
+      ],
+      "startedAt": "2026-12-01T00:30:19.886Z",
+      "endedAt": "2026-12-01T00:30:20.622Z"
+    },
+    {
+      "id": "harness-core-som",
+      "url": "/harness/?engine=core-som&warm=200&sessions=20",
+      "timeout": 900,
+      "status": "posted",
+      "attempts": 1,
+      "epoch": 0,
+      "epochReason": "início automático (processo não verificado)",
+      "before": [
+        "sonda",
+        "ambiente"
+      ],
+      "startedAt": "2026-12-01T00:30:20.631Z",
+      "outcome": "ok",
+      "note": "",
+      "endedAt": "2026-12-01T00:30:50.768Z"
+    },
+    {
+      "id": "harness-ort-wasm-q8emb32-f16-17m",
+      "url": "/harness/?engine=ort-wasm&variant=q8emb32-f16&warm=200&sessions=20",
+      "timeout": 900,
+      "status": "posted",
+      "attempts": 1,
+      "epoch": 0,
+      "epochReason": "início automático (processo não verificado)",
+      "before": [
+        "sonda",
+        "ambiente",
+        "harness-core-som"
+      ],
+      "startedAt": "2026-12-01T00:30:50.786Z",
+      "outcome": "ok",
+      "note": "",
+      "endedAt": "2026-12-01T00:32:16.856Z"
+    }
+  ],
+  "startedAt": "2026-12-01T00:30:18.224Z",
+  "epochs": [
+    {
+      "n": 0,
+      "startedAt": "2026-12-01T00:30:18.224Z",
+      "reason": "início automático (processo não verificado)",
+      "steps": [
+        "sonda",
+        "ambiente",
+        "harness-core-som",
+        "harness-ort-wasm-q8emb32-f16-17m"
+      ],
+      "used": true,
+      "wasm": true,
+      "residuo": true,
+      "ort": 1
+    }
+  ],
+  "done": true,
+  "finishedAt": "2026-12-01T00:32:16.882Z"
+}

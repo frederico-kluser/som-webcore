@@ -6,7 +6,7 @@
 //   K-04  `cycles` cycles of load → `decisions` decisions → destroy(): heap and GPU bytes, buffers
 //         and bind groups created after the warm-up;
 //   `rounds` pages in a row in the same tab (one renderer process), each posting its own file.
-// ?profile=iphone runs under what the iPhone has (ADR 0007, decision 4): a device with no optional
+// ?profile=iphone runs under what the iPhone has (ADR 0007, decision 4; bench/harness/profiles/iphone.json): a device with no optional
 // feature and the default limits (within the iPhone's, measured in bench/results/2026-11-23-iphone-2011-sonda.json),
 // and a GPU budget of 1,664 MiB (docs/reports/orcamento-memoria.md): above it, the run fails as the
 // iPhone would kill the tab. Query: ?variant=q8f16&loads=10&cycles=5&decisions=200&rounds=3&profile=iphone&name=<file>
@@ -27,13 +27,19 @@ const opt = {
   profile: params.get('profile') ?? 'none',
   name: params.get('name'),
 };
+/** @type {Record<string, { gpuBudgetBytes: number | null, note: string, source?: string }>} */
 const PROFILES = {
   none: { gpuBudgetBytes: null, note: 'the device as the browser grants it with default limits' },
-  iphone: {
-    gpuBudgetBytes: 1664 * MiB,
-    note: 'emulated iPhone (Safari 26.6.3, lab 2026-11-22/23): default limits (within the iPhone adapter: 1 GiB buffer and binding, 32 KiB workgroup memory), no optional feature (no subgroups), tab budget 1,664 MiB of GPU (C-01)',
-  },
 };
+// The emulated iPhone and any other profile: versioned data of the harness (ADR 0007; made from the
+// lab's measurements by bench/harness/profiles/make-iphone.mjs).
+if (opt.profile !== 'none') {
+  const response = await fetch(`/harness/profiles/${encodeURIComponent(opt.profile)}.json`);
+  if (response.ok) {
+    const p = await response.json();
+    PROFILES[opt.profile] = { gpuBudgetBytes: p.memory.gpuBudgetBytes, note: p.description, source: `bench/harness/profiles/${opt.profile}.json` };
+  }
+}
 const out = document.getElementById('out');
 const log = (/** @type {string} */ line) => { out.textContent += `\n${line}`; };
 out.textContent = `engine bench, round ${opt.round}/${opt.rounds}`;

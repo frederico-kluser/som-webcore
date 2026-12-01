@@ -16,7 +16,8 @@
     "lint": "eslint packages scripts eslint.config.js && tsc -p tsconfig.json",
     "test": "npm test --workspaces",
     "test:webgpu": "npm run test:webgpu --workspaces --if-present",
-    "validate:wgsl": "node scripts/validate-wgsl.mjs"
+    "validate:wgsl": "node scripts/validate-wgsl.mjs",
+    "validate:reports": "node scripts/validate-reports.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
