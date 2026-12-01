@@ -1,8 +1,8 @@
 # RFC-0005 — O modelo acima da faixa: as camadas no catálogo e a escolha fora do núcleo
 
-- **Estado:** em comentários de 2026-12-01 a **2026-12-08** (7 dias, regra antes da v0.5, [metodologia, seção 9](../METHODOLOGY.md#decisoes)); aceita por consenso preguiçoso se não houver objeção fundamentada ([governança](../../GOVERNANCE.md)).
+- **Estado:** aceita em 2026-12-01 pelo dono, único mantenedor, que encerrou antes do prazo o período de comentários aberto no PR #76 (iria até 2026-12-08) para integrar o trabalho pendente. Nenhuma objeção tinha sido registrada. Com um único mantenedor, ele decide e registra o motivo ([governança](../../GOVERNANCE.md)); a decisão pode ser reaberta com evidência nova.
 - **Atividade:** `C-07` do [roadmap](../../ROADMAP.md). A decisão está na [ADR 0013](../adr/0013-c07-fora-do-nucleo.md), e as medidas no [relatório](../reports/fora-do-nucleo.md).
-- **Depende da [RFC-0004](0004-faixa-do-aparelho.md)** (a faixa do aparelho e o campo `memory`), também em comentários até 2026-12-08.
+- **Depende da [RFC-0004](0004-faixa-do-aparelho.md)** (a faixa do aparelho e o campo `memory`), aceita no mesmo dia.
 - **Superfície da Decisions API:** nenhum nome novo. O que muda está fora dela: o esquema do catálogo e a escolha de `"capability"`.
 
 ## 1. Motivação
