@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOM WebCore — decisões no navegador</title>
+  <meta name="description" content="Demonstração da Decisions API: perguntas de sim ou não, de escolha e de nota sobre um texto, decididas no próprio aparelho, pela GPU.">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "@som-web/core": "./vendor/core/index.js",
+      "@som-web/engine": "./vendor/engine/index.js",
+      "@huggingface/tokenizers": "./vendor/tokenizers/tokenizers.min.mjs"
+    }
+  }
+  </script>
+  <!-- The polyfill: gives the page a DecisionModel when the browser has none. The page itself
+       (app.js) only uses the Decisions API, so with Chrome's own API the same code runs on it. -->
+  <script type="module" src="./decisions.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-state="loading">
+  <header>
+    <h1>Decisões no navegador</h1>
+    <p class="lede">Escreva um texto e as perguntas sobre ele. A resposta é calculada <strong>neste aparelho</strong>, pela GPU, com a <a href="https://github.com/webmachinelearning/decisions-api">Decisions API</a> — sem servidor.</p>
+    <p id="status" class="status" role="status" aria-live="polite">Carregando…</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="h-input">
+      <h2 id="h-input">Texto</h2>
+      <label for="presets">Exemplo</label>
+      <select id="presets"></select>
+      <textarea id="input" rows="4" spellcheck="false" aria-label="Texto a decidir"></textarea>
+    </section>
+
+    <section aria-labelledby="h-questions">
+      <h2 id="h-questions">Perguntas</h2>
+      <div id="questions"></div>
+      <div class="row">
+        <button type="button" id="add-boolean" class="secondary">+ sim ou não</button>
+        <button type="button" id="add-choice" class="secondary">+ escolha</button>
+        <button type="button" id="add-score" class="secondary">+ nota de 1 a 5</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-run" class="run">
+      <h2 id="h-run" class="visually-hidden">Decidir</h2>
+      <button type="button" id="download" hidden>Baixar o modelo (≈ 22 MB) e decidir</button>
+      <progress id="progress" max="1" value="0" hidden></progress>
+      <button type="button" id="decide" disabled>Decidir</button>
+      <p id="timing" class="timing"></p>
+    </section>
+
+    <section aria-labelledby="h-results">
+      <h2 id="h-results">Respostas</h2>
+      <div id="results"><p class="muted">As respostas aparecem aqui.</p></div>
+    </section>
+  </main>
+
+  <footer>
+    <h2>Privacidade</h2>
+    <p>O texto e as perguntas não saem deste aparelho: a decisão roda no navegador, na GPU (WebGPU). A única coisa baixada é o modelo, uma vez, deste mesmo site; ele fica guardado no navegador, e as decisões seguintes não fazem nenhuma requisição de rede — o que um teste automatizado do projeto confere.</p>
+    <h2>Modelo e licença</h2>
+    <p>Modelo <a href="https://huggingface.co/typestrict/TS-Ettin-17M">TS-Ettin-17M</a>, de typestrict, sob a <a href="./models/ts-ettin-17m/026af312e41d24a1126f8d927bb6314fc2d5f592/LICENSE">licença Apache-2.0</a>. Os pesos foram convertidos para 8 bits por este projeto (<a href="https://github.com/frederico-kluser/som-webcore/tree/main/tools/convert"><code>tools/convert</code></a>) e são conferidos por SHA-256, bloco a bloco, antes de chegar à GPU. O modelo declara inglês; os exemplos estão em inglês.</p>
+    <h2>Requisitos</h2>
+    <p>Um navegador com WebGPU (Chrome ou Edge recentes no computador e no Android; Safari 26 no iPhone e no Mac). Sem WebGPU, a página diz que o modelo não está disponível neste aparelho.</p>
+    <p class="muted">Código: <a href="https://github.com/frederico-kluser/som-webcore">github.com/frederico-kluser/som-webcore</a> · Apache-2.0</p>
+  </footer>
+</body>
+</html>
