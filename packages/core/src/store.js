@@ -524,6 +524,27 @@ export function createStore(options = {}) {
       return sharedStorage.offer(f, () => store.stream(f)); // closing it makes the browser check the hash
     },
 
+    /**
+     * A stored file as one Blob, its parts joined (the Cache Storage keeps the bytes on disk): for a
+     * copy into the OPFS folder (opfs-store.js migrate). Null when it is not all here.
+     * @param {CatalogFile} f
+     * @returns {Promise<Blob | null>}
+     */
+    async blob(f) {
+      if (!storage) return null;
+      const cache = await open();
+      const parts = partsOf(f);
+      /** @type {Blob[]} */
+      const pieces = [];
+      for (const key of parts ? Array.from({ length: parts }, (_, i) => partUrl(f.url, i)) : [f.url]) {
+        const response = await cache.match(key);
+        if (!response) return null;
+        pieces.push(await response.blob());
+      }
+      const whole = new Blob(pieces);
+      return whole.size === f.size ? whole : null;
+    },
+
     /** Drops every file of a model (after an integrity failure). @param {CatalogModel} m */
     async forget(m) {
       if (!storage) return;

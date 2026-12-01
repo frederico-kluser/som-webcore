@@ -15,7 +15,7 @@ import { blocksOf } from '../blocks.js';
 import { fromHalfBits } from '../half.js';
 import { verifiedBlocks } from '../integrity.js';
 import { planLayaHead } from '../models/laya.js';
-import { MAX_CHUNK, planWeights } from '../modernbert.js';
+import { LAYER_MATRICES, MAX_CHUNK, planWeights } from '../modernbert.js';
 import { ropeTables } from '../math.js';
 import { readSafetensors } from '../safetensors.js';
 import {
@@ -73,6 +73,27 @@ function widenHalf(bytes) {
  * @property {number} submits
  * @property {number} uploadWrites queue.writeBuffer calls during the load
  * @property {boolean} [embeddingsOffGpu] the embedding table stays off the GPU (C-03)
+ * @property {{ slots: number, slotBytes: number, layerLoads: number, streamedBytes: number }} [layerWindow]
+ *   out of core (C-07): the window's slots and their size, the layers read into them and the bytes
+ */
+
+/**
+ * Out of core (C-07): bytes of the weights file read at any offset (the store's reader of the stored
+ * file); `close` frees what it holds.
+ * @typedef {{ read(offset: number, into: Uint8Array): Promise<void> | void, close?(): void }} LayerSource
+ */
+
+/**
+ * The window of layer slots (C-07): how many, the size of one, where each matrix (and its scales) sits
+ * in a slot, the tensors that stay in the file, where each layer's tensors are in the file and in a
+ * slot, and the slot buffers.
+ * @typedef {object} LayerWindow
+ * @property {number} count
+ * @property {number} slotBytes
+ * @property {Record<string, { offset: number, bytes: number, scaleOffset?: number, scaleBytes?: number }>} at
+ * @property {Set<string>} streamed
+ * @property {{ file: number, bytes: number, slot: number }[][]} reads
+ * @property {GPUBuffer[]} slots
  */
 
 /**
@@ -165,9 +186,13 @@ function lossOf(device) {
  *   GPU (C-03): given where the table sits in the file, a reader of its rows — then the table takes no
  *   GPU memory, and before each sequence runs only its rows go up (the bytes still pass the manifest
  *   check while loading). Without it, or when it returns null, the table is on the GPU.
+ * @param {LayerSource} [o.layerSource] out of core (C-07): the layer matrices stay in the file, read
+ *   from here at every pass into a window of `layerSlots` buffers, one layer at a time — then the GPU
+ *   holds the window instead of every layer. The bytes still pass the manifest check while loading.
+ * @param {number} [o.layerSlots] the window: buffers of one layer's matrices each (default 1)
  * @returns {Promise<{ encoder: WebGpuEncoder, extra: Map<string, { dtype: string, shape: number[], bytes: Uint8Array }>, metadata: Record<string, string> }>}
  */
-export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxRows = 16 * 26, initialTokens = 512, maxTokens = spec.maxTokens, manifest, stats: given, head, maxChunk: chunkCap, embeddingRows }) {
+export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxRows = 16 * 26, initialTokens = 512, maxTokens = spec.maxTokens, manifest, stats: given, head, maxChunk: chunkCap, embeddingRows, layerSource, layerSlots = 1 }) {
   const stats = /** @type {EncoderStats} */ (Object.assign(given ?? {}, { buffersCreated: 0, bindGroupsCreated: 0, pipelines: 0, liveBytes: 0, weightBytes: 0, arenaBytes: 0, capacity: 0, sequences: 0, submits: 0, uploadWrites: 0 }));
   const alloc = allocator(device, stats);
   const maxChunk = Math.min(device.limits?.maxStorageBufferBindingSize ?? MAX_CHUNK, device.limits?.maxBufferSize ?? MAX_CHUNK, chunkCap ?? Infinity);
@@ -175,6 +200,8 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
   let plan = null;
   /** The embedding table's reader, when the table stays off the GPU (C-03). @type {EmbeddingRows | null} */
   let hostRows = null;
+  /** Out of core (C-07): where each layer's matrices sit in the file and in a window slot. @type {LayerWindow | null} */
+  let layerWin = null;
   /** @type {Record<string, GPUBuffer>} */
   const weights = {};
   /** @type {Map<string, { dtype: string, shape: number[], bytes: Uint8Array }>} */
@@ -196,6 +223,7 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
     const widen = t.dtype === 'F16';
     if (t.name === pl.emb.name) return hostRows ? null : { buffer: weights.emb, offset: within, widen: false };
     if (pl.scale && t.name === pl.scale.name) return hostRows ? null : { buffer: weights.scale, offset: within, widen: false };
+    if (layerWin?.streamed.has(t.name)) return null;
     const sc = pl.scales.get(t.name);
     if (sc) return { buffer: weights[sc.buffer], offset: sc.offset + within, widen: false };
     const m = pl.matrices.get(t.name) ?? pl.head?.matrices.get(t.name);
@@ -238,7 +266,13 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
         }
         metadata = h.metadata;
         total = h.dataOffset + h.dataBytes;
-        for (const c of pl.chunks) weights[c.name] = alloc.make(c.bytes, STORAGE | COPY_DST | COPY_SRC, `weights: layer matrices (${c.name})`);
+        if (layerSource) {
+          const w = layerWindow(spec, pl, h, Math.max(1, Math.min(layerSlots, spec.layers)));
+          w.slots = Array.from({ length: w.count }, (_, i) => alloc.make(w.slotBytes, STORAGE | COPY_DST | COPY_SRC, `weights: layer window ${i}`));
+          layerWin = w;
+        } else {
+          for (const c of pl.chunks) weights[c.name] = alloc.make(c.bytes, STORAGE | COPY_DST | COPY_SRC, `weights: layer matrices (${c.name})`);
+        }
         weights.norm = alloc.make(pl.normBytes, STORAGE | COPY_DST | COPY_SRC, 'weights: norms');
         if (!hostRows) for (const c of pl.embChunks) weights[c.name] = alloc.make(c.bytes, STORAGE | COPY_DST | COPY_SRC, `weights: token embeddings (${c.name})`);
         if (pl.scale && !hostRows) weights.scale = alloc.make(pl.scale.bytes, STORAGE | COPY_DST | COPY_SRC, 'weights: embedding scales');
@@ -274,6 +308,8 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
             stats.uploadWrites += 1;
             staged.delete(t.name);
           }
+        } else if (layerWin?.streamed.has(t.name)) {
+          // Out of core: the bytes were checked against the manifest on the way; the passes read them.
         } else if (hostRows && (t.name === /** @type {NonNullable<typeof plan>} */ (plan).emb.name || t.name === /** @type {NonNullable<typeof plan>} */ (plan).scale?.name)) {
           // Off the GPU: the bytes were checked against the manifest on the way; nothing to write.
         } else if (t.name === /** @type {NonNullable<typeof plan>} */ (plan).emb.name && /** @type {NonNullable<typeof plan>} */ (plan).embChunks.length > 1) {
@@ -334,8 +370,52 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
     // Out of GPU memory is named, so the library can fall back to a smaller model (A-04).
     throw Object.assign(new Error(`WebGPU error while loading the weights: ${(oom ?? validation)?.message}`), oom ? { name: 'GPUOutOfMemoryError' } : {});
   }
-  const encoder = new WebGpuEncoder({ device, spec, plan: /** @type {NonNullable<typeof plan>} */ (plan), weights, stats, alloc, maxRows, initialTokens, maxTokens, hostRows });
+  const encoder = new WebGpuEncoder({ device, spec, plan: /** @type {NonNullable<typeof plan>} */ (plan), weights, stats, alloc, maxRows, initialTokens, maxTokens, hostRows, window: layerWin ? { .../** @type {LayerWindow} */ (layerWin), source: layerSource } : null });
   return { encoder, extra, metadata };
+}
+
+/**
+ * Out of core (C-07): every layer has the same matrices, so one slot layout serves them all — the four
+ * matrices (and the scales of 8-bit ones) at offsets aligned to 256 B, as the bind groups need.
+ * @param {import('../modernbert.js').ModernBertSpec} spec
+ * @param {ReturnType<typeof planWeights>} pl
+ * @param {import('../safetensors.js').SafetensorsHeader} h
+ * @param {number} count
+ * @returns {LayerWindow}
+ */
+function layerWindow(spec, pl, h, count) {
+  /** @type {Record<string, { offset: number, bytes: number, scaleOffset?: number, scaleBytes?: number }>} */
+  const at = {};
+  let offset = 0;
+  for (const which of LAYER_MATRICES) {
+    const m = /** @type {{ bytes: number, scaleBytes?: number }} */ (pl.matrices.get(`${pl.prefix}layers.0.${which}`));
+    at[which] = { offset, bytes: m.bytes };
+    offset += Math.ceil(m.bytes / 256) * 256;
+    if (m.scaleBytes !== undefined) {
+      Object.assign(at[which], { scaleOffset: offset, scaleBytes: m.scaleBytes });
+      offset += Math.ceil(m.scaleBytes / 256) * 256;
+    }
+  }
+  /** @type {Set<string>} */
+  const streamed = new Set();
+  /** @type {{ file: number, bytes: number, slot: number }[][]} */
+  const reads = [];
+  for (let l = 0; l < spec.layers; l += 1) {
+    const list = [];
+    for (const which of LAYER_MATRICES) {
+      const name = `${pl.prefix}layers.${l}.${which}`;
+      const t = /** @type {import('../safetensors.js').TensorInfo} */ (h.byName.get(name));
+      streamed.add(name);
+      list.push({ file: h.dataOffset + t.begin, bytes: t.bytes, slot: at[which].offset });
+      const sc = h.byName.get(`${name}_scale`);
+      if (sc) {
+        streamed.add(sc.name);
+        list.push({ file: h.dataOffset + sc.begin, bytes: sc.bytes, slot: /** @type {number} */ (at[which].scaleOffset) });
+      }
+    }
+    reads.push(list);
+  }
+  return { count, slotBytes: offset, at, streamed, reads, slots: [] };
 }
 
 export class WebGpuEncoder {
@@ -374,6 +454,13 @@ export class WebGpuEncoder {
   #embHost = new Uint8Array(0);
   /** @type {Uint8Array | null} */
   #scaleHost = null;
+  /** Out of core (C-07): the window, its source, the layer each slot holds and the host copy of one layer. @type {(LayerWindow & { source: LayerSource }) | null} */
+  #window = null;
+  /** @type {number[]} */
+  #slotLayer = [];
+  #layerHost = new Uint8Array(0);
+  /** Where each layer's steps end in #steps (the embedding before the first, the head after the last). @type {number[]} */
+  #layerEnd = [];
 
   /** @param {any} o */
   constructor(o) {
@@ -389,6 +476,12 @@ export class WebGpuEncoder {
     this.#head = this.#plan.head ?? null;
     this.#rows = o.hostRows ?? null;
     this.#stats.embeddingsOffGpu = !!this.#rows;
+    this.#window = o.window ?? null;
+    if (this.#window) {
+      this.#slotLayer = this.#window.slots.map(() => -1);
+      this.#layerHost = new Uint8Array(this.#window.slotBytes);
+      this.#stats.layerWindow = { slots: this.#window.count, slotBytes: this.#window.slotBytes, layerLoads: 0, streamedBytes: 0 };
+    }
     this.#rowBytes = this.#plan.emb.bytes / o.spec.vocab;
     this.#scaleRowBytes = this.#plan.scale ? this.#plan.scale.bytes / o.spec.vocab : 0;
     // The widest arena buffer must fit in one binding: that caps the tokens of one sequence below the
@@ -521,7 +614,9 @@ export class WebGpuEncoder {
     };
     const H = s.H;
     const normRange = (/** @type {number} */ slot) => range(this.#w.norm, slot * H * 4, H * 4);
+    const win = this.#window;
     const mat = (/** @type {number} */ l, /** @type {string} */ which) => {
+      if (win) return range(win.slots[l % win.count], win.at[which].offset, win.at[which].bytes);
       const m = /** @type {{ buffer: string, offset: number, bytes: number }} */ (this.#plan.matrices.get(`${this.#plan.prefix}layers.${l}.${which}`));
       return range(this.#w[m.buffer], m.offset, m.bytes);
     };
@@ -531,6 +626,10 @@ export class WebGpuEncoder {
      * @returns {Record<number, GPUBindingResource>}
      */
     const scl = (l, which) => {
+      if (win) {
+        const w = win.at[which];
+        return w.scaleOffset === undefined ? {} : { 5: range(win.slots[l % win.count], w.scaleOffset, /** @type {number} */ (w.scaleBytes)) };
+      }
       const m = /** @type {{ buffer: string, scaleOffset?: number, scaleBytes?: number }} */ (this.#plan.matrices.get(`${this.#plan.prefix}layers.${l}.${which}`));
       return m.scaleOffset === undefined ? {} : { 5: range(this.#w[m.buffer], m.scaleOffset, /** @type {number} */ (m.scaleBytes)) };
     };
@@ -551,6 +650,7 @@ export class WebGpuEncoder {
     }
     if (this.#plan.embDtype === 'q8') Object.assign(embedEntries, { 3: whole(this.#rows ? a.embScales : this.#w.scale) });
     step('embed', embedEntries, rows);
+    this.#layerEnd = [];
     for (let l = 0; l < s.layers; l += 1) {
       const kind = s.types[l];
       const r = /** @type {{ cos: GPUBuffer, sin: GPUBuffer }} */ (rope.get(s.ropeBase[kind]));
@@ -563,6 +663,7 @@ export class WebGpuEncoder {
       step('gemmWi', { 0: P, 1: whole(a.h), 2: mat(l, 'mlp.Wi.weight'), 3: whole(a.m), ...scl(l, 'mlp.Wi.weight') }, tiles(2 * s.I));
       step('geglu', { 0: P, 1: whole(a.m), 2: whole(a.g) }, (L) => grid1d(Math.ceil((L * s.I) / 64)));
       step('gemmWo2', { 0: P, 1: whole(a.g), 2: mat(l, 'mlp.Wo.weight'), 3: whole(a.x), ...scl(l, 'mlp.Wo.weight') }, tiles(H));
+      this.#layerEnd.push(steps.length);
     }
     const hd = this.#head;
     if (!hd) {
@@ -655,6 +756,12 @@ export class WebGpuEncoder {
       }
       this.#posHost.set(q.positions);
       dev.queue.writeBuffer(this.#fixed.pos, 0, this.#posHost, 0, K);
+      if (this.#window) {
+        await this.#runStreamed(steps, L, K, i === sequences.length - 1 ? base + K : 0, width);
+        base += K;
+        this.#stats.sequences += 1;
+        continue;
+      }
       const enc = dev.createCommandEncoder();
       const pass = enc.beginComputePass();
       for (const st of steps) {
@@ -680,6 +787,45 @@ export class WebGpuEncoder {
     this.#fixed.staging.unmap();
     if (this.#loss.message) throw new Error(`the GPU device was lost: ${this.#loss.message}`);
     return out;
+  }
+
+  /**
+   * One sequence out of core (C-07): layer by layer, the layer's matrices read from the file into its
+   * slot of the window (unless the slot already holds them), then the layer's steps in a submit of
+   * their own. The queue keeps the order: a slot is rewritten only after the work that read it.
+   * @param {{ pipe: GPUComputePipeline, group: GPUBindGroup, grid: (L: number, K: number) => [number, number] }[]} steps
+   * @param {number} L @param {number} K @param {number} readRows the rows to copy back after the last layer (0: none) @param {number} width
+   */
+  async #runStreamed(steps, L, K, readRows, width) {
+    const dev = this.#device;
+    const win = /** @type {LayerWindow & { source: LayerSource }} */ (this.#window);
+    const layers = this.#spec.layers;
+    for (let l = 0; l < layers; l += 1) {
+      const slot = l % win.count;
+      if (this.#slotLayer[slot] !== l) {
+        for (const r of win.reads[l]) await win.source.read(r.file, this.#layerHost.subarray(r.slot, r.slot + r.bytes));
+        dev.queue.writeBuffer(win.slots[slot], 0, this.#layerHost, 0, win.slotBytes);
+        this.#slotLayer[slot] = l;
+        this.#stats.uploadWrites += 1;
+        const lw = /** @type {NonNullable<EncoderStats['layerWindow']>} */ (this.#stats.layerWindow);
+        lw.layerLoads += 1;
+        lw.streamedBytes += win.slotBytes;
+      }
+      const from = l === 0 ? 0 : this.#layerEnd[l - 1];
+      const to = l === layers - 1 ? steps.length : this.#layerEnd[l];
+      const enc = dev.createCommandEncoder();
+      const pass = enc.beginComputePass();
+      for (let k = from; k < to; k += 1) {
+        const [x, y] = steps[k].grid(L, K);
+        pass.setPipeline(steps[k].pipe);
+        pass.setBindGroup(0, steps[k].group);
+        pass.dispatchWorkgroups(x, y);
+      }
+      pass.end();
+      if (l === layers - 1 && readRows) enc.copyBufferToBuffer(this.#fixed.rows, 0, this.#fixed.staging, 0, readRows * width * 4);
+      dev.queue.submit([enc.finish()]);
+      this.#stats.submits += 1;
+    }
   }
 
   /**
@@ -759,5 +905,7 @@ export class WebGpuEncoder {
     this.#steps = null;
     this.#rows?.close?.();
     this.#rows = null;
+    this.#window?.source.close?.();
+    this.#window = null;
   }
 }

@@ -63,7 +63,9 @@
                   "table": { "type": "integer", "minimum": 0, "description": "a tabela de embeddings (e as suas escalas), na GPU a menos que fique fora dela (C-03)" },
                   "token": { "type": "integer", "minimum": 1, "description": "a arena por token de sequência, com a tabela na GPU" },
                   "row": { "type": "integer", "minimum": 0, "description": "por token a mais, com a tabela fora da GPU (as linhas da sequência)" },
-                  "fixed": { "type": "integer", "minimum": 0, "description": "os buffers feitos uma vez (parâmetros, posições, linhas da cabeça, leitura)" }
+                  "fixed": { "type": "integer", "minimum": 0, "description": "os buffers feitos uma vez (parâmetros, posições, linhas da cabeça, leitura)" },
+                  "layer": { "type": "integer", "minimum": 1, "description": "as matrizes de uma camada, como uma vaga da janela fora do núcleo as guarda (C-07); weights contém layers delas" },
+                  "layers": { "type": "integer", "minimum": 1, "description": "quantas camadas" }
                 }
               }
             },

@@ -283,6 +283,28 @@ test('a model an earlier version stored in Cache Storage is read from there, wit
   assert.equal(log.length, before, 'no request');
 });
 
+test('a model an earlier version stored in Cache Storage moves into the folder, checked, and then reads at any offset (C-07)', async () => {
+  const { m, files, weights } = model();
+  const { fetcher, log } = server(files);
+  const caches = memoryCaches();
+  await createStore({ fetcher, cacheStorage: /** @type {any} */ (caches), partBytes: 1024, crossOriginStorage: null }).download(m);
+  const before = log.length;
+  const store = /** @type {any} */ (createModelStore({ fetcher, storage: memoryOpfs().storage, cacheStorage: /** @type {any} */ (caches), partBytes: 1024, crossOriginStorage: null }));
+  assert.equal(await store.reader(m.files.weights), null, 'in Cache Storage: no reader');
+  assert.equal(await store.migrate(m), true, 'moved');
+  assert.equal(log.length, before, 'from the local copy: no request');
+  assert.equal(store.stats.migrated, 1);
+  assert.ok(store.stats.blocksVerified > 0, 'the weights checked block by block on the way');
+  const reader = await store.reader(m.files.weights);
+  const into = new Uint8Array(400);
+  await reader.read(2040, into);
+  assert.deepEqual(into, weights.subarray(2040, 2440), 'read at any offset, from the folder');
+  reader.close();
+  assert.equal(await createStore({ fetcher, cacheStorage: /** @type {any} */ (caches), partBytes: 1024, crossOriginStorage: null }).has(m), false, 'the copy in Cache Storage is gone');
+  assert.equal(await store.migrate(m), false, 'nothing left to move');
+  assert.deepEqual(await store.bytes(m.files.config), bytes(40));
+});
+
 test('the weights from the storage shared across sites are checked block by block too, and the downloaded ones offered', async () => {
   const { m, files, weights } = model();
   const { fetcher, log } = server(files);

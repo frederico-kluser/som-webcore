@@ -42,6 +42,9 @@ const config = {
   frames: params.get('frames') !== '0',
   // profile=iphone: the run is judged against bench/harness/profiles/<profile>.json (ADR 0007).
   profile: params.get('profile'),
+  // band=<MiB>: the device's memory band for the library (configure({ memoryBudgetBytes }), C-08): a
+  // smaller band forces the out-of-core mode on a computer (C-07).
+  band: params.get('band') ? Number(params.get('band')) : null,
   // snapshotEvery=N: a memory snapshot (heap, GPU bytes) every N warm decisions — for long runs (A-01).
   snapshotEvery: Number(params.get('snapshotEvery') ?? 0),
   // A session that takes longer than this is the first failure (a hang must not stop the report).
@@ -261,7 +264,7 @@ async function main(report) {
     Object.defineProperty(navigator, 'maxTouchPoints', { value: 5, configurable: true });
     report.profile.identity = { userAgent: profileDef.browser, deviceMemory: null, maxTouchPoints: 5 };
   }
-  const binding = await getDecisionModel({ engine: config.engine, model: config.model, variant: config.variant, threads: config.threads, optimization: config.optimization });
+  const binding = await getDecisionModel({ engine: config.engine, model: config.model, variant: config.variant, threads: config.threads, optimization: config.optimization, band: config.band });
   const { DecisionModel } = binding;
   const engineInfo = async () => (binding.describe ? await binding.describe() : null);
   // The device lab's ledgers (lab/hook.js), when the page runs in a lab session: GPU bytes of every

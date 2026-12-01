@@ -46,7 +46,7 @@ export function createOpfsStore(options) {
   const legacy = options.legacy;
   const quotaMargin = options.quotaMargin ?? 64 * 1024 * 1024;
   /** Diagnostics, as in store.js, and the blocks checked while downloading. */
-  const stats = { stalls: 0, ranges: 0, blocksVerified: 0, opfs: true, shared: { hits: 0, misses: 0, written: 0, writeErrors: 0 } };
+  const stats = { stalls: 0, ranges: 0, blocksVerified: 0, opfs: true, migrated: 0, shared: { hits: 0, misses: 0, written: 0, writeErrors: 0 } };
   const sharedStorage = createSharedStorage(options, stats.shared);
   /** @type {Map<string, Promise<void>>} */
   const downloads = new Map();
@@ -334,6 +334,60 @@ export function createOpfsStore(options) {
       downloads.set(m.tier, job);
       job.then(() => downloads.delete(m.tier), () => downloads.delete(m.tier));
       return job;
+    },
+
+    /**
+     * A stored file as one Blob (its parts in the folder joined; or the Cache Storage's copy). Null when
+     * it is not all here.
+     * @param {CatalogFile} f
+     * @returns {Promise<Blob | null>}
+     */
+    async blob(f) {
+      const dir = await folder();
+      if (dir && (await complete(dir, f))) {
+        /** @type {Blob[]} */
+        const parts = [];
+        for (const name of namesOf(f)) parts.push(await (await dir.getFileHandle(name)).getFile());
+        return new Blob(parts);
+      }
+      return /** @type {any} */ (legacy).blob ? /** @type {any} */ (legacy).blob(f) : null;
+    },
+
+    /**
+     * Moves a model an earlier version stored in the Cache Storage into the folder: the same writes as
+     * a download, the weights checked block by block against their manifest, from the local copy (no
+     * network); then the copy in the Cache Storage is forgotten. In the folder, the stored file can be
+     * read at any offset: the embedding rows (C-03) and the layers out of core (C-07) need that. False
+     * when there is nothing to move, or the move failed (the copy stays where it was).
+     * @param {CatalogModel} m
+     */
+    async migrate(m) {
+      const dir = await folder();
+      const legacyBlob = /** @type {any} */ (legacy).blob;
+      if (!dir || typeof legacyBlob !== 'function') return false;
+      /** @type {CatalogFile[]} */
+      const lacking = [];
+      for (const f of filesOf(m)) if (!(await complete(dir, f))) lacking.push(f);
+      if (!lacking.length || !(await legacy.has(m))) return false;
+      try {
+        for (const f of lacking) {
+          const from = await legacyBlob(f);
+          if (!from) return false;
+          if (f === m.files.weights) {
+            await downloadWeights(dir, m, () => {}, from);
+          } else {
+            const data = new Uint8Array(await from.arrayBuffer());
+            const got = await sha256(data);
+            if (got !== f.sha256) throw named('IntegrityError', `${f.url}: SHA-256 ${got}, the catalog says ${f.sha256}`);
+            await writeName(dir, f.sha256, new Blob([data]).stream(), f.size, () => {}, null);
+          }
+        }
+      } catch {
+        return false; // no room for the copy, or a part failed: the Cache Storage keeps serving it
+      }
+      await legacy.forget(m);
+      stats.migrated += 1;
+      return true;
     },
 
     /** A small file's bytes, checked by SHA-256: from the folder, the Cache Storage of before, or the network. @param {CatalogFile} f */
