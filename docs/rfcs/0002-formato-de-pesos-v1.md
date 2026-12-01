@@ -1,6 +1,6 @@
 # RFC-0002 — O formato de pesos v1
 
-- **Estado:** em comentários de 2026-12-01 a **2026-12-08** (7 dias, regra antes da v0.5, [metodologia, seção 9](../METHODOLOGY.md#decisoes)); aceita por consenso preguiçoso se não houver objeção fundamentada ([governança](../../GOVERNANCE.md)).
+- **Estado:** aceita em 2026-12-01 pelo dono, único mantenedor, que encerrou antes do prazo o período de comentários aberto no PR #75 (iria até 2026-12-08) para integrar o trabalho pendente. Nenhuma objeção tinha sido registrada. Com um único mantenedor, ele decide e registra o motivo ([governança](../../GOVERNANCE.md)); a decisão pode ser reaberta com evidência nova.
 - **Atividade:** `A-06` do [roadmap](../../ROADMAP.md).
 - **A especificação:** [`docs/spec/weights-format.md`](../spec/weights-format.md).
 - **Superfície da Decisions API:** nenhum nome novo. O que muda é um formato de arquivo publicado: a governança pede RFC.
@@ -31,7 +31,7 @@ Os arquivos que o motor lê hoje já seguem a especificação: os artefatos do c
 - 35 vetores (válidos e inválidos), em [`tests/fixtures/weights-format/`](../../tests/fixtures/weights-format/);
 - um leitor independente em Python ([`tools/weights-format/reader.py`](../../tools/weights-format/reader.py)), escrito só a partir da especificação, aprova os 35;
 - o leitor do motor aprova os mesmos 35, em pedaços de 1 a 1 MiB bytes;
-- uma hora de *fuzzing* do leitor do motor, sem nenhuma exceção fora das da especificação.
+- uma hora de *fuzzing* do leitor do motor, sem nenhuma exceção fora das da especificação: 60.169.970 entradas mutadas, nenhum achado ([resultado](../../bench/results/2026-12-01-a06-fuzzing.json)).
 
 ## 3. Exemplos
 
