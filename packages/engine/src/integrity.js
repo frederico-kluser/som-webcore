@@ -38,6 +38,9 @@ export async function sha256Hex(bytes) {
  * @property {string[]} blocks SHA-256 of each block, in order
  */
 
+/** The largest block a manifest may ask for (the engine writes 4 MiB). */
+export const MAX_BLOCK = 64 * 1024 * 1024;
+
 /**
  * Regroups a source into the manifest's blocks (one reused buffer, see blocks.js) and yields each
  * block once its SHA-256 matches. Each yielded view is valid until the consumer asks for the next.
@@ -48,7 +51,9 @@ export async function sha256Hex(bytes) {
  */
 export function verifiedBlocks(source, manifest, options = {}) {
   const { blockSize, blocks, size } = manifest;
-  if (!Number.isSafeInteger(blockSize) || blockSize <= 0 || blockSize % 4 !== 0) throw new IntegrityError('manifest: invalid blockSize');
+  // A block is held whole while its hash is checked: at most 64 MiB, a multiple of 4 (docs/spec/weights-format.md, 3).
+  if (!Number.isSafeInteger(blockSize) || blockSize <= 0 || blockSize % 4 !== 0 || blockSize > MAX_BLOCK) throw new IntegrityError('manifest: invalid blockSize');
+  if (!Array.isArray(blocks) || !Number.isSafeInteger(size) || size < 0) throw new IntegrityError('manifest: invalid blocks or size');
   if (Math.ceil(size / blockSize) !== blocks.length) throw new IntegrityError(`manifest: ${blocks.length} block hashes for ${size} bytes`);
   return {
     async *[Symbol.asyncIterator]() {

@@ -1,0 +1,213 @@
+{
+ "format": "weights-format-v1-vectors",
+ "spec": "docs/spec/weights-format.md",
+ "vectors": [
+  {
+   "file": "valid-minimal.safetensors",
+   "valid": true,
+   "why": "um tensor F32 [2, 2]"
+  },
+  {
+   "file": "valid-all-dtypes.safetensors",
+   "valid": true,
+   "why": "os seis tipos, com metadados"
+  },
+  {
+   "file": "valid-scalar-and-empty.safetensors",
+   "valid": true,
+   "why": "um escalar (shape []) e um tensor de zero bytes no meio"
+  },
+  {
+   "file": "valid-q8.safetensors",
+   "valid": true,
+   "why": "uma matriz I8 com as escalas F16 e o q8Block nos metadados"
+  },
+  {
+   "file": "valid-off-grid.safetensors",
+   "valid": true,
+   "why": "um tensor fora da grade de 4 bytes (F16 [1]) empurra o seguinte"
+  },
+  {
+   "file": "valid-header-order.safetensors",
+   "valid": true,
+   "why": "o cabeçalho lista os tensores fora da ordem do arquivo"
+  },
+  {
+   "file": "valid-with-manifest.safetensors",
+   "valid": true,
+   "why": "um arquivo com o manifesto, em blocos de 64 bytes",
+   "manifest": "valid-with-manifest.manifest.json"
+  },
+  {
+   "file": "valid-no-padding.safetensors",
+   "valid": true,
+   "why": "o cabeçalho sem espaços de enchimento"
+  },
+  {
+   "file": "valid-integral-numbers.safetensors",
+   "valid": true,
+   "why": "números de valor inteiro escritos com fração ou expoente (2.0, 8e0) valem como inteiros"
+  },
+  {
+   "file": "invalid-short.safetensors",
+   "valid": false,
+   "why": "menos de 8 bytes",
+   "error": "format"
+  },
+  {
+   "file": "invalid-header-beyond-file.safetensors",
+   "valid": false,
+   "why": "o cabeçalho passa do fim do arquivo",
+   "error": "format"
+  },
+  {
+   "file": "invalid-header-too-large.safetensors",
+   "valid": false,
+   "why": "cabeçalho acima de 1 MiB",
+   "error": "format"
+  },
+  {
+   "file": "invalid-not-json.safetensors",
+   "valid": false,
+   "why": "o cabeçalho não é JSON",
+   "error": "format"
+  },
+  {
+   "file": "invalid-not-utf8.safetensors",
+   "valid": false,
+   "why": "o cabeçalho não é UTF-8",
+   "error": "format"
+  },
+  {
+   "file": "invalid-array.safetensors",
+   "valid": false,
+   "why": "o cabeçalho é uma lista",
+   "error": "format"
+  },
+  {
+   "file": "invalid-dtype.safetensors",
+   "valid": false,
+   "why": "tipo F64, fora da lista",
+   "error": "format"
+  },
+  {
+   "file": "invalid-shape.safetensors",
+   "valid": false,
+   "why": "shape negativo",
+   "error": "format"
+  },
+  {
+   "file": "invalid-offsets.safetensors",
+   "valid": false,
+   "why": "data_offsets invertidos",
+   "error": "format"
+  },
+  {
+   "file": "invalid-size.safetensors",
+   "valid": false,
+   "why": "F32 [2] pede 8 bytes, os offsets dão 4",
+   "error": "format"
+  },
+  {
+   "file": "invalid-gap.safetensors",
+   "valid": false,
+   "why": "uma lacuna entre dois tensores",
+   "error": "format"
+  },
+  {
+   "file": "invalid-overlap.safetensors",
+   "valid": false,
+   "why": "dois tensores sobrepostos",
+   "error": "format"
+  },
+  {
+   "file": "invalid-trailing.safetensors",
+   "valid": false,
+   "why": "um byte depois do último tensor",
+   "error": "format"
+  },
+  {
+   "file": "invalid-truncated.safetensors",
+   "valid": false,
+   "why": "o arquivo acaba antes do último tensor",
+   "error": "format"
+  },
+  {
+   "file": "invalid-metadata.safetensors",
+   "valid": false,
+   "why": "um valor de metadados que não é texto",
+   "error": "format"
+  },
+  {
+   "file": "invalid-nan.safetensors",
+   "valid": false,
+   "why": "NaN no cabeçalho (não é JSON)",
+   "error": "format"
+  },
+  {
+   "file": "invalid-metadata-null.safetensors",
+   "valid": false,
+   "why": "__metadata__ nulo",
+   "error": "format"
+  },
+  {
+   "file": "invalid-dtype-inherited.safetensors",
+   "valid": false,
+   "why": "um tipo que é o nome de uma propriedade herdada de objeto",
+   "error": "format"
+  },
+  {
+   "file": "invalid-duplicate-name.safetensors",
+   "valid": false,
+   "why": "o mesmo nome duas vezes, com offsets diferentes",
+   "error": "format"
+  },
+  {
+   "file": "invalid-fraction.safetensors",
+   "valid": false,
+   "why": "shape com fração",
+   "error": "format"
+  },
+  {
+   "file": "invalid-tensor-not-object.safetensors",
+   "valid": false,
+   "why": "a descrição de um tensor é null",
+   "error": "format"
+  },
+  {
+   "file": "invalid-block-hash.safetensors",
+   "valid": false,
+   "why": "um bit trocado no último bloco",
+   "manifest": "invalid-block-hash.manifest.json",
+   "error": "integrity"
+  },
+  {
+   "file": "invalid-manifest-size.safetensors",
+   "valid": false,
+   "why": "o manifesto diz um byte a mais",
+   "manifest": "invalid-manifest-size.manifest.json",
+   "error": "integrity"
+  },
+  {
+   "file": "invalid-manifest-block-size.safetensors",
+   "valid": false,
+   "why": "um blockSize que não é múltiplo de 4",
+   "manifest": "invalid-manifest-block-size.manifest.json",
+   "error": "integrity"
+  },
+  {
+   "file": "invalid-manifest-block-count.safetensors",
+   "valid": false,
+   "why": "um hash de bloco a menos no manifesto",
+   "manifest": "invalid-manifest-block-count.manifest.json",
+   "error": "integrity"
+  },
+  {
+   "file": "invalid-manifest-block-too-large.safetensors",
+   "valid": false,
+   "why": "um blockSize acima de 64 MiB (o leitor guardaria o bloco inteiro)",
+   "manifest": "invalid-manifest-block-too-large.manifest.json",
+   "error": "integrity"
+  }
+ ]
+}

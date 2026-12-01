@@ -1,0 +1,13 @@
+{
+ "format": "som-weights",
+ "formatVersion": 0,
+ "variant": "vector",
+ "model": "vector",
+ "file": "weights.safetensors",
+ "size": 272,
+ "sha256": "090cd2dcaa6f86e4b5cf12fdc4c0de6e8cc6df5b88e3b2302c7692404d94903f",
+ "blockSize": 134217728,
+ "blocks": [
+  "090cd2dcaa6f86e4b5cf12fdc4c0de6e8cc6df5b88e3b2302c7692404d94903f"
+ ]
+}

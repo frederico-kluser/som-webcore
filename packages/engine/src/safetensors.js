@@ -45,13 +45,20 @@ export function parseHeader(json, headerBytes) {
     throw new TypeError(`safetensors: invalid header JSON (${error instanceof Error ? error.message : String(error)})`, { cause: error });
   }
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) throw new TypeError('safetensors: the header is not an object');
-  const metadata = /** @type {Record<string, string>} */ (parsed.__metadata__ ?? {});
+  // __metadata__, when there, is an object of strings (docs/spec/weights-format.md, 2.2).
+  const meta = Object.hasOwn(parsed, '__metadata__') ? parsed.__metadata__ : {};
+  if (meta === null || typeof meta !== 'object' || Array.isArray(meta) || !Object.values(meta).every((v) => typeof v === 'string')) {
+    throw new TypeError('safetensors: __metadata__ must be an object of strings');
+  }
+  const metadata = /** @type {Record<string, string>} */ (meta);
   /** @type {TensorInfo[]} */
   const tensors = [];
   for (const [name, info] of Object.entries(parsed)) {
     if (name === '__metadata__') continue;
+    if (info === null || typeof info !== 'object' || Array.isArray(info)) throw new TypeError(`safetensors: ${name} is not described by an object`);
     const { dtype, shape, data_offsets: offsets } = /** @type {any} */ (info);
-    const size = DTYPE_BYTES[/** @type {keyof typeof DTYPE_BYTES} */ (dtype)];
+    // Only the table's own names: "constructor" or "__proto__" are not types.
+    const size = typeof dtype === 'string' && Object.hasOwn(DTYPE_BYTES, dtype) ? DTYPE_BYTES[/** @type {keyof typeof DTYPE_BYTES} */ (dtype)] : 0;
     if (!size) throw new TypeError(`safetensors: ${name} has an unsupported dtype ${dtype}`);
     if (!Array.isArray(shape) || shape.some((d) => !Number.isSafeInteger(d) || d < 0)) throw new TypeError(`safetensors: ${name} has an invalid shape`);
     if (!Array.isArray(offsets) || offsets.length !== 2 || !offsets.every((o) => Number.isSafeInteger(o) && o >= 0) || offsets[1] < offsets[0]) {
