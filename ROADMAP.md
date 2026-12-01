@@ -67,8 +67,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 96 (39 feitos, 15 descartados) · **arestas:** 159.
-- **Esforço relativo:** 87/268 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 96 (40 feitos, 15 descartados) · **arestas:** 159.
+- **Esforço relativo:** 95/268 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (101 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `A-09` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -1071,7 +1071,7 @@ Tudo roda nesta máquina (Acer): Chrome no Windows, emulador Android, perfil do 
 #### `A-02` — Cache OPFS e integridade
 
 ```text
-Atividade A-02 do ROADMAP.md: o armazenamento local de modelos de produção.
+(Feito em 2026-12-01: docs/reports/armazenamento-local.md.) Atividade A-02 do ROADMAP.md: o armazenamento local de modelos de produção.
 1. Parta de packages/core/src/store.js (Cache Storage, leitura que retoma do mesmo byte, conferência por SHA-256): troque o armazenamento principal por OPFS, com download em blocos retomável por Range, hash por bloco contra o manifesto (o mesmo da K-03), nomes versionados por SHA-256, quota checada antes (navigator.storage.estimate) com erro tipado, e navigator.storage.persist() pedido no primeiro download.
 2. Sem OPFS, caia para a rede (ou para o Cache Storage de hoje) sem travar; o arquivo nunca fica inteiro na memória do JS.
 3. A remoção do armazenamento pelo Safari depois de 7 dias sem interação [REPORTADO]: detecte (o marcador some) e refaça o download sem erro para a aplicação.
@@ -1079,6 +1079,32 @@ Atividade A-02 do ROADMAP.md: o armazenamento local de modelos de produção.
 ```
 
 **Validação:** segunda visita com zero bytes de rede para os pesos · download interrompido retoma · corrompido detectado e refeito · quota insuficiente com erro tipado · o arquivo nunca inteiro na memória do JS · sem OPFS, cai para a rede sem travar · a remoção pelo Safari é detectada e refeita.
+
+<!-- prompt:A-04 -->
+#### `A-04` — Recuperação de falhas
+
+```text
+Atividade A-04 do ROADMAP.md: a biblioteca se recupera das falhas do navegador sem a aplicação perceber, como o Chrome.
+1. device.lost: o modelo marcado como perdido (já existe em engine-host.js) volta na decisão seguinte, do armazenamento local (A-02), sem rede, em ≤ 1 s [ALVO]; teste forçando a perda (GPUDevice.destroy()) no Dawn e no Canary.
+2. Falta de memória: um erro de escopo out-of-memory na carga (o motor já o captura) faz a sessão descer um degrau (o modelo menor que cobre os idiomas) em vez de falhar; a aba morta durante a carga (iPhone) deixa um marcador gravado antes da carga, e a página seguinte desce um degrau sozinha.
+3. Aba em segundo plano: decisões pedidas com a aba oculta esperam ou rodam sem travar; nada vaza.
+4. Testes de injeção de falha na CI (perda de dispositivo e OOM simulados, com o backend falso e com o Dawn); medidas no Canary e no Chromium do emulador (ADR 0007).
+```
+
+**Validação:** perda forçada → decisão seguinte em ≤ 1 s, sem rede · OOM simulado → um degrau abaixo, sem falha · marcador de aba morta → a página seguinte desce sozinha · testes de injeção na CI.
+
+<!-- prompt:A-08 -->
+#### `A-08` — SDK npm alpha
+
+```text
+Atividade A-08 do ROADMAP.md: @som-web/core publicável como alpha.
+1. Pacote ESM tipado (types/), com o worker do motor resolvido por new URL(..., import.meta.url) para os bundlers; exemplos em examples/ (vanilla e React) cujo início rápido é só a Decisions API, o mesmo código do nativo.
+2. Funciona em Vite, webpack e Next (cliente): um teste por bundler na CI, construindo o exemplo e abrindo-o no Chromium da CI.
+3. Orçamento de bundle verificado na CI; publicação com proveniência (npm publish --provenance) por um workflow com o token num Environment.
+4. Publicar é falar fora do repositório: a publicação no npm e o token ficam com o dono; o PR deixa o pacote pronto e o workflow, sem publicar.
+```
+
+**Validação:** exemplos vanilla e React com só a Decisions API · Vite, webpack e Next (cliente) na CI · orçamento de bundle na CI · workflow de publicação com proveniência, pronto para o token do dono.
 
 <!-- prompt:A-06 -->
 #### `A-06` — Formato de pesos v1
@@ -1526,7 +1552,7 @@ flowchart LR
 |---|---|---|---|---|:---:|---|
 | `DA-01` | **Bifurcação DA-01** — o que fazer onde não há WebGPU? | `G1` | ADR com a decisão | [consulta ao usuário](#bifurcacoes) feita e respondida (ramo **(d)**: sem WebGPU, `availability()` responde `"unavailable"`; decidido por delegação do dono — [ADR 0010](docs/adr/0010-da-01-sem-webgpu.md)) | — | feito |
 | `A-01` | **Ciclo de vida no Worker** — fila, cancelamento por `signal` (`AbortSignal`), `destroy()` e liberação por ociosidade, como no Chrome | `G1` | `packages/core` | 10.000 decisões sem crescimento de memória (heap JS e bytes de GPU); cancelar libera os recursos; nenhuma tarefa longa (> 50 ms) na thread principal atribuível à biblioteca; nenhum nome fora da Decisions API na superfície (10.000 decisões no Chrome Canary e no Chromium do emulador Android: bytes de GPU, buffers e bind groups constantes, heap sem tendência, 0 tarefas longas; cancelamento na fila e em curso testado; [relatório](docs/reports/ciclo-de-vida.md)) | M | feito |
-| `A-02` | **Cache OPFS e integridade** — download em blocos e retomável (`Range`), hash por bloco, nomes versionados, quota e `navigator.storage.persist()` | `G1` | módulo de cache em `packages/core` | segunda visita com zero bytes de rede para pesos; download interrompido retoma; arquivo corrompido é detectado e refeito; quota insuficiente gera erro tipado; o arquivo nunca fica inteiro na memória do JS; sem OPFS, cai para a rede sem travar; a remoção do armazenamento pelo Safari depois de 7 dias sem interação **[REPORTADO]** é detectada e refeita sem erro | L | a fazer |
+| `A-02` | **Cache OPFS e integridade** — **feito em 2026-12-01** ([relatório](docs/reports/armazenamento-local.md)): OPFS com partes de 128 MiB nomeadas pela SHA-256, blocos conferidos no download, retomada medida no Canary (171,5 MB em vez de 842,6 depois de matar o navegador) e segunda visita sem rede no Canary, no emulador e no Firefox; download em blocos e retomável (`Range`), hash por bloco, nomes versionados, quota e `navigator.storage.persist()` | `G1` | módulo de cache em `packages/core` | segunda visita com zero bytes de rede para pesos; download interrompido retoma; arquivo corrompido é detectado e refeito; quota insuficiente gera erro tipado; o arquivo nunca fica inteiro na memória do JS; sem OPFS, cai para a rede sem travar; a remoção do armazenamento pelo Safari depois de 7 dias sem interação **[REPORTADO]** é detectada e refeita sem erro | L | feito |
 | `A-03` | **Caminho sem WebGPU** — o ramo escolhido na `DA-01` | `DA-01` | backend escolhido, em `packages/engine` | mesmo contrato e mesmas respostas, na tolerância da variante; seleção automática na ausência de WebGPU; latência medida e publicada — alvo inicial **[ALVO]**: p50 ≤ 150 ms (17M, 128 tokens, 1 thread, notebook de referência); no iPhone, 20 sessões seguidas sem `Out of memory` (substituída pela [ADR 0010](docs/adr/0010-da-01-sem-webgpu.md): a `DA-01` escolheu o ramo (d), sem caminho alternativo) | L | descartada |
 | `A-04` | **Recuperação de falhas** — `device.lost`, falta de memória (erro de escopo e aba morta) e aba em segundo plano | `A-01`, `A-02` | taxonomia de erros implementada | perda de dispositivo forçada → decisão seguinte em ≤ 1 s, sem rede; falta de memória simulada → a sessão desce um degrau em vez de falhar; aba morta durante a carga no iPhone → a página seguinte desce um degrau sozinha (marcador gravado antes da carga); testes de injeção de falha na CI | M | a fazer |
 | `A-05` | **Matriz de navegadores** — **em curso** ([relatório](docs/reports/compat-matrix.md)): Chrome e Edge estáveis, Canary, **Firefox 160** (Naga) e o Chromium do emulador Android, com paridade nos dois modelos; falta o Safari (macOS e iOS) e o WebKit, só em aparelhos da Apple; Chrome e Edge (D3D12, Metal, Vulkan no Android), Safari (macOS e iOS) e Firefox, com aparelhos reais pelo laboratório | `A-01`, `A-03` | `docs/reports/compat-matrix.md` | suíte de paridade aprovada em cada combinação suportada; o WGSL compila em Tint, Naga e WebKit; problemas conhecidos documentados por navegador | L | em curso |
@@ -1544,7 +1570,7 @@ flowchart LR
     G1(["G1"]):::ext
     DA01{"DA-01 · o que fazer onde não há WebGPU?"}:::fork
     A01["A-01 · Ciclo de vida no Worker"]:::done
-    A02["A-02 · Cache OPFS e integridade"]:::todo
+    A02["A-02 · Cache OPFS e integridade"]:::done
     A06["A-06 · Formato de pesos v1"]:::todo
     A11["A-11 · Armazenamento compartilhado entre sites"]:::done
     A03["A-03 · Caminho sem WebGPU"]:::off

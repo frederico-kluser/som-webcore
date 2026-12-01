@@ -7,7 +7,7 @@
 // they stay valid when the model is unloaded and loaded again, and nothing piles up per create()),
 // probabilities out.
 
-import { createStore } from './store.js';
+import { createModelStore } from './opfs-store.js';
 
 // User Timing marks of each load stage (som:load:<stage>:<tier>): profilers show them, and a load
 // that stops can be located from outside (the DevTools protocol reads the context's marks).
@@ -20,9 +20,9 @@ const mark = (/** @type {string} */ name) => {
 };
 
 /**
- * @param {{ engine: any, Tokenizer: any, fetcher?: typeof fetch, store?: ReturnType<typeof createStore>, powerPreference?: GPUPowerPreference }} deps
+ * @param {{ engine: any, Tokenizer: any, fetcher?: typeof fetch, store?: ReturnType<typeof import('./store.js').createStore>, powerPreference?: GPUPowerPreference }} deps
  */
-export function createEngineHost({ engine, Tokenizer, fetcher, store = createStore({ fetcher }), powerPreference = 'high-performance' }) {
+export function createEngineHost({ engine, Tokenizer, fetcher, store = createModelStore({ fetcher }), powerPreference = 'high-performance' }) {
   /** @type {Promise<GPUDevice> | null} */
   let devicePromise = null;
   /** @type {Map<string, { model: any }>} */
@@ -164,7 +164,8 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createSto
 
     /** Diagnostics: the store's counters (reads of a stored file that stopped and were resumed; the shared storage). */
     storeStats() {
-      return { stalls: store.stats?.stalls ?? 0, shared: { ...(store.stats?.shared ?? {}) } };
+      const st = /** @type {any} */ (store.stats ?? {});
+      return { stalls: st.stalls ?? 0, ranges: st.ranges ?? 0, opfs: st.opfs ?? false, blocksVerified: st.blocksVerified ?? 0, shared: { ...(st.shared ?? {}) } };
     },
 
     /** Frees the model's GPU memory; compiled questions stay valid for the next load. @param {string} tier */
