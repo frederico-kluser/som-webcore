@@ -61,6 +61,7 @@ O catálogo padrão traz três modelos. A aplicação não escolhe modelo pelo n
 | `catalog` | `https://frederico-kluser.github.io/som-webcore/models/catalog.json` | URL (ou objeto) do catálogo de modelos: arquivos, tamanhos, SHA-256, licença e idiomas |
 | `licenses` | `['permissive']` | as categorias de licença de modelo aceitas |
 | `downloadBudgetBytes` | sem limite | o maior download de modelo aceito; `preference` escolhe a faixa dentro dele |
+| `memoryBudgetBytes` | a faixa do aparelho: 400 MiB no iOS; ¼ de `navigator.deviceMemory` no Android; ½ no computador (1,5 GiB sem ele) | os bytes de GPU que um modelo pode ocupar; `"capability"` escolhe o maior que cabe, e uma sequência fica limitada ao espaço que sobra ([RFC-0004](../../docs/rfcs/0004-faixa-do-aparelho.md)) |
 | `idleUnloadMs` | `60000` | depois de quanto tempo sem decisões o modelo sai da GPU (volta do armazenamento local na decisão seguinte) |
 
 ## Privacidade e integridade
