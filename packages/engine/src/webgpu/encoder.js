@@ -72,6 +72,23 @@ function widenHalf(bytes) {
  * @property {number} sequences sequences run
  * @property {number} submits
  * @property {number} uploadWrites queue.writeBuffer calls during the load
+ * @property {boolean} [embeddingsOffGpu] the embedding table stays off the GPU (C-03)
+ */
+
+/**
+ * Where the embedding table sits in the weights file, for a reader of its rows (C-03).
+ * @typedef {object} EmbeddingTable
+ * @property {number} offset byte offset of row 0 in the file
+ * @property {number} rowBytes
+ * @property {number} rows
+ * @property {'f32' | 'f16' | 'q8'} dtype
+ * @property {{ offset: number, rowBytes: number } | null} scale where the rows of an 8-bit table's scales sit
+ */
+
+/**
+ * The rows of the embedding table, read off the GPU (C-03): `read` fills `out` with the rows of `ids`,
+ * in order (and `outScale` with their scale rows, for an 8-bit table); `close` frees what it holds.
+ * @typedef {{ read(ids: ArrayLike<number>, out: Uint8Array, outScale: Uint8Array | null): Promise<void> | void, close?(): void }} EmbeddingRows
  */
 
 /**
@@ -144,14 +161,20 @@ function lossOf(device) {
  * @param {'laya'} [o.head] a decision head that runs on the GPU after the encoder: then run() returns
  *   one logit per option instead of the [OPT] rows (Laya: type embedding, two transformer layers and
  *   the scorer, models/laya.js)
+ * @param {(table: EmbeddingTable) => EmbeddingRows | null} [o.embeddingRows] the embedding table off the
+ *   GPU (C-03): given where the table sits in the file, a reader of its rows — then the table takes no
+ *   GPU memory, and before each sequence runs only its rows go up (the bytes still pass the manifest
+ *   check while loading). Without it, or when it returns null, the table is on the GPU.
  * @returns {Promise<{ encoder: WebGpuEncoder, extra: Map<string, { dtype: string, shape: number[], bytes: Uint8Array }>, metadata: Record<string, string> }>}
  */
-export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxRows = 16 * 26, initialTokens = 512, maxTokens = spec.maxTokens, manifest, stats: given, head, maxChunk: chunkCap }) {
+export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxRows = 16 * 26, initialTokens = 512, maxTokens = spec.maxTokens, manifest, stats: given, head, maxChunk: chunkCap, embeddingRows }) {
   const stats = /** @type {EncoderStats} */ (Object.assign(given ?? {}, { buffersCreated: 0, bindGroupsCreated: 0, pipelines: 0, liveBytes: 0, weightBytes: 0, arenaBytes: 0, capacity: 0, sequences: 0, submits: 0, uploadWrites: 0 }));
   const alloc = allocator(device, stats);
   const maxChunk = Math.min(device.limits?.maxStorageBufferBindingSize ?? MAX_CHUNK, device.limits?.maxBufferSize ?? MAX_CHUNK, chunkCap ?? Infinity);
   /** @type {(ReturnType<typeof planWeights> & { head?: ReturnType<typeof planLayaHead> }) | null} */
   let plan = null;
+  /** The embedding table's reader, when the table stays off the GPU (C-03). @type {EmbeddingRows | null} */
+  let hostRows = null;
   /** @type {Record<string, GPUBuffer>} */
   const weights = {};
   /** @type {Map<string, { dtype: string, shape: number[], bytes: Uint8Array }>} */
@@ -171,8 +194,8 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
   const destination = (t, within) => {
     const pl = /** @type {NonNullable<typeof plan>} */ (plan);
     const widen = t.dtype === 'F16';
-    if (t.name === pl.emb.name) return { buffer: weights.emb, offset: within, widen: false };
-    if (pl.scale && t.name === pl.scale.name) return { buffer: weights.scale, offset: within, widen: false };
+    if (t.name === pl.emb.name) return hostRows ? null : { buffer: weights.emb, offset: within, widen: false };
+    if (pl.scale && t.name === pl.scale.name) return hostRows ? null : { buffer: weights.scale, offset: within, widen: false };
     const sc = pl.scales.get(t.name);
     if (sc) return { buffer: weights[sc.buffer], offset: sc.offset + within, widen: false };
     const m = pl.matrices.get(t.name) ?? pl.head?.matrices.get(t.name);
@@ -196,6 +219,14 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
       header(h) {
         if (h.dataOffset % 4 !== 0) throw new TypeError(`the data section starts at byte ${h.dataOffset}, not on a 4-byte boundary`);
         const pl = planWeights(spec, h, { maxChunk });
+        // The table off the GPU (C-03): the caller reads its rows from the file, where it sits.
+        hostRows = embeddingRows?.({
+          offset: h.dataOffset + pl.emb.begin,
+          rowBytes: pl.emb.bytes / spec.vocab,
+          rows: spec.vocab,
+          dtype: pl.embDtype,
+          scale: pl.scale ? { offset: h.dataOffset + pl.scale.begin, rowBytes: pl.scale.bytes / spec.vocab } : null,
+        }) ?? null;
         if (head === 'laya') {
           const hp = planLayaHead(spec, h, { maxChunk });
           pl.extra = pl.extra.filter((t) => !hp.matrices.has(t.name) && !hp.vectors.has(t.name));
@@ -209,8 +240,8 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
         total = h.dataOffset + h.dataBytes;
         for (const c of pl.chunks) weights[c.name] = alloc.make(c.bytes, STORAGE | COPY_DST | COPY_SRC, `weights: layer matrices (${c.name})`);
         weights.norm = alloc.make(pl.normBytes, STORAGE | COPY_DST | COPY_SRC, 'weights: norms');
-        for (const c of pl.embChunks) weights[c.name] = alloc.make(c.bytes, STORAGE | COPY_DST | COPY_SRC, `weights: token embeddings (${c.name})`);
-        if (pl.scale) weights.scale = alloc.make(pl.scale.bytes, STORAGE | COPY_DST | COPY_SRC, 'weights: embedding scales');
+        if (!hostRows) for (const c of pl.embChunks) weights[c.name] = alloc.make(c.bytes, STORAGE | COPY_DST | COPY_SRC, `weights: token embeddings (${c.name})`);
+        if (pl.scale && !hostRows) weights.scale = alloc.make(pl.scale.bytes, STORAGE | COPY_DST | COPY_SRC, 'weights: embedding scales');
         if (plan.head) {
           for (const c of plan.head.chunks) weights[c.name] = alloc.make(c.bytes, STORAGE | COPY_DST | COPY_SRC, `weights: head matrices (${c.name})`);
           weights.hvec = alloc.make(plan.head.vectorBytes, STORAGE | COPY_DST | COPY_SRC, 'weights: head vectors');
@@ -243,6 +274,8 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
             stats.uploadWrites += 1;
             staged.delete(t.name);
           }
+        } else if (hostRows && (t.name === /** @type {NonNullable<typeof plan>} */ (plan).emb.name || t.name === /** @type {NonNullable<typeof plan>} */ (plan).scale?.name)) {
+          // Off the GPU: the bytes were checked against the manifest on the way; nothing to write.
         } else if (t.name === /** @type {NonNullable<typeof plan>} */ (plan).emb.name && /** @type {NonNullable<typeof plan>} */ (plan).embChunks.length > 1) {
           // The embedding table in parts of whole rows: a piece that crosses a part boundary is split.
           const pl = /** @type {NonNullable<typeof plan>} */ (plan);
@@ -300,7 +333,7 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
     for (const b of [...alloc.owned]) alloc.free(b);
     throw new Error(`WebGPU error while loading the weights: ${(validation ?? oom)?.message}`);
   }
-  const encoder = new WebGpuEncoder({ device, spec, plan: /** @type {NonNullable<typeof plan>} */ (plan), weights, stats, alloc, maxRows, initialTokens, maxTokens });
+  const encoder = new WebGpuEncoder({ device, spec, plan: /** @type {NonNullable<typeof plan>} */ (plan), weights, stats, alloc, maxRows, initialTokens, maxTokens, hostRows });
   return { encoder, extra, metadata };
 }
 
@@ -333,6 +366,13 @@ export class WebGpuEncoder {
   /** @type {ReturnType<typeof planLayaHead> | null} */
   #head = null;
   #mWidth = 0;
+  /** The table's reader when it is off the GPU (C-03), its row sizes and the host buffers of one sequence. @type {EmbeddingRows | null} */
+  #rows = null;
+  #rowBytes = 0;
+  #scaleRowBytes = 0;
+  #embHost = new Uint8Array(0);
+  /** @type {Uint8Array | null} */
+  #scaleHost = null;
 
   /** @param {any} o */
   constructor(o) {
@@ -346,6 +386,10 @@ export class WebGpuEncoder {
     this.#owned = o.alloc.owned;
     this.#maxRows = o.maxRows;
     this.#head = this.#plan.head ?? null;
+    this.#rows = o.hostRows ?? null;
+    this.#stats.embeddingsOffGpu = !!this.#rows;
+    this.#rowBytes = this.#plan.emb.bytes / o.spec.vocab;
+    this.#scaleRowBytes = this.#plan.scale ? this.#plan.scale.bytes / o.spec.vocab : 0;
     // The widest arena buffer must fit in one binding: that caps the tokens of one sequence below the
     // model's limit on large models with WebGPU's default limits (Laya: 2I = 5248 floats per token).
     const s = this.#spec;
@@ -388,7 +432,8 @@ export class WebGpuEncoder {
       this.#pipes[key] = this.#device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' }, label: key });
       this.#stats.pipelines += 1;
     };
-    make('embed', embedLayerNormKernel({ H: s.H, eps: s.eps, dtype: p.embDtype, normOffset: 0, block: p.q8Block, chunks: p.embChunks.length, rowsPerChunk: p.embRowsPerChunk }));
+    // Off the GPU, the table's rows of each sequence sit in one buffer, read with the ids 0 … L − 1.
+    make('embed', embedLayerNormKernel({ H: s.H, eps: s.eps, dtype: p.embDtype, normOffset: 0, block: p.q8Block, chunks: this.#rows ? 1 : p.embChunks.length, rowsPerChunk: p.embRowsPerChunk }));
     make('norm', layerNormKernel({ H: s.H, eps: s.eps, normOffset: 0 }));
     make('gemmQkv', gemmKernel({ N: 3 * s.H, K: s.H, wdtype: p.matDtype, residual: false, wOffset: 0 }));
     make('gemmWo', gemmKernel({ N: s.H, K: s.H, wdtype: p.matDtype, residual: true, wOffset: 0 }));
@@ -436,6 +481,14 @@ export class WebGpuEncoder {
       m: this.#make(T * this.#mWidth * f32, STORAGE, 'arena: mlp in'),
       g: this.#make(T * s.I * f32, STORAGE, 'arena: geglu'),
     };
+    if (this.#rows) {
+      // The rows of one sequence, in the table's dtype, and the ids 0 … T − 1 that read them in order.
+      a.embRows = this.#make(Math.ceil((T * this.#rowBytes) / 4) * 4, STORAGE | COPY_DST, 'arena: embedding rows');
+      if (this.#scaleRowBytes) a.embScales = this.#make(Math.ceil((T * this.#scaleRowBytes) / 4) * 4, STORAGE | COPY_DST, 'arena: embedding scales');
+      this.#device.queue.writeBuffer(a.ids, 0, Uint32Array.from({ length: T }, (_, i) => i));
+      this.#embHost = new Uint8Array(Math.ceil((T * this.#rowBytes) / 4) * 4);
+      this.#scaleHost = this.#scaleRowBytes ? new Uint8Array(Math.ceil((T * this.#scaleRowBytes) / 4) * 4) : null;
+    }
     const bases = [...new Set(s.types.map((t) => s.ropeBase[t]))];
     /** @type {Map<number, { cos: GPUBuffer, sin: GPUBuffer }>} */
     const rope = new Map();
@@ -489,11 +542,13 @@ export class WebGpuEncoder {
     };
 
     /** @type {Record<number, GPUBindingResource>} */
-    const embedEntries = { 0: P, 1: whole(a.ids), 2: whole(this.#w.emb), 4: normRange(0), 5: whole(a.x) };
-    this.#plan.embChunks.slice(1).forEach((c, k) => {
-      embedEntries[6 + k] = whole(this.#w[c.name]);
-    });
-    if (this.#plan.embDtype === 'q8') Object.assign(embedEntries, { 3: whole(this.#w.scale) });
+    const embedEntries = { 0: P, 1: whole(a.ids), 2: whole(this.#rows ? a.embRows : this.#w.emb), 4: normRange(0), 5: whole(a.x) };
+    if (!this.#rows) {
+      this.#plan.embChunks.slice(1).forEach((c, k) => {
+        embedEntries[6 + k] = whole(this.#w[c.name]);
+      });
+    }
+    if (this.#plan.embDtype === 'q8') Object.assign(embedEntries, { 3: whole(this.#rows ? a.embScales : this.#w.scale) });
     step('embed', embedEntries, rows);
     for (let l = 0; l < s.layers; l += 1) {
       const kind = s.types[l];
@@ -587,8 +642,16 @@ export class WebGpuEncoder {
       this.#params[2] = base;
       this.#params[3] = /** @type {{ qtype?: number }} */ (q).qtype ?? 0;
       dev.queue.writeBuffer(this.#fixed.params, 0, this.#params);
-      this.#idsHost.set(q.ids);
-      dev.queue.writeBuffer(arena.ids, 0, this.#idsHost, 0, L);
+      if (this.#rows) {
+        // The rows of this sequence, read off the GPU (C-03); the ids buffer already holds 0 … T − 1.
+        const n = L * this.#rowBytes;
+        await this.#rows.read(q.ids, this.#embHost.subarray(0, n), this.#scaleHost ? this.#scaleHost.subarray(0, L * this.#scaleRowBytes) : null);
+        dev.queue.writeBuffer(arena.embRows, 0, this.#embHost, 0, Math.ceil(n / 4) * 4);
+        if (this.#scaleHost) dev.queue.writeBuffer(arena.embScales, 0, this.#scaleHost, 0, Math.ceil((L * this.#scaleRowBytes) / 4) * 4);
+      } else {
+        this.#idsHost.set(q.ids);
+        dev.queue.writeBuffer(arena.ids, 0, this.#idsHost, 0, L);
+      }
       this.#posHost.set(q.positions);
       dev.queue.writeBuffer(this.#fixed.pos, 0, this.#posHost, 0, K);
       const enc = dev.createCommandEncoder();
@@ -693,5 +756,7 @@ export class WebGpuEncoder {
     for (const b of [...this.#owned]) this.#free(b);
     this.#arena = null;
     this.#steps = null;
+    this.#rows?.close?.();
+    this.#rows = null;
   }
 }

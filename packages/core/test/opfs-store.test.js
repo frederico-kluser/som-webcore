@@ -316,3 +316,18 @@ test('the weights from the storage shared across sites are checked block by bloc
   const c = opfsStore(memoryOpfs(), fetcher, { crossOriginStorage: shared });
   await assert.rejects(c.download(m), (e) => /** @type {Error} */ (e).name === 'IntegrityError');
 });
+
+test('reader(): random access to a stored file, across its parts (C-03)', async () => {
+  const { m, files, weights } = model();
+  const { fetcher } = server(files);
+  const store = opfsStore(memoryOpfs(), fetcher);
+  assert.equal(await store.reader(m.files.weights), null, 'nothing stored yet');
+  await store.download(m);
+  const reader = /** @type {NonNullable<Awaited<ReturnType<typeof store.reader>>>} */ (await store.reader(m.files.weights));
+  for (const [offset, length] of [[0, 16], [1000, 48], [1024, 10], [2040, 400], [2490, 10]]) {
+    const into = new Uint8Array(length);
+    await reader.read(offset, into);
+    assert.deepEqual(into, weights.subarray(offset, offset + length), `${length} bytes at ${offset}`);
+  }
+  reader.close();
+});

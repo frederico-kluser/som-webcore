@@ -393,6 +393,58 @@ export function createOpfsStore(options) {
       });
     },
 
+    /**
+     * Random access to a stored file (C-03: the rows of an embedding table kept off the GPU), or null
+     * when it is not in the folder. In a worker, a synchronous access handle per part (500 reads of
+     * 1.5 kB in ~1.4 ms in Chrome); in the page, or when another tab holds the handle, Blob slices
+     * (~0.4 ms a read). `close()` releases the handles.
+     * @param {CatalogFile} f
+     * @returns {Promise<{ read(offset: number, into: Uint8Array): Promise<void>, close(): void } | null>}
+     */
+    async reader(f) {
+      const dir = await folder();
+      if (!dir || !(await complete(dir, f))) return null;
+      const names = namesOf(f);
+      const sizes = sizesOf(f);
+      const span = names.length > 1 ? partBytes : f.size;
+      /** @type {Map<number, { sync?: any, file?: Blob }>} */
+      const open = new Map();
+      const part = async (/** @type {number} */ i) => {
+        let h = open.get(i);
+        if (!h) {
+          const handle = /** @type {any} */ (await dir.getFileHandle(names[i]));
+          if (typeof handle.createSyncAccessHandle === 'function') {
+            try {
+              h = { sync: await handle.createSyncAccessHandle() };
+            } catch {
+              h = undefined; // held by another tab: Blob slices
+            }
+          }
+          h ??= { file: await handle.getFile() };
+          open.set(i, h);
+        }
+        return h;
+      };
+      return {
+        async read(offset, into) {
+          for (let at = 0; at < into.length;) {
+            const pos = offset + at;
+            const i = Math.floor(pos / span);
+            const local = pos - i * span;
+            const n = Math.min(into.length - at, sizes[i] - local);
+            const h = await part(i);
+            if (h.sync) h.sync.read(into.subarray(at, at + n), { at: local });
+            else into.set(new Uint8Array(await /** @type {Blob} */ (h.file).slice(local, local + n).arrayBuffer()), at);
+            at += n;
+          }
+        },
+        close() {
+          for (const h of open.values()) h.sync?.close();
+          open.clear();
+        },
+      };
+    },
+
     /** Offers the weights downloaded here to the storage shared across sites (see store.js). @param {CatalogModel} m */
     async share(m) {
       const f = m.files.weights;
