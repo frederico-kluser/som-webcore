@@ -33,6 +33,8 @@ const config = {
   frames: params.get('frames') !== '0',
   // profile=iphone: the run is judged against bench/harness/profiles/<profile>.json (ADR 0007).
   profile: params.get('profile'),
+  // snapshotEvery=N: a memory snapshot (heap, GPU bytes) every N warm decisions — for long runs (A-01).
+  snapshotEvery: Number(params.get('snapshotEvery') ?? 0),
   // A session that takes longer than this is the first failure (a hang must not stop the report).
   sessionTimeoutMs: Number(params.get('sessionTimeout') ?? 120) * 1000,
 };
@@ -325,6 +327,7 @@ async function main(report) {
     for (let i = 0; i < config.warm; i += 1) {
       warm.push((await decide(runnable[i % runnable.length])).ms);
       await yieldToEventLoop();
+      if (config.snapshotEvery && (i + 1) % config.snapshotEvery === 0) await snapshot(`warm-${i + 1}`);
     }
   });
   report.latency.warm = { ...stats(warm), samplesMs: warm };
