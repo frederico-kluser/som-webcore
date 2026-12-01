@@ -1,0 +1,150 @@
+{
+  "kind": "playground-page",
+  "schemaVersion": 1,
+  "stage": "decide",
+  "at": "2026-12-01T23:19:28.307Z",
+  "url": "http://localhost:5173/?autotest=2026-12-01-playground-android-chromium160-laya-multilingue&click=1",
+  "secureContext": true,
+  "crossOriginIsolated": false,
+  "availability": "decided",
+  "model": [
+    {
+      "id": "laya-multilingual",
+      "tier": "laya-multilingual/original",
+      "label": "Laya multilíngue",
+      "license": {
+        "spdx": "Apache-2.0",
+        "category": "permissive"
+      },
+      "bytes": 678212936,
+      "weightsSha256": "9d628fd971b700382ac6f65920a86f149777b2e748e0c955fb3b19695aa8f204",
+      "source": "cache local (catálogo de execução, layout cache)"
+    }
+  ],
+  "ca": "86:C2:7D:30:92:BB:7B:36:F8:7C:A8:9D:CF:87:3A:FB:A8:01:8C:21:D4:A4:E6:8B:35:6C:54:61:2D:28:A2:EF",
+  "gpu": {
+    "vendor": "nvidia",
+    "architecture": "lovelace",
+    "device": "",
+    "description": ""
+  },
+  "resources": [
+    {
+      "path": "/models/catalog.json",
+      "transferSize": 1973
+    },
+    {
+      "path": "/@fs/C:/Users/kluse/Projects/som-webcore-wt/playground/packages/engine/src/models/laya.js",
+      "transferSize": 88470
+    },
+    {
+      "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/encoder/config.json",
+      "transferSize": 2238
+    },
+    {
+      "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/rl_agent_config.json",
+      "transferSize": 772
+    },
+    {
+      "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/tokenizer/tokenizer.json",
+      "transferSize": 34363488
+    },
+    {
+      "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/tokenizer/tokenizer_config.json",
+      "transferSize": 824
+    },
+    {
+      "path": "/models/derived/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/som/laya-multilingual/original.manifest.json",
+      "transferSize": 11600
+    },
+    {
+      "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+      "transferSize": 134218028
+    },
+    {
+      "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+      "transferSize": 134218028
+    },
+    {
+      "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+      "transferSize": 134218028
+    },
+    {
+      "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+      "transferSize": 134218028
+    },
+    {
+      "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+      "transferSize": 106964902
+    }
+  ],
+  "decision": {
+    "result": {
+      "refund": {
+        "confidence": 0.997933566570282,
+        "id": "refund",
+        "label": "true",
+        "probabilities": {
+          "true": 0.997933566570282,
+          "false": 0.0020664541516453028
+        }
+      },
+      "topic": {
+        "confidence": 0.9921736717224121,
+        "id": "topic",
+        "label": "cobrança",
+        "probabilities": {
+          "cobrança": 0.9921736717224121,
+          "entrega": 0.005542688071727753,
+          "outro": 0.0022836527787148952
+        }
+      }
+    },
+    "elapsedMs": 486,
+    "downloadMs": 34989.19999999995
+  },
+  "device": {
+    "serial": "emulator-5554",
+    "emulatorCommandLine": "C:\\Users\\kluse\\AppData\\Local\\Android\\Sdk\\emulator\\qemu\\windows-x86_64\\qemu-system-x86_64.exe -avd jev_playstore_36 -port 5554 -no-boot-anim -no-snapshot -accel on -netfast -no-metrics -no-audio -gpu host -feature Vulkan,GLDirectMem",
+    "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "androidRelease": "16",
+    "sdk": "36",
+    "model": "sdk_gphone64_x86_64",
+    "emulatorGpuMode": null,
+    "vulkan": "ranchu",
+    "chrome": "160.0.8195.0",
+    "chromeFlags": "--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist",
+    "chromeDataCleared": true
+  },
+  "androidMemory": {
+    "method": "dumpsys meminfo --package org.chromium.chrome (Total PSS by process), bytes",
+    "samples": [
+      {
+        "t": 0,
+        "pss": {}
+      },
+      {
+        "t": 15101,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#5723": 71448576,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5604_0#5699": 127696896,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5604_2#5796": 28195840,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5604_3#5810": 44030976,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5604_1#5785": 34500608,
+          "org.chromium.chrome#5604": 155663360
+        }
+      },
+      {
+        "t": 30380,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#5723": 70649856,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5604_0#5699": 126612480,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5604_2#5796": 28532736,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5604_3#5810": 44347392,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5604_1#5785": 34770944,
+          "org.chromium.chrome#5604": 147522560
+        }
+      }
+    ]
+  }
+}

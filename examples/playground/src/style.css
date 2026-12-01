@@ -1,0 +1,82 @@
+/* The demo local (R-05): the sober palette of the project's demo site (examples/decision-demo), with
+   the same conventions — system font stack, light and dark schemes, cards on the page background. */
+:root {
+  color-scheme: light dark;
+  --fg: #1b1d21;
+  --muted: #5b6270;
+  --bg: #fbfbfa;
+  --card: #ffffff;
+  --line: #e3e4e8;
+  --accent: #2f5bd3;
+  --accent-fg: #ffffff;
+  --ok: #1d7a46;
+  --bad: #b3261e;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e8e9ec;
+    --muted: #a3a9b5;
+    --bg: #15171b;
+    --card: #1d2026;
+    --line: #2e323a;
+    --accent: #7d9cff;
+    --accent-fg: #0f1115;
+    --ok: #6fd39a;
+    --bad: #ff9a94;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+h2 { font-size: 1.05rem; margin: 0 0 10px; }
+h3 { font-size: 0.95rem; margin: 0 0 6px; font-weight: 600; }
+a { color: var(--accent); }
+code { font-size: 0.9em; background: color-mix(in srgb, var(--line) 45%, transparent); padding: 0.1rem 0.3rem; border-radius: 4px; overflow-wrap: anywhere; }
+.lede { margin: 0 0 12px; color: var(--muted); }
+.status { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 0.95rem; }
+main[data-state="error"] .status { border-color: var(--bad); color: var(--bad); }
+main[data-state="unavailable"] .status { border-color: var(--line); }
+.card { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 16px; margin-top: 16px; }
+.card > p:first-of-type { margin-top: 0; }
+.card p:last-child { margin-bottom: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+button {
+  font: inherit; border-radius: 8px; padding: 10px 16px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg);
+}
+button:disabled { opacity: 0.45; cursor: default; }
+label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+textarea {
+  width: 100%; font: inherit; color: inherit; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: vertical;
+}
+.network { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 12px 0; }
+.network img { flex: 0 0 auto; width: 168px; height: 168px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 6px; }
+.network > div { flex: 1 1 220px; min-width: 0; }
+.network p { margin: 0 0 8px; }
+.progress { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.progress progress { flex: 1; height: 10px; }
+.progress span { font-variant-numeric: tabular-nums; color: var(--muted); }
+.facts { display: grid; gap: 4px; margin: 0 0 12px; }
+.facts > div { display: grid; grid-template-columns: minmax(90px, 130px) 1fr; gap: 8px; font-size: 0.9rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+#out { display: block; margin: 0 0 10px; font-size: 0.95rem; min-height: 1.2em; }
+.answer { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 0 0 10px; }
+.pick { margin: 0 0 8px; }
+.bars { display: grid; gap: 4px; }
+.bar { display: grid; grid-template-columns: minmax(60px, 120px) 1fr 56px; align-items: center; gap: 8px; font-size: 0.9rem; }
+.bar meter { width: 100%; height: 12px; }
+.bar span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.timing { margin: 0 0 10px; color: var(--muted); font-size: 0.9rem; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.error { color: var(--bad); }
+.nowrap { white-space: nowrap; }
+footer { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 0.9rem; color: var(--muted); }
+footer h2 { font-size: 0.95rem; color: var(--fg); margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
