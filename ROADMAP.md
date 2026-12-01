@@ -65,8 +65,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 95 (36 feitos, 12 descartados) · **arestas:** 160.
-- **Esforço relativo:** 83/294 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 96 (36 feitos, 12 descartados) · **arestas:** 161.
+- **Esforço relativo:** 83/297 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (101 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `A-09` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -1049,6 +1049,19 @@ Atividade A-06 do ROADMAP.md: o formato de pesos v1, especificado, com conversor
 
 **Validação:** RFC-0002 e especificação publicadas · vetores de conformidade publicados · o leitor independente em Python aprova os vetores só com a especificação · 1 h de fuzzing sem exceção não tratada · paridade do motor inalterada com o formato novo.
 
+<!-- prompt:A-11 -->
+#### `A-11` — Armazenamento compartilhado entre sites
+
+```text
+Atividade A-11 do ROADMAP.md: o primeiro site que baixa um modelo serve os outros (pedido do dono, ADR 0012).
+1. Leia o estado da Cross-Origin Storage na data do trabalho: o explainer (github.com/WICG/cross-origin-storage), o Chromium (chromestatus 5163371507875840) e o polyfill (github.com/web-ai-community/cross-origin-storage-extension); registre o que mudou desde 2026-12-01.
+2. Em packages/core, antes do armazenamento da origem: se navigator.crossOriginStorage existir, getFileHandle({ algorithm: 'SHA-256', value: <sha256 do catálogo> }) para cada arquivo do modelo; achou → o arquivo vem dali, e os pesos ainda passam pelo manifesto bloco a bloco; NotFoundError ou qualquer recusa → o caminho de sempre (A-02), sem esperar mais que um limite curto. Depois de um download conferido, grave com { create: true, origins: '*' }, dentro da ativação do usuário que o download já exige.
+3. Teste com o polyfill no Chrome Canary desta máquina: dois sites em origens diferentes (duas portas do servidor de bancada); o segundo carrega o Laya sem bytes de rede para os pesos (Resource Timing); sem o polyfill, nada muda.
+4. Documente em packages/core/README.md e em docs/reports/armazenamento-compartilhado.md: a ordem de busca, a privacidade (nenhum identificador novo; uma recusa parece um "não encontrado") e o que depende dos navegadores.
+```
+
+**Validação:** com o polyfill, o segundo site não baixa os pesos · sem a API, o comportamento de sempre, sem erro · pesos do armazenamento compartilhado conferidos bloco a bloco · relatório publicado.
+
 <!-- prompt:A-05 -->
 #### `A-05` — Matriz de navegadores
 
@@ -1478,6 +1491,7 @@ flowchart LR
 | `A-08` | **SDK npm alpha** — pacote ESM tipado, estratégia de Worker para bundlers e exemplos | `A-01`, `A-02`, `A-03` | pacote com a tag `alpha`, `examples/` (vanilla e React) | o início rápido é o mesmo código do nativo — só a Decisions API — e funciona em Vite, webpack e Next (cliente); orçamento de bundle verificado na CI; publicação com proveniência | M | a fazer |
 | `A-09` | **Modelo de ameaças** — integridade do modelo, CSP e cadeia de suprimentos | `A-02`, `A-08` | `docs/guides/security.md` | auditoria de dependências npm na CI (lockfile e proveniência); guia de CSP, COOP e COEP; `SECURITY.md` revisto | M | a fazer |
 | `A-10` | **Relatório alpha** — matriz de compatibilidade e de benchmark | `A-04`, `A-05`, `A-07`, `A-09` | `docs/reports/alpha.md`, `bench/results/` | ≥ 6 combinações de dispositivo e navegador com dados brutos; nenhum bug P0 aberto | M | a fazer |
+| `A-11` | **Armazenamento compartilhado entre sites** — pedido do dono ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md)): antes de baixar, procurar os arquivos do modelo pela SHA-256 do catálogo no armazenamento do navegador compartilhado entre sites (Cross-Origin Storage, onde houver); depois de baixar e conferir, gravar lá — o primeiro site que baixa serve os outros | `A-02` | busca e gravação na Cross-Origin Storage em `packages/core`; `docs/reports/armazenamento-compartilhado.md` | com o polyfill da Cross-Origin Storage no Chrome Canary, um segundo site, noutra origem, carrega o Laya sem nenhum byte de rede para os pesos; sem a API, o caminho de sempre, sem erro e sem espera; pesos lidos do armazenamento compartilhado conferidos bloco a bloco antes da GPU; nenhum identificador novo exposto entre sites | M | a fazer |
 | `G2` | **Portão G2** — pronto para crescer | `A-10` | ADR com a decisão | critérios de [G2](#g2) | — | a fazer |
 
 <!-- dag:begin:M2 -->
@@ -1490,6 +1504,7 @@ flowchart LR
     A06["A-06 · Formato de pesos v1"]:::todo
     A03["A-03 · Caminho sem WebGPU"]:::off
     A04["A-04 · Recuperação de falhas"]:::todo
+    A11["A-11 · Armazenamento compartilhado entre sites"]:::todo
     A07["A-07 · Quantização v1"]:::todo
     A05["A-05 · Matriz de navegadores"]:::todo
     A08["A-08 · SDK npm alpha"]:::todo
@@ -1503,6 +1518,7 @@ flowchart LR
     DA01 --> A03
     A01 --> A04
     A02 --> A04
+    A02 --> A11
     A06 --> A07
     A01 --> A05
     A03 --> A05
@@ -1529,7 +1545,7 @@ flowchart LR
 **Ondas de execução** (atividades da mesma onda não dependem entre si):
 
 1. `DA-01` · `A-01` · `A-02` · `A-06`
-2. `A-03` · `A-04` · `A-07`
+2. `A-03` · `A-04` · `A-11` · `A-07`
 3. `A-05` · `A-08`
 4. `A-09`
 5. `A-10`
