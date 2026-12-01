@@ -1,0 +1,61 @@
+# Publica @som-web/engine e @som-web/core no npm, com proveniência (npm publish --provenance), como
+# alpha (A-08). Só por disparo manual do dono: publicar é falar fora do repositório, e o repositório
+# nunca publica sozinho. O token do npm vive no Environment "production", nunca no código:
+#
+#   echo "$NPM_TOKEN" | gh secret set NPM_TOKEN --env production
+#   gh workflow run publish.yml -f tag=alpha
+#
+# Antes: a versão calculada (oss-version.py next), o CHANGELOG gerado e a tag vX.Y.Z da release.
+
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "dist-tag do npm (alpha, beta, next…)"
+        required: true
+        default: alpha
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # a proveniência do npm assina com o token OIDC do GitHub
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Node (versão do .nvmrc)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+
+      - name: Install (lockfile)
+        run: npm ci
+
+      - name: Lint and unit tests
+        run: |
+          npm run lint
+          npm test
+
+      # O motor primeiro: o core depende dele na mesma versão.
+      - name: Publish (engine, then core)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DIST_TAG: ${{ inputs.tag }}
+        run: |
+          if ! printf '%s' "$DIST_TAG" | grep -Eq '^[a-z][a-z0-9-]{0,31}$'; then
+            echo "Erro: dist-tag inválida: $DIST_TAG — Solução: use letras minúsculas, dígitos e hífen (ex.: alpha)"
+            exit 1
+          fi
+          npm publish --workspace packages/engine --provenance --access public --tag "$DIST_TAG"
+          npm publish --workspace packages/core --provenance --access public --tag "$DIST_TAG"

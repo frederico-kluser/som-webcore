@@ -1,0 +1,17 @@
+{
+  "name": "som-webcore-example-react",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The Decisions API quick start in React, built by Next as a client component (A-08).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "next build --webpack"
+  },
+  "dependencies": {
+    "@som-web/core": "file:../../packages/core",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
