@@ -55,9 +55,9 @@ som-webcore/
 │
 ├── bench/
 │   ├── spike-mobile/            ✅ página de teste do marco T, tipos da API e laboratório         T-05
-│   ├── harness/                 página e scripts de medição                                      P-11
+│   ├── harness/                 ✅ página de medição e perfis de aparelho emulado (iphone.json)  P-11
 │   ├── baseline-ort/            o mesmo modelo no ONNX Runtime Web                               P-12
-│   ├── schema/report.schema.json  formato dos relatórios                                         P-11
+│   ├── schema/                  ✅ report.schema.json e o conversor dos relatórios do marco T    P-11
 │   └── results/                 ✅ relatórios JSON por dispositivo e data                         T-07
 │
 ├── examples/
