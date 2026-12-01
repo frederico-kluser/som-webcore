@@ -1810,6 +1810,8 @@ device.lost.then(async (info) => {
 });
 ```
 
+> **Como ficou na `A-04`** ([relatório](docs/reports/recuperacao-de-falhas.md)): a aplicação não vê nada disso, como no Chrome. Uma decisão que encontra a GPU perdida recarrega o modelo do OPFS num dispositivo novo e é repetida uma vez; se o WebGPU do worker morreu junto, o worker é trocado. Uma carga sem memória, ou uma página que morreu carregando (o iPhone mata a aba sem aviso), faz a sessão descer um degrau: o modelo menor que cobre os idiomas. Um marcador no `localStorage`, guardado por uma Web Lock e conferido num diário do IndexedDB, faz isso valer também na página seguinte.
+
 **Privacidade e segurança:**
 
 - **Nenhum telemetria por padrão.** O SDK não envia estado, pergunta, opções, decisões ou latências para lugar nenhum.

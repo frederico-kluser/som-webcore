@@ -70,14 +70,16 @@ const mark = (/** @type {string} */ name) => {
 export function createEngineHost({ engine, Tokenizer, fetcher, store = createModelStore({ fetcher }), powerPreference = 'high-performance' }) {
   /** @type {Promise<GPUDevice> | null} */
   let devicePromise = null;
-  /** @type {Map<string, { model: any }>} */
+  /** @type {Map<string, { model: any, device: GPUDevice }>} */
   const models = new Map();
   /** Diagnostics: models loaded, GPU devices lost (A-04). */
   const counters = { loads: 0, deviceLosses: 0 };
+  /** The devices lost: a model on one of them is loaded again, on a new device (A-04). @type {WeakSet<GPUDevice>} */
+  const gone = new WeakSet();
 
   async function device() {
     if (!devicePromise) {
-      devicePromise = (async () => {
+      const asked = (async () => {
         const gpu = /** @type {any} */ (globalThis.navigator)?.gpu;
         const adapter = gpu ? await gpu.requestAdapter({ powerPreference }) : null;
         if (!adapter) throw Object.assign(new Error('The model is not available on this device.'), { name: 'NotSupportedError' });
@@ -85,13 +87,14 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
         const dev = await adapter.requestDevice();
         dev.lost.then(() => {
           counters.deviceLosses += 1;
-          devicePromise = null; // the next load asks for a new device
-          for (const entry of models.values()) entry.model.lost = true;
+          gone.add(dev);
+          if (devicePromise === asked) devicePromise = null; // the next load asks for a new device
         });
         return dev;
       })();
-      devicePromise.catch(() => {
-        devicePromise = null;
+      devicePromise = asked;
+      asked.catch(() => {
+        if (devicePromise === asked) devicePromise = null;
       });
     }
     return devicePromise;
@@ -122,7 +125,7 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
      */
     async load(m, onProgress) {
       const present = models.get(m.tier);
-      if (present && !present.model.lost) return;
+      if (present && !gone.has(present.device)) return;
       if (present) {
         // Lost with its device: freed here, then loaded again on a new one (A-04).
         models.delete(m.tier);
@@ -193,7 +196,16 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
         const codec = new engine.TsEttinCodec(config, tokenizer, m.maxTokens);
         model = engine.createTsEttinModel({ codec, head: new engine.TsEttinHead(loaded.extra, spec.H), encoder: loaded.encoder });
       }
-      models.set(m.tier, { model });
+      if (gone.has(dev)) {
+        // The device was lost while the model loaded: its buffers are gone with it.
+        try {
+          model.unload();
+        } catch {
+          /* its device is gone */
+        }
+        throw Object.assign(new Error('the GPU device was lost while the model loaded'), { name: 'OperationError' });
+      }
+      models.set(m.tier, { model, device: dev });
       counters.loads += 1;
       mark(`som:load:done:${m.tier}`);
       onProgress(1);
@@ -224,7 +236,7 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
     async score(tier, compiled, input) {
       const entry = models.get(tier);
       if (!entry) throw new Error(`model ${tier} is not loaded`);
-      if (entry.model.lost) throw Object.assign(new Error('the GPU device was lost'), { name: 'OperationError' });
+      if (gone.has(entry.device)) throw Object.assign(new Error('the GPU device was lost'), { name: 'OperationError' });
       const { probabilities } = await entry.model.score(compiled, input);
       return probabilities;
     },

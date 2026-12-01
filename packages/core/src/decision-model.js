@@ -11,6 +11,7 @@
 //   - one result decoder for every model (decode.js); QuotaExceededError instead of truncation;
 //   - the native DecisionModel, when the browser has one, is never replaced (index.js).
 
+import { pageFallback } from './fallback.js';
 import { gpuGone } from './gpu-errors.js';
 import { getConfig } from './config.js';
 import { decodeDecision, layoutOf } from './decode.js';
@@ -251,6 +252,7 @@ const defaultActivation = () => /** @type {any} */ (globalThis).navigator?.userA
 /**
  * @typedef {object} ClassOptions
  * @property {() => boolean} [hasActivation] transient user activation (default: navigator.userActivation.isActive)
+ * @property {ReturnType<typeof import('./fallback.js').createFallback>} [fallback] the step-down state (A-04; default: the page's, over localStorage, Web Locks and IndexedDB)
  */
 
 /**
@@ -261,6 +263,7 @@ const defaultActivation = () => /** @type {any} */ (globalThis).navigator?.userA
  */
 export function createDecisionModelClass(backend, classOptions = {}) {
   const hasActivation = classOptions.hasActivation ?? defaultActivation;
+  const fallback = classOptions.fallback ?? pageFallback();
   const token = Symbol('DecisionModel');
   /** @type {Map<string, ModelHost>} */
   const hosts = new Map();
@@ -276,6 +279,10 @@ export function createDecisionModelClass(backend, classOptions = {}) {
   if (typeof globalThis.addEventListener === 'function') {
     globalThis.addEventListener('pagehide', () => hosts.forEach((host) => host.unload()));
   }
+  // Tiers left out of the choice: out of memory before, or a page died loading them (A-04).
+  /** @type {Promise<Set<string>> | null} */
+  let demotedReady = null;
+  const demoted = () => (demotedReady ??= fallback.demotedTiers().catch(() => new Set()));
 
   /** The languages the backend's models cover, once its catalog is known. */
   const languagesOf = async () => (backend.languagesOf ? backend.languagesOf(getConfig()) : backend.languages);
@@ -284,11 +291,12 @@ export function createDecisionModelClass(backend, classOptions = {}) {
    * @param {ReturnType<typeof convertOptions>} opts
    * @param {string[]} tags the expected languages: the tier must cover them (a multilingual model for Portuguese)
    */
-  const select = (opts, tags) => backend.select({
+  const select = async (opts, tags) => backend.select({
     preference: opts.preference,
     devTrialBackend: opts.devTrialBackend,
     languages: [...new Set(tags.map((tag) => tag.split('-')[0].toLowerCase()))],
     resident: [...hosts.values()].filter((h) => h.loaded).map((h) => h.tier),
+    exclude: [...(await demoted())],
     config: getConfig(),
   });
 
@@ -348,17 +356,44 @@ export function createDecisionModelClass(backend, classOptions = {}) {
       const monitor = new CreateMonitor();
       if (opts.monitor) opts.monitor(monitor);
 
-      const { tier, availability } = await select(opts, tags);
-      if (availability === 'unavailable' || !READY_STATES.includes(availability)) {
-        throw domError('The model is not available on this device.', 'NotSupportedError');
+      let { tier, availability } = await select(opts, tags);
+      /** @type {ModelHost} */
+      let host;
+      /** @type {LoadedModel} */
+      let model;
+      let lostLoads = 0;
+      for (;;) {
+        if (availability === 'unavailable' || !READY_STATES.includes(availability)) {
+          throw domError('The model is not available on this device.', 'NotSupportedError');
+        }
+        if (availability !== 'available' && !activated) {
+          throw domError('Requires a user gesture when availability is "downloading" or "downloadable".', 'NotAllowedError');
+        }
+        host = hostFor(tier);
+        // If the page dies while this load runs, the next page leaves the tier out (A-04).
+        const ended = host.loaded ? null : await fallback.markLoading(tier);
+        monitor.progress(0);
+        try {
+          model = await host.attach((f) => monitor.progress(f), signal);
+          break;
+        } catch (error) {
+          // A load that ran out of GPU memory, or that lost its GPU twice (the GPU process killed for
+          // memory, on Android), goes one step down: the next model that covers the languages. A first
+          // loss is tried again, on a new device.
+          const oom = /** @type {Error} */ (error)?.name === 'GPUOutOfMemoryError';
+          if (!oom && !gpuGone(error)) throw error;
+          if (signal?.aborted) throw signal.reason;
+          lostLoads = oom ? 0 : lostLoads + 1;
+          if (!oom && lostLoads < 2) continue;
+          lostLoads = 0;
+          fallback.demote(tier);
+          (await demoted()).add(tier);
+          ({ tier, availability } = await select(opts, tags));
+          if ((await demoted()).has(tier)) throw error; // a backend that does not leave tiers out
+        } finally {
+          ended?.();
+        }
       }
-      if (availability !== 'available' && !activated) {
-        throw domError('Requires a user gesture when availability is "downloading" or "downloadable".', 'NotAllowedError');
-      }
-
-      const host = hostFor(tier);
-      monitor.progress(0);
-      const model = await host.attach((f) => monitor.progress(f), signal);
       monitor.progress(1);
       try {
         if (signal?.aborted) throw signal.reason;

@@ -331,7 +331,8 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
   const oom = await device.popErrorScope();
   if (validation || oom) {
     for (const b of [...alloc.owned]) alloc.free(b);
-    throw new Error(`WebGPU error while loading the weights: ${(validation ?? oom)?.message}`);
+    // Out of GPU memory is named, so the library can fall back to a smaller model (A-04).
+    throw Object.assign(new Error(`WebGPU error while loading the weights: ${(oom ?? validation)?.message}`), oom ? { name: 'GPUOutOfMemoryError' } : {});
   }
   const encoder = new WebGpuEncoder({ device, spec, plan: /** @type {NonNullable<typeof plan>} */ (plan), weights, stats, alloc, maxRows, initialTokens, maxTokens, hostRows });
   return { encoder, extra, metadata };

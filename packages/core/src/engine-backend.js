@@ -236,6 +236,7 @@ export function createEngineBackend(options = {}) {
         resident: request.resident,
         licenses: request.config.licenses ?? ['permissive'],
         downloadBudgetBytes: request.config.downloadBudgetBytes,
+        exclude: request.exclude,
       });
       if (!m) return unavailable;
       const got = await getHost();
