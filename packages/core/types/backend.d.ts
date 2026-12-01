@@ -30,6 +30,8 @@ export interface SelectRequest {
   resident: string[];
   /** Primary subtags of the expected languages (lower case): the tier must cover all of them. */
   languages?: string[];
+  /** Tiers left out: their load ran out of memory, or the page died loading them (A-04). */
+  exclude?: string[];
   config: Readonly<DecisionModelLibraryConfig>;
 }
 

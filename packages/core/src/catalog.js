@@ -100,11 +100,12 @@ export function covers(m, languages) {
  * expected languages: "speed" the smallest, "capability" the largest, "auto" the one already loaded,
  * else the smallest. (The measured device budget joins in C-08 and B-07.)
  * @param {CatalogModel[]} models
- * @param {{ preference: string, resident: string[], licenses: readonly string[], downloadBudgetBytes?: number, languages?: readonly string[] }} request
+ * @param {{ preference: string, resident: string[], licenses: readonly string[], downloadBudgetBytes?: number, languages?: readonly string[], exclude?: readonly string[] }} request
  * @returns {CatalogModel | null}
  */
 export function pickTier(models, request) {
   const allowed = models
+    .filter((m) => !request.exclude?.includes(m.tier))
     .filter((m) => covers(m, request.languages))
     .filter((m) => request.licenses.includes(m.license.category))
     .filter((m) => request.downloadBudgetBytes === undefined || downloadBytes(m) <= request.downloadBudgetBytes)

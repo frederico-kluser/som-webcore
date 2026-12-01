@@ -133,6 +133,10 @@ const setStage = (/** @type {string} */ name, /** @type {number | null} */ sessi
 const out = document.getElementById('out');
 const log = (/** @type {string} */ line) => { out.textContent += `\n${line}`; };
 const started = performance.now();
+// The page's visibility (A-04, a tab in the background): when it changed, and the warm decisions made
+// with the page hidden from start to end.
+const visibility = { atStart: document.visibilityState, changes: /** @type {{ atMs: number, state: string }[]} */ ([]), hiddenMs: /** @type {number[]} */ ([]), visible: 0 };
+document.addEventListener('visibilitychange', () => visibility.changes.push({ atMs: performance.now() - started, state: document.visibilityState }));
 
 /** @param {number[]} sorted @param {number} q */
 function quantile(sorted, q) {
@@ -346,12 +350,17 @@ async function main(report) {
   const warm = [];
   const watched = await watchFrames(async () => {
     for (let i = 0; i < config.warm; i += 1) {
-      warm.push((await decide(runnable[i % runnable.length])).ms);
+      const hiddenBefore = document.visibilityState === 'hidden';
+      const { ms } = await decide(runnable[i % runnable.length]);
+      warm.push(ms);
+      if (hiddenBefore && document.visibilityState === 'hidden') visibility.hiddenMs.push(ms);
+      else visibility.visible += 1;
       await yieldToEventLoop();
       if (config.snapshotEvery && (i + 1) % config.snapshotEvery === 0) await snapshot(`warm-${i + 1}`);
     }
   });
   report.latency.warm = { ...stats(warm), samplesMs: warm };
+  report.visibility = { atStart: visibility.atStart, changes: visibility.changes, warmHidden: visibility.hiddenMs.length ? stats(visibility.hiddenMs) : null, warmVisible: visibility.visible };
   report.frames = watched.frames;
   await snapshot('after-warm');
   log(`warm: n=${warm.length} p50=${report.latency.warm.p50?.toFixed(2)} p95=${report.latency.warm.p95?.toFixed(2)} ms${report.frames ? `; worst frame ${report.frames.worstMs.toFixed(1)} ms` : ''}`);

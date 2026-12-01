@@ -144,3 +144,120 @@ test('the library decides with the engine, shares one model and frees it', { tim
   again.destroy();
   resetConfig();
 });
+
+test('a destroyed GPU device: the next decide() reloads the model on a new device and answers the same (A-04)', { timeout: 600_000 }, async (t) => {
+  const catalog = runtimeCatalog();
+  if (!catalog) {
+    if (process.env.SOM_REQUIRE_MODEL === '1') assert.fail('the q8f16 artifact is missing (tools/convert/convert.py)');
+    t.skip('the q8f16 artifact is missing');
+    return;
+  }
+  Object.assign(globalThis, globals);
+  const gpu = create([]);
+  /** @type {GPUDevice[]} */
+  const devices = [];
+  const navigatorGpu = {
+    async requestAdapter(/** @type {any} */ options) {
+      const adapter = await gpu.requestAdapter(options);
+      if (!adapter) return null;
+      return {
+        info: adapter.info,
+        features: adapter.features,
+        limits: adapter.limits,
+        async requestDevice(/** @type {any} */ d) {
+          const device = await adapter.requestDevice(d);
+          devices.push(device);
+          return device;
+        },
+      };
+    },
+  };
+  Object.defineProperty(globalThis.navigator, 'gpu', { value: navigatorGpu, configurable: true });
+  resetConfig();
+  configure({ catalog, idleUnloadMs: Infinity });
+  const backend = createEngineBackend({ mode: 'page', fetcher });
+  const DecisionModel = createDecisionModelClass(backend, { hasActivation: () => true });
+  const corpus = JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', 'ts-ettin-17m', 'corpus.json'), 'utf8'));
+  const r = corpus.requests.find((/** @type {any} */ x) => x.apiValid && x.question.type === 'choice');
+  const session = await DecisionModel.create({ questions: [r.question] });
+  const before = await session.decide(r.input);
+  assert.equal(devices.length, 1);
+  devices[0].destroy(); // as a driver reset or a lost GPU process would
+  await new Promise((res) => setTimeout(res, 50)); // device.lost settles
+  const after = await session.decide(r.input);
+  assert.equal(devices.length, 2, 'a new device');
+  assert.deepEqual(Object.values(after[r.question.id].probabilities), Object.values(before[r.question.id].probabilities), 'the same answer on the new device');
+  const diagnostics = await backend.diagnostics();
+  t.diagnostic(`counters: ${JSON.stringify(diagnostics.counters)}`);
+  assert.equal(diagnostics.counters.deviceLosses, 1);
+  assert.equal(diagnostics.counters.loads, 2);
+  session.destroy();
+  resetConfig();
+});
+
+test('a load out of GPU memory steps down to the next tier, with the real engine (A-04)', { timeout: 600_000 }, async (t) => {
+  const base = runtimeCatalog();
+  if (!base) {
+    if (process.env.SOM_REQUIRE_MODEL === '1') assert.fail('the q8f16 artifact is missing (tools/convert/convert.py)');
+    t.skip('the q8f16 artifact is missing');
+    return;
+  }
+  // Two tiers over the same files: "capability" asks for the larger one first.
+  const small = base.models[0];
+  const catalog = { ...base, models: [small, { ...small, id: `${small.id}-big`, tier: `${small.id}/big`, rank: 2 }] };
+  Object.assign(globalThis, globals);
+  const gpu = create([]);
+  let simulate = true; // the first load's out-of-memory scope reports an error, as a device without the memory would
+  const navigatorGpu = {
+    async requestAdapter(/** @type {any} */ options) {
+      const adapter = await gpu.requestAdapter(options);
+      if (!adapter) return null;
+      return {
+        info: adapter.info,
+        features: adapter.features,
+        limits: adapter.limits,
+        async requestDevice(/** @type {any} */ d) {
+          const device = await adapter.requestDevice(d);
+          /** @type {string[]} */
+          const scopes = [];
+          const push = device.pushErrorScope.bind(device);
+          const pop = device.popErrorScope.bind(device);
+          device.pushErrorScope = (/** @type {GPUErrorFilter} */ filter) => {
+            scopes.push(filter);
+            push(filter);
+          };
+          device.popErrorScope = async () => {
+            const filter = scopes.pop();
+            const error = await pop();
+            if (filter === 'out-of-memory' && simulate) {
+              simulate = false;
+              return /** @type {any} */ ({ message: 'simulated: not enough GPU memory for the weights' });
+            }
+            return error;
+          };
+          return device;
+        },
+      };
+    },
+  };
+  Object.defineProperty(globalThis.navigator, 'gpu', { value: navigatorGpu, configurable: true });
+  resetConfig();
+  configure({ catalog, idleUnloadMs: Infinity });
+  const backend = createEngineBackend({ mode: 'page', fetcher });
+  const DecisionModel = createDecisionModelClass(backend, { hasActivation: () => true });
+  const corpus = JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', 'ts-ettin-17m', 'corpus.json'), 'utf8'));
+  const reference = new Map(JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', 'ts-ettin-17m', 'reference.json'), 'utf8')).requests.map((/** @type {any} */ r) => [r.id, r]));
+  const r = corpus.requests.find((/** @type {any} */ x) => x.apiValid && x.question.type === 'choice');
+  const session = await DecisionModel.create({ questions: [r.question], preference: 'capability' });
+  assert.equal(simulate, false, 'the larger tier ran out of memory');
+  const got = Object.values((await session.decide(r.input))[r.question.id].probabilities);
+  const ref = reference.get(r.id).probabilities;
+  const maxDp = Math.max(...ref.map((/** @type {number} */ p, /** @type {number} */ i) => Math.abs(got[i] - p)));
+  const diagnostics = await backend.diagnostics();
+  t.diagnostic(`answered by ${diagnostics.tier}; max Δp ${maxDp.toExponential(2)}; counters ${JSON.stringify(diagnostics.counters)}`);
+  assert.equal(diagnostics.tier, small.tier, 'the smaller tier answered');
+  assert.ok(maxDp <= 0.03, `max Δp ${maxDp}`);
+  assert.equal(diagnostics.counters.loads, 1, 'one model loaded: the smaller tier');
+  session.destroy();
+  resetConfig();
+});
