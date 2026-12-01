@@ -64,7 +64,7 @@ O catálogo padrão traz três modelos. A aplicação não escolhe modelo pelo n
 
 ## Privacidade e integridade
 
-O texto e as perguntas não saem do aparelho; a única requisição é o download do modelo, uma vez, guardado no navegador. Nenhuma requisição de rede durante `decide()` (teste automatizado em [`examples/decision-demo/test/no-network.mjs`](../../examples/decision-demo/test/no-network.mjs)). Os arquivos do modelo são conferidos por SHA-256 — os pesos, bloco a bloco, antes de chegar à GPU. Com o armazenamento compartilhado, a biblioteca só consulta e oferece o hash público dos pesos de um modelo do catálogo: nenhum identificador novo passa entre sites, e o navegador conta e limita as consultas. Os pesos que vêm de lá passam pela mesma conferência bloco a bloco que os da rede.
+O texto e as perguntas não saem do aparelho; a única requisição é o download do modelo, uma vez, guardado no armazenamento de arquivos do site (OPFS; sem ele, o Cache Storage), em partes que retomam se o download parar ([relatório](../../docs/reports/armazenamento-local.md)). Nenhuma requisição de rede durante `decide()` (teste automatizado em [`examples/decision-demo/test/no-network.mjs`](../../examples/decision-demo/test/no-network.mjs)). Os arquivos do modelo são conferidos por SHA-256 — os pesos, bloco a bloco, antes de chegar à GPU. Com o armazenamento compartilhado, a biblioteca só consulta e oferece o hash público dos pesos de um modelo do catálogo: nenhum identificador novo passa entre sites, e o navegador conta e limita as consultas. Os pesos que vêm de lá passam pela mesma conferência bloco a bloco que os da rede.
 
 ## Licença
 
