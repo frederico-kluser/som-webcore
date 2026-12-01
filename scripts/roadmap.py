@@ -60,7 +60,7 @@ GROUPS = OrderedDict(
 )
 PREFIX_GROUP = {"F": "M0", "T": "T", "P": "M1", "L": "M1", "K": "M1", "C": "C", "A": "M2", "R": "R", "B": "M3",
                 "V": "M4", "S": "S", "X": "M5", "DT": "T", "DP": "M1", "DC": "C", "DA": "M2"}  # D?: bifurcações de cada grupo
-# Grupos em execução: toda atividade deles precisa de prompt (além das desbloqueadas e das bifurcações).
+# Grupo em execução (o marco da vez). Desde 2026-12-01, toda atividade aberta precisa de prompt, em qualquer grupo.
 EM_EXECUCAO = {"R"}
 GATE_GROUP = {"G0": "M0", "GT": "T", "G1": "M1", "G2": "M2", "G3": "M3", "G4": "M4"}
 # Ordem dos portões no tempo (GT vem entre G0 e G1; IDs nunca são renumerados).
@@ -349,7 +349,7 @@ def render_prompts(nodes, order, text):
         if nid in prompts:
             mark = f"✅ [prompt](#{anchor})" if anchor in anchors else "✅"
         else:
-            mark = "— (escreve-se quando desbloquear)"
+            mark = "— falta (o check falha)"
         label = node.label.replace("|", "/")
         lines.append(f"| `{nid}` · {label} | {node.state} | {ready} | {mark} |")
     return "\n".join(lines)
@@ -409,12 +409,10 @@ def cmd_check():
         rendered, unknown = regenerate(text, nodes, order)
         for key in unknown:
             errors.append(f"bloco gerado desconhecido: dag:begin:{key}")
-        # Precisam de prompt e validação: toda atividade dos grupos em execução (EM_EXECUCAO), toda
-        # atividade desbloqueada (dependências feitas ou descartadas) e toda bifurcação — se ainda abertas.
+        # Precisa de prompt e de critérios de aceite: toda atividade aberta (nem feita, nem descartada).
         prompts = set(PROMPT_RE.findall(text))
         for node in nodes.values():
-            unblocked = all(nodes[d].state in ("feito", "descartada") for d in node.deps if d in nodes)
-            needs = (node.group in EM_EXECUCAO or unblocked or node.is_fork) and node.state not in ("feito", "descartada")
+            needs = node.state not in ("feito", "descartada")
             if needs and node.id not in prompts:
                 errors.append(f"`{node.id}` não tem prompt — acrescente `<!-- prompt:{node.id} -->` com o prompt e a validação")
         present = {match[1] for match in BLOCK_RE.findall(text)}
