@@ -138,17 +138,21 @@ const ownPage = (targets) => targets.find((t) => t.type === "page" && t.url === 
   ?? targets.find((t) => t.type === "page" && t.url.startsWith(url.split("?")[0]));
 // With --keep-data the browser restores the tabs of the previous session: test pages that run again
 // next to this one (2026-11-21). Close every other page.
+// A restored tab can appear (and start running) seconds after the browser does: the pages are closed
+// for 20 s, not once (2026-12-01: a restored harness page ran next to the measured one).
 if (!device.chromeDataCleared) {
-  await sleep(3000);
-  try {
-    const targets = await devtoolsTargets();
-    const mine = ownPage(targets);
-    for (const t of targets.filter((t) => t.type === "page" && t !== mine)) {
-      await fetch(`http://127.0.0.1:9229/json/close/${t.id}`);
-      console.log(`closed a restored tab: ${t.url.slice(0, 120)}`);
-    }
-    adb("forward", "--remove", "tcp:9229");
-  } catch { /* no devtools socket yet: nothing restored to close */ }
+  for (let t0 = Date.now(); Date.now() - t0 < 20_000;) {
+    await sleep(1000);
+    try {
+      const targets = await devtoolsTargets();
+      const mine = ownPage(targets);
+      for (const t of targets.filter((t) => t.type === "page" && t !== mine)) {
+        await fetch(`http://127.0.0.1:9229/json/close/${t.id}`);
+        console.log(`closed a restored tab: ${t.url.slice(0, 120)}`);
+      }
+    } catch { /* no devtools socket yet */ }
+  }
+  try { adb("forward", "--remove", "tcp:9229"); } catch { /* none */ }
 }
 
 const samples = [];
@@ -190,6 +194,14 @@ if (ok && clickSelector) {
 if (!ok) {
   await writeTimeoutResult({ resultFile, resultName, pageUrl: url, seconds: timeout / 1000, port, runner: "run-android.mjs" });
   console.error(`Erro: a página não postou o resultado em ${timeout / 1000} s — Solução: veja a tela do emulador (android ui dump -Text); a falha foi gravada em ${resultFile}`);
+}
+
+// With --keep-data, no page is left for the next start to restore (and run again).
+if (!device.chromeDataCleared) {
+  try {
+    for (const t of (await devtoolsTargets()).filter((t) => t.type === "page")) await fetch(`http://127.0.0.1:9229/json/close/${t.id}`);
+    adb("forward", "--remove", "tcp:9229");
+  } catch { /* no devtools socket */ }
 }
 
 const data = JSON.parse(readFileSync(resultFile, "utf8"));

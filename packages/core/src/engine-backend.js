@@ -11,7 +11,7 @@
 
 import { gpuGone } from './gpu-errors.js';
 import { deviceBand } from './band.js';
-import { bandTokens, loadCatalog, pickTier } from './catalog.js';
+import { bandTokens, fitOf, loadCatalog, pickTier } from './catalog.js';
 import { getConfig } from './config.js';
 
 /** @typedef {import('./catalog.js').CatalogModel} CatalogModel */
@@ -110,6 +110,10 @@ export function createEngineBackend(options = {}) {
   let lastBand = null;
   /** The cap on one sequence the band gave each loaded tier (C-08). @type {Record<string, number>} */
   const tokenCaps = {};
+  /** The tiers loaded out of core, and their window (C-07). @type {Record<string, number>} */
+  const streamed = {};
+  /** The preference of the last choice: out of core is for "capability" only (C-07). */
+  let lastPreference = 'auto';
   /**
    * The band: the application's, or the device's, decided without allocating (band.js). And whether a
    * large embedding table stays off the GPU: it does where the weights live in the OPFS (C-03).
@@ -248,7 +252,7 @@ export function createEngineBackend(options = {}) {
       const resources = got?.where === 'worker' && got.host.resources ? await got.host.resources() : [];
       const store = got?.host.storeStats ? await got.host.storeStats() : null;
       const counters = { ...(got?.host.counters ? await got.host.counters() : {}), workerResets };
-      return { where: got?.where ?? null, tier: lastTier, band: lastBand ? { ...lastBand, tokens: { ...tokenCaps } } : null, stats, gpuLiveBytes, store, counters, resources };
+      return { where: got?.where ?? null, tier: lastTier, band: lastBand ? { ...lastBand, tokens: { ...tokenCaps }, outOfCore: { ...streamed } } : null, stats, gpuLiveBytes, store, counters, resources };
     },
 
     /** @param {import('../types/backend.js').SelectRequest} request */
@@ -261,6 +265,7 @@ export function createEngineBackend(options = {}) {
         return unavailable;
       }
       const { band, offGpuTable } = bandOf(request.config);
+      lastPreference = request.preference;
       const m = pickTier(models, {
         preference: request.preference,
         languages: request.languages,
@@ -283,11 +288,15 @@ export function createEngineBackend(options = {}) {
       let got = await getHost();
       if (!got) throw Object.assign(new Error('The model is not available on this device.'), { name: 'NotSupportedError' });
       const chosen = await modelOf(tier);
-      // One sequence is capped where the band leaves room (C-08): the arena never takes the model past it.
+      // Whole on the GPU, or out of core when only that fits (C-07, "capability"); one sequence is
+      // capped where the band leaves room (C-08): the arena never takes the model past it.
       const { band, offGpuTable } = bandOf(getConfig());
-      const cap = bandTokens(chosen, band.bytes, offGpuTable);
-      const m = cap === null ? chosen : { ...chosen, bandTokens: cap };
+      const fit = fitOf(chosen, band.bytes, offGpuTable, lastPreference);
+      const stream = fit && fit !== 'whole' ? fit : null;
+      const cap = bandTokens(chosen, band.bytes, offGpuTable, stream?.slots);
+      const m = { ...chosen, ...(cap === null ? {} : { bandTokens: cap }), ...(stream ? { stream } : {}) };
       if (cap !== null) tokenCaps[tier] = Math.min(cap, chosen.maxTokens);
+      if (stream) streamed[tier] = stream.slots;
       loading.add(tier);
       try {
         try {

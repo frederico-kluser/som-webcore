@@ -1,0 +1,3987 @@
+{
+  "kind": "som-bench-report",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-01T14:03:36.787Z",
+  "page": "http://localhost:8392/harness/?engine=core-som&preference=capability&languages=en&schemas=en-&warmup=1&warm=10&sessions=0&frames=0&band=400&name=2026-12-01-c07-fora-do-nucleo-emulador-chromium160",
+  "config": {
+    "engine": "core-som",
+    "model": "ts-ettin-17m",
+    "variant": null,
+    "threads": 1,
+    "optimization": null,
+    "preference": "capability",
+    "languages": [
+      "en"
+    ],
+    "schemas": [
+      "en-"
+    ],
+    "warmup": 1,
+    "warm": 10,
+    "sessions": 0,
+    "sessionDecisions": 5,
+    "rounds": 1,
+    "round": 1,
+    "frames": false,
+    "profile": null,
+    "band": 400,
+    "snapshotEvery": 0,
+    "sessionTimeoutMs": 120000
+  },
+  "status": "ok",
+  "failures": [],
+  "timings": {
+    "createMs": [
+      {
+        "schema": "en-support",
+        "ms": 30494.30000000447
+      },
+      {
+        "schema": "en-hotel",
+        "ms": 48
+      },
+      {
+        "schema": "en-command",
+        "ms": 56.19999999552965
+      },
+      {
+        "schema": "en-draft",
+        "ms": 44.100000001490116
+      },
+      {
+        "schema": "en-field",
+        "ms": 50.600000001490116
+      },
+      {
+        "schema": "en-review",
+        "ms": 66.20000000298023
+      },
+      {
+        "schema": "en-moderation",
+        "ms": 97
+      }
+    ],
+    "firstDecisionMs": 70165
+  },
+  "latency": {
+    "firstPass": {
+      "n": 34,
+      "p50": 32101.5,
+      "p95": 36620.97499999888,
+      "p99": 37398.38299999804,
+      "mean": 26570.63529411747,
+      "min": 10407.60000000149,
+      "max": 37598
+    },
+    "warm": {
+      "n": 10,
+      "p50": 32844.599999997765,
+      "p95": 33750.48999999985,
+      "p99": 33880.01799999878,
+      "mean": 32684.54000000134,
+      "min": 31483.19999999553,
+      "max": 33912.39999999851,
+      "samplesMs": [
+        33204.80000000447,
+        33197.09999999404,
+        31600.20000000298,
+        31779.70000000298,
+        33912.39999999851,
+        33552.60000000149,
+        33443.40000000596,
+        32492.10000000149,
+        31483.19999999553,
+        32179.90000000596
+      ]
+    }
+  },
+  "frames": null,
+  "memory": [
+    {
+      "label": "start",
+      "t": 1537.1000000014901,
+      "jsHeapUsed": 1801721,
+      "gpuLiveBytes": 0,
+      "buffersCreated": null,
+      "bindGroupsCreated": null
+    },
+    {
+      "label": "after-create",
+      "t": 32566.60000000149,
+      "jsHeapUsed": 1728724,
+      "gpuLiveBytes": 107591040,
+      "buffersCreated": 22,
+      "bindGroupsCreated": 271
+    },
+    {
+      "label": "after-warm",
+      "t": 1297411.3999999985,
+      "jsHeapUsed": 1482687,
+      "gpuLiveBytes": 107591040,
+      "buffersCreated": 22,
+      "bindGroupsCreated": 271
+    },
+    {
+      "label": "end",
+      "t": 1298031.1000000015,
+      "jsHeapUsed": 1492717,
+      "gpuLiveBytes": 0,
+      "buffersCreated": null,
+      "bindGroupsCreated": null
+    }
+  ],
+  "sessions": {
+    "attempted": 0,
+    "completed": 0,
+    "firstFailure": null,
+    "msPerSession": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "mean": 0,
+      "min": null,
+      "max": null
+    }
+  },
+  "answers": [
+    {
+      "item": "en-01",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 37598,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.7642062902450562,
+          "id": "wants_refund",
+          "label": "true",
+          "probabilities": {
+            "true": 0.7642062902450562,
+            "false": 0.23579369485378265
+          }
+        },
+        "topic": {
+          "confidence": 0.977053701877594,
+          "id": "topic",
+          "label": "billing",
+          "probabilities": {
+            "billing": 0.977053701877594,
+            "delivery": 0.006755253300070763,
+            "account": 0.007089448161423206,
+            "other": 0.009101583622395992
+          }
+        },
+        "urgency": {
+          "confidence": 0.6799641847610474,
+          "expectedScore": 1.4279985427856445,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.6799641847610474,
+            "2": 0.26702526211738586,
+            "3": 0.020526273176074028,
+            "4": 0.010016344487667084,
+            "5": 0.02246791683137417
+          }
+        }
+      }
+    },
+    {
+      "item": "en-02",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 36420.60000000149,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.9842405319213867,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.01575947180390358,
+            "false": 0.9842405319213867
+          }
+        },
+        "topic": {
+          "confidence": 0.9770326018333435,
+          "id": "topic",
+          "label": "delivery",
+          "probabilities": {
+            "billing": 0.004688086453825235,
+            "delivery": 0.9770326018333435,
+            "account": 0.004683358129113913,
+            "other": 0.013595974072813988
+          }
+        },
+        "urgency": {
+          "confidence": 0.43830984830856323,
+          "expectedScore": 1.8079779148101807,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.43830984830856323,
+            "2": 0.39448344707489014,
+            "3": 0.11213481426239014,
+            "4": 0.031062817201018333,
+            "5": 0.024009084329009056
+          }
+        }
+      }
+    },
+    {
+      "item": "en-03",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 35430.89999999851,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.8590812087059021,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.1409188061952591,
+            "false": 0.8590812087059021
+          }
+        },
+        "topic": {
+          "confidence": 0.9811705350875854,
+          "id": "topic",
+          "label": "account",
+          "probabilities": {
+            "billing": 0.005958445370197296,
+            "delivery": 0.005498943384736776,
+            "account": 0.9811705350875854,
+            "other": 0.007372052874416113
+          }
+        },
+        "urgency": {
+          "confidence": 0.7655438780784607,
+          "expectedScore": 1.2996309995651245,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.7655438780784607,
+            "2": 0.193039208650589,
+            "3": 0.024516217410564423,
+            "4": 0.010043490678071976,
+            "5": 0.006857229862362146
+          }
+        }
+      }
+    },
+    {
+      "item": "en-04",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 35337,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.8968009352684021,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.1031990572810173,
+            "false": 0.8968009352684021
+          }
+        },
+        "topic": {
+          "confidence": 0.5038018226623535,
+          "id": "topic",
+          "label": "other",
+          "probabilities": {
+            "billing": 0.1776324063539505,
+            "delivery": 0.16478820145130157,
+            "account": 0.1537775844335556,
+            "other": 0.5038018226623535
+          }
+        },
+        "urgency": {
+          "confidence": 0.6867411732673645,
+          "expectedScore": 1.4492063522338867,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.6867411732673645,
+            "2": 0.24405725300312042,
+            "3": 0.028359128162264824,
+            "4": 0.014938858337700367,
+            "5": 0.025903578847646713
+          }
+        }
+      }
+    },
+    {
+      "item": "en-05",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 35349.79999999702,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.9402156472206116,
+          "id": "wants_refund",
+          "label": "true",
+          "probabilities": {
+            "true": 0.9402156472206116,
+            "false": 0.059784382581710815
+          }
+        },
+        "topic": {
+          "confidence": 0.3805321753025055,
+          "id": "topic",
+          "label": "delivery",
+          "probabilities": {
+            "billing": 0.17678849399089813,
+            "delivery": 0.3805321753025055,
+            "account": 0.08385292440652847,
+            "other": 0.3588263988494873
+          }
+        },
+        "urgency": {
+          "confidence": 0.7513806819915771,
+          "expectedScore": 1.3052822351455688,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.7513806819915771,
+            "2": 0.21427693963050842,
+            "3": 0.0185757614672184,
+            "4": 0.009212597273290157,
+            "5": 0.006553996820002794
+          }
+        }
+      }
+    },
+    {
+      "item": "en-06",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 36224.20000000298,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.6385308504104614,
+          "id": "wants_refund",
+          "label": "true",
+          "probabilities": {
+            "true": 0.6385308504104614,
+            "false": 0.3614691197872162
+          }
+        },
+        "topic": {
+          "confidence": 0.7991411685943604,
+          "id": "topic",
+          "label": "billing",
+          "probabilities": {
+            "billing": 0.7991411685943604,
+            "delivery": 0.181479349732399,
+            "account": 0.007716182619333267,
+            "other": 0.011663302779197693
+          }
+        },
+        "urgency": {
+          "confidence": 0.5655860900878906,
+          "expectedScore": 2.20449161529541,
+          "id": "urgency",
+          "label": "2",
+          "probabilities": {
+            "1": 0.17318418622016907,
+            "2": 0.5655860900878906,
+            "3": 0.18537533283233643,
+            "4": 0.03526262938976288,
+            "5": 0.04059174284338951
+          }
+        }
+      }
+    },
+    {
+      "item": "en-07",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 34213.20000000298,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.5752575993537903,
+          "id": "pet_friendly",
+          "label": "true",
+          "probabilities": {
+            "true": 0.5752575993537903,
+            "false": 0.4247424006462097
+          }
+        },
+        "property_type": {
+          "confidence": 0.9681541323661804,
+          "id": "property_type",
+          "label": "hotel",
+          "probabilities": {
+            "hotel": 0.9681541323661804,
+            "rental": 0.004373518284410238,
+            "hostel": 0.005303715821355581,
+            "any": 0.022168651223182678
+          }
+        },
+        "price_tier": {
+          "confidence": 0.6134146451950073,
+          "expectedScore": 1.4166340827941895,
+          "id": "price_tier",
+          "label": "1",
+          "probabilities": {
+            "1": 0.6134146451950073,
+            "2": 0.3655940294265747,
+            "3": 0.011933975853025913,
+            "4": 0.009057367220520973
+          }
+        }
+      }
+    },
+    {
+      "item": "en-08",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 34620.70000000298,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.8768005967140198,
+          "id": "pet_friendly",
+          "label": "false",
+          "probabilities": {
+            "true": 0.12319938093423843,
+            "false": 0.8768005967140198
+          }
+        },
+        "property_type": {
+          "confidence": 0.9704741835594177,
+          "id": "property_type",
+          "label": "hotel",
+          "probabilities": {
+            "hotel": 0.9704741835594177,
+            "rental": 0.005955095402896404,
+            "hostel": 0.004544851370155811,
+            "any": 0.0190258976072073
+          }
+        },
+        "price_tier": {
+          "confidence": 0.48424792289733887,
+          "expectedScore": 3.1683342456817627,
+          "id": "price_tier",
+          "label": "4",
+          "probabilities": {
+            "1": 0.010586775839328766,
+            "2": 0.2947400212287903,
+            "3": 0.21042530238628387,
+            "4": 0.48424792289733887
+          }
+        }
+      }
+    },
+    {
+      "item": "en-09",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 36993.09999999404,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.9205828309059143,
+          "id": "pet_friendly",
+          "label": "false",
+          "probabilities": {
+            "true": 0.0794171467423439,
+            "false": 0.9205828309059143
+          }
+        },
+        "property_type": {
+          "confidence": 0.867301881313324,
+          "id": "property_type",
+          "label": "hostel",
+          "probabilities": {
+            "hotel": 0.023326175287365913,
+            "rental": 0.03462857007980347,
+            "hostel": 0.867301881313324,
+            "any": 0.07474335283041
+          }
+        },
+        "price_tier": {
+          "confidence": 0.6422261595726013,
+          "expectedScore": 1.3876792192459106,
+          "id": "price_tier",
+          "label": "1",
+          "probabilities": {
+            "1": 0.6422261595726013,
+            "2": 0.3352811634540558,
+            "3": 0.015079926699399948,
+            "4": 0.007412735838443041
+          }
+        }
+      }
+    },
+    {
+      "item": "en-10",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 34753,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.8689389824867249,
+          "id": "pet_friendly",
+          "label": "true",
+          "probabilities": {
+            "true": 0.8689389824867249,
+            "false": 0.13106101751327515
+          }
+        },
+        "property_type": {
+          "confidence": 0.8149343729019165,
+          "id": "property_type",
+          "label": "rental",
+          "probabilities": {
+            "hotel": 0.030172135680913925,
+            "rental": 0.8149343729019165,
+            "hostel": 0.042970314621925354,
+            "any": 0.11192316561937332
+          }
+        },
+        "price_tier": {
+          "confidence": 0.638949990272522,
+          "expectedScore": 2.3851265907287598,
+          "id": "price_tier",
+          "label": "2",
+          "probabilities": {
+            "1": 0.03979688882827759,
+            "2": 0.638949990272522,
+            "3": 0.21758271753787994,
+            "4": 0.10367042571306229
+          }
+        }
+      }
+    },
+    {
+      "item": "en-11",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 34776.89999999851,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.9013175964355469,
+          "id": "pet_friendly",
+          "label": "false",
+          "probabilities": {
+            "true": 0.09868239611387253,
+            "false": 0.9013175964355469
+          }
+        },
+        "property_type": {
+          "confidence": 0.6928893327713013,
+          "id": "property_type",
+          "label": "hotel",
+          "probabilities": {
+            "hotel": 0.6928893327713013,
+            "rental": 0.059985481202602386,
+            "hostel": 0.07221779227256775,
+            "any": 0.1749074012041092
+          }
+        },
+        "price_tier": {
+          "confidence": 0.7179439663887024,
+          "expectedScore": 2.1733736991882324,
+          "id": "price_tier",
+          "label": "2",
+          "probabilities": {
+            "1": 0.09642002731561661,
+            "2": 0.7179439663887024,
+            "3": 0.10147831588983536,
+            "4": 0.08415769040584564
+          }
+        }
+      }
+    },
+    {
+      "item": "en-12",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 11073.60000000149,
+      "result": {
+        "command": {
+          "confidence": 0.25594696402549744,
+          "id": "command",
+          "label": "archive_doc",
+          "probabilities": {
+            "export_pdf": 0.12579801678657532,
+            "share_link": 0.1474004089832306,
+            "archive_doc": 0.25594696402549744,
+            "rename_doc": 0.13929469883441925,
+            "print_doc": 0.09498303383588791,
+            "undo_change": 0.2365768849849701
+          }
+        }
+      }
+    },
+    {
+      "item": "en-13",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 10980.39999999851,
+      "result": {
+        "command": {
+          "confidence": 0.9020655155181885,
+          "id": "command",
+          "label": "export_pdf",
+          "probabilities": {
+            "export_pdf": 0.9020655155181885,
+            "share_link": 0.017547162249684334,
+            "archive_doc": 0.021277176216244698,
+            "rename_doc": 0.014934374019503593,
+            "print_doc": 0.023775123059749603,
+            "undo_change": 0.02040063962340355
+          }
+        }
+      }
+    },
+    {
+      "item": "en-14",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 10903.5,
+      "result": {
+        "command": {
+          "confidence": 0.9617611765861511,
+          "id": "command",
+          "label": "undo_change",
+          "probabilities": {
+            "export_pdf": 0.005037069786339998,
+            "share_link": 0.004808159079402685,
+            "archive_doc": 0.017551669850945473,
+            "rename_doc": 0.006122544873505831,
+            "print_doc": 0.004719371907413006,
+            "undo_change": 0.9617611765861511
+          }
+        }
+      }
+    },
+    {
+      "item": "en-15",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 10637.10000000149,
+      "result": {
+        "command": {
+          "confidence": 0.987861156463623,
+          "id": "command",
+          "label": "rename_doc",
+          "probabilities": {
+            "export_pdf": 0.0014251822140067816,
+            "share_link": 0.0016804673941805959,
+            "archive_doc": 0.0038344520144164562,
+            "rename_doc": 0.987861156463623,
+            "print_doc": 0.001723946537822485,
+            "undo_change": 0.0034747770987451077
+          }
+        }
+      }
+    },
+    {
+      "item": "en-16",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 11132.79999999702,
+      "result": {
+        "command": {
+          "confidence": 0.982719361782074,
+          "id": "command",
+          "label": "archive_doc",
+          "probabilities": {
+            "export_pdf": 0.003025601850822568,
+            "share_link": 0.0029650332871824503,
+            "archive_doc": 0.982719361782074,
+            "rename_doc": 0.0038058776408433914,
+            "print_doc": 0.0031011297833174467,
+            "undo_change": 0.004383021499961615
+          }
+        }
+      }
+    },
+    {
+      "item": "en-17",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 32792.19999999553,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.5238051414489746,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4761948883533478,
+            "false": 0.5238051414489746
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.9864153265953064,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.013584671542048454,
+            "false": 0.9864153265953064
+          }
+        },
+        "clarity": {
+          "confidence": 0.6526939272880554,
+          "expectedScore": 1.5121729373931885,
+          "id": "clarity",
+          "label": "poor",
+          "probabilities": {
+            "poor": 0.6526939272880554,
+            "fair": 0.21987828612327576,
+            "good": 0.08998876065015793,
+            "excellent": 0.03743903711438179
+          }
+        }
+      }
+    },
+    {
+      "item": "en-18",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 32398.5,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.8182973861694336,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.18170258402824402,
+            "false": 0.8182973861694336
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.9950233697891235,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.004976602736860514,
+            "false": 0.9950233697891235
+          }
+        },
+        "clarity": {
+          "confidence": 0.49515241384506226,
+          "expectedScore": 1.712502121925354,
+          "id": "clarity",
+          "label": "poor",
+          "probabilities": {
+            "poor": 0.49515241384506226,
+            "fair": 0.341596782207489,
+            "good": 0.1188470721244812,
+            "excellent": 0.04440370947122574
+          }
+        }
+      }
+    },
+    {
+      "item": "en-19",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 32596.89999999851,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.707951009273529,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.29204896092414856,
+            "false": 0.707951009273529
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.7491108775138855,
+          "id": "contains_pii",
+          "label": "true",
+          "probabilities": {
+            "true": 0.7491108775138855,
+            "false": 0.2508891224861145
+          }
+        },
+        "clarity": {
+          "confidence": 0.4097383916378021,
+          "expectedScore": 2.1751856803894043,
+          "id": "clarity",
+          "label": "fair",
+          "probabilities": {
+            "poor": 0.2530738413333893,
+            "fair": 0.4097383916378021,
+            "good": 0.24611616134643555,
+            "excellent": 0.09107162058353424
+          }
+        }
+      }
+    },
+    {
+      "item": "en-20",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 31139.39999999851,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.6465325951576233,
+          "id": "has_repro_steps",
+          "label": "true",
+          "probabilities": {
+            "true": 0.6465325951576233,
+            "false": 0.3534674346446991
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.8901233673095703,
+          "id": "contains_pii",
+          "label": "true",
+          "probabilities": {
+            "true": 0.8901233673095703,
+            "false": 0.10987664759159088
+          }
+        },
+        "clarity": {
+          "confidence": 0.8938822150230408,
+          "expectedScore": 1.1823954582214355,
+          "id": "clarity",
+          "label": "poor",
+          "probabilities": {
+            "poor": 0.8938822150230408,
+            "fair": 0.05076276883482933,
+            "good": 0.034432314336299896,
+            "excellent": 0.020922690629959106
+          }
+        }
+      }
+    },
+    {
+      "item": "en-21",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 32071.59999999404,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.8484768271446228,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.15152320265769958,
+            "false": 0.8484768271446228
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.9843807220458984,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.015619275160133839,
+            "false": 0.9843807220458984
+          }
+        },
+        "clarity": {
+          "confidence": 0.6419788002967834,
+          "expectedScore": 2.106898307800293,
+          "id": "clarity",
+          "label": "fair",
+          "probabilities": {
+            "poor": 0.1535065621137619,
+            "fair": 0.6419788002967834,
+            "good": 0.1486242711544037,
+            "excellent": 0.055890344083309174
+          }
+        }
+      }
+    },
+    {
+      "item": "en-22",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 10749.20000000298,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.9999502301216125,
+          "id": "field_purpose",
+          "label": "one_time_code",
+          "probabilities": {
+            "account": 0.00000821641970105702,
+            "sign_in": 0.000010624406058923341,
+            "sign_up": 0.000011090511179645546,
+            "one_time_code": 0.9999502301216125,
+            "other": 0.000019846664145006798
+          }
+        }
+      }
+    },
+    {
+      "item": "en-23",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 10407.60000000149,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.9249991774559021,
+          "id": "field_purpose",
+          "label": "account",
+          "probabilities": {
+            "account": 0.9249991774559021,
+            "sign_in": 0.023973481729626656,
+            "sign_up": 0.02214757539331913,
+            "one_time_code": 0.012238300405442715,
+            "other": 0.016641447320580482
+          }
+        }
+      }
+    },
+    {
+      "item": "en-24",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 10490.79999999702,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.9375871419906616,
+          "id": "field_purpose",
+          "label": "sign_up",
+          "probabilities": {
+            "account": 0.0063579147681593895,
+            "sign_in": 0.023074764758348465,
+            "sign_up": 0.9375871419906616,
+            "one_time_code": 0.008256446570158005,
+            "other": 0.024723734706640244
+          }
+        }
+      }
+    },
+    {
+      "item": "en-25",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 10413.79999999702,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.9448080658912659,
+          "id": "field_purpose",
+          "label": "other",
+          "probabilities": {
+            "account": 0.008973279036581516,
+            "sign_in": 0.018831493332982063,
+            "sign_up": 0.020411791279911995,
+            "one_time_code": 0.006975349970161915,
+            "other": 0.9448080658912659
+          }
+        }
+      }
+    },
+    {
+      "item": "en-26",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 31625.89999999851,
+      "result": {
+        "sentiment": {
+          "confidence": 0.891042947769165,
+          "id": "sentiment",
+          "label": "positive",
+          "probabilities": {
+            "negative": 0.009405959397554398,
+            "neutral": 0.09955107420682907,
+            "positive": 0.891042947769165
+          }
+        },
+        "aspect": {
+          "confidence": 0.3042665123939514,
+          "id": "aspect",
+          "label": "price",
+          "probabilities": {
+            "price": 0.3042665123939514,
+            "quality": 0.10495958477258682,
+            "delivery": 0.037783365696668625,
+            "support": 0.10752346366643906,
+            "design": 0.04096321389079094,
+            "durability": 0.19220317900180817,
+            "ease_of_use": 0.1444854438304901,
+            "other": 0.06781523674726486
+          }
+        },
+        "rating": {
+          "confidence": 0.4053337872028351,
+          "expectedScore": 2.507033586502075,
+          "id": "rating",
+          "label": "1",
+          "probabilities": {
+            "1": 0.4053337872028351,
+            "2": 0.1857481747865677,
+            "3": 0.10913749039173126,
+            "4": 0.09611190855503082,
+            "5": 0.20366865396499634
+          }
+        }
+      }
+    },
+    {
+      "item": "en-27",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 31630.30000000447,
+      "result": {
+        "sentiment": {
+          "confidence": 0.9901527762413025,
+          "id": "sentiment",
+          "label": "negative",
+          "probabilities": {
+            "negative": 0.9901527762413025,
+            "neutral": 0.0071753691881895065,
+            "positive": 0.002671852707862854
+          }
+        },
+        "aspect": {
+          "confidence": 0.4516991972923279,
+          "id": "aspect",
+          "label": "support",
+          "probabilities": {
+            "price": 0.011432170867919922,
+            "quality": 0.04307323694229126,
+            "delivery": 0.024982580915093422,
+            "support": 0.4516991972923279,
+            "design": 0.018362920731306076,
+            "durability": 0.3640137314796448,
+            "ease_of_use": 0.048148833215236664,
+            "other": 0.038287341594696045
+          }
+        },
+        "rating": {
+          "confidence": 0.9570639133453369,
+          "expectedScore": 1.0545551776885986,
+          "id": "rating",
+          "label": "1",
+          "probabilities": {
+            "1": 0.9570639133453369,
+            "2": 0.03580581024289131,
+            "3": 0.004013138357549906,
+            "4": 0.0017454955959692597,
+            "5": 0.001371644320897758
+          }
+        }
+      }
+    },
+    {
+      "item": "en-28",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 32131.40000000596,
+      "result": {
+        "sentiment": {
+          "confidence": 0.8391929864883423,
+          "id": "sentiment",
+          "label": "neutral",
+          "probabilities": {
+            "negative": 0.030518287792801857,
+            "neutral": 0.8391929864883423,
+            "positive": 0.13028870522975922
+          }
+        },
+        "aspect": {
+          "confidence": 0.23184946179389954,
+          "id": "aspect",
+          "label": "design",
+          "probabilities": {
+            "price": 0.05202508717775345,
+            "quality": 0.17568597197532654,
+            "delivery": 0.06049126759171486,
+            "support": 0.06439565122127533,
+            "design": 0.23184946179389954,
+            "durability": 0.15575163066387177,
+            "ease_of_use": 0.07295433431863785,
+            "other": 0.18684659898281097
+          }
+        },
+        "rating": {
+          "confidence": 0.5649054646492004,
+          "expectedScore": 2.3299899101257324,
+          "id": "rating",
+          "label": "2",
+          "probabilities": {
+            "1": 0.10542894154787064,
+            "2": 0.5649054646492004,
+            "3": 0.25341248512268066,
+            "4": 0.04675294831395149,
+            "5": 0.02950018271803856
+          }
+        }
+      }
+    },
+    {
+      "item": "en-29",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 33401.20000000298,
+      "result": {
+        "sentiment": {
+          "confidence": 0.9052055478096008,
+          "id": "sentiment",
+          "label": "positive",
+          "probabilities": {
+            "negative": 0.005883957725018263,
+            "neutral": 0.08891047537326813,
+            "positive": 0.9052055478096008
+          }
+        },
+        "aspect": {
+          "confidence": 0.8581677675247192,
+          "id": "aspect",
+          "label": "ease_of_use",
+          "probabilities": {
+            "price": 0.0066503314301371574,
+            "quality": 0.02848232351243496,
+            "delivery": 0.009496479295194149,
+            "support": 0.03497135639190674,
+            "design": 0.01650470495223999,
+            "durability": 0.02938457578420639,
+            "ease_of_use": 0.8581677675247192,
+            "other": 0.016342472285032272
+          }
+        },
+        "rating": {
+          "confidence": 0.30688580870628357,
+          "expectedScore": 2.6216156482696533,
+          "id": "rating",
+          "label": "3",
+          "probabilities": {
+            "1": 0.21071316301822662,
+            "2": 0.25872451066970825,
+            "3": 0.30688580870628357,
+            "4": 0.14558643102645874,
+            "5": 0.07809007912874222
+          }
+        }
+      }
+    },
+    {
+      "item": "en-30",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 35197.29999999702,
+      "result": {
+        "sentiment": {
+          "confidence": 0.6954421997070312,
+          "id": "sentiment",
+          "label": "neutral",
+          "probabilities": {
+            "negative": 0.10486819595098495,
+            "neutral": 0.6954421997070312,
+            "positive": 0.1996896117925644
+          }
+        },
+        "aspect": {
+          "confidence": 0.5627593398094177,
+          "id": "aspect",
+          "label": "durability",
+          "probabilities": {
+            "price": 0.06352877616882324,
+            "quality": 0.2228063941001892,
+            "delivery": 0.01544702984392643,
+            "support": 0.029068639501929283,
+            "design": 0.028189200907945633,
+            "durability": 0.5627593398094177,
+            "ease_of_use": 0.0577288456261158,
+            "other": 0.020471777766942978
+          }
+        },
+        "rating": {
+          "confidence": 0.46926480531692505,
+          "expectedScore": 2.4919707775115967,
+          "id": "rating",
+          "label": "2",
+          "probabilities": {
+            "1": 0.04892231896519661,
+            "2": 0.46926480531692505,
+            "3": 0.43128183484077454,
+            "4": 0.041981928050518036,
+            "5": 0.008549103513360023
+          }
+        }
+      }
+    },
+    {
+      "item": "en-31",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 22785.10000000149,
+      "result": {
+        "action": {
+          "confidence": 0.5365593433380127,
+          "id": "action",
+          "label": "allow",
+          "probabilities": {
+            "allow": 0.5365593433380127,
+            "review": 0.4634406864643097
+          }
+        },
+        "is_spam": {
+          "confidence": 0.9999940395355225,
+          "id": "is_spam",
+          "label": "false",
+          "probabilities": {
+            "true": 0.000005931641680945177,
+            "false": 0.9999940395355225
+          }
+        }
+      }
+    },
+    {
+      "item": "en-32",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 22687.10000000149,
+      "result": {
+        "action": {
+          "confidence": 0.6634486317634583,
+          "id": "action",
+          "label": "review",
+          "probabilities": {
+            "allow": 0.33655133843421936,
+            "review": 0.6634486317634583
+          }
+        },
+        "is_spam": {
+          "confidence": 0.9999969005584717,
+          "id": "is_spam",
+          "label": "true",
+          "probabilities": {
+            "true": 0.9999969005584717,
+            "false": 0.0000031217041396303102
+          }
+        }
+      }
+    },
+    {
+      "item": "en-33",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 22382.89999999851,
+      "result": {
+        "action": {
+          "confidence": 0.5227504372596741,
+          "id": "action",
+          "label": "allow",
+          "probabilities": {
+            "allow": 0.5227504372596741,
+            "review": 0.4772495925426483
+          }
+        },
+        "is_spam": {
+          "confidence": 0.9573447704315186,
+          "id": "is_spam",
+          "label": "false",
+          "probabilities": {
+            "true": 0.04265524819493294,
+            "false": 0.9573447704315186
+          }
+        }
+      }
+    },
+    {
+      "item": "en-34",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 22055.60000000149,
+      "result": {
+        "action": {
+          "confidence": 0.6342012882232666,
+          "id": "action",
+          "label": "review",
+          "probabilities": {
+            "allow": 0.365798681974411,
+            "review": 0.6342012882232666
+          }
+        },
+        "is_spam": {
+          "confidence": 0.9999881386756897,
+          "id": "is_spam",
+          "label": "false",
+          "probabilities": {
+            "true": 0.00001188096939586103,
+            "false": 0.9999881386756897
+          }
+        }
+      }
+    }
+  ],
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Mobile Safari/537.36",
+    "platform": "Linux armv81",
+    "language": "en-US",
+    "hardwareConcurrency": 4,
+    "deviceMemory": 4,
+    "isSecureContext": true,
+    "crossOriginIsolated": false,
+    "screen": {
+      "width": 412,
+      "height": 915,
+      "devicePixelRatio": 2.625
+    },
+    "connection": {
+      "effectiveType": "4g",
+      "saveData": false
+    },
+    "hasDecisionModel": false,
+    "wasm": {
+      "simd": true,
+      "threads": false,
+      "relaxedSimd": true,
+      "jspi": true,
+      "sharedArrayBuffer": false
+    },
+    "float16Array": true,
+    "performanceMemory": {
+      "jsHeapSizeLimit": 1128267776
+    },
+    "measureUserAgentSpecificMemory": false,
+    "userAgentData": {
+      "architecture": "",
+      "brands": [
+        {
+          "brand": "Not)A;Brand",
+          "version": "99"
+        },
+        {
+          "brand": "Chromium",
+          "version": "160"
+        }
+      ],
+      "fullVersionList": [
+        {
+          "brand": "Not)A;Brand",
+          "version": "99.0.0.0"
+        },
+        {
+          "brand": "Chromium",
+          "version": "160.0.8195.0"
+        }
+      ],
+      "mobile": true,
+      "model": "sdk_gphone64_x86_64",
+      "platform": "Android",
+      "platformVersion": "16.0.0"
+    },
+    "webgl": {
+      "vendor": "Google Inc. (NVIDIA)",
+      "renderer": "ANGLE (NVIDIA, Vulkan 1.3.0 (NVIDIA NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860)), NVIDIA)"
+    },
+    "webgpu": {
+      "hasNavigatorGpu": true,
+      "preferredCanvasFormat": "rgba8unorm",
+      "wgslLanguageFeatures": [
+        "buffer_view",
+        "fragment_depth",
+        "immediate_address_space",
+        "linear_indexing",
+        "packed_4x8_integer_dot_product",
+        "pointer_composite_access",
+        "readonly_and_readwrite_storage_textures",
+        "subgroup_id",
+        "subgroup_uniformity",
+        "swizzle_assignment",
+        "texture_and_sampler_let",
+        "texture_formats_tier1",
+        "uniform_buffer_standard_layout",
+        "unrestricted_pointer_parameters"
+      ],
+      "high-performance": {
+        "adapter": true,
+        "info": {
+          "vendor": "nvidia",
+          "architecture": "lovelace",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false,
+          "subgroupMinSize": 32,
+          "subgroupMaxSize": 32
+        },
+        "features": [
+          "bgra8unorm-storage",
+          "chromium-experimental-timestamp-query-inside-passes",
+          "clip-distances",
+          "core-features-and-limits",
+          "depth-clip-control",
+          "depth32float-stencil8",
+          "dual-source-blending",
+          "float32-blendable",
+          "float32-filterable",
+          "indirect-first-instance",
+          "primitive-index",
+          "rg11b10ufloat-renderable",
+          "shader-f16",
+          "subgroup-size-control",
+          "subgroups",
+          "texture-component-swizzle",
+          "texture-compression-astc",
+          "texture-compression-astc-sliced-3d",
+          "texture-compression-bc",
+          "texture-compression-bc-sliced-3d",
+          "texture-compression-etc2",
+          "texture-compression-unaligned",
+          "texture-formats-tier1",
+          "texture-formats-tier2",
+          "timestamp-query"
+        ],
+        "limits": {
+          "maxTextureDimension1D": 16384,
+          "maxTextureDimension2D": 16384,
+          "maxTextureDimension3D": 2048,
+          "maxTextureArrayLayers": 2048,
+          "maxBindGroups": 4,
+          "maxBindGroupsPlusVertexBuffers": 24,
+          "maxBindingsPerBindGroup": 1000,
+          "maxDynamicUniformBuffersPerPipelineLayout": 10,
+          "maxDynamicStorageBuffersPerPipelineLayout": 8,
+          "maxSampledTexturesPerShaderStage": 48,
+          "maxSamplersPerShaderStage": 16,
+          "maxStorageBuffersPerShaderStage": 16,
+          "maxStorageTexturesPerShaderStage": 8,
+          "maxUniformBuffersPerShaderStage": 12,
+          "maxUniformBufferBindingSize": 65536,
+          "maxStorageBufferBindingSize": 2147483644,
+          "minUniformBufferOffsetAlignment": 256,
+          "minStorageBufferOffsetAlignment": 256,
+          "maxVertexBuffers": 8,
+          "maxBufferSize": 4294967292,
+          "maxVertexAttributes": 30,
+          "maxVertexBufferArrayStride": 2048,
+          "maxInterStageShaderVariables": 28,
+          "maxColorAttachments": 8,
+          "maxColorAttachmentBytesPerSample": 128,
+          "maxComputeWorkgroupStorageSize": 49152,
+          "maxComputeInvocationsPerWorkgroup": 1024,
+          "maxComputeWorkgroupSizeX": 1024,
+          "maxComputeWorkgroupSizeY": 1024,
+          "maxComputeWorkgroupSizeZ": 64,
+          "maxComputeWorkgroupsPerDimension": 65535,
+          "maxImmediateSize": 64,
+          "maxStorageBuffersInFragmentStage": 16,
+          "maxStorageTexturesInFragmentStage": 8,
+          "maxStorageBuffersInVertexStage": 16,
+          "maxStorageTexturesInVertexStage": 8
+        },
+        "device": true
+      },
+      "low-power": {
+        "adapter": true,
+        "info": {
+          "vendor": "nvidia",
+          "architecture": "lovelace",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false,
+          "subgroupMinSize": 32,
+          "subgroupMaxSize": 32
+        },
+        "features": [
+          "bgra8unorm-storage",
+          "chromium-experimental-timestamp-query-inside-passes",
+          "clip-distances",
+          "core-features-and-limits",
+          "depth-clip-control",
+          "depth32float-stencil8",
+          "dual-source-blending",
+          "float32-blendable",
+          "float32-filterable",
+          "indirect-first-instance",
+          "primitive-index",
+          "rg11b10ufloat-renderable",
+          "shader-f16",
+          "subgroup-size-control",
+          "subgroups",
+          "texture-component-swizzle",
+          "texture-compression-astc",
+          "texture-compression-astc-sliced-3d",
+          "texture-compression-bc",
+          "texture-compression-bc-sliced-3d",
+          "texture-compression-etc2",
+          "texture-compression-unaligned",
+          "texture-formats-tier1",
+          "texture-formats-tier2",
+          "timestamp-query"
+        ],
+        "limits": {
+          "maxTextureDimension1D": 16384,
+          "maxTextureDimension2D": 16384,
+          "maxTextureDimension3D": 2048,
+          "maxTextureArrayLayers": 2048,
+          "maxBindGroups": 4,
+          "maxBindGroupsPlusVertexBuffers": 24,
+          "maxBindingsPerBindGroup": 1000,
+          "maxDynamicUniformBuffersPerPipelineLayout": 10,
+          "maxDynamicStorageBuffersPerPipelineLayout": 8,
+          "maxSampledTexturesPerShaderStage": 48,
+          "maxSamplersPerShaderStage": 16,
+          "maxStorageBuffersPerShaderStage": 16,
+          "maxStorageTexturesPerShaderStage": 8,
+          "maxUniformBuffersPerShaderStage": 12,
+          "maxUniformBufferBindingSize": 65536,
+          "maxStorageBufferBindingSize": 2147483644,
+          "minUniformBufferOffsetAlignment": 256,
+          "minStorageBufferOffsetAlignment": 256,
+          "maxVertexBuffers": 8,
+          "maxBufferSize": 4294967292,
+          "maxVertexAttributes": 30,
+          "maxVertexBufferArrayStride": 2048,
+          "maxInterStageShaderVariables": 28,
+          "maxColorAttachments": 8,
+          "maxColorAttachmentBytesPerSample": 128,
+          "maxComputeWorkgroupStorageSize": 49152,
+          "maxComputeInvocationsPerWorkgroup": 1024,
+          "maxComputeWorkgroupSizeX": 1024,
+          "maxComputeWorkgroupSizeY": 1024,
+          "maxComputeWorkgroupSizeZ": 64,
+          "maxComputeWorkgroupsPerDimension": 65535,
+          "maxImmediateSize": 64,
+          "maxStorageBuffersInFragmentStage": 16,
+          "maxStorageTexturesInFragmentStage": 8,
+          "maxStorageBuffersInVertexStage": 16,
+          "maxStorageTexturesInVertexStage": 8
+        },
+        "device": true
+      }
+    }
+  },
+  "availabilityAtStart": "available",
+  "visibility": {
+    "atStart": "visible",
+    "changes": [],
+    "warmHidden": null,
+    "warmVisible": 10
+  },
+  "engineInfo": {
+    "library": "@som-web/core over @som-web/engine",
+    "catalog": "/models/catalog.json",
+    "variant": "original",
+    "where": "worker",
+    "tier": "laya-en/original",
+    "band": {
+      "bytes": 419430400,
+      "rule": "config",
+      "tokens": {
+        "laya-en/original": 5830
+      },
+      "outOfCore": {
+        "laya-en/original": 1
+      }
+    },
+    "stats": {},
+    "gpuLiveBytes": 0,
+    "store": {
+      "stalls": 0,
+      "ranges": 0,
+      "opfs": true,
+      "blocksVerified": 0,
+      "migrated": 0,
+      "shared": {
+        "hits": 0,
+        "misses": 0,
+        "written": 0,
+        "writeErrors": 0
+      }
+    },
+    "counters": {
+      "loads": 1,
+      "deviceLosses": 0,
+      "workerResets": 0
+    }
+  },
+  "bytes": {
+    "method": "Resource Timing of the page and of the engine's worker; encodedBodySize = bytes on the wire (0 for what came from the HTTP cache or Cache Storage)",
+    "byCategory": {
+      "page": {
+        "transferSize": 57678,
+        "encodedBodySize": 56478,
+        "decodedBodySize": 56478,
+        "files": 4,
+        "paths": [
+          {
+            "path": "/harness/harness.js",
+            "encodedBodySize": 25631,
+            "decodedBodySize": 25631,
+            "worker": false
+          },
+          {
+            "path": "/env.js",
+            "encodedBodySize": 4624,
+            "decodedBodySize": 4624,
+            "worker": false
+          },
+          {
+            "path": "/favicon.ico",
+            "encodedBodySize": 32,
+            "decodedBodySize": 32,
+            "worker": false
+          },
+          {
+            "path": "/corpus.json",
+            "encodedBodySize": 26191,
+            "decodedBodySize": 26191,
+            "worker": false
+          }
+        ]
+      },
+      "adapter": {
+        "transferSize": 29155,
+        "encodedBodySize": 27955,
+        "decodedBodySize": 27955,
+        "files": 4,
+        "paths": [
+          {
+            "path": "/engines/registry.js",
+            "encodedBodySize": 8843,
+            "decodedBodySize": 8843,
+            "worker": false
+          },
+          {
+            "path": "/polyfill/decision-model.js",
+            "encodedBodySize": 10644,
+            "decodedBodySize": 10644,
+            "worker": false
+          },
+          {
+            "path": "/engines/fetch.js",
+            "encodedBodySize": 1572,
+            "decodedBodySize": 1572,
+            "worker": false
+          },
+          {
+            "path": "/engines/ts-ettin.js",
+            "encodedBodySize": 6896,
+            "decodedBodySize": 6896,
+            "worker": false
+          }
+        ]
+      },
+      "runtime": {
+        "transferSize": 381157,
+        "encodedBodySize": 372157,
+        "decodedBodySize": 372157,
+        "files": 30,
+        "paths": [
+          {
+            "path": "/node_modules/@huggingface/tokenizers/dist/tokenizers.min.mjs",
+            "encodedBodySize": 36601,
+            "decodedBodySize": 36601,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/index.js",
+            "encodedBodySize": 1578,
+            "decodedBodySize": 1578,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/decision-model.js",
+            "encodedBodySize": 17897,
+            "decodedBodySize": 17897,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/engine-backend.js",
+            "encodedBodySize": 14539,
+            "decodedBodySize": 14539,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/config.js",
+            "encodedBodySize": 3605,
+            "decodedBodySize": 3605,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/catalog.js",
+            "encodedBodySize": 10704,
+            "decodedBodySize": 10704,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/decode.js",
+            "encodedBodySize": 3777,
+            "decodedBodySize": 3777,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/gpu-errors.js",
+            "encodedBodySize": 681,
+            "decodedBodySize": 681,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/band.js",
+            "encodedBodySize": 2222,
+            "decodedBodySize": 2222,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/fallback.js",
+            "encodedBodySize": 11084,
+            "decodedBodySize": 11084,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/validate.js",
+            "encodedBodySize": 11085,
+            "decodedBodySize": 11085,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/worker.js",
+            "encodedBodySize": 3104,
+            "decodedBodySize": 3104,
+            "worker": false
+          },
+          {
+            "path": "/packages/engine/src/index.js",
+            "encodedBodySize": 1224,
+            "decodedBodySize": 1224,
+            "worker": true
+          },
+          {
+            "path": "/node_modules/@huggingface/tokenizers/dist/tokenizers.min.mjs",
+            "encodedBodySize": 36601,
+            "decodedBodySize": 36601,
+            "worker": true
+          },
+          {
+            "path": "/packages/core/src/engine-host.js",
+            "encodedBodySize": 14165,
+            "decodedBodySize": 14165,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/cpu.js",
+            "encodedBodySize": 10713,
+            "decodedBodySize": 10713,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/half.js",
+            "encodedBodySize": 2289,
+            "decodedBodySize": 2289,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/integrity.js",
+            "encodedBodySize": 3086,
+            "decodedBodySize": 3086,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/math.js",
+            "encodedBodySize": 3399,
+            "decodedBodySize": 3399,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/modernbert.js",
+            "encodedBodySize": 10987,
+            "decodedBodySize": 10987,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/models/laya.js",
+            "encodedBodySize": 15479,
+            "decodedBodySize": 15479,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/models/ts-ettin.js",
+            "encodedBodySize": 9485,
+            "decodedBodySize": 9485,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/safetensors.js",
+            "encodedBodySize": 7450,
+            "decodedBodySize": 7450,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/residency.js",
+            "encodedBodySize": 3667,
+            "decodedBodySize": 3667,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/webgpu/encoder.js",
+            "encodedBodySize": 48588,
+            "decodedBodySize": 48588,
+            "worker": true
+          },
+          {
+            "path": "/packages/core/src/catalog.js",
+            "encodedBodySize": 10704,
+            "decodedBodySize": 10704,
+            "worker": true
+          },
+          {
+            "path": "/packages/core/src/opfs-store.js",
+            "encodedBodySize": 24219,
+            "decodedBodySize": 24219,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/blocks.js",
+            "encodedBodySize": 4326,
+            "decodedBodySize": 4326,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/webgpu/kernels.js",
+            "encodedBodySize": 24677,
+            "decodedBodySize": 24677,
+            "worker": true
+          },
+          {
+            "path": "/packages/core/src/store.js",
+            "encodedBodySize": 24221,
+            "decodedBodySize": 24221,
+            "worker": true
+          }
+        ]
+      },
+      "modelConfig": {
+        "transferSize": 5771,
+        "encodedBodySize": 5471,
+        "decodedBodySize": 5471,
+        "files": 1,
+        "paths": [
+          {
+            "path": "/models/catalog.json",
+            "encodedBodySize": 5471,
+            "decodedBodySize": 5471,
+            "worker": false
+          }
+        ]
+      }
+    },
+    "bundleEncoded": 400112,
+    "firstVisitEncoded": 405583,
+    "workerEntries": 18
+  },
+  "finishedAt": "2026-12-01T14:25:14.913Z",
+  "device": {
+    "serial": "emulator-5554",
+    "emulatorCommandLine": "C:\\Users\\kluse\\AppData\\Local\\Android\\Sdk\\emulator\\qemu\\windows-x86_64\\qemu-system-x86_64.exe -avd jev_playstore_36 -port 5554 -no-boot-anim -no-snapshot -accel on -netfast -no-metrics -no-audio -gpu host -feature Vulkan,GLDirectMem",
+    "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "androidRelease": "16",
+    "sdk": "36",
+    "model": "sdk_gphone64_x86_64",
+    "emulatorGpuMode": null,
+    "vulkan": "ranchu",
+    "chrome": "160.0.8195.0",
+    "chromeFlags": "--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist",
+    "chromeDataCleared": false
+  },
+  "androidMemory": {
+    "method": "dumpsys meminfo --package org.chromium.chrome (Total PSS by process), bytes",
+    "samples": [
+      {
+        "t": 0,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 72718336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 112412672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_2#4982": 37275648,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_1#4972": 54556672,
+          "org.chromium.chrome#4808": 172422144
+        }
+      },
+      {
+        "t": 5021,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 73169920,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 103454720,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_2#4982": 38578176,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_1#4972": 55819264,
+          "org.chromium.chrome#4808": 172570624
+        }
+      },
+      {
+        "t": 10057,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 72741888,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 107284480,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_2#4982": 38210560,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_1#4972": 55455744,
+          "org.chromium.chrome#4808": 171566080
+        }
+      },
+      {
+        "t": 15135,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 72728576,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 104119296,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_2#4982": 38207488,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_1#4972": 55448576,
+          "org.chromium.chrome#4808": 171527168
+        }
+      },
+      {
+        "t": 20275,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 105037824,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 925668352,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_2#4982": 38196224,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_1#4972": 55474176,
+          "org.chromium.chrome#4808": 170641408
+        }
+      },
+      {
+        "t": 25261,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 223137792,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1852674048,
+          "org.chromium.chrome#4808": 145982464
+        }
+      },
+      {
+        "t": 30325,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 345780224,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1702002688,
+          "org.chromium.chrome#4808": 146266112
+        }
+      },
+      {
+        "t": 35176,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 467909632,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1579127808,
+          "org.chromium.chrome#4808": 145554432
+        }
+      },
+      {
+        "t": 40009,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 576510976,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1466762240,
+          "org.chromium.chrome#4808": 142660608
+        }
+      },
+      {
+        "t": 45380,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 697949184,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1343621120,
+          "org.chromium.chrome#4808": 153638912
+        }
+      },
+      {
+        "t": 50222,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 831027200,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1207677952,
+          "org.chromium.chrome#4808": 146971648
+        }
+      },
+      {
+        "t": 55113,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 945863680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1098678272,
+          "org.chromium.chrome#4808": 146487296
+        }
+      },
+      {
+        "t": 60475,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 992722944,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1153076224,
+          "org.chromium.chrome#4808": 133092352
+        }
+      },
+      {
+        "t": 65424,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 994750464,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1152961536,
+          "org.chromium.chrome#4808": 132302848
+        }
+      },
+      {
+        "t": 70274,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 992949248,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1156451328,
+          "org.chromium.chrome#4808": 130030592
+        }
+      },
+      {
+        "t": 75322,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 991340544,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1156509696,
+          "org.chromium.chrome#4808": 130787328
+        }
+      },
+      {
+        "t": 80191,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 991322112,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1156501504,
+          "org.chromium.chrome#4808": 130743296
+        }
+      },
+      {
+        "t": 85043,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 991282176,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1155910656,
+          "org.chromium.chrome#4808": 135036928
+        }
+      },
+      {
+        "t": 90412,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 991198208,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1155782656,
+          "org.chromium.chrome#4808": 133366784
+        }
+      },
+      {
+        "t": 95307,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1040852992,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113748480,
+          "org.chromium.chrome#4808": 127081472
+        }
+      },
+      {
+        "t": 100307,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1040462848,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113622528,
+          "org.chromium.chrome#4808": 123924480
+        }
+      },
+      {
+        "t": 105177,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1040517120,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1110695936,
+          "org.chromium.chrome#4808": 121817088
+        }
+      },
+      {
+        "t": 110211,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1040323584,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1110661120,
+          "org.chromium.chrome#4808": 121885696
+        }
+      },
+      {
+        "t": 115092,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1040316416,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1110662144,
+          "org.chromium.chrome#4808": 121849856
+        }
+      },
+      {
+        "t": 120460,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1040040960,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1110334464,
+          "org.chromium.chrome#4808": 121132032
+        }
+      },
+      {
+        "t": 125318,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1040133120,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1110333440,
+          "org.chromium.chrome#4808": 121048064
+        }
+      },
+      {
+        "t": 130189,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1035377664,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1103108096,
+          "org.chromium.chrome#4808": 108242944
+        }
+      },
+      {
+        "t": 135118,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1034759168,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1151984640,
+          "org.chromium.chrome#4808": 104189952
+        }
+      },
+      {
+        "t": 140508,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1034199040,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1149982720,
+          "org.chromium.chrome#4808": 100974592
+        }
+      },
+      {
+        "t": 145061,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1034131456,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1150003200,
+          "org.chromium.chrome#4808": 96509952
+        }
+      },
+      {
+        "t": 150449,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1034136576,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1150000128,
+          "org.chromium.chrome#4808": 96560128
+        }
+      },
+      {
+        "t": 155345,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1034148864,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1149993984,
+          "org.chromium.chrome#4808": 96542720
+        }
+      },
+      {
+        "t": 160185,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1034158080,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1149991936,
+          "org.chromium.chrome#4808": 96539648
+        }
+      },
+      {
+        "t": 165066,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1058249728,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1126647808,
+          "org.chromium.chrome#4808": 93305856
+        }
+      },
+      {
+        "t": 170126,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1048619008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1079114752,
+          "org.chromium.chrome#4808": 86633472
+        }
+      },
+      {
+        "t": 175109,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1048310784,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087125504,
+          "org.chromium.chrome#4808": 93162496
+        }
+      },
+      {
+        "t": 180009,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1048304640,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087118336,
+          "org.chromium.chrome#4808": 92915712
+        }
+      },
+      {
+        "t": 185414,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1047728128,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087053824,
+          "org.chromium.chrome#4808": 92582912
+        }
+      },
+      {
+        "t": 190318,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1047733248,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087051776,
+          "org.chromium.chrome#4808": 92583936
+        }
+      },
+      {
+        "t": 195200,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1047567360,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087079424,
+          "org.chromium.chrome#4808": 93664256
+        }
+      },
+      {
+        "t": 200134,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1047421952,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1090714624,
+          "org.chromium.chrome#4808": 93774848
+        }
+      },
+      {
+        "t": 205118,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1023818752,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1068165120,
+          "org.chromium.chrome#4808": 93810688
+        }
+      },
+      {
+        "t": 210495,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1023814656,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1068161024,
+          "org.chromium.chrome#4808": 93791232
+        }
+      },
+      {
+        "t": 215370,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1022382080,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1068389376,
+          "org.chromium.chrome#4808": 96467968
+        }
+      },
+      {
+        "t": 220358,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1024543744,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1067488256,
+          "org.chromium.chrome#4808": 96629760
+        }
+      },
+      {
+        "t": 225217,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1024897024,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1067122688,
+          "org.chromium.chrome#4808": 104289280
+        }
+      },
+      {
+        "t": 230192,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1024393216,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1065538560,
+          "org.chromium.chrome#4808": 105015296
+        }
+      },
+      {
+        "t": 235067,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1024409600,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1065538560,
+          "org.chromium.chrome#4808": 104667136
+        }
+      },
+      {
+        "t": 240466,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1021175808,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1059184640,
+          "org.chromium.chrome#4808": 99213312
+        }
+      },
+      {
+        "t": 245466,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1021209600,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1059208192,
+          "org.chromium.chrome#4808": 99267584
+        }
+      },
+      {
+        "t": 250325,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1021215744,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1059205120,
+          "org.chromium.chrome#4808": 99121152
+        }
+      },
+      {
+        "t": 255177,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1021396992,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1059205120,
+          "org.chromium.chrome#4808": 99136512
+        }
+      },
+      {
+        "t": 260032,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1021407232,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1059203072,
+          "org.chromium.chrome#4808": 99122176
+        }
+      },
+      {
+        "t": 265389,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1021424640,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1059205120,
+          "org.chromium.chrome#4808": 99123200
+        }
+      },
+      {
+        "t": 270242,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1019982848,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1055707136,
+          "org.chromium.chrome#4808": 99124224
+        }
+      },
+      {
+        "t": 275183,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1004056576,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1114102784,
+          "org.chromium.chrome#4808": 100071424
+        }
+      },
+      {
+        "t": 280175,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1004052480,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1114243072,
+          "org.chromium.chrome#4808": 100182016
+        }
+      },
+      {
+        "t": 285023,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1003410432,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113007104,
+          "org.chromium.chrome#4808": 103514112
+        }
+      },
+      {
+        "t": 290415,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1003428864,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113041920,
+          "org.chromium.chrome#4808": 103598080
+        }
+      },
+      {
+        "t": 295274,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1003421696,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113018368,
+          "org.chromium.chrome#4808": 104067072
+        }
+      },
+      {
+        "t": 300143,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1003438080,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113019392,
+          "org.chromium.chrome#4808": 104067072
+        }
+      },
+      {
+        "t": 305477,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1039450112,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077194752,
+          "org.chromium.chrome#4808": 104067072
+        }
+      },
+      {
+        "t": 310490,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032765440,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1070518272,
+          "org.chromium.chrome#4808": 102715392
+        }
+      },
+      {
+        "t": 315358,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032768512,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1070520320,
+          "org.chromium.chrome#4808": 102729728
+        }
+      },
+      {
+        "t": 320258,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032179712,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1070041088,
+          "org.chromium.chrome#4808": 100459520
+        }
+      },
+      {
+        "t": 325413,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032202240,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1070041088,
+          "org.chromium.chrome#4808": 100431872
+        }
+      },
+      {
+        "t": 330297,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032196096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1070033920,
+          "org.chromium.chrome#4808": 100390912
+        }
+      },
+      {
+        "t": 335189,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032215552,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1070032896,
+          "org.chromium.chrome#4808": 100391936
+        }
+      },
+      {
+        "t": 340075,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032222720,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1070031872,
+          "org.chromium.chrome#4808": 100255744
+        }
+      },
+      {
+        "t": 345469,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032235008,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1069245440,
+          "org.chromium.chrome#4808": 99520512
+        }
+      },
+      {
+        "t": 350392,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032239104,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1069245440,
+          "org.chromium.chrome#4808": 99511296
+        }
+      },
+      {
+        "t": 355268,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032255488,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1069245440,
+          "org.chromium.chrome#4808": 99511296
+        }
+      },
+      {
+        "t": 360133,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032750080,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1069249536,
+          "org.chromium.chrome#4808": 99497984
+        }
+      },
+      {
+        "t": 365033,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032792064,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1080969216,
+          "org.chromium.chrome#4808": 99406848
+        }
+      },
+      {
+        "t": 370413,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032814592,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1081069568,
+          "org.chromium.chrome#4808": 99406848
+        }
+      },
+      {
+        "t": 375289,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032828928,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1081050112,
+          "org.chromium.chrome#4808": 100649984
+        }
+      },
+      {
+        "t": 380159,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032834048,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1085828096,
+          "org.chromium.chrome#4808": 100605952
+        }
+      },
+      {
+        "t": 385116,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032454144,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1085871104,
+          "org.chromium.chrome#4808": 100690944
+        }
+      },
+      {
+        "t": 390000,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032456192,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1085872128,
+          "org.chromium.chrome#4808": 100689920
+        }
+      },
+      {
+        "t": 395360,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032456192,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1085871104,
+          "org.chromium.chrome#4808": 100689920
+        }
+      },
+      {
+        "t": 400249,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032452096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1085871104,
+          "org.chromium.chrome#4808": 100689920
+        }
+      },
+      {
+        "t": 405147,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032452096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1085871104,
+          "org.chromium.chrome#4808": 100692992
+        }
+      },
+      {
+        "t": 410001,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032454144,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1085870080,
+          "org.chromium.chrome#4808": 100684800
+        }
+      },
+      {
+        "t": 415303,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032452096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1086188544,
+          "org.chromium.chrome#4808": 100682752
+        }
+      },
+      {
+        "t": 420176,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032458240,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1086189568,
+          "org.chromium.chrome#4808": 100684800
+        }
+      },
+      {
+        "t": 425057,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032471552,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1086331904,
+          "org.chromium.chrome#4808": 100661248
+        }
+      },
+      {
+        "t": 430425,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032472576,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1086327808,
+          "org.chromium.chrome#4808": 100662272
+        }
+      },
+      {
+        "t": 435280,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032474624,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1086488576,
+          "org.chromium.chrome#4808": 100860928
+        }
+      },
+      {
+        "t": 440107,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032474624,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1086487552,
+          "org.chromium.chrome#4808": 100844544
+        }
+      },
+      {
+        "t": 445455,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032467456,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1086715904,
+          "org.chromium.chrome#4808": 100834304
+        }
+      },
+      {
+        "t": 450413,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032456192,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1086724096,
+          "org.chromium.chrome#4808": 100824064
+        }
+      },
+      {
+        "t": 455280,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032422400,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1086393344,
+          "org.chromium.chrome#4808": 95112192
+        }
+      },
+      {
+        "t": 460345,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032162304,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1086545920,
+          "org.chromium.chrome#4808": 93353984
+        }
+      },
+      {
+        "t": 465226,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032184832,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1086546944,
+          "org.chromium.chrome#4808": 93364224
+        }
+      },
+      {
+        "t": 470108,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031165952,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077289984,
+          "org.chromium.chrome#4808": 91089920
+        }
+      },
+      {
+        "t": 475499,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031182336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077289984,
+          "org.chromium.chrome#4808": 91061248
+        }
+      },
+      {
+        "t": 480347,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031184384,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077289984,
+          "org.chromium.chrome#4808": 91059200
+        }
+      },
+      {
+        "t": 485206,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031265280,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077252096,
+          "org.chromium.chrome#4808": 91041792
+        }
+      },
+      {
+        "t": 490078,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031282688,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077251072,
+          "org.chromium.chrome#4808": 91038720
+        }
+      },
+      {
+        "t": 495471,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031298048,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077251072,
+          "org.chromium.chrome#4808": 91160576
+        }
+      },
+      {
+        "t": 500338,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032117248,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077466112,
+          "org.chromium.chrome#4808": 90933248
+        }
+      },
+      {
+        "t": 505295,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032139776,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077483520,
+          "org.chromium.chrome#4808": 90935296
+        }
+      },
+      {
+        "t": 510153,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032163328,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077483520,
+          "org.chromium.chrome#4808": 90934272
+        }
+      },
+      {
+        "t": 515020,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032180736,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077483520,
+          "org.chromium.chrome#4808": 90935296
+        }
+      },
+      {
+        "t": 520406,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032195072,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077481472,
+          "org.chromium.chrome#4808": 90935296
+        }
+      },
+      {
+        "t": 525265,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032208384,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077480448,
+          "org.chromium.chrome#4808": 90940416
+        }
+      },
+      {
+        "t": 530137,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032212480,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077477376,
+          "org.chromium.chrome#4808": 91172864
+        }
+      },
+      {
+        "t": 535507,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1032251392,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1077765120,
+          "org.chromium.chrome#4808": 91445248
+        }
+      },
+      {
+        "t": 540391,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1033524224,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1080855552,
+          "org.chromium.chrome#4808": 97476608
+        }
+      },
+      {
+        "t": 545304,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1033522176,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1079781376,
+          "org.chromium.chrome#4808": 95724544
+        }
+      },
+      {
+        "t": 550130,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1033543680,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1079781376,
+          "org.chromium.chrome#4808": 95725568
+        }
+      },
+      {
+        "t": 555512,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031745536,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1075883008,
+          "org.chromium.chrome#4808": 91088896
+        }
+      },
+      {
+        "t": 560297,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1030740992,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1074865152,
+          "org.chromium.chrome#4808": 91066368
+        }
+      },
+      {
+        "t": 565169,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1030109184,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1074314240,
+          "org.chromium.chrome#4808": 87754752
+        }
+      },
+      {
+        "t": 570197,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1029890048,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1074142208,
+          "org.chromium.chrome#4808": 87134208
+        }
+      },
+      {
+        "t": 575057,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1029897216,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1074142208,
+          "org.chromium.chrome#4808": 87133184
+        }
+      },
+      {
+        "t": 580438,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1029933056,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1074137088,
+          "org.chromium.chrome#4808": 87126016
+        }
+      },
+      {
+        "t": 585300,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1029945344,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1074140160,
+          "org.chromium.chrome#4808": 90210304
+        }
+      },
+      {
+        "t": 590188,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1029967872,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1074138112,
+          "org.chromium.chrome#4808": 90193920
+        }
+      },
+      {
+        "t": 595061,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1029312512,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1070089216,
+          "org.chromium.chrome#4808": 90192896
+        }
+      },
+      {
+        "t": 600069,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1016520704,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088857088,
+          "org.chromium.chrome#4808": 89674752
+        }
+      },
+      {
+        "t": 605437,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1016334336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1075849216,
+          "org.chromium.chrome#4808": 87177216
+        }
+      },
+      {
+        "t": 610302,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1016364032,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1075849216,
+          "org.chromium.chrome#4808": 87178240
+        }
+      },
+      {
+        "t": 615139,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1016370176,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1075847168,
+          "org.chromium.chrome#4808": 87183360
+        }
+      },
+      {
+        "t": 620506,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1016394752,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1075847168,
+          "org.chromium.chrome#4808": 87752704
+        }
+      },
+      {
+        "t": 625403,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1016414208,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1075845120,
+          "org.chromium.chrome#4808": 87749632
+        }
+      },
+      {
+        "t": 630270,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031468032,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1062038528,
+          "org.chromium.chrome#4808": 87750656
+        }
+      },
+      {
+        "t": 635090,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031480320,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1062042624,
+          "org.chromium.chrome#4808": 87750656
+        }
+      },
+      {
+        "t": 640476,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031506944,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1061865472,
+          "org.chromium.chrome#4808": 87748608
+        }
+      },
+      {
+        "t": 645327,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031505920,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1061865472,
+          "org.chromium.chrome#4808": 89747456
+        }
+      },
+      {
+        "t": 650177,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031522304,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1062139904,
+          "org.chromium.chrome#4808": 89739264
+        }
+      },
+      {
+        "t": 655041,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031537664,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1062139904,
+          "org.chromium.chrome#4808": 89738240
+        }
+      },
+      {
+        "t": 660403,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031561216,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1062326272,
+          "org.chromium.chrome#4808": 89739264
+        }
+      },
+      {
+        "t": 665300,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031581696,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1062330368,
+          "org.chromium.chrome#4808": 89739264
+        }
+      },
+      {
+        "t": 670148,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031613440,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089743872,
+          "org.chromium.chrome#4808": 90864640
+        }
+      },
+      {
+        "t": 675028,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031638016,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089744896,
+          "org.chromium.chrome#4808": 91271168
+        }
+      },
+      {
+        "t": 680405,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031648256,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087165440,
+          "org.chromium.chrome#4808": 90342400
+        }
+      },
+      {
+        "t": 685317,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031663616,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087165440,
+          "org.chromium.chrome#4808": 90341376
+        }
+      },
+      {
+        "t": 690168,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031708672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087143936,
+          "org.chromium.chrome#4808": 90343424
+        }
+      },
+      {
+        "t": 695032,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1031743488,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087128576,
+          "org.chromium.chrome#4808": 90335232
+        }
+      },
+      {
+        "t": 700381,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1044023296,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1075038208,
+          "org.chromium.chrome#4808": 90324992
+        }
+      },
+      {
+        "t": 705315,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1044119552,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1100766208,
+          "org.chromium.chrome#4808": 90468352
+        }
+      },
+      {
+        "t": 710165,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1044066304,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1099544576,
+          "org.chromium.chrome#4808": 97163264
+        }
+      },
+      {
+        "t": 715057,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1043909632,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1099286528,
+          "org.chromium.chrome#4808": 96673792
+        }
+      },
+      {
+        "t": 720445,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1043916800,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1099285504,
+          "org.chromium.chrome#4808": 96664576
+        }
+      },
+      {
+        "t": 725318,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1043938304,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1099297792,
+          "org.chromium.chrome#4808": 96878592
+        }
+      },
+      {
+        "t": 730142,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1043952640,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1099293696,
+          "org.chromium.chrome#4808": 96876544
+        }
+      },
+      {
+        "t": 735024,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056359424,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087455232,
+          "org.chromium.chrome#4808": 96927744
+        }
+      },
+      {
+        "t": 740366,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056378880,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087459328,
+          "org.chromium.chrome#4808": 96922624
+        }
+      },
+      {
+        "t": 745228,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056401408,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087460352,
+          "org.chromium.chrome#4808": 96928768
+        }
+      },
+      {
+        "t": 750075,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056416768,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087459328,
+          "org.chromium.chrome#4808": 96927744
+        }
+      },
+      {
+        "t": 755465,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056433152,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087459328,
+          "org.chromium.chrome#4808": 96927744
+        }
+      },
+      {
+        "t": 760341,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056446464,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087460352,
+          "org.chromium.chrome#4808": 96928768
+        }
+      },
+      {
+        "t": 765231,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056464896,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087690752,
+          "org.chromium.chrome#4808": 96881664
+        }
+      },
+      {
+        "t": 770160,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056487424,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087878144,
+          "org.chromium.chrome#4808": 96941056
+        }
+      },
+      {
+        "t": 775033,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056569344,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087878144,
+          "org.chromium.chrome#4808": 96941056
+        }
+      },
+      {
+        "t": 780378,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056533504,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087879168,
+          "org.chromium.chrome#4808": 96942080
+        }
+      },
+      {
+        "t": 785209,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056328704,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087666176,
+          "org.chromium.chrome#4808": 96588800
+        }
+      },
+      {
+        "t": 790190,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056159744,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087543296,
+          "org.chromium.chrome#4808": 95433728
+        }
+      },
+      {
+        "t": 795060,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056177152,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1087551488,
+          "org.chromium.chrome#4808": 95437824
+        }
+      },
+      {
+        "t": 800400,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056032768,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1090754560,
+          "org.chromium.chrome#4808": 93577216
+        }
+      },
+      {
+        "t": 805300,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056039936,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1090748416,
+          "org.chromium.chrome#4808": 93569024
+        }
+      },
+      {
+        "t": 810186,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1055953920,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089910784,
+          "org.chromium.chrome#4808": 93244416
+        }
+      },
+      {
+        "t": 815065,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1055960064,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089903616,
+          "org.chromium.chrome#4808": 93223936
+        }
+      },
+      {
+        "t": 820035,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1055608832,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089523712,
+          "org.chromium.chrome#4808": 92681216
+        }
+      },
+      {
+        "t": 825013,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1055961088,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089164288,
+          "org.chromium.chrome#4808": 92664832
+        }
+      },
+      {
+        "t": 830363,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1055979520,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089162240,
+          "org.chromium.chrome#4808": 92653568
+        }
+      },
+      {
+        "t": 835236,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1055980544,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088980992,
+          "org.chromium.chrome#4808": 92638208
+        }
+      },
+      {
+        "t": 840207,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1055992832,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089207296,
+          "org.chromium.chrome#4808": 92630016
+        }
+      },
+      {
+        "t": 845088,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056014336,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088291840,
+          "org.chromium.chrome#4808": 92630016
+        }
+      },
+      {
+        "t": 850427,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056030720,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088291840,
+          "org.chromium.chrome#4808": 92630016
+        }
+      },
+      {
+        "t": 855298,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056044032,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088295936,
+          "org.chromium.chrome#4808": 92639232
+        }
+      },
+      {
+        "t": 860211,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056059392,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088619520,
+          "org.chromium.chrome#4808": 92630016
+        }
+      },
+      {
+        "t": 865015,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056076800,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088619520,
+          "org.chromium.chrome#4808": 92631040
+        }
+      },
+      {
+        "t": 870352,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056101376,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088621568,
+          "org.chromium.chrome#4808": 92631040
+        }
+      },
+      {
+        "t": 875227,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056120832,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088621568,
+          "org.chromium.chrome#4808": 92630016
+        }
+      },
+      {
+        "t": 880099,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056140288,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088791552,
+          "org.chromium.chrome#4808": 92630016
+        }
+      },
+      {
+        "t": 885061,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056159744,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088918528,
+          "org.chromium.chrome#4808": 93481984
+        }
+      },
+      {
+        "t": 890430,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056184320,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088918528,
+          "org.chromium.chrome#4808": 93465600
+        }
+      },
+      {
+        "t": 895278,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056368640,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088922624,
+          "org.chromium.chrome#4808": 93465600
+        }
+      },
+      {
+        "t": 900117,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056412672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1088919552,
+          "org.chromium.chrome#4808": 93444096
+        }
+      },
+      {
+        "t": 905438,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056433152,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089189888,
+          "org.chromium.chrome#4808": 93444096
+        }
+      },
+      {
+        "t": 910271,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056453632,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089189888,
+          "org.chromium.chrome#4808": 93447168
+        }
+      },
+      {
+        "t": 915152,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056466944,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089193984,
+          "org.chromium.chrome#4808": 93452288
+        }
+      },
+      {
+        "t": 920460,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056489472,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089191936,
+          "org.chromium.chrome#4808": 93444096
+        }
+      },
+      {
+        "t": 925330,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066902528,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1112825856,
+          "org.chromium.chrome#4808": 92336128
+        }
+      },
+      {
+        "t": 930300,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066963968,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113190400,
+          "org.chromium.chrome#4808": 92336128
+        }
+      },
+      {
+        "t": 935159,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066656768,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113190400,
+          "org.chromium.chrome#4808": 92336128
+        }
+      },
+      {
+        "t": 940018,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066677248,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113190400,
+          "org.chromium.chrome#4808": 92336128
+        }
+      },
+      {
+        "t": 945342,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066698752,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113190400,
+          "org.chromium.chrome#4808": 92345344
+        }
+      },
+      {
+        "t": 950153,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066679296,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113257984,
+          "org.chromium.chrome#4808": 92352512
+        }
+      },
+      {
+        "t": 955004,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066697728,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113255936,
+          "org.chromium.chrome#4808": 92473344
+        }
+      },
+      {
+        "t": 960365,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066943488,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1114780672,
+          "org.chromium.chrome#4808": 96485376
+        }
+      },
+      {
+        "t": 965265,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066967040,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1114928128,
+          "org.chromium.chrome#4808": 94735360
+        }
+      },
+      {
+        "t": 970116,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066979328,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1114928128,
+          "org.chromium.chrome#4808": 94735360
+        }
+      },
+      {
+        "t": 975487,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066999808,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1114928128,
+          "org.chromium.chrome#4808": 94743552
+        }
+      },
+      {
+        "t": 980301,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1067029504,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1114928128,
+          "org.chromium.chrome#4808": 94736384
+        }
+      },
+      {
+        "t": 985137,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1067036672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1114930176,
+          "org.chromium.chrome#4808": 94737408
+        }
+      },
+      {
+        "t": 990469,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1067071488,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1115083776,
+          "org.chromium.chrome#4808": 94450688
+        }
+      },
+      {
+        "t": 995013,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066356736,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113088000,
+          "org.chromium.chrome#4808": 82712576
+        }
+      },
+      {
+        "t": 1000168,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066381312,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113165824,
+          "org.chromium.chrome#4808": 82720768
+        }
+      },
+      {
+        "t": 1005017,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066261504,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113028608,
+          "org.chromium.chrome#4808": 83786752
+        }
+      },
+      {
+        "t": 1010404,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066273792,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1113028608,
+          "org.chromium.chrome#4808": 84036608
+        }
+      },
+      {
+        "t": 1015281,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1065910272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1119156224,
+          "org.chromium.chrome#4808": 92808192
+        }
+      },
+      {
+        "t": 1020163,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1065909248,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1119126528,
+          "org.chromium.chrome#4808": 92872704
+        }
+      },
+      {
+        "t": 1025059,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1065934848,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1119426560,
+          "org.chromium.chrome#4808": 92869632
+        }
+      },
+      {
+        "t": 1030509,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1065963520,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1119808512,
+          "org.chromium.chrome#4808": 92864512
+        }
+      },
+      {
+        "t": 1035440,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1065962496,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1119804416,
+          "org.chromium.chrome#4808": 93005824
+        }
+      },
+      {
+        "t": 1040287,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1065984000,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1118900224,
+          "org.chromium.chrome#4808": 92998656
+        }
+      },
+      {
+        "t": 1045120,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066000384,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1118898176,
+          "org.chromium.chrome#4808": 92998656
+        }
+      },
+      {
+        "t": 1050496,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066022912,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1118898176,
+          "org.chromium.chrome#4808": 92997632
+        }
+      },
+      {
+        "t": 1055357,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066044416,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1119021056,
+          "org.chromium.chrome#4808": 93182976
+        }
+      },
+      {
+        "t": 1060309,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066060800,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1116295168,
+          "org.chromium.chrome#4808": 93168640
+        }
+      },
+      {
+        "t": 1065179,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066086400,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1116292096,
+          "org.chromium.chrome#4808": 93319168
+        }
+      },
+      {
+        "t": 1070053,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066100736,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1116293120,
+          "org.chromium.chrome#4808": 93161472
+        }
+      },
+      {
+        "t": 1075429,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066120192,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1116292096,
+          "org.chromium.chrome#4808": 93160448
+        }
+      },
+      {
+        "t": 1080314,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066145792,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1116293120,
+          "org.chromium.chrome#4808": 93161472
+        }
+      },
+      {
+        "t": 1085182,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066230784,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1116285952,
+          "org.chromium.chrome#4808": 93346816
+        }
+      },
+      {
+        "t": 1090095,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1066246144,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1114181632,
+          "org.chromium.chrome#4808": 93073408
+        }
+      },
+      {
+        "t": 1095101,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1042124800,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089873920,
+          "org.chromium.chrome#4808": 96282624
+        }
+      },
+      {
+        "t": 1100495,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1042150400,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1089872896,
+          "org.chromium.chrome#4808": 96274432
+        }
+      },
+      {
+        "t": 1105371,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1021940736,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1069416448,
+          "org.chromium.chrome#4808": 97294336
+        }
+      },
+      {
+        "t": 1110260,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1021958144,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1069416448,
+          "org.chromium.chrome#4808": 95538176
+        }
+      },
+      {
+        "t": 1115257,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1021144064,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1069411328,
+          "org.chromium.chrome#4808": 95376384
+        }
+      },
+      {
+        "t": 1120139,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1021158400,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1069410304,
+          "org.chromium.chrome#4808": 95374336
+        }
+      },
+      {
+        "t": 1125023,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1005776896,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1083912192,
+          "org.chromium.chrome#4808": 88814592
+        }
+      },
+      {
+        "t": 1130370,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 982616064,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1060754432,
+          "org.chromium.chrome#4808": 88675328
+        }
+      },
+      {
+        "t": 1135216,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 981951488,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1058010112,
+          "org.chromium.chrome#4808": 88090624
+        }
+      },
+      {
+        "t": 1140211,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 981493760,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1057696768,
+          "org.chromium.chrome#4808": 87236608
+        }
+      },
+      {
+        "t": 1145051,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 981521408,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1057694720,
+          "org.chromium.chrome#4808": 87211008
+        }
+      },
+      {
+        "t": 1150457,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 981350400,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1057639424,
+          "org.chromium.chrome#4808": 86661120
+        }
+      },
+      {
+        "t": 1155340,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 991083520,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1019975680,
+          "org.chromium.chrome#4808": 84635648
+        }
+      },
+      {
+        "t": 1160408,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 984495104,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1016190976,
+          "org.chromium.chrome#4808": 78834688
+        }
+      },
+      {
+        "t": 1165305,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 984502272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1016195072,
+          "org.chromium.chrome#4808": 78837760
+        }
+      },
+      {
+        "t": 1170146,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 984516608,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1016189952,
+          "org.chromium.chrome#4808": 78767104
+        }
+      },
+      {
+        "t": 1175004,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 984524800,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1016185856,
+          "org.chromium.chrome#4808": 78867456
+        }
+      },
+      {
+        "t": 1180371,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 986252288,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1016185856,
+          "org.chromium.chrome#4808": 78851072
+        }
+      },
+      {
+        "t": 1185249,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 985864192,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1031960576,
+          "org.chromium.chrome#4808": 81937408
+        }
+      },
+      {
+        "t": 1190130,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 983517184,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1032492032,
+          "org.chromium.chrome#4808": 93278208
+        }
+      },
+      {
+        "t": 1195149,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 982950912,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1055588352,
+          "org.chromium.chrome#4808": 96339968
+        }
+      },
+      {
+        "t": 1200008,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 982942720,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1055645696,
+          "org.chromium.chrome#4808": 96376832
+        }
+      },
+      {
+        "t": 1205392,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 982944768,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1055676416,
+          "org.chromium.chrome#4808": 96311296
+        }
+      },
+      {
+        "t": 1210272,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 982850560,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1055673344,
+          "org.chromium.chrome#4808": 96309248
+        }
+      },
+      {
+        "t": 1215149,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 982844416,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1055674368,
+          "org.chromium.chrome#4808": 96454656
+        }
+      },
+      {
+        "t": 1220027,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 982842368,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1051764736,
+          "org.chromium.chrome#4808": 96444416
+        }
+      },
+      {
+        "t": 1225400,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 994596864,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1067684864,
+          "org.chromium.chrome#4808": 93034496
+        }
+      },
+      {
+        "t": 1230328,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 994482176,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1067673600,
+          "org.chromium.chrome#4808": 93034496
+        }
+      },
+      {
+        "t": 1235175,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 994476032,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1067673600,
+          "org.chromium.chrome#4808": 93032448
+        }
+      },
+      {
+        "t": 1240033,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 994562048,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1067673600,
+          "org.chromium.chrome#4808": 93011968
+        }
+      },
+      {
+        "t": 1245417,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 994512896,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1067507712,
+          "org.chromium.chrome#4808": 92964864
+        }
+      },
+      {
+        "t": 1250260,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 994504704,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1067425792,
+          "org.chromium.chrome#4808": 93714432
+        }
+      },
+      {
+        "t": 1255131,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1006006272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1127217152,
+          "org.chromium.chrome#4808": 91156480
+        }
+      },
+      {
+        "t": 1260493,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1005998080,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1127184384,
+          "org.chromium.chrome#4808": 91701248
+        }
+      },
+      {
+        "t": 1265358,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1005996032,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1127183360,
+          "org.chromium.chrome#4808": 91703296
+        }
+      },
+      {
+        "t": 1270191,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1005954048,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1127175168,
+          "org.chromium.chrome#4808": 91862016
+        }
+      },
+      {
+        "t": 1275511,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1005943808,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1127174144,
+          "org.chromium.chrome#4808": 91872256
+        }
+      },
+      {
+        "t": 1280367,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1005944832,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1127173120,
+          "org.chromium.chrome#4808": 91869184
+        }
+      },
+      {
+        "t": 1285243,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#4889": 1056197632,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4808_0#4868": 1114486784,
+          "org.chromium.chrome#4808": 100930560
+        }
+      }
+    ]
+  }
+}
