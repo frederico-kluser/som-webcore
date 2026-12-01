@@ -59,13 +59,22 @@ jobs:
       - name: Unit tests (Node, CPU)
         run: npm test
 
+      # The dependency audit (A-09, docs/guides/security.md): no high or critical advisory in the
+      # tree the packages and their tooling install, and the registry signatures and provenance
+      # attestations of what was installed. Once per run: the advisories do not depend on the OS.
+      - name: Dependency audit
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          npm audit --audit-level=high
+          npm audit signatures
+
       - name: Benchmark reports against the schema
         run: npm run validate:reports
 
   webgpu:
     name: webgpu (software adapter)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       SOM_REQUIRE_WEBGPU: "1"
     steps:
@@ -123,6 +132,17 @@ jobs:
         run: |
           python3 tools/fetch_model.py ts-ettin-17m --only LICENSE
           node examples/decision-demo/build.mjs --out "$RUNNER_TEMP/site"
+
+      # The quick start under the bundlers (A-08): examples/vanilla built by Vite and by webpack, and
+      # examples/react by Next, each opened in the runner's Chrome on a software WebGPU adapter
+      # (SwiftShader). One decision in the library's worker, and the JavaScript within its budget
+      # (examples/bundle-budget.json). The library's catalog is answered from the models above.
+      - name: Bundlers (Vite, webpack, Next) in Chrome
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: >-
+          node examples/test-bundlers.mjs --browser stable --timeout 300
+          --flags "--headless=new --no-sandbox --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-features=Vulkan --use-angle=swiftshader"
 
   build:
     name: build

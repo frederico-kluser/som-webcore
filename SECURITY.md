@@ -14,6 +14,27 @@ may already be fixed.
 | Previous minor (n-1) | :white_check_mark: (best effort) |
 | Older versions     | :x:                |
 
+The npm packages (`@som-web/core`, `@som-web/engine`) are **alpha** (dist-tag `alpha`): the API is the
+Decisions API, but the library's own configuration and its catalog format may still change through
+RFCs. Security fixes go to the latest alpha.
+
+## Threat Model
+
+The library runs a decision model in the user's browser: the text and the questions never leave the
+device, and the only request is the model download. The threats we defend against, the defense of each
+one and the test that proves it are in **[docs/guides/security.md](docs/guides/security.md)** (in
+Portuguese), together with what an application configures: a strict Content Security Policy (no
+`unsafe-eval`, no WebAssembly, nothing inline), and no need for COOP/COEP. In short:
+
+- **Model integrity:** every model file is checked against the SHA-256 of the catalog; the weights
+  block by block (4 MiB) against their manifest, at download and again before the GPU.
+- **Shared storage across sites:** only the public hash of a catalog model's weights is looked up or
+  offered, and the weights from there go through the same block checks.
+- **No network during `decide()`**, and nothing the model returns is executed: it only scores the
+  options the application asked about.
+- **Supply chain:** exact versions with lockfiles, actions pinned by SHA, `npm audit` and
+  `npm audit signatures` in CI, and packages published with npm provenance.
+
 ## Reporting a Vulnerability
 
 **Do not report security vulnerabilities through public issues, discussions, or pull requests.**
@@ -62,10 +83,15 @@ In scope:
 
 - The `som-webcore` codebase, its published packages, and the build/release pipelines of this
   repository.
+- The model catalog this project publishes (`models/catalog.json`, the demo site's runtime catalog):
+  a file that does not match its SHA-256, or a way to make the library load one, is in scope.
 
 Out of scope (report to the relevant vendor instead):
 
 - Vulnerabilities in third-party dependencies with an existing upstream advisory.
+- The quality of a model's decisions (wrong or biased answers): open an issue instead.
+- A catalog an application supplies itself (`configure({ catalog })`): its integrity is the
+  application's.
 - Issues exclusively affecting unsupported versions.
 - Social engineering, physical attacks, and denial of service against GitHub or third-party
   infrastructure.
@@ -82,6 +108,10 @@ The project maintains the following supply-chain protections; keep them enabled:
 - **OpenSSF Scorecard** monitoring (`scorecard.yml`) with published results.
 - **Pinned GitHub Actions** (`owner/repo@<commit-sha>`) so that third-party action tags cannot be
   moved underneath us.
+- **Dependency audit in CI:** `npm audit` (no high or critical advisory in the dependency tree) and
+  `npm audit signatures` (registry signatures and provenance attestations of the installed packages).
+- **Publishing with provenance:** `publish.yml` runs only when a maintainer dispatches it, with the
+  npm token in the `production` environment, and publishes with `npm publish --provenance`.
 
 ## Contact
 

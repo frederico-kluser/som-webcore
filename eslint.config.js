@@ -6,7 +6,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['**/node_modules/**', '.venv/**', 'bench/**', 'research/**', 'research_notes/**', 'reports/**', 'docs/**', '.agents/**', '.claude/**'],
+    ignores: ['**/node_modules/**', '**/dist/**', '**/.next/**', '.venv/**', 'bench/**', 'research/**', 'research_notes/**', 'reports/**', 'docs/**', '.agents/**', '.claude/**'],
   },
   js.configs.recommended,
   {

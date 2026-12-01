@@ -23,7 +23,13 @@ if ((await DecisionModel.availability(options)) !== 'unavailable') {
 }
 ```
 
-O código da aplicação usa só a Decisions API: o mesmo código roda sobre o `DecisionModel` do Chrome. Exemplo completo: [`examples/decision-demo`](../../examples/decision-demo/).
+O código da aplicação usa só a Decisions API: o mesmo código roda sobre o `DecisionModel` do Chrome. Exemplos: [`examples/vanilla`](../../examples/vanilla/) (Vite e webpack), [`examples/react`](../../examples/react/) (Next) e o site de demonstração, [`examples/decision-demo`](../../examples/decision-demo/).
+
+```bash
+npm install @som-web/core@alpha
+```
+
+**Com bundler** (Vite, webpack, Next), nada a configurar: o worker do motor vira um pedaço próprio do build ([exemplos](../../examples/README.md)). **Sem bundler**, um *import map* na página resolve `@som-web/core`, `@som-web/engine` e `@huggingface/tokenizers`.
 
 ## Requisitos
 

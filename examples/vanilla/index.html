@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Decisions API — vanilla</title>
+    <!-- A stylesheet, not inline styles: the page runs under a strict CSP (docs/guides/security.md). -->
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-state="checking">
+    <h1>Decisions API</h1>
+    <textarea id="input">I was charged twice for my order and I want my money back.</textarea>
+    <button id="decide" type="button" disabled>Decide</button>
+    <output id="out">Checking this device…</output>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
