@@ -61,7 +61,7 @@ som-webcore/
 │   └── results/                 ✅ relatórios JSON por dispositivo e data                         T-07
 │
 ├── examples/
-│   ├── decision-demo/           demo estática publicada                                          P-13
+│   ├── decision-demo/           ✅ demo estática no GitHub Pages, só com a Decisions API          P-13
 │   └── vanilla/ · react/        integrações mínimas                                              A-08
 │
 ├── docs/

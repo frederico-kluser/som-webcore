@@ -65,8 +65,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 95 (30 feitos, 11 descartados) · **arestas:** 160.
-- **Esforço relativo:** 73/302 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 95 (31 feitos, 11 descartados) · **arestas:** 160.
+- **Esforço relativo:** 74/302 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (103 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `DA-01` → `A-03` → `A-05` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -1143,7 +1143,7 @@ Cada decisão vira uma ADR em `docs/adr/` quando a atividade correspondente come
 | `K-05` | **`DecisionModel` sobre o fork** — a superfície de `T-05` com o comportamento do Chrome, num Worker onde a WebGPU estiver exposta a workers, com um modelo por página partilhado pelas sessões | `P-02`, `K-03`, `K-04` | `packages/core` | a página de conformidade e a de teste rodam sem alteração sobre a biblioteca e sobre o nativo; `compare_surface.py` sem diferença não justificada; não substitui o `DecisionModel` nativo quando ele existe; a memória não cresce com o número de `create()` (72/72 e a sessão iguais ao Chrome, no Chrome de desktop e no Chromium do emulador Android; motor num worker; 50 `create()` com os mesmos bytes de GPU; [relatório](docs/reports/decisionmodel-no-motor.md)) | M | feito |
 | `P-11` | **Harness de benchmark** — protocolo, página de medição e esquema de relatório, com memória e travas | `P-02`, `P-03` | `bench/harness/`, `bench/schema/report.schema.json` | mede arranque frio, latência quente (p50, p95 e p99 com N ≥ 200), tamanho do bundle, pior frame e memória (heap JS, bytes de GPU, PSS ou RSS onde houver), e quantas sessões seguidas cabem antes da primeira falha; coeficiente de variação do p50 ≤ 10% entre execuções; relatórios validam contra o esquema; roda pelo laboratório de aparelho sem mudança (CV do p50 de 1,0% na RTX 4070 e de 1,9% na Intel UHD, não no emulador, cuja latência não compara p50; 20 de 20 sessões seguidas em todos os ambientes; o laboratório rodou a página sem mudança no emulador; achou e corrigiu uma leitura do armazenamento que parava no Android; [relatório](docs/reports/harness-de-benchmark.md)) | M | feito |
 | `P-12` | **Baseline ONNX Runtime Web** — o mesmo checkpoint em ORT Web (Wasm e WebGPU), sob o mesmo protocolo | `P-04`, `P-11` | `bench/baseline-ort/` | reproduz as probabilidades da referência (`Δp` ≤ 1e-3 em FP32), exportando um ONNX de operadores padrão se o grafo publicado não rodar em WebGPU; relatório no esquema, com versões e hashes fixados — a 1.31.1, porque o repositório-fonte do ONNX Runtime estava fora do ar e a 1.32 não saiu no npm **[REPORTADO, 2026-11-23]**; as travas do iPhone medidas no mesmo protocolo (Wasm `fp32` com Δp de 1,61e-6; o provedor WebGPU desvia 4,8e-2, igual na Intel e na NVIDIA; `lock.json` com o pacote, os 6 arquivos do runtime e os 2 grafos; no perfil do iPhone emulado, o ONNX Runtime ocupa 1 das 3 vagas Wasm por página e a biblioteca nenhuma; [relatório](docs/reports/baseline-ort.md)) | M | feito |
-| `P-13` | **Demo pública** — página estática com editor de estado, pergunta e opções, escrita só com a Decisions API, sobre o `DecisionModel` da biblioteca | `P-10`, `K-05`, `L-02` | `examples/decision-demo/` (GitHub Pages) | zero requisições de rede durante `decide()`, verificado por teste; pesos conferidos por hash; avisos de privacidade e de licença do modelo; abre no iPhone | S | a fazer |
+| `P-13` | **Demo pública** — página estática com editor de estado, pergunta e opções, escrita só com a Decisions API, sobre o `DecisionModel` da biblioteca | `P-10`, `K-05`, `L-02` | `examples/decision-demo/` (GitHub Pages) | zero requisições de rede durante `decide()`, verificado por teste; pesos conferidos por hash; avisos de privacidade e de licença do modelo; abre no iPhone (0 requisições na página e no worker em 20 decisões, com um `create()` novo no meio, no Chrome Canary do Windows; abre e decide no Chromium do emulador Android; iPhone real **não medido** — ADR 0007; publicada pela CI em <https://frederico-kluser.github.io/som-webcore/>, os pesos convertidos na CI; [README](examples/decision-demo/README.md)) | S | feito |
 | `P-14` | **Medição e relatório da PoC** — motor e baseline no iPhone (laboratório), no Chrome do Mac (Metal), num Windows com GPU NVIDIA (D3D12) e, se houver aparelho, num Android com WebGPU | `P-12`, `P-13` | `docs/reports/poc-v0.1.0.md`, `bench/results/*.json` | dados brutos publicados, ambiente declarado, todo número rotulado; conclusão explícita contra cada critério de G1 | M | a fazer |
 | `G1` | **Portão G1** — seguir, iterar ou pivotar | `P-14` | ADR com a decisão | critérios de [G1](#g1) | — | a fazer |
 | `P-15` | **Release v0.1.0** — primeira tag do runtime | `G1` | tag `v0.1.0`, notas de release, demo publicada | gate de release verde; changelog gerado; estado do README atualizado | S | a fazer |
@@ -1172,7 +1172,7 @@ flowchart LR
     P09["P-09 · Motor nativo ponta a ponta"]:::off
     K05["K-05 · `DecisionModel` sobre o fork"]:::done
     P10["P-10 · Alvo web"]:::off
-    P13["P-13 · Demo pública"]:::todo
+    P13["P-13 · Demo pública"]:::done
     P14["P-14 · Medição e relatório da PoC"]:::todo
     G1{{"G1 · seguir, iterar ou pivotar"}}:::gate
     P15["P-15 · Release v0.1.0"]:::todo
