@@ -2,10 +2,10 @@
 // and answers fixed scores, so only the library's own behaviour is under test.
 
 /**
- * @param {{ availability?: import('../../types/index.js').Availability, scores?: (layout: import('../../types/backend.js').QuestionLayout, input: string) => number[], loadDelayMs?: number, quotaTokens?: number }} [options]
+ * @param {{ availability?: import('../../types/index.js').Availability, scores?: (layout: import('../../types/backend.js').QuestionLayout, input: string) => number[], loadDelayMs?: number, scoreDelayMs?: number, quotaTokens?: number }} [options]
  */
 export function fakeBackend(options = {}) {
-  const stats = { selects: 0, loads: 0, unloads: 0, compiles: 0, scores: 0, progress: /** @type {number[]} */ ([]) };
+  const stats = { selects: 0, loads: 0, unloads: 0, compiles: 0, scores: 0, inFlight: 0, maxInFlight: 0, inputs: /** @type {string[]} */ ([]), progress: /** @type {number[]} */ ([]) };
   let cached = false;
   const availability = options.availability ?? 'downloadable';
   /** @type {import('../../types/backend.js').DecisionBackend & { stats: typeof stats }} */
@@ -30,6 +30,14 @@ export function fakeBackend(options = {}) {
         },
         async score(compiled, input) {
           stats.scores += 1;
+          stats.inFlight += 1;
+          stats.maxInFlight = Math.max(stats.maxInFlight, stats.inFlight);
+          if (stats.inputs.length < 100) stats.inputs.push(input);
+          try {
+            if (options.scoreDelayMs) await new Promise((r) => setTimeout(r, options.scoreDelayMs));
+          } finally {
+            stats.inFlight -= 1;
+          }
           if (options.quotaTokens && input.length > options.quotaTokens) {
             const error = new Error(`The request needs ${input.length} tokens, above the model limit of ${options.quotaTokens}.`);
             error.name = 'QuotaExceededError';

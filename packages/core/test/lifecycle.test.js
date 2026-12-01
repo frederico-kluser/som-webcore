@@ -134,3 +134,70 @@ test('configure() rejects unknown keys and bad values', () => {
   assert.throws(() => configure({ downloadBudgetBytes: -1 }), RangeError);
   assert.deepEqual(configure({ licenses: ['permissive', 'custom'] }).licenses, ['permissive', 'custom']);
 });
+
+// A-01: the queue and cancellation, as in Chrome — one decision at a time per model, a decide()
+// aborted while it waits never reaches the model, one aborted while it runs leaves the model usable.
+
+test('decisions run one at a time, in the order they were asked', async () => {
+  const backend = fakeBackend({ availability: 'available', scoreDelayMs: 5 });
+  const DecisionModel = createDecisionModelClass(backend);
+  const model = await DecisionModel.create(schema);
+  const order = /** @type {string[]} */ ([]);
+  await Promise.all(['a', 'b', 'c', 'd'].map((x) => model.decide(x).then(() => order.push(x))));
+  assert.deepEqual(order, ['a', 'b', 'c', 'd']);
+  assert.deepEqual(backend.stats.inputs, ['a', 'b', 'c', 'd']);
+  assert.equal(backend.stats.maxInFlight, 1, 'never two decisions on the model at once');
+  model.destroy();
+});
+
+test('a decide() aborted while it waits rejects and never reaches the model', async () => {
+  const backend = fakeBackend({ availability: 'available', scoreDelayMs: 20 });
+  const DecisionModel = createDecisionModelClass(backend);
+  const model = await DecisionModel.create(schema);
+  const first = model.decide('first');
+  const controller = new AbortController();
+  const second = model.decide('second', { signal: controller.signal });
+  controller.abort();
+  await assert.rejects(second, { name: 'AbortError' });
+  await first;
+  assert.deepEqual(backend.stats.inputs, ['first'], 'the aborted decision never ran');
+  assert.equal((await model.decide('third')).q.label, 'false', 'the model goes on');
+  model.destroy();
+  await tick(0);
+  assert.equal(backend.stats.unloads, backend.stats.loads);
+});
+
+test('a decide() aborted while it runs rejects; the model stays usable and is freed at the end', async () => {
+  const backend = fakeBackend({ availability: 'available', scoreDelayMs: 20 });
+  const DecisionModel = createDecisionModelClass(backend);
+  const model = await DecisionModel.create(schema);
+  const controller = new AbortController();
+  const running = model.decide('running', { signal: controller.signal });
+  await tick(5);
+  controller.abort();
+  await assert.rejects(running, { name: 'AbortError' });
+  assert.equal((await model.decide('next')).q.label, 'false');
+  model.destroy();
+  await tick(30);
+  assert.equal(backend.stats.inFlight, 0);
+  assert.equal(backend.stats.unloads, backend.stats.loads);
+});
+
+test('10,000 decisions keep nothing per decision in the library', async () => {
+  const { setFlagsFromString } = await import('node:v8');
+  setFlagsFromString('--expose-gc');
+  const gc = /** @type {() => void} */ ((await import('node:vm')).runInNewContext('gc'));
+  const backend = fakeBackend({ availability: 'available' });
+  const DecisionModel = createDecisionModelClass(backend);
+  const model = await DecisionModel.create(schema);
+  for (let i = 0; i < 500; i += 1) await model.decide(`warm ${i}`);
+  gc();
+  gc();
+  const before = process.memoryUsage().heapUsed;
+  for (let i = 0; i < 10_000; i += 1) await model.decide(`decision ${i}`);
+  gc();
+  gc();
+  const grown = process.memoryUsage().heapUsed - before;
+  assert.ok(grown < 1024 * 1024, `the heap grew ${(grown / 1024).toFixed(0)} KiB over 10,000 decisions`);
+  model.destroy();
+});
