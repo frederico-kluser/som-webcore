@@ -33,7 +33,7 @@ import { getConfig } from './config.js';
 /**
  * A host behind a worker's messages.
  * @param {Worker} worker
- * @returns {EngineHost & { init(urls: Record<string, string>): Promise<void>, terminate(): void }}
+ * @returns {EngineHost & { init(urls: Record<string, string> | null): Promise<void>, terminate(): void }}
  */
 function workerHost(worker) {
   let next = 1;
@@ -65,7 +65,7 @@ function workerHost(worker) {
     });
   return {
     async init(urls) {
-      await call('init', [], { urls });
+      await call('init', [], urls ? { urls } : {});
     },
     probe: () => /** @type {Promise<boolean>} */ (call('probe', [])),
     isStored: (m) => /** @type {Promise<boolean>} */ (call('isStored', [m])),
@@ -131,16 +131,30 @@ export function createEngineBackend(options = {}) {
     return hostModule.createEngineHost({ engine, Tokenizer: tokenizers.Tokenizer, fetcher: options.fetcher });
   }
 
+  /**
+   * The URLs the worker imports its modules from, where the page resolves them (an import map,
+   * unbundled); null under a bundler, whose worker chunk imports them by name (worker.js).
+   */
+  function moduleUrls() {
+    // Only import.meta.resolve, read as a property: a bundler that sees import.meta.url, or the whole
+    // import.meta object, writes the developer's file:// path into the bundle (webpack), or copies
+    // the file as an asset; and under a bundler these URLs are never used.
+    try {
+      const resolve = /** @type {any} */ (import.meta).resolve;
+      if (typeof resolve !== 'function') return null;
+      return { engine: resolve('@som-web/engine'), tokenizers: resolve('@huggingface/tokenizers'), host: resolve('./engine-host.js') };
+    } catch {
+      return null; // a bare name without an import map: bundled
+    }
+  }
+
   async function startWorker() {
-    const meta = /** @type {any} */ (import.meta);
-    if (typeof Worker !== 'function' || typeof meta.resolve !== 'function') return null;
+    if (typeof Worker !== 'function') return null;
     let worker;
     try {
-      const urls = {
-        engine: meta.resolve('@som-web/engine'),
-        tokenizers: meta.resolve('@huggingface/tokenizers'),
-        host: new URL('./engine-host.js', import.meta.url).href,
-      };
+      const urls = moduleUrls();
+      // The literal pattern new Worker(new URL('./worker.js', import.meta.url)) is the one Vite,
+      // webpack and Next recognize: they build the worker as a chunk of its own.
       worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'som-decisions' });
       const proxy = workerHost(worker);
       await proxy.init(urls);

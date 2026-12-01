@@ -1131,6 +1131,18 @@ Atividade A-08 do ROADMAP.md: @som-web/core publicável como alpha.
 
 **Validação:** exemplos vanilla e React com só a Decisions API · Vite, webpack e Next (cliente) na CI · orçamento de bundle na CI · workflow de publicação com proveniência, pronto para o token do dono.
 
+<!-- prompt:A-09 -->
+#### `A-09` — Modelo de ameaças
+
+```text
+Atividade A-09 do ROADMAP.md: o modelo de ameaças da biblioteca e o guia de segurança de quem a usa.
+1. Ameaças e defesas, cada uma com o teste ou o relatório que a prova: pesos adulterados (SHA-256 bloco a bloco, A-02), catálogo trocado (HTTPS e o SHA-256 de cada arquivo), entrada maliciosa (dado, nunca instrução), o armazenamento compartilhado entre sites (A-11: só o hash público dos pesos), o marcador de queda (A-04) e a cadeia de suprimentos (lockfile, ações fixadas por SHA, proveniência do npm).
+2. Guia de CSP, COOP e COEP para a aplicação: o worker (worker-src), os modelos (connect-src do catálogo), sem unsafe-eval nem WebAssembly; o exemplo vanilla rodando sob uma CSP estrita, no teste dos bundlers.
+3. Auditoria das dependências na CI (npm audit sobre o lockfile; npm audit signatures para a proveniência); SECURITY.md revisto.
+```
+
+**Validação:** `docs/guides/security.md` com as ameaças, as defesas e as provas · o exemplo decide sob uma CSP estrita · auditoria das dependências na CI · `SECURITY.md` revisto.
+
 <!-- prompt:A-06 -->
 #### `A-06` — Formato de pesos v1
 
@@ -1583,7 +1595,7 @@ flowchart LR
 | `A-05` | **Matriz de navegadores** — **em curso** ([relatório](docs/reports/compat-matrix.md)): Chrome e Edge estáveis, Canary, **Firefox 160** (Naga) e o Chromium do emulador Android, com paridade nos dois modelos; falta o Safari (macOS e iOS) e o WebKit, só em aparelhos da Apple; Chrome e Edge (D3D12, Metal, Vulkan no Android), Safari (macOS e iOS) e Firefox, com aparelhos reais pelo laboratório | `A-01`, `A-03` | `docs/reports/compat-matrix.md` | suíte de paridade aprovada em cada combinação suportada; o WGSL compila em Tint, Naga e WebKit; problemas conhecidos documentados por navegador | L | em curso |
 | `A-06` | **Formato de pesos v1** — RFC-0002: little-endian com offsets explícitos, manifesto, seções (embeddings à parte), hash por bloco e leitura em streaming; conversor em Python e leitor no fork | `G1` | `docs/spec/weights-format.md`, `tools/convert/`, leitor em `packages/engine` | vetores de conformidade publicados; um leitor independente em Python aprova os vetores usando só a especificação; 1 h de fuzzing do leitor sem exceção não tratada | L | a fazer |
 | `A-07` | **Quantização v1** — o Laya em 8 bits com escala por bloco ficou fora do orçamento (Δp até 0,24; [relatório do Laya, seção 7](docs/reports/laya-no-navegador.md)): o 8 bits do Laya pede quantização calibrada (GPTQ ou AWQ), medida contra o oráculo; embeddings Q8 no host, backbone FP16 por padrão, int8 e int4 opcionais por orçamento; o iPhone expõe `packed_4x8_integer_dot_product` **[MEDIDO]**, e o int8 pode usar `dot4I8Packed` | `A-06` | variantes no catálogo e ADR do orçamento de paridade | download do modelo de 17M ≤ 22 MB; int8 e int4 só entram se `Δp` ≤ 0,03 e top-1 ≥ 99% no corpus | M | a fazer |
-| `A-08` | **SDK npm alpha** — pacote ESM tipado, estratégia de Worker para bundlers e exemplos | `A-01`, `A-02`, `A-03` | pacote com a tag `alpha`, `examples/` (vanilla e React) | o início rápido é o mesmo código do nativo — só a Decisions API — e funciona em Vite, webpack e Next (cliente); orçamento de bundle verificado na CI; publicação com proveniência | M | a fazer |
+| `A-08` | **SDK npm alpha** — **feito em 2026-12-01** ([relatório](docs/reports/sdk-alpha.md)): o core e o motor publicáveis, sem publicar (o workflow manual com proveniência e o token no Environment ficam com o dono); o worker nos bundlers, sem caminho local no bundle; exemplos vanilla (Vite e webpack) e React (Next), só com a Decisions API; os três decidem no worker da biblioteca, dentro do orçamento, no Canary e na CI (Chrome sobre o SwiftShader); pacote ESM tipado, estratégia de Worker para bundlers e exemplos | `A-01`, `A-02`, `A-03` | pacote com a tag `alpha`, `examples/` (vanilla e React) | o início rápido é o mesmo código do nativo — só a Decisions API — e funciona em Vite, webpack e Next (cliente); orçamento de bundle verificado na CI; publicação com proveniência | M | feito |
 | `A-09` | **Modelo de ameaças** — integridade do modelo, CSP e cadeia de suprimentos | `A-02`, `A-08` | `docs/guides/security.md` | auditoria de dependências npm na CI (lockfile e proveniência); guia de CSP, COOP e COEP; `SECURITY.md` revisto | M | a fazer |
 | `A-10` | **Relatório alpha** — matriz de compatibilidade e de benchmark | `A-04`, `A-05`, `A-07`, `A-09` | `docs/reports/alpha.md`, `bench/results/` | ≥ 6 combinações de dispositivo e navegador com dados brutos; nenhum bug P0 aberto | M | a fazer |
 | `A-11` | **Armazenamento compartilhado entre sites** — **feito em 2026-12-01, sobre o armazenamento atual** ([relatório](docs/reports/armazenamento-compartilhado.md)): com o *polyfill* no Canary, o segundo site carregou o Laya sem bytes de rede para os pesos e com paridade; pedido do dono ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md)): antes de baixar, procurar os arquivos do modelo pela SHA-256 do catálogo no armazenamento do navegador compartilhado entre sites (Cross-Origin Storage, onde houver); depois de baixar e conferir, gravar lá — o primeiro site que baixa serve os outros | `G1` | busca e gravação na Cross-Origin Storage em `packages/core`; `docs/reports/armazenamento-compartilhado.md` | com o polyfill da Cross-Origin Storage no Chrome Canary, um segundo site, noutra origem, carrega o Laya sem nenhum byte de rede para os pesos; sem a API, o caminho de sempre, sem erro e sem espera; pesos lidos do armazenamento compartilhado conferidos bloco a bloco antes da GPU; nenhum identificador novo exposto entre sites | M | feito |
@@ -1602,7 +1614,7 @@ flowchart LR
     A04["A-04 · Recuperação de falhas"]:::done
     A07["A-07 · Quantização v1"]:::todo
     A05["A-05 · Matriz de navegadores"]:::doing
-    A08["A-08 · SDK npm alpha"]:::todo
+    A08["A-08 · SDK npm alpha"]:::done
     A09["A-09 · Modelo de ameaças"]:::todo
     A10["A-10 · Relatório alpha"]:::todo
     G2{{"G2 · pronto para crescer"}}:::gate

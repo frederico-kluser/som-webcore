@@ -1,0 +1,69 @@
+{
+ "kind": "bundlers-run",
+ "schemaVersion": 1,
+ "startedAt": "2026-12-01T11:57:43.563Z",
+ "finishedAt": "2026-12-01T11:57:53.313Z",
+ "flags": [],
+ "budget": {
+  "description": "O JavaScript de cada build dos exemplos, gzip, somando todos os arquivos .js (a página, o worker e os pedaços que só carregam ao decidir). Medido em 2026-12-01 (Vite 82.218 B, webpack 47.553 B, Next 331.697 B, este com o React e o Next); teto ~20% acima.",
+  "vite": {
+   "gzipBytes": 100000
+  },
+  "webpack": {
+   "gzipBytes": 60000
+  },
+  "next": {
+   "gzipBytes": 400000
+  }
+ },
+ "results": [
+  {
+   "bundler": "vite",
+   "ok": true,
+   "browser": "Chrome/160.0.8174.2",
+   "availability": "ready|The model downloads on the first click.",
+   "decision": "decided|refund: false (0.52) · topic: delivery (0.45)",
+   "decisionMs": 1495,
+   "workers": [
+    "som-decisions http://127.0.0.1:49906/assets/worker-B-6k3dCc.js"
+   ],
+   "errors": [],
+   "js": {
+    "files": 8,
+    "gzipBytes": 82218
+   }
+  },
+  {
+   "bundler": "webpack",
+   "ok": true,
+   "browser": "Chrome/160.0.8174.2",
+   "availability": "ready|The model downloads on the first click.",
+   "decision": "decided|refund: false (0.52) · topic: delivery (0.45)",
+   "decisionMs": 1787,
+   "workers": [
+    "som-decisions http://127.0.0.1:57526/som-decisions.7cbe8d45102bcc0c5467.js"
+   ],
+   "errors": [],
+   "js": {
+    "files": 5,
+    "gzipBytes": 47553
+   }
+  },
+  {
+   "bundler": "next",
+   "ok": true,
+   "browser": "Chrome/160.0.8174.2",
+   "availability": "ready|The model downloads on the first click.",
+   "decision": "decided|refund: false (0.52) · topic: delivery (0.45)",
+   "decisionMs": 1575,
+   "workers": [
+    "som-decisions http://127.0.0.1:53490/_next/static/chunks/som-decisions.7ffaf185824b5e27.js"
+   ],
+   "errors": [],
+   "js": {
+    "files": 24,
+    "gzipBytes": 331697
+   }
+  }
+ ]
+}
