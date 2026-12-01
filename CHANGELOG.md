@@ -13,8 +13,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 <!--
-  [Unreleased]: https://github.com/frederico-kluser/som-webcore/compare/v0.1.0...HEAD
+  [Unreleased]: https://github.com/frederico-kluser/som-webcore/compare/v0.2.0...HEAD
 -->
+
+## [0.2.0] - 2026-12-01
+
+### Features
+- **models:** só o Laya multilíngue no catálogo (ADR 0014) (#78) ([dbebebf](https://github.com/frederico-kluser/som-webcore/commit/dbebebf))
+- **engine:** o formato de pesos v1, conformidade e fuzzing (A-06) (#75) ([b46ced9](https://github.com/frederico-kluser/som-webcore/commit/b46ced9))
+- **engine:** o modelo acima da faixa, fora do núcleo (C-07) (#76) ([809ac3c](https://github.com/frederico-kluser/som-webcore/commit/809ac3c))
+- **core:** o modelo pela faixa de memória do aparelho (C-08) (#71) ([3893a4b](https://github.com/frederico-kluser/som-webcore/commit/3893a4b))
+- **eval:** conjunto de avaliação em pt-BR e medidas do Laya (C-09) (#77) ([7eeab85](https://github.com/frederico-kluser/som-webcore/commit/7eeab85))
+- o modelo de ameaças, a CSP estrita e a auditoria na CI (A-09) (#74) ([8343ded](https://github.com/frederico-kluser/som-webcore/commit/8343ded))
+- **core:** o pacote npm alpha, com os bundlers e os exemplos (A-08) (#72) ([4e2127f](https://github.com/frederico-kluser/som-webcore/commit/4e2127f))
+- **core:** um degrau abaixo na falta de memória e na aba morta (A-04) (#70) ([f1465c9](https://github.com/frederico-kluser/som-webcore/commit/f1465c9))
+- **core:** a decisão sobrevive à perda da GPU (A-04) (#69) ([e7a5a92](https://github.com/frederico-kluser/som-webcore/commit/e7a5a92))
+- a tabela de embeddings do Laya fora da GPU (C-03) (#68) ([29513b6](https://github.com/frederico-kluser/som-webcore/commit/29513b6))
+- **core:** OPFS como armazenamento de modelos (A-02) (#67) ([193d17e](https://github.com/frederico-kluser/som-webcore/commit/193d17e))
+- **bench:** matriz de navegadores, com o Firefox 160 (A-05) (#66) ([0a6a2a5](https://github.com/frederico-kluser/som-webcore/commit/0a6a2a5))
+
+### Bug Fixes
+- **deps:** cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m) (#73) ([b2456a7](https://github.com/frederico-kluser/som-webcore/commit/b2456a7))
+
+### Documentation
+- **rfcs:** RFC-0003, perguntas score como no Chrome 160.0.8195 (#55) ([335aaed](https://github.com/frederico-kluser/som-webcore/commit/335aaed))
 
 ## [0.1.0] - 2026-12-01
 
