@@ -9,6 +9,7 @@
 // policy; "available" when every file of the chosen tier is in the local store; "downloading"
 // while this page downloads it; else "downloadable".
 
+import { gpuGone } from './gpu-errors.js';
 import { loadCatalog, pickTier } from './catalog.js';
 
 /** @typedef {import('./catalog.js').CatalogModel} CatalogModel */
@@ -24,6 +25,7 @@ import { loadCatalog, pickTier } from './catalog.js';
  * @property {(tier: string) => any} [stats]
  * @property {() => Promise<any[]>} [resources]
  * @property {() => any} [storeStats]
+ * @property {() => any} [counters]
  */
 
 /**
@@ -76,6 +78,7 @@ function workerHost(worker) {
     stats: (tier) => call('stats', [tier]),
     resources: () => /** @type {Promise<any[]>} */ (call('resources', [])),
     storeStats: () => call('storeStats', []),
+    counters: () => call('counters', []),
     terminate: () => worker.terminate(),
   };
 }
@@ -99,6 +102,8 @@ export function createEngineBackend(options = {}) {
   const loaded = new Set();
   /** @type {string | null} */
   let lastTier = null;
+  /** Workers replaced after the GPU went away under them (A-04). */
+  let workerResets = 0;
 
   async function pageHost() {
     if (options.hostFactory) return options.hostFactory();
@@ -212,7 +217,8 @@ export function createEngineBackend(options = {}) {
       }
       const resources = got?.where === 'worker' && got.host.resources ? await got.host.resources() : [];
       const store = got?.host.storeStats ? await got.host.storeStats() : null;
-      return { where: got?.where ?? null, tier: lastTier, stats, gpuLiveBytes, store, resources };
+      const counters = { ...(got?.host.counters ? await got.host.counters() : {}), workerResets };
+      return { where: got?.where ?? null, tier: lastTier, stats, gpuLiveBytes, store, counters, resources };
     },
 
     /** @param {import('../types/backend.js').SelectRequest} request */
@@ -240,16 +246,29 @@ export function createEngineBackend(options = {}) {
 
     /** @param {{ tier: string, onProgress: (fraction: number) => void }} request */
     async load({ tier, onProgress }) {
-      const got = await getHost();
+      let got = await getHost();
       if (!got) throw Object.assign(new Error('The model is not available on this device.'), { name: 'NotSupportedError' });
-      const { host } = got;
       const m = await modelOf(tier);
       loading.add(tier);
       try {
-        await host.load(m, onProgress);
+        try {
+          await got.host.load(m, onProgress);
+        } catch (error) {
+          if (!gpuGone(error) || got.where !== 'worker') throw error;
+          // The worker's WebGPU went away with the GPU process: a new worker has a new one, and the
+          // model comes back from the local storage (A-04).
+          workerResets += 1;
+          /** @type {any} */ (got.host).terminate?.();
+          hostPromise = null;
+          loaded.clear();
+          got = await getHost();
+          if (!got) throw error;
+          await got.host.load(m, onProgress);
+        }
       } finally {
         loading.delete(tier);
       }
+      const { host } = got;
       loaded.add(tier);
       lastTier = tier;
       return {

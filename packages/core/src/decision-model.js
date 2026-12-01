@@ -11,6 +11,7 @@
 //   - one result decoder for every model (decode.js); QuotaExceededError instead of truncation;
 //   - the native DecisionModel, when the browser has one, is never replaced (index.js).
 
+import { gpuGone } from './gpu-errors.js';
 import { getConfig } from './config.js';
 import { decodeDecision, layoutOf } from './decode.js';
 import { convertOptions, languageTags, prefix, unsupportedReason, validateQuestions } from './validate.js';
@@ -146,7 +147,15 @@ class ModelHost {
       this.#clearTimer();
       this.#busy += 1;
       try {
-        return await fn(await this.#ensure(undefined, undefined));
+        try {
+          return await fn(await this.#ensure(undefined, undefined));
+        } catch (error) {
+          if (!gpuGone(error) || cancelled()) throw error;
+          // The GPU device was lost (a driver reset, the GPU process gone): the model comes back on a
+          // new device, from the local storage, and the decision runs again, once (A-04).
+          this.#drop();
+          return await fn(await this.#ensure(undefined, undefined));
+        }
       } finally {
         this.#busy -= 1;
         if (this.#busy === 0 && (this.#unloadWhenFree || this.#sessions === 0)) this.unload();
@@ -155,6 +164,22 @@ class ModelHost {
     });
     this.#queue = job.catch(() => {});
     return job;
+  }
+
+  /**
+   * Forgets a model whose GPU device is gone, even mid-decision: the next use loads it again. The
+   * unload is asked now, not in a later task, so that it reaches the engine (the worker's messages
+   * go in order) before the load that replaces the model — never after it.
+   */
+  #drop() {
+    const model = this.#model;
+    this.#model = null;
+    if (!model) return;
+    try {
+      Promise.resolve(model.unload()).catch(() => {});
+    } catch {
+      /* its device is gone */
+    }
   }
 
   /** Frees the model now (last session, idle time, pagehide). Sessions stay valid. */

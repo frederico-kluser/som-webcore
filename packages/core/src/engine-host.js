@@ -72,6 +72,8 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
   let devicePromise = null;
   /** @type {Map<string, { model: any }>} */
   const models = new Map();
+  /** Diagnostics: models loaded, GPU devices lost (A-04). */
+  const counters = { loads: 0, deviceLosses: 0 };
 
   async function device() {
     if (!devicePromise) {
@@ -82,6 +84,7 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
         // Only the WebGPU defaults: no optional feature, no raised limit (ROADMAP §6.2, decision 10).
         const dev = await adapter.requestDevice();
         dev.lost.then(() => {
+          counters.deviceLosses += 1;
           devicePromise = null; // the next load asks for a new device
           for (const entry of models.values()) entry.model.lost = true;
         });
@@ -118,7 +121,17 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
      * @param {(fraction: number) => void} onProgress
      */
     async load(m, onProgress) {
-      if (models.has(m.tier)) return;
+      const present = models.get(m.tier);
+      if (present && !present.model.lost) return;
+      if (present) {
+        // Lost with its device: freed here, then loaded again on a new one (A-04).
+        models.delete(m.tier);
+        try {
+          present.model.unload();
+        } catch {
+          /* its device is gone */
+        }
+      }
       mark(`som:load:start:${m.tier}`);
       const stored = await store.has(m);
       const downloadShare = stored ? 0 : 0.9;
@@ -181,6 +194,7 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
         model = engine.createTsEttinModel({ codec, head: new engine.TsEttinHead(loaded.extra, spec.H), encoder: loaded.encoder });
       }
       models.set(m.tier, { model });
+      counters.loads += 1;
       mark(`som:load:done:${m.tier}`);
       onProgress(1);
       // Weights this context downloaded go to the storage shared across sites, in the background
@@ -219,6 +233,11 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
     stats(tier) {
       const entry = models.get(tier);
       return entry ? { ...entry.model.stats } : null;
+    },
+
+    /** Diagnostics: models loaded and GPU devices lost in this context. */
+    counters() {
+      return { ...counters };
     },
 
     /** Diagnostics: the store's counters (reads of a stored file that stopped and were resumed; the shared storage). */

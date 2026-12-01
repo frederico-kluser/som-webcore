@@ -34,7 +34,7 @@ globalThis.addEventListener('message', async (/** @type {MessageEvent} */ event)
       throw new Error('the worker was not initialized');
     } else if (op === 'load') {
       value = await host.load(args[0], (/** @type {number} */ progress) => reply({ progress }));
-    } else if (op === 'probe' || op === 'isStored' || op === 'compile' || op === 'score' || op === 'unload' || op === 'stats' || op === 'storeStats') {
+    } else if (op === 'probe' || op === 'isStored' || op === 'compile' || op === 'score' || op === 'unload' || op === 'stats' || op === 'storeStats' || op === 'counters') {
       value = await host[op](...args);
     } else {
       throw new Error(`unknown operation ${op}`);
