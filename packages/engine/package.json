@@ -1,13 +1,26 @@
 {
   "name": "@som-web/engine",
-  "private": true,
   "version": "0.1.0",
   "description": "The decision engine: a ModernBERT encoder in WGSL on a static plan (no allocation per decision), its CPU reference and the TS-Ettin checkpoints (K-02).",
   "license": "Apache-2.0",
-  "type": "module",
-  "engines": {
-    "node": ">=22.12.0 <23"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/frederico-kluser/som-webcore.git",
+    "directory": "packages/engine"
   },
+  "homepage": "https://github.com/frederico-kluser/som-webcore/tree/main/packages/engine#readme",
+  "bugs": {
+    "url": "https://github.com/frederico-kluser/som-webcore/issues"
+  },
+  "keywords": [
+    "webgpu",
+    "wgsl",
+    "modernbert",
+    "laya",
+    "on-device",
+    "inference"
+  ],
+  "type": "module",
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
     "test:webgpu": "node --test \"test/**/*.webgpu.js\""
@@ -22,5 +35,9 @@
     "src",
     "ORIGIN.md",
     "LICENSE-MIT-johnhenry"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false
 }
