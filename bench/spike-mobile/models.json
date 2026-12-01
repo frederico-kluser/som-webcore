@@ -1,6 +1,6 @@
 {
   "$comment": "Pinned models of the T milestone. Revisions also pinned in ROADMAP.md; sha256 of LFS files from the Hugging Face API, of small files computed at the pinned revision.",
-  "checked": "2026-11-21",
+  "checked": "2026-12-01",
   "models": [
     {
       "id": "ts-ettin-17m",
@@ -101,6 +101,46 @@
           "size": 34047948,
           "sha256": "68caf78630aae3e0e4236593e81ddeaf99beb7d8ce340b90687478da3475c75e",
           "lfs": true
+        }
+      }
+    },
+    {
+      "id": "laya-multilingual",
+      "repo": "convaiinnovations/laya",
+      "revision": "44240c3b14f06c5559c20adeb61eb6aa89fa2007",
+      "license": "apache-2.0",
+      "files": {
+        "multilingual/encoder/config.json": {
+          "size": 1938,
+          "sha256": "83f6916d13ef0f556ac461f28308dc2bffa7ebeadee8ec9e2db5812020ea5bb4"
+        },
+        "multilingual/rl_agent_config.json": {
+          "size": 472,
+          "sha256": "25061739243b617ad88d1219ba6f8a9c86c5881ca28df024fa2d9b3b2fcc30c6"
+        },
+        "multilingual/tokenizer/tokenizer.json": {
+          "size": 34363188,
+          "sha256": "609d8f4c067cd3950f88594c5a802616cea245823836ef5848ee4fc40aab5b6f"
+        },
+        "multilingual/tokenizer/tokenizer_config.json": {
+          "size": 524,
+          "sha256": "6c6b2d8e3c84ce0e671c129cd6b374b235d6f9863042a5836358d00a89bbb5a1"
+        },
+        "rl_common.py": {
+          "size": 19139,
+          "sha256": "8d83611d480c971d640a7b7d3aa2f2219c5e8455e9cc2329fd073681bd8be23e"
+        },
+        "rl_agent_api.py": {
+          "size": 4732,
+          "sha256": "be3b46819c9999c3ef88e0f2ecf6d3ab1cdfed1d9a8b466fc89811e34d44031b"
+        },
+        "README.md": {
+          "size": 29261,
+          "sha256": "05c9c6b2e46c4e37c5b9554e347d3870a121dacd35401d5ffb995760d047f1ea"
+        },
+        "multilingual/model.safetensors": {
+          "size": 643835514,
+          "sha256": "9d628fd971b700382ac6f65920a86f149777b2e748e0c955fb3b19695aa8f204"
         }
       }
     }

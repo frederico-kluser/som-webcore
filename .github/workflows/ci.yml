@@ -7,8 +7,9 @@
 #
 #   code    lint (ESLint + tsc) e testes unitários em Node, em Linux, macOS e Windows;
 #   webgpu  paridade WebGPU no Dawn sobre um adaptador de software (lavapipe, Vulkan
-#           na CPU), validação de todo WGSL pelo Tint e o motor com o modelo fixado contra o
-#           oráculo da P-04 — sem adaptador ou sem modelo, falha.
+#           na CPU), validação de todo WGSL pelo Tint e o motor com o Laya sintético de teste
+#           (R-01) contra o oráculo — sem adaptador ou sem modelo, falha. Os 644 MB do modelo
+#           de produto não entram na CI de cada PR: a rotina agendada da R-10 é que os roda.
 #
 # Actions fixadas por SHA. Se atualizar uma action, troque o SHA e o comentário
 # (bash C:/Users/kluse/.dsh/skills/opensource-project/scripts/oss-pin-actions.sh).
@@ -106,24 +107,23 @@ jobs:
       - name: WGSL validation (Tint)
         run: npm run validate:wgsl
 
-      # The pinned model (SHA-256 against models/catalog.json) and the engine's weight artifacts
-      # (tools/convert/convert.py), cached by the catalog and the converter: weights never enter git.
-      - name: Model cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.cache/som-webcore/models
-          key: models-${{ hashFiles('models/catalog.json', 'tools/convert/convert.py') }}
-
-      - name: Pinned model and weight artifacts
+      # The Python tooling of the model: the synthetic Laya's generator (numpy, tokenizers), its weights
+      # format (safetensors) and the fixtures' checks. Versions pinned as in the lockfiles of the tools.
+      - name: Python tooling
         run: |
-          python3 tools/fetch_model.py ts-ettin-17m --only config.json tokenizer.json tokenizer_config.json special_tokens_map.json model.safetensors
-          python3 -m venv "$RUNNER_TEMP/convert"
-          "$RUNNER_TEMP/convert/bin/pip" install --quiet numpy==2.5.5 safetensors==0.8.0
-          "$RUNNER_TEMP/convert/bin/python" -I tools/convert/convert.py
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install --quiet numpy==2.5.5 safetensors==0.8.0 tokenizers==0.23.3
 
-      # Every kernel against the CPU reference, then TS-Ettin-17M against the oracle (P-04): the
-      # software adapter is slow, so requests up to 256 tokens on WebGPU and 64 on the CPU here;
-      # the whole corpus runs on real GPUs (docs/reports/motor-de-decisao.md).
+      # The CI's model (R-01): 1.9 MB, deterministic, its hashes in tools/synthetic/expected.json. It is
+      # never in models/catalog.json; the tool tests check both, and the whole corpus of fixtures.
+      - name: Synthetic model (R-01) and the tool tests
+        run: |
+          "$RUNNER_TEMP/tools/bin/python" tools/synthetic/generate.py
+          "$RUNNER_TEMP/tools/bin/python" -m unittest discover -s tests/tools -v
+
+      # Every kernel against the CPU reference, then the synthetic Laya against the oracle (R-01): the
+      # software adapter is slow, so requests up to 256 tokens on WebGPU and 64 on the CPU here; the
+      # whole corpus runs on real GPUs (docs/reports/motor-de-decisao.md).
       - name: WebGPU parity (Dawn) and the engine against the oracle
         env:
           SOM_REQUIRE_MODEL: "1"
@@ -138,13 +138,12 @@ jobs:
       # a PR that breaks it fails here, before main publishes it (pages.yml).
       - name: Demo site builds
         run: |
-          python3 tools/fetch_model.py ts-ettin-17m --only LICENSE
           node examples/decision-demo/build.mjs --out "$RUNNER_TEMP/site"
 
       # The quick start under the bundlers (A-08): examples/vanilla built by Vite and by webpack, and
       # examples/react by Next, each opened in the runner's Chrome on a software WebGPU adapter
       # (SwiftShader). One decision in the library's worker, and the JavaScript within its budget
-      # (examples/bundle-budget.json). The library's catalog is answered from the models above.
+      # (examples/bundle-budget.json). The library's catalog is answered from the synthetic model above.
       - name: Bundlers (Vite, webpack, Next) in Chrome
         env:
           NEXT_TELEMETRY_DISABLED: "1"
@@ -171,7 +170,6 @@ jobs:
       - name: Model catalog
         run: |
           python3 tools/fetch_model.py --check
-          python3 -m unittest discover -s tests/tools -v
 
       - name: Conventional commits (last 25)
         run: |

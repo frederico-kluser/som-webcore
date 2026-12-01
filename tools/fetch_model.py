@@ -5,8 +5,8 @@ O catálogo é models/catalog.json (repositório, revisão e o tamanho e o SHA-2
 arquivo); o esquema é models/catalog.schema.json. Os pesos nunca entram no git: vão para
 um cache local, fora do repositório.
 
-    python tools/fetch_model.py ts-ettin-17m                     # todos os arquivos do modelo
-    python tools/fetch_model.py ts-ettin-17m --only model.safetensors tokenizer.json
+    python tools/fetch_model.py laya-multilingual                # todos os arquivos do modelo
+    python tools/fetch_model.py laya-multilingual --only multilingual/model.safetensors
     python tools/fetch_model.py --check                          # valida o catálogo contra o esquema
     python tools/fetch_model.py --where                          # imprime o diretório do cache
 
@@ -18,7 +18,6 @@ Regras:
 
 Cache: $SOM_MODEL_CACHE, senão %LOCALAPPDATA%/som-webcore/models (Windows) ou
 ~/.cache/som-webcore/models. Layout: <cache>/<repo>/<revisão>/<arquivo>.
-No Mac mini: SOM_MODEL_CACHE=/Volumes/Ext2TB/Caches/som-webcore/models.
 
 Códigos de saída: 0 ok · 1 download, hash ou catálogo inválido · 2 uso inválido.
 Só a biblioteca padrão.

@@ -1,7 +1,7 @@
 {
- "kind": "ts-ettin-golden-corpus",
+ "kind": "golden-corpus",
  "version": 1,
- "description": "Golden corpus of activity P-04: one Decisions API question with one input per request. apiValid=false marks requests that only the model format accepts (blank prompt or input). tokens = the whole sequence as dinah.py builds it. Built by tools/reference/build_corpus.py.",
+ "description": "Corpus dourado da atividade P-04: uma pergunta da Decisions API com uma entrada por requisição. apiValid=false marca as requisições que só o formato do modelo aceita (instruções ou entrada vazias). tokens = o comprimento da sequência como o checkpoint da P-04 a montava (o TS-Ettin-17M, que saiu do catálogo com a ADR 0015; as respostas de cada modelo estão em tests/fixtures/<modelo>/ e trazem os seus próprios ids). Foi construído por tools/reference/build_corpus.py, removido na R-01; o histórico do git guarda o construtor.",
  "noulFalseDefault": "The statement above is false.",
  "maxTokens": 1024,
  "requests": [

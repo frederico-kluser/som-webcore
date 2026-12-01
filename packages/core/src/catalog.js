@@ -5,19 +5,21 @@
 // {
 //   "schemaVersion": 1,
 //   "models": [{
-//     "id": "ts-ettin-17m", "tier": "ts-ettin-17m/q8f16", "format": "ts-ettin", "languages": ["en"],
+//     "id": "laya-multilingual", "tier": "laya-multilingual/original", "format": "laya", "languages": ["mul"],
 //     "license": { "spdx": "Apache-2.0", "category": "permissive" }, "maxTokens": 8192, "rank": 1,
 //     "files": {
-//       "config": { "url": "…/config.json", "size": 2648, "sha256": "…" },
+//       "config": { "url": "…/config.json", "size": 1938, "sha256": "…" },
+//       "agentConfig": { "url": "…/rl_agent_config.json", "size": 472, "sha256": "…" },
 //       "tokenizer": { … }, "tokenizerConfig": { … },
-//       "weights": { "url": "…/q8f16.safetensors", "size": 21789172, "sha256": "…",
-//                    "manifest": { "url": "…/q8f16.manifest.json", "size": …, "sha256": "…" } }
+//       "weights": { "url": "…/model.safetensors", "size": 643835514, "sha256": "…",
+//                    "manifest": { "url": "…/original.manifest.json", "size": …, "sha256": "…" } }
 //     }
 //   }]
 // }
-// URLs are resolved against the catalog's own URL. `rank` orders the tiers from the smallest.
-// Formats: "ts-ettin" (dinah.py checkpoints) and "laya" (convaiinnovations/laya: the encoder's
-// config.json as `config`, plus `agentConfig`, its rl_agent_config.json with the temperatures).
+// URLs are resolved against the catalog's own URL. `rank` orders the models from the smallest.
+// The product has one model, the multilingual Laya (ADR 0014); this version reads only the "laya"
+// format (convaiinnovations/laya: the encoder's config.json as `config`, plus `agentConfig`, its
+// rl_agent_config.json with the temperatures).
 
 /** The catalog of the project's demo site (P-13), the default when the application sets none. */
 export const DEFAULT_CATALOG_URL = 'https://frederico-kluser.github.io/som-webcore/models/catalog.json';
@@ -27,12 +29,12 @@ export const DEFAULT_CATALOG_URL = 'https://frederico-kluser.github.io/som-webco
  * @typedef {object} CatalogModel
  * @property {string} id
  * @property {string} tier
- * @property {string} format
+ * @property {string} format always "laya", the only format this version reads
  * @property {string[]} languages primary subtags, lower case
  * @property {{ spdx: string, category: 'permissive' | 'non-commercial' | 'custom' }} license
  * @property {number} maxTokens
  * @property {number} rank
- * @property {{ config: CatalogFile, agentConfig?: CatalogFile, tokenizer: CatalogFile, tokenizerConfig: CatalogFile, weights: CatalogFile & { manifest: CatalogFile } }} files
+ * @property {{ config: CatalogFile, agentConfig: CatalogFile, tokenizer: CatalogFile, tokenizerConfig: CatalogFile, weights: CatalogFile & { manifest: CatalogFile } }} files
  * @property {Residency | null} memory what the model holds on the GPU (C-08), when the catalog says
  * @property {number} [bandTokens] the longest sequence the device's band leaves room for (set at load)
  */
@@ -49,7 +51,7 @@ export const OFF_GPU_TABLE_BYTES = 64 * 1024 * 1024;
 export const BAND_CHECK_TOKENS = 512;
 
 /** The model formats this version reads. */
-export const FORMATS = Object.freeze(['ts-ettin', 'laya']);
+export const FORMATS = Object.freeze(['laya']);
 
 /**
  * Loads and checks a catalog: an object, or the URL of a JSON file. File URLs come back absolute.
@@ -102,7 +104,7 @@ export async function loadCatalog(source, fetcher = globalThis.fetch) {
       files: {
         config: file(m.files?.config, 'config'),
         tokenizer: file(m.files?.tokenizer, 'tokenizer'),
-        ...(m.format === 'laya' ? { agentConfig: file(m.files?.agentConfig, 'agentConfig') } : {}),
+        agentConfig: file(m.files?.agentConfig, 'agentConfig'),
         tokenizerConfig: file(m.files?.tokenizerConfig, 'tokenizerConfig'),
         weights: { ...file(m.files?.weights, 'weights'), manifest: file(m.files?.weights?.manifest, 'weights.manifest') },
       },
@@ -132,6 +134,10 @@ export function residentBytes(m, tokens, offGpu, slots) {
  * decision; else out of core, one layer at a time from the OPFS, when the preference is "capability",
  * the weights are in the OPFS and that fits; else not at all. Without a band, or without the model's
  * residency, whole.
+ *
+ * With one model the preference no longer chooses among models: it decides only how the same Laya runs
+ * — "capability" may go out of core, "speed" and "auto" never do. Where not even the out-of-core
+ * window fits, fitOf returns null, so the model is not chosen and availability() answers "unavailable".
  * @param {CatalogModel} m @param {number | undefined} bandBytes @param {boolean} opfs @param {string} preference
  * @returns {{ slots: number } | 'whole' | null}
  */
@@ -167,11 +173,15 @@ export function covers(m, languages) {
 }
 
 /**
- * The tier for a preference (RFC-0001 §2.4), among the models the policy admits, that cover the
+ * The model for a preference (RFC-0001 §2.4), among the models the policy admits, that cover the
  * expected languages and that fit the device's memory band with a typical decision (C-08): "speed"
  * the smallest, "capability" the largest, "auto" the one already loaded, else the smallest. A model
- * whose residency the catalog does not give is not held to the band. With "capability", a model too
- * large for the band still counts when it fits out of core (C-07, fitOf).
+ * whose residency the catalog does not give is not held to the band.
+ *
+ * With one model — the multilingual Laya (ADR 0014) — the three preferences choose that same model;
+ * what changes is how it runs: "capability" still counts it when it is too large for the band but fits
+ * out of core (C-07, fitOf), while "speed" and "auto" never go out of core. Where it fits neither way
+ * it is not chosen (null), and availability() answers "unavailable" instead of risking a dead tab.
  * @param {CatalogModel[]} models
  * @param {{ preference: string, resident: string[], licenses: readonly string[], downloadBudgetBytes?: number, languages?: readonly string[], exclude?: readonly string[], bandBytes?: number, offGpuTable?: boolean }} request
  * @returns {CatalogModel | null}

@@ -71,7 +71,7 @@ class FetchModelTest(unittest.TestCase):
         for mutate in (
             lambda m: m["license"].update(category="livre"),
             lambda m: m.update(revision="main"),
-            lambda m: m["files"]["model.safetensors"].update(sha256="xyz"),
+            lambda m: m["files"][next(k for k in m["files"] if k.endswith("model.safetensors"))].update(sha256="xyz"),
             lambda m: m.pop("calibration"),
             lambda m: m["languages"].update(declared=[]),
             lambda m: m["quality"][0].update(label="ALVO"),

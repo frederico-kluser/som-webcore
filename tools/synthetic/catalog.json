@@ -1,0 +1,61 @@
+{
+ "schemaVersion": 1,
+ "generatedBy": "node scripts/synthetic-model.mjs --write",
+ "models": [
+  {
+   "id": "laya-synthetic",
+   "tier": "laya-synthetic/f16",
+   "format": "laya",
+   "languages": [
+    "mul"
+   ],
+   "license": {
+    "spdx": "Apache-2.0",
+    "category": "permissive"
+   },
+   "maxTokens": 2048,
+   "rank": 1,
+   "memory": {
+    "weights": 1494016,
+    "table": 404480,
+    "token": 6660,
+    "row": 256,
+    "fixed": 38016,
+    "layer": 327680,
+    "layers": 2
+   },
+   "files": {
+    "config": {
+     "url": "laya-synthetic/2026-12-01/config.json",
+     "size": 958,
+     "sha256": "45dfe333eaf6b4ae94d1bf1e30915305d5a359558bab8150a9f1519a3cff66ca"
+    },
+    "agentConfig": {
+     "url": "laya-synthetic/2026-12-01/rl_agent_config.json",
+     "size": 244,
+     "sha256": "f8c9af0cfa4f05064f3593e0f83bcb563c0457d32bf0b74a5e805d42a0566229"
+    },
+    "tokenizer": {
+     "url": "laya-synthetic/2026-12-01/tokenizer/tokenizer.json",
+     "size": 29925,
+     "sha256": "ee81720b5c9b5f6bc5b02ec86692fe0f10f29dab9d62d28684d2f963194630c5"
+    },
+    "tokenizerConfig": {
+     "url": "laya-synthetic/2026-12-01/tokenizer/tokenizer_config.json",
+     "size": 270,
+     "sha256": "9a96c006427e0880179e2819ac647ae088c73df7e776d36c033bdc8904e8f251"
+    },
+    "weights": {
+     "url": "laya-synthetic/2026-12-01/model.safetensors",
+     "size": 1902744,
+     "sha256": "77c2e789a7681624e535680068c996ebce4d4c6786e16d9d59e5ac637f256534",
+     "manifest": {
+      "url": "laya-synthetic/2026-12-01/model.manifest.json",
+      "size": 4681,
+      "sha256": "c6a7881c7a5c5469c985afaf791f4ed85e55a8d768d727f3c1c91e0580adb65f"
+     }
+    }
+   }
+  }
+ ]
+}

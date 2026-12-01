@@ -1,6 +1,7 @@
-// Test access to the pinned model and its artifacts (tools/fetch_model.py, tools/convert/convert.py)
-// and to the oracle fixtures (tests/fixtures/, P-04). Weights never enter git: without them the
-// model tests skip, unless SOM_REQUIRE_MODEL=1 (CI), which turns "absent" into a failure.
+// Test access to the real pinned Laya of models/catalog.json and its oracle fixtures, and to the
+// synthetic Laya of activity R-01 (scripts/synthetic-model.mjs) that the CI runs. Weights never enter
+// git: the synthetic model must be generated (SOM_REQUIRE_MODEL=1 turns its absence into a failure),
+// and the real Laya is 644 MB, so its tests always skip with a diagnostic when it is not in the cache.
 
 import { createReadStream, existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -9,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 export const requireModel = process.env.SOM_REQUIRE_MODEL === '1';
 
+/** The synthetic Laya's helpers (tools/synthetic/generate.py): the CI's model and its oracle fixtures. */
+export { fixtures as syntheticFixtures, synthetic, syntheticCatalog } from '../../../../scripts/synthetic-model.mjs';
+
 /** The model cache of tools/fetch_model.py. */
 export function modelCache() {
   if (process.env.SOM_MODEL_CACHE) return process.env.SOM_MODEL_CACHE;
@@ -16,33 +20,48 @@ export function modelCache() {
   return join(process.env.HOME ?? '.', '.cache', 'som-webcore', 'models');
 }
 
-/** @param {string} [id] */
-export function catalogEntry(id = 'ts-ettin-17m') {
+/** A model of models/catalog.json (default: the catalog's only model). @param {string} [id] */
+export function catalogEntry(id = 'laya-multilingual') {
   const catalog = JSON.parse(readFileSync(join(ROOT, 'models', 'catalog.json'), 'utf8'));
   return catalog.models.find((/** @type {any} */ m) => m.id === id);
 }
 
 /**
- * The pinned files of a model and the path of one converted artifact, or why they are missing.
- * @param {'f32' | 'f16' | 'q8f16'} variant
- * @param {string} [id]
+ * The pinned files of the real Laya and the weights a test reads (the published F16 file, or the q8
+ * artifact of tools/convert/convert.py), or why they are missing.
+ * @param {'original' | 'q8'} [variant]
+ * @param {string} [id] laya-multilingual (the only Laya of the catalog, ADR 0014)
  * @returns {any}
  */
-export function model(variant, id = 'ts-ettin-17m') {
+export function realLaya(variant = 'original', id = 'laya-multilingual') {
   const entry = catalogEntry(id);
-  const dir = join(modelCache(), entry.repo, entry.revision);
-  const weights = join(modelCache(), 'derived', entry.repo, entry.revision, 'som', `${variant}.safetensors`);
-  for (const file of [join(dir, 'config.json'), join(dir, 'tokenizer.json'), weights]) {
-    if (!existsSync(file)) return { reason: `${file} is missing (python3 tools/fetch_model.py ${id}, then tools/convert/convert.py)` };
+  // The checkpoint's folder in the repository: "multilingual/".
+  const agent = /** @type {string} */ (Object.keys(entry.files).find((n) => n.endsWith('rl_agent_config.json')));
+  const folder = agent.slice(0, -'rl_agent_config.json'.length);
+  const dir = join(modelCache(), entry.repo, entry.revision, folder);
+  const files = ['encoder/config.json', 'rl_agent_config.json', 'tokenizer/tokenizer.json', 'tokenizer/tokenizer_config.json', 'model.safetensors'];
+  for (const f of files) if (!existsSync(join(dir, f))) return { reason: `${join(dir, f)} is missing (python3 tools/fetch_model.py ${id})` };
+  const json = (/** @type {string} */ f) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
+  /** @type {any} */
+  let manifest = null;
+  let weights = join(dir, 'model.safetensors');
+  if (variant === 'q8') {
+    const artifact = join(modelCache(), 'derived', entry.repo, entry.revision, 'som', id);
+    weights = join(artifact, 'q8.safetensors');
+    if (!existsSync(weights)) return { reason: `${weights} is missing (tools/convert/convert.py --model ${id} --variant q8)` };
+    manifest = JSON.parse(readFileSync(join(artifact, 'q8.manifest.json'), 'utf8'));
+  } else if (variant !== 'original') {
+    return { reason: `unknown variant ${variant} (original or q8)` };
   }
-  const manifestPath = weights.replace(/\.safetensors$/, '.manifest.json');
   return {
     entry,
-    config: JSON.parse(readFileSync(join(dir, 'config.json'), 'utf8')),
-    tokenizerJson: JSON.parse(readFileSync(join(dir, 'tokenizer.json'), 'utf8')),
-    tokenizerConfig: JSON.parse(readFileSync(join(dir, 'tokenizer_config.json'), 'utf8')),
+    folder,
+    config: json('encoder/config.json'),
+    agent: json('rl_agent_config.json'),
+    tokenizerJson: json('tokenizer/tokenizer.json'),
+    tokenizerConfig: json('tokenizer/tokenizer_config.json'),
     weights,
-    manifest: existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : null,
+    manifest,
   };
 }
 
@@ -55,21 +74,38 @@ export function streamFile(path, chunk = 64 * 1024) {
   return /** @type {AsyncIterable<Uint8Array>} */ (/** @type {unknown} */ (createReadStream(path, { highWaterMark: chunk })));
 }
 
-/** The oracle fixtures of P-04 (a model's folder may hold only some of them: Laya reuses TS-Ettin's corpus). @param {string} [id] */
-export function fixtures(id = 'ts-ettin-17m') {
+/** The golden corpus, shared by every oracle (tests/fixtures/corpus/corpus.json). */
+export function corpus() {
+  return JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', 'corpus', 'corpus.json'), 'utf8'));
+}
+
+/** The oracle fixtures of the real model (the synthetic model's come from syntheticFixtures()). @param {string} [id] */
+export function fixtures(id = 'laya-multilingual') {
   const dir = join(ROOT, 'tests', 'fixtures', id);
   const read = (/** @type {string} */ name) => (existsSync(join(dir, name)) ? JSON.parse(readFileSync(join(dir, name), 'utf8')) : null);
   return { corpus: read('corpus.json'), reference: read('reference.json'), layers: read('layers.json') };
 }
 
 /**
- * Skips (or fails, with SOM_REQUIRE_MODEL=1) when the model is not here.
+ * Skips (or fails with SOM_REQUIRE_MODEL=1, the CI) when the synthetic model or its fixtures are not here.
  * @param {import('node:test').TestContext} t
  * @param {{ reason?: string }} m
  */
 export function needModel(t, m) {
   if (!m.reason) return true;
   if (requireModel) throw new Error(m.reason);
+  t.skip(m.reason);
+  return false;
+}
+
+/**
+ * Skips a test of the real Laya when its 644 MB checkpoint is not in the cache — always skip, never
+ * fail: the CI does not download it (that is what the synthetic Laya covers).
+ * @param {import('node:test').TestContext} t
+ * @param {{ reason?: string }} m
+ */
+export function needRealModel(t, m) {
+  if (!m.reason) return true;
   t.skip(m.reason);
   return false;
 }

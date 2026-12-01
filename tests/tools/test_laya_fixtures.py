@@ -1,11 +1,13 @@
-"""Laya's oracle fixtures (tools/reference/laya.py) and its committed weights manifest
-(tools/convert/manifest.py), checked without PyTorch and without the 842 MB file.
+"""Laya's oracle fixtures (tools/reference/laya.py) and its committed weights manifests
+(tools/convert/manifest.py), checked without PyTorch and without the 644 MB file.
 
-What they promise: one answer per valid request of the P-04 golden corpus, framed as Chrome's laya
-backend frames it ([CLS] … [MASK] option … [SEP] input [SEP], booleans as [true, false]), with
-probabilities that are softmax(logits / T[type]) and the decision of the project's contract; each
-fixture is the one the manifest names (SHA-256); and the weights manifest describes exactly the
-pinned file of models/catalog.json, block by block.
+Two checkpoints carry fixtures: the catalog's `laya-multilingual` (the product model, measured on this
+machine, `bench/results/`) and `laya-synthetic`, the CI's test model of activity R-01
+(tools/synthetic/generate.py). What they promise: one answer per valid request of the golden corpus
+(tests/fixtures/corpus/corpus.json), framed as Chrome's laya backend frames it ([CLS] … [MASK] option …
+[SEP] input [SEP], booleans as [true, false]), with probabilities that are softmax(logits / T[type]) and
+the decision of the project's contract; each fixture is the one the manifest names (SHA-256); and the
+weights manifest describes exactly the pinned file of models/catalog.json, block by block.
 """
 
 from __future__ import annotations
@@ -19,14 +21,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "reference"))
+sys.path.insert(0, str(ROOT / "tools" / "synthetic"))
 
 from common import compile_question, decide  # noqa: E402
 
-CORPUS = ROOT / "tests" / "fixtures" / "ts-ettin-17m" / "corpus.json"
+CORPUS = ROOT / "tests" / "fixtures" / "corpus" / "corpus.json"
 QTYPE = {"choice": 0, "score": 1, "boolean": 2}
-# [CLS], [SEP] and [MASK] of the checkpoint's tokenizer: mmBERT's (<bos>, <eos>, <mask>). The English
-# checkpoint (ModernBERT's tokenizer) left the catalog (ADR 0014).
-SPECIAL = {"laya-multilingual": (2, 1, 4)}
+# [CLS], [SEP] and [MASK] of each checkpoint's tokenizer: mmBERT's (<bos>, <eos>, <mask>) and the
+# synthetic model's ([CLS], [SEP], [MASK]). The English checkpoint left the catalog (ADR 0014).
+SPECIAL = {"laya-multilingual": (2, 1, 4), "laya-synthetic": (2, 3, 4)}
 
 
 def load(path: Path):
@@ -100,9 +103,48 @@ class LayaFixtures(unittest.TestCase):
             self.assertFalse(r["truncated"], r["id"])
 
 
+class LayaSyntheticFixtures(LayaFixtures):
+    """The CI's test model (R-01): the same promises over the synthetic checkpoint, whose folder is the
+    generator's output — the model itself is not in the product catalog."""
+
+    MODEL = "laya-synthetic"
+
+    def setUp(self):
+        fixtures = ROOT / "tests" / "fixtures" / self.MODEL
+        self.fixtures = fixtures
+        self.reference = load(fixtures / "reference.json")
+        self.manifest = load(fixtures / "MANIFEST.json")
+        self.corpus = {r["id"]: r for r in load(CORPUS)["requests"]}
+        self.synthetic = load(ROOT / "tools" / "synthetic" / "expected.json")
+
+    def test_manifest_names_the_files_and_the_pinned_model(self):
+        """Overrides the catalog check: the synthetic model is not in the catalog; its pin is expected.json."""
+        for name, digest in self.manifest["files"].items():
+            self.assertEqual(hashlib.sha256((self.fixtures / name).read_bytes()).hexdigest(), digest, name)
+        self.assertEqual(self.manifest["model"], self.MODEL)
+        self.assertEqual(self.manifest["synthetic"], True)
+        self.assertEqual(self.manifest["seed"], self.synthetic["seed"])
+        self.assertEqual(self.manifest["weightsSha256"], self.synthetic["files"]["model.safetensors"]["sha256"])
+        self.assertEqual(self.manifest["tokenizerSha256"], self.synthetic["files"]["tokenizer/tokenizer.json"]["sha256"])
+        self.assertEqual(self.manifest["generator"], "tools/synthetic/generate.py")
+
+    def test_every_valid_corpus_request_has_an_answer(self):
+        valid = [r for r in self.corpus.values() if r.get("apiValid")]
+        self.assertEqual(len(self.reference["requests"]), len(valid))
+        self.assertEqual(self.manifest["stats"]["requests"], len(valid))
+        self.assertEqual(self.reference["maxSeqLen"], self.synthetic["architecture"]["maxTokens"])
+
+    def test_enough_requests_are_decisive(self):
+        """Random weights of a fixed seed: most requests must still have a margin above the near-tie line,
+        or the parity test would only compare ties."""
+        margins = [r["margin"] for r in self.reference["requests"]]
+        self.assertGreaterEqual(sum(1 for m in margins if m >= self.reference["nearTieMargin"]), len(margins) // 2)
+        self.assertGreaterEqual(max(margins), 0.1)
+
+
 class LayaWeightsManifest(unittest.TestCase):
     def test_the_committed_manifests_describe_the_pinned_files(self):
-        for model_id in SPECIAL:
+        for model_id in ("laya-multilingual",):
             pin = entry(model_id)
             name = folder(pin) + "model.safetensors"
             path = ROOT / "models" / "manifests" / pin["id"] / pin["revision"] / "original.manifest.json"

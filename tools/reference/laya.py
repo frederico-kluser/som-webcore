@@ -6,6 +6,7 @@ the engine's port of Laya (ADR 0011).
     .venv/Scripts/python.exe -I tools/reference/laya.py            # writes tests/fixtures/laya-multilingual/
     .venv/Scripts/python.exe -I tools/reference/laya.py --check    # regenerates in memory, compares byte for byte
     .venv/Scripts/python.exe -I tools/reference/laya.py --limit 20 # the first 20 valid requests (a quick look)
+    .venv/Scripts/python.exe -I tools/reference/laya.py --model laya-synthetic      # the CI's test model (R-01)
 
 The network is Laya's own `DecisionModel` (rl_common.py at the pinned revision, Apache-2.0,
 convaiinnovations), rebuilt here from what the revision publishes and never imported — code downloaded
@@ -28,6 +29,11 @@ decision/laya_query_adapter.cc` and `chrome/browser/ai/ai_laya_decision_model.cc
   question type (choice, score, boolean): Laya's `temperature` in rl_agent_config.json. Laya's own API
   refines the choice temperature by the number of options; Chrome does not, and neither does this.
 
+The `laya-synthetic` model is the test checkpoint of activity R-01 (tools/synthetic/generate.py): the
+same network, with two encoder layers and H = 128, random weights of a fixed seed, and a reduced
+tokenizer — the CI compares the engine against it without downloading the 644 MB file. Its folder is
+the generator's output (`<cache>/synthetic/laya-synthetic/<revision>`), never the product catalog.
+
 The decision follows the project's contract (RFC-0001, Chrome 160.0.8174): `label` is the most likely
 option (the first one on ties), `confidence` its probability, `expectedScore` the weighted value of a
 score question. Chrome cuts an input that does not fit in max_seq_len; the library refuses it, so such a
@@ -39,17 +45,77 @@ import argparse
 import json
 import platform
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from common import (DEFAULT_SCORE_LABELS, FIXTURES, OracleError, catalog_entry, compile_question, decide,  # noqa: E402
-                    dumps, margin, model_dir, sha256_bytes)
+                    dumps, margin, model_dir, sha256_bytes, sha256_file)
 
-CORPUS = FIXTURES / "ts-ettin-17m" / "corpus.json"
-MODELS = ("laya-multilingual",)  # the only Laya of the catalog; the English checkpoint left it (ADR 0014)
+CORPUS = FIXTURES / "corpus" / "corpus.json"
+MODELS = ("laya-multilingual", "laya-synthetic")  # the catalog's one Laya (ADR 0014) and the CI's test model (R-01)
+SYNTHETIC = "laya-synthetic"
 FILES = ["encoder/config.json", "rl_agent_config.json", "tokenizer/tokenizer.json", "tokenizer/tokenizer_config.json", "model.safetensors"]
 NEAR_TIE = 0.01
+
+
+@dataclass
+class Checkpoint:
+    """Where one model's files are: the pinned revision in the cache, or the synthetic generator's output."""
+
+    model_id: str
+    directory: Path  # the folder with the tokenizer and the weights
+    config: Path  # the encoder's config.json
+    weights: Path
+    tokenizer: Path
+    agent: Path
+    max_seq_len: int
+    provenance: dict  # repo, revision, weightsSha256, tokenizerSha256, command
+    synthetic: bool = False
+
+
+def synthetic_dir() -> Path:
+    """The synthetic checkpoint's folder: what tools/synthetic/generate.py writes by default."""
+    from common import cache_dir
+
+    expected = json.loads((Path(__file__).resolve().parents[1] / "synthetic" / "expected.json").read_text(encoding="utf-8"))
+    return cache_dir() / "synthetic" / SYNTHETIC / expected["revision"]
+
+
+def checkpoint_of(model_id: str) -> Checkpoint:
+    """The files of the model, checked by SHA-256 against the catalog (or against the generator's hashes)."""
+    if model_id == SYNTHETIC:
+        directory = synthetic_dir()
+        expected = json.loads((Path(__file__).resolve().parents[1] / "synthetic" / "expected.json").read_text(encoding="utf-8"))
+        for name, pin in expected["files"].items():
+            path = directory / name
+            if not path.exists() or path.stat().st_size != pin["size"] or sha256_file(path) != pin["sha256"]:
+                raise OracleError(f"{name} ausente ou com hash diferente em {directory}", "python3 tools/synthetic/generate.py")
+        config = json.loads((directory / "config.json").read_text(encoding="utf-8"))
+        return Checkpoint(
+            model_id=model_id, directory=directory, config=directory / "config.json", weights=directory / "model.safetensors",
+            tokenizer=directory / "tokenizer", agent=directory / "rl_agent_config.json", max_seq_len=config["max_position_embeddings"],
+            provenance={
+                "repo": "synthetic", "revision": expected["revision"], "seed": expected["seed"],
+                "weightsSha256": expected["files"]["model.safetensors"]["sha256"],
+                "tokenizerSha256": expected["files"]["tokenizer/tokenizer.json"]["sha256"],
+                "generator": "tools/synthetic/generate.py",
+            },
+            synthetic=True,
+        )
+    entry = catalog_entry(model_id)
+    folder = prefix_of(entry)
+    directory = model_dir(entry, files=[folder + f for f in FILES]) / folder
+    return Checkpoint(
+        model_id=model_id, directory=directory, config=directory / "encoder" / "config.json", weights=directory / "model.safetensors",
+        tokenizer=directory / "tokenizer", agent=directory / "rl_agent_config.json", max_seq_len=entry["architecture"]["maxTokens"],
+        provenance={
+            "repo": entry["repo"], "revision": entry["revision"],
+            "weightsSha256": entry["files"][folder + "model.safetensors"]["sha256"],
+            "tokenizerSha256": entry["files"][folder + "tokenizer/tokenizer.json"]["sha256"],
+        },
+    )
 
 
 def prefix_of(entry: dict) -> str:
@@ -146,16 +212,18 @@ def build_sequence(tk: Tokenizer, prefix: list[int], text: str, max_seq_len: int
 
 
 # ----------------------------------------------------------------------------- the network
-def load_model(directory: Path):  # the checkpoint's folder (with encoder/, model.safetensors)
+def load_model(ckpt: Checkpoint):
+    """The checkpoint's network in PyTorch: the encoder from the config, the head and the scorer from the
+    weights file. Every checkpoint of the project has the same names, so the synthetic model loads here too."""
     import torch
     import torch.nn as nn
     from safetensors.torch import load_file
     from transformers import AutoConfig, AutoModel
 
-    config = AutoConfig.from_pretrained(directory / "encoder")
+    config = AutoConfig.from_pretrained(ckpt.config.parent)
     config.reference_compile = False
     encoder = AutoModel.from_config(config, attn_implementation="eager")
-    state = {k: v.float() for k, v in load_file(str(directory / "model.safetensors")).items()}
+    state = {k: v.float() for k, v in load_file(str(ckpt.weights)).items()}
     part = lambda prefix: {k[len(prefix):]: v for k, v in state.items() if k.startswith(prefix)}  # noqa: E731
     encoder.load_state_dict(part("encoder."), strict=True)
     d = config.hidden_size
@@ -171,6 +239,28 @@ def load_model(directory: Path):  # the checkpoint's folder (with encoder/, mode
     return encoder, head, type_emb, scorer
 
 
+class ReducedTokenizer:
+    """The synthetic model's tokenizer through the `tokenizers` library: the same three members Chrome's
+    adapter uses (the special ids and the encoding)."""
+
+    def __init__(self, path: Path):
+        from tokenizers import Tokenizer as Raw
+
+        self.tok = Raw.from_file(str(path))
+        self.cls = self.tok.token_to_id("[CLS]")
+        self.sep = self.tok.token_to_id("[SEP]")
+        self.pad = self.tok.token_to_id("[PAD]")
+        self.mask = self.tok.token_to_id("[MASK]")
+        self.special = {self.cls, self.sep, self.pad, self.mask}
+
+    def __call__(self, text: str) -> list[int]:
+        if not text:
+            return []
+        for token in SPECIAL_STRINGS:
+            text = text.replace(token, " ")
+        return [i for i in self.tok.encode(text, add_special_tokens=False).ids if i not in self.special]
+
+
 def summary(name: str, tensor, positions: list[int]) -> dict:
     flat = tensor[0].double().reshape(-1)
     head = lambda r: [float(x) for x in tensor[0, r, :PROBE_ROWS].float().tolist()]  # noqa: E731
@@ -184,18 +274,20 @@ def run(model_id: str, limit: int | None) -> dict[str, bytes]:
     import numpy as np
     import torch
     import transformers
-    from transformers import AutoTokenizer
 
     torch.set_num_threads(1)
     torch.set_grad_enabled(False)
-    entry = catalog_entry(model_id)
-    folder = prefix_of(entry)
-    directory = model_dir(entry, files=[folder + f for f in FILES]) / folder
-    agent = json.loads((directory / "rl_agent_config.json").read_text(encoding="utf-8"))
+    ckpt = checkpoint_of(model_id)
+    agent = json.loads(ckpt.agent.read_text(encoding="utf-8"))
     temperature = [float(t) for t in agent["temperature"]]
-    max_seq_len = entry["architecture"]["maxTokens"]
-    tk = Tokenizer(AutoTokenizer.from_pretrained(directory / "tokenizer"))
-    encoder, head, type_emb, scorer = load_model(directory)
+    max_seq_len = ckpt.max_seq_len
+    if ckpt.synthetic:
+        tk = ReducedTokenizer(ckpt.tokenizer / "tokenizer.json")
+    else:
+        from transformers import AutoTokenizer
+
+        tk = Tokenizer(AutoTokenizer.from_pretrained(ckpt.tokenizer))
+    encoder, head, type_emb, scorer = load_model(ckpt)
     depth = len(encoder.layers)
     probe_layers = sorted({0, depth // 3, (2 * depth) // 3, depth - 1})
     corpus = json.loads(CORPUS.read_text(encoding="utf-8"))
@@ -241,16 +333,20 @@ def run(model_id: str, limit: int | None) -> dict[str, bytes]:
         if (n + 1) % 25 == 0:
             print(f"  {n + 1}/{len(requests)}", file=sys.stderr, flush=True)
 
-    reference = {"kind": "laya-reference", "model": model_id,
-                 "implementation": "Laya DecisionModel rebuilt in PyTorch (FP32, CPU, one thread, batch of one) from the pinned F16 weights, framed as Chrome's laya backend",
+    implementation = ("Laya DecisionModel rebuilt in PyTorch (FP32, CPU, one thread, batch of one) from the synthetic "
+                      "checkpoint's F16 weights (R-01), framed as Chrome's laya backend" if ckpt.synthetic else
+                      "Laya DecisionModel rebuilt in PyTorch (FP32, CPU, one thread, batch of one) from the pinned F16 weights, framed as Chrome's laya backend")
+    reference = {"kind": "laya-reference", "model": model_id, "synthetic": ckpt.synthetic,
+                 "implementation": implementation,
                  "maxSeqLen": max_seq_len, "temperature": temperature, "nearTieMargin": NEAR_TIE, "requests": out}
     files = {"reference.json": dumps(reference).encode("utf-8"),
              "layers.json": dumps({"kind": "laya-layers", "model": model_id, "probeRows": PROBE_ROWS, "requests": layers}).encode("utf-8")}
     count = lambda key: sum(1 for o in out if o[key])  # noqa: E731
     lengths = [len(o["ids"]) for o in out]
-    manifest = {"kind": "laya-fixtures-manifest", "model": model_id, "repo": entry["repo"], "revision": entry["revision"],
-                "weightsSha256": entry["files"][folder + "model.safetensors"]["sha256"],
-                "tokenizerSha256": entry["files"][folder + "tokenizer/tokenizer.json"]["sha256"],
+    manifest = {"kind": "laya-fixtures-manifest", "model": model_id,
+                **ckpt.provenance,
+                **({"synthetic": True} if ckpt.synthetic else {}),
+                "corpus": "tests/fixtures/corpus/corpus.json",
                 "command": f".venv/Scripts/python.exe -I tools/reference/laya.py --model {model_id}" + (f" --limit {limit}" if limit else ""),
                 "versions": {"python": platform.python_version(), "torch": torch.__version__, "transformers": transformers.__version__, "numpy": np.__version__},
                 "stats": {"requests": len(out), "tokens": [min(lengths), max(lengths)], "truncated": count("truncated"), "ties": count("tie"),

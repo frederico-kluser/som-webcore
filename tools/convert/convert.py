@@ -1,24 +1,18 @@
-"""Converts the pinned checkpoints into the engine's weight artifacts (activities K-02 and C-04).
+"""Converts the pinned Laya checkpoint into the engine's weight artifacts (activities K-02, C-04, R-02
+and A-07).
 
-    .venv/Scripts/python.exe -I tools/convert/convert.py                 # every variant of ts-ettin-17m
-    .venv/Scripts/python.exe -I tools/convert/convert.py --variant q8f16 # only the default artifact
-    .venv/Scripts/python.exe -I tools/convert/convert.py --model laya-multilingual --variant q8
+    .venv/Scripts/python.exe -I tools/convert/convert.py --model laya-multilingual --variant q8   # the catalog's Laya
 
 Variants (ROADMAP §6.2, decision 2: FP16 weights, 8-bit embeddings, arithmetic in f32):
 
-  f32    every tensor in F32, as published (the parity baseline)
-  f16    the matrices (embedding table, Wqkv, Wo, Wi, mlp.Wo) in F16; norms and the decision head in F32
-  q8f16  the default artifact: the embedding table in 8 bits, symmetric, one F16 scale per block of
-         32 values of a row (round(x / s), s = f16(max|x| / 127)); the other matrices in F16; norms
-         and the head in F32
-  q8     the embedding table and every encoder layer matrix in 8 bits, the same way (each with its
-         F16 `<name>_scale`); norms in F32
+  q8     the embedding table and every encoder layer matrix in 8 bits, symmetric, one F16 scale per
+         block of 32 values of a row (round(x / s), s = f16(max|x| / 127)); norms in F32
 
-Laya (laya-multilingual): only q8 — the original is the published F16 file, which the
-engine reads as it is. The decision head stays as published (its matrices and the type embedding in
-F16); its vectors go to F32, so every tensor keeps the 4-byte grid (the file's 2-byte scorer bias
-would not). The artifact of each Laya model goes to its own folder: the two share a repository and
-a revision.
+The product has one model, the multilingual Laya (ADR 0014/0015), and the engine reads the published
+F16 file as it is; the converter exists for the versions the quantisation analysis of R-02 may choose
+and that A-07 would deliver. The decision head stays as published (its matrices and the type embedding
+in F16); its vectors go to F32, so every tensor keeps the 4-byte grid (the file's 2-byte scorer bias
+would not). The artifact goes to the model's own folder inside the shared repository/revision.
 
 The container is safetensors (8-byte little-endian header length, a JSON header, raw little-endian
 data): a standard any tool reads, and that the engine reads as a stream (the header first, then
@@ -49,9 +43,7 @@ FORMAT = "som-weights"
 FORMAT_VERSION = 0
 Q8_BLOCK = 32
 MANIFEST_BLOCK = 4 * 1024 * 1024
-VARIANTS = ("f32", "f16", "q8f16", "q8")
-# What a run without --variant writes for TS-Ettin (the CI's artifacts); q8 only when asked.
-DEFAULT_VARIANTS = ("f32", "f16", "q8f16")
+VARIANTS = ("q8",)
 MATRICES = ("attn.Wqkv.weight", "attn.Wo.weight", "mlp.Wi.weight", "mlp.Wo.weight")
 EMBEDDINGS = "encoder.embeddings.tok_embeddings.weight"
 
@@ -129,8 +121,9 @@ def convert(entry: dict, variant: str) -> tuple[bytes, dict]:
     import numpy as np
     from safetensors.numpy import load, load_file
 
-    laya = is_laya(entry)
-    if laya and variant != "q8":
+    if not is_laya(entry):
+        raise OracleError(f"{entry['id']}: não é um Laya", "só o Laya está no catálogo (ADR 0014/0015)")
+    if variant != "q8":
         raise OracleError(f"{entry['id']}: a variante {variant} não existe para o Laya", "use --variant q8 (o original é o arquivo publicado)")
     weights = weights_file(entry)
     directory = model_dir(entry, (weights,))
@@ -144,16 +137,8 @@ def convert(entry: dict, variant: str) -> tuple[bytes, dict]:
             q, scale = quantize_q8(value)
             tensors[name] = q
             tensors[name + "_scale"] = scale
-        elif laya:
-            tensors[name] = value if value.ndim >= 2 else value.astype(np.float32)
-        elif variant == "f32" or not is_matrix(name):
-            tensors[name] = value.astype(np.float32)
-        elif variant == "q8f16" and name == EMBEDDINGS:
-            q, scale = quantize_q8(value)
-            tensors[name] = q
-            tensors[name + "_scale"] = scale
         else:
-            tensors[name] = value.astype(np.float16)
+            tensors[name] = value if value.ndim >= 2 else value.astype(np.float32)
     for name, value in tensors.items():
         if value.nbytes % 4:
             raise OracleError(f"{name} tem {value.nbytes} bytes, não múltiplo de 4", "o leitor escreve na GPU em palavras de 4 bytes")
@@ -193,20 +178,20 @@ def output_dir(entry: dict) -> Path:
     from common import cache_dir
 
     base = cache_dir() / "derived" / entry["repo"] / entry["revision"] / "som"
-    return base / entry["id"] if is_laya(entry) else base
+    return base / entry["id"]
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", default="ts-ettin-17m", help="id em models/catalog.json")
-    parser.add_argument("--variant", choices=VARIANTS, action="append", help="variante (padrão: todas)")
+    parser.add_argument("--model", default="laya-multilingual", help="id em models/catalog.json")
+    parser.add_argument("--variant", choices=VARIANTS, action="append", help="variante (padrão: q8)")
     parser.add_argument("--out", type=Path, help="pasta de saída (padrão: o cache de modelos, em derived/)")
     args = parser.parse_args(argv)
     try:
         entry = catalog_entry(args.model)
         target = args.out or output_dir(entry)
         target.mkdir(parents=True, exist_ok=True)
-        for variant in args.variant or (("q8",) if is_laya(entry) else DEFAULT_VARIANTS):
+        for variant in args.variant or VARIANTS:
             data, manifest = convert(entry, variant)
             (target / manifest["file"]).write_bytes(data)
             (target / f"{variant}.manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")

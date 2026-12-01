@@ -176,10 +176,9 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
       mark(`som:load:stored:${m.tier}`);
       const dev = await device();
       mark(`som:load:device:${m.tier}`);
-      const laya = m.format === 'laya';
       const [configBytes, tokBytes, tokConfigBytes, manifestBytes, agentBytes] = await Promise.all([
         store.bytes(m.files.config), store.bytes(m.files.tokenizer), store.bytes(m.files.tokenizerConfig), store.bytes(m.files.weights.manifest),
-        laya && m.files.agentConfig ? store.bytes(m.files.agentConfig) : null,
+        store.bytes(m.files.agentConfig),
       ]);
       const decoder = new TextDecoder();
       const config = JSON.parse(decoder.decode(configBytes));
@@ -207,7 +206,7 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
           // The device's band caps one sequence (C-08): the arena never takes the model past it.
           maxTokens: Math.min(m.maxTokens, m.bandTokens ?? Infinity),
           // Laya's decision head runs on the GPU, after the encoder (engine models/laya.js).
-          ...(laya ? { head: /** @type {const} */ ('laya') } : {}),
+          head: /** @type {const} */ ('laya'),
           ...(reader ? {
             embeddingRows: (/** @type {{ offset: number, rowBytes: number, rows: number, scale: { offset: number, rowBytes: number } | null }} */ table) => {
               const bytes = table.rows * (table.rowBytes + (table.scale ? table.scale.rowBytes : 0));
@@ -227,17 +226,11 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
       reader?.release();
       mark(`som:load:weights:${m.tier}`);
       const tokenizer = new Tokenizer(JSON.parse(decoder.decode(tokBytes)), JSON.parse(decoder.decode(tokConfigBytes)));
-      let model;
-      if (laya) {
-        if (!agentBytes) throw new TypeError(`catalog: ${m.id} (laya) has no agentConfig`);
-        // Chrome frames the question within the model's longest sequence (maxSeqLen); the engine runs
-        // at most encoder.maxTokens, which WebGPU's default limits may set lower (6,393 for Laya).
-        const codec = new engine.LayaCodec(JSON.parse(decoder.decode(agentBytes)), tokenizer, { maxSeqLen: m.maxTokens, maxTokens: loaded.encoder.maxTokens });
-        model = engine.createLayaModel({ codec, encoder: loaded.encoder });
-      } else {
-        const codec = new engine.TsEttinCodec(config, tokenizer, loaded.encoder.maxTokens);
-        model = engine.createTsEttinModel({ codec, head: new engine.TsEttinHead(loaded.extra, spec.H), encoder: loaded.encoder });
-      }
+      if (!agentBytes) throw new TypeError(`catalog: ${m.id} (laya) has no agentConfig`);
+      // Chrome frames the question within the model's longest sequence (maxSeqLen); the engine runs
+      // at most encoder.maxTokens, which WebGPU's default limits may set lower (6,393 for Laya).
+      const codec = new engine.LayaCodec(JSON.parse(decoder.decode(agentBytes)), tokenizer, { maxSeqLen: m.maxTokens, maxTokens: loaded.encoder.maxTokens });
+      const model = engine.createLayaModel({ codec, encoder: loaded.encoder });
       if (gone.has(dev)) {
         // The device was lost while the model loaded: its buffers are gone with it.
         try {

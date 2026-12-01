@@ -14,7 +14,7 @@
 2. **Baseline primeiro.** Antes de otimizar, mede-se a alternativa que já existe (ONNX Runtime Web com o mesmo modelo, na mesma máquina). “Mais rápido” sem baseline não é uma afirmação — é uma esperança.
 3. **Paridade antes de velocidade.** Um kernel só é otimizado depois de estar numericamente certo, e continua certo depois de otimizado. A suíte de paridade é o contrato.
 4. **Um risco de cada vez.** Cada passo introduz uma única novidade sobre uma base já validada: modelo novo *ou* kernel novo *ou* quantização nova *ou* navegador novo — nunca dois ao mesmo tempo.
-5. **O menor modelo primeiro.** Tudo é provado no degrau de 17M antes de subir. Bugs custam menos onde o ciclo de teste é de segundos.
+5. **O modelo de teste primeiro.** O que se prova no motor roda antes no Laya sintético de teste, de 1,9 MB e semente fixa (`R-01`, [ADR 0015](adr/0015-sem-modelos-pequenos.md)). Bugs custam menos onde o ciclo de teste é de segundos; o modelo de produto, de 644 MB, não entra na CI de cada PR.
 6. **Padrão antes de produto.** Superfície pública nasce de RFC, é pequena e tem forma de polyfill. Se uma escolha só faz sentido para o nosso motor, ela não vai para a API.
 7. **Decisão reversível, registro permanente.** Escolhas mudam; o porquê de cada uma fica em ADR. Portões podem mandar pivotar sem que isso seja um fracasso.
 8. **Honestidade sobre limites.** Degradação é explícita, erros são tipados, o que não foi verificado está escrito como não verificado.

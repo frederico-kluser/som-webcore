@@ -14,17 +14,18 @@ const sha = (/** @type {string} */ c) => c.repeat(64);
 const file = (/** @type {string} */ url, /** @type {number} */ size, /** @type {string} */ c) => ({ url, size, sha256: sha(c) });
 const model = (/** @type {string} */ id, /** @type {number} */ rank, /** @type {string} */ category = 'permissive', /** @type {number} */ weights = 1000) => ({
   id,
-  tier: `${id}/q8f16`,
-  format: 'ts-ettin',
+  tier: `${id}/original`,
+  format: 'laya',
   languages: ['en'],
   license: { spdx: 'Apache-2.0', category },
   maxTokens: 8192,
   rank,
   files: {
     config: file(`${id}/config.json`, 10, 'a'),
+    agentConfig: file(`${id}/rl_agent_config.json`, 15, 'f'),
     tokenizer: file(`${id}/tokenizer.json`, 20, 'b'),
     tokenizerConfig: file(`${id}/tokenizer_config.json`, 5, 'c'),
-    weights: { ...file(`${id}/q8f16.safetensors`, weights, 'd'), manifest: file(`${id}/q8f16.manifest.json`, 7, 'e') },
+    weights: { ...file(`${id}/model.safetensors`, weights, 'd'), manifest: file(`${id}/original.manifest.json`, 7, 'e') },
   },
 });
 const catalog = { schemaVersion: 1, models: [model('big', 3), model('small', 1), model('mid', 2, 'non-commercial')] };
@@ -32,18 +33,17 @@ const catalog = { schemaVersion: 1, models: [model('big', 3), model('small', 1),
 test('the catalog resolves URLs against its own URL and checks every file', async () => {
   const fetcher = /** @type {typeof fetch} */ (async (url) => new Response(JSON.stringify(catalog), { status: String(url).endsWith('/models/catalog.json') ? 200 : 404 }));
   const models = await loadCatalog('https://example.test/models/catalog.json', fetcher);
-  assert.equal(models[0].files.weights.url, 'https://example.test/models/big/q8f16.safetensors');
-  assert.equal(downloadBytes(models[1]), 10 + 20 + 5 + 1000 + 7);
+  assert.equal(models[0].files.weights.url, 'https://example.test/models/big/model.safetensors');
+  assert.equal(downloadBytes(models[1]), 10 + 15 + 20 + 5 + 1000 + 7);
   await assert.rejects(loadCatalog('https://example.test/none.json', fetcher), /HTTP 404/);
   await assert.rejects(loadCatalog({ schemaVersion: 2, models: [] }), /schemaVersion 1/);
   await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...model('x', 1), files: {} }] }), /needs url, size and sha256/);
 });
 
-test('a Laya entry carries its agent config (temperatures) and absolute URLs stay as given', async () => {
+test('a catalog entry is a Laya: its agent config (temperatures) is required and absolute URLs stay as given', async () => {
   const laya = {
     ...model('laya-en', 4, 'permissive', 842609210),
     tier: 'laya-en/original',
-    format: 'laya',
     files: {
       ...model('laya-en', 4).files,
       agentConfig: file('https://huggingface.co/convaiinnovations/laya/resolve/abc/rl_agent_config.json', 745, 'f'),
@@ -58,8 +58,8 @@ test('a Laya entry carries its agent config (temperatures) and absolute URLs sta
   const without = /** @type {Record<string, unknown>} */ ({ ...laya.files });
   delete without.agentConfig;
   await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...laya, files: without }] }), /agentConfig needs url, size and sha256/);
-  await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...laya, format: 'gguf' }] }), /format gguf; this version reads ts-ettin, laya/);
-  // capability picks the largest rank: Laya over the TS-Ettin tiers.
+  await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...laya, format: 'gguf' }] }), /format gguf; this version reads laya/);
+  // capability picks the largest rank, speed the smallest, among the fabricated Laya tiers.
   const all = await loadCatalog({ schemaVersion: 1, models: [...catalog.models, laya] });
   assert.equal(pickTier(all, { preference: 'capability', resident: [], licenses: ['permissive'] })?.id, 'laya-en');
   assert.equal(pickTier(all, { preference: 'speed', resident: [], licenses: ['permissive'] })?.id, 'small');
@@ -88,7 +88,7 @@ test('preference picks the tier, inside the licence policy and the download budg
   assert.equal(pick({ preference: 'speed' }), 'small');
   assert.equal(pick({ preference: 'capability' }), 'big');
   assert.equal(pick({ preference: 'auto' }), 'small');
-  assert.equal(pick({ preference: 'auto', resident: ['big/q8f16'] }), 'big');
+  assert.equal(pick({ preference: 'auto', resident: ['big/original'] }), 'big');
   assert.equal(pick({ preference: 'capability', licenses: ['permissive', 'non-commercial'] }), 'big');
   assert.equal(pick({ preference: 'capability', downloadBudgetBytes: 500 }), null);
   assert.equal(pick({ preference: 'speed', licenses: ['custom'] }), null);
@@ -141,14 +141,14 @@ test('availability() goes downloadable → available, and one model serves every
   assert.equal(await DecisionModel.availability({ ...schema, preference: 'capability' }), 'downloadable');
   const sessions = [];
   for (let i = 0; i < 20; i += 1) sessions.push(await DecisionModel.create(schema));
-  assert.deepEqual(fake.calls, ['load small/q8f16'], 'one load for twenty create()');
+  assert.deepEqual(fake.calls, ['load small/original'], 'one load for twenty create()');
   assert.equal(await DecisionModel.availability(schema), 'available');
   const r = await sessions[0].decide('text');
   assert.equal(r.q.label, 'true');
   assert.ok(Math.abs(r.q.probabilities.true - 0.7) < 1e-6);
   for (const s of sessions) s.destroy();
   await new Promise((r) => setTimeout(r, 0)); // the unload runs right after the last destroy(), in a microtask
-  assert.deepEqual(fake.calls, ['load small/q8f16', 'unload small/q8f16'], 'the last destroy() unloads');
+  assert.deepEqual(fake.calls, ['load small/original', 'unload small/original'], 'the last destroy() unloads');
   resetConfig();
 });
 
@@ -163,7 +163,7 @@ test('a first request in Portuguese waits for the catalog and gets the multiling
   const schema = { expectedInputs: [{ type: /** @type {const} */ ('text'), languages: ['pt'] }], questions: [{ id: 'q', type: /** @type {const} */ ('boolean'), prompt: 'É?' }] };
   // The very first call: the catalog has not been read yet, and English is not the answer.
   const session = await DecisionModel.create(schema);
-  assert.deepEqual(fake.calls, ['load multi/q8f16']);
+  assert.deepEqual(fake.calls, ['load multi/original']);
   session.destroy();
   resetConfig();
 });
