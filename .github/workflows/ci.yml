@@ -151,6 +151,17 @@ jobs:
           node examples/test-bundlers.mjs --browser stable --timeout 300
           --flags "--headless=new --no-sandbox --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-features=Vulkan --use-angle=swiftshader"
 
+      # A demo local (R-05): `npm run playground` com o Laya sintético, no Chrome do runner em
+      # SwiftShader. O teste sobe o servidor (localhost em HTTP, rede em HTTPS com a CA local), confere
+      # o QR code no terminal e na página, baixa o modelo do cache local sem nenhuma requisição externa
+      # e decide no worker da biblioteca; o modelo de produto (644 MB) fica para os testes locais.
+      - name: Playground local (Chrome, Laya sintético)
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: >-
+          node examples/playground/test/local.mjs --model synthetic --timeout 300
+          --flags "--headless=new --no-sandbox --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-features=Vulkan --use-angle=swiftshader"
+
   build:
     name: build
     runs-on: ubuntu-latest
