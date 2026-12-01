@@ -253,6 +253,7 @@ const defaultActivation = () => /** @type {any} */ (globalThis).navigator?.userA
  * @typedef {object} ClassOptions
  * @property {() => boolean} [hasActivation] transient user activation (default: navigator.userActivation.isActive)
  * @property {ReturnType<typeof import('./fallback.js').createFallback>} [fallback] the step-down state (A-04; default: the page's, over localStorage, Web Locks and IndexedDB)
+ * @property {ReturnType<typeof import('./progress.js').createDownloadProgress>} [progress] the download-progress registry of RFC-0006, fed by the backend and readable from the exports
  */
 
 /**
@@ -286,6 +287,23 @@ export function createDecisionModelClass(backend, classOptions = {}) {
 
   /** The languages the backend's models cover, once its catalog is known. */
   const languagesOf = async () => (backend.languagesOf ? backend.languagesOf(getConfig()) : backend.languages);
+
+  // RFC-0006: the download-progress exports consult the same choice as availability(), over the
+  // catalog already loaded (a consult never fetches one) and with the same options and validation.
+  classOptions.progress?.bind({
+    catalogLoaded: () => /** @type {any} */ (backend).catalogLoaded === true,
+    languages: () => backend.languages,
+    selectedCached: async (opts, tags) => (typeof (/** @type {any} */ (backend)).cachedSelect === 'function'
+      ? /** @type {any} */ (backend).cachedSelect({
+        preference: opts.preference,
+        devTrialBackend: opts.devTrialBackend,
+        languages: [...new Set(tags.map((tag) => tag.split('-')[0].toLowerCase()))],
+        resident: [...hosts.values()].filter((h) => h.loaded).map((h) => h.tier),
+        exclude: [...(await demoted())],
+        config: getConfig(),
+      })
+      : null),
+  });
 
   /**
    * @param {ReturnType<typeof convertOptions>} opts

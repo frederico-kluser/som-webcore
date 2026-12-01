@@ -45,7 +45,12 @@ export interface DecisionBackend {
    * the local cache (no network needed), "downloadable" when it fits the device and the policy but
    * is not cached, "downloading" while a download runs, "unavailable" when nothing fits.
    */
-  select(request: SelectRequest): Promise<{ tier: string; availability: Availability }>;
+  select(request: SelectRequest): Promise<{ tier: string; availability: Availability; model?: string; bytes?: number }>;
+  /**
+   * The same choice over the catalog already loaded, for the RFC-0006 download-progress consult: a
+   * consult must never fetch the catalog. Null when it has not been loaded yet.
+   */
+  cachedSelect?(request: SelectRequest): Promise<{ tier: string; availability: Availability; model?: string; bytes?: number } | null>;
   /** Loads one tier; called once per page and tier, again only after an unload. */
   load(request: { tier: string; onProgress: (fraction: number) => void }): Promise<LoadedModel>;
 }
