@@ -5,6 +5,17 @@
 > segue-as SEM precisar de invocar a skill. Os comandos abaixo vivem na instalação da
 > skill (`C:/Users/kluse/.dsh/skills/opensource-project`) e são suficientes para todo o ciclo de vida.
 
+## Regra máxima do projeto (do dono, 2026-12-01) — acima de todas as outras prioridades
+
+**O objetivo é rodar no navegador modelos como o Laya e o LFM3. A latência não é o critério que manda: até 1 segundo por decisão é aceitável.**
+
+- Ao escolher o que fazer, ao planejar e ao medir, a primeira pergunta é: **o modelo X roda certo no navegador, em até 1 s por decisão?**
+- Nunca descarte nem rebaixe um modelo mais forte por ser mais lento que as metas antigas de latência (os 150 ms do `GT`, do `G1` e da `A-03`) se ele ficar em até 1 s por decisão.
+- A correção não se afrouxa: paridade com a referência de cada modelo, pesos conferidos por SHA-256, nenhuma rede durante `decide()`.
+- **Laya**: o modelo de decisão do Google (ModernBERT com cabeça de decisão; variantes em inglês e multilíngue). **LFM3**: a família da Liquid AI (LFM3-1.7B, decodificador híbrido de convoluções curtas e atenção). Detalhes e consequências: [ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md).
+
+As regras operacionais abaixo (merge, nomes de ramificação, commits, gates) continuam valendo: a regra máxima diz **o que** construir; elas dizem **como**.
+
 <!-- oss:merge-policy:begin -->
 ## Política de integração: merge, nunca rebase
 
