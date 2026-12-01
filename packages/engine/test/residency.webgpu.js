@@ -69,7 +69,7 @@ test('the residency of TS-Ettin-17M (q8f16) is what the encoder allocates', { ti
   mdl.unload();
 });
 
-for (const id of ['laya-en', 'laya-multilingual']) test(`the residency of ${id} is what the encoder allocates`, { timeout: 900_000 }, async (t) => {
+for (const id of ['laya-multilingual']) test(`the residency of ${id} is what the encoder allocates`, { timeout: 900_000 }, async (t) => {
   const entry = catalogEntry(id);
   const folder = /** @type {string} */ (Object.keys(entry.files).find((n) => n.endsWith('rl_agent_config.json'))).slice(0, -'rl_agent_config.json'.length);
   const dir = join(modelCache(), entry.repo, entry.revision, folder);

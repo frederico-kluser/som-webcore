@@ -119,7 +119,7 @@ if (mode === 'dead-tab') {
   const [url, file] = rest;
   const key = 'som-webcore:loading:mx00000000-ended00';
   console.log('left behind:', await evaluate(probe, `(async () => {
-    localStorage.setItem(${JSON.stringify(key)}, JSON.stringify({ tier: 'laya-en/original', at: Date.now() - 60000, hidden: false }));
+    localStorage.setItem(${JSON.stringify(key)}, JSON.stringify({ tier: 'laya-multilingual/original', at: Date.now() - 60000, hidden: false }));
     await new Promise((resolve) => {
       const r = indexedDB.open('som-webcore', 1);
       r.onupgradeneeded = () => r.result.createObjectStore('loads-ended');

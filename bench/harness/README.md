@@ -41,7 +41,7 @@ node bench/spike-mobile/run-desktop.mjs ... --extension <pasta> --extension-stor
 node bench/spike-mobile/run-firefox.mjs --fresh --profile <pasta> --click "#go" --result <nome> --url "http://localhost:8381/harness/?engine=core-som&name=<nome>"
 
 # a paridade de uma execução contra o oráculo dos modelos dela
-python3 bench/harness/parity.py bench/results/<nome>.json ts-ettin-17m laya-en laya-multilingual
+python3 bench/harness/parity.py bench/results/<nome>.json ts-ettin-17m laya-multilingual
 
 # laboratório de aparelho, perfil harness, no emulador (ADR 0007)
 node bench/spike-mobile/lab/run-lab-android.mjs --perfil harness --package org.chromium.chrome --flags "..."

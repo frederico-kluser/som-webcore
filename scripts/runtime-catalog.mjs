@@ -38,14 +38,14 @@ const models = source.models.map((/** @type {any} */ m) => {
   const pinned = (/** @type {string} */ name, where = dir) => ({ url: `${where}/${name}`, size: m.files[name].size, sha256: m.files[name].sha256 });
   const agentKey = Object.keys(m.files).find((name) => name.endsWith('rl_agent_config.json'));
   if (agentKey) {
-    // The checkpoint's folder in the repository: "" (laya-en) or "multilingual/" (laya-multilingual).
+    // The checkpoint's folder in the repository: "multilingual/" for laya-multilingual.
     const folder = agentKey.slice(0, -'rl_agent_config.json'.length);
     // Laya: the engine reads the file as published (F16), so the weights are the pinned file itself —
     // from its source on the site (842 MB do not fit GitHub Pages; Hugging Face serves it with CORS and
     // Range), from the model cache on the bench server. Only the block manifest is this project's
     // (tools/convert/manifest.py, committed under models/manifests/).
     const from = layout === 'site' ? `https://huggingface.co/${m.repo}/resolve/${m.revision}` : dir;
-    // Per model: laya-en and laya-multilingual share a repository and a revision (tools/convert/manifest.py).
+    // Per model: two checkpoints can share a repository and a revision (tools/convert/manifest.py).
     const manifestDir = layout === 'site' ? artifactDir : `${artifactDir}/${m.id}`;
     const manifestBytes = readFileSync(join(ROOT, 'models', 'manifests', m.id, m.revision, 'original.manifest.json'));
     return {

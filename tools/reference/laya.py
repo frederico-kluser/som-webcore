@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""The Laya oracle (`laya-en`): PyTorch FP32 answers of the pinned Laya checkpoint on the golden corpus
+"""The Laya oracle (`laya-multilingual`): PyTorch FP32 answers of the pinned Laya checkpoint on the golden corpus
 of the P-04, framed exactly as Chrome's `laya` backend frames a Decisions API query — the reference for
 the engine's port of Laya (ADR 0011).
 
-    .venv/Scripts/python.exe -I tools/reference/laya.py            # writes tests/fixtures/laya-en/
+    .venv/Scripts/python.exe -I tools/reference/laya.py            # writes tests/fixtures/laya-multilingual/
     .venv/Scripts/python.exe -I tools/reference/laya.py --check    # regenerates in memory, compares byte for byte
     .venv/Scripts/python.exe -I tools/reference/laya.py --limit 20 # the first 20 valid requests (a quick look)
-    .venv/Scripts/python.exe -I tools/reference/laya.py --model laya-multilingual   # tests/fixtures/laya-multilingual/
 
 The network is Laya's own `DecisionModel` (rl_common.py at the pinned revision, Apache-2.0,
 convaiinnovations), rebuilt here from what the revision publishes and never imported — code downloaded
@@ -48,13 +47,13 @@ from common import (DEFAULT_SCORE_LABELS, FIXTURES, OracleError, catalog_entry, 
                     dumps, margin, model_dir, sha256_bytes)
 
 CORPUS = FIXTURES / "ts-ettin-17m" / "corpus.json"
-MODELS = ("laya-en", "laya-multilingual")
+MODELS = ("laya-multilingual",)  # the only Laya of the catalog; the English checkpoint left it (ADR 0014)
 FILES = ["encoder/config.json", "rl_agent_config.json", "tokenizer/tokenizer.json", "tokenizer/tokenizer_config.json", "model.safetensors"]
 NEAR_TIE = 0.01
 
 
 def prefix_of(entry: dict) -> str:
-    """Where the checkpoint sits in the repository: "" (laya-en) or "multilingual/"."""
+    """Where the checkpoint sits in the repository: "multilingual/" for laya-multilingual."""
     name = next(n for n in entry["files"] if n.endswith("rl_agent_config.json"))
     return name[: -len("rl_agent_config.json")]
 
@@ -252,7 +251,7 @@ def run(model_id: str, limit: int | None) -> dict[str, bytes]:
     manifest = {"kind": "laya-fixtures-manifest", "model": model_id, "repo": entry["repo"], "revision": entry["revision"],
                 "weightsSha256": entry["files"][folder + "model.safetensors"]["sha256"],
                 "tokenizerSha256": entry["files"][folder + "tokenizer/tokenizer.json"]["sha256"],
-                "command": ".venv/Scripts/python.exe -I tools/reference/laya.py" + ("" if model_id == "laya-en" else f" --model {model_id}") + (f" --limit {limit}" if limit else ""),
+                "command": f".venv/Scripts/python.exe -I tools/reference/laya.py --model {model_id}" + (f" --limit {limit}" if limit else ""),
                 "versions": {"python": platform.python_version(), "torch": torch.__version__, "transformers": transformers.__version__, "numpy": np.__version__},
                 "stats": {"requests": len(out), "tokens": [min(lengths), max(lengths)], "truncated": count("truncated"), "ties": count("tie"),
                           "nearTies": count("nearTie"), "byType": {k: sum(1 for o in out if o["qtype"] == v) for k, v in LAYA_QTYPE.items()}},
@@ -263,7 +262,7 @@ def run(model_id: str, limit: int | None) -> dict[str, bytes]:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", choices=MODELS, default="laya-en", help="o checkpoint (padrão: laya-en)")
+    parser.add_argument("--model", choices=MODELS, default=MODELS[0], help="o checkpoint (padrão: %(default)s)")
     parser.add_argument("--check", action="store_true", help="regenera em memória e compara com os arquivos")
     parser.add_argument("--limit", type=int, help="só as N primeiras requisições válidas")
     args = parser.parse_args(argv)
