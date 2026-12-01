@@ -44,7 +44,12 @@ O catálogo padrão traz três modelos. A aplicação não escolhe modelo pelo n
 - O modelo escolhido cobre todos os idiomas pedidos; se nenhum cobre, `availability()` responde `"unavailable"`.
 - O Laya é o modelo de decisão que o Chrome usa no backend `laya` da Decisions API; a biblioteca o enquadra como o Chrome ([relatório](../../docs/reports/laya-no-navegador.md)). Os arquivos vêm do Hugging Face, na revisão fixada no catálogo, e são conferidos por SHA-256 — os pesos, bloco a bloco, antes da GPU. Arquivos grandes ficam guardados em partes.
 - Uma decisão do Laya leva de dezenas de milissegundos (GPU dedicada) a alguns segundos (GPU integrada, textos longos): a latência é medida e publicada, não limita o modelo ([ADR 0011](../../docs/adr/0011-regra-maxima-laya-e-lfm3.md)).
-- Um download servindo todos os sites, quando o navegador permitir, está em desenvolvimento ([ADR 0012](../../docs/adr/0012-modelo-compartilhado-entre-sites.md)).
+- **Um download serve todos os sites, quando o navegador permitir** ([ADR 0012](../../docs/adr/0012-modelo-compartilhado-entre-sites.md), [relatório](../../docs/reports/armazenamento-compartilhado.md)). A ordem é esta:
+  1. o armazenamento deste site;
+  2. se os pesos ainda não estão aqui, o armazenamento compartilhado entre sites (`navigator.crossOriginStorage`, a Cross-Origin Storage), procurado pela SHA-256 do catálogo;
+  3. a rede.
+
+  Depois de baixar pela rede e carregar o modelo, a biblioteca oferece os pesos ao armazenamento compartilhado, para o próximo site. Só os pesos são procurados, e só quando faltam: o navegador limita as consultas entre sites. Uma falta, uma recusa ou uma resposta que demora são a rede, como sempre. A API ainda é uma proposta: hoje existe numa extensão (*polyfill*), e sem ela nada muda.
 
 ## Configuração
 
@@ -59,7 +64,7 @@ O catálogo padrão traz três modelos. A aplicação não escolhe modelo pelo n
 
 ## Privacidade e integridade
 
-O texto e as perguntas não saem do aparelho; a única requisição é o download do modelo, uma vez, guardado no navegador. Nenhuma requisição de rede durante `decide()` (teste automatizado em [`examples/decision-demo/test/no-network.mjs`](../../examples/decision-demo/test/no-network.mjs)). Os arquivos do modelo são conferidos por SHA-256 — os pesos, bloco a bloco, antes de chegar à GPU.
+O texto e as perguntas não saem do aparelho; a única requisição é o download do modelo, uma vez, guardado no navegador. Nenhuma requisição de rede durante `decide()` (teste automatizado em [`examples/decision-demo/test/no-network.mjs`](../../examples/decision-demo/test/no-network.mjs)). Os arquivos do modelo são conferidos por SHA-256 — os pesos, bloco a bloco, antes de chegar à GPU. Com o armazenamento compartilhado, a biblioteca só consulta e oferece o hash público dos pesos de um modelo do catálogo: nenhum identificador novo passa entre sites, e o navegador conta e limita as consultas. Os pesos que vêm de lá passam pela mesma conferência bloco a bloco que os da rede.
 
 ## Licença
 

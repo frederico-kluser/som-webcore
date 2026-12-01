@@ -19,6 +19,12 @@
 // --no-memory do not sample the browser's processes (by default: RSS of the browser, GPU and renderer
 //             processes of this profile every 500 ms and, on macOS, their phys_footprint every 2 s,
 //             in the result as desktopMemory — desktop-memory.mjs)
+// --extension an unpacked extension to load before the page opens (the Cross-Origin Storage polyfill,
+//             A-11). Branded Chrome ignores --load-extension since 137, so it goes through the DevTools
+//             pipe (Extensions.loadUnpacked, with --enable-unsafe-extension-debugging); the page then
+//             opens in a new tab, after the extension's content scripts are registered
+// --extension-storage  JSON set in the extension's chrome.storage.local first, from its options page
+//             (e.g. '{"workerPatchEnabled":true}': the polyfill reaches workers only with it)
 
 import { spawn } from "node:child_process";
 import { existsSync, rmSync, statSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -171,6 +177,47 @@ async function closeBrowser() {
   } catch { /* already closed */ }
 }
 
+/**
+ * Through the DevTools pipe (fd 3 out, fd 4 in; messages end in NUL): loads the unpacked extension,
+ * sets its chrome.storage.local from its options page when asked, then opens the page in a new tab.
+ * @param {import("node:child_process").ChildProcess} proc @param {string} dir @param {string | undefined} storage @param {string} page
+ */
+async function loadExtensionThenOpen(proc, dir, storage, page) {
+  const out = /** @type {import("node:stream").Writable} */ (proc.stdio[3]);
+  const inp = /** @type {import("node:stream").Readable} */ (proc.stdio[4]);
+  let buffer = "";
+  let next = 0;
+  const waiting = new Map();
+  inp.on("data", (d) => {
+    buffer += d.toString();
+    for (let i = buffer.indexOf("\0"); i >= 0; i = buffer.indexOf("\0")) {
+      const message = JSON.parse(buffer.slice(0, i));
+      buffer = buffer.slice(i + 1);
+      if (message.id && waiting.has(message.id)) {
+        waiting.get(message.id)(message);
+        waiting.delete(message.id);
+      }
+    }
+  });
+  const send = (method, params = {}, sessionId) => new Promise((done) => {
+    next += 1;
+    waiting.set(next, done);
+    out.write(JSON.stringify({ id: next, method, params, ...(sessionId ? { sessionId } : {}) }) + "\0");
+  });
+  const loaded = await send("Extensions.loadUnpacked", { path: resolve(dir) });
+  if (!loaded.result?.id) fail(`a extensão não carregou: ${JSON.stringify(loaded.error ?? loaded)}`, "confira a pasta e a versão do navegador (Extensions.loadUnpacked)");
+  console.log(`extension ${loaded.result.id} loaded from ${dir}`);
+  if (storage) {
+    const { result: { targetId } } = await send("Target.createTarget", { url: `chrome-extension://${loaded.result.id}/options.html` });
+    const { result: { sessionId } } = await send("Target.attachToTarget", { targetId, flatten: true });
+    await sleep(1000);
+    const set = await send("Runtime.evaluate", { expression: `chrome.storage.local.set(${storage}).then(() => true)`, awaitPromise: true, returnByValue: true }, sessionId);
+    if (set.result?.result?.value !== true) fail(`chrome.storage.local da extensão: ${JSON.stringify(set.result ?? set.error)}`, "confira o JSON de --extension-storage");
+    await send("Target.closeTarget", { targetId });
+  }
+  await send("Target.createTarget", { url: page });
+}
+
 const flags = [
   `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, "--no-first-run", "--no-default-browser-check",
   "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
@@ -186,14 +233,20 @@ if (flag("headless")) flags.push("--headless=new");
 const extra = opt("flags");
 if (extra) flags.push(...extra.split(/\s+/).filter(Boolean));
 
+const extension = opt("extension");
+if (extension) flags.push("--remote-debugging-pipe", "--enable-unsafe-extension-debugging");
+
 const before = mtime();
 console.log(`launch ${exe}\n  ${flags.join(" ")}\n  ${url}`);
 // The executable itself, also on macOS. Opened through LaunchServices (`open -a`), the browser runs
 // under its own privacy permissions and, with the profile on the Mac mini's external disk, stopped
 // before creating it (waiting for the removable-volume prompt, 2026-11-21); started directly from the
 // SSH session, it inherits the session's disk access and still opens a window on the Mac's desktop.
-const child = spawn(exe, [...flags, url], { stdio: "ignore", detached: false });
+const child = extension
+  ? spawn(exe, [...flags, "about:blank"], { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"], detached: false })
+  : spawn(exe, [...flags, url], { stdio: "ignore", detached: false });
 child.on("error", (e) => fail(`não foi possível abrir o navegador (${e.message})`, "confira o caminho"));
+if (extension) await loadExtensionThenOpen(child, extension, opt("extension-storage"), url);
 const sampler = flag("no-memory") ? null : startDesktopMemorySampler({ rootPid: child.pid });
 
 const collector = flag("console") ? await collectConsole().catch(() => null) : null;
