@@ -1,0 +1,68 @@
+{
+  "runtime": {
+    "package": "onnxruntime-web",
+    "version": "1.31.1",
+    "resolved": "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.1.tgz",
+    "integrity": "sha512-5GeH+bWQ+HxM10z7erGlsWqryrwMbSvm/1tkIsKTT48g0fI19VXVVC435t4t7VsPdSQeS7NmuZPXrQ73k82URw==",
+    "backends": {
+      "wasm": [
+        "ort.wasm.min.mjs",
+        "ort-wasm-simd-threaded.mjs",
+        "ort-wasm-simd-threaded.wasm"
+      ],
+      "webgpu": [
+        "ort.webgpu.min.mjs",
+        "ort-wasm-simd-threaded.asyncify.mjs",
+        "ort-wasm-simd-threaded.asyncify.wasm"
+      ]
+    },
+    "files": {
+      "ort.wasm.min.mjs": {
+        "size": 53725,
+        "sha256": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234"
+      },
+      "ort-wasm-simd-threaded.mjs": {
+        "size": 24738,
+        "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3"
+      },
+      "ort-wasm-simd-threaded.wasm": {
+        "size": 14848852,
+        "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+      },
+      "ort.webgpu.min.mjs": {
+        "size": 70742,
+        "sha256": "329cd956772397a1aedd668e911195d39afefb182f6fc14aafa4f08ac8d8f379"
+      },
+      "ort-wasm-simd-threaded.asyncify.mjs": {
+        "size": 53457,
+        "sha256": "59cf781530e1a16df2a291d78798e3ec1152467edaec402d6f9599d85047c302"
+      },
+      "ort-wasm-simd-threaded.asyncify.wasm": {
+        "size": 28747738,
+        "sha256": "ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"
+      }
+    }
+  },
+  "model": {
+    "id": "ts-ettin-17m",
+    "repo": "typestrict/TS-Ettin-17M",
+    "revision": "026af312e41d24a1126f8d927bb6314fc2d5f592",
+    "license": "apache-2.0",
+    "graphs": {
+      "fp32": {
+        "url": "/models/derived/typestrict/TS-Ettin-17M/026af312e41d24a1126f8d927bb6314fc2d5f592/model_fp32.onnx",
+        "size": 68381159,
+        "sha256": "4436653e6ba0c8c1377030cf458df65ce2f80a106ec5a98194070b30d9efd2c0",
+        "derivedBy": "bench/spike-mobile/reference/export_onnx.py",
+        "from": "typestrict/TS-Ettin-17M@026af312e41d24a1126f8d927bb6314fc2d5f592"
+      },
+      "q8emb32-f16": {
+        "url": "/models/derived/typestrict/TS-Ettin-17M/026af312e41d24a1126f8d927bb6314fc2d5f592/model_q8emb32_f16.onnx",
+        "size": 23368916,
+        "sha256": "05e9c448fb48b96b1db8905f6a7cd7e8233fb28ada97499ba34adfaa6f51eadb",
+        "derivedBy": "bench/spike-mobile/reference/requantize_onnx.py",
+        "from": "typestrict/TS-Ettin-17M@026af312e41d24a1126f8d927bb6314fc2d5f592"
+      }
+    }
+  }
+}
