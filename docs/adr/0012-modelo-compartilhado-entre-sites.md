@@ -37,3 +37,12 @@ O `DecisionModel` nativo do Chrome já tem esse comportamento por construção: 
 - A documentação da biblioteca (`packages/core/README.md`) passa a descrever a ordem de busca e o que depende do navegador.
 - Apoiar a padronização da COS (comentários no explainer, casos de uso com modelos de decisão) é contribuição externa: fica com o dono (`S-04`).
 - Se a COS mudar de forma ou de nome, ou se outra API ocupar o lugar dela, a decisão vale para a nova: o que o dono pediu é o comportamento — o primeiro site baixa, os outros reutilizam —, não uma API em particular.
+
+## Implementação (2026-12-01)
+
+A `A-11` foi feita sobre o armazenamento que a biblioteca já tem (Cache Storage em partes), sem esperar a `A-02`. Com o *polyfill* no Chrome Canary, o segundo site, noutra origem, carregou o Laya sem bytes de rede para os pesos e com paridade ([relatório](../reports/armazenamento-compartilhado.md)). Duas escolhas da implementação:
+
+- só os pesos são procurados, porque as consultas entre sites têm orçamento;
+- a oferta acontece depois de o modelo carregar. Os blocos já passaram pela conferência do motor, e a SHA-256 do arquivo inteiro é o navegador que confere, ao fechar a escrita.
+
+Entre sites de domínios diferentes, a proposta só deixa ver uma entrada se o hash estiver na Lista Pública de Hashes. Pôr o do Laya lá é contribuição externa, e fica com o dono.

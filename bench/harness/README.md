@@ -33,6 +33,10 @@ node bench/spike-mobile/run-android.mjs --package org.chromium.chrome \
   --flags "--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist" --port 8381 --click "#go" \
   --result <nome> --path "/harness/?engine=core-som&warm=200&sessions=20&name=<nome>"
 
+# com uma extensão carregada antes da página (o polyfill da Cross-Origin Storage, A-11). O Chrome de marca
+# ignora --load-extension desde o 137: o executor a carrega pelo pipe de depuração (Extensions.loadUnpacked)
+node bench/spike-mobile/run-desktop.mjs ... --extension <pasta> --extension-storage '{"workerPatchEnabled":true}'
+
 # laboratório de aparelho, perfil harness, no emulador (ADR 0007)
 node bench/spike-mobile/lab/run-lab-android.mjs --perfil harness --package org.chromium.chrome --flags "..."
 ```

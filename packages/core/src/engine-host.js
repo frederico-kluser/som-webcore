@@ -124,6 +124,9 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createSto
       models.set(m.tier, { model });
       mark(`som:load:done:${m.tier}`);
       onProgress(1);
+      // Weights this context downloaded go to the storage shared across sites, in the background
+      // (A-11): the next site that needs them finds them there instead of downloading.
+      void store.share?.(m).catch(() => false);
     },
 
     /**
@@ -159,9 +162,9 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createSto
       return entry ? { ...entry.model.stats } : null;
     },
 
-    /** Diagnostics: the store's counters (reads of a stored file that stopped and were resumed). */
+    /** Diagnostics: the store's counters (reads of a stored file that stopped and were resumed; the shared storage). */
     storeStats() {
-      return { stalls: store.stats?.stalls ?? 0 };
+      return { stalls: store.stats?.stalls ?? 0, shared: { ...(store.stats?.shared ?? {}) } };
     },
 
     /** Frees the model's GPU memory; compiled questions stay valid for the next load. @param {string} tier */

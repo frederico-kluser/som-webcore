@@ -219,3 +219,134 @@ test('a server that answers a range with the whole file is read once and split',
   assert.deepEqual(await readAll(await store.stream(m.files.weights)), weights);
 });
 
+
+/**
+ * The Cross-Origin Storage in memory (A-11): `files` by SHA-256; `mode` answers every lookup with a
+ * refusal (NotAllowedError) or never; writes are kept in `written` when the stream closes.
+ * @param {{ files?: Map<string, Uint8Array>, mode?: 'ok' | 'refuse' | 'hang' }} [o]
+ */
+function fakeShared({ files = new Map(), mode = 'ok' } = {}) {
+  const calls = /** @type {{ hash: string, create: boolean, origins: unknown }[]} */ ([]);
+  const written = /** @type {Map<string, Uint8Array>} */ (new Map());
+  return {
+    calls,
+    written,
+    async getFileHandle(/** @type {{ algorithm: string, value: string }} */ hash, /** @type {{ create?: boolean, origins?: unknown }} */ options = {}) {
+      calls.push({ hash: hash.value, create: !!options.create, origins: options.origins });
+      assert.equal(hash.algorithm, 'SHA-256');
+      if (mode === 'refuse') throw Object.assign(new Error('declined'), { name: 'NotAllowedError' });
+      if (mode === 'hang') return new Promise(() => {});
+      if (options.create) {
+        /** @type {Uint8Array[]} */
+        const chunks = [];
+        return {
+          async getFile() {
+            throw Object.assign(new Error('not written yet'), { name: 'NotAllowedError' });
+          },
+          async createWritable() {
+            return new WritableStream({
+              write(/** @type {Uint8Array} */ chunk) {
+                chunks.push(chunk);
+              },
+              close() {
+                written.set(hash.value, Uint8Array.from(chunks.flatMap((c) => Array.from(c))));
+              },
+            });
+          },
+        };
+      }
+      const data = files.get(hash.value);
+      if (!data) throw Object.assign(new Error('not found'), { name: 'NotFoundError' });
+      return {
+        async getFile() {
+          return new Blob([/** @type {Uint8Array<ArrayBuffer>} */ (data)]);
+        },
+        async createWritable() {
+          throw new Error('read only');
+        },
+      };
+    },
+  };
+}
+
+/** A model whose weights have their own SHA-256, so the shared storage keys them apart. @param {Uint8Array} weights */
+function sharedModel(weights) {
+  const { m, files } = modelWith(weights);
+  m.files.weights.sha256 = 'a'.repeat(64);
+  return { m, files };
+}
+
+test('weights the shared storage has come from it: no request for them, stored in parts here', async () => {
+  const weights = bytes(2500);
+  const { m, files } = sharedModel(weights);
+  const { fetcher, log } = server(files);
+  const cos = fakeShared({ files: new Map([[m.files.weights.sha256, weights]]) });
+  const store = createStore({ fetcher, cacheStorage: /** @type {any} */ (memoryCaches()), partBytes: 1000, crossOriginStorage: cos });
+  await store.download(m);
+  assert.ok(await store.has(m));
+  assert.deepEqual(log.filter((l) => l.includes('model')), [], 'no byte of the weights from the network');
+  assert.equal(log.length, 4, 'the small files still come from the network');
+  assert.deepEqual(cos.calls, [{ hash: m.files.weights.sha256, create: false, origins: undefined }], 'one lookup, for the weights only');
+  assert.deepEqual(await readAll(await store.stream(m.files.weights)), weights);
+  assert.deepEqual(store.stats.shared, { hits: 1, misses: 0, written: 0, writeErrors: 0 });
+  assert.equal(await store.share(m), false, 'weights from the shared storage are not offered back');
+});
+
+test('a miss, a refusal, no answer in time or another size is the network, as always', async () => {
+  const weights = bytes(2500);
+  for (const [what, cos] of /** @type {[string, ReturnType<typeof fakeShared>][]} */ ([
+    ['miss', fakeShared()],
+    ['refusal', fakeShared({ mode: 'refuse' })],
+    ['no answer', fakeShared({ mode: 'hang' })],
+    ['another size', fakeShared({ files: new Map([['a'.repeat(64), bytes(100)]]) })],
+  ])) {
+    const { m, files } = sharedModel(weights);
+    const { fetcher, log } = server(files);
+    const store = createStore({ fetcher, cacheStorage: /** @type {any} */ (memoryCaches()), partBytes: 1000, crossOriginStorage: cos, sharedLookupMs: 50 });
+    const started = Date.now();
+    await store.download(m);
+    assert.ok(Date.now() - started < 2000, `${what}: the download does not wait long`);
+    assert.equal(log.filter((l) => l.includes('model')).length, 3, `${what}: the weights from the network`);
+    assert.deepEqual(await readAll(await store.stream(m.files.weights)), weights, what);
+    assert.equal(store.stats.shared.misses, 1, what);
+  }
+});
+
+test('weights from the network are offered to the shared storage once, to every site, after the load', async () => {
+  const weights = bytes(2500);
+  const { m, files } = sharedModel(weights);
+  const { fetcher } = server(files);
+  const cos = fakeShared();
+  const store = createStore({ fetcher, cacheStorage: /** @type {any} */ (memoryCaches()), partBytes: 1000, crossOriginStorage: cos });
+  await store.download(m);
+  assert.equal(cos.written.size, 0, 'nothing is written while downloading');
+  assert.equal(await store.share(m), true);
+  assert.deepEqual(cos.calls.at(-1), { hash: m.files.weights.sha256, create: true, origins: '*' });
+  assert.deepEqual(cos.written.get(m.files.weights.sha256), weights, 'the stored file, whole');
+  assert.equal(await store.share(m), false, 'only once');
+  assert.deepEqual(store.stats.shared, { hits: 0, misses: 1, written: 1, writeErrors: 0 });
+  // A refused offer is not an error for the caller.
+  const refusing = createStore({ fetcher, cacheStorage: /** @type {any} */ (memoryCaches()), partBytes: 1000, crossOriginStorage: fakeShared({ mode: 'refuse' }) });
+  await refusing.download(m);
+  assert.equal(await refusing.share(m), false);
+  assert.equal(refusing.stats.shared.writeErrors, 1);
+});
+
+test('no lookup when the weights are already here, and none without the API', async () => {
+  const weights = bytes(2500);
+  const { m, files } = sharedModel(weights);
+  const { fetcher } = server(files);
+  const caches = memoryCaches();
+  const cos = fakeShared();
+  await createStore({ fetcher, cacheStorage: /** @type {any} */ (caches), partBytes: 1000, crossOriginStorage: cos }).download(m);
+  assert.equal(cos.calls.length, 1);
+  // Another context with the same storage, whose marker went missing: the weights are all here.
+  await (await caches.open('som-models-v1')).delete(`${m.files.weights.url}?som-complete=${m.files.weights.sha256}`);
+  const again = createStore({ fetcher, cacheStorage: /** @type {any} */ (caches), partBytes: 1000, crossOriginStorage: cos });
+  await again.download(m);
+  assert.equal(cos.calls.length, 1, 'the lookup budget is not spent on weights already stored');
+  const none = createStore({ fetcher, cacheStorage: /** @type {any} */ (memoryCaches()), partBytes: 1000, crossOriginStorage: null });
+  await none.download(m);
+  assert.deepEqual(none.stats.shared, { hits: 0, misses: 0, written: 0, writeErrors: 0 });
+  assert.equal(await none.share(m), false);
+});
