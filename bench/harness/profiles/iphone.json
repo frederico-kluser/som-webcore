@@ -84,6 +84,17 @@
       1664
     ],
     "note": "the lowest GPU total of 64 MiB STORAGE buffers the iPhone held before the step that killed the tab, over the GPU ramps of the lab (rampsMiB); above it the run fails, as the iPhone kills the tab",
-    "sharedWasmMemoriesPerProcess": 3
+    "sharedWasm": {
+      "slots": 3,
+      "minMaximumPages": 16384,
+      "note": "live shared memories with a maximum of 16,384 pages (1 GiB) or more: 3, the 4th fails with RangeError: Out of memory; a slot comes back when the memory is collected and after a navigation; shared memories with maximum 0 and memories that are not shared took no slot (16 of 16). Measured descriptors: maximum 65,536 and 16,384 pages counted, 0 did not; smaller maximums were not measured.",
+      "sources": [
+        "bench/results/2026-11-23-iphone-2011-vagas-ort.json",
+        "bench/results/2026-11-23-iphone-2124-vagas-max1g.json",
+        "bench/results/2026-11-23-iphone-2124-vagas-shim.json",
+        "bench/results/2026-11-23-iphone-2124-vagas-minima.json",
+        "bench/results/2026-11-23-iphone-2124-vagas-naocompart.json"
+      ]
+    }
   }
 }

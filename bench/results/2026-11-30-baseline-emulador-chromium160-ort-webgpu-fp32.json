@@ -1,0 +1,3379 @@
+{
+  "kind": "som-bench-report",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-01T01:31:14.102Z",
+  "page": "http://localhost:8382/harness/?engine=ort-webgpu&variant=fp32&warm=200&sessions=20&name=2026-11-30-baseline-emulador-chromium160-ort-webgpu-fp32",
+  "config": {
+    "engine": "ort-webgpu",
+    "model": "ts-ettin-17m",
+    "variant": "fp32",
+    "threads": 1,
+    "optimization": null,
+    "warmup": 3,
+    "warm": 200,
+    "sessions": 20,
+    "sessionDecisions": 5,
+    "rounds": 1,
+    "round": 1,
+    "frames": true,
+    "profile": null,
+    "sessionTimeoutMs": 120000
+  },
+  "status": "ok",
+  "failures": [],
+  "timings": {
+    "createMs": [
+      {
+        "schema": "en-support",
+        "ms": 4688.20000000298
+      },
+      {
+        "schema": "en-hotel",
+        "ms": 2.800000000745058
+      },
+      {
+        "schema": "en-command",
+        "ms": 2.099999997764826
+      },
+      {
+        "schema": "en-draft",
+        "ms": 0.7000000029802322
+      },
+      {
+        "schema": "en-field",
+        "ms": 0.7999999970197678
+      },
+      {
+        "schema": "en-review",
+        "ms": 1.1000000014901161
+      },
+      {
+        "schema": "en-moderation",
+        "ms": 0.3999999985098839
+      },
+      {
+        "schema": "pt-atendimento",
+        "ms": 0.6000000014901161
+      },
+      {
+        "schema": "pt-imoveis",
+        "ms": 1.300000000745058
+      },
+      {
+        "schema": "pt-encaminhamento",
+        "ms": 0.8000000007450581
+      },
+      {
+        "schema": "pt-moderacao",
+        "ms": 0.6999999992549419
+      },
+      {
+        "schema": "pt-avaliacao",
+        "ms": 1.0999999977648258
+      },
+      {
+        "schema": "pt-formulario",
+        "ms": 0.4000000022351742
+      }
+    ],
+    "firstDecisionMs": 8701.89999999851
+  },
+  "latency": {
+    "firstPass": {
+      "n": 66,
+      "p50": 238.7000000011176,
+      "p95": 739.3749999990687,
+      "p99": 2067.8050000009957,
+      "mean": 337.7696969695954,
+      "min": 164.19999999925494,
+      "max": 3214.60000000149
+    },
+    "warm": {
+      "n": 200,
+      "p50": 241,
+      "p95": 765.0499999999998,
+      "p99": 1409.0170000000294,
+      "mean": 292.23650000013413,
+      "min": 146.90000000223517,
+      "max": 1549.7000000029802,
+      "samplesMs": [
+        267.69999999925494,
+        202.5,
+        236.69999999925494,
+        169.90000000223517,
+        225.09999999776483,
+        664.6999999992549,
+        187,
+        204.69999999925494,
+        239.09999999776483,
+        209.5,
+        156.10000000149012,
+        218.69999999925494,
+        287.4000000022352,
+        176.90000000223517,
+        235.59999999776483,
+        189.80000000074506,
+        230,
+        351.30000000074506,
+        286.0999999977648,
+        280.6000000014901,
+        205.40000000223517,
+        188.10000000149012,
+        191.39999999850988,
+        173,
+        175.29999999701977,
+        229.30000000074506,
+        193.30000000074506,
+        245,
+        305.19999999925494,
+        764.5,
+        231.19999999925494,
+        196,
+        248.59999999776483,
+        146.90000000223517,
+        227.90000000223517,
+        293.70000000298023,
+        268.1000000014901,
+        378.80000000074506,
+        236.09999999776483,
+        1259.1000000014901,
+        268.4000000022352,
+        314.6000000014901,
+        295,
+        288.80000000074506,
+        293.5999999977648,
+        189.19999999925494,
+        182.60000000149012,
+        275.4000000022352,
+        234.09999999776483,
+        215.80000000074506,
+        164.59999999776483,
+        224.70000000298023,
+        194,
+        179.90000000223517,
+        208.69999999925494,
+        285.30000000074506,
+        317.30000000074506,
+        276.30000000074506,
+        283.80000000074506,
+        260.3999999985099,
+        1408.5,
+        190,
+        207.5,
+        210.5,
+        248.10000000149012,
+        251.60000000149012,
+        241,
+        184.19999999925494,
+        155.59999999776483,
+        208.89999999850988,
+        243.19999999925494,
+        837.5,
+        252.69999999925494,
+        202.30000000074506,
+        262.30000000074506,
+        259.69999999925494,
+        247.80000000074506,
+        254.60000000149012,
+        255.19999999925494,
+        240.39999999850988,
+        212.80000000074506,
+        204.10000000149012,
+        236,
+        362.0999999977648,
+        302.6000000014901,
+        324,
+        257.6000000014901,
+        270.79999999701977,
+        209.5,
+        208.30000000074506,
+        220.89999999850988,
+        263.3999999985099,
+        325.30000000074506,
+        359.1000000014901,
+        356,
+        788.9000000022352,
+        207.40000000223517,
+        182.59999999776483,
+        188.10000000149012,
+        156.5,
+        209.10000000149012,
+        287.5,
+        277.9000000022352,
+        289.80000000074506,
+        324.4000000022352,
+        1150,
+        272.80000000074506,
+        303.1000000014901,
+        291.30000000074506,
+        309.6000000014901,
+        317.8999999985099,
+        228.39999999850988,
+        220.39999999850988,
+        181.40000000223517,
+        249.59999999776483,
+        318.6000000014901,
+        187.59999999776483,
+        215.60000000149012,
+        262,
+        213.80000000074506,
+        276,
+        285.6000000014901,
+        281.6000000014901,
+        296.5999999977648,
+        293.30000000074506,
+        282.30000000074506,
+        1549.7000000029802,
+        224,
+        180,
+        213.89999999850988,
+        289.30000000074506,
+        260.8999999985099,
+        228.39999999850988,
+        229.89999999850988,
+        236.89999999850988,
+        196.09999999776483,
+        299,
+        843.5,
+        168.80000000074506,
+        253.5,
+        169.19999999925494,
+        189.5,
+        228.20000000298023,
+        292.1000000014901,
+        225.70000000298023,
+        244.59999999776483,
+        200.40000000223517,
+        234.80000000074506,
+        191.09999999776483,
+        324.19999999925494,
+        241,
+        330,
+        241,
+        228,
+        267.20000000298023,
+        232.40000000223517,
+        233,
+        252.80000000074506,
+        229.59999999776483,
+        278.1000000014901,
+        280.30000000074506,
+        775.5,
+        222.79999999701977,
+        249.89999999850988,
+        180.90000000223517,
+        195.5,
+        154.60000000149012,
+        292.19999999925494,
+        234.09999999776483,
+        300.80000000074506,
+        338.80000000074506,
+        1218.0999999977648,
+        277.80000000074506,
+        275.9000000022352,
+        318.80000000074506,
+        314.5,
+        310.69999999925494,
+        291.6000000014901,
+        217.29999999701977,
+        207.89999999850988,
+        224.80000000074506,
+        185.09999999776483,
+        276.6000000014901,
+        187.89999999850988,
+        181.80000000074506,
+        199.59999999776483,
+        225.90000000223517,
+        279.69999999925494,
+        289.30000000074506,
+        362.30000000074506,
+        247.90000000223517,
+        294.79999999701977,
+        1460.2000000029802,
+        210.19999999925494,
+        243.80000000074506,
+        164.39999999850988,
+        193.10000000149012,
+        200.10000000149012,
+        192.60000000149012,
+        209.79999999701977
+      ]
+    }
+  },
+  "frames": {
+    "n": 1173,
+    "p50": 66.60000000000582,
+    "p95": 66.70000000001164,
+    "p99": 66.80000000000291,
+    "mean": 49.838959931800076,
+    "min": 11.800000000745058,
+    "max": 83.40000000000146,
+    "worstMs": 83.40000000000146,
+    "longTasks": 0,
+    "longestTaskMs": 0,
+    "method": "the longest time without a requestAnimationFrame callback while deciding (start, between frames and end), one decision per task; long tasks from PerformanceObserver(\"longtask\")"
+  },
+  "memory": [
+    {
+      "label": "start",
+      "t": 782.1000000014901,
+      "jsHeapUsed": 1579602,
+      "gpuLiveBytes": null,
+      "buffersCreated": null,
+      "bindGroupsCreated": null
+    },
+    {
+      "label": "after-create",
+      "t": 5486.89999999851,
+      "jsHeapUsed": 84314801,
+      "gpuLiveBytes": null,
+      "buffersCreated": null,
+      "bindGroupsCreated": null
+    },
+    {
+      "label": "after-warm",
+      "t": 87004.5,
+      "jsHeapUsed": 16258214,
+      "gpuLiveBytes": null,
+      "buffersCreated": null,
+      "bindGroupsCreated": null
+    },
+    {
+      "label": "after-10-sessions",
+      "t": 96278.39999999851,
+      "jsHeapUsed": 19792745,
+      "gpuLiveBytes": null,
+      "buffersCreated": null,
+      "bindGroupsCreated": null
+    },
+    {
+      "label": "after-20-sessions",
+      "t": 106884.30000000075,
+      "jsHeapUsed": 19423524,
+      "gpuLiveBytes": null,
+      "buffersCreated": null,
+      "bindGroupsCreated": null
+    },
+    {
+      "label": "end",
+      "t": 106884.60000000149,
+      "jsHeapUsed": 19423524,
+      "gpuLiveBytes": null,
+      "buffersCreated": null,
+      "bindGroupsCreated": null
+    }
+  ],
+  "sessions": {
+    "attempted": 20,
+    "completed": 20,
+    "firstFailure": null,
+    "msPerSession": {
+      "n": 20,
+      "p50": 1028.1500000022352,
+      "p95": 1126.9399999992922,
+      "p99": 1130.5879999998585,
+      "mean": 993.7750000009313,
+      "min": 728.4000000022352,
+      "max": 1131.5
+    }
+  },
+  "answers": [
+    {
+      "item": "en-01",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 3214.60000000149,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.5422227382659912,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4577772915363312,
+            "false": 0.5422227382659912
+          }
+        },
+        "topic": {
+          "confidence": 0.4377535283565521,
+          "id": "topic",
+          "label": "billing",
+          "probabilities": {
+            "billing": 0.4377535283565521,
+            "delivery": 0.1747504472732544,
+            "account": 0.21271510422229767,
+            "other": 0.1747809201478958
+          }
+        },
+        "urgency": {
+          "confidence": 0.6414702534675598,
+          "expectedScore": 1.9800688028335571,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.6414702534675598,
+            "2": 0.08443726599216461,
+            "3": 0.058855678886175156,
+            "4": 0.08302710950374603,
+            "5": 0.13220970332622528
+          }
+        }
+      }
+    },
+    {
+      "item": "en-02",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 215.39999999850988,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.5323406457901001,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4676593840122223,
+            "false": 0.5323406457901001
+          }
+        },
+        "topic": {
+          "confidence": 0.4090251922607422,
+          "id": "topic",
+          "label": "delivery",
+          "probabilities": {
+            "billing": 0.1958812177181244,
+            "delivery": 0.4090251922607422,
+            "account": 0.21492725610733032,
+            "other": 0.1801663339138031
+          }
+        },
+        "urgency": {
+          "confidence": 0.2871500551700592,
+          "expectedScore": 2.9615566730499268,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.2871500551700592,
+            "2": 0.1318867951631546,
+            "3": 0.15716305375099182,
+            "4": 0.17985659837722778,
+            "5": 0.2439434826374054
+          }
+        }
+      }
+    },
+    {
+      "item": "en-03",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 211.5,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.5139891505241394,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4860108494758606,
+            "false": 0.5139891505241394
+          }
+        },
+        "topic": {
+          "confidence": 0.5599271655082703,
+          "id": "topic",
+          "label": "account",
+          "probabilities": {
+            "billing": 0.12747600674629211,
+            "delivery": 0.1254723072052002,
+            "account": 0.5599271655082703,
+            "other": 0.18712452054023743
+          }
+        },
+        "urgency": {
+          "confidence": 0.5183860659599304,
+          "expectedScore": 2.391165018081665,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.5183860659599304,
+            "2": 0.07133311778306961,
+            "3": 0.09745689481496811,
+            "4": 0.12637761235237122,
+            "5": 0.18644632399082184
+          }
+        }
+      }
+    },
+    {
+      "item": "en-04",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 294.5999999977648,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.5284814834594727,
+          "id": "wants_refund",
+          "label": "true",
+          "probabilities": {
+            "true": 0.5284814834594727,
+            "false": 0.47151851654052734
+          }
+        },
+        "topic": {
+          "confidence": 0.28634965419769287,
+          "id": "topic",
+          "label": "account",
+          "probabilities": {
+            "billing": 0.21290062367916107,
+            "delivery": 0.26678043603897095,
+            "account": 0.28634965419769287,
+            "other": 0.23396927118301392
+          }
+        },
+        "urgency": {
+          "confidence": 0.5040470361709595,
+          "expectedScore": 2.366057872772217,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.5040470361709595,
+            "2": 0.08280032128095627,
+            "3": 0.11592446267604828,
+            "4": 0.13750407099723816,
+            "5": 0.15972408652305603
+          }
+        }
+      }
+    },
+    {
+      "item": "en-05",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 205.70000000298023,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.5146524310112,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.48534753918647766,
+            "false": 0.5146524310112
+          }
+        },
+        "topic": {
+          "confidence": 0.3170158565044403,
+          "id": "topic",
+          "label": "delivery",
+          "probabilities": {
+            "billing": 0.28463560342788696,
+            "delivery": 0.3170158565044403,
+            "account": 0.2527931332588196,
+            "other": 0.14555543661117554
+          }
+        },
+        "urgency": {
+          "confidence": 0.2691805362701416,
+          "expectedScore": 3.0845863819122314,
+          "id": "urgency",
+          "label": "5",
+          "probabilities": {
+            "1": 0.26804810762405396,
+            "2": 0.11347560584545135,
+            "3": 0.15349866449832916,
+            "4": 0.19579707086086273,
+            "5": 0.2691805362701416
+          }
+        }
+      }
+    },
+    {
+      "item": "en-06",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 746.6999999992549,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.5186271667480469,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4813728630542755,
+            "false": 0.5186271667480469
+          }
+        },
+        "topic": {
+          "confidence": 0.41588711738586426,
+          "id": "topic",
+          "label": "delivery",
+          "probabilities": {
+            "billing": 0.3178848922252655,
+            "delivery": 0.41588711738586426,
+            "account": 0.08131511509418488,
+            "other": 0.18491287529468536
+          }
+        },
+        "urgency": {
+          "confidence": 0.42174437642097473,
+          "expectedScore": 3.318504571914673,
+          "id": "urgency",
+          "label": "5",
+          "probabilities": {
+            "1": 0.2583932876586914,
+            "2": 0.11086336523294449,
+            "3": 0.10633315145969391,
+            "4": 0.10266581177711487,
+            "5": 0.42174437642097473
+          }
+        }
+      }
+    },
+    {
+      "item": "en-07",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 244.60000000149012,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.5000932216644287,
+          "id": "pet_friendly",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4999067485332489,
+            "false": 0.5000932216644287
+          }
+        },
+        "property_type": {
+          "confidence": 0.33079150319099426,
+          "id": "property_type",
+          "label": "hotel",
+          "probabilities": {
+            "hotel": 0.33079150319099426,
+            "rental": 0.21950015425682068,
+            "hostel": 0.2929421365261078,
+            "any": 0.15676619112491608
+          }
+        },
+        "price_tier": {
+          "confidence": 0.2769124209880829,
+          "expectedScore": 2.4818637371063232,
+          "id": "price_tier",
+          "label": "2",
+          "probabilities": {
+            "1": 0.2516423463821411,
+            "2": 0.2769124209880829,
+            "3": 0.20938444137573242,
+            "4": 0.2620607912540436
+          }
+        }
+      }
+    },
+    {
+      "item": "en-08",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 241.19999999925494,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.5134852528572083,
+          "id": "pet_friendly",
+          "label": "false",
+          "probabilities": {
+            "true": 0.48651474714279175,
+            "false": 0.5134852528572083
+          }
+        },
+        "property_type": {
+          "confidence": 0.41355201601982117,
+          "id": "property_type",
+          "label": "hotel",
+          "probabilities": {
+            "hotel": 0.41355201601982117,
+            "rental": 0.18297889828681946,
+            "hostel": 0.30764296650886536,
+            "any": 0.09582612663507462
+          }
+        },
+        "price_tier": {
+          "confidence": 0.2662384510040283,
+          "expectedScore": 2.4702720642089844,
+          "id": "price_tier",
+          "label": "2",
+          "probabilities": {
+            "1": 0.2619706392288208,
+            "2": 0.2662384510040283,
+            "3": 0.21133916079998016,
+            "4": 0.2604517638683319
+          }
+        }
+      }
+    },
+    {
+      "item": "en-09",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 169.89999999850988,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.5294016599655151,
+          "id": "pet_friendly",
+          "label": "true",
+          "probabilities": {
+            "true": 0.5294016599655151,
+            "false": 0.47059834003448486
+          }
+        },
+        "property_type": {
+          "confidence": 0.35879701375961304,
+          "id": "property_type",
+          "label": "hostel",
+          "probabilities": {
+            "hotel": 0.22520498931407928,
+            "rental": 0.27609172463417053,
+            "hostel": 0.35879701375961304,
+            "any": 0.13990625739097595
+          }
+        },
+        "price_tier": {
+          "confidence": 0.2684219777584076,
+          "expectedScore": 2.4600186347961426,
+          "id": "price_tier",
+          "label": "1",
+          "probabilities": {
+            "1": 0.2684219777584076,
+            "2": 0.25939419865608215,
+            "3": 0.21592701971530914,
+            "4": 0.2562568187713623
+          }
+        }
+      }
+    },
+    {
+      "item": "en-10",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 233.19999999925494,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.5338714122772217,
+          "id": "pet_friendly",
+          "label": "true",
+          "probabilities": {
+            "true": 0.5338714122772217,
+            "false": 0.4661285877227783
+          }
+        },
+        "property_type": {
+          "confidence": 0.3249684274196625,
+          "id": "property_type",
+          "label": "hostel",
+          "probabilities": {
+            "hotel": 0.25822779536247253,
+            "rental": 0.3105040192604065,
+            "hostel": 0.3249684274196625,
+            "any": 0.1062997505068779
+          }
+        },
+        "price_tier": {
+          "confidence": 0.2743154764175415,
+          "expectedScore": 2.4341304302215576,
+          "id": "price_tier",
+          "label": "2",
+          "probabilities": {
+            "1": 0.26908940076828003,
+            "2": 0.2743154764175415,
+            "3": 0.2099703699350357,
+            "4": 0.24662476778030396
+          }
+        }
+      }
+    },
+    {
+      "item": "en-11",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 229.60000000149012,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.6114381551742554,
+          "id": "pet_friendly",
+          "label": "true",
+          "probabilities": {
+            "true": 0.6114381551742554,
+            "false": 0.38856184482574463
+          }
+        },
+        "property_type": {
+          "confidence": 0.3739337921142578,
+          "id": "property_type",
+          "label": "hostel",
+          "probabilities": {
+            "hotel": 0.28162670135498047,
+            "rental": 0.21369268000125885,
+            "hostel": 0.3739337921142578,
+            "any": 0.13074684143066406
+          }
+        },
+        "price_tier": {
+          "confidence": 0.2781829833984375,
+          "expectedScore": 2.3985836505889893,
+          "id": "price_tier",
+          "label": "1",
+          "probabilities": {
+            "1": 0.2781829833984375,
+            "2": 0.2763718068599701,
+            "3": 0.21412377059459686,
+            "4": 0.23132143914699554
+          }
+        }
+      }
+    },
+    {
+      "item": "en-12",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 538.7999999970198,
+      "result": {
+        "command": {
+          "confidence": 0.353164941072464,
+          "id": "command",
+          "label": "export_pdf",
+          "probabilities": {
+            "export_pdf": 0.353164941072464,
+            "share_link": 0.3487103283405304,
+            "archive_doc": 0.05749495327472687,
+            "rename_doc": 0.03743310272693634,
+            "print_doc": 0.032264336943626404,
+            "undo_change": 0.1709323674440384
+          }
+        }
+      }
+    },
+    {
+      "item": "en-13",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 197,
+      "result": {
+        "command": {
+          "confidence": 0.7037407159805298,
+          "id": "command",
+          "label": "export_pdf",
+          "probabilities": {
+            "export_pdf": 0.7037407159805298,
+            "share_link": 0.2414514124393463,
+            "archive_doc": 0.020649291574954987,
+            "rename_doc": 0.005262534134089947,
+            "print_doc": 0.00935056060552597,
+            "undo_change": 0.01954546757042408
+          }
+        }
+      }
+    },
+    {
+      "item": "en-14",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 222.39999999850988,
+      "result": {
+        "command": {
+          "confidence": 0.34587526321411133,
+          "id": "command",
+          "label": "undo_change",
+          "probabilities": {
+            "export_pdf": 0.3401497006416321,
+            "share_link": 0.054245296865701675,
+            "archive_doc": 0.14539048075675964,
+            "rename_doc": 0.04751596227288246,
+            "print_doc": 0.06682327389717102,
+            "undo_change": 0.34587526321411133
+          }
+        }
+      }
+    },
+    {
+      "item": "en-15",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 201,
+      "result": {
+        "command": {
+          "confidence": 0.33114275336265564,
+          "id": "command",
+          "label": "export_pdf",
+          "probabilities": {
+            "export_pdf": 0.33114275336265564,
+            "share_link": 0.1786821037530899,
+            "archive_doc": 0.09374190121889114,
+            "rename_doc": 0.08355003595352173,
+            "print_doc": 0.15707452595233917,
+            "undo_change": 0.155808687210083
+          }
+        }
+      }
+    },
+    {
+      "item": "en-16",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 207.19999999925494,
+      "result": {
+        "command": {
+          "confidence": 0.377785325050354,
+          "id": "command",
+          "label": "export_pdf",
+          "probabilities": {
+            "export_pdf": 0.377785325050354,
+            "share_link": 0.07791697233915329,
+            "archive_doc": 0.14615647494792938,
+            "rename_doc": 0.035879090428352356,
+            "print_doc": 0.05558566376566887,
+            "undo_change": 0.3066764771938324
+          }
+        }
+      }
+    },
+    {
+      "item": "en-17",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 191.80000000074506,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.5384163856506348,
+          "id": "has_repro_steps",
+          "label": "true",
+          "probabilities": {
+            "true": 0.5384163856506348,
+            "false": 0.4615836441516876
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.5238205790519714,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.47617945075035095,
+            "false": 0.5238205790519714
+          }
+        },
+        "clarity": {
+          "confidence": 0.29607319831848145,
+          "expectedScore": 2.4317939281463623,
+          "id": "clarity",
+          "label": "poor",
+          "probabilities": {
+            "poor": 0.29607319831848145,
+            "fair": 0.21326258778572083,
+            "good": 0.2534613609313965,
+            "excellent": 0.23720285296440125
+          }
+        }
+      }
+    },
+    {
+      "item": "en-18",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 238.5,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.5054751634597778,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.49452483654022217,
+            "false": 0.5054751634597778
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.520228385925293,
+          "id": "contains_pii",
+          "label": "true",
+          "probabilities": {
+            "true": 0.520228385925293,
+            "false": 0.47977161407470703
+          }
+        },
+        "clarity": {
+          "confidence": 0.2934311032295227,
+          "expectedScore": 2.6095736026763916,
+          "id": "clarity",
+          "label": "excellent",
+          "probabilities": {
+            "poor": 0.23842158913612366,
+            "fair": 0.2070143222808838,
+            "good": 0.26113298535346985,
+            "excellent": 0.2934311032295227
+          }
+        }
+      }
+    },
+    {
+      "item": "en-19",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 247.30000000074506,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.560427725315094,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4395722448825836,
+            "false": 0.560427725315094
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.5532147884368896,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.44678524136543274,
+            "false": 0.5532147884368896
+          }
+        },
+        "clarity": {
+          "confidence": 0.42133980989456177,
+          "expectedScore": 2.1242358684539795,
+          "id": "clarity",
+          "label": "poor",
+          "probabilities": {
+            "poor": 0.42133980989456177,
+            "fair": 0.1921033412218094,
+            "good": 0.2275380790233612,
+            "excellent": 0.15901876986026764
+          }
+        }
+      }
+    },
+    {
+      "item": "en-20",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 279.79999999701977,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.5086570978164673,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4913429319858551,
+            "false": 0.5086570978164673
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.5251486301422119,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4748513400554657,
+            "false": 0.5251486301422119
+          }
+        },
+        "clarity": {
+          "confidence": 0.2791399657726288,
+          "expectedScore": 2.4974379539489746,
+          "id": "clarity",
+          "label": "good",
+          "probabilities": {
+            "poor": 0.25659942626953125,
+            "fair": 0.22681184113025665,
+            "good": 0.2791399657726288,
+            "excellent": 0.2374487668275833
+          }
+        }
+      }
+    },
+    {
+      "item": "en-21",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 231.60000000149012,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.5178903937339783,
+          "id": "has_repro_steps",
+          "label": "true",
+          "probabilities": {
+            "true": 0.5178903937339783,
+            "false": 0.4821096360683441
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.5029693245887756,
+          "id": "contains_pii",
+          "label": "true",
+          "probabilities": {
+            "true": 0.5029693245887756,
+            "false": 0.497030645608902
+          }
+        },
+        "clarity": {
+          "confidence": 0.27802175283432007,
+          "expectedScore": 2.503993034362793,
+          "id": "clarity",
+          "label": "good",
+          "probabilities": {
+            "poor": 0.2510928213596344,
+            "fair": 0.23235343396663666,
+            "good": 0.27802175283432007,
+            "excellent": 0.23853199183940887
+          }
+        }
+      }
+    },
+    {
+      "item": "en-22",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 280.5999999977648,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.32786545157432556,
+          "id": "field_purpose",
+          "label": "other",
+          "probabilities": {
+            "account": 0.31913241744041443,
+            "sign_in": 0.07774807512760162,
+            "sign_up": 0.10590830445289612,
+            "one_time_code": 0.16934573650360107,
+            "other": 0.32786545157432556
+          }
+        }
+      }
+    },
+    {
+      "item": "en-23",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 185.19999999925494,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.7568255066871643,
+          "id": "field_purpose",
+          "label": "account",
+          "probabilities": {
+            "account": 0.7568255066871643,
+            "sign_in": 0.010850577615201473,
+            "sign_up": 0.011555255390703678,
+            "one_time_code": 0.01960468664765358,
+            "other": 0.20116397738456726
+          }
+        }
+      }
+    },
+    {
+      "item": "en-24",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 261.6000000014901,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.5461695194244385,
+          "id": "field_purpose",
+          "label": "sign_up",
+          "probabilities": {
+            "account": 0.09733633697032928,
+            "sign_in": 0.2749432325363159,
+            "sign_up": 0.5461695194244385,
+            "one_time_code": 0.020618539303541183,
+            "other": 0.06093238294124603
+          }
+        }
+      }
+    },
+    {
+      "item": "en-25",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 192.60000000149012,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.4278910458087921,
+          "id": "field_purpose",
+          "label": "other",
+          "probabilities": {
+            "account": 0.37714970111846924,
+            "sign_in": 0.030843034386634827,
+            "sign_up": 0.04751020297408104,
+            "one_time_code": 0.11660602688789368,
+            "other": 0.4278910458087921
+          }
+        }
+      }
+    },
+    {
+      "item": "en-26",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 308.30000000074506,
+      "result": {
+        "sentiment": {
+          "confidence": 0.4661128520965576,
+          "id": "sentiment",
+          "label": "neutral",
+          "probabilities": {
+            "negative": 0.16130757331848145,
+            "neutral": 0.4661128520965576,
+            "positive": 0.37257957458496094
+          }
+        },
+        "aspect": {
+          "confidence": 0.4369474947452545,
+          "id": "aspect",
+          "label": "price",
+          "probabilities": {
+            "price": 0.4369474947452545,
+            "quality": 0.17690801620483398,
+            "delivery": 0.031530532985925674,
+            "support": 0.1922190636396408,
+            "design": 0.088253915309906,
+            "durability": 0.010955906473100185,
+            "ease_of_use": 0.013865409418940544,
+            "other": 0.049319662153720856
+          }
+        },
+        "rating": {
+          "confidence": 0.6332072019577026,
+          "expectedScore": 2.2288033962249756,
+          "id": "rating",
+          "label": "1",
+          "probabilities": {
+            "1": 0.6332072019577026,
+            "2": 0.039083972573280334,
+            "3": 0.04305574670433998,
+            "4": 0.0350043848156929,
+            "5": 0.24964869022369385
+          }
+        }
+      }
+    },
+    {
+      "item": "en-27",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 262.5,
+      "result": {
+        "sentiment": {
+          "confidence": 0.4517867863178253,
+          "id": "sentiment",
+          "label": "neutral",
+          "probabilities": {
+            "negative": 0.130685493350029,
+            "neutral": 0.4517867863178253,
+            "positive": 0.4175277054309845
+          }
+        },
+        "aspect": {
+          "confidence": 0.4565865993499756,
+          "id": "aspect",
+          "label": "support",
+          "probabilities": {
+            "price": 0.07043495774269104,
+            "quality": 0.1820121556520462,
+            "delivery": 0.14034490287303925,
+            "support": 0.4565865993499756,
+            "design": 0.018757661804556847,
+            "durability": 0.06502910703420639,
+            "ease_of_use": 0.02696359157562256,
+            "other": 0.039871037006378174
+          }
+        },
+        "rating": {
+          "confidence": 0.6557888388633728,
+          "expectedScore": 1.9716249704360962,
+          "id": "rating",
+          "label": "1",
+          "probabilities": {
+            "1": 0.6557888388633728,
+            "2": 0.06899507343769073,
+            "3": 0.06545493751764297,
+            "4": 0.06732447445392609,
+            "5": 0.1424366533756256
+          }
+        }
+      }
+    },
+    {
+      "item": "en-28",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 238.90000000223517,
+      "result": {
+        "sentiment": {
+          "confidence": 0.44410276412963867,
+          "id": "sentiment",
+          "label": "neutral",
+          "probabilities": {
+            "negative": 0.14804041385650635,
+            "neutral": 0.44410276412963867,
+            "positive": 0.4078567922115326
+          }
+        },
+        "aspect": {
+          "confidence": 0.3296429514884949,
+          "id": "aspect",
+          "label": "support",
+          "probabilities": {
+            "price": 0.1618964672088623,
+            "quality": 0.1843051165342331,
+            "delivery": 0.12055414915084839,
+            "support": 0.3296429514884949,
+            "design": 0.13009537756443024,
+            "durability": 0.01622750237584114,
+            "ease_of_use": 0.019965289160609245,
+            "other": 0.03731316328048706
+          }
+        },
+        "rating": {
+          "confidence": 0.46694332361221313,
+          "expectedScore": 2.625206232070923,
+          "id": "rating",
+          "label": "1",
+          "probabilities": {
+            "1": 0.46694332361221313,
+            "2": 0.08963247388601303,
+            "3": 0.08277245610952377,
+            "4": 0.07257815450429916,
+            "5": 0.2880735695362091
+          }
+        }
+      }
+    },
+    {
+      "item": "en-29",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 263.5,
+      "result": {
+        "sentiment": {
+          "confidence": 0.4820689558982849,
+          "id": "sentiment",
+          "label": "neutral",
+          "probabilities": {
+            "negative": 0.11529451608657837,
+            "neutral": 0.4820689558982849,
+            "positive": 0.4026365280151367
+          }
+        },
+        "aspect": {
+          "confidence": 0.19610118865966797,
+          "id": "aspect",
+          "label": "quality",
+          "probabilities": {
+            "price": 0.06482084095478058,
+            "quality": 0.19610118865966797,
+            "delivery": 0.1346592903137207,
+            "support": 0.17669394612312317,
+            "design": 0.10005572438240051,
+            "durability": 0.13346359133720398,
+            "ease_of_use": 0.12510094046592712,
+            "other": 0.06910447031259537
+          }
+        },
+        "rating": {
+          "confidence": 0.5031551718711853,
+          "expectedScore": 2.687729597091675,
+          "id": "rating",
+          "label": "1",
+          "probabilities": {
+            "1": 0.5031551718711853,
+            "2": 0.04693807661533356,
+            "3": 0.05283510684967041,
+            "4": 0.053165074437856674,
+            "5": 0.34390655159950256
+          }
+        }
+      }
+    },
+    {
+      "item": "en-30",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 717.3999999985099,
+      "result": {
+        "sentiment": {
+          "confidence": 0.38934439420700073,
+          "id": "sentiment",
+          "label": "positive",
+          "probabilities": {
+            "negative": 0.3116961121559143,
+            "neutral": 0.2989594638347626,
+            "positive": 0.38934439420700073
+          }
+        },
+        "aspect": {
+          "confidence": 0.25285547971725464,
+          "id": "aspect",
+          "label": "price",
+          "probabilities": {
+            "price": 0.25285547971725464,
+            "quality": 0.1648055613040924,
+            "delivery": 0.1749250292778015,
+            "support": 0.12175612151622772,
+            "design": 0.13230998814105988,
+            "durability": 0.050033193081617355,
+            "ease_of_use": 0.042193736881017685,
+            "other": 0.06112087517976761
+          }
+        },
+        "rating": {
+          "confidence": 0.348718523979187,
+          "expectedScore": 3.3200151920318604,
+          "id": "rating",
+          "label": "5",
+          "probabilities": {
+            "1": 0.21078327298164368,
+            "2": 0.12777511775493622,
+            "3": 0.14080332219600677,
+            "4": 0.17191976308822632,
+            "5": 0.348718523979187
+          }
+        }
+      }
+    },
+    {
+      "item": "en-31",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 380,
+      "result": {
+        "action": {
+          "confidence": 0.5451387166976929,
+          "id": "action",
+          "label": "allow",
+          "probabilities": {
+            "allow": 0.5451387166976929,
+            "review": 0.45486128330230713
+          }
+        },
+        "is_spam": {
+          "confidence": 0.5068721771240234,
+          "id": "is_spam",
+          "label": "true",
+          "probabilities": {
+            "true": 0.5068721771240234,
+            "false": 0.49312785267829895
+          }
+        }
+      }
+    },
+    {
+      "item": "en-32",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 194.69999999925494,
+      "result": {
+        "action": {
+          "confidence": 0.6044395565986633,
+          "id": "action",
+          "label": "allow",
+          "probabilities": {
+            "allow": 0.6044395565986633,
+            "review": 0.39556044340133667
+          }
+        },
+        "is_spam": {
+          "confidence": 0.548980176448822,
+          "id": "is_spam",
+          "label": "false",
+          "probabilities": {
+            "true": 0.451019823551178,
+            "false": 0.548980176448822
+          }
+        }
+      }
+    },
+    {
+      "item": "en-33",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 187.19999999925494,
+      "result": {
+        "action": {
+          "confidence": 0.5258447527885437,
+          "id": "action",
+          "label": "allow",
+          "probabilities": {
+            "allow": 0.5258447527885437,
+            "review": 0.4741552472114563
+          }
+        },
+        "is_spam": {
+          "confidence": 0.5329287648200989,
+          "id": "is_spam",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4670712351799011,
+            "false": 0.5329287648200989
+          }
+        }
+      }
+    },
+    {
+      "item": "en-34",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 218.19999999925494,
+      "result": {
+        "action": {
+          "confidence": 0.500415027141571,
+          "id": "action",
+          "label": "allow",
+          "probabilities": {
+            "allow": 0.500415027141571,
+            "review": 0.49958494305610657
+          }
+        },
+        "is_spam": {
+          "confidence": 0.5189968347549438,
+          "id": "is_spam",
+          "label": "false",
+          "probabilities": {
+            "true": 0.48100319504737854,
+            "false": 0.5189968347549438
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-01",
+      "lang": "pt",
+      "schema": "pt-atendimento",
+      "status": "ok",
+      "ms": 241.39999999850988,
+      "result": {
+        "quer_reembolso": {
+          "confidence": 0.5146521329879761,
+          "id": "quer_reembolso",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4853478968143463,
+            "false": 0.5146521329879761
+          }
+        },
+        "assunto": {
+          "confidence": 0.37299397587776184,
+          "id": "assunto",
+          "label": "outro",
+          "probabilities": {
+            "pagamento": 0.32337385416030884,
+            "entrega": 0.3036321699619293,
+            "outro": 0.37299397587776184
+          }
+        },
+        "urgencia": {
+          "confidence": 0.27759531140327454,
+          "expectedScore": 3.256059169769287,
+          "id": "urgencia",
+          "label": "5",
+          "probabilities": {
+            "1": 0.15891820192337036,
+            "2": 0.17326004803180695,
+            "3": 0.1982613503932953,
+            "4": 0.19196508824825287,
+            "5": 0.27759531140327454
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-02",
+      "lang": "pt",
+      "schema": "pt-atendimento",
+      "status": "ok",
+      "ms": 314.8999999985099,
+      "result": {
+        "quer_reembolso": {
+          "confidence": 0.5892898440361023,
+          "id": "quer_reembolso",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4107101559638977,
+            "false": 0.5892898440361023
+          }
+        },
+        "assunto": {
+          "confidence": 0.3800199627876282,
+          "id": "assunto",
+          "label": "entrega",
+          "probabilities": {
+            "pagamento": 0.24246641993522644,
+            "entrega": 0.3800199627876282,
+            "outro": 0.3775136172771454
+          }
+        },
+        "urgencia": {
+          "confidence": 0.24954894185066223,
+          "expectedScore": 3.169280767440796,
+          "id": "urgencia",
+          "label": "5",
+          "probabilities": {
+            "1": 0.16847063601016998,
+            "2": 0.19214387238025665,
+            "3": 0.1905684918165207,
+            "4": 0.19926805794239044,
+            "5": 0.24954894185066223
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-03",
+      "lang": "pt",
+      "schema": "pt-atendimento",
+      "status": "ok",
+      "ms": 318,
+      "result": {
+        "quer_reembolso": {
+          "confidence": 0.5883724689483643,
+          "id": "quer_reembolso",
+          "label": "false",
+          "probabilities": {
+            "true": 0.41162753105163574,
+            "false": 0.5883724689483643
+          }
+        },
+        "assunto": {
+          "confidence": 0.5452463626861572,
+          "id": "assunto",
+          "label": "outro",
+          "probabilities": {
+            "pagamento": 0.16681648790836334,
+            "entrega": 0.2879371643066406,
+            "outro": 0.5452463626861572
+          }
+        },
+        "urgencia": {
+          "confidence": 0.2382318526506424,
+          "expectedScore": 3.113800525665283,
+          "id": "urgencia",
+          "label": "5",
+          "probabilities": {
+            "1": 0.17240184545516968,
+            "2": 0.20010928809642792,
+            "3": 0.20700716972351074,
+            "4": 0.18224984407424927,
+            "5": 0.2382318526506424
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-04",
+      "lang": "pt",
+      "schema": "pt-atendimento",
+      "status": "ok",
+      "ms": 282.30000000074506,
+      "result": {
+        "quer_reembolso": {
+          "confidence": 0.5797059535980225,
+          "id": "quer_reembolso",
+          "label": "false",
+          "probabilities": {
+            "true": 0.42029404640197754,
+            "false": 0.5797059535980225
+          }
+        },
+        "assunto": {
+          "confidence": 0.4535738527774811,
+          "id": "assunto",
+          "label": "outro",
+          "probabilities": {
+            "pagamento": 0.20905174314975739,
+            "entrega": 0.33737438917160034,
+            "outro": 0.4535738527774811
+          }
+        },
+        "urgencia": {
+          "confidence": 0.23516453802585602,
+          "expectedScore": 3.100817918777466,
+          "id": "urgencia",
+          "label": "5",
+          "probabilities": {
+            "1": 0.1829136162996292,
+            "2": 0.1918407678604126,
+            "3": 0.20192423462867737,
+            "4": 0.1881568431854248,
+            "5": 0.23516453802585602
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-05",
+      "lang": "pt",
+      "schema": "pt-atendimento",
+      "status": "ok",
+      "ms": 305.8999999985099,
+      "result": {
+        "quer_reembolso": {
+          "confidence": 0.5950778126716614,
+          "id": "quer_reembolso",
+          "label": "false",
+          "probabilities": {
+            "true": 0.40492215752601624,
+            "false": 0.5950778126716614
+          }
+        },
+        "assunto": {
+          "confidence": 0.4862273633480072,
+          "id": "assunto",
+          "label": "outro",
+          "probabilities": {
+            "pagamento": 0.25298890471458435,
+            "entrega": 0.26078373193740845,
+            "outro": 0.4862273633480072
+          }
+        },
+        "urgencia": {
+          "confidence": 0.3570377230644226,
+          "expectedScore": 3.4193758964538574,
+          "id": "urgencia",
+          "label": "5",
+          "probabilities": {
+            "1": 0.15051034092903137,
+            "2": 0.161555215716362,
+            "3": 0.16302044689655304,
+            "4": 0.16787628829479218,
+            "5": 0.3570377230644226
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-06",
+      "lang": "pt",
+      "schema": "pt-atendimento",
+      "status": "ok",
+      "ms": 1175.699999999255,
+      "result": {
+        "quer_reembolso": {
+          "confidence": 0.5527993440628052,
+          "id": "quer_reembolso",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4472006857395172,
+            "false": 0.5527993440628052
+          }
+        },
+        "assunto": {
+          "confidence": 0.3934231996536255,
+          "id": "assunto",
+          "label": "entrega",
+          "probabilities": {
+            "pagamento": 0.25727713108062744,
+            "entrega": 0.3934231996536255,
+            "outro": 0.3492996394634247
+          }
+        },
+        "urgencia": {
+          "confidence": 0.2683446705341339,
+          "expectedScore": 3.0438106060028076,
+          "id": "urgencia",
+          "label": "3",
+          "probabilities": {
+            "1": 0.2164873331785202,
+            "2": 0.1459593027830124,
+            "3": 0.2683446705341339,
+            "4": 0.11567268520593643,
+            "5": 0.25353601574897766
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-07",
+      "lang": "pt",
+      "schema": "pt-imoveis",
+      "status": "ok",
+      "ms": 316.69999999925494,
+      "result": {
+        "aceita_pet": {
+          "confidence": 0.6193934679031372,
+          "id": "aceita_pet",
+          "label": "false",
+          "probabilities": {
+            "true": 0.3806065320968628,
+            "false": 0.6193934679031372
+          }
+        },
+        "tipo": {
+          "confidence": 0.2915002405643463,
+          "id": "tipo",
+          "label": "cobertura",
+          "probabilities": {
+            "apartamento": 0.155847430229187,
+            "casa": 0.1837066113948822,
+            "kitnet": 0.2111331969499588,
+            "cobertura": 0.2915002405643463,
+            "qualquer": 0.15781250596046448
+          }
+        },
+        "faixa_preco": {
+          "confidence": 0.30058830976486206,
+          "expectedScore": 2.459855556488037,
+          "id": "faixa_preco",
+          "label": "2",
+          "probabilities": {
+            "1": 0.23976774513721466,
+            "2": 0.30058830976486206,
+            "3": 0.21966466307640076,
+            "4": 0.23997926712036133
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-08",
+      "lang": "pt",
+      "schema": "pt-imoveis",
+      "status": "ok",
+      "ms": 253.89999999850988,
+      "result": {
+        "aceita_pet": {
+          "confidence": 0.6617864966392517,
+          "id": "aceita_pet",
+          "label": "false",
+          "probabilities": {
+            "true": 0.3382135331630707,
+            "false": 0.6617864966392517
+          }
+        },
+        "tipo": {
+          "confidence": 0.2610141932964325,
+          "id": "tipo",
+          "label": "cobertura",
+          "probabilities": {
+            "apartamento": 0.20960137248039246,
+            "casa": 0.19891026616096497,
+            "kitnet": 0.15733841061592102,
+            "cobertura": 0.2610141932964325,
+            "qualquer": 0.17313575744628906
+          }
+        },
+        "faixa_preco": {
+          "confidence": 0.29342034459114075,
+          "expectedScore": 2.4835219383239746,
+          "id": "faixa_preco",
+          "label": "2",
+          "probabilities": {
+            "1": 0.24094094336032867,
+            "2": 0.29342034459114075,
+            "3": 0.2068146914243698,
+            "4": 0.25882402062416077
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-09",
+      "lang": "pt",
+      "schema": "pt-imoveis",
+      "status": "ok",
+      "ms": 260.6000000014901,
+      "result": {
+        "aceita_pet": {
+          "confidence": 0.6402580738067627,
+          "id": "aceita_pet",
+          "label": "false",
+          "probabilities": {
+            "true": 0.3597419261932373,
+            "false": 0.6402580738067627
+          }
+        },
+        "tipo": {
+          "confidence": 0.24490699172019958,
+          "id": "tipo",
+          "label": "cobertura",
+          "probabilities": {
+            "apartamento": 0.1757131814956665,
+            "casa": 0.19348502159118652,
+            "kitnet": 0.24278655648231506,
+            "cobertura": 0.24490699172019958,
+            "qualquer": 0.14310824871063232
+          }
+        },
+        "faixa_preco": {
+          "confidence": 0.29302945733070374,
+          "expectedScore": 2.452932596206665,
+          "id": "faixa_preco",
+          "label": "2",
+          "probabilities": {
+            "1": 0.24861933290958405,
+            "2": 0.29302945733070374,
+            "3": 0.21515052020549774,
+            "4": 0.24320067465305328
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-10",
+      "lang": "pt",
+      "schema": "pt-imoveis",
+      "status": "ok",
+      "ms": 311.6000000014901,
+      "result": {
+        "aceita_pet": {
+          "confidence": 0.605411171913147,
+          "id": "aceita_pet",
+          "label": "false",
+          "probabilities": {
+            "true": 0.394588828086853,
+            "false": 0.605411171913147
+          }
+        },
+        "tipo": {
+          "confidence": 0.24599803984165192,
+          "id": "tipo",
+          "label": "qualquer",
+          "probabilities": {
+            "apartamento": 0.17709089815616608,
+            "casa": 0.21144288778305054,
+            "kitnet": 0.1632501631975174,
+            "cobertura": 0.20221799612045288,
+            "qualquer": 0.24599803984165192
+          }
+        },
+        "faixa_preco": {
+          "confidence": 0.2857849597930908,
+          "expectedScore": 2.419222831726074,
+          "id": "faixa_preco",
+          "label": "2",
+          "probabilities": {
+            "1": 0.26122984290122986,
+            "2": 0.2857849597930908,
+            "3": 0.22551776468753815,
+            "4": 0.22746744751930237
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-11",
+      "lang": "pt",
+      "schema": "pt-imoveis",
+      "status": "ok",
+      "ms": 404.1000000014901,
+      "result": {
+        "aceita_pet": {
+          "confidence": 0.6751534342765808,
+          "id": "aceita_pet",
+          "label": "false",
+          "probabilities": {
+            "true": 0.3248465657234192,
+            "false": 0.6751534342765808
+          }
+        },
+        "tipo": {
+          "confidence": 0.26859980821609497,
+          "id": "tipo",
+          "label": "cobertura",
+          "probabilities": {
+            "apartamento": 0.21974843740463257,
+            "casa": 0.18946918845176697,
+            "kitnet": 0.17983321845531464,
+            "cobertura": 0.26859980821609497,
+            "qualquer": 0.14234936237335205
+          }
+        },
+        "faixa_preco": {
+          "confidence": 0.2757207453250885,
+          "expectedScore": 2.435638904571533,
+          "id": "faixa_preco",
+          "label": "2",
+          "probabilities": {
+            "1": 0.27126991748809814,
+            "2": 0.2757207453250885,
+            "3": 0.1991097778081894,
+            "4": 0.25389957427978516
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-12",
+      "lang": "pt",
+      "schema": "pt-encaminhamento",
+      "status": "ok",
+      "ms": 227.29999999701977,
+      "result": {
+        "departamento": {
+          "confidence": 0.22548247873783112,
+          "id": "departamento",
+          "label": "financeiro",
+          "probabilities": {
+            "financeiro": 0.22548247873783112,
+            "juridico": 0.15126574039459229,
+            "rh": 0.12463995069265366,
+            "ti": 0.17515340447425842,
+            "vendas": 0.13074451684951782,
+            "logistica": 0.07580448687076569,
+            "outro": 0.11690942198038101
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-13",
+      "lang": "pt",
+      "schema": "pt-encaminhamento",
+      "status": "ok",
+      "ms": 208.40000000223517,
+      "result": {
+        "departamento": {
+          "confidence": 0.41761597990989685,
+          "id": "departamento",
+          "label": "rh",
+          "probabilities": {
+            "financeiro": 0.10091754049062729,
+            "juridico": 0.1580764204263687,
+            "rh": 0.41761597990989685,
+            "ti": 0.08207789063453674,
+            "vendas": 0.10527227818965912,
+            "logistica": 0.04715445637702942,
+            "outro": 0.08888544142246246
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-14",
+      "lang": "pt",
+      "schema": "pt-encaminhamento",
+      "status": "ok",
+      "ms": 209.30000000074506,
+      "result": {
+        "departamento": {
+          "confidence": 0.211883544921875,
+          "id": "departamento",
+          "label": "juridico",
+          "probabilities": {
+            "financeiro": 0.14330677688121796,
+            "juridico": 0.211883544921875,
+            "rh": 0.12468792498111725,
+            "ti": 0.11315622180700302,
+            "vendas": 0.1526230275630951,
+            "logistica": 0.07541310787200928,
+            "outro": 0.1789293885231018
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-15",
+      "lang": "pt",
+      "schema": "pt-encaminhamento",
+      "status": "ok",
+      "ms": 186.89999999850988,
+      "result": {
+        "departamento": {
+          "confidence": 0.2435820996761322,
+          "id": "departamento",
+          "label": "vendas",
+          "probabilities": {
+            "financeiro": 0.15011262893676758,
+            "juridico": 0.13498614728450775,
+            "rh": 0.13562749326229095,
+            "ti": 0.13302269577980042,
+            "vendas": 0.2435820996761322,
+            "logistica": 0.07892647385597229,
+            "outro": 0.12374246120452881
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-16",
+      "lang": "pt",
+      "schema": "pt-encaminhamento",
+      "status": "ok",
+      "ms": 224.30000000074506,
+      "result": {
+        "departamento": {
+          "confidence": 0.1897512823343277,
+          "id": "departamento",
+          "label": "outro",
+          "probabilities": {
+            "financeiro": 0.18286137282848358,
+            "juridico": 0.12160944193601608,
+            "rh": 0.1371622085571289,
+            "ti": 0.11716917902231216,
+            "vendas": 0.1409069448709488,
+            "logistica": 0.11053957045078278,
+            "outro": 0.1897512823343277
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-17",
+      "lang": "pt",
+      "schema": "pt-moderacao",
+      "status": "ok",
+      "ms": 172.80000000074506,
+      "result": {
+        "contem_ofensa": {
+          "confidence": 0.629215657711029,
+          "id": "contem_ofensa",
+          "label": "false",
+          "probabilities": {
+            "true": 0.37078437209129333,
+            "false": 0.629215657711029
+          }
+        },
+        "acao": {
+          "confidence": 0.646115243434906,
+          "id": "acao",
+          "label": "publicar",
+          "probabilities": {
+            "publicar": 0.646115243434906,
+            "revisar": 0.3538847267627716
+          }
+        },
+        "gravidade": {
+          "confidence": 0.3483019471168518,
+          "expectedScore": 1.97484290599823,
+          "id": "gravidade",
+          "label": "moderada",
+          "probabilities": {
+            "leve": 0.3384275734424591,
+            "moderada": 0.3483019471168518,
+            "grave": 0.3132704496383667
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-18",
+      "lang": "pt",
+      "schema": "pt-moderacao",
+      "status": "ok",
+      "ms": 237.59999999776483,
+      "result": {
+        "contem_ofensa": {
+          "confidence": 0.6668193936347961,
+          "id": "contem_ofensa",
+          "label": "false",
+          "probabilities": {
+            "true": 0.33318057656288147,
+            "false": 0.6668193936347961
+          }
+        },
+        "acao": {
+          "confidence": 0.6315234303474426,
+          "id": "acao",
+          "label": "publicar",
+          "probabilities": {
+            "publicar": 0.6315234303474426,
+            "revisar": 0.3684765696525574
+          }
+        },
+        "gravidade": {
+          "confidence": 0.3768058717250824,
+          "expectedScore": 1.9063284397125244,
+          "id": "gravidade",
+          "label": "leve",
+          "probabilities": {
+            "leve": 0.3768058717250824,
+            "moderada": 0.3400598168373108,
+            "grave": 0.2831343114376068
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-19",
+      "lang": "pt",
+      "schema": "pt-moderacao",
+      "status": "ok",
+      "ms": 164.19999999925494,
+      "result": {
+        "contem_ofensa": {
+          "confidence": 0.6700912117958069,
+          "id": "contem_ofensa",
+          "label": "false",
+          "probabilities": {
+            "true": 0.3299088180065155,
+            "false": 0.6700912117958069
+          }
+        },
+        "acao": {
+          "confidence": 0.6549467444419861,
+          "id": "acao",
+          "label": "publicar",
+          "probabilities": {
+            "publicar": 0.6549467444419861,
+            "revisar": 0.34505322575569153
+          }
+        },
+        "gravidade": {
+          "confidence": 0.39865854382514954,
+          "expectedScore": 1.825693130493164,
+          "id": "gravidade",
+          "label": "leve",
+          "probabilities": {
+            "leve": 0.39865854382514954,
+            "moderada": 0.37698984146118164,
+            "grave": 0.22435162961483002
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-20",
+      "lang": "pt",
+      "schema": "pt-moderacao",
+      "status": "ok",
+      "ms": 243.70000000298023,
+      "result": {
+        "contem_ofensa": {
+          "confidence": 0.6588553786277771,
+          "id": "contem_ofensa",
+          "label": "false",
+          "probabilities": {
+            "true": 0.3411445915699005,
+            "false": 0.6588553786277771
+          }
+        },
+        "acao": {
+          "confidence": 0.6477478742599487,
+          "id": "acao",
+          "label": "publicar",
+          "probabilities": {
+            "publicar": 0.6477478742599487,
+            "revisar": 0.35225212574005127
+          }
+        },
+        "gravidade": {
+          "confidence": 0.36396822333335876,
+          "expectedScore": 1.9473087787628174,
+          "id": "gravidade",
+          "label": "moderada",
+          "probabilities": {
+            "leve": 0.34436148405075073,
+            "moderada": 0.36396822333335876,
+            "grave": 0.2916702926158905
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-21",
+      "lang": "pt",
+      "schema": "pt-moderacao",
+      "status": "ok",
+      "ms": 235.69999999925494,
+      "result": {
+        "contem_ofensa": {
+          "confidence": 0.7230654954910278,
+          "id": "contem_ofensa",
+          "label": "false",
+          "probabilities": {
+            "true": 0.27693453431129456,
+            "false": 0.7230654954910278
+          }
+        },
+        "acao": {
+          "confidence": 0.6813773512840271,
+          "id": "acao",
+          "label": "publicar",
+          "probabilities": {
+            "publicar": 0.6813773512840271,
+            "revisar": 0.3186226189136505
+          }
+        },
+        "gravidade": {
+          "confidence": 0.33854538202285767,
+          "expectedScore": 1.9868381023406982,
+          "id": "gravidade",
+          "label": "leve",
+          "probabilities": {
+            "leve": 0.33854538202285767,
+            "moderada": 0.3360711634159088,
+            "grave": 0.3253834545612335
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-22",
+      "lang": "pt",
+      "schema": "pt-avaliacao",
+      "status": "ok",
+      "ms": 235.39999999850988,
+      "result": {
+        "sentimento": {
+          "confidence": 0.40075811743736267,
+          "id": "sentimento",
+          "label": "negativo",
+          "probabilities": {
+            "negativo": 0.40075811743736267,
+            "neutro": 0.34339138865470886,
+            "positivo": 0.25585049390792847
+          }
+        },
+        "aspecto": {
+          "confidence": 0.43253180384635925,
+          "id": "aspecto",
+          "label": "outro",
+          "probabilities": {
+            "preco": 0.10863228887319565,
+            "qualidade": 0.052631571888923645,
+            "entrega": 0.14554356038570404,
+            "atendimento": 0.056935448199510574,
+            "design": 0.012728596106171608,
+            "durabilidade": 0.13342177867889404,
+            "facilidade_de_uso": 0.05757493898272514,
+            "outro": 0.43253180384635925
+          }
+        },
+        "nota": {
+          "confidence": 0.27702662348747253,
+          "expectedScore": 3.218817949295044,
+          "id": "nota",
+          "label": "5",
+          "probabilities": {
+            "1": 0.1626376211643219,
+            "2": 0.1893746554851532,
+            "3": 0.19154652953147888,
+            "4": 0.17941458523273468,
+            "5": 0.27702662348747253
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-23",
+      "lang": "pt",
+      "schema": "pt-avaliacao",
+      "status": "ok",
+      "ms": 284.70000000298023,
+      "result": {
+        "sentimento": {
+          "confidence": 0.37757185101509094,
+          "id": "sentimento",
+          "label": "neutro",
+          "probabilities": {
+            "negativo": 0.36315110325813293,
+            "neutro": 0.37757185101509094,
+            "positivo": 0.2592770457267761
+          }
+        },
+        "aspecto": {
+          "confidence": 0.3201732337474823,
+          "id": "aspecto",
+          "label": "outro",
+          "probabilities": {
+            "preco": 0.08891240507364273,
+            "qualidade": 0.05410388484597206,
+            "entrega": 0.13323363661766052,
+            "atendimento": 0.17243775725364685,
+            "design": 0.04536399990320206,
+            "durabilidade": 0.1312149167060852,
+            "facilidade_de_uso": 0.054560162127017975,
+            "outro": 0.3201732337474823
+          }
+        },
+        "nota": {
+          "confidence": 0.2523746192455292,
+          "expectedScore": 3.1601123809814453,
+          "id": "nota",
+          "label": "5",
+          "probabilities": {
+            "1": 0.1748470813035965,
+            "2": 0.18904751539230347,
+            "3": 0.18962602317333221,
+            "4": 0.19410474598407745,
+            "5": 0.2523746192455292
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-24",
+      "lang": "pt",
+      "schema": "pt-avaliacao",
+      "status": "ok",
+      "ms": 260.30000000074506,
+      "result": {
+        "sentimento": {
+          "confidence": 0.35744935274124146,
+          "id": "sentimento",
+          "label": "neutro",
+          "probabilities": {
+            "negativo": 0.34601181745529175,
+            "neutro": 0.35744935274124146,
+            "positivo": 0.2965388596057892
+          }
+        },
+        "aspecto": {
+          "confidence": 0.33962199091911316,
+          "id": "aspecto",
+          "label": "outro",
+          "probabilities": {
+            "preco": 0.07685635983943939,
+            "qualidade": 0.04894157126545906,
+            "entrega": 0.05939324572682381,
+            "atendimento": 0.06941089034080505,
+            "design": 0.2443169355392456,
+            "durabilidade": 0.0964202806353569,
+            "facilidade_de_uso": 0.06503874063491821,
+            "outro": 0.33962199091911316
+          }
+        },
+        "nota": {
+          "confidence": 0.22844251990318298,
+          "expectedScore": 3.1420724391937256,
+          "id": "nota",
+          "label": "5",
+          "probabilities": {
+            "1": 0.17081056535243988,
+            "2": 0.18488985300064087,
+            "3": 0.20415864884853363,
+            "4": 0.21169841289520264,
+            "5": 0.22844251990318298
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-25",
+      "lang": "pt",
+      "schema": "pt-avaliacao",
+      "status": "ok",
+      "ms": 264.19999999925494,
+      "result": {
+        "sentimento": {
+          "confidence": 0.36774227023124695,
+          "id": "sentimento",
+          "label": "negativo",
+          "probabilities": {
+            "negativo": 0.36774227023124695,
+            "neutro": 0.3265374004840851,
+            "positivo": 0.30572032928466797
+          }
+        },
+        "aspecto": {
+          "confidence": 0.28444746136665344,
+          "id": "aspecto",
+          "label": "outro",
+          "probabilities": {
+            "preco": 0.1293908953666687,
+            "qualidade": 0.06881307810544968,
+            "entrega": 0.19161884486675262,
+            "atendimento": 0.0831153616309166,
+            "design": 0.03748101368546486,
+            "durabilidade": 0.12728610634803772,
+            "facilidade_de_uso": 0.07784724235534668,
+            "outro": 0.28444746136665344
+          }
+        },
+        "nota": {
+          "confidence": 0.22191518545150757,
+          "expectedScore": 3.116166114807129,
+          "id": "nota",
+          "label": "5",
+          "probabilities": {
+            "1": 0.16591376066207886,
+            "2": 0.20167025923728943,
+            "3": 0.20466727018356323,
+            "4": 0.2058335393667221,
+            "5": 0.22191518545150757
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-26",
+      "lang": "pt",
+      "schema": "pt-avaliacao",
+      "status": "ok",
+      "ms": 235.30000000074506,
+      "result": {
+        "sentimento": {
+          "confidence": 0.3535526692867279,
+          "id": "sentimento",
+          "label": "negativo",
+          "probabilities": {
+            "negativo": 0.3535526692867279,
+            "neutro": 0.3368256688117981,
+            "positivo": 0.309621661901474
+          }
+        },
+        "aspecto": {
+          "confidence": 0.4190974235534668,
+          "id": "aspecto",
+          "label": "facilidade_de_uso",
+          "probabilities": {
+            "preco": 0.0377059280872345,
+            "qualidade": 0.021888406947255135,
+            "entrega": 0.031034108251333237,
+            "atendimento": 0.025008365511894226,
+            "design": 0.010089843533933163,
+            "durabilidade": 0.10041821748018265,
+            "facilidade_de_uso": 0.4190974235534668,
+            "outro": 0.354757696390152
+          }
+        },
+        "nota": {
+          "confidence": 0.23028667271137238,
+          "expectedScore": 3.120265007019043,
+          "id": "nota",
+          "label": "5",
+          "probabilities": {
+            "1": 0.17931748926639557,
+            "2": 0.1855890303850174,
+            "3": 0.20089119672775269,
+            "4": 0.20391561090946198,
+            "5": 0.23028667271137238
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-27",
+      "lang": "pt",
+      "schema": "pt-avaliacao",
+      "status": "ok",
+      "ms": 1450.300000000745,
+      "result": {
+        "sentimento": {
+          "confidence": 0.4060465693473816,
+          "id": "sentimento",
+          "label": "negativo",
+          "probabilities": {
+            "negativo": 0.4060465693473816,
+            "neutro": 0.2449890673160553,
+            "positivo": 0.3489643633365631
+          }
+        },
+        "aspecto": {
+          "confidence": 0.5017653107643127,
+          "id": "aspecto",
+          "label": "outro",
+          "probabilities": {
+            "preco": 0.07721251994371414,
+            "qualidade": 0.025585466995835304,
+            "entrega": 0.04985200613737106,
+            "atendimento": 0.059634387493133545,
+            "design": 0.010454794391989708,
+            "durabilidade": 0.10711205750703812,
+            "facilidade_de_uso": 0.16838347911834717,
+            "outro": 0.5017653107643127
+          }
+        },
+        "nota": {
+          "confidence": 0.3105180859565735,
+          "expectedScore": 3.2536988258361816,
+          "id": "nota",
+          "label": "5",
+          "probabilities": {
+            "1": 0.19050680100917816,
+            "2": 0.160078227519989,
+            "3": 0.16514232754707336,
+            "4": 0.17375455796718597,
+            "5": 0.3105180859565735
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-28",
+      "lang": "pt",
+      "schema": "pt-formulario",
+      "status": "ok",
+      "ms": 181.5,
+      "result": {
+        "campo": {
+          "confidence": 0.45058542490005493,
+          "id": "campo",
+          "label": "cpf",
+          "probabilities": {
+            "cpf": 0.45058542490005493,
+            "email": 0.06132106855511665,
+            "telefone": 0.16316083073616028,
+            "cep": 0.04460990056395531,
+            "outro": 0.280322790145874
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-29",
+      "lang": "pt",
+      "schema": "pt-formulario",
+      "status": "ok",
+      "ms": 186,
+      "result": {
+        "campo": {
+          "confidence": 0.6990242004394531,
+          "id": "campo",
+          "label": "email",
+          "probabilities": {
+            "cpf": 0.06913722306489944,
+            "email": 0.6990242004394531,
+            "telefone": 0.08525533974170685,
+            "cep": 0.027748560532927513,
+            "outro": 0.11883468180894852
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-30",
+      "lang": "pt",
+      "schema": "pt-formulario",
+      "status": "ok",
+      "ms": 254,
+      "result": {
+        "campo": {
+          "confidence": 0.40255972743034363,
+          "id": "campo",
+          "label": "outro",
+          "probabilities": {
+            "cpf": 0.10712398588657379,
+            "email": 0.04102595895528793,
+            "telefone": 0.36348146200180054,
+            "cep": 0.08580885827541351,
+            "outro": 0.40255972743034363
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-31",
+      "lang": "pt",
+      "schema": "pt-formulario",
+      "status": "ok",
+      "ms": 189.69999999925494,
+      "result": {
+        "campo": {
+          "confidence": 0.3146962821483612,
+          "id": "campo",
+          "label": "outro",
+          "probabilities": {
+            "cpf": 0.19486217200756073,
+            "email": 0.026828724890947342,
+            "telefone": 0.2535284757614136,
+            "cep": 0.21008436381816864,
+            "outro": 0.3146962821483612
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-32",
+      "lang": "pt",
+      "schema": "pt-formulario",
+      "status": "ok",
+      "ms": 203,
+      "result": {
+        "campo": {
+          "confidence": 0.3776775598526001,
+          "id": "campo",
+          "label": "outro",
+          "probabilities": {
+            "cpf": 0.1315348893404007,
+            "email": 0.041356995701789856,
+            "telefone": 0.3721633553504944,
+            "cep": 0.07726717740297318,
+            "outro": 0.3776775598526001
+          }
+        }
+      }
+    }
+  ],
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Mobile Safari/537.36",
+    "platform": "Linux armv81",
+    "language": "en-US",
+    "hardwareConcurrency": 4,
+    "deviceMemory": 4,
+    "isSecureContext": true,
+    "crossOriginIsolated": false,
+    "screen": {
+      "width": 412,
+      "height": 915,
+      "devicePixelRatio": 2.625
+    },
+    "connection": {
+      "effectiveType": "4g",
+      "saveData": false
+    },
+    "hasDecisionModel": false,
+    "wasm": {
+      "simd": true,
+      "threads": false,
+      "relaxedSimd": true,
+      "jspi": true,
+      "sharedArrayBuffer": false
+    },
+    "float16Array": true,
+    "performanceMemory": {
+      "jsHeapSizeLimit": 1128267776
+    },
+    "measureUserAgentSpecificMemory": false,
+    "userAgentData": {
+      "architecture": "",
+      "brands": [
+        {
+          "brand": "Not)A;Brand",
+          "version": "99"
+        },
+        {
+          "brand": "Chromium",
+          "version": "160"
+        }
+      ],
+      "fullVersionList": [
+        {
+          "brand": "Not)A;Brand",
+          "version": "99.0.0.0"
+        },
+        {
+          "brand": "Chromium",
+          "version": "160.0.8195.0"
+        }
+      ],
+      "mobile": true,
+      "model": "sdk_gphone64_x86_64",
+      "platform": "Android",
+      "platformVersion": "16.0.0"
+    },
+    "webgl": {
+      "vendor": "Google Inc. (NVIDIA)",
+      "renderer": "ANGLE (NVIDIA, Vulkan 1.3.0 (NVIDIA NVIDIA GeForce RTX 4070 Laptop GPU (0x00002860)), NVIDIA)"
+    },
+    "webgpu": {
+      "hasNavigatorGpu": true,
+      "preferredCanvasFormat": "rgba8unorm",
+      "wgslLanguageFeatures": [
+        "buffer_view",
+        "fragment_depth",
+        "immediate_address_space",
+        "linear_indexing",
+        "packed_4x8_integer_dot_product",
+        "pointer_composite_access",
+        "readonly_and_readwrite_storage_textures",
+        "subgroup_id",
+        "subgroup_uniformity",
+        "swizzle_assignment",
+        "texture_and_sampler_let",
+        "texture_formats_tier1",
+        "uniform_buffer_standard_layout",
+        "unrestricted_pointer_parameters"
+      ],
+      "high-performance": {
+        "adapter": true,
+        "info": {
+          "vendor": "nvidia",
+          "architecture": "lovelace",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false,
+          "subgroupMinSize": 32,
+          "subgroupMaxSize": 32
+        },
+        "features": [
+          "bgra8unorm-storage",
+          "chromium-experimental-timestamp-query-inside-passes",
+          "clip-distances",
+          "core-features-and-limits",
+          "depth-clip-control",
+          "depth32float-stencil8",
+          "dual-source-blending",
+          "float32-blendable",
+          "float32-filterable",
+          "indirect-first-instance",
+          "primitive-index",
+          "rg11b10ufloat-renderable",
+          "shader-f16",
+          "subgroup-size-control",
+          "subgroups",
+          "texture-component-swizzle",
+          "texture-compression-astc",
+          "texture-compression-astc-sliced-3d",
+          "texture-compression-bc",
+          "texture-compression-bc-sliced-3d",
+          "texture-compression-etc2",
+          "texture-compression-unaligned",
+          "texture-formats-tier1",
+          "texture-formats-tier2",
+          "timestamp-query"
+        ],
+        "limits": {
+          "maxTextureDimension1D": 16384,
+          "maxTextureDimension2D": 16384,
+          "maxTextureDimension3D": 2048,
+          "maxTextureArrayLayers": 2048,
+          "maxBindGroups": 4,
+          "maxBindGroupsPlusVertexBuffers": 24,
+          "maxBindingsPerBindGroup": 1000,
+          "maxDynamicUniformBuffersPerPipelineLayout": 10,
+          "maxDynamicStorageBuffersPerPipelineLayout": 8,
+          "maxSampledTexturesPerShaderStage": 48,
+          "maxSamplersPerShaderStage": 16,
+          "maxStorageBuffersPerShaderStage": 16,
+          "maxStorageTexturesPerShaderStage": 8,
+          "maxUniformBuffersPerShaderStage": 12,
+          "maxUniformBufferBindingSize": 65536,
+          "maxStorageBufferBindingSize": 2147483644,
+          "minUniformBufferOffsetAlignment": 256,
+          "minStorageBufferOffsetAlignment": 256,
+          "maxVertexBuffers": 8,
+          "maxBufferSize": 4294967292,
+          "maxVertexAttributes": 30,
+          "maxVertexBufferArrayStride": 2048,
+          "maxInterStageShaderVariables": 28,
+          "maxColorAttachments": 8,
+          "maxColorAttachmentBytesPerSample": 128,
+          "maxComputeWorkgroupStorageSize": 49152,
+          "maxComputeInvocationsPerWorkgroup": 1024,
+          "maxComputeWorkgroupSizeX": 1024,
+          "maxComputeWorkgroupSizeY": 1024,
+          "maxComputeWorkgroupSizeZ": 64,
+          "maxComputeWorkgroupsPerDimension": 65535,
+          "maxImmediateSize": 64,
+          "maxStorageBuffersInFragmentStage": 16,
+          "maxStorageTexturesInFragmentStage": 8,
+          "maxStorageBuffersInVertexStage": 16,
+          "maxStorageTexturesInVertexStage": 8
+        },
+        "device": true
+      },
+      "low-power": {
+        "adapter": true,
+        "info": {
+          "vendor": "nvidia",
+          "architecture": "lovelace",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false,
+          "subgroupMinSize": 32,
+          "subgroupMaxSize": 32
+        },
+        "features": [
+          "bgra8unorm-storage",
+          "chromium-experimental-timestamp-query-inside-passes",
+          "clip-distances",
+          "core-features-and-limits",
+          "depth-clip-control",
+          "depth32float-stencil8",
+          "dual-source-blending",
+          "float32-blendable",
+          "float32-filterable",
+          "indirect-first-instance",
+          "primitive-index",
+          "rg11b10ufloat-renderable",
+          "shader-f16",
+          "subgroup-size-control",
+          "subgroups",
+          "texture-component-swizzle",
+          "texture-compression-astc",
+          "texture-compression-astc-sliced-3d",
+          "texture-compression-bc",
+          "texture-compression-bc-sliced-3d",
+          "texture-compression-etc2",
+          "texture-compression-unaligned",
+          "texture-formats-tier1",
+          "texture-formats-tier2",
+          "timestamp-query"
+        ],
+        "limits": {
+          "maxTextureDimension1D": 16384,
+          "maxTextureDimension2D": 16384,
+          "maxTextureDimension3D": 2048,
+          "maxTextureArrayLayers": 2048,
+          "maxBindGroups": 4,
+          "maxBindGroupsPlusVertexBuffers": 24,
+          "maxBindingsPerBindGroup": 1000,
+          "maxDynamicUniformBuffersPerPipelineLayout": 10,
+          "maxDynamicStorageBuffersPerPipelineLayout": 8,
+          "maxSampledTexturesPerShaderStage": 48,
+          "maxSamplersPerShaderStage": 16,
+          "maxStorageBuffersPerShaderStage": 16,
+          "maxStorageTexturesPerShaderStage": 8,
+          "maxUniformBuffersPerShaderStage": 12,
+          "maxUniformBufferBindingSize": 65536,
+          "maxStorageBufferBindingSize": 2147483644,
+          "minUniformBufferOffsetAlignment": 256,
+          "minStorageBufferOffsetAlignment": 256,
+          "maxVertexBuffers": 8,
+          "maxBufferSize": 4294967292,
+          "maxVertexAttributes": 30,
+          "maxVertexBufferArrayStride": 2048,
+          "maxInterStageShaderVariables": 28,
+          "maxColorAttachments": 8,
+          "maxColorAttachmentBytesPerSample": 128,
+          "maxComputeWorkgroupStorageSize": 49152,
+          "maxComputeInvocationsPerWorkgroup": 1024,
+          "maxComputeWorkgroupSizeX": 1024,
+          "maxComputeWorkgroupSizeY": 1024,
+          "maxComputeWorkgroupSizeZ": 64,
+          "maxComputeWorkgroupsPerDimension": 65535,
+          "maxImmediateSize": 64,
+          "maxStorageBuffersInFragmentStage": 16,
+          "maxStorageTexturesInFragmentStage": 8,
+          "maxStorageBuffersInVertexStage": 16,
+          "maxStorageTexturesInVertexStage": 8
+        },
+        "device": true
+      }
+    }
+  },
+  "availabilityAtStart": "downloadable",
+  "engineInfo": {
+    "model": "ts-ettin-17m",
+    "repo": "typestrict/TS-Ettin-17M",
+    "revision": "026af312e41d24a1126f8d927bb6314fc2d5f592",
+    "variant": "fp32",
+    "runtime": "onnxruntime-web",
+    "version": "1.31.1",
+    "backend": "webgpu",
+    "entry": "ort.webgpu.min.mjs",
+    "graphOptimizationLevel": "all",
+    "executionProviders": [
+      "webgpu"
+    ],
+    "threads": 1,
+    "modelUrl": "/models/derived/typestrict/TS-Ettin-17M/026af312e41d24a1126f8d927bb6314fc2d5f592/model_fp32.onnx",
+    "modelBytes": 68381159,
+    "inputNames": [
+      "ids",
+      "pad_mask",
+      "opt_positions",
+      "opt_mask",
+      "qtype"
+    ],
+    "outputNames": [
+      "logits",
+      "conf_logit"
+    ]
+  },
+  "bytes": {
+    "method": "Resource Timing of the page and of the engine's worker; encodedBodySize = bytes on the wire (0 for what came from the HTTP cache or Cache Storage)",
+    "byCategory": {
+      "page": {
+        "transferSize": 17301,
+        "encodedBodySize": 15801,
+        "decodedBodySize": 56573,
+        "files": 5,
+        "paths": [
+          {
+            "path": "/harness/harness.js",
+            "encodedBodySize": 6394,
+            "decodedBodySize": 21896,
+            "worker": false
+          },
+          {
+            "path": "/env.js",
+            "encodedBodySize": 1423,
+            "decodedBodySize": 4624,
+            "worker": false
+          },
+          {
+            "path": "/favicon.ico",
+            "encodedBodySize": 32,
+            "decodedBodySize": 32,
+            "worker": false
+          },
+          {
+            "path": "/models.json",
+            "encodedBodySize": 1080,
+            "decodedBodySize": 3830,
+            "worker": false
+          },
+          {
+            "path": "/corpus.json",
+            "encodedBodySize": 6872,
+            "decodedBodySize": 26191,
+            "worker": false
+          }
+        ]
+      },
+      "adapter": {
+        "transferSize": 10934,
+        "encodedBodySize": 9434,
+        "decodedBodySize": 30796,
+        "files": 5,
+        "paths": [
+          {
+            "path": "/engines/registry.js",
+            "encodedBodySize": 2575,
+            "decodedBodySize": 8665,
+            "worker": false
+          },
+          {
+            "path": "/polyfill/decision-model.js",
+            "encodedBodySize": 2767,
+            "decodedBodySize": 10644,
+            "worker": false
+          },
+          {
+            "path": "/engines/fetch.js",
+            "encodedBodySize": 639,
+            "decodedBodySize": 1572,
+            "worker": false
+          },
+          {
+            "path": "/engines/ts-ettin.js",
+            "encodedBodySize": 2350,
+            "decodedBodySize": 6896,
+            "worker": false
+          },
+          {
+            "path": "/engines/ort.js",
+            "encodedBodySize": 1103,
+            "decodedBodySize": 3019,
+            "worker": false
+          }
+        ]
+      },
+      "runtime": {
+        "transferSize": 4363390,
+        "encodedBodySize": 4362190,
+        "decodedBodySize": 28908538,
+        "files": 4,
+        "paths": [
+          {
+            "path": "/node_modules/@huggingface/tokenizers/dist/tokenizers.min.mjs",
+            "encodedBodySize": 10476,
+            "decodedBodySize": 36601,
+            "worker": false
+          },
+          {
+            "path": "/node_modules/onnxruntime-web/dist/ort.webgpu.min.mjs",
+            "encodedBodySize": 19463,
+            "decodedBodySize": 70742,
+            "worker": false
+          },
+          {
+            "path": "/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.mjs",
+            "encodedBodySize": 16764,
+            "decodedBodySize": 53457,
+            "worker": false
+          },
+          {
+            "path": "/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm",
+            "encodedBodySize": 4315487,
+            "decodedBodySize": 28747738,
+            "worker": false
+          }
+        ]
+      },
+      "modelConfig": {
+        "transferSize": 1074,
+        "encodedBodySize": 774,
+        "decodedBodySize": 2648,
+        "files": 1,
+        "paths": [
+          {
+            "path": "/models/typestrict/TS-Ettin-17M/026af312e41d24a1126f8d927bb6314fc2d5f592/config.json",
+            "encodedBodySize": 774,
+            "decodedBodySize": 2648,
+            "worker": false
+          }
+        ]
+      },
+      "tokenizer": {
+        "transferSize": 484263,
+        "encodedBodySize": 483663,
+        "decodedBodySize": 3583867,
+        "files": 2,
+        "paths": [
+          {
+            "path": "/models/typestrict/TS-Ettin-17M/026af312e41d24a1126f8d927bb6314fc2d5f592/tokenizer.json",
+            "encodedBodySize": 483304,
+            "decodedBodySize": 3583508,
+            "worker": false
+          },
+          {
+            "path": "/models/typestrict/TS-Ettin-17M/026af312e41d24a1126f8d927bb6314fc2d5f592/tokenizer_config.json",
+            "encodedBodySize": 359,
+            "decodedBodySize": 359,
+            "worker": false
+          }
+        ]
+      },
+      "weights": {
+        "transferSize": 68381459,
+        "encodedBodySize": 68381159,
+        "decodedBodySize": 68381159,
+        "files": 1,
+        "paths": [
+          {
+            "path": "/models/derived/typestrict/TS-Ettin-17M/026af312e41d24a1126f8d927bb6314fc2d5f592/model_fp32.onnx",
+            "encodedBodySize": 68381159,
+            "decodedBodySize": 68381159,
+            "worker": false
+          }
+        ]
+      }
+    },
+    "bundleEncoded": 4371624,
+    "firstVisitEncoded": 73237220,
+    "workerEntries": 0
+  },
+  "finishedAt": "2026-12-01T01:33:00.999Z",
+  "device": {
+    "serial": "emulator-5554",
+    "emulatorCommandLine": "C:\\Users\\kluse\\AppData\\Local\\Android\\Sdk\\emulator\\qemu\\windows-x86_64\\qemu-system-x86_64.exe -avd jev_playstore_36 -port 5554 -no-boot-anim -no-snapshot -accel on -netfast -no-metrics -no-audio -gpu host -feature Vulkan,GLDirectMem",
+    "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "androidRelease": "16",
+    "sdk": "36",
+    "model": "sdk_gphone64_x86_64",
+    "emulatorGpuMode": null,
+    "vulkan": "ranchu",
+    "chrome": "160.0.8195.0",
+    "chromeFlags": "--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist",
+    "chromeDataCleared": false
+  },
+  "androidMemory": {
+    "method": "dumpsys meminfo --package org.chromium.chrome (Total PSS by process), bytes",
+    "samples": [
+      {
+        "t": 0,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 69183488,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 137958400,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_1#31418": 33487872,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 51140608,
+          "org.chromium.chrome#31287": 172807168
+        }
+      },
+      {
+        "t": 5066,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 110490624,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 788388864,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_1#31418": 34758656,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 52299776,
+          "org.chromium.chrome#31287": 155907072
+        }
+      },
+      {
+        "t": 10263,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 143391744,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 599911424,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_1#31418": 34486272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 51230720,
+          "org.chromium.chrome#31287": 155460608
+        }
+      },
+      {
+        "t": 15129,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 154987520,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 607001600,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_1#31418": 34486272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 51238912,
+          "org.chromium.chrome#31287": 155268096
+        }
+      },
+      {
+        "t": 20011,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 136885248,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 544437248,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_1#31418": 34486272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 51238912,
+          "org.chromium.chrome#31287": 155206656
+        }
+      },
+      {
+        "t": 25077,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 138265600,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 541504512,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_1#31418": 34486272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 51238912,
+          "org.chromium.chrome#31287": 155206656
+        }
+      },
+      {
+        "t": 30510,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 141681664,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 513740800,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_1#31418": 34486272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 51238912,
+          "org.chromium.chrome#31287": 155150336
+        }
+      },
+      {
+        "t": 35457,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 141679616,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 520841216,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_1#31418": 34486272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 51238912,
+          "org.chromium.chrome#31287": 165550080
+        }
+      },
+      {
+        "t": 40396,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 141896704,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 525346816,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_1#31418": 34486272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 51238912,
+          "org.chromium.chrome#31287": 155203584
+        }
+      },
+      {
+        "t": 45304,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 150490112,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 532752384,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_1#31418": 34486272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 51238912,
+          "org.chromium.chrome#31287": 155211776
+        }
+      },
+      {
+        "t": 50224,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 162278400,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 541919232,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_1#31418": 34486272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 51238912,
+          "org.chromium.chrome#31287": 155224064
+        }
+      },
+      {
+        "t": 55152,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 162909184,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 543811584,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_1#31418": 34486272,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 51238912,
+          "org.chromium.chrome#31287": 155219968
+        }
+      },
+      {
+        "t": 60055,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 160960512,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 508382208,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 59936768,
+          "org.chromium.chrome#31287": 154287104
+        }
+      },
+      {
+        "t": 65504,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 162807808,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 519277568,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 59936768,
+          "org.chromium.chrome#31287": 153861120
+        }
+      },
+      {
+        "t": 70392,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 164646912,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 511302656,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 59936768,
+          "org.chromium.chrome#31287": 153877504
+        }
+      },
+      {
+        "t": 75296,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 166969344,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 505748480,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 59936768,
+          "org.chromium.chrome#31287": 153852928
+        }
+      },
+      {
+        "t": 80136,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 163829760,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 510145536,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 59936768,
+          "org.chromium.chrome#31287": 153881600
+        }
+      },
+      {
+        "t": 85492,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 163561472,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 509537280,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 59936768,
+          "org.chromium.chrome#31287": 153848832
+        }
+      },
+      {
+        "t": 90397,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 164980736,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 508051456,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 59931648,
+          "org.chromium.chrome#31287": 153846784
+        }
+      },
+      {
+        "t": 95244,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 167933952,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 515862528,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 59931648,
+          "org.chromium.chrome#31287": 153846784
+        }
+      },
+      {
+        "t": 100125,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 170201088,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 511739904,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 59935744,
+          "org.chromium.chrome#31287": 153838592
+        }
+      },
+      {
+        "t": 105050,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#31354": 169394176,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_0#31330": 515008512,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:31287_3#31472": 59939840,
+          "org.chromium.chrome#31287": 154074112
+        }
+      }
+    ]
+  }
+}
