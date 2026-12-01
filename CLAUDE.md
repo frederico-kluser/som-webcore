@@ -5,12 +5,12 @@
 > segue-as SEM precisar de invocar a skill. Os comandos abaixo vivem na instalação da
 > skill (`C:/Users/kluse/.dsh/skills/opensource-project`) e são suficientes para todo o ciclo de vida.
 
-## Regra máxima do projeto (do dono, 2026-11-30) — acima de todas as outras prioridades
+## Regra máxima do projeto (do dono, 2026-11-30; refinada em 2026-12-01) — acima de todas as outras prioridades
 
-**O objetivo é rodar no navegador modelos como o Laya e o LFM3. A latência não é o critério que manda: até 1 segundo por decisão é aceitável.**
+**O objetivo é rodar no navegador modelos como o Laya e o LFM3. A latência não é o critério que manda — nem mesmo 1 segundo é teto: passar de 1 s também não impede. O importante é rodar o Laya para validar a ideia, mesmo que uma decisão demore mais que um segundo** (o dono, 2026-12-01).
 
-- Ao escolher o que fazer, ao planejar e ao medir, a primeira pergunta é: **o modelo X roda certo no navegador, em até 1 s por decisão?**
-- Nunca descarte nem rebaixe um modelo mais forte por ser mais lento que as metas antigas de latência (os 150 ms do `GT`, do `G1` e da `A-03`) se ele ficar em até 1 s por decisão.
+- Ao escolher o que fazer, ao planejar e ao medir, a primeira pergunta é: **o modelo X roda certo no navegador?** A latência é medida e publicada, com 1 s como linha de referência, nunca como portão.
+- Nunca descarte, rebaixe nem adie um modelo mais forte, um aparelho ou um teste por ser mais lento — nem que as metas antigas de latência (os 150 ms do `GT`, do `G1` e da `A-03`), nem que 1 s por decisão.
 - A correção não se afrouxa: paridade com a referência de cada modelo, pesos conferidos por SHA-256, nenhuma rede durante `decide()`.
 - **Laya**: o modelo de decisão de pesos abertos da ConvAI Innovations (Apache-2.0; ModernBERT com cabeça de decisão tipada; inglês e multilíngue), que o Chromium adotou como backend `laya` da Decisions API. **LFM3**: a família da Liquid AI (LFM3-1.7B, decodificador híbrido de convoluções curtas e atenção). Detalhes e consequências: [ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md).
 

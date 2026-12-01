@@ -1,4 +1,4 @@
-# ADR 0011 — Regra máxima: rodar o Laya e o LFM3 no navegador; até 1 s por decisão
+# ADR 0011 — Regra máxima: rodar o Laya e o LFM3 no navegador; a latência não é portão
 
 - **Data:** 2026-11-30
 - **Estado:** aceita — decisão do dono, 2026-11-30
@@ -16,13 +16,21 @@ O dono fixou a prioridade do projeto: **capacidade de modelo, não latência**. 
 ## Decisão
 
 1. **Regra máxima.** O objetivo do projeto é **rodar no navegador modelos como o Laya e o LFM3**. Ela fica acima de toda meta de latência e está escrita no `README.md`, no `CLAUDE.md` e no `AGENTS.md`.
-2. **Latência: até 1 s por decisão é aceitável.** As metas de 150 ms (`GT`, `G1`, `A-03`) deixam de decidir: um modelo mais forte que roda certo em até 1 s por decisão vence um menor e mais rápido. A latência continua sendo medida e publicada, contra o limite de 1 s.
+2. **Latência: até 1 s por decisão é aceitável — e, desde a atualização de 2026-12-01 (abaixo), passar de 1 s também.** As metas de 150 ms (`GT`, `G1`, `A-03`) deixam de decidir: um modelo mais forte que roda certo vence um menor e mais rápido. A latência continua sendo medida e publicada, com 1 s como linha de referência.
 3. **A `DC-01` fica respondida pelo dono:** portar o **Laya** e o **LFM3**. Primeiro o Laya — o motor já roda ModernBERT; falta escalar para o ModernBERT-large e o mmBERT-base e ligar a cabeça do Laya —; depois o LFM3, que pede kernels novos (convolução curta com porta, decodificador, pesos de 4 bits) e a pontuação das opções pela saída do modelo.
 4. **Nenhum critério de correção se afrouxa:** paridade com a implementação de referência de cada modelo (no Laya, a rede publicada com o enquadramento do backend `laya` do Chromium: sequência, opções booleanas e uma temperatura por tipo de pergunta), nas tolerâncias de G1, conferida por SHA-256 e sem rede durante `decide()`.
 
 ## Consequências
 
-- O roadmap é replanejado num PR seguinte, depois que os PRs abertos do M1 entrarem: a `DC-01` passa a `feito` (decidida pelo dono), entram as atividades de porte do Laya e do LFM3 com prompts, e as metas de latência passam a ser “até 1 s por decisão”.
+- O roadmap é replanejado num PR seguinte, depois que os PRs abertos do M1 entrarem: a `DC-01` passa a `feito` (decidida pelo dono), entram as atividades de porte do Laya e do LFM3 com prompts, e as metas de latência passam a ser medidas de referência (1 s), não portões.
 - **Downloads de 0,4 a 1,2 GB** tornam o armazenamento de produção (`A-02`: OPFS, download retomável, quota) pré-requisito dos modelos novos.
 - **Memória:** o teto medido da aba do iPhone (~1,6 GB de GPU, [orçamento de memória](../reports/orcamento-memoria.md)) limita que variantes cabem no celular; o computador cabe o LFM3 em 4 bits. O motor escolhe a faixa pelo aparelho (`preference`, catálogo).
 - **Licenças:** o Laya é Apache-2.0 (cartão do modelo); a do LFM3 (LFM Open License v1.0) tem condições próprias — o catálogo a classifica, e a política padrão de licenças da biblioteca (`['permissive']`) pode exigir que a aplicação a aceite explicitamente.
+
+## Atualização do dono (2026-12-01)
+
+No dia seguinte, com o Laya já rodando no motor, o dono foi além do limite de 1 s. Nas palavras dele: “não importa passar de 1 s; o importante é rodar o Laya pra validarmos a ideia, mesmo que demore mais que um segundo — anote isso também”.
+
+- **Nenhum teto de latência bloqueia** o porte, os testes ou a publicação do Laya (e do LFM3): uma decisão de mais de 1 s num aparelho é um dado a medir e publicar, não uma falha.
+- **A prioridade é validar a ideia:** o Laya rodando certo no navegador — paridade com a referência, pesos conferidos, nenhuma rede em `decide()` — antes de qualquer otimização de velocidade.
+- A otimização continua bem-vinda, depois: ela amplia os aparelhos e os tamanhos de entrada em que a experiência é boa, mas não decide se um modelo entra.
