@@ -296,7 +296,7 @@ def main(argv: list[str]) -> int:
         return 1
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"kind": "eval-ptbr", "items": len(dataset), "run": run, "metrics": result}, ensure_ascii=False, indent=1) + "\n",
-                   encoding="utf-8")
+                   encoding="utf-8", newline="\n")
     p = result["published"]
     print(f"{args.model}: {p['n']} decisões medidas de {len(dataset)} ({result['reviewed']} com gabarito revisto, {result['ambiguous']} ambíguas); "
           f"acurácia {p['accuracy']:.3f} [{p['accuracyCI95'][0]:.3f}, {p['accuracyCI95'][1]:.3f}]; ECE {p['ece']:.3f} com as temperaturas "
