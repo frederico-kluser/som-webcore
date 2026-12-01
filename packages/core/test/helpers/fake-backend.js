@@ -2,7 +2,8 @@
 // and answers fixed scores, so only the library's own behaviour is under test.
 
 /**
- * @param {{ availability?: import('../../types/index.js').Availability, scores?: (layout: import('../../types/backend.js').QuestionLayout, input: string) => number[], loadDelayMs?: number, scoreDelayMs?: number, quotaTokens?: number }} [options]
+ * @param {{ availability?: import('../../types/index.js').Availability, scores?: (layout: import('../../types/backend.js').QuestionLayout, input: string) => number[], loadDelayMs?: number, scoreDelayMs?: number, quotaTokens?: number, loseDeviceAt?: number }} [options]
+ *   loseDeviceAt: the n-th score (from 1) fails as a lost GPU device does, once
  */
 export function fakeBackend(options = {}) {
   const stats = { selects: 0, loads: 0, unloads: 0, compiles: 0, scores: 0, inFlight: 0, maxInFlight: 0, inputs: /** @type {string[]} */ ([]), progress: /** @type {number[]} */ ([]) };
@@ -37,6 +38,9 @@ export function fakeBackend(options = {}) {
             if (options.scoreDelayMs) await new Promise((r) => setTimeout(r, options.scoreDelayMs));
           } finally {
             stats.inFlight -= 1;
+          }
+          if (options.loseDeviceAt && stats.scores === options.loseDeviceAt) {
+            throw Object.assign(new Error('the GPU device was lost: the driver was reset'), { name: 'OperationError' });
           }
           if (options.quotaTokens && input.length > options.quotaTokens) {
             const error = new Error(`The request needs ${input.length} tokens, above the model limit of ${options.quotaTokens}.`);
