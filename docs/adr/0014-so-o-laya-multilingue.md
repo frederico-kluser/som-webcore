@@ -1,7 +1,7 @@
 # ADR 0014 — Só o Laya multilíngue
 
 - **Data:** 2026-12-01
-- **Estado:** aceita: decisão do dono
+- **Estado:** aceita: decisão do dono. O item 4, que mantinha o TS-Ettin-17M, foi substituído pela [ADR 0015](0015-sem-modelos-pequenos.md): sem modelos pequenos.
 - **Atividades:** `C-04` (o Laya no fork) e `C-09` (a avaliação em português) do [roadmap](../../ROADMAP.md).
 
 ## Contexto
