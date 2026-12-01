@@ -125,9 +125,9 @@
 > - **one model only:** the oracle, the fixtures, the demo and the CI on the synthetic Laya, with no product reference to the small model left (`R-01`, [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md));
 > - **which quantized Laya runs on the device:** an analysis (`R-02`), then the implementation (`A-07`);
 > - **two methods beyond Google's API:** one returns how much of the download is done, the other reports the percentage at an interval ([RFC-0006](docs/rfcs/0006-progresso-do-download.md), accepted; implementation: `R-04`);
-> - **a local demo:** a localhost server with a QR code (`R-05`), React download animations (`R-06`) and a playground (`R-07`);
+> - **a local demo:** the localhost server with a QR code is done (`.som-webcore/ca`, `npm run playground`, `R-05`); React download animations (`R-06`) and the playground (`R-07`) remain;
 > - **quality:** the owner's review of the Portuguese answer key (`C-09`), an English evaluation (`R-08`) and the calibration decision (`R-11`);
-> - **the browser matrix with the multilingual Laya** (`R-09`) and scheduled CI runs with the real weights and fuzzing (`R-10`);
+> - **the browser matrix with the multilingual Laya** (`R-09`); the scheduled CI runs with the real weights and fuzzing are done (`R-10`);
 > - **`score` questions as in Chrome 160.0.8195** ([RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), `A-12`);
 > - **real devices:** Laya on a real iPhone and in real Safari, which require Apple hardware (`A-05`, `A-10`, `G2`), and on a physical Android device (`C-10`). The real iPhone has only run the lightweight engine from milestone T;
 > - **`v0.3.0` and publishing to npm**, which is up to the owner (`R-12`, `R-13`).

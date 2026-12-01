@@ -157,6 +157,8 @@ O workflow `.github/workflows/ci.yml` tem três jobs:
 
 Os testes de motor e de biblioteca rodam o **Laya sintético de teste** (`tools/synthetic/`), de 1,9 MB e semente fixa, e nunca um modelo de produto: os 644 MB do Laya multilíngue ficam para a rotina agendada da `R-10` ([ADR 0015](adr/0015-sem-modelos-pequenos.md)).
 
+Os pesos de produto e o *fuzzing* do leitor de pesos não entram na CI de cada PR: rodam no workflow agendado `.github/workflows/agendado.yml` (semanal e manual), com o cache dos pesos conferido por SHA-256 e uma issue aberta quando a rotina falha (`R-10`).
+
 ---
 
 <a id="onde"></a>

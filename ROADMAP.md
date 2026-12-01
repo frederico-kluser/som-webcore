@@ -25,7 +25,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 **Onde estamos (`v0.2.0`, 2026-12-01).**
 - **A API:** a biblioteca [`@som-web/core`](packages/core/) dá a qualquer página a Decisions API do Chrome (`DecisionModel`), com a mesma superfície, as mesmas validações e as mesmas mensagens. Onde o navegador tem a API nativa, ela a usa.
 - **O modelo:** o **Laya multilíngue** roda no motor próprio em WebGPU ([`@som-web/engine`](packages/engine/)), com paridade com a referência. Ocupa 269,5 MB de GPU, com a tabela de embeddings fora dela. Acima da faixa do aparelho, roda fora do núcleo.
-- **Os primeiros passos da reta final:** a `R-01` já está na `main` — o produto tem um modelo só, o catálogo, a biblioteca, a demo e a CI rodam o **Laya sintético de teste** (1,9 MB, semente fixa), e o oráculo, as fixtures e as conversões do TS-Ettin saíram; a **RFC-0006** e os **dois métodos de progresso do download** (`R-03` e `R-04`) também.
+- **Os primeiros passos da reta final:** a `R-01` já está na `main` — o produto tem um modelo só, o catálogo, a biblioteca, a demo e a CI rodam o **Laya sintético de teste** (1,9 MB, semente fixa), e o oráculo, as fixtures e as conversões do TS-Ettin saíram; a **RFC-0006** e os **dois métodos de progresso do download** (`R-03` e `R-04`), a **demo local com QR code** (`R-05`) e as **rotinas agendadas com os pesos reais e o *fuzzing*** (`R-10`) também.
 - **Os pesos:** ficam no OPFS, são conferidos bloco a bloco por SHA-256 e seguem o formato v1, com especificação e vetores de conformidade. Onde houver a Cross-Origin Storage, um download serve todos os sites.
 - **A robustez:** a decisão sobrevive à perda da GPU e desce de modo na falta de memória. A biblioteca roda sob CSP estrita.
 - **A distribuição:** o pacote npm alpha está pronto, falta publicar. A demo pública está no GitHub Pages.
@@ -38,7 +38,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
    - um que devolve quanto do download já terminou;
    - outro que avisa, a cada intervalo, a porcentagem.
 4. **Uma demo local no projeto:**
-   - servidor em localhost com QR code: `R-05`;
+   - servidor em localhost com QR code: `R-05`, feito;
    - animações do download em React: `R-06`;
    - um playground para testar: `R-07`.
 
@@ -54,20 +54,18 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | `R-08` · Avaliação do Laya multilíngue em inglês | a fazer | sim | ✅ [prompt](#p-r-08) |
 | `R-09` · Matriz de navegadores com o Laya multilíngue | a fazer | sim | ✅ [prompt](#p-r-09) |
 | `A-05` · Matriz de navegadores | em curso | sim | ✅ [prompt](#p-a-05) |
-| `R-10` · Rotinas agendadas: os pesos do Laya e o *fuzzing* na CI | a fazer | sim | ✅ [prompt](#p-r-10) |
 | `A-07` · Quantização v1 | a fazer | não: espera `R-02` | ✅ [prompt](#p-a-07) |
 | `R-11` · Calibração na biblioteca | a fazer | não: espera `C-09`, `R-08` | ✅ [prompt](#p-r-11) |
-| `R-05` · Demo local: servidor em localhost e QR code | a fazer | sim | ✅ [prompt](#p-r-05) |
 | `C-10` · Relatório de capacidade | a fazer | não: espera `C-09`, `A-07`, `R-08` | ✅ [prompt](#p-c-10) |
-| `R-06` · Animações do download em React | a fazer | não: espera `R-05` | ✅ [prompt](#p-r-06) |
-| `R-07` · Playground da Decisions API | a fazer | não: espera `R-05` | ✅ [prompt](#p-r-07) |
+| `R-06` · Animações do download em React | a fazer | sim | ✅ [prompt](#p-r-06) |
+| `R-07` · Playground da Decisions API | a fazer | sim | ✅ [prompt](#p-r-07) |
 | `R-12` · Release `v0.3.0` | a fazer | não: espera `A-07`, `R-06`, `R-07`, `A-12` | ✅ [prompt](#p-r-12) |
 | `R-13` · Publicação no npm | a fazer | não: espera `R-12` | ✅ [prompt](#p-r-13) |
 | `A-10` · Relatório alpha | a fazer | não: espera `A-05`, `A-07`, `R-09`, `R-12` | ✅ [prompt](#p-a-10) |
 | `G2` · pronto para crescer | a fazer | não: espera `A-10` | ✅ [prompt](#p-g2) |
 | `B-03` · Otimização guiada por medição | a fazer | não: espera `G2` | ✅ [prompt](#p-b-03) |
 | `S-03` · Pacote de evidências | a fazer | não: espera `G2` | ✅ [prompt](#p-s-03) |
-| `B-11` · Matriz pública e regressão contínua | a fazer | não: espera `B-03`, `R-10` | ✅ [prompt](#p-b-11) |
+| `B-11` · Matriz pública e regressão contínua | a fazer | não: espera `B-03` | ✅ [prompt](#p-b-11) |
 | `S-04` · Contribuição ao explainer e ao WebML Community Group | a fazer | não: espera `S-03` | ✅ [prompt](#p-s-04) |
 | `B-08` · API v1 candidata | a fazer | não: espera `G2`, `S-04`, `A-12` | ✅ [prompt](#p-b-08) |
 | `B-09` · Suíte de conformidade | a fazer | não: espera `B-08` | ✅ [prompt](#p-b-09) |
@@ -91,7 +89,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 <!-- dag:end:prompts -->
 
 **A ordem sugerida:**
-1. **Já podem começar, em paralelo:** `R-02`, `R-05`, `R-08`, `R-09`, `R-10` e `A-12`. A revisão do gabarito da `C-09` é com o dono.
+1. **Já podem começar, em paralelo:** `R-02`, `R-08`, `R-09` e `A-12`. A revisão do gabarito da `C-09` é com o dono.
 2. **Depois:**
    - `A-07`, depois da análise da `R-02`;
    - `R-06` e `R-07`, sobre a `R-04`, a `R-05` e a `R-01`;
@@ -115,8 +113,6 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | 20 sessões seguidas sem `Out of memory`, por classe de aparelho | foram medidas só no computador e no emulador | `C-10` |
 | Endurecimento: 1 h de decisões, comportamento térmico e tetos de memória em celular | depende de aparelhos reais | `V-01` |
 | A qualidade do Laya multilíngue em inglês, contra um gabarito | o corpus dourado mede a paridade com a referência, não o acerto | `R-08` |
-| Os testes do motor com os pesos do Laya, na CI | a CI não baixa os 644 MB: `laya.webgpu.js`, `stream.webgpu.js` e `residency.webgpu.js` rodam só nesta máquina | `R-10` |
-| *Fuzzing* contínuo do leitor de pesos | rodou uma hora, uma vez: 60.169.970 entradas, nenhum achado | `R-10` |
 | As perguntas `score` como no Chrome 160.0.8195 | a [RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md) foi aceita, mas o código ainda usa `expectedScore` | `A-12` |
 
 **Com o dono:**
@@ -315,12 +311,12 @@ O que o dono pediu em 2026-12-01, mais a dívida técnica que dá para pagar sem
 | `R-02` | **Análise: qual Laya quantizado usar no aparelho** — comparar as versões do Laya multilíngue: o F16 publicado, o 8 bits por bloco (já medido), o `laya-ml-wint8` que o Chrome usa (LiteRT, como referência), o 8 bits calibrado (GPTQ ou AWQ), a precisão mista e a tabela de embeddings em 4 bits no host | `C-04`, `C-03`, `A-06` | `docs/reports/laya-quantizado.md`, uma ADR com a escolha e `bench/results/` | para cada versão: Δp e top-1 contra o oráculo F16, acurácia e ECE no conjunto da `C-09`, tamanho do download, pico de GPU e p50/p95 nos ambientes de teste; uma ADR escolhe a versão, ou mantém a F16, dentro do orçamento de variante da metodologia | M | a fazer |
 | `R-03` | **RFC-0006: o progresso do download** — **feito em 2026-12-01**: a [RFC-0006](docs/rfcs/0006-progresso-do-download.md) define `downloadProgress()`, `watchDownloadProgress()` e `observeDownload()` como exportações de módulo (fora do `DecisionModel` global), com os tipos, os casos de borda, a privacidade e a convivência com o evento `downloadprogress`; a [superfície normativa](docs/spec/decisions-api-surface.md) ganha a seção das extensões aceitas por RFC; período de comentários encerrado pelo único mantenedor, sem objeção | `S-02`, `A-11` | `docs/rfcs/0006-progresso-do-download.md` e a superfície normativa | a RFC define os nomes, os tipos e onde os métodos vivem com e sem a API nativa, sem colidir com nomes do Chrome; define o que acontece sem download em curso e a privacidade (nenhuma pista do armazenamento de outros sites); o período de comentários está aberto | S | feito |
 | `R-04` | **O progresso do download na biblioteca** — **feito em 2026-12-01**: `downloadProgress()`, `watchDownloadProgress()` e `observeDownload()` em `@som-web/core` ([RFC-0006](docs/rfcs/0006-progresso-do-download.md)), com o registo por página alimentado pelo backend e pelo `monitor` nativo; testes de unidade, de temporizador e no caminho completo com WebGPU, contando os bytes servidos; tipos públicos e README | `R-03`, `A-08` | `packages/core`, tipos, testes e README | os dois métodos funcionam no caminho da biblioteca e sobre a API nativa (pelo `monitor`); testes de unidade e no navegador; o progresso bate com os bytes conferidos; nenhuma rede a mais; tipos e documentação publicados | M | feito |
-| `R-05` | **Demo local: servidor em localhost e QR code** — `npm run playground` sobe a demo do projeto em HTTPS no computador e mostra um QR code para abrir no celular | `A-08`, `C-04` | `examples/playground/`, o servidor local e o README | sobe com um comando; o QR aparece no terminal e na página; abre no Android (por `adb reverse` ou HTTPS na rede local) e no iPhone (HTTPS com a CA local instalada), sempre em contexto seguro, com WebGPU; o modelo vem do cache local, conferido por SHA-256 | M | a fazer |
+| `R-05` | **Demo local: servidor em localhost e QR code** — **feito em 2026-12-01**: `npm run playground` sobe HTTP em `localhost` e HTTPS na rede local, gera a CA/certificado fora do repositório (`~/.som-webcore/ca`), imprime o QR no terminal e o serve na página, e entrega o modelo do cache local conferido por SHA-256; testada no Chrome do computador (31 verificações, decisão em 1,31 s) e no Chromium do emulador Android (486 ms, download de 35 s), com a evidência em [`bench/results/`](bench/results/) | `A-08`, `C-04` | `examples/playground/`, o servidor local e o README | sobe com um comando; o QR aparece no terminal e na página; abre no Android (por `adb reverse` ou HTTPS na rede local) e no iPhone (HTTPS com a CA local instalada), sempre em contexto seguro, com WebGPU; o modelo vem do cache local, conferido por SHA-256 | M | feito |
 | `R-06` | **Animações do download em React** — os estados de `availability()` e o progresso (porcentagem, bytes, velocidade e tempo restante), animados | `R-04`, `R-05` | `examples/playground/` | cada estado tem a sua animação; o progresso vem dos métodos da `R-04`; respeita `prefers-reduced-motion`; o leitor de tela anuncia o progresso (`aria-live`); um teste E2E cobre um download inteiro | M | a fazer |
 | `R-07` | **Playground da Decisions API** — montar perguntas `boolean`, `choice` e `score`, decidir sobre um texto e ver as probabilidades, a confiança, o tempo e o diagnóstico | `R-05`, `R-01` | `examples/playground/` | um editor de perguntas com as validações da API; exemplos em pt-BR e em inglês; o resultado com barras de probabilidade, confiança, tempo e diagnóstico; exportar e importar em JSON; um teste E2E na CI com o modelo sintético | M | a fazer |
 | `R-08` | **Avaliação do Laya multilíngue em inglês** — um conjunto em inglês como o da `C-09`, com gabarito revisto pelo dono | `C-04` | um conjunto em inglês, `tools/` e um relatório | ≥ 300 decisões tipadas em inglês, com licença declarada; acurácia, ECE e temperaturas em validação cruzada, com IC; o gabarito revisto pelo dono | M | a fazer |
 | `R-09` | **Matriz de navegadores com o Laya multilíngue** — repetir a matriz da `A-05` com o Laya multilíngue: Chrome estável, Edge, Canary, Firefox 160 e o Chromium do emulador Android | `C-04`, `A-01` | `docs/reports/compat-matrix.md` e `bench/results/` | paridade com o oráculo e p50/p95 do Laya multilíngue em cada navegador, com os resultados brutos; onde a WebGPU não existir, `"unavailable"` | M | a fazer |
-| `R-10` | **Rotinas agendadas: os pesos do Laya e o *fuzzing* na CI** — um workflow agendado roda os testes do motor com os pesos de verdade, em cache, e o *fuzzing* do leitor de pesos | `A-06`, `C-07` | `.github/workflows/` e o cache dos pesos | uma rodada semanal verde; `laya.webgpu.js`, `stream.webgpu.js` e `residency.webgpu.js` com os pesos conferidos por SHA-256; *fuzzing* com tempo fixo e sem achados; uma falha abre uma issue | M | a fazer |
+| `R-10` | **Rotinas agendadas: os pesos do Laya e o *fuzzing* na CI** — **feito em 2026-12-01**: o workflow [`.github/workflows/agendado.yml`](.github/workflows/agendado.yml) roda semanalmente (e por `workflow_dispatch`) com os pesos reais conferidos por SHA-256, os três testes do motor e 10 min de *fuzzing* com semente fixa; uma falha abre issue sem duplicar. A rodada manual **passou verde** ([run 46769718722](https://github.com/frederico-kluser/som-webcore/actions/runs/46769718722)) e o alerta foi conferido de propósito ([run 46771403237](https://github.com/frederico-kluser/som-webcore/actions/runs/46771403237), issue #89 aberta e fechada) | `A-06`, `C-07` | `.github/workflows/` e o cache dos pesos | uma rodada semanal verde; `laya.webgpu.js`, `stream.webgpu.js` e `residency.webgpu.js` com os pesos conferidos por SHA-256; *fuzzing* com tempo fixo e sem achados; uma falha abre uma issue | M | feito |
 | `R-11` | **Calibração na biblioteca** — decidir, com ADR, se a biblioteca usa as temperaturas medidas na `C-09` e na `R-08` em vez das publicadas | `C-09`, `R-08` | ADR, `packages/core` e catálogo | ADR com a decisão e a comparação com o Chrome, que usa as temperaturas publicadas; se entrar: ECE menor nos dois idiomas, a mesma opção mais provável e a divergência do Chrome documentada | S | a fazer |
 | `R-12` | **Release `v0.3.0`** — o Laya multilíngue no aparelho, com a versão escolhida, o progresso do download e a demo local | `R-01`, `A-07`, `R-04`, `R-06`, `R-07`, `A-12` | tag `v0.3.0`, CHANGELOG e notas em inglês | versão calculada (antes da 1.0, uma mudança incompatível sobe o *minor*, com justificativa); CHANGELOG gerado; demo publicada; CI verde | S | a fazer |
 | `R-13` | **Publicação no npm** — com o dono: o token e a execução do `publish.yml` | `R-12` | `@som-web/core` e `@som-web/engine` no npm | os dois pacotes instaláveis, com proveniência; o início rápido de até 10 linhas funciona a partir do npm | S | a fazer |
@@ -343,11 +339,11 @@ flowchart LR
     R02["R-02 · Análise: qual Laya quantizado usar no aparelho"]:::todo
     R08["R-08 · Avaliação do Laya multilíngue em inglês"]:::todo
     R09["R-09 · Matriz de navegadores com o Laya multilíngue"]:::todo
-    R10["R-10 · Rotinas agendadas: os pesos do Laya e o *fuzzing* na CI"]:::todo
+    R10["R-10 · Rotinas agendadas: os pesos do Laya e o *fuzzing* na CI"]:::done
     R11["R-11 · Calibração na biblioteca"]:::todo
     R01["R-01 · Só o Laya multilíngue: sem modelos pequenos"]:::done
     R04["R-04 · O progresso do download na biblioteca"]:::done
-    R05["R-05 · Demo local: servidor em localhost e QR code"]:::todo
+    R05["R-05 · Demo local: servidor em localhost e QR code"]:::done
     R06["R-06 · Animações do download em React"]:::todo
     R07["R-07 · Playground da Decisions API"]:::todo
     R12["R-12 · Release `v0.3.0`"]:::todo
@@ -848,8 +844,8 @@ flowchart LR
 ### 7.8 Os números do grafo
 
 <!-- dag:begin:critical -->
-- **Nós:** 110 (51 feitos, 19 descartados) · **arestas:** 193.
-- **Esforço relativo:** 146/290 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 110 (53 feitos, 19 descartados) · **arestas:** 193.
+- **Esforço relativo:** 152/290 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (102 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `R-01` → `R-07` → `R-12` → `A-10` → `G2` → `S-03` → `S-04` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -946,47 +942,6 @@ Escreva docs/reports/laya-quantizado.md, com a tabela comparativa e a explicaç�
 - [ ] Os dados de calibração separados do conjunto de avaliação, e a separação descrita.
 - [ ] Uma ADR com a escolha dentro do orçamento, ou com a decisão do dono registrada.
 - [ ] A hospedagem do artefato decidida na ADR.
-
-<a id="p-r-05"></a>
-<!-- prompt:R-05 -->
-#### `R-05` — Demo local: servidor em localhost e QR code
-
-- **Por quê:** o dono quer uma demo dentro do projeto que suba com um comando e abra no celular por QR code. A WebGPU só existe em contexto seguro: `localhost` serve no computador, e o celular precisa de HTTPS na rede local ou de `adb reverse`.
-- **Depende de:** `A-08` (feito) e `C-04` (feito).
-- **Ler antes:**
-  - [`examples/README.md`](examples/README.md) e `examples/react/`, os exemplos do pacote;
-  - `bench/spike-mobile/serve.mjs` e `scripts/runtime-catalog.mjs`, que servem o cache local de modelos;
-  - [`bench/spike-mobile/EMULADOR.md`](bench/spike-mobile/EMULADOR.md), com o emulador e o `adb reverse`.
-- **Entregáveis:**
-  - `examples/playground/`;
-  - o comando `npm run playground`;
-  - o README da demo.
-
-```text
-Atividade R-05 do ROADMAP.md: uma demo local no projeto, que sobe com um comando e abre no celular por QR code.
-
-1. Crie examples/playground/ com Vite e React. Use a biblioteca do workspace (@som-web/core), com só o Laya multilíngue (ADR 0015).
-2. npm run playground, na raiz:
-   - sobe o servidor de desenvolvimento em localhost e no IP da rede local;
-   - no computador, http://localhost já é contexto seguro;
-   - para a rede local, gera uma autoridade certificadora local e o certificado do servidor, guardados fora do repositório (por exemplo, em ~/.som-webcore/ca), nunca no git;
-   - mostra um QR code com o endereço HTTPS da rede, no terminal e na própria página.
-3. O caminho do celular, documentado passo a passo no README da demo:
-   - Android por USB: adb reverse tcp:<porta> tcp:<porta> e http://localhost:<porta> no aparelho, que também é contexto seguro;
-   - Android ou iPhone pela rede: o QR leva ao HTTPS; o aparelho precisa confiar na CA local, e o README diz como instalar e remover.
-   Não use o Mac mini.
-4. O modelo vem do cache local de modelos (o mesmo da bancada), pelo catálogo de execução, conferido por SHA-256. Se o modelo já estiver no cache, nada vai ao Hugging Face.
-5. Dependências novas fixadas no lockfile, auditadas (npm audit) e com licença compatível.
-6. Teste no Chrome do computador e no emulador Android (android-agent-skill) e grave o resultado em bench/results/.
-```
-
-**Critérios de aceite:**
-- [ ] `npm run playground` sobe a demo com um comando.
-- [ ] O QR code aparece no terminal e na página.
-- [ ] A demo abre no Android (por `adb reverse` ou HTTPS na rede) e no iPhone (HTTPS com a CA local), sempre com WebGPU.
-- [ ] Nenhum certificado ou chave no git; os passos de confiança e de remoção da CA estão no README.
-- [ ] O modelo vem do cache local, conferido por SHA-256, sem rede quando já está no cache.
-- [ ] O resultado do teste no emulador está em `bench/results/`.
 
 <a id="p-r-06"></a>
 <!-- prompt:R-06 -->
@@ -1125,41 +1080,6 @@ Atividade R-09 do ROADMAP.md: repetir a matriz de navegadores (docs/reports/comp
 - [ ] Paridade e p50/p95 do Laya multilíngue em cada navegador da lista, com o compilador e a GPU registrados.
 - [ ] Os resultados brutos estão em `bench/results/`, validados.
 - [ ] O relatório está atualizado, com a tabela antiga mantida como registro.
-
-<a id="p-r-10"></a>
-<!-- prompt:R-10 -->
-#### `R-10` — Rotinas agendadas: os pesos do Laya e o fuzzing na CI
-
-- **Por quê:** a CI de cada PR não baixa os 644 MB do Laya. Os testes com os pesos reais e o fuzzing do leitor de pesos só rodaram nesta máquina, uma vez.
-- **Depende de:** `A-06` e `C-07` (feitos).
-- **Ler antes:**
-  - `.github/workflows/ci.yml`;
-  - `packages/engine/test/laya.webgpu.js`, `stream.webgpu.js` e `residency.webgpu.js`;
-  - `packages/engine/scripts/fuzz-weights.mjs` e o resultado `bench/results/2026-12-01-a06-fuzzing.json`;
-  - as regras de workflow do [CLAUDE.md](CLAUDE.md).
-- **Entregáveis:** um workflow agendado, o cache dos pesos e o alerta por issue.
-
-```text
-Atividade R-10 do ROADMAP.md: o que a CI de cada PR não roda passa a rodar numa rotina agendada.
-
-1. Crie um workflow agendado: semanal, e manual quando preciso (workflow_dispatch). Ele faz:
-   - os pesos do Laya multilíngue num cache do Actions, baixados da revisão fixada por tools/fetch_model.py e conferidos por SHA-256;
-   - os testes do motor com os pesos (laya.webgpu.js, stream.webgpu.js e residency.webgpu.js), no adaptador WebGPU por software;
-   - o fuzzing do leitor de pesos com tempo fixo (por exemplo, 10 minutos) e semente registrada.
-2. Uma falha abre uma issue com o resumo e o link do run. Os achados do fuzzing viram artefato do run.
-3. As regras de workflow do CLAUDE.md:
-   - actions fixadas por SHA (oss-pin-actions.sh);
-   - permissions mínimas (issues: write só no job que abre a issue);
-   - timeout-minutes em todos os jobs.
-4. Meça o tempo de uma rodada. Se o adaptador por software for lento demais para os pesos reais, reduza o número de requisições, mas sem perder nenhuma das três famílias de teste, e escreva o critério no workflow.
-```
-
-**Critérios de aceite:**
-- [ ] Uma rodada agendada verde no Actions, com o link no PR.
-- [ ] Os três testes rodam com os pesos reais, conferidos por SHA-256.
-- [ ] O fuzzing roda com tempo fixo e semente registrada, sem achados.
-- [ ] Uma falha abre uma issue; a falha foi provocada uma vez, de propósito, para conferir.
-- [ ] O workflow segue as regras do CLAUDE.md: SHA, permissions mínimas e `timeout-minutes`.
 
 <a id="p-r-11"></a>
 <!-- prompt:R-11 -->
