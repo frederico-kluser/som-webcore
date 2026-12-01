@@ -67,8 +67,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 96 (44 feitos, 15 descartados) · **arestas:** 159.
-- **Esforço relativo:** 117/268 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 96 (45 feitos, 15 descartados) · **arestas:** 159.
+- **Esforço relativo:** 120/268 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (101 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `A-09` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -1596,7 +1596,7 @@ flowchart LR
 | `A-06` | **Formato de pesos v1** — RFC-0002: little-endian com offsets explícitos, manifesto, seções (embeddings à parte), hash por bloco e leitura em streaming; conversor em Python e leitor no fork | `G1` | `docs/spec/weights-format.md`, `tools/convert/`, leitor em `packages/engine` | vetores de conformidade publicados; um leitor independente em Python aprova os vetores usando só a especificação; 1 h de fuzzing do leitor sem exceção não tratada | L | a fazer |
 | `A-07` | **Quantização v1** — o Laya em 8 bits com escala por bloco ficou fora do orçamento (Δp até 0,24; [relatório do Laya, seção 7](docs/reports/laya-no-navegador.md)): o 8 bits do Laya pede quantização calibrada (GPTQ ou AWQ), medida contra o oráculo; embeddings Q8 no host, backbone FP16 por padrão, int8 e int4 opcionais por orçamento; o iPhone expõe `packed_4x8_integer_dot_product` **[MEDIDO]**, e o int8 pode usar `dot4I8Packed` | `A-06` | variantes no catálogo e ADR do orçamento de paridade | download do modelo de 17M ≤ 22 MB; int8 e int4 só entram se `Δp` ≤ 0,03 e top-1 ≥ 99% no corpus | M | a fazer |
 | `A-08` | **SDK npm alpha** — **feito em 2026-12-01** ([relatório](docs/reports/sdk-alpha.md)): o core e o motor publicáveis, sem publicar (o workflow manual com proveniência e o token no Environment ficam com o dono); o worker nos bundlers, sem caminho local no bundle; exemplos vanilla (Vite e webpack) e React (Next), só com a Decisions API; os três decidem no worker da biblioteca, dentro do orçamento, no Canary e na CI (Chrome sobre o SwiftShader); pacote ESM tipado, estratégia de Worker para bundlers e exemplos | `A-01`, `A-02`, `A-03` | pacote com a tag `alpha`, `examples/` (vanilla e React) | o início rápido é o mesmo código do nativo — só a Decisions API — e funciona em Vite, webpack e Next (cliente); orçamento de bundle verificado na CI; publicação com proveniência | M | feito |
-| `A-09` | **Modelo de ameaças** — integridade do modelo, CSP e cadeia de suprimentos | `A-02`, `A-08` | `docs/guides/security.md` | auditoria de dependências npm na CI (lockfile e proveniência); guia de CSP, COOP e COEP; `SECURITY.md` revisto | M | a fazer |
+| `A-09` | **Modelo de ameaças** — **feito em 2026-12-01** ([guia](docs/guides/security.md)): as ameaças, as defesas e as provas; a biblioteca decide sob uma CSP estrita (nada *inline*, sem `eval`, sem WebAssembly) no Vite e no webpack, sem violação, com controles negativos; auditoria das dependências na CI (`npm audit` e `npm audit signatures`; o `cross-spawn` crítico do eslint corrigido); `SECURITY.md` revisto; integridade do modelo, CSP e cadeia de suprimentos | `A-02`, `A-08` | `docs/guides/security.md` | auditoria de dependências npm na CI (lockfile e proveniência); guia de CSP, COOP e COEP; `SECURITY.md` revisto | M | feito |
 | `A-10` | **Relatório alpha** — matriz de compatibilidade e de benchmark | `A-04`, `A-05`, `A-07`, `A-09` | `docs/reports/alpha.md`, `bench/results/` | ≥ 6 combinações de dispositivo e navegador com dados brutos; nenhum bug P0 aberto | M | a fazer |
 | `A-11` | **Armazenamento compartilhado entre sites** — **feito em 2026-12-01, sobre o armazenamento atual** ([relatório](docs/reports/armazenamento-compartilhado.md)): com o *polyfill* no Canary, o segundo site carregou o Laya sem bytes de rede para os pesos e com paridade; pedido do dono ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md)): antes de baixar, procurar os arquivos do modelo pela SHA-256 do catálogo no armazenamento do navegador compartilhado entre sites (Cross-Origin Storage, onde houver); depois de baixar e conferir, gravar lá — o primeiro site que baixa serve os outros | `G1` | busca e gravação na Cross-Origin Storage em `packages/core`; `docs/reports/armazenamento-compartilhado.md` | com o polyfill da Cross-Origin Storage no Chrome Canary, um segundo site, noutra origem, carrega o Laya sem nenhum byte de rede para os pesos; sem a API, o caminho de sempre, sem erro e sem espera; pesos lidos do armazenamento compartilhado conferidos bloco a bloco antes da GPU; nenhum identificador novo exposto entre sites | M | feito |
 | `G2` | **Portão G2** — pronto para crescer | `A-10` | ADR com a decisão | critérios de [G2](#g2) | — | a fazer |
@@ -1615,7 +1615,7 @@ flowchart LR
     A07["A-07 · Quantização v1"]:::todo
     A05["A-05 · Matriz de navegadores"]:::doing
     A08["A-08 · SDK npm alpha"]:::done
-    A09["A-09 · Modelo de ameaças"]:::todo
+    A09["A-09 · Modelo de ameaças"]:::done
     A10["A-10 · Relatório alpha"]:::todo
     G2{{"G2 · pronto para crescer"}}:::gate
     G1 -.-> DA01
