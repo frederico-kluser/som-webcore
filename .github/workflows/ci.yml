@@ -59,6 +59,14 @@ jobs:
       - name: Unit tests (Node, CPU)
         run: npm test
 
+      # The weights format v1 (A-06, docs/spec/weights-format.md): the vectors are what their generator
+      # writes, and the independent Python reader passes them (the engine's reader does in npm test).
+      - name: Weights format conformance
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          python3 -I tools/weights-format/vectors.py --check
+          python3 -I tools/weights-format/check.py
+
       # The dependency audit (A-09, docs/guides/security.md): no high or critical advisory in the
       # tree the packages and their tooling install, and the registry signatures and provenance
       # attestations of what was installed. Once per run: the advisories do not depend on the OS.

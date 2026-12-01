@@ -67,8 +67,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 96 (45 feitos, 15 descartados) · **arestas:** 159.
-- **Esforço relativo:** 120/268 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 96 (46 feitos, 15 descartados) · **arestas:** 159.
+- **Esforço relativo:** 128/268 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (101 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `A-09` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -1156,6 +1156,18 @@ Atividade A-06 do ROADMAP.md: o formato de pesos v1, especificado, com conversor
 
 **Validação:** RFC-0002 e especificação publicadas · vetores de conformidade publicados · o leitor independente em Python aprova os vetores só com a especificação · 1 h de fuzzing sem exceção não tratada · paridade do motor inalterada com o formato novo.
 
+<!-- prompt:A-07 -->
+#### `A-07` — Quantização v1
+
+```text
+Atividade A-07 do ROADMAP.md: o Laya em 8 bits dentro do orçamento de qualidade, medido contra o oráculo.
+1. Calibre a quantização do Laya (inglês e multilíngue): GPTQ ou AWQ por blocos de 32, com um conjunto de calibração separado do corpus de paridade. O conversor (tools/convert/) escreve o artefato no formato de pesos v1 (A-06, docs/spec/weights-format.md), com o manifesto.
+2. Meça contra o oráculo, no Dawn e no navegador: Δp máximo ≤ 0,03 e top-1 ≥ 99% (METODOLOGIA, seção 6). Meça também a memória de GPU e a leitura fora do núcleo (C-07), que devem cair à metade.
+3. Se couber no orçamento, o catálogo oferece a variante, sem tirar o original; senão, o relatório registra a medida, e o original continua o único.
+```
+
+**Validação:** Δp e top-1 do Laya em 8 bits calibrado, contra o oráculo · o artefato no formato v1, com o manifesto · a variante no catálogo só dentro do orçamento.
+
 <!-- prompt:A-11 -->
 #### `A-11` — Armazenamento compartilhado entre sites
 
@@ -1593,7 +1605,7 @@ flowchart LR
 | `A-03` | **Caminho sem WebGPU** — o ramo escolhido na `DA-01` | `DA-01` | backend escolhido, em `packages/engine` | mesmo contrato e mesmas respostas, na tolerância da variante; seleção automática na ausência de WebGPU; latência medida e publicada — alvo inicial **[ALVO]**: p50 ≤ 150 ms (17M, 128 tokens, 1 thread, notebook de referência); no iPhone, 20 sessões seguidas sem `Out of memory` (substituída pela [ADR 0010](docs/adr/0010-da-01-sem-webgpu.md): a `DA-01` escolheu o ramo (d), sem caminho alternativo) | L | descartada |
 | `A-04` | **Recuperação de falhas** — **feito em 2026-12-01** ([relatório](docs/reports/recuperacao-de-falhas.md)): a GPU perdida (o processo de GPU do Chrome morto no meio de 150 decisões: todas responderam, a recarga do OPFS levou 5,9 s com o Laya multilíngue, sem rede); a carga sem memória e a aba morta descem um degrau (no Canary e no emulador, a página seguinte à aba derrubada na carga trocou sozinha o Laya em inglês pelo multilíngue; marcador com Web Lock e diário no IndexedDB); a aba oculta decide igual (200 decisões no Canary, 600 no emulador, sem falha nem vazamento); injeção de falhas no Dawn na CI; `device.lost`, falta de memória (erro de escopo e aba morta) e aba em segundo plano | `A-01`, `A-02` | taxonomia de erros implementada | perda de dispositivo forçada → decisão seguinte em ≤ 1 s, sem rede; falta de memória simulada → a sessão desce um degrau em vez de falhar; aba morta durante a carga no iPhone → a página seguinte desce um degrau sozinha (marcador gravado antes da carga); testes de injeção de falha na CI | M | feito |
 | `A-05` | **Matriz de navegadores** — **em curso** ([relatório](docs/reports/compat-matrix.md)): Chrome e Edge estáveis, Canary, **Firefox 160** (Naga) e o Chromium do emulador Android, com paridade nos dois modelos; falta o Safari (macOS e iOS) e o WebKit, só em aparelhos da Apple; Chrome e Edge (D3D12, Metal, Vulkan no Android), Safari (macOS e iOS) e Firefox, com aparelhos reais pelo laboratório | `A-01`, `A-03` | `docs/reports/compat-matrix.md` | suíte de paridade aprovada em cada combinação suportada; o WGSL compila em Tint, Naga e WebKit; problemas conhecidos documentados por navegador | L | em curso |
-| `A-06` | **Formato de pesos v1** — RFC-0002: little-endian com offsets explícitos, manifesto, seções (embeddings à parte), hash por bloco e leitura em streaming; conversor em Python e leitor no fork | `G1` | `docs/spec/weights-format.md`, `tools/convert/`, leitor em `packages/engine` | vetores de conformidade publicados; um leitor independente em Python aprova os vetores usando só a especificação; 1 h de fuzzing do leitor sem exceção não tratada | L | a fazer |
+| `A-06` | **Formato de pesos v1** — **feito em 2026-12-01** ([especificação](docs/spec/weights-format.md), [RFC-0002](docs/rfcs/0002-formato-de-pesos-v1.md)): o perfil do safetensors e o manifesto que o motor já lê, escritos; 35 vetores de conformidade, que um leitor independente em Python e o leitor do motor aprovam; uma hora de *fuzzing* sem exceção fora da especificação; o leitor do motor corrigido em três casos de borda; RFC-0002: little-endian com offsets explícitos, manifesto, seções (embeddings à parte), hash por bloco e leitura em streaming; conversor em Python e leitor no fork | `G1` | `docs/spec/weights-format.md`, `tools/convert/`, leitor em `packages/engine` | vetores de conformidade publicados; um leitor independente em Python aprova os vetores usando só a especificação; 1 h de fuzzing do leitor sem exceção não tratada | L | feito |
 | `A-07` | **Quantização v1** — o Laya em 8 bits com escala por bloco ficou fora do orçamento (Δp até 0,24; [relatório do Laya, seção 7](docs/reports/laya-no-navegador.md)): o 8 bits do Laya pede quantização calibrada (GPTQ ou AWQ), medida contra o oráculo; embeddings Q8 no host, backbone FP16 por padrão, int8 e int4 opcionais por orçamento; o iPhone expõe `packed_4x8_integer_dot_product` **[MEDIDO]**, e o int8 pode usar `dot4I8Packed` | `A-06` | variantes no catálogo e ADR do orçamento de paridade | download do modelo de 17M ≤ 22 MB; int8 e int4 só entram se `Δp` ≤ 0,03 e top-1 ≥ 99% no corpus | M | a fazer |
 | `A-08` | **SDK npm alpha** — **feito em 2026-12-01** ([relatório](docs/reports/sdk-alpha.md)): o core e o motor publicáveis, sem publicar (o workflow manual com proveniência e o token no Environment ficam com o dono); o worker nos bundlers, sem caminho local no bundle; exemplos vanilla (Vite e webpack) e React (Next), só com a Decisions API; os três decidem no worker da biblioteca, dentro do orçamento, no Canary e na CI (Chrome sobre o SwiftShader); pacote ESM tipado, estratégia de Worker para bundlers e exemplos | `A-01`, `A-02`, `A-03` | pacote com a tag `alpha`, `examples/` (vanilla e React) | o início rápido é o mesmo código do nativo — só a Decisions API — e funciona em Vite, webpack e Next (cliente); orçamento de bundle verificado na CI; publicação com proveniência | M | feito |
 | `A-09` | **Modelo de ameaças** — **feito em 2026-12-01** ([guia](docs/guides/security.md)): as ameaças, as defesas e as provas; a biblioteca decide sob uma CSP estrita (nada *inline*, sem `eval`, sem WebAssembly) no Vite e no webpack, sem violação, com controles negativos; auditoria das dependências na CI (`npm audit` e `npm audit signatures`; o `cross-spawn` crítico do eslint corrigido); `SECURITY.md` revisto; integridade do modelo, CSP e cadeia de suprimentos | `A-02`, `A-08` | `docs/guides/security.md` | auditoria de dependências npm na CI (lockfile e proveniência); guia de CSP, COOP e COEP; `SECURITY.md` revisto | M | feito |
@@ -1608,7 +1620,7 @@ flowchart LR
     DA01{"DA-01 · o que fazer onde não há WebGPU?"}:::fork
     A01["A-01 · Ciclo de vida no Worker"]:::done
     A02["A-02 · Cache OPFS e integridade"]:::done
-    A06["A-06 · Formato de pesos v1"]:::todo
+    A06["A-06 · Formato de pesos v1"]:::done
     A11["A-11 · Armazenamento compartilhado entre sites"]:::done
     A03["A-03 · Caminho sem WebGPU"]:::off
     A04["A-04 · Recuperação de falhas"]:::done

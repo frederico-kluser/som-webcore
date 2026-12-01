@@ -4,6 +4,8 @@
 # Artefatos de modelo e binários grandes
 *.sombin
 *.safetensors
+# Exceção: os vetores de conformidade do formato de pesos (A-06) são arquivos de bytes a poucos KB, não pesos.
+!tests/fixtures/weights-format/*.safetensors
 *.bin
 *.onnx
 *.gguf
