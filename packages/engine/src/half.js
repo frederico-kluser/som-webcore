@@ -1,5 +1,5 @@
 // IEEE 754 binary16 on the CPU: the host side of "weights in FP16, arithmetic in f32"
-// (ROADMAP §6.2, decision 2). Test helper for P-03; K-02 brings the engine's own converter.
+// (ROADMAP §6.2, decision 2). Used by the CPU reference to decode FP16 weights, and by the tests.
 
 const f32 = new Float32Array(1);
 const u32 = new Uint32Array(f32.buffer);

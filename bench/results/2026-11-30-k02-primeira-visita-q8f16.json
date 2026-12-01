@@ -1,0 +1,140 @@
+{
+ "kind": "first-visit",
+ "model": "ts-ettin-17m",
+ "variant": "q8f16",
+ "limitBytes": 25000000,
+ "byKind": {
+  "runtime": {
+   "raw": 115282,
+   "brotli": 34333,
+   "gzip": 38447
+  },
+  "tokenizer": {
+   "raw": 3583867,
+   "brotli": 483496,
+   "gzip": 636968
+  },
+  "config": {
+   "raw": 2648,
+   "brotli": 774,
+   "gzip": 876
+  },
+  "weights": {
+   "raw": 21789172,
+   "brotli": 20123899,
+   "gzip": 20578484
+  }
+ },
+ "total": {
+  "raw": 25490969,
+  "brotli": 20642502,
+  "gzip": 21254775
+ },
+ "files": [
+  {
+   "kind": "runtime",
+   "file": "packages\\core\\src\\index.js",
+   "raw": 804,
+   "brotli": 385,
+   "gzip": 495
+  },
+  {
+   "kind": "runtime",
+   "file": "packages\\engine\\src\\cpu.js",
+   "raw": 10078,
+   "brotli": 2735,
+   "gzip": 3031
+  },
+  {
+   "kind": "runtime",
+   "file": "packages\\engine\\src\\half.js",
+   "raw": 2289,
+   "brotli": 929,
+   "gzip": 1063
+  },
+  {
+   "kind": "runtime",
+   "file": "packages\\engine\\src\\index.js",
+   "raw": 910,
+   "brotli": 454,
+   "gzip": 527
+  },
+  {
+   "kind": "runtime",
+   "file": "packages\\engine\\src\\math.js",
+   "raw": 3399,
+   "brotli": 1323,
+   "gzip": 1476
+  },
+  {
+   "kind": "runtime",
+   "file": "packages\\engine\\src\\models\\ts-ettin.js",
+   "raw": 9302,
+   "brotli": 3039,
+   "gzip": 3414
+  },
+  {
+   "kind": "runtime",
+   "file": "packages\\engine\\src\\modernbert.js",
+   "raw": 7902,
+   "brotli": 2545,
+   "gzip": 2845
+  },
+  {
+   "kind": "runtime",
+   "file": "packages\\engine\\src\\safetensors.js",
+   "raw": 7450,
+   "brotli": 2354,
+   "gzip": 2678
+  },
+  {
+   "kind": "runtime",
+   "file": "packages\\engine\\src\\webgpu\\encoder.js",
+   "raw": 19777,
+   "brotli": 5366,
+   "gzip": 6050
+  },
+  {
+   "kind": "runtime",
+   "file": "packages\\engine\\src\\webgpu\\kernels.js",
+   "raw": 16770,
+   "brotli": 4727,
+   "gzip": 5324
+  },
+  {
+   "kind": "runtime",
+   "file": "node_modules\\@huggingface\\tokenizers\\dist\\tokenizers.min.mjs",
+   "raw": 36601,
+   "brotli": 10476,
+   "gzip": 11544
+  },
+  {
+   "kind": "tokenizer",
+   "file": "<cache>\\typestrict\\TS-Ettin-17M\\026af312e41d24a1126f8d927bb6314fc2d5f592\\tokenizer.json",
+   "raw": 3583508,
+   "brotli": 483304,
+   "gzip": 636748
+  },
+  {
+   "kind": "tokenizer",
+   "file": "<cache>\\typestrict\\TS-Ettin-17M\\026af312e41d24a1126f8d927bb6314fc2d5f592\\tokenizer_config.json",
+   "raw": 359,
+   "brotli": 192,
+   "gzip": 220
+  },
+  {
+   "kind": "config",
+   "file": "<cache>\\typestrict\\TS-Ettin-17M\\026af312e41d24a1126f8d927bb6314fc2d5f592\\config.json",
+   "raw": 2648,
+   "brotli": 774,
+   "gzip": 876
+  },
+  {
+   "kind": "weights",
+   "file": "<cache>\\derived\\typestrict\\TS-Ettin-17M\\026af312e41d24a1126f8d927bb6314fc2d5f592\\som\\q8f16.safetensors",
+   "raw": 21789172,
+   "brotli": 20123899,
+   "gzip": 20578484
+  }
+ ]
+}

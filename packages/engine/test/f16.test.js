@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { fromHalfBits, packHalfPairs, toHalfBits } from './helpers/f16.js';
+import { fromHalfBits, packHalfPairs, toHalfBits } from '../src/half.js';
 
 test('known binary16 encodings', () => {
   const cases = [

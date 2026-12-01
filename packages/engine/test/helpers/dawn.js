@@ -28,7 +28,11 @@ export async function requestDawnDevice() {
   } catch (error) {
     return { reason: `Dawn did not load: ${error instanceof Error ? error.message : String(error)}` };
   }
-  const adapter = await gpu.requestAdapter();
+  // SOM_WEBGPU_POWER=high-performance picks the discrete GPU where there are two (measurements).
+  const power = process.env.SOM_WEBGPU_POWER;
+  // SOM_WEBGPU_POWER=fallback asks for Dawn's software adapter (SwiftShader), like the CI's lavapipe.
+  const options = power === 'high-performance' || power === 'low-power' ? { powerPreference: /** @type {GPUPowerPreference} */ (power) } : power === 'fallback' ? { forceFallbackAdapter: true } : undefined;
+  const adapter = await gpu.requestAdapter(options);
   if (!adapter) return { reason: 'Dawn found no WebGPU adapter' };
   const device = await adapter.requestDevice();
   const info = adapter.info ?? {};

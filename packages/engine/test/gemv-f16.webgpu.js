@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
 import { requestDawnDevice, webgpuRequired } from './helpers/dawn.js';
-import { fromHalfBits, packHalfPairs, toHalfBits } from './helpers/f16.js';
+import { fromHalfBits, packHalfPairs, toHalfBits } from '../src/half.js';
 import { uniform } from './helpers/prng.js';
 
 const ROWS = 96; // not a multiple of the workgroup size, so the bounds check runs

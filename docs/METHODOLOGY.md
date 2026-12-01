@@ -106,30 +106,30 @@ Uma atividade está `feito` quando cumpre o critério da sua linha no roadmap **
 
 A corretude do motor é definida por **concordância com a implementação de referência do modelo**, não por uma métrica de qualidade própria. Qualidade é responsabilidade do checkpoint; fidelidade é responsabilidade do runtime.
 
-**Cadeia de oráculos do ramo do fork** ([ADR 0004](adr/0004-dp-01-fork-do-motor-leve.md), [ADR 0006](adr/0006-k-01-base-do-fork.md)) — cada elo é validado contra o anterior:
+**Cadeia de oráculos do motor** ([ADR 0004](adr/0004-dp-01-fork-do-motor-leve.md), [ADR 0006](adr/0006-k-01-base-do-fork.md), [ADR 0008](adr/0008-k-02-motor-de-decisao.md)) — cada elo é validado contra o anterior:
 
 ```text
 referência upstream do modelo (PyTorch FP32, CPU)        ← verdade
         │  fixtures: ativações por camada, logits, respostas (P-04)
         ▼
-backend CPU do fork (JavaScript, f32, sem GPU, em Node)  ← oráculo interno; base do fallback CPU
+referência em CPU do motor (JavaScript, f64, em Node)    ← oráculo interno, sobre os mesmos pesos do artefato
         │  testes por kernel
         ▼
-kernels WGSL do fork (Dawn no Node + adaptador de software na CI)
+kernels WGSL do motor (Dawn no Node + adaptador de software na CI)
         │  suíte ponta a ponta
         ▼
 motor (JavaScript + WGSL) por navegador: Chrome, Safari e, pelo laboratório, o iPhone
 ```
 
-O backend CPU do fork está a 1,1e-6 da referência com os pesos publicados do TS-Ettin-17M **[MEDIDO: [relatório do marco T](reports/teste-mobile.md)]**. Os pesos nunca passam pela memória do Wasm (decisão 3 da seção 6.2 do roadmap). A cadeia do motor do zero (`som-ref` em Rust, `wgpu` nativo, `wasm32`) foi descartada com a `DP-01`; os limiares abaixo valem para quem ocupa cada elo.
+A referência em CPU do motor (`packages/engine/src/cpu.js`) está a 2,9e-6 do oráculo com os pesos FP32 do TS-Ettin-17M, e os kernels WGSL a 1,8e-6 **[MEDIDO: [relatório da K-02](reports/motor-de-decisao.md)]**; no marco T, o backend CPU do `@johnhenry` ocupava este elo, a 1,1e-6 **[MEDIDO: [relatório do marco T](reports/teste-mobile.md)]**. Os pesos nunca passam pela memória do Wasm (decisão 3 da seção 6.2 do roadmap). A cadeia do motor do zero (`som-ref` em Rust, `wgpu` nativo, `wasm32`) foi descartada com a `DP-01`; os limiares abaixo valem para quem ocupa cada elo.
 
 **Tolerâncias iniciais** (`Δp` = maior diferença absoluta de probabilidade por opção). Só mudam por ADR, com dados:
 
 | Comparação | Pesos | Tolerância |
 |---|---|---|
-| Backend CPU do fork contra o oráculo, por camada | FP32 | erro absoluto ≤ 1e-4 |
-| Backend CPU do fork contra o oráculo, resposta | FP32 | `Δp` ≤ 1e-5 |
-| Kernel WGSL contra o backend CPU do fork | FP32 | erro absoluto ≤ 1e-4 |
+| Referência em CPU do motor contra o oráculo, por camada | FP32 | erro absoluto ≤ 1e-4 |
+| Referência em CPU do motor contra o oráculo, resposta | FP32 | `Δp` ≤ 1e-5 |
+| Kernel WGSL contra a referência em CPU do motor | FP32, FP16 e 8 bits (os mesmos pesos dos dois lados) | erro absoluto ≤ 1e-4 |
 | Motor (Node com Dawn ou navegador) contra o oráculo | FP16 | `Δp` ≤ 1e-3; top-1 idêntico quando a margem da referência é ≥ 0,01 |
 | Variante quantizada em 8 bits | Q8 | `Δp` ≤ 0,03 e top-1 ≥ 99% no corpus — é um orçamento, e a variante declara-o no catálogo |
 
@@ -176,8 +176,8 @@ O backend CPU do fork está a 1,1e-6 da referência com os pesos publicados do T
 
 | Camada | O que cobre | Onde roda |
 |---|---|---|
-| **Unidade** | contrato (validação idêntica à do Chrome, montagem das respostas), tokenização (identidade de IDs), carregador de pesos (ida e volta, offsets, rejeição de arquivo inválido) e o backend CPU do fork, em f32 | Node, `npm test` — CI em Linux, macOS e Windows, em todo PR |
-| **Paridade WebGPU** | cada kernel WGSL contra o backend CPU do fork; todo `.wgsl` compilado pelo Tint (`scripts/validate-wgsl.mjs`) | Dawn em Node, `npm run test:webgpu` — CI com adaptador de software (lavapipe) em todo PR; GPU real nas máquinas de contribuidores |
+| **Unidade** | contrato (validação idêntica à do Chrome, montagem das respostas), tokenização (identidade de IDs), carregador de pesos (ida e volta, offsets, rejeição de arquivo inválido) e a referência em CPU do motor, em f64 | Node, `npm test` — CI em Linux, macOS e Windows, em todo PR |
+| **Paridade WebGPU** | cada kernel WGSL contra a referência em CPU do motor; todo `.wgsl` compilado pelo Tint (`scripts/validate-wgsl.mjs`) | Dawn em Node, `npm run test:webgpu` — CI com adaptador de software (lavapipe) em todo PR; GPU real nas máquinas de contribuidores |
 | **Ponta a ponta web** | biblioteca no navegador: paridade, ausência de rede em `decide()`, não bloqueio da thread principal, a página de conformidade sem alteração | CI com navegador automatizado; manual e pelo laboratório na matriz de dispositivos |
 | **Conformidade** | vetores neutros de implementação — qualquer motor pode provar compatibilidade | CI; público a partir do beta |
 | **Fuzzing** | carregador de pesos, validação do contrato | agendado |
