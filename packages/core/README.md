@@ -43,6 +43,7 @@ O catálogo padrão traz três modelos. A aplicação não escolhe modelo pelo n
 
 - O modelo escolhido cobre todos os idiomas pedidos; se nenhum cobre, `availability()` responde `"unavailable"`.
 - O Laya é o modelo de decisão que o Chrome usa no backend `laya` da Decisions API; a biblioteca o enquadra como o Chrome ([relatório](../../docs/reports/laya-no-navegador.md)). Os arquivos vêm do Hugging Face, na revisão fixada no catálogo, e são conferidos por SHA-256 — os pesos, bloco a bloco, antes da GPU. Arquivos grandes ficam guardados em partes.
+- Com o modelo guardado no OPFS, a tabela de embeddings do Laya fica fora da GPU: só as linhas de cada pergunta sobem, e o multilíngue usa ~270 MB de memória de GPU em vez de ~660 MB ([relatório](../../docs/reports/laya-no-navegador.md)).
 - Uma decisão do Laya leva de dezenas de milissegundos (GPU dedicada) a alguns segundos (GPU integrada, textos longos): a latência é medida e publicada, não limita o modelo ([ADR 0011](../../docs/adr/0011-regra-maxima-laya-e-lfm3.md)).
 - **Um download serve todos os sites, quando o navegador permitir** ([ADR 0012](../../docs/adr/0012-modelo-compartilhado-entre-sites.md), [relatório](../../docs/reports/armazenamento-compartilhado.md)). A ordem é esta:
   1. o armazenamento deste site;

@@ -121,7 +121,26 @@ A `C-04` pedia o Laya em 8 bits na GPU, dentro do orçamento de uma variante qua
 
 Nenhum grupo sozinho cabe no orçamento, e blocos menores pouco ajudam: o ruído de 8 bits por peso, somado em 28 camadas, passa de 0,03 num punhado de entradas sensíveis — a mediana fica em 0,003 a 0,004. **Por isso a biblioteca continua oferecendo só o arquivo publicado (F16).** A correção não se afrouxa ([ADR 0011](../adr/0011-regra-maxima-laya-e-lfm3.md)): um Laya de 8 bits só entra com uma quantização que compense o erro com dados de calibração, ao estilo GPTQ ou AWQ (`A-07`), e medida contra o mesmo oráculo. O suporte a 8 bits fica no motor e no conversor, testado. `SOM_LAYA_VARIANT=q8` roda [o teste de paridade](../../packages/engine/test/laya.webgpu.js) com o artefato e o orçamento de 8 bits, e hoje ele falha, como os números acima dizem.
 
-## 8. O que falta
+## 8. A tabela de embeddings fora da GPU (`C-03`)
+
+Com os pesos no OPFS ([`A-02`](armazenamento-local.md)), a tabela de embeddings de um modelo grande não sobe mais para a GPU. Antes de cada sequência rodar, o motor recebe só as linhas dos tokens dela, lidas do arquivo guardado, e o kernel de embedding as lê na ordem ([`encoder.js`](../../packages/engine/src/webgpu/encoder.js), opção `embeddingRows`). Num worker, a leitura usa um *sync access handle* por parte do arquivo: 500 linhas de 1,5 kB em ~1,4 ms no Chrome, contra ~200 ms com fatias de Blob. Um cache de 4.096 linhas faz as perguntas de uma decisão, que repetem a entrada, lerem cada linha uma vez. A regra é deixar fora da GPU as tabelas de 64 MiB ou mais, ou seja, os dois Laya. A tabela de 11 MB do TS-Ettin continua na GPU, onde ler linha a linha custaria mais do que economiza. Os bytes da tabela continuam conferidos pelo manifesto durante a carga. Sem OPFS, a tabela vai para a GPU como antes.
+
+| Medida | Antes | Com a tabela fora da GPU | Resultado |
+|---|---|---|---|
+| Laya multilíngue, pico de GPU (Canary 160, Intel UHD) | 662 MB | **269,5 MB** | [`…-c03-multilingue-canary-intel`](../../bench/results/2026-12-01-c03-multilingue-canary-intel.json) |
+| Laya multilíngue, sob o perfil do iPhone emulado | 662 de 1.745 MB | **269,5 de 1.745 MB** | [`…-c03-multilingue-perfil-iphone-canary-intel`](../../bench/results/2026-12-01-c03-multilingue-perfil-iphone-canary-intel.json) |
+| Laya em inglês, pico de GPU (Canary 160, Intel UHD) | 900 MB | **799 MB** | [`…-c03-laya-canary-intel`](../../bench/results/2026-12-01-c03-laya-canary-intel.json) |
+| Paridade | Δp ≤ 1,47e-5 (inglês), 1,10e-5 (multilíngue) | as mesmas, top-1 156/156 e 76/76 | os mesmos arquivos |
+| `decide()` quente, p50 (multilíngue / inglês) | 264 / 746 ms | 269 / 798 ms | os mesmos arquivos |
+
+**[MEDIDO]** em todas as linhas. Na CI, um modelo minúsculo, com a tabela F16 e com a de 8 bits, confere que os valores saem iguais, bit a bit, aos da tabela na GPU, e que a memória de GPU cai exatamente o tamanho da tabela.
+
+**Os limites de binding e as entradas longas** **[MEDIDO]**:
+- Com todos os limites do adaptador (`SOM_WEBGPU_LIMITS=max`, RTX 4070), a paridade das 338 requisições é a mesma do limite padrão de 128 MiB: Δp 2,04e-5 e 1,73e-5 ([`…-c03-paridade-limites-max-rtx-4070-laya-en`](../../bench/results/2026-12-01-c03-paridade-limites-max-rtx-4070-laya-en.json), [`…-laya-multilingual`](../../bench/results/2026-12-01-c03-paridade-limites-max-rtx-4070-laya-multilingual.json)).
+- Com esses limites, o teto do Laya em inglês sobe de 6.393 para os 8.192 tokens do modelo.
+- Uma entrada de 8.192 tokens roda em 2,2 s (inglês) e 1,4 s (multilíngue) na RTX, sem máscara densa: a janela é calculada no kernel, e a arena fica em 464 e 292 MB.
+
+## 9. O que falta
 
 - **Num iPhone de verdade**: sob o perfil emulado os dois cabem (seção 5); a prova no aparelho fica para o laboratório de aparelho real. A avaliação em português da `C-09`, quando o gabarito revisto existir.
 - **8 bits dentro do orçamento**, com quantização calibrada (`A-07`; seção 7).

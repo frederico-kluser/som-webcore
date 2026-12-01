@@ -9,6 +9,51 @@
 
 import { createModelStore } from './opfs-store.js';
 
+/** An embedding table at least this large stays off the GPU when its file is in the folder (C-03). */
+export const OFF_GPU_TABLE_BYTES = 64 * 1024 * 1024;
+
+/**
+ * The rows of an embedding table read from a stored file, with a small cache: the questions of one
+ * decision share the input, so its rows are read once.
+ * @param {{ read(offset: number, into: Uint8Array): Promise<void>, close(): void }} reader
+ * @param {{ offset: number, rowBytes: number, scale: { offset: number, rowBytes: number } | null }} table
+ * @param {number} [capacity] rows kept (4,096: 6 to 8 MB for Laya)
+ */
+export function tableRows(reader, table, capacity = 4096) {
+  /** @type {Map<number, { row: Uint8Array, scale: Uint8Array | null }>} */
+  const cache = new Map();
+  return {
+    /** @param {ArrayLike<number>} ids @param {Uint8Array} out @param {Uint8Array | null} outScale */
+    async read(ids, out, outScale) {
+      for (let k = 0; k < ids.length; k += 1) {
+        const id = ids[k];
+        let hit = cache.get(id);
+        if (hit) {
+          cache.delete(id);
+          cache.set(id, hit);
+        } else {
+          const row = new Uint8Array(table.rowBytes);
+          await reader.read(table.offset + id * table.rowBytes, row);
+          let scale = null;
+          if (table.scale) {
+            scale = new Uint8Array(table.scale.rowBytes);
+            await reader.read(table.scale.offset + id * table.scale.rowBytes, scale);
+          }
+          hit = { row, scale };
+          cache.set(id, hit);
+          if (cache.size > capacity) cache.delete(/** @type {number} */ (cache.keys().next().value));
+        }
+        out.set(hit.row, k * table.rowBytes);
+        if (outScale && hit.scale && table.scale) outScale.set(hit.scale, k * table.scale.rowBytes);
+      }
+    },
+    close() {
+      cache.clear();
+      reader.close();
+    },
+  };
+}
+
 // User Timing marks of each load stage (som:load:<stage>:<tier>): profilers show them, and a load
 // that stops can be located from outside (the DevTools protocol reads the context's marks).
 const mark = (/** @type {string} */ name) => {
@@ -93,6 +138,10 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
       const spec = engine.modernBertSpec(config);
       mark(`som:load:files:${m.tier}`);
       let loaded;
+      // C-03: with the weights in the folder (OPFS), a large embedding table stays off the GPU; its
+      // rows are read from there for each sequence.
+      const reader = typeof (/** @type {any} */ (store)).reader === 'function' ? await /** @type {any} */ (store).reader(m.files.weights) : null;
+      let readerUsed = false;
       try {
         loaded = await engine.loadWebGpuEncoder({
           device: dev,
@@ -102,12 +151,22 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
           maxTokens: m.maxTokens,
           // Laya's decision head runs on the GPU, after the encoder (engine models/laya.js).
           ...(laya ? { head: /** @type {const} */ ('laya') } : {}),
+          ...(reader ? {
+            embeddingRows: (/** @type {{ offset: number, rowBytes: number, rows: number, scale: { offset: number, rowBytes: number } | null }} */ table) => {
+              const bytes = table.rows * (table.rowBytes + (table.scale ? table.scale.rowBytes : 0));
+              if (bytes < OFF_GPU_TABLE_BYTES) return null;
+              readerUsed = true;
+              return tableRows(reader, table);
+            },
+          } : {}),
           onProgress: (/** @type {number} */ f) => onProgress(downloadShare + f * (1 - downloadShare)),
         });
       } catch (error) {
+        reader?.close();
         if (/** @type {Error} */ (error)?.name === 'IntegrityError') await store.forget(m); // corrupt: download again next time
         throw error;
       }
+      if (reader && !readerUsed) reader.close();
       mark(`som:load:weights:${m.tier}`);
       const tokenizer = new Tokenizer(JSON.parse(decoder.decode(tokBytes)), JSON.parse(decoder.decode(tokConfigBytes)));
       let model;
