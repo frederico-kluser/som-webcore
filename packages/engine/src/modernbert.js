@@ -130,6 +130,19 @@ export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
     const block = Number(header.metadata.q8Block ?? 32);
     if (!scale || scale.dtype !== 'F16' || !same(scale.shape, [s.vocab, s.H / block])) throw new TypeError('q8 embeddings need an F16 weight_scale of [vocab, H / q8Block]');
   } else throw new TypeError(`embeddings: unsupported dtype ${emb.dtype}`);
+  // A table larger than one binding (mmBERT's 256k tokens: 393 MB in F16) goes to several buffers of
+  // whole rows: "emb", "emb1", "emb2" …; the embed kernel picks the part by row.
+  const rowBytes = emb.bytes / s.vocab;
+  let embRowsPerChunk = s.vocab;
+  /** @type {{ name: string, bytes: number }[]} */
+  let embChunks = [{ name: 'emb', bytes: emb.bytes }];
+  if (emb.bytes > maxChunk) {
+    if (embDtype === 'q8') throw new RangeError(`an 8-bit embedding table of ${emb.bytes} bytes does not fit one binding of ${maxChunk}`);
+    embRowsPerChunk = Math.floor(maxChunk / rowBytes);
+    const parts = Math.ceil(s.vocab / embRowsPerChunk);
+    if (parts > 5) throw new RangeError(`the embedding table needs ${parts} buffers; at most 5 fit in the default binding limits`);
+    embChunks = Array.from({ length: parts }, (_, i) => ({ name: i === 0 ? 'emb' : `emb${i}`, bytes: Math.min(embRowsPerChunk, s.vocab - i * embRowsPerChunk) * rowBytes }));
+  }
 
   const shapes = layerMatrixShapes(s);
   /** @type {'f32' | 'f16' | null} */
@@ -173,6 +186,8 @@ export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
     prefix,
     embDtype,
     emb,
+    embChunks,
+    embRowsPerChunk,
     scale,
     q8Block: Number(header.metadata.q8Block ?? 32),
     matDtype: /** @type {'f32' | 'f16'} */ (matDtype),

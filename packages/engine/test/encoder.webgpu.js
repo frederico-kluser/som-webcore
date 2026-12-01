@@ -11,7 +11,7 @@ import { modernBertSpec } from '../src/modernbert.js';
 import { loadWebGpuEncoder } from '../src/webgpu/encoder.js';
 import { requestDawnDevice, webgpuRequired } from './helpers/dawn.js';
 import { uniform } from './helpers/prng.js';
-import { chunked, TINY_CONFIG, tinyModel } from './helpers/tiny-model.js';
+import { chunked, TINY_CONFIG, TINY_CONFIG_192, tinyModel } from './helpers/tiny-model.js';
 
 const spec = modernBertSpec(TINY_CONFIG);
 
@@ -50,6 +50,32 @@ for (const variant of /** @type {const} */ (['f32', 'f16', 'q8'])) {
     let max = 0;
     for (let i = 0; i < ref.length; i += 1) max = Math.max(max, Math.abs(gpu[i] - ref[i]));
     t.diagnostic(`max |gpu - cpu| = ${max.toExponential(2)} over ${ref.length} values`);
+    assert.ok(max <= 1e-4, `max abs error ${max}`);
+    encoder.destroy();
+    assert.equal(encoder.stats.liveBytes, 0);
+  });
+}
+
+for (const variant of /** @type {const} */ (['f32', 'f16'])) {
+  test(`H/4 not a power of two and the embedding table in several buffers (${variant}) match the CPU reference`, async (t) => {
+    const dev = await device(t);
+    if (!dev) return;
+    const spec192 = modernBertSpec(TINY_CONFIG_192);
+    const bytes = tinyModel(variant, 9, TINY_CONFIG_192);
+    // 1 MiB per buffer: every matrix fits, the 3,000 × 192 table (1.1 or 2.3 MB) goes to 2 or 3 parts,
+    // as mmBERT's 393 MB do with the default limits.
+    const { encoder } = await loadWebGpuEncoder({ device: dev, spec: spec192, source: chunked(bytes, 4093), initialTokens: 16, maxChunk: 1 << 20 });
+    assert.ok(encoder.layout.embChunks.length > 1, 'the table spans several buffers');
+    const { header, tensors } = await readAllTensors(chunked(bytes, 1 << 20));
+    const cpu = new CpuEncoder(spec192, header, tensors);
+    // Token ids from the whole vocabulary, so every part of the table is read.
+    const wide = (/** @type {{ ids: number[], positions: number[] }} */ q) => ({ ...q, ids: q.ids.map((id, i) => (id * 30 + i * 7) % TINY_CONFIG_192.vocab_size) });
+    const sequences = [sequence(5, 2, 12), sequence(70, 4, 13), sequence(200, 5, 14)].map(wide);
+    const gpu = await encoder.run(sequences);
+    const ref = cpu.run(sequences);
+    let max = 0;
+    for (let i = 0; i < ref.length; i += 1) max = Math.max(max, Math.abs(gpu[i] - ref[i]));
+    t.diagnostic(`${encoder.layout.embChunks.length} embedding buffers, ${encoder.layout.chunks.length} matrix buffers; max |gpu - cpu| = ${max.toExponential(2)}`);
     assert.ok(max <= 1e-4, `max abs error ${max}`);
     encoder.destroy();
     assert.equal(encoder.stats.liveBytes, 0);
