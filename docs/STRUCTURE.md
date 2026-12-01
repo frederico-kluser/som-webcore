@@ -38,18 +38,18 @@ som-webcore/
 │   └── engine/                  ✅ o motor: o fork do motor leve, JavaScript + WGSL             P-03 → K-02
 │
 ├── models/
-│   ├── catalog.json             ✅ catálogo de modelos (uma entrada na PoC)                       P-01 → B-06
+│   ├── catalog.json             ✅ catálogo de modelos (uma entrada: o Laya multilíngue)                       P-01 → B-06
 │   └── catalog.schema.json      ✅ esquema versionado do catálogo                                 P-01
 │
 ├── tools/                       ✅ ferramentas offline (Python)
 │   ├── fetch_model.py           ✅ baixa um modelo fixado e confere os hashes                     P-01
 │   ├── reference/               ✅ roda a referência upstream (PyTorch) e gera fixtures             P-04
 │   ├── convert/                 ✅ converte o checkpoint fixado nos artefatos de pesos do motor     K-02
-│   └── convert/                 conversor de pesos: embeddings de 8 bits, resto em FP16          K-02
+│   └── synthetic/               ✅ gera o Laya sintético de teste da CI (1,9 MB, semente fixa)          R-01
 │
 ├── tests/
 │   ├── tools/                   ✅ testes das ferramentas Python                                  P-01
-│   └── fixtures/                ✅ vetores dourados pequenos, versionados                           P-04
+│   └── fixtures/                ✅ corpus dourado e fixtures por modelo                           P-04
 │
 ├── conformance/                 vetores e executor públicos, neutros de motor                    B-09
 │
@@ -90,6 +90,12 @@ som-webcore/
 
 Os textos de pesquisa numerados em `research/` descrevem o desenho do motor do zero; ficam como fonte bruta, não como plano.
 
+Três pastas mudaram de conteúdo com a [ADR 0015](adr/0015-sem-modelos-pequenos.md) e a atividade `R-01`:
+
+- **`models/`** tem **um modelo**, o `laya-multilingual`: sem modelos pequenos, o catálogo não tem degraus ([ADR 0014](adr/0014-so-o-laya-multilingue.md), [ADR 0015](adr/0015-sem-modelos-pequenos.md)).
+- **`tools/synthetic/`** é novo: o gerador do **Laya sintético de teste** da CI (`generate.py`, semente fixa, 1,9 MB). Ele nunca entra no catálogo nem é oferecido a ninguém — existe para a CI rodar a arquitetura do Laya por software, sem baixar os 644 MB do modelo de produto.
+- **`tests/fixtures/`** guarda o corpus dourado num caminho neutro, `corpus/corpus.json`, e uma pasta por modelo: `laya-multilingual/` (as fixtures do modelo de produto) e `laya-synthetic/` (as do modelo de teste). A pasta `ts-ettin-17m/` não existe mais.
+
 ---
 
 <a id="pacotes"></a>
@@ -100,7 +106,7 @@ O workspace é npm (`workspaces` no `package.json` da raiz), com um lockfile só
 | Pacote | Conteúdo | Observações |
 |---|---|---|
 | `packages/core` (`@som-web/core`) | a API pública — `DecisionModel` com a superfície e o comportamento do Chrome ([`decisions-api-surface.md`](spec/decisions-api-surface.md)): validação, `availability()`, `create()` com `monitor`, `preference`, `decide()`, `destroy()`; o Worker, o carregador e o ponto de configuração separado (catálogo, orçamento, política de licenças) | contrato na RFC-0001 (`P-02`), implementação sobre o motor na `K-05`; nunca substitui o `DecisionModel` nativo quando ele existe. O nome publicado é decidido na `A-08`; `@som-web/core` é provisório |
-| `packages/engine` (`@som-web/engine`) | o motor de decisão, nascido do fork do motor leve ([ADR 0008](adr/0008-k-02-motor-de-decisao.md)): o leitor de safetensors em streaming (`src/safetensors.js`), o encoder ModernBERT em WGSL sobre um plano estático (`src/webgpu/`), a referência em CPU em f64 (`src/cpu.js`) e os checkpoints TS-Ettin — tradução das perguntas e cabeça de decisão (`src/models/ts-ettin.js`) | `K-02`; a origem do trecho copiado do upstream e a licença dele em `ORIGIN.md` e `LICENSE-MIT-johnhenry` |
+| `packages/engine` (`@som-web/engine`) | o motor de decisão, nascido do fork do motor leve ([ADR 0008](adr/0008-k-02-motor-de-decisao.md)): o leitor de safetensors em streaming (`src/safetensors.js`), o encoder **ModernBERT/mmBERT** em WGSL sobre um plano estático (`src/webgpu/`), a referência em CPU em f64 (`src/cpu.js`) e a tradução das perguntas com a cabeça de decisão do Laya (`src/models/laya.js`) | `K-02`; roda o **Laya multilíngue**, o único modelo do produto — sem checkpoints TS-Ettin ([ADR 0014](adr/0014-so-o-laya-multilingue.md), [ADR 0015](adr/0015-sem-modelos-pequenos.md)); a origem do trecho copiado do upstream e a licença dele em `ORIGIN.md` e `LICENSE-MIT-johnhenry` |
 | `packages/react` | hook opcional | `A-08`; nunca dependência de `core` |
 
 Regras: ESM apenas; JavaScript com tipos em JSDoc e declarações `.d.ts`, verificados por `tsc`; nenhum pacote baixa pesos na instalação; o Worker é empacotado de forma que funcione em Vite, webpack e Next sem configuração extra.
@@ -114,7 +120,7 @@ Cada pacote tem `src/` (código) e `test/` (testes): `*.test.js` roda em Node se
 
 ```mermaid
 flowchart BT
-    engine["packages/engine<br/>(encoder WGSL, referência CPU, TS-Ettin)"]
+    engine["packages/engine<br/>(encoder WGSL, referência CPU, cabeça do Laya)"]
     core["packages/core<br/>(DecisionModel)"] --> engine
     react["packages/react"] --> core
     tools[("tools/ (Python)")] -.fixtures e pesos convertidos.-> engine
@@ -148,6 +154,8 @@ O workflow `.github/workflows/ci.yml` tem três jobs:
 | `webgpu` | Linux, com o lavapipe (Vulkan na CPU) como adaptador de software | `npm run validate:wgsl` (todo `.wgsl` compilado pelo Tint) e `npm run test:webgpu` (paridade WebGPU × CPU); sem adaptador, falha em vez de pular (`SOM_REQUIRE_WEBGPU=1`) |
 | `build` | Linux | o check obrigatório do ruleset: contrato de documentação, catálogo de modelos, mensagens de commit, e só passa se `code` e `webgpu` passarem |
 
+Os testes de motor e de biblioteca rodam o **Laya sintético de teste** (`tools/synthetic/`), de 1,9 MB e semente fixa, e nunca um modelo de produto: os 644 MB do Laya multilíngue ficam para a rotina agendada da `R-10` ([ADR 0015](adr/0015-sem-modelos-pequenos.md)).
+
 ---
 
 <a id="onde"></a>
@@ -157,7 +165,7 @@ O workflow `.github/workflows/ci.yml` tem três jobs:
 |---|---|
 | Um kernel novo ou uma variante otimizada | `packages/engine/src/webgpu/kernels.js`, com teste de paridade WebGPU × referência em CPU em `packages/engine/test/*.webgpu.js` |
 | Um teste de um módulo | `test/` do pacote: `*.test.js` sem GPU, `*.webgpu.js` com GPU |
-| Um vetor dourado | `tests/fixtures/<modelo>/` se for pequeno; se for grande, um comando em `tools/reference/` que o gera |
+| Um vetor dourado | uma entrada em `tests/fixtures/corpus/corpus.json` e as respostas em `tests/fixtures/<modelo>/` (`laya-multilingual/`, `laya-synthetic/`); se for grande, um comando em `tools/reference/` que o gera |
 | Um resultado de benchmark | `bench/results/<data>-<maquina>-<navegador>.json`, validado pelo esquema |
 | Um relatório de marco ou portão | `docs/reports/` |
 | Uma decisão de arquitetura | `docs/adr/NNNN-titulo.md` |
@@ -165,7 +173,7 @@ O workflow `.github/workflows/ci.yml` tem três jobs:
 | Uma especificação aceita | `docs/spec/` |
 | Material para grupos de padronização | `docs/standards/` |
 | Um erro encontrado na pesquisa | `research/ERRATA.md` e marcação no relatório |
-| Um modelo novo para o catálogo | entrada em `models/catalog.json` com licença, revisão, hashes e fonte da métrica |
+| Um modelo novo para o catálogo | entrada em `models/catalog.json` com licença, revisão, hashes e fonte da métrica (hoje o catálogo tem uma entrada só, o `laya-multilingual`) |
 | Um exemplo de integração | `examples/<nome>/`, com README próprio e teste de fumaça |
 | Um script de manutenção do repositório | `scripts/` |
 | Uma ferramenta de conversão ou de geração de dados | `tools/` |
@@ -182,8 +190,8 @@ O workflow `.github/workflows/ci.yml` tem três jobs:
 | Testes | `<assunto>.test.js` (Node) · `<assunto>.webgpu.js` (WebGPU) | `gemv-f16.webgpu.js` |
 | Shaders | `<operacao>[_<variante>].wgsl`, snake_case | `gemm.wgsl`, `gemv_f16.wgsl` |
 | ADR e RFC | `NNNN-titulo-em-kebab-case.md`, numeração contínua | `0003-cabeca-no-host.md` |
-| IDs de modelo no catálogo | `<familia>-<tamanho>[-<variante>]`, minúsculas | `ts-ettin-17m`, `ts-ettin-17m-q8` |
-| Fixtures | `<modelo>/<caso>.{json,bin}` | `ts-ettin-17m/choice-k4-s128.json` |
+| IDs de modelo no catálogo | `<familia>-<variante>[-<quantizacao>]`, minúsculas | `laya-multilingual`, `laya-multilingual-q8` |
+| Fixtures | `<modelo>/<arquivo>.{json,bin}` | `laya-synthetic/reference.json` |
 | Relatórios de benchmark | `AAAA-MM-DD-<maquina>-<navegador>.json` | `2027-01-15-m1-air-chrome.json` |
 | Branches | `<tipo>/<slug>` | `feat/gemm-kernel` |
 | Commits e títulos de PR | Commits Convencionais | `feat(engine): add gemm kernel` |

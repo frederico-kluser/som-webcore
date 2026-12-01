@@ -13,7 +13,8 @@ export interface DecisionModelLibraryConfig {
   /**
    * GPU bytes one model may hold on this device (C-08). Default: the device's band, decided without
    * allocating: 400 MiB on iOS; a quarter of navigator.deviceMemory on Android; half of it on a
-   * computer (1.5 GiB when the browser does not say).
+   * computer (1.5 GiB when the browser does not say). With one model (the multilingual Laya) the
+   * band decides how it runs: whole, out of core ("capability" only), or not at all ("unavailable").
    */
   memoryBudgetBytes?: number;
   /** Licence categories the library may pick a model from. Default: ["permissive"]. */

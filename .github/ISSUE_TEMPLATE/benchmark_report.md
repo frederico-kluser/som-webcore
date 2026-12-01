@@ -22,7 +22,7 @@ assignees: ''
 ## What was measured
 
 - **Commit SHA:**
-- **Model and variant:** <!-- e.g. ts-ettin-17m, FP16 -->
+- **Model and variant:** <!-- e.g. laya-multilingual, original (F16) -->
 - **Model file hash:**
 - **Backend:** <!-- WebGPU, Wasm SIMD (threads?), baseline ONNX Runtime Web -->
 - **Baseline measured in the same session?** <!-- yes / no -->

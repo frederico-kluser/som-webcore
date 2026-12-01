@@ -14,32 +14,40 @@ const setState = (/** @type {string} */ state, /** @type {string} */ text) => {
   status.textContent = text;
 };
 
-/** Examples in English, the language the model declares. */
+/** Examples in Portuguese and in English: the model is multilingual (ADR 0014). */
 const PRESETS = [
   {
     name: 'Atendimento: pedido de reembolso',
-    input: 'I was charged twice for my last order and I need this fixed today, otherwise I will cancel my account.',
+    input: 'Fui cobrado duas vezes na última compra e preciso resolver isso hoje, senão vou cancelar a minha conta.',
     questions: [
-      { type: 'boolean', prompt: 'Does the customer ask for a refund?' },
-      { type: 'choice', prompt: 'What is the message mainly about?', options: [['billing', 'Charges, invoices, payments or refunds'], ['delivery', 'Shipping time, tracking, lost or damaged parcels'], ['account', 'Login, password, profile or account settings'], ['other', 'Anything else']] },
-      { type: 'score', prompt: 'From 1 (low) to 5 (high), how urgent is the message?' },
+      { type: 'boolean', prompt: 'O cliente pede reembolso?' },
+      { type: 'choice', prompt: 'Qual é o assunto da mensagem?', options: [['pagamento', 'Cobrança, fatura ou estorno'], ['entrega', 'Prazo, rastreio ou extravio'], ['conta', 'Login, senha, perfil ou cadastro'], ['outro', 'Qualquer outro assunto']] },
+      { type: 'score', prompt: 'De 1 (baixa) a 5 (alta), qual é a urgência da mensagem?' },
     ],
   },
   {
     name: 'Avaliação de produto',
-    input: 'The headphones sound great and the battery lasts all week, but the ear cushions started peeling after a month.',
+    input: 'O fone tem um som ótimo e a bateria dura a semana toda, mas as almofadas começaram a descascar em um mês.',
     questions: [
-      { type: 'choice', prompt: 'What is the overall sentiment of the review?', options: [['positive', ''], ['negative', ''], ['mixed', 'Both good and bad points']] },
-      { type: 'boolean', prompt: 'Does the review mention a quality problem?' },
-      { type: 'score', prompt: 'From 1 (worst) to 5 (best), what rating would the reviewer give?' },
+      { type: 'choice', prompt: 'Qual é o sentimento geral da avaliação?', options: [['positivo', ''], ['negativo', ''], ['misto', 'Pontos bons e ruins']] },
+      { type: 'boolean', prompt: 'A avaliação menciona um problema de qualidade?' },
+      { type: 'score', prompt: 'De 1 (péssimo) a 5 (ótimo), que nota o avaliador daria?' },
     ],
   },
   {
     name: 'Agenda: pedido de reunião',
-    input: 'Can we move our Thursday call to next week? Something urgent came up with the launch.',
+    input: 'Podemos passar a reunião de quinta para a semana que vem? Apareceu algo urgente com o lançamento.',
     questions: [
-      { type: 'boolean', prompt: 'Does the sender want to reschedule a meeting?' },
-      { type: 'choice', prompt: 'Which reply fits best?', options: [['accept', 'Agree to the change'], ['propose', 'Suggest another time'], ['decline', 'Keep the original time']] },
+      { type: 'boolean', prompt: 'O remetente quer remarcar uma reunião?' },
+      { type: 'choice', prompt: 'Qual resposta serve melhor?', options: [['aceitar', 'Concordar com a mudança'], ['propor', 'Sugerir outro horário'], ['recusar', 'Manter o horário original']] },
+    ],
+  },
+  {
+    name: 'English: support ticket',
+    input: 'I was charged twice for my last order and I need this fixed today.',
+    questions: [
+      { type: 'boolean', prompt: 'Does the customer ask for a refund?' },
+      { type: 'choice', prompt: 'What is the message mainly about?', options: [['billing', 'Charges, invoices or refunds'], ['delivery', 'Shipping time or tracking'], ['other', 'Anything else']] },
     ],
   },
 ];
@@ -95,18 +103,14 @@ function renderQuestions() {
   });
 }
 
-/** The model the page asks for: "speed" (the default, the smallest) or "multilingual" (the Laya, ADR 0014). */
-const chosen = () => /** @type {HTMLSelectElement} */ ($('model')).value;
-const SIZES = { speed: '≈ 22 MB', multilingual: '≈ 644 MB' };
+/** The one model of the project (ADR 0014/0015): the multilingual Laya, from the catalog. */
+const SIZE = '≈ 644 MB';
 
 /** The create() options for the current questions. */
 function schema() {
-  const model = chosen();
   return {
     // Portuguese among the expected languages: the library picks a model that covers it (laya-multilingual).
-    expectedInputs: [{ type: 'text', languages: model === 'multilingual' ? ['pt', 'en'] : ['en'] }],
-    // preference: "capability" picks the largest model that covers the languages; the default stays the smallest.
-    ...(model === 'speed' ? {} : { preference: 'capability' }),
+    expectedInputs: [{ type: 'text', languages: ['pt', 'en'] }],
     questions: questions.map((q, index) => ({
       id: `q${index + 1}`,
       type: q.type,
@@ -261,23 +265,12 @@ async function main() {
   $('download').addEventListener('click', () => decide(true));
   $('decide').addEventListener('click', () => decide(false));
   loadPreset(0);
-  const model = /** @type {HTMLSelectElement} */ ($('model'));
-  const asked = new URLSearchParams(location.search).get('modelo');
-  // ?modelo=laya was the English Laya, which left the catalog (ADR 0014): both links now open the multilingual one.
-  if (asked === 'laya' || asked === 'laya-multilingue') model.value = 'multilingual';
-  model.addEventListener('change', () => {
-    session?.destroy();
-    session = null;
-    sessionKey = '';
-    changed();
-    refresh().catch((error) => setState('error', String(error)));
-  });
   await refresh();
 }
 
 /** The state of the chosen model on this device: ready, to download, or unavailable. */
 async function refresh() {
-  $('download').textContent = `Baixar o modelo (${SIZES[/** @type {keyof typeof SIZES} */ (chosen())] ?? SIZES.speed}) e decidir`;
+  $('download').textContent = `Baixar o modelo (${SIZE}) e decidir`;
   const availability = await DecisionModel.availability(schema());
   if (availability === 'unavailable') {
     /** @type {HTMLButtonElement} */ ($('decide')).disabled = true;

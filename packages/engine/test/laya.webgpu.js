@@ -1,19 +1,18 @@
-// Laya (English) on the WebGPU engine against its oracle (tools/reference/laya.py), the whole path:
-// Tokenizers.js → Chrome's framing → the ModernBERT-large encoder → the decision head on the GPU →
-// calibrated probabilities. The weights are the pinned F16 file as published (842 MB), streamed from
-// the model cache; the head's F16 norms and biases are widened to F32 while loading.
+// Laya (multilingual) on the WebGPU engine against its oracle (tools/reference/laya.py), the whole path:
+// Tokenizers.js → Chrome's framing → the ModernBERT encoder → the decision head on the GPU → calibrated
+// probabilities. The weights are the pinned F16 file as published (644 MB), streamed from the model
+// cache; the head's F16 norms and biases are widened to F32 while loading.
 // Tolerances: the G1 measures of the FP16 artifacts (METHODOLOGY §6) — Δp ≤ 1e-3, top-1 identical
 // whenever the reference margin is ≥ 0.01, expected score within 0.01, confidence within 1e-3.
 // SOM_WEBGPU_POWER=high-performance runs it on the discrete GPU where there are two. The CI does not
-// download the 842 MB: the test skips without them, unless SOM_REQUIRE_LAYA=1 (SOM_REQUIRE_MODEL is
-// about the CI's pinned model, TS-Ettin).
+// download the 644 MB (it runs the synthetic Laya instead): without the file this test always skips,
+// never fails.
 // SOM_LAYA_VARIANT=q8 runs the 8-bit artifact instead (tools/convert/convert.py --model <id> --variant
 // q8: the embeddings and the encoder's matrices in 8 bits, block manifest checked while loading), with
 // the tolerance of an 8-bit variant (METHODOLOGY §6): Δp ≤ 0.03 and top-1 ≥ 99% over the corpus.
 
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { Tokenizer } from '@huggingface/tokenizers';
@@ -22,57 +21,16 @@ import { LayaCodec } from '../src/models/laya.js';
 import { modernBertSpec } from '../src/modernbert.js';
 import { loadWebGpuEncoder } from '../src/webgpu/encoder.js';
 import { agreement } from './helpers/agreement.js';
+import { corpus, fixtures, needRealModel, realLaya, streamFile } from './helpers/model.js';
 import { requestDawnDevice, webgpuRequired } from './helpers/dawn.js';
-import { catalogEntry, fixtures, modelCache, streamFile } from './helpers/model.js';
 
 const LIMITS = { dp: 1e-3, score: 0.01, confidence: 1e-3 };
 const VARIANT = process.env.SOM_LAYA_VARIANT ?? 'original';
 const Q8_LIMITS = { dp: 0.03, top1: 0.99 };
 
-/**
- * The pinned files of a Laya checkpoint in the model cache, or why they are missing.
- * @param {string} id laya-multilingual (the only Laya of the catalog, ADR 0014)
- * @returns {any}
- */
-function laya(id) {
-  const entry = catalogEntry(id);
-  // The checkpoint's folder in the repository: "multilingual/".
-  const agent = /** @type {string} */ (Object.keys(entry.files).find((n) => n.endsWith('rl_agent_config.json')));
-  const folder = agent.slice(0, -'rl_agent_config.json'.length);
-  const dir = join(modelCache(), entry.repo, entry.revision, folder);
-  const files = ['encoder/config.json', 'rl_agent_config.json', 'tokenizer/tokenizer.json', 'tokenizer/tokenizer_config.json', 'model.safetensors'];
-  for (const f of files) if (!existsSync(join(dir, f))) return { reason: `${join(dir, f)} is missing (python3 tools/fetch_model.py ${id})` };
-  const json = (/** @type {string} */ f) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
-  /** @type {any} */
-  let manifest = null;
-  let weights = join(dir, 'model.safetensors');
-  if (VARIANT === 'q8') {
-    const artifact = join(modelCache(), 'derived', entry.repo, entry.revision, 'som', id);
-    weights = join(artifact, 'q8.safetensors');
-    if (!existsSync(weights)) return { reason: `${weights} is missing (tools/convert/convert.py --model ${id} --variant q8)` };
-    manifest = JSON.parse(readFileSync(join(artifact, 'q8.manifest.json'), 'utf8'));
-  } else if (VARIANT !== 'original') {
-    return { reason: `unknown SOM_LAYA_VARIANT ${VARIANT} (original or q8)` };
-  }
-  return {
-    entry,
-    folder,
-    config: json('encoder/config.json'),
-    agent: json('rl_agent_config.json'),
-    tokenizerJson: json('tokenizer/tokenizer.json'),
-    tokenizerConfig: json('tokenizer/tokenizer_config.json'),
-    weights,
-    manifest,
-  };
-}
-
 for (const id of ['laya-multilingual']) test(`Laya (${id}, ${VARIANT}) on WebGPU agrees with the oracle`, { timeout: 3_600_000 }, async (t) => {
-  const m = laya(id);
-  if (m.reason) {
-    if (process.env.SOM_REQUIRE_LAYA === '1') assert.fail(m.reason);
-    t.skip(m.reason);
-    return;
-  }
+  const m = realLaya(/** @type {'original' | 'q8'} */ (VARIANT), id);
+  if (!needRealModel(t, m)) return;
   const ctx = await requestDawnDevice();
   if ('reason' in ctx) {
     if (webgpuRequired) assert.fail(ctx.reason);
@@ -86,8 +44,8 @@ for (const id of ['laya-multilingual']) test(`Laya (${id}, ${VARIANT}) on WebGPU
   t.diagnostic(`load: ${(performance.now() - started).toFixed(0)} ms, ${encoder.stats.uploadWrites} writes, ${encoder.stats.weightBytes} B of weights on the GPU, ${encoder.maxTokens} tokens at most per sequence; left on the host: ${[...extra.keys()].join(', ')}`);
   const codec = new LayaCodec(m.agent, new Tokenizer(m.tokenizerJson, m.tokenizerConfig), { maxSeqLen: m.entry.architecture.maxTokens, maxTokens: encoder.maxTokens });
   const { reference } = fixtures(id);
-  const { corpus } = fixtures();
-  const byId = new Map(corpus.requests.map((/** @type {any} */ r) => [r.id, r]));
+  const { requests: all } = corpus();
+  const byId = new Map(all.map((/** @type {any} */ r) => [r.id, r]));
 
   const results = [];
   /** @type {{ tokens: number, ms: number }[]} */

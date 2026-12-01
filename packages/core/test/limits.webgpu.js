@@ -1,16 +1,15 @@
-// G1, functional: boolean, choice and score with TS-Ettin-17M, from 2 to 16 options, in sequences of
-// up to 1,024 tokens, through the library's DecisionModel with WebGPU (Dawn in Node, the real
-// artifact from the local model cache). The input is built until it has at least 1,024 tokens,
-// counted with the model's own tokenizer; every answer must be a well-formed distribution.
-// Skips without the model, unless SOM_REQUIRE_MODEL=1.
+// G1, functional: boolean, choice and score with the synthetic Laya of R-01, from 2 to 16 options, in
+// sequences of up to 1,024 tokens, through the library's DecisionModel with WebGPU (Dawn in Node, the
+// checkpoint from the local model cache). The input is built until it has at least 1,024 tokens,
+// counted with the model's own tokenizer; every answer must be a well-formed distribution. An input
+// beyond the model's limit is refused with a QuotaExceededError, never truncated.
+// Skips without the generator's checkpoint, unless SOM_REQUIRE_MODEL=1.
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { createReadStream, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import { Tokenizer } from '@huggingface/tokenizers';
 import { create, globals } from 'webgpu';
@@ -19,35 +18,14 @@ import { configure, resetConfig } from '../src/config.js';
 import { createDecisionModelClass } from '../src/decision-model.js';
 import { createEngineBackend } from '../src/engine-backend.js';
 
-const ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
-const CACHE = process.env.SOM_MODEL_CACHE ?? (process.platform === 'win32' ? join(process.env.LOCALAPPDATA ?? '', 'som-webcore', 'models') : join(process.env.HOME ?? '.', '.cache', 'som-webcore', 'models'));
-const BASE = 'http://som.test/models/';
-const pinned = JSON.parse(readFileSync(join(ROOT, 'models', 'catalog.json'), 'utf8')).models[0];
-const DIR = `${pinned.repo}/${pinned.revision}`;
-const ART = `derived/${pinned.repo}/${pinned.revision}/som`;
+const BASE = 'http://synthetic.test/models/';
 
-function runtimeCatalog() {
-  const manifestPath = join(CACHE, ART, 'q8f16.manifest.json');
-  if (!existsSync(manifestPath)) return null;
-  const manifestBytes = readFileSync(manifestPath);
-  const manifest = JSON.parse(manifestBytes.toString('utf8'));
-  const file = (/** @type {string} */ n) => ({ url: `${BASE}${DIR}/${n}`, size: pinned.files[n].size, sha256: pinned.files[n].sha256 });
-  return {
-    schemaVersion: 1,
-    models: [{
-      id: pinned.id, tier: `${pinned.id}/q8f16`, format: 'ts-ettin', languages: ['en'], license: { spdx: 'Apache-2.0', category: 'permissive' }, maxTokens: pinned.architecture.maxTokens, rank: 1,
-      files: {
-        config: file('config.json'), tokenizer: file('tokenizer.json'), tokenizerConfig: file('tokenizer_config.json'),
-        weights: { url: `${BASE}${ART}/q8f16.safetensors`, size: manifest.size, sha256: manifest.sha256, manifest: { url: `${BASE}${ART}/q8f16.manifest.json`, size: manifestBytes.length, sha256: createHash('sha256').update(manifestBytes).digest('hex') } },
-      },
-    }],
-  };
-}
-
-/** @type {typeof fetch} */
-const fetcher = async (url) => {
-  const path = join(CACHE, decodeURI(String(url).slice(BASE.length)));
-  if (!String(url).startsWith(BASE) || !existsSync(path)) return new Response('not found', { status: 404 });
+/** The network: URLs under BASE are files of the synthetic checkpoint, as streams. @param {string} dir @returns {typeof fetch} */
+const network = (dir) => async (url) => {
+  const href = String(url);
+  if (!href.startsWith(BASE)) return new Response('not found', { status: 404 });
+  const path = join(dir, decodeURI(href.slice(BASE.length)));
+  if (!existsSync(path)) return new Response('not found', { status: 404 });
   return new Response(/** @type {ReadableStream} */ (Readable.toWeb(createReadStream(path))), { status: 200 });
 };
 
@@ -62,23 +40,32 @@ function wellFormed(probabilities, count) {
   assert.ok(Math.abs(sum - 1) < 1e-6, `the probabilities sum to ${sum}`);
 }
 
-test('2 to 16 options and inputs of 1,024 tokens through DecisionModel', { timeout: 600_000 }, async (t) => {
-  const catalog = runtimeCatalog();
-  if (!catalog) {
-    if (process.env.SOM_REQUIRE_MODEL === '1') assert.fail('the q8f16 artifact is missing (tools/convert/convert.py)');
-    t.skip('the q8f16 artifact is missing');
-    return;
+/** The synthetic Laya, Dawn and a DecisionModel over it, or the reason to skip. @param {import('node:test').TestContext} t */
+async function setup(t) {
+  const { synthetic, syntheticCatalog } = await import('../../../scripts/synthetic-model.mjs');
+  const artifact = /** @type {any} */ (synthetic());
+  if (artifact.reason) {
+    if (process.env.SOM_REQUIRE_MODEL === '1') assert.fail(artifact.reason);
+    t.skip(artifact.reason);
+    return null;
   }
   Object.assign(globalThis, globals);
   const gpu = create([]);
   Object.defineProperty(globalThis.navigator, 'gpu', { value: gpu, configurable: true });
   resetConfig();
-  configure({ catalog, idleUnloadMs: Infinity });
-  const DecisionModel = createDecisionModelClass(createEngineBackend({ mode: 'page', fetcher }), { hasActivation: () => true });
+  configure({ catalog: await syntheticCatalog(), idleUnloadMs: Infinity });
+  const DecisionModel = createDecisionModelClass(createEngineBackend({ mode: 'page', fetcher: network(artifact.dir) }), { hasActivation: () => true });
+  const tokenizer = new Tokenizer(artifact.tokenizerJson, artifact.tokenizerConfig);
+  const count = (/** @type {string} */ text) => tokenizer.encode(text, { add_special_tokens: false }).ids.length;
+  return { DecisionModel, count };
+}
+
+test('2 to 16 options and inputs of 1,024 tokens through DecisionModel', { timeout: 600_000 }, async (t) => {
+  const setupData = await setup(t);
+  if (!setupData) return;
+  const { DecisionModel, count } = setupData;
 
   // An input of at least 1,024 tokens of the model's tokenizer.
-  const tokenizer = new Tokenizer(JSON.parse(readFileSync(join(CACHE, DIR, 'tokenizer.json'), 'utf8')), JSON.parse(readFileSync(join(CACHE, DIR, 'tokenizer_config.json'), 'utf8')));
-  const count = (/** @type {string} */ text) => tokenizer.encode(text, { add_special_tokens: false }).ids.length;
   let input = '';
   while (count(input) < 1024) input += PARAGRAPH;
   const inputTokens = count(input);
@@ -108,5 +95,26 @@ test('2 to 16 options and inputs of 1,024 tokens through DecisionModel', { timeo
   assert.deepEqual(again.reason.probabilities, result.reason.probabilities);
   session.destroy();
   t.diagnostic(`input of ${inputTokens} tokens, 4 questions (16, 2, 2 and 5 options): ${ms.toFixed(0)} ms; top reason ${result.reason.label} (${result.reason.confidence.toFixed(3)})`);
+  resetConfig();
+});
+
+test('an input beyond the model limit is a QuotaExceededError, not a truncation', { timeout: 600_000 }, async (t) => {
+  const setupData = await setup(t);
+  if (!setupData) return;
+  const { DecisionModel, count } = setupData;
+  const schema = { questions: [{ id: 'late', type: /** @type {const} */ ('boolean'), prompt: 'Did the order arrive late?' }] };
+  let short = '';
+  while (count(short) < 64) short += PARAGRAPH;
+  let long = short;
+  // The synthetic model's limit is the checkpoint's 2,048 positions: twice that cannot fit any framing.
+  while (count(long) < 2048 * 2) long += PARAGRAPH;
+  const session = await DecisionModel.create(schema);
+  const before = await session.decide(short);
+  await assert.rejects(session.decide(long), { name: 'QuotaExceededError' }, 'the request does not fit');
+  // Nothing was truncated and nothing leaked: the same short input answers as before.
+  const after = await session.decide(short);
+  assert.deepEqual(after.late.probabilities, before.late.probabilities);
+  session.destroy();
+  t.diagnostic(`input of ${count(long)} tokens refused; the ${count(short)}-token one still answers`);
   resetConfig();
 });

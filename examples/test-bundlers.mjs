@@ -9,7 +9,8 @@
 //     its page goes without: a Next application follows Next's own guide (nonces).
 // The examples use only the Decisions API, so the library fetches its default catalog (the demo
 // site). The test answers those requests itself, from the site examples/decision-demo/build.mjs builds
-// from the model cache: nothing leaves the machine, and the examples are not changed for the test.
+// with the synthetic Laya of R-01 (1.9 MB; the product model's 644 MB never reach a PR's CI): nothing
+// leaves the machine, and the examples are not changed for the test.
 // No dependencies beyond the examples' own (Node >= 22: fetch, WebSocket).
 //
 //   node examples/test-bundlers.mjs [--browser canary|stable|<path>] [--flags "<chromium flags>"]
@@ -21,10 +22,11 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, w
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, normalize, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
 const argv = process.argv.slice(2);
 const opt = (/** @type {string} */ name, /** @type {string} */ fallback) => {
   const i = argv.indexOf(`--${name}`);
@@ -43,10 +45,13 @@ const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const env = { ...process.env, NEXT_TELEMETRY_DISABLED: '1' };
 const run = (/** @type {string} */ cwd, /** @type {string[]} */ args) => execFileSync(npm, args, { cwd, stdio: 'inherit', env, shell: process.platform === 'win32' });
 
-// 1. The demo site: the default catalog and the model files the library will ask for.
+// 1. The demo site: the default catalog and the model files the library will ask for (the synthetic Laya).
+const { synthetic } = await import(pathToFileURL(join(ROOT, 'scripts', 'synthetic-model.mjs')).href);
+const model = synthetic();
+if (model.reason) fail(model.reason, 'python3 tools/synthetic/generate.py (o modelo de teste da CI, R-01)');
 const temp = mkdtempSync(join(tmpdir(), 'som-bundlers-'));
 const site = join(temp, 'site');
-execFileSync(process.execPath, [join(HERE, 'decision-demo', 'build.mjs'), '--out', site], { stdio: 'inherit' });
+execFileSync(process.execPath, [join(HERE, 'decision-demo', 'build.mjs'), '--out', site, '--synthetic', model.dir], { stdio: 'inherit' });
 
 // 2. The builds.
 const BUILDS = {

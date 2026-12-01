@@ -43,15 +43,17 @@ class Converter(unittest.TestCase):
         self.assertTrue(np.all(q[3] == 0))
         self.assertLessEqual(int(np.abs(q.astype(np.int32)).max()), 127)
 
-    def test_laya_checkpoints_are_found_by_their_agent_config(self):
+    def test_only_laya_checkpoints_are_converted(self):
         laya = {"id": "laya-multilingual", "files": {"multilingual/rl_agent_config.json": {"role": "config"},
                                                      "multilingual/model.safetensors": {"role": "weights"}}}
-        ettin = {"id": "ts-ettin-17m", "files": {"dinah.py": {"role": "code"}, "model.safetensors": {"role": "weights"}}}
+        other = {"id": "outro", "files": {"config.json": {"role": "config"}, "model.safetensors": {"role": "weights"}}}
         self.assertTrue(self.convert.is_laya(laya))
-        self.assertFalse(self.convert.is_laya(ettin))
+        self.assertFalse(self.convert.is_laya(other))
         self.assertEqual(self.convert.weights_file(laya), "multilingual/model.safetensors")
-        self.assertEqual(self.convert.weights_file(ettin), "model.safetensors")
-        self.assertNotIn("q8", self.convert.DEFAULT_VARIANTS)  # the CI's run keeps its three artifacts
+        self.assertEqual(self.convert.weights_file(other), "model.safetensors")
+        self.assertEqual(self.convert.VARIANTS, ("q8",))  # the published F16 file needs no conversion
+        with self.assertRaises(self.convert.OracleError):
+            self.convert.convert(other, "q8")
 
     def test_writer_is_deterministic_and_valid(self):
         tensors = {"b": np.arange(6, dtype=np.float16).reshape(2, 3), "a": np.ones(4, dtype=np.float32), "c": np.zeros(8, dtype=np.int8)}

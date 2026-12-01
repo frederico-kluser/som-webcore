@@ -1,17 +1,18 @@
-"""Shared pieces of the TS-Ettin oracle (activity P-04): the pinned model, the Decisions API
-translation and Chrome's result decoder.
+"""Shared pieces of the oracles (activities P-04 and R-01): the pinned model, the schema side of a
+question and Chrome's result decoder.
 
-The translation is the one fixed in RFC-0001, section 3.1, and implemented by the bench
-(bench/spike-mobile/engines/ts-ettin.js, bench/spike-mobile/reference/run_reference.py):
+The schema side is the one fixed in RFC-0001: the result labels in the API's order, the score values and
+the id of each question — what Chrome's decoder needs. The model-specific framings live in each oracle
+(tools/reference/laya.py: the laya backend's `[CLS] <tipo> question: …` sequence):
 
-  boolean -> dinah "noul" (qtype 0): options ["The statement above is false.", prompt];
-             result labels "true" (the prompt option) then "false"
-  choice  -> qtype 1; option text = description, or the label when there is none
-  score   -> qtype 2; options default to labels "1".."5"; option text = description or label
+  boolean -> labels "true" (the prompt) then "false"
+  choice  -> one label per option
+  score   -> the option labels, "1".."5" when the schema gives none
 
-Probabilities = softmax(logits / T), T = calibration.temperature[qtype][min(max(k, 2), 9) - 2].
 The decoder is Chrome's (RFC-0001, section 2.2): label = the most probable option (the first on
-ties), confidence = its probability, expectedScore = sum(value * p) for score questions.
+ties), confidence = its probability, expectedScore = sum(value * p) for score questions. Each oracle
+applies its own model's temperature before calling it (tools/reference/laya.py: one per question type,
+the checkpoint's rl_agent_config.json).
 
 Standard library only, so the unit tests of the corpus run without PyTorch.
 """
@@ -29,12 +30,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "models" / "catalog.json"
 FIXTURES = ROOT / "tests" / "fixtures"
 
-NOUL_FALSE_DEFAULT = "The statement above is false."
 DEFAULT_SCORE_LABELS = ["1", "2", "3", "4", "5"]
-QTYPE = {"boolean": 0, "choice": 1, "score": 2}
 NUMBER = re.compile(r"^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$")
-# Files the oracle reads from the pinned revision; each one is checked against the catalog.
-REFERENCE_FILES = ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "dinah.py")
 
 
 class OracleError(Exception):
@@ -73,7 +70,7 @@ def catalog_entry(model_id: str) -> dict:
     raise OracleError(f"modelo desconhecido {model_id}", "use um id de models/catalog.json")
 
 
-def model_dir(entry: dict, files=REFERENCE_FILES) -> Path:
+def model_dir(entry: dict, files) -> Path:
     """The pinned revision in the local cache, every file checked by SHA-256 against the catalog."""
     directory = cache_dir() / entry["repo"] / entry["revision"]
     for name in files:
@@ -91,40 +88,21 @@ def blank(text) -> bool:
 
 
 def compile_question(question: dict) -> dict:
-    """The schema side of one question: labels, model option texts, model order and score values."""
+    """The schema side of one question: the result labels in the API's order and, for score, the values."""
     kind = question["type"]
     if kind == "boolean":
-        labels, texts, to_model = ["true", "false"], [NOUL_FALSE_DEFAULT, question["prompt"]], [1, 0]
+        labels = ["true", "false"]
     else:
         options = question.get("options") or []
         if kind == "score" and not options:
             options = [{"label": label} for label in DEFAULT_SCORE_LABELS]
         labels = [o["label"] for o in options]
-        texts = [o["label"] if blank(o.get("description")) else o["description"] for o in options]
-        to_model = list(range(len(labels)))
     values = None
     if kind == "score":
         numbers = [float(label) if NUMBER.match(label) else math.nan for label in labels]
         numeric = all(math.isfinite(n) for n in numbers)
         values = [numbers[i] if numeric else float(i + 1) for i in range(len(labels))]
-    return {"id": question["id"], "type": kind, "qtype": QTYPE[kind], "labels": labels, "texts": texts, "toModel": to_model, "values": values}
-
-
-def temperature_for(temperature, qtype: int, k: int) -> float:
-    if temperature is None:
-        return 1.0
-    return float(temperature[qtype][min(max(k, 2), 9) - 2])
-
-
-def probabilities(logits_model_order: list[float], compiled: dict, temperature) -> list[float]:
-    """softmax(logits / T) in Chrome's label order, in float64."""
-    k = len(compiled["labels"])
-    t = temperature_for(temperature, compiled["qtype"], k)
-    z = [float(logits_model_order[m]) / t for m in compiled["toModel"]]
-    top = max(z)
-    e = [math.exp(v - top) for v in z]
-    total = sum(e)
-    return [v / total for v in e]
+    return {"id": question["id"], "type": kind, "labels": labels, "values": values}
 
 
 def decide(p: list[float], compiled: dict) -> dict:

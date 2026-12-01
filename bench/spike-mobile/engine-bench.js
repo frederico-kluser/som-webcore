@@ -1,5 +1,6 @@
 // Engine memory bench (K-03, K-04) in a browser: the decision engine of packages/engine, loaded
-// with TS-Ettin-17M from the local server, measured the way the roadmap asks:
+// with the multilingual Laya from the local server (the repository's only model, ADR 0014), measured
+// the way the roadmap asks:
 //   K-03  `loads` loads in a row in one tab: time, the JS heap's peak above its baseline during each
 //         load (performance.memory, precise with --enable-precise-memory-info), live GPU bytes
 //         after destroy() (a ledger over createBuffer/destroy);
@@ -9,16 +10,16 @@
 // ?profile=iphone runs under what the iPhone has (ADR 0007, decision 4; bench/harness/profiles/iphone.json): a device with no optional
 // feature and the default limits (within the iPhone's, measured in bench/results/2026-11-23-iphone-2011-sonda.json),
 // and a GPU budget of 1,664 MiB (docs/reports/orcamento-memoria.md): above it, the run fails as the
-// iPhone would kill the tab. Query: ?variant=q8f16&loads=10&cycles=5&decisions=200&rounds=3&profile=iphone&name=<file>
+// iPhone would kill the tab. Query: ?loads=10&cycles=5&decisions=200&rounds=3&profile=iphone&name=<file>
 
 import { Tokenizer } from '@huggingface/tokenizers';
 
-import { createTsEttinModel, loadWebGpuEncoder, modernBertSpec, TsEttinCodec, TsEttinHead } from '/packages/engine/src/index.js';
+import { createLayaModel, LayaCodec, loadWebGpuEncoder, modernBertSpec } from '/packages/engine/src/index.js';
 
 const MiB = 1024 * 1024;
 const params = new URLSearchParams(location.search);
 const opt = {
-  variant: params.get('variant') ?? 'q8f16',
+  model: params.get('model') ?? 'laya-multilingual',
   loads: Number(params.get('loads') ?? 10),
   cycles: Number(params.get('cycles') ?? 5),
   decisions: Number(params.get('decisions') ?? 200),
@@ -100,14 +101,18 @@ async function main() {
   const report = { kind: 'engine-memory-browser', startedAt: new Date().toISOString(), page: location.href, options: opt, userAgent: navigator.userAgent, crossOriginIsolated, profile: PROFILES[opt.profile] ?? null, loads: [], cycles: [], fatal: null };
   if (!report.profile) throw new Error(`unknown profile ${opt.profile}`);
   const manifestModels = await (await fetch('models.json', { cache: 'no-store' })).json();
-  const entry = manifestModels.models.find((m) => m.id === 'ts-ettin-17m');
+  const entry = manifestModels.models.find((m) => m.id === opt.model);
+  if (!entry) throw new Error(`unknown model ${opt.model} in models.json`);
   const base = `/models/${entry.repo}/${entry.revision}`;
-  const weightsUrl = `/models/derived/${entry.repo}/${entry.revision}/som/${opt.variant}.safetensors`;
-  const [config, tokenizerJson, tokenizerConfig, weightsManifest, corpus] = await Promise.all([
-    fetch(`${base}/config.json`).then((r) => r.json()),
-    fetch(`${base}/tokenizer.json`).then((r) => r.json()),
-    fetch(`${base}/tokenizer_config.json`).then((r) => r.json()),
-    fetch(weightsUrl.replace(/\.safetensors$/, '.manifest.json')).then((r) => r.json()),
+  // Laya: the published F16 file and this project's block manifest of it (tools/convert/manifest.py).
+  const weightsUrl = `${base}/multilingual/model.safetensors`;
+  const manifestUrl = `/models/derived/${entry.repo}/${entry.revision}/som/${entry.id}/original.manifest.json`;
+  const [config, agentConfig, tokenizerJson, tokenizerConfig, weightsManifest, corpus] = await Promise.all([
+    fetch(`${base}/multilingual/encoder/config.json`).then((r) => r.json()),
+    fetch(`${base}/multilingual/rl_agent_config.json`).then((r) => r.json()),
+    fetch(`${base}/multilingual/tokenizer/tokenizer.json`).then((r) => r.json()),
+    fetch(`${base}/multilingual/tokenizer/tokenizer_config.json`).then((r) => r.json()),
+    fetch(manifestUrl).then((r) => r.json()),
     fetch('corpus.json').then((r) => r.json()),
   ]);
   const spec = modernBertSpec(config);
@@ -118,13 +123,13 @@ async function main() {
   const ledger = ledgerOn(device, report.profile.gpuBudgetBytes);
   let lost = null;
   device.lost.then((info) => { lost = info.message || 'lost'; });
-  const codec = new TsEttinCodec(config, new Tokenizer(tokenizerJson, tokenizerConfig));
+  const codec = new LayaCodec(agentConfig, new Tokenizer(tokenizerJson, tokenizerConfig), { maxSeqLen: spec.maxTokens });
   const requests = corpus.items.flatMap((item) => corpus.schemas[item.schema].questions.map((q) => ({ question: q, input: item.input })));
 
   const load = async () => {
     const res = await fetch(weightsUrl);
     if (!res.ok || !res.body) throw new Error(`weights: HTTP ${res.status}`);
-    return loadWebGpuEncoder({ device, spec, source: res.body, manifest: weightsManifest });
+    return loadWebGpuEncoder({ device, spec, source: res.body, manifest: weightsManifest, head: 'laya' });
   };
 
   // K-03: loads in a row.
@@ -142,8 +147,8 @@ async function main() {
   // K-04: cycles of load → decisions → destroy().
   for (let c = 1; c <= opt.cycles; c += 1) {
     const h0 = heap();
-    const { encoder, extra } = await load();
-    const model = createTsEttinModel({ codec, head: new TsEttinHead(extra, spec.H), encoder });
+    const { encoder } = await load();
+    const model = createLayaModel({ codec, encoder });
     const compiled = requests.map((r) => model.compile(r.question));
     for (let i = 0; i < Math.min(requests.length, opt.decisions); i += 1) await model.score([compiled[i]], requests[i].input); // warm-up
     const warm = { ...encoder.stats };

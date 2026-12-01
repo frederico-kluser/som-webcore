@@ -25,13 +25,14 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 **Onde estamos (`v0.2.0`, 2026-12-01).**
 - **A API:** a biblioteca [`@som-web/core`](packages/core/) dá a qualquer página a Decisions API do Chrome (`DecisionModel`), com a mesma superfície, as mesmas validações e as mesmas mensagens. Onde o navegador tem a API nativa, ela a usa.
 - **O modelo:** o **Laya multilíngue** roda no motor próprio em WebGPU ([`@som-web/engine`](packages/engine/)), com paridade com a referência. Ocupa 269,5 MB de GPU, com a tabela de embeddings fora dela. Acima da faixa do aparelho, roda fora do núcleo.
+- **Os primeiros passos da reta final:** a `R-01` já está na `main` — o produto tem um modelo só, o catálogo, a biblioteca, a demo e a CI rodam o **Laya sintético de teste** (1,9 MB, semente fixa), e o oráculo, as fixtures e as conversões do TS-Ettin saíram.
 - **Os pesos:** ficam no OPFS, são conferidos bloco a bloco por SHA-256 e seguem o formato v1, com especificação e vetores de conformidade. Onde houver a Cross-Origin Storage, um download serve todos os sites.
 - **A robustez:** a decisão sobrevive à perda da GPU e desce de modo na falta de memória. A biblioteca roda sob CSP estrita.
 - **A distribuição:** o pacote npm alpha está pronto, falta publicar. A demo pública está no GitHub Pages.
 - **Os detalhes:** o estado completo, os tempos medidos e a linha do tempo estão no [README](README.md#status).
 
 **O que o dono pediu em 2026-12-01** (entra no [marco R](#mr)):
-1. **Só o Laya multilíngue, sem modelos pequenos** ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)): `R-01`.
+1. **Só o Laya multilíngue, sem modelos pequenos** ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)): `R-01`, feito.
 2. **Uma análise de qual versão quantizada do Laya usar no aparelho:** `R-02`. A implementação é a `A-07`.
 3. **Dois métodos além da API do Google** (RFC e implementação: `R-03` e `R-04`):
    - um que devolve quanto do download já terminou;
@@ -57,13 +58,12 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | `R-10` · Rotinas agendadas: os pesos do Laya e o *fuzzing* na CI | a fazer | sim | ✅ [prompt](#p-r-10) |
 | `A-07` · Quantização v1 | a fazer | não: espera `R-02` | ✅ [prompt](#p-a-07) |
 | `R-11` · Calibração na biblioteca | a fazer | não: espera `C-09`, `R-08` | ✅ [prompt](#p-r-11) |
-| `R-01` · Só o Laya multilíngue: sem modelos pequenos | a fazer | sim | ✅ [prompt](#p-r-01) |
 | `R-04` · O progresso do download na biblioteca | a fazer | não: espera `R-03` | ✅ [prompt](#p-r-04) |
 | `R-05` · Demo local: servidor em localhost e QR code | a fazer | sim | ✅ [prompt](#p-r-05) |
 | `C-10` · Relatório de capacidade | a fazer | não: espera `C-09`, `A-07`, `R-08` | ✅ [prompt](#p-c-10) |
 | `R-06` · Animações do download em React | a fazer | não: espera `R-04`, `R-05` | ✅ [prompt](#p-r-06) |
-| `R-07` · Playground da Decisions API | a fazer | não: espera `R-05`, `R-01` | ✅ [prompt](#p-r-07) |
-| `R-12` · Release `v0.3.0` | a fazer | não: espera `R-01`, `A-07`, `R-04`, `R-06`, `R-07`, `A-12` | ✅ [prompt](#p-r-12) |
+| `R-07` · Playground da Decisions API | a fazer | não: espera `R-05` | ✅ [prompt](#p-r-07) |
+| `R-12` · Release `v0.3.0` | a fazer | não: espera `A-07`, `R-04`, `R-06`, `R-07`, `A-12` | ✅ [prompt](#p-r-12) |
 | `R-13` · Publicação no npm | a fazer | não: espera `R-12` | ✅ [prompt](#p-r-13) |
 | `A-10` · Relatório alpha | a fazer | não: espera `A-05`, `A-07`, `R-09`, `R-12` | ✅ [prompt](#p-a-10) |
 | `G2` · pronto para crescer | a fazer | não: espera `A-10` | ✅ [prompt](#p-g2) |
@@ -93,7 +93,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 <!-- dag:end:prompts -->
 
 **A ordem sugerida:**
-1. **Já podem começar, em paralelo:** `R-01`, `R-02`, `R-03`, `R-05`, `R-08`, `R-09`, `R-10` e `A-12`. A revisão do gabarito da `C-09` é com o dono.
+1. **Já podem começar, em paralelo:** `R-02`, `R-03`, `R-05`, `R-08`, `R-09`, `R-10` e `A-12`. A revisão do gabarito da `C-09` é com o dono.
 2. **Depois:**
    - `R-04`, quando a RFC-0006 for aceita;
    - `A-07`, depois da análise da `R-02`;
@@ -121,7 +121,6 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | Os testes do motor com os pesos do Laya, na CI | a CI não baixa os 644 MB: `laya.webgpu.js`, `stream.webgpu.js` e `residency.webgpu.js` rodam só nesta máquina | `R-10` |
 | *Fuzzing* contínuo do leitor de pesos | rodou uma hora, uma vez: 60.169.970 entradas, nenhum achado | `R-10` |
 | As perguntas `score` como no Chrome 160.0.8195 | a [RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md) foi aceita, mas o código ainda usa `expectedScore` | `A-12` |
-| A CI sem nenhum modelo de produto pequeno | a CI depende do TS-Ettin, que sai pela ADR 0015 | `R-01` |
 
 **Com o dono:**
 - a revisão dos gabaritos (`C-09` e `R-08`);
@@ -315,7 +314,7 @@ O que o dono pediu em 2026-12-01, mais a dívida técnica que dá para pagar sem
 
 | ID | Atividade | Depende de | Entregável | Critério de aceite | Tam. | Estado |
 |---|---|---|---|---|---|---|
-| `R-01` | **Só o Laya multilíngue: sem modelos pequenos** — tirar o TS-Ettin-17M do catálogo, da biblioteca, da demo e da CI ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)); a CI passa a usar um Laya sintético minúsculo, com a mesma arquitetura e pesos aleatórios determinísticos, que nunca entra no catálogo | `C-04`, `A-08` | `models/catalog.json`, o gerador do modelo sintético em `tools/`, `tests/fixtures/`, CI, demo e documentação | o catálogo tem só o `laya-multilingual`; nenhuma referência de produto ao TS-Ettin; a CI fica verde com o modelo sintético (código, WebGPU por software, bundlers e CSP), com paridade contra o oráculo; `preference` documentada com um modelo só | L | a fazer |
+| `R-01` | **Só o Laya multilíngue: sem modelos pequenos** — **feito em 2026-12-01**: o TS-Ettin-17M saiu do catálogo, da biblioteca, da demo, da CI e do oráculo ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)); a CI roda o **Laya sintético de teste** ([`tools/synthetic/`](tools/synthetic/README.md): 1,9 MB, 2 camadas, H = 128, semente fixa, formato de pesos v1, fora do catálogo), com as fixtures do oráculo em [`tests/fixtures/laya-synthetic/`](tests/fixtures/laya-synthetic/) | `C-04`, `A-08` | `models/catalog.json`, o gerador do modelo sintético em `tools/`, `tests/fixtures/`, CI, demo e documentação | o catálogo tem só o `laya-multilingual`; nenhuma referência de produto ao TS-Ettin; a CI fica verde com o modelo sintético (código, WebGPU por software, bundlers e CSP), com paridade contra o oráculo; `preference` documentada com um modelo só | L | feito |
 | `R-02` | **Análise: qual Laya quantizado usar no aparelho** — comparar as versões do Laya multilíngue: o F16 publicado, o 8 bits por bloco (já medido), o `laya-ml-wint8` que o Chrome usa (LiteRT, como referência), o 8 bits calibrado (GPTQ ou AWQ), a precisão mista e a tabela de embeddings em 4 bits no host | `C-04`, `C-03`, `A-06` | `docs/reports/laya-quantizado.md`, uma ADR com a escolha e `bench/results/` | para cada versão: Δp e top-1 contra o oráculo F16, acurácia e ECE no conjunto da `C-09`, tamanho do download, pico de GPU e p50/p95 nos ambientes de teste; uma ADR escolhe a versão, ou mantém a F16, dentro do orçamento de variante da metodologia | M | a fazer |
 | `R-03` | **RFC-0006: o progresso do download** — dois métodos além da API do Google: um devolve quanto do download já terminou; o outro avisa, a cada intervalo, a porcentagem | `S-02`, `A-11` | `docs/rfcs/0006-progresso-do-download.md` e a superfície normativa | a RFC define os nomes, os tipos e onde os métodos vivem com e sem a API nativa, sem colidir com nomes do Chrome; define o que acontece sem download em curso e a privacidade (nenhuma pista do armazenamento de outros sites); o período de comentários está aberto | S | a fazer |
 | `R-04` | **O progresso do download na biblioteca** — implementar a RFC-0006 em `@som-web/core` | `R-03`, `A-08` | `packages/core`, tipos, testes e README | os dois métodos funcionam no caminho da biblioteca e sobre a API nativa (pelo `monitor`); testes de unidade e no navegador; o progresso bate com os bytes conferidos; nenhuma rede a mais; tipos e documentação publicados | M | a fazer |
@@ -349,7 +348,7 @@ flowchart LR
     R09["R-09 · Matriz de navegadores com o Laya multilíngue"]:::todo
     R10["R-10 · Rotinas agendadas: os pesos do Laya e o *fuzzing* na CI"]:::todo
     R11["R-11 · Calibração na biblioteca"]:::todo
-    R01["R-01 · Só o Laya multilíngue: sem modelos pequenos"]:::todo
+    R01["R-01 · Só o Laya multilíngue: sem modelos pequenos"]:::done
     R04["R-04 · O progresso do download na biblioteca"]:::todo
     R05["R-05 · Demo local: servidor em localhost e QR code"]:::todo
     R06["R-06 · Animações do download em React"]:::todo
@@ -852,8 +851,8 @@ flowchart LR
 ### 7.8 Os números do grafo
 
 <!-- dag:begin:critical -->
-- **Nós:** 110 (48 feitos, 19 descartados) · **arestas:** 193.
-- **Esforço relativo:** 134/290 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 110 (49 feitos, 19 descartados) · **arestas:** 193.
+- **Esforço relativo:** 142/290 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (102 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `R-01` → `R-07` → `R-12` → `A-10` → `G2` → `S-03` → `S-04` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -904,54 +903,6 @@ A CI confere que nenhuma atividade aberta fica sem prompt (`python3 scripts/road
 
 <a id="prompts-r"></a>
 ### 8.1 Marco R — Reta final (`v0.3.0`)
-
-<a id="p-r-01"></a>
-<!-- prompt:R-01 -->
-#### `R-01` — Só o Laya multilíngue: sem modelos pequenos
-
-- **Por quê:** o dono decidiu que o produto tem um modelo só ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). O TS-Ettin-17M ainda está no catálogo, na demo e em toda a CI, porque roda em segundos no adaptador WebGPU por software.
-- **Depende de:** `C-04` (feito) e `A-08` (feito).
-- **Ler antes:**
-  - a ADR 0015 e a [ADR 0014](docs/adr/0014-so-o-laya-multilingue.md);
-  - `models/catalog.json` e `scripts/runtime-catalog.mjs`;
-  - `packages/core/src/catalog.js` e `band.js`;
-  - `tools/reference/` e `tools/convert/`;
-  - `.github/workflows/ci.yml`, `examples/test-bundlers.mjs` e `examples/decision-demo/`.
-- **Entregáveis:**
-  - o catálogo com um modelo;
-  - o gerador do Laya sintético de teste em `tools/` e as fixtures dele em `tests/fixtures/`;
-  - a CI, a demo e a documentação sem o TS-Ettin.
-
-```text
-Atividade R-01 do ROADMAP.md: o produto passa a ter um modelo só, o Laya multilíngue (decisão do dono, docs/adr/0015-sem-modelos-pequenos.md).
-
-Contexto: o TS-Ettin-17M é hoje o modelo padrão de "speed", o modelo da CI (código, WebGPU por software, bundlers e CSP estrita) e a opção "Rápido" da demo. Ele sai de tudo isso. O histórico (relatórios e bench/results/) fica como está.
-
-Passos:
-1. Catálogo: tire o ts-ettin-17m de models/catalog.json e confira que o esquema do catálogo aceita um modelo só. O catálogo de execução (scripts/runtime-catalog.mjs) e a demo publicada passam a ter só o laya-multilingual.
-2. Modelo de teste: crie em tools/ um gerador determinístico de um "Laya sintético":
-   - a arquitetura do mmBERT com a cabeça de decisão tipada do Laya;
-   - 2 camadas e H pequeno (32 ou 64);
-   - o tokenizador do mmBERT da revisão fixada (conferido por SHA-256), ou um reduzido, se o motor e a biblioteca o aceitarem sem código especial;
-   - pesos aleatórios de semente fixa, no formato de pesos v1, com o manifesto de blocos.
-   O arquivo gerado fica fora do git; o gerador e os hashes esperados ficam dentro. Ele nunca entra no catálogo de produto.
-3. Oráculo: generalize tools/reference/laya.py para rodar o modelo sintético e grave as fixtures dele em tests/fixtures/. Mova o corpus dourado da P-04 (tests/fixtures/ts-ettin-17m/corpus.json) para tests/fixtures/corpus/ e atualize quem o lê. Tire o oráculo, as fixtures e as conversões do TS-Ettin.
-4. CI: troque o TS-Ettin pelo modelo sintético nos testes do motor e da biblioteca, no job WebGPU por software, nos bundlers (examples/test-bundlers.mjs, com o catálogo interceptado) e na CSP estrita. Os orçamentos de bundle não mudam.
-5. Biblioteca: com um modelo só, "speed", "auto" e "capability" escolhem o mesmo Laya; muda só como ele roda (inteiro ou fora do núcleo, pela faixa do aparelho). Onde nem fora do núcleo couber, availability() responde "unavailable". Ajuste catalog.js e band.js e os testes deles.
-6. Demo: tire a opção "Rápido" e os avisos de licença do TS-Ettin de examples/decision-demo/; ?modelo=laya continua valendo.
-7. Documentação: packages/core/README.md, o README (em inglês) e o padrão na prática do ROADMAP.md, com a regra nova de preference.
-8. Rode nesta máquina: npm test, npm run lint, npm run test:webgpu, python3 -m unittest discover -s tests/tools e a demo no Chrome.
-
-Regras: nada de outro modelo pequeno no lugar; o sintético é só para teste.
-```
-
-**Critérios de aceite:**
-- [ ] `models/catalog.json` e o catálogo de execução têm só o `laya-multilingual`.
-- [ ] Nenhuma referência de produto ao TS-Ettin no código, na demo ou na documentação de uso. O histórico fica.
-- [ ] O Laya sintético é gerado de forma determinística: a mesma semente dá os mesmos hashes, conferidos num teste.
-- [ ] Paridade do sintético contra o oráculo PyTorch no Dawn e no adaptador por software, nas tolerâncias da metodologia.
-- [ ] CI verde em todos os jobs (código nos três sistemas, WebGPU por software, bundlers e CSP), sem nenhum arquivo do TS-Ettin.
-- [ ] `preference` com um modelo só documentada, com testes, e `"unavailable"` onde o Laya não couber de jeito nenhum.
 
 <a id="p-r-02"></a>
 <!-- prompt:R-02 -->

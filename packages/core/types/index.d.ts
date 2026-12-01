@@ -16,7 +16,14 @@
 /** [I157][I160] availability.idl · [EX] "Potential Solution". */
 export type Availability = "unavailable" | "downloadable" | "downloading" | "available";
 
-/** [I157][I160] declared in summarizer.idl, used by decision_model.idl. Not in [EX]. */
+/**
+ * [I157][I160] declared in summarizer.idl, used by decision_model.idl. Not in [EX].
+ *
+ * This library has one model, the multilingual Laya (ADR 0014): the three values choose that same
+ * model, and what changes is how it runs on the device. "capability" may run it out of core (one
+ * layer at a time from the OPFS) when it does not fit the GPU band whole; "speed" and "auto" run it
+ * whole or not at all. Where not even out of core fits, availability() is "unavailable".
+ */
 export type PerformancePreference = "auto" | "speed" | "capability";
 
 /** [I157][I160] decision_model.idl · [EX] "Common Decision Tasks". */

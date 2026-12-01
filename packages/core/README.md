@@ -39,15 +39,17 @@ npm install @som-web/core@alpha
 
 ## Modelos
 
-O catálogo padrão traz três modelos. A aplicação não escolhe modelo pelo nome — como no Chrome —: a biblioteca escolhe um a cada `create()`, pela opção `preference` e pelos idiomas de `expectedInputs`.
+O catálogo tem um modelo só: o **Laya multilíngue** ([ADR 0014](../../docs/adr/0014-so-o-laya-multilingue.md)); não há modelos pequenos ([ADR 0015](../../docs/adr/0015-sem-modelos-pequenos.md)). A aplicação não escolhe modelo pelo nome — como no Chrome —: a biblioteca usa esse a cada `create()`, e os idiomas de `expectedInputs` decidem se ele serve.
 
 | Modelo | Download | Idiomas | Quando é escolhido |
 |---|---|---|---|
-| TS-Ettin-17M | ≈ 22 MB | inglês | o padrão: sem `preference`, `"auto"` ou `"speed"` |
-| Laya (inglês) | ≈ 842 MB | inglês | `preference: "capability"` |
-| Laya multilíngue | ≈ 644 MB | 100+ idiomas, inclusive português | um idioma que o inglês não cobre em `expectedInputs` (por exemplo `['pt']`), com ou sem `preference` |
+| Laya multilíngue | ≈ 644 MB | 100+ idiomas, inclusive português | sempre: é o único modelo |
 
-- O modelo escolhido cobre todos os idiomas pedidos; se nenhum cobre, `availability()` responde `"unavailable"`.
+- A opção `preference` (`"auto"`, `"speed"` ou `"capability"`) não escolhe entre modelos: com um modelo só, as três usam o mesmo Laya. O que muda é **como** ele roda na faixa de memória do aparelho ([RFC-0004](../../docs/rfcs/0004-faixa-do-aparelho.md)):
+  - `"capability"` aceita rodá-lo **fora do núcleo** — uma camada por vez, lida do OPFS — quando ele não cabe inteiro na GPU, e é a única que faz isso;
+  - `"speed"` e `"auto"` só rodam o modelo inteiro na GPU;
+  - onde nem fora do núcleo ele cabe, `availability()` responde `"unavailable"` — nunca uma aba que morre.
+- O modelo cobre todos os idiomas pedidos (o multilíngue cobre qualquer um); se nenhum cobrisse, `availability()` responderia `"unavailable"`.
 - O Laya é o modelo de decisão que o Chrome usa no backend `laya` da Decisions API; a biblioteca o enquadra como o Chrome ([relatório](../../docs/reports/laya-no-navegador.md)). Os arquivos vêm do Hugging Face, na revisão fixada no catálogo, e são conferidos por SHA-256 — os pesos, bloco a bloco, antes da GPU. Arquivos grandes ficam guardados em partes.
 - Com o modelo guardado no OPFS, a tabela de embeddings do Laya fica fora da GPU: só as linhas de cada pergunta sobem, e o multilíngue usa ~270 MB de memória de GPU em vez de ~660 MB ([relatório](../../docs/reports/laya-no-navegador.md)).
 - Uma decisão do Laya leva de dezenas de milissegundos (GPU dedicada) a alguns segundos (GPU integrada, textos longos): a latência é medida e publicada, não limita o modelo ([ADR 0011](../../docs/adr/0011-regra-maxima-laya-e-lfm3.md)).
@@ -66,8 +68,8 @@ O catálogo padrão traz três modelos. A aplicação não escolhe modelo pelo n
 |---|---|---|
 | `catalog` | `https://frederico-kluser.github.io/som-webcore/models/catalog.json` | URL (ou objeto) do catálogo de modelos: arquivos, tamanhos, SHA-256, licença e idiomas |
 | `licenses` | `['permissive']` | as categorias de licença de modelo aceitas |
-| `downloadBudgetBytes` | sem limite | o maior download de modelo aceito; `preference` escolhe a faixa dentro dele |
-| `memoryBudgetBytes` | a faixa do aparelho: 400 MiB no iOS; ¼ de `navigator.deviceMemory` no Android; ½ no computador (1,5 GiB sem ele) | os bytes de GPU que um modelo pode ocupar; `"capability"` escolhe o maior que cabe, e uma sequência fica limitada ao espaço que sobra ([RFC-0004](../../docs/rfcs/0004-faixa-do-aparelho.md)) |
+| `downloadBudgetBytes` | sem limite | o maior download de modelo aceito |
+| `memoryBudgetBytes` | a faixa do aparelho: 400 MiB no iOS; ¼ de `navigator.deviceMemory` no Android; ½ no computador (1,5 GiB sem ele) | os bytes de GPU que um modelo pode ocupar; com um modelo só, a faixa decide se ele roda inteiro, fora do núcleo (`"capability"`) ou não roda, e uma sequência fica limitada ao espaço que sobra ([RFC-0004](../../docs/rfcs/0004-faixa-do-aparelho.md)) |
 | `idleUnloadMs` | `60000` | depois de quanto tempo sem decisões o modelo sai da GPU (volta do armazenamento local na decisão seguinte) |
 
 ## Privacidade e integridade
@@ -76,4 +78,4 @@ O texto e as perguntas não saem do aparelho; a única requisição é o downloa
 
 ## Licença
 
-Apache-2.0. O motor inclui código adaptado do `@johnhenry/backend-webgpu` (MIT; ver [`NOTICE`](../../NOTICE)). Os modelos têm as licenças do catálogo (TS-Ettin-17M e Laya: Apache-2.0).
+Apache-2.0. O motor inclui código adaptado do `@johnhenry/backend-webgpu` (MIT; ver [`NOTICE`](../../NOTICE)). O modelo tem a licença do catálogo (Laya: Apache-2.0).

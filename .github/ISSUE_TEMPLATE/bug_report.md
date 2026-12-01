@@ -47,7 +47,7 @@ assignees: ''
 - Operating system and version:
 - GPU adapter info reported by the browser (vendor, architecture), or "no WebGPU":
 - Backend in use (WebGPU, Wasm SIMD, native):
-- Model and variant (e.g. `ts-ettin-17m`, FP16):
+- Model and variant (e.g. `laya-multilingual`, original F16):
 - Installation method (npm, source):
 
 ## Additional context

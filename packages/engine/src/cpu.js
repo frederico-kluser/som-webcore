@@ -72,7 +72,7 @@ export class CpuEncoder {
     this.embTable = emb.dtype === 'I8' ? new Int8Array(emb.bytes.buffer, emb.bytes.byteOffset, emb.bytes.byteLength) : decodeTensor(emb.dtype, emb.bytes);
     this.embScale = plan.scale ? decodeTensor('F16', get(plan.scale.name).bytes) : null;
     this.q8Block = plan.q8Block;
-    // Norms as stored: F32 (TS-Ettin artifacts) or F16 (Laya's file).
+    // Norms as stored: F32, or F16 (Laya's file, widened here to f64).
     const vec = (/** @type {string} */ name) => { const t = get(p + name); return decodeTensor(t.dtype, t.bytes); };
     // Matrices as stored, or 8-bit with an F16 scale per block of `q8Block` values of a row (the q8 artifact).
     const mat = (/** @type {string} */ name) => {

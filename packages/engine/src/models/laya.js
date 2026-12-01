@@ -25,7 +25,13 @@
 // every model. The result decoder (label, confidence, expectedScore) is @som-web/core's, Chrome's.
 
 import { MAX_CHUNK } from '../modernbert.js';
-import { quotaError } from './ts-ettin.js';
+
+/** A quota error with the name the Decisions API uses (core turns it into a DOMException). */
+export function quotaError(/** @type {number} */ needed, /** @type {number} */ limit) {
+  const error = new Error(`The request needs ${needed} tokens, above the model limit of ${limit}.`);
+  error.name = 'QuotaExceededError';
+  return error;
+}
 
 /** Laya's question types (rl_common.py QTYPES; "noul" is its boolean). */
 export const LAYA_QTYPE = Object.freeze({ choice: 0, score: 1, boolean: 2 });

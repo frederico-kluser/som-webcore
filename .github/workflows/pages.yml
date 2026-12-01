@@ -53,19 +53,8 @@ jobs:
       - name: Install (lockfile)
         run: npm ci
 
-      - name: Model cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.cache/som-webcore/models
-          key: models-${{ hashFiles('models/catalog.json', 'tools/convert/convert.py') }}
-
-      - name: Pinned model, its license and the converted weights
-        run: |
-          python3 tools/fetch_model.py ts-ettin-17m --only config.json tokenizer.json tokenizer_config.json special_tokens_map.json model.safetensors LICENSE
-          python3 -m venv "$RUNNER_TEMP/convert"
-          "$RUNNER_TEMP/convert/bin/pip" install --quiet numpy==2.5.5 safetensors==0.8.0
-          "$RUNNER_TEMP/convert/bin/python" -I tools/convert/convert.py
-
+      # One model (ADR 0014/0015): the multilingual Laya, whose weights Hugging Face serves at the pinned
+      # revision. The site carries this project's block manifest and the page; nothing else of the model.
       - name: Build the site (every model file checked by SHA-256)
         run: node examples/decision-demo/build.mjs --out _site
 
