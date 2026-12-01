@@ -9,6 +9,16 @@
 
 import { createStore } from './store.js';
 
+// User Timing marks of each load stage (som:load:<stage>:<tier>): profilers show them, and a load
+// that stops can be located from outside (the DevTools protocol reads the context's marks).
+const mark = (/** @type {string} */ name) => {
+  try {
+    globalThis.performance?.mark?.(name);
+  } catch {
+    /* no User Timing */
+  }
+};
+
 /**
  * @param {{ engine: any, Tokenizer: any, fetcher?: typeof fetch, store?: ReturnType<typeof createStore>, powerPreference?: GPUPowerPreference }} deps
  */
@@ -64,10 +74,13 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createSto
      */
     async load(m, onProgress) {
       if (models.has(m.tier)) return;
+      mark(`som:load:start:${m.tier}`);
       const stored = await store.has(m);
       const downloadShare = stored ? 0 : 0.9;
       if (!stored) await store.download(m, (f) => onProgress(f * downloadShare));
+      mark(`som:load:stored:${m.tier}`);
       const dev = await device();
+      mark(`som:load:device:${m.tier}`);
       const [configBytes, tokBytes, tokConfigBytes, manifestBytes] = await Promise.all([
         store.bytes(m.files.config), store.bytes(m.files.tokenizer), store.bytes(m.files.tokenizerConfig), store.bytes(m.files.weights.manifest),
       ]);
@@ -76,6 +89,7 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createSto
       const manifest = JSON.parse(decoder.decode(manifestBytes));
       if (manifest.sha256 !== m.files.weights.sha256 || manifest.size !== m.files.weights.size) throw Object.assign(new Error('the weights manifest does not match the catalog'), { name: 'IntegrityError' });
       const spec = engine.modernBertSpec(config);
+      mark(`som:load:files:${m.tier}`);
       let loaded;
       try {
         loaded = await engine.loadWebGpuEncoder({
@@ -90,9 +104,11 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createSto
         if (/** @type {Error} */ (error)?.name === 'IntegrityError') await store.forget(m); // corrupt: download again next time
         throw error;
       }
+      mark(`som:load:weights:${m.tier}`);
       const codec = new engine.TsEttinCodec(config, new Tokenizer(JSON.parse(decoder.decode(tokBytes)), JSON.parse(decoder.decode(tokConfigBytes))), m.maxTokens);
       const model = engine.createTsEttinModel({ codec, head: new engine.TsEttinHead(loaded.extra, spec.H), encoder: loaded.encoder });
       models.set(m.tier, { model });
+      mark(`som:load:done:${m.tier}`);
       onProgress(1);
     },
 
@@ -121,6 +137,17 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createSto
       if (entry.model.lost) throw Object.assign(new Error('the GPU device was lost'), { name: 'OperationError' });
       const { probabilities } = await entry.model.score(compiled, input);
       return probabilities;
+    },
+
+    /** Diagnostics, outside the Decisions API: the engine statistics of a loaded tier, or null. @param {string} tier */
+    stats(tier) {
+      const entry = models.get(tier);
+      return entry ? { ...entry.model.stats } : null;
+    },
+
+    /** Diagnostics: the store's counters (reads of a stored file that stopped and were resumed). */
+    storeStats() {
+      return { stalls: store.stats?.stalls ?? 0 };
     },
 
     /** Frees the model's GPU memory; compiled questions stay valid for the next load. @param {string} tier */

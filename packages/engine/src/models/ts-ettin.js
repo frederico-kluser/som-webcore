@@ -225,5 +225,9 @@ export function createTsEttinModel({ codec, head, encoder }) {
     unload() {
       encoder.destroy?.();
     },
+    /** The encoder's statistics (diagnostics: GPU bytes alive, buffers and bind groups created). */
+    get stats() {
+      return /** @type {any} */ (encoder).stats ?? null;
+    },
   };
 }

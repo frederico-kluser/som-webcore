@@ -21,6 +21,9 @@ import { loadCatalog, pickTier } from './catalog.js';
  * @property {(tier: string, question: any) => any} compile
  * @property {(tier: string, compiled: any[], input: string) => Promise<ArrayLike<number>[]>} score
  * @property {(tier: string) => void | Promise<void>} unload
+ * @property {(tier: string) => any} [stats]
+ * @property {() => Promise<any[]>} [resources]
+ * @property {() => any} [storeStats]
  */
 
 /**
@@ -70,6 +73,9 @@ function workerHost(worker) {
     unload: async (tier) => {
       await call('unload', [tier]);
     },
+    stats: (tier) => call('stats', [tier]),
+    resources: () => /** @type {Promise<any[]>} */ (call('resources', [])),
+    storeStats: () => call('storeStats', []),
     terminate: () => worker.terminate(),
   };
 }
@@ -89,6 +95,10 @@ export function createEngineBackend(options = {}) {
   let catalogLanguages = null;
   /** @type {Set<string>} */
   const loading = new Set();
+  /** @type {Set<string>} */
+  const loaded = new Set();
+  /** @type {string | null} */
+  let lastTier = null;
 
   async function pageHost() {
     if (options.hostFactory) return options.hostFactory();
@@ -170,6 +180,25 @@ export function createEngineBackend(options = {}) {
       return (await getHost())?.where ?? null;
     },
 
+    /**
+     * Diagnostics, outside the Decisions API: where the engine runs, the statistics of each loaded
+     * tier (GPU bytes alive: 0 when no tier is loaded) and, when it runs in a worker, what the worker
+     * fetched (the page's Resource Timing does not see it).
+     */
+    async diagnostics() {
+      const got = await getHost();
+      /** @type {Record<string, any>} */
+      const stats = {};
+      let gpuLiveBytes = got?.host.stats ? 0 : null;
+      for (const tier of loaded) {
+        stats[tier] = got?.host.stats ? await got.host.stats(tier) : null;
+        if (gpuLiveBytes !== null) gpuLiveBytes += stats[tier]?.liveBytes ?? 0;
+      }
+      const resources = got?.where === 'worker' && got.host.resources ? await got.host.resources() : [];
+      const store = got?.host.storeStats ? await got.host.storeStats() : null;
+      return { where: got?.where ?? null, tier: lastTier, stats, gpuLiveBytes, store, resources };
+    },
+
     /** @param {import('../types/backend.js').SelectRequest} request */
     async select(request) {
       const unavailable = { tier: 'none', availability: /** @type {const} */ ('unavailable') };
@@ -204,12 +233,17 @@ export function createEngineBackend(options = {}) {
       } finally {
         loading.delete(tier);
       }
+      loaded.add(tier);
+      lastTier = tier;
       return {
         /** @param {any} question */
         compile: (question) => host.compile(tier, question),
         /** @param {any[]} compiled @param {string} input */
         score: (compiled, input) => host.score(tier, compiled, input),
-        unload: () => host.unload(tier),
+        unload: () => {
+          loaded.delete(tier);
+          return host.unload(tier);
+        },
       };
     },
   };
