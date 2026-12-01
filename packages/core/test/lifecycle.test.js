@@ -97,7 +97,10 @@ test('an aborted create() leaves nothing loaded', async () => {
   const pending = DecisionModel.create({ ...schema, signal: controller.signal });
   controller.abort();
   await assert.rejects(pending, { name: 'AbortError' });
-  await tick(50);
+  // The shared load goes on after the abort; once it settles it must be undone. A fixed wait failed
+  // once under load: wait for it, up to 2 s.
+  for (let waited = 0; waited < 2000 && backend.stats.unloads < backend.stats.loads; waited += 10) await tick(10);
+  assert.equal(backend.stats.loads, 1, 'the load had started before the abort');
   assert.equal(backend.stats.unloads, backend.stats.loads, 'the load that finished after the abort was undone');
 });
 
