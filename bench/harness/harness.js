@@ -21,6 +21,8 @@ const config = {
   model: params.get('model') ?? 'ts-ettin-17m',
   variant: params.get('variant'),
   threads: Number(params.get('threads') ?? 1),
+  // opt=basic|disabled|all: ONNX Runtime's graph optimization level (engine=ort-*), default "all".
+  optimization: params.get('opt'),
   warmup: Number(params.get('warmup') ?? 3),
   warm: Number(params.get('warm') ?? 200),
   sessions: Number(params.get('sessions') ?? 20),
@@ -36,6 +38,79 @@ const config = {
 };
 // Where the page is, for whoever looks from outside (the DevTools protocol, the device lab's logs).
 const stage = /** @type {any} */ (window).__harness = { stage: 'start', session: null, since: 0 };
+
+/**
+ * The emulated device's locks in this page (profile=..., ADR 0007), installed before any engine code
+ * runs:
+ *   - Wasm memory slots, by the rule the device lab measured on the iPhone (profile.memory.sharedWasm):
+ *     at most 3 live shared memories with a large maximum; the 4th fails with "RangeError: Out of
+ *     memory"; a slot comes back when its memory is collected (and after a navigation); shared
+ *     memories with a maximum of 0 and memories that are not shared take no slot
+ *     (docs/reports/orcamento-memoria.md, section 2). Every descriptor is recorded.
+ *   - a GPU ledger over the page's devices (createBuffer / destroy), against the tab's GPU budget: an
+ *     engine in the page (ONNX Runtime) is seen; the library's worker reports its own bytes.
+ * @param {any} profile
+ */
+function installProfileLocks(profile) {
+  const rule = profile.memory?.sharedWasm ?? null;
+  const locks = {
+    sharedWasm: { rule, live: 0, peakLive: 0, counted: 0, collected: 0, refused: 0, descriptors: /** @type {any[]} */ ([]) },
+    gpu: { budget: profile.memory?.gpuBudgetBytes ?? null, live: 0, peak: 0, refused: 0 },
+  };
+  if (rule) {
+    const Real = WebAssembly.Memory;
+    const collected = new FinalizationRegistry(() => {
+      locks.sharedWasm.live -= 1;
+      locks.sharedWasm.collected += 1;
+    });
+    const Wrapped = /** @type {any} */ (function Memory(/** @type {WebAssembly.MemoryDescriptor} */ descriptor) {
+      const counts = !!descriptor?.shared && (descriptor.maximum ?? 0) >= rule.minMaximumPages;
+      const entry = { initial: descriptor?.initial ?? null, maximum: descriptor?.maximum ?? null, shared: !!descriptor?.shared, counts, refused: false };
+      locks.sharedWasm.descriptors.push(entry);
+      if (counts && locks.sharedWasm.live >= rule.slots) {
+        entry.refused = true;
+        locks.sharedWasm.refused += 1;
+        throw new RangeError(`Out of memory (emulated ${profile.id}: a ${rule.slots + 1}th live shared Wasm memory with a large maximum)`);
+      }
+      const memory = new Real(descriptor);
+      if (counts) {
+        locks.sharedWasm.live += 1;
+        locks.sharedWasm.counted += 1;
+        locks.sharedWasm.peakLive = Math.max(locks.sharedWasm.peakLive, locks.sharedWasm.live);
+        collected.register(memory, null);
+      }
+      return memory;
+    });
+    Wrapped.prototype = Real.prototype;
+    /** @type {any} */ (WebAssembly).Memory = Wrapped;
+  }
+  const gpuDevice = /** @type {any} */ (globalThis).GPUDevice;
+  if (locks.gpu.budget !== null && gpuDevice) {
+    const create = gpuDevice.prototype.createBuffer;
+    gpuDevice.prototype.createBuffer = function createBuffer(/** @type {GPUBufferDescriptor} */ descriptor) {
+      if (locks.gpu.live + descriptor.size > /** @type {number} */ (locks.gpu.budget)) {
+        locks.gpu.refused += 1;
+        throw new RangeError(`emulated ${profile.id} tab kill: ${((locks.gpu.live + descriptor.size) / 1048576).toFixed(1)} MiB of GPU in the page`);
+      }
+      const buffer = create.call(this, descriptor);
+      locks.gpu.live += descriptor.size;
+      locks.gpu.peak = Math.max(locks.gpu.peak, locks.gpu.live);
+      const destroy = buffer.destroy;
+      let gone = false;
+      buffer.destroy = function () {
+        if (!gone) {
+          gone = true;
+          locks.gpu.live -= descriptor.size;
+        }
+        return destroy.call(this);
+      };
+      return buffer;
+    };
+  }
+  return locks;
+}
+/** @type {any} */
+let profileLocks = null;
 const setStage = (/** @type {string} */ name, /** @type {number | null} */ session = null) => Object.assign(stage, { stage: name, session, since: Math.round(performance.now()) });
 const out = document.getElementById('out');
 const log = (/** @type {string} */ line) => { out.textContent += `\n${line}`; };
@@ -120,16 +195,17 @@ function category(/** @type {string} */ url) {
 }
 /** Bytes by category: the page's Resource Timing plus what the engine's worker fetched. @param {any[]} workerEntries */
 function bytes(workerEntries) {
-  /** @type {Record<string, { transferSize: number, encodedBodySize: number, decodedBodySize: number, files: number }>} */
+  /** @type {Record<string, { transferSize: number, encodedBodySize: number, decodedBodySize: number, files: number, paths: { path: string, encodedBodySize: number, decodedBodySize: number, worker: boolean }[] }>} */
   const byCategory = {};
   const page = /** @type {PerformanceResourceTiming[]} */ (performance.getEntriesByType('resource'));
   for (const e of [...page.map((p) => ({ name: p.name, transferSize: p.transferSize, encodedBodySize: p.encodedBodySize, decodedBodySize: p.decodedBodySize, worker: false })), ...workerEntries.map((w) => ({ ...w, worker: true }))]) {
     const c = category(e.name);
-    byCategory[c] ??= { transferSize: 0, encodedBodySize: 0, decodedBodySize: 0, files: 0 };
+    byCategory[c] ??= { transferSize: 0, encodedBodySize: 0, decodedBodySize: 0, files: 0, paths: [] };
     byCategory[c].transferSize += e.transferSize;
     byCategory[c].encodedBodySize += e.encodedBodySize;
     byCategory[c].decodedBodySize += e.decodedBodySize;
     byCategory[c].files += 1;
+    byCategory[c].paths.push({ path: new URL(e.name).pathname, encodedBodySize: e.encodedBodySize, decodedBodySize: e.decodedBodySize, worker: e.worker });
   }
   const sum = (/** @type {string[]} */ cats) => cats.reduce((n, c) => n + (byCategory[c]?.encodedBodySize ?? 0), 0);
   return {
@@ -144,14 +220,15 @@ function bytes(workerEntries) {
 /** @param {any} report filled as the run goes, so a failure keeps what was measured before it */
 async function main(report) {
   if (!config.engine) throw new Error('no ?engine= (the harness never picks one by itself)');
-  report.environment = await probeEnvironment();
   if (config.profile) {
     const response = await fetch(`/harness/profiles/${encodeURIComponent(config.profile)}.json`);
     if (!response.ok) throw new Error(`unknown profile ${config.profile}`);
     const profile = await response.json();
     report.profile = { id: profile.id, gpuBudgetBytes: profile.memory.gpuBudgetBytes, source: `bench/harness/profiles/${config.profile}.json` };
+    profileLocks = installProfileLocks(profile);
   }
-  const binding = await getDecisionModel({ engine: config.engine, model: config.model, variant: config.variant, threads: config.threads });
+  report.environment = await probeEnvironment();
+  const binding = await getDecisionModel({ engine: config.engine, model: config.model, variant: config.variant, threads: config.threads, optimization: config.optimization });
   const { DecisionModel } = binding;
   const engineInfo = async () => (binding.describe ? await binding.describe() : null);
   // The device lab's ledgers (lab/hook.js), when the page runs in a lab session: GPU bytes of every
@@ -174,11 +251,13 @@ async function main(report) {
   const items = corpus.items.map((/** @type {any} */ i) => ({ ...i, schema: corpus.schemas[i.schema], schemaId: i.schema }));
   await snapshot('start');
 
-  // A model still to download needs a user gesture (Chrome's rule): wait for a click on #go, which
-  // the runners give through the DevTools protocol (--click "#go").
+  // A model still to download needs a user gesture (Chrome's rule, which the library and the native
+  // API follow): wait for a click on #go, which the runners give through the DevTools protocol
+  // (--click "#go"). The T-milestone polyfill of the other engines does not ask for one.
   const firstSchema = /** @type {any} */ (Object.values(corpus.schemas)[0]);
   report.availabilityAtStart = await DecisionModel.availability(firstSchema);
-  if (report.availabilityAtStart === 'downloadable' || report.availabilityAtStart === 'downloading') {
+  const asksForGesture = config.engine === 'native' || String(config.engine).startsWith('core-');
+  if (asksForGesture && (report.availabilityAtStart === 'downloadable' || report.availabilityAtStart === 'downloading')) {
     const button = /** @type {HTMLButtonElement} */ (document.getElementById('go'));
     const clicked = new Promise((resolve) => button.addEventListener('click', resolve, { once: true }));
     button.hidden = false;
@@ -288,7 +367,8 @@ async function main(report) {
   // present) against what the emulated device holds before its tab is killed.
   if (report.profile?.gpuBudgetBytes) {
     const MiB = 1024 * 1024;
-    const peak = Math.max(0, ...report.memory.map((/** @type {any} */ m) => Math.max(m.gpuLiveBytes ?? 0, (m.labLedger?.gpu?.peakMiB ?? 0) * MiB)));
+    report.profile.locks = profileLocks;
+    const peak = Math.max(profileLocks?.gpu?.peak ?? 0, ...report.memory.map((/** @type {any} */ m) => Math.max(m.gpuLiveBytes ?? 0, (m.labLedger?.gpu?.peakMiB ?? 0) * MiB)));
     report.profile.gpuPeakBytes = peak;
     report.profile.within = peak <= report.profile.gpuBudgetBytes;
     if (!report.profile.within) report.failures.push({ stage: 'profile', item: report.profile.id, error: { name: 'QuotaExceededError', message: `emulated tab kill: ${(peak / MiB).toFixed(1)} MiB of GPU above the ${(report.profile.gpuBudgetBytes / MiB).toFixed(0)} MiB budget` } });
@@ -321,6 +401,7 @@ try {
   report.status = 'failed';
   report.failures.push({ stage: `setup (${stage.stage})`, item: null, error: describeError(error) });
 }
+if (report.profile && profileLocks) report.profile.locks = profileLocks;
 report.finishedAt = new Date().toISOString();
 log(JSON.stringify({ status: report.status, failures: report.failures.slice(0, 3) }));
 await post(report, true);
