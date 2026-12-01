@@ -117,6 +117,13 @@ jobs:
           npm run test:webgpu
           node --test packages/engine/test/parity-cpu.test.js
 
+      # The demo site (P-13) builds from the same artifacts, every model file checked by SHA-256:
+      # a PR that breaks it fails here, before main publishes it (pages.yml).
+      - name: Demo site builds
+        run: |
+          python3 tools/fetch_model.py ts-ettin-17m --only LICENSE
+          node examples/decision-demo/build.mjs --out "$RUNNER_TEMP/site"
+
   build:
     name: build
     runs-on: ubuntu-latest

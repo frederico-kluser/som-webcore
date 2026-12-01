@@ -13,7 +13,7 @@
     "node": ">=22.12.0 <23"
   },
   "scripts": {
-    "lint": "eslint packages scripts eslint.config.js && tsc -p tsconfig.json",
+    "lint": "eslint packages scripts examples eslint.config.js && tsc -p tsconfig.json",
     "test": "npm test --workspaces",
     "test:webgpu": "npm run test:webgpu --workspaces --if-present",
     "validate:wgsl": "node scripts/validate-wgsl.mjs",

@@ -1,0 +1,27 @@
+{
+  "kind": "demo-no-network",
+  "startedAt": "2026-12-01T01:42:10.979Z",
+  "browser": "C:\\Users\\kluse\\AppData\\Local\\Google\\Chrome SxS\\Application\\chrome.exe",
+  "page": "http://localhost:63310/som-webcore/",
+  "firstState": "needs-download",
+  "decisions": 20,
+  "phases": {
+    "download": {
+      "state": "decided",
+      "requests": 5,
+      "weights": true
+    },
+    "decide": {
+      "decisions": 20,
+      "seconds": 2.325,
+      "requests": 0,
+      "urls": []
+    },
+    "sessions": [
+      "worker worker.js"
+    ]
+  },
+  "status": "ok",
+  "failures": [],
+  "finishedAt": "2026-12-01T01:42:14.948Z"
+}
