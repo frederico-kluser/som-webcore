@@ -1,0 +1,41 @@
+{
+  "kind": "demo-limits",
+  "startedAt": "2026-12-01T01:47:56.931Z",
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "version": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "page": "http://localhost:8395/som-webcore/",
+  "status": "ok",
+  "checks": {
+    "state": "decided",
+    "status": "Pronto. Mude o texto ou as perguntas e decida de novo.",
+    "timing": "Decidido em 26 ms, neste aparelho.",
+    "answers": [
+      {
+        "question": "Does the customer ask for a refund?",
+        "pick": "sim · confiança 51%",
+        "options": 2,
+        "sum": 1
+      },
+      {
+        "question": "What is the message mainly about?",
+        "pick": "delivery · confiança 35%",
+        "options": 4,
+        "sum": 1
+      },
+      {
+        "question": "From 1 (low) to 5 (high), how urgent is the message?",
+        "pick": "1 (esperado 2.86) · confiança 37%",
+        "options": 5,
+        "sum": 1.0000000074505806
+      },
+      {
+        "question": "Which reason fits the message best?",
+        "pick": "option-1 · confiança 10%",
+        "options": 16,
+        "sum": 1.000000011175871
+      }
+    ],
+    "inputChars": 4928
+  },
+  "finishedAt": "2026-12-01T01:47:57.986Z"
+}
