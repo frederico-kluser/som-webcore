@@ -40,6 +40,11 @@ node bench/spike-mobile/run-desktop.mjs ... --extension <pasta> --extension-stor
 # Firefox, pelo WebDriver BiDi (o Firefox não tem o protocolo do Chrome)
 node bench/spike-mobile/run-firefox.mjs --fresh --profile <pasta> --click "#go" --result <nome> --url "http://localhost:8381/harness/?engine=core-som&name=<nome>"
 
+# a matriz de navegadores da R-09 com o Laya multilíngue: Chrome estável, Edge, Canary, Firefox e,
+# com --browsers android, o Chromium do emulador; duas execuções por navegador e a paridade de cada
+# uma (matrix-r09.sh; o serve.mjs da bancada na 8392, o mesmo das medidas do relatório)
+bash bench/spike-mobile/matrix-r09.sh --port 8392
+
 # a paridade de uma execução contra o oráculo dos modelos dela
 python3 bench/harness/parity.py bench/results/<nome>.json ts-ettin-17m laya-multilingual
 
