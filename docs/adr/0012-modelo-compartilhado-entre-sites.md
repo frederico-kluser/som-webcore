@@ -6,7 +6,7 @@
 
 ## Contexto
 
-O Laya em inglês são 842 MB de pesos em F16; o LFM3-1.7B, cerca de 1 GB em 4 bits ([ADR 0011](0011-regra-maxima-laya-e-lfm3.md)). Baixar isso uma vez **por site** torna a ideia impraticável: cada site que usa a biblioteca pagaria o download inteiro de novo, no mesmo navegador.
+O Laya em inglês são 842 MB de pesos em F16, e o multilíngue, 644 MB ([ADR 0011](0011-regra-maxima-laya-e-lfm3.md)). Baixar isso uma vez **por site** torna a ideia impraticável: cada site que usa a biblioteca pagaria o download inteiro de novo, no mesmo navegador.
 
 Hoje o navegador não deixa um site ler o que outro guardou **[REPORTADO]**:
 
