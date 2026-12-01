@@ -72,6 +72,15 @@ Pela regra máxima, a latência é medida e publicada, com 1 s como linha de ref
 
 A GPU é a RTX 4070 do computador, vista pelo emulador: isto prova que funciona no Chrome para Android (o mesmo navegador, as mesmas regras de armazenamento e de memória), **não** é a latência de um celular ([EMULADOR.md](../../bench/spike-mobile/EMULADOR.md)).
 
+**Sob o perfil do iPhone emulado** (`profile=iphone`, [ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md)): a página aplica as travas medidas no iPhone do dono antes do motor — o teto de 1.664 MiB de GPU por aba e as vagas de memória Wasm — e reprova a execução que passar delas. É o Chrome do computador com as regras do iPhone, não uma medida de iPhone. Os dois Laya cabem **[MEDIDO]**:
+
+| Modelo, no Canary 160 com a Intel UHD | Pico de GPU / teto | Paridade com o oráculo | `decide()` quente: p50 / p95 | Primeira decisão | Resultado |
+|---|---|---|---|---|---|
+| Laya em inglês (corpus inteiro) | 900 MB / 1.745 MB | 156 perguntas, Δp ≤ 1,47e-5, top-1 156/156 | 733 ms / 3,19 s | 9,3 s (842 MB do servidor local) | [`…-laya-perfil-iphone-canary-intel-uhd`](../../bench/results/2026-12-01-laya-perfil-iphone-canary-intel-uhd.json) |
+| Laya multilíngue (esquemas em português) | 662 MB / 1.745 MB | 76 perguntas, Δp ≤ 1,10e-5, top-1 76/76 | 264 ms / 783 ms | 6,6 s (644 MB) | [`…-multilingue-perfil-iphone-canary-intel-uhd`](../../bench/results/2026-12-01-laya-multilingue-perfil-iphone-canary-intel-uhd.json) |
+
+Nenhuma memória Wasm compartilhada foi criada (o motor não usa Wasm), sessões seguidas sem falha e nenhuma tarefa longa. A margem de GPU que sobra (~840 MB com o inglês) é a que o iPhone deixaria para a página, se o teto medido valer no aparelho de verdade **[HIPÓTESE]**.
+
 ## 6. O Laya multilíngue
 
 O `laya-multilingual` (pasta `multilingual/` da mesma revisão) é um mmBERT-base com a mesma cabeça: H = 768, 22 camadas, 12 cabeças, vocabulário de 256 mil, 100+ idiomas, 322M de parâmetros e 643.835.514 B em F16 **[MEDIDO]**. Saiu sem calibração (temperatura 1,0 nos três tipos); o cartão avisa que é superconfiante, com ECE média de 0,314 como publicado **[REPORTADO]**. O mesmo oráculo, com `--model laya-multilingual`, gerou as respostas das 338 requisições ([`tests/fixtures/laya-multilingual/`](../../tests/fixtures/laya-multilingual/)).
@@ -87,7 +96,9 @@ O `laya-multilingual` (pasta `multilingual/` da mesma revisão) é um mmBERT-bas
 | Chrome Canary 160, Intel UHD: os esquemas em português, pela biblioteca | 76 perguntas, Δp ≤ 1,10e-5, top-1 76/76 | `decide()` quente: p50 266 ms, p95 791 ms; primeiro `create()` em 3,7 s (644 MB do servidor local) | [`…-multilingue-canary-intel-uhd`](../../bench/results/2026-12-01-laya-multilingue-canary-intel-uhd.json) |
 | Chrome Canary 160, Intel UHD: corpus inteiro, inglês e português | os esquemas em inglês foram para o Laya em inglês (80 perguntas, Δp ≤ 2,7e-6) e os em português pediram o multilíngue | — | [`…-roteamento-por-idioma-canary-intel-uhd`](../../bench/results/2026-12-01-laya-roteamento-por-idioma-canary-intel-uhd.json) |
 
-**[MEDIDO]** em todas as linhas. Na última, os esquemas em português pararam em `NotAllowedError`, como devem: o segundo modelo ainda não estava no aparelho, e cada download pede um gesto do usuário, como no Chrome; o harness só dá um gesto por execução (por isso a linha anterior roda só os esquemas em português). Sem tarefas longas na página; 662 MB vivos na GPU com o multilíngue.
+| Chromium 160 no emulador Android (GPU do computador, por Vulkan): os esquemas em português | 76 perguntas, Δp ≤ 1,18e-5, top-1 76/76 | `decide()` quente: p50 31 ms, p95 51 ms; primeira decisão aos 28 s (644 MB em partes pelo `adb reverse`); 662 MB vivos na GPU; PSS do Chrome (navegador, renderer, GPU) até 158, 467 e 87 MiB | [`…-multilingue-emulador-chromium160`](../../bench/results/2026-12-01-laya-multilingue-emulador-chromium160.json) |
+
+**[MEDIDO]** em todas as linhas. Na penúltima, os esquemas em português pararam em `NotAllowedError`, como devem: o segundo modelo ainda não estava no aparelho, e cada download pede um gesto do usuário, como no Chrome; o harness só dá um gesto por execução (por isso a linha anterior roda só os esquemas em português). Sem tarefas longas na página; 662 MB vivos na GPU com o multilíngue.
 
 ## 7. Pesos de 8 bits: medidos e fora do orçamento
 
@@ -112,7 +123,7 @@ Nenhum grupo sozinho cabe no orçamento, e blocos menores pouco ajudam: o ruído
 
 ## 8. O que falta
 
-- **Medição no perfil do iPhone** (o orçamento medido de ~1,6 GB de GPU por aba deve comportar os 871 MB do Laya **[HIPÓTESE]**); a avaliação em português da `C-09`.
+- **Num iPhone de verdade**: sob o perfil emulado os dois cabem (seção 5); a prova no aparelho fica para o laboratório de aparelho real. A avaliação em português da `C-09`, quando o gabarito revisto existir.
 - **8 bits dentro do orçamento**, com quantização calibrada (`A-07`; seção 7).
 - **GEMM mais rápida em GPUs integradas**, para entradas longas abaixo de 1 s.
 - **Armazenamento** de produção (`A-02`, OPFS) e **compartilhado entre sites** (`A-11`, [ADR 0012](../adr/0012-modelo-compartilhado-entre-sites.md)): o primeiro site que baixa os 842 MB serve os outros.
