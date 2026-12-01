@@ -11,7 +11,7 @@ import { modernBertSpec } from '../src/modernbert.js';
 import { loadWebGpuEncoder } from '../src/webgpu/encoder.js';
 import { requestDawnDevice, webgpuRequired } from './helpers/dawn.js';
 import { uniform } from './helpers/prng.js';
-import { chunked, TINY_CONFIG, tinyModel } from './helpers/tiny-model.js';
+import { chunked, TINY_CONFIG, TINY_CONFIG_192, tinyModel } from './helpers/tiny-model.js';
 
 const spec = modernBertSpec(TINY_CONFIG);
 
@@ -35,7 +35,7 @@ async function device(t) {
   return ctx.device;
 }
 
-for (const variant of /** @type {const} */ (['f32', 'f16', 'q8'])) {
+for (const variant of /** @type {const} */ (['f32', 'f16', 'q8', 'q8all'])) {
   test(`encoder (${variant} weights) matches the CPU reference within 1e-4`, async (t) => {
     const dev = await device(t);
     if (!dev) return;
@@ -50,6 +50,33 @@ for (const variant of /** @type {const} */ (['f32', 'f16', 'q8'])) {
     let max = 0;
     for (let i = 0; i < ref.length; i += 1) max = Math.max(max, Math.abs(gpu[i] - ref[i]));
     t.diagnostic(`max |gpu - cpu| = ${max.toExponential(2)} over ${ref.length} values`);
+    assert.ok(max <= 1e-4, `max abs error ${max}`);
+    encoder.destroy();
+    assert.equal(encoder.stats.liveBytes, 0);
+  });
+}
+
+for (const variant of /** @type {const} */ (['f32', 'f16', 'q8all'])) {
+  test(`H/4 not a power of two and the embedding table in several buffers (${variant}) match the CPU reference`, async (t) => {
+    const dev = await device(t);
+    if (!dev) return;
+    const spec192 = modernBertSpec(TINY_CONFIG_192);
+    const bytes = tinyModel(variant, 9, TINY_CONFIG_192);
+    // 1 MiB per buffer (256 KiB in 8 bits): every matrix fits, the 3,000 × 192 table (1.1 or 2.3 MB,
+    // 576 kB in 8 bits) goes to 2 or 3 parts, as mmBERT's 393 MB (197 MB in 8 bits) do with the default limits.
+    const maxChunk = variant === 'q8all' ? 1 << 18 : 1 << 20;
+    const { encoder } = await loadWebGpuEncoder({ device: dev, spec: spec192, source: chunked(bytes, 4093), initialTokens: 16, maxChunk });
+    assert.ok(encoder.layout.embChunks.length > 1, 'the table spans several buffers');
+    const { header, tensors } = await readAllTensors(chunked(bytes, 1 << 20));
+    const cpu = new CpuEncoder(spec192, header, tensors);
+    // Token ids from the whole vocabulary, so every part of the table is read.
+    const wide = (/** @type {{ ids: number[], positions: number[] }} */ q) => ({ ...q, ids: q.ids.map((id, i) => (id * 30 + i * 7) % TINY_CONFIG_192.vocab_size) });
+    const sequences = [sequence(5, 2, 12), sequence(70, 4, 13), sequence(200, 5, 14)].map(wide);
+    const gpu = await encoder.run(sequences);
+    const ref = cpu.run(sequences);
+    let max = 0;
+    for (let i = 0; i < ref.length; i += 1) max = Math.max(max, Math.abs(gpu[i] - ref[i]));
+    t.diagnostic(`${encoder.layout.embChunks.length} embedding buffers, ${encoder.layout.chunks.length} matrix buffers; max |gpu - cpu| = ${max.toExponential(2)}`);
     assert.ok(max <= 1e-4, `max abs error ${max}`);
     encoder.destroy();
     assert.equal(encoder.stats.liveBytes, 0);
@@ -112,7 +139,7 @@ test('the streamed load puts every tensor on the GPU bit for bit', async (t) => 
   const dev = await device(t);
   if (!dev) return;
   const { readAllTensors: readAll } = await import('../src/cpu.js');
-  for (const variant of /** @type {const} */ (['f32', 'f16', 'q8'])) {
+  for (const variant of /** @type {const} */ (['f32', 'f16', 'q8', 'q8all'])) {
     const bytes = tinyModel(variant);
     const { encoder } = await loadWebGpuEncoder({ device: dev, spec, source: chunked(bytes, 333) });
     const gpu = await encoder.readWeights();
@@ -123,8 +150,62 @@ test('the streamed load puts every tensor on the GPU bit for bit', async (t) => 
     const bytesOf = (/** @type {string} */ name) => /** @type {{ bytes: Uint8Array }} */ (tensors.get(name)).bytes;
     same(gpu.emb.subarray(0, plan.emb.bytes), bytesOf(plan.emb.name), 'embeddings');
     if (plan.scale) same(gpu.scale.subarray(0, plan.scale.bytes), bytesOf(plan.scale.name), 'scales');
-    for (const [name, m] of plan.matrices) same(gpu.mat.subarray(m.offset, m.offset + m.bytes), bytesOf(name), name);
+    for (const [name, m] of plan.matrices) same(gpu[m.buffer].subarray(m.offset, m.offset + m.bytes), bytesOf(name), name);
+    for (const [name, sc] of plan.scales) same(gpu[sc.buffer].subarray(sc.offset, sc.offset + bytesOf(name).length), bytesOf(name), name);
     for (const [name, slot] of plan.norms) same(gpu.norm.subarray(slot * spec.H * 4, (slot + 1) * spec.H * 4), bytesOf(name), name);
     encoder.destroy();
   }
 });
+
+for (const variant of /** @type {const} */ (['f16', 'q8all'])) {
+  test(`the embedding table off the GPU (${variant}) gives the same rows, without its GPU memory`, async (t) => {
+    const dev = await device(t);
+    if (!dev) return;
+    const spec192 = modernBertSpec(TINY_CONFIG_192);
+    const bytes = tinyModel(variant, 9, TINY_CONFIG_192);
+    const wide = (/** @type {{ ids: number[], positions: number[] }} */ q) => ({ ...q, ids: q.ids.map((id, i) => (id * 30 + i * 7) % TINY_CONFIG_192.vocab_size) });
+    const sequences = [sequence(5, 2, 12), sequence(70, 4, 13), sequence(200, 5, 14)].map(wide);
+    const onGpu = await loadWebGpuEncoder({ device: dev, spec: spec192, source: chunked(bytes, 4093), initialTokens: 16 });
+    const want = await onGpu.encoder.run(sequences);
+    const gpuWeights = onGpu.encoder.stats.weightBytes;
+    onGpu.encoder.destroy();
+    // The rows straight from the file's bytes, as a store reads them from OPFS.
+    /** @type {import('../src/webgpu/encoder.js').EmbeddingTable | null} */
+    let seen = null;
+    let reads = 0;
+    let closed = false;
+    const { encoder } = await loadWebGpuEncoder({
+      device: dev,
+      spec: spec192,
+      source: chunked(bytes, 4093),
+      initialTokens: 16,
+      embeddingRows: (table) => {
+        seen = table;
+        return {
+          read(ids, out, outScale) {
+            reads += 1;
+            for (let k = 0; k < ids.length; k += 1) {
+              out.set(bytes.subarray(table.offset + ids[k] * table.rowBytes, table.offset + (ids[k] + 1) * table.rowBytes), k * table.rowBytes);
+              if (outScale && table.scale) outScale.set(bytes.subarray(table.scale.offset + ids[k] * table.scale.rowBytes, table.scale.offset + (ids[k] + 1) * table.scale.rowBytes), k * table.scale.rowBytes);
+            }
+          },
+          close() {
+            closed = true;
+          },
+        };
+      },
+    });
+    const table = /** @type {import('../src/webgpu/encoder.js').EmbeddingTable} */ (/** @type {unknown} */ (seen));
+    assert.equal(table.rows, TINY_CONFIG_192.vocab_size);
+    assert.equal(table.dtype, variant === 'q8all' ? 'q8' : 'f16');
+    const got = await encoder.run(sequences);
+    assert.deepEqual(Array.from(got), Array.from(want), 'the same values, bit for bit');
+    assert.equal(reads, sequences.length, 'one read per sequence');
+    const tableBytes = table.rows * table.rowBytes + (table.scale ? table.rows * table.scale.rowBytes : 0);
+    t.diagnostic(`weights on the GPU: ${gpuWeights} B with the table, ${encoder.stats.weightBytes} B without (table: ${tableBytes} B)`);
+    assert.ok(gpuWeights - encoder.stats.weightBytes >= tableBytes, 'the table takes no GPU memory');
+    encoder.destroy();
+    assert.equal(closed, true, 'destroy() closes the reader');
+    assert.equal(encoder.stats.liveBytes, 0);
+  });
+}

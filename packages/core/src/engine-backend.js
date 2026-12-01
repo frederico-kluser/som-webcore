@@ -9,7 +9,10 @@
 // policy; "available" when every file of the chosen tier is in the local store; "downloading"
 // while this page downloads it; else "downloadable".
 
-import { loadCatalog, pickTier } from './catalog.js';
+import { gpuGone } from './gpu-errors.js';
+import { deviceBand } from './band.js';
+import { bandTokens, loadCatalog, pickTier } from './catalog.js';
+import { getConfig } from './config.js';
 
 /** @typedef {import('./catalog.js').CatalogModel} CatalogModel */
 
@@ -24,12 +27,13 @@ import { loadCatalog, pickTier } from './catalog.js';
  * @property {(tier: string) => any} [stats]
  * @property {() => Promise<any[]>} [resources]
  * @property {() => any} [storeStats]
+ * @property {() => any} [counters]
  */
 
 /**
  * A host behind a worker's messages.
  * @param {Worker} worker
- * @returns {EngineHost & { init(urls: Record<string, string>): Promise<void>, terminate(): void }}
+ * @returns {EngineHost & { init(urls: Record<string, string> | null): Promise<void>, terminate(): void }}
  */
 function workerHost(worker) {
   let next = 1;
@@ -61,7 +65,7 @@ function workerHost(worker) {
     });
   return {
     async init(urls) {
-      await call('init', [], { urls });
+      await call('init', [], urls ? { urls } : {});
     },
     probe: () => /** @type {Promise<boolean>} */ (call('probe', [])),
     isStored: (m) => /** @type {Promise<boolean>} */ (call('isStored', [m])),
@@ -76,6 +80,7 @@ function workerHost(worker) {
     stats: (tier) => call('stats', [tier]),
     resources: () => /** @type {Promise<any[]>} */ (call('resources', [])),
     storeStats: () => call('storeStats', []),
+    counters: () => call('counters', []),
     terminate: () => worker.terminate(),
   };
 }
@@ -99,6 +104,22 @@ export function createEngineBackend(options = {}) {
   const loaded = new Set();
   /** @type {string | null} */
   let lastTier = null;
+  /** Workers replaced after the GPU went away under them (A-04). */
+  let workerResets = 0;
+  /** The device's memory band and how it was decided (C-08). @type {{ bytes: number, rule: string } | null} */
+  let lastBand = null;
+  /** The cap on one sequence the band gave each loaded tier (C-08). @type {Record<string, number>} */
+  const tokenCaps = {};
+  /**
+   * The band: the application's, or the device's, decided without allocating (band.js). And whether a
+   * large embedding table stays off the GPU: it does where the weights live in the OPFS (C-03).
+   * @param {Readonly<import('../types/config.js').DecisionModelLibraryConfig>} config
+   */
+  const bandOf = (config) => {
+    lastBand = config.memoryBudgetBytes ? { bytes: config.memoryBudgetBytes, rule: 'config' } : deviceBand();
+    const storage = /** @type {any} */ (globalThis.navigator)?.storage;
+    return { band: lastBand, offGpuTable: typeof storage?.getDirectory === 'function' };
+  };
 
   async function pageHost() {
     if (options.hostFactory) return options.hostFactory();
@@ -110,16 +131,30 @@ export function createEngineBackend(options = {}) {
     return hostModule.createEngineHost({ engine, Tokenizer: tokenizers.Tokenizer, fetcher: options.fetcher });
   }
 
+  /**
+   * The URLs the worker imports its modules from, where the page resolves them (an import map,
+   * unbundled); null under a bundler, whose worker chunk imports them by name (worker.js).
+   */
+  function moduleUrls() {
+    // Only import.meta.resolve, read as a property: a bundler that sees import.meta.url, or the whole
+    // import.meta object, writes the developer's file:// path into the bundle (webpack), or copies
+    // the file as an asset; and under a bundler these URLs are never used.
+    try {
+      const resolve = /** @type {any} */ (import.meta).resolve;
+      if (typeof resolve !== 'function') return null;
+      return { engine: resolve('@som-web/engine'), tokenizers: resolve('@huggingface/tokenizers'), host: resolve('./engine-host.js') };
+    } catch {
+      return null; // a bare name without an import map: bundled
+    }
+  }
+
   async function startWorker() {
-    const meta = /** @type {any} */ (import.meta);
-    if (typeof Worker !== 'function' || typeof meta.resolve !== 'function') return null;
+    if (typeof Worker !== 'function') return null;
     let worker;
     try {
-      const urls = {
-        engine: meta.resolve('@som-web/engine'),
-        tokenizers: meta.resolve('@huggingface/tokenizers'),
-        host: new URL('./engine-host.js', import.meta.url).href,
-      };
+      const urls = moduleUrls();
+      // The literal pattern new Worker(new URL('./worker.js', import.meta.url)) is the one Vite,
+      // webpack and Next recognize: they build the worker as a chunk of its own.
       worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module', name: 'som-decisions' });
       const proxy = workerHost(worker);
       await proxy.init(urls);
@@ -175,6 +210,22 @@ export function createEngineBackend(options = {}) {
       return catalogLanguages ?? ['en'];
     },
 
+    /**
+     * The languages of the configured catalog, loading it first: the language check of the first
+     * availability() or create() must not see the English default before the catalog arrives (a
+     * first request in Portuguese, with a multilingual model in the catalog, would be refused).
+     * @param {Readonly<import('../types/config.js').DecisionModelLibraryConfig>} config
+     * @returns {Promise<readonly string[]>}
+     */
+    async languagesOf(config) {
+      try {
+        const list = await getCatalog(config.catalog);
+        return [...new Set(list.flatMap((m) => m.languages))];
+      } catch {
+        return catalogLanguages ?? ['en'];
+      }
+    },
+
     /** Where the engine runs, once it started: "worker", "page" or null (diagnostics). */
     async where() {
       return (await getHost())?.where ?? null;
@@ -196,7 +247,8 @@ export function createEngineBackend(options = {}) {
       }
       const resources = got?.where === 'worker' && got.host.resources ? await got.host.resources() : [];
       const store = got?.host.storeStats ? await got.host.storeStats() : null;
-      return { where: got?.where ?? null, tier: lastTier, stats, gpuLiveBytes, store, resources };
+      const counters = { ...(got?.host.counters ? await got.host.counters() : {}), workerResets };
+      return { where: got?.where ?? null, tier: lastTier, band: lastBand ? { ...lastBand, tokens: { ...tokenCaps } } : null, stats, gpuLiveBytes, store, counters, resources };
     },
 
     /** @param {import('../types/backend.js').SelectRequest} request */
@@ -208,11 +260,16 @@ export function createEngineBackend(options = {}) {
       } catch {
         return unavailable;
       }
+      const { band, offGpuTable } = bandOf(request.config);
       const m = pickTier(models, {
         preference: request.preference,
+        languages: request.languages,
         resident: request.resident,
         licenses: request.config.licenses ?? ['permissive'],
         downloadBudgetBytes: request.config.downloadBudgetBytes,
+        exclude: request.exclude,
+        bandBytes: band.bytes,
+        offGpuTable,
       });
       if (!m) return unavailable;
       const got = await getHost();
@@ -223,16 +280,34 @@ export function createEngineBackend(options = {}) {
 
     /** @param {{ tier: string, onProgress: (fraction: number) => void }} request */
     async load({ tier, onProgress }) {
-      const got = await getHost();
+      let got = await getHost();
       if (!got) throw Object.assign(new Error('The model is not available on this device.'), { name: 'NotSupportedError' });
-      const { host } = got;
-      const m = await modelOf(tier);
+      const chosen = await modelOf(tier);
+      // One sequence is capped where the band leaves room (C-08): the arena never takes the model past it.
+      const { band, offGpuTable } = bandOf(getConfig());
+      const cap = bandTokens(chosen, band.bytes, offGpuTable);
+      const m = cap === null ? chosen : { ...chosen, bandTokens: cap };
+      if (cap !== null) tokenCaps[tier] = Math.min(cap, chosen.maxTokens);
       loading.add(tier);
       try {
-        await host.load(m, onProgress);
+        try {
+          await got.host.load(m, onProgress);
+        } catch (error) {
+          if (!gpuGone(error) || got.where !== 'worker') throw error;
+          // The worker's WebGPU went away with the GPU process: a new worker has a new one, and the
+          // model comes back from the local storage (A-04).
+          workerResets += 1;
+          /** @type {any} */ (got.host).terminate?.();
+          hostPromise = null;
+          loaded.clear();
+          got = await getHost();
+          if (!got) throw error;
+          await got.host.load(m, onProgress);
+        }
       } finally {
         loading.delete(tier);
       }
+      const { host } = got;
       loaded.add(tier);
       lastTier = tier;
       return {

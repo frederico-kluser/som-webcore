@@ -81,6 +81,17 @@
         "longestTaskMs": { "type": ["number", "null"] }
       }
     },
+    "visibility": {
+      "type": ["object", "null"],
+      "description": "the page's visibility (A-04, a tab in the background): at the start, its changes (ms since the page started), the warm decisions made with the page hidden from start to end (stats) and the others (count)",
+      "required": ["atStart", "changes", "warmHidden", "warmVisible"],
+      "properties": {
+        "atStart": { "type": "string" },
+        "changes": { "type": "array", "items": { "type": "object", "required": ["atMs", "state"], "properties": { "atMs": { "type": "number", "minimum": 0 }, "state": { "type": "string" } } } },
+        "warmHidden": { "type": ["object", "null"], "properties": { "n": { "type": "integer", "minimum": 0 } } },
+        "warmVisible": { "type": "integer", "minimum": 0 }
+      }
+    },
     "memory": {
       "type": "array",
       "items": {

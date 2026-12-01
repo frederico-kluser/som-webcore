@@ -72,8 +72,19 @@ export class CpuEncoder {
     this.embTable = emb.dtype === 'I8' ? new Int8Array(emb.bytes.buffer, emb.bytes.byteOffset, emb.bytes.byteLength) : decodeTensor(emb.dtype, emb.bytes);
     this.embScale = plan.scale ? decodeTensor('F16', get(plan.scale.name).bytes) : null;
     this.q8Block = plan.q8Block;
-    const vec = (/** @type {string} */ name) => decodeTensor('F32', get(p + name).bytes);
-    const mat = (/** @type {string} */ name) => { const t = get(p + name); return decodeTensor(t.dtype, t.bytes); };
+    // Norms as stored: F32 (TS-Ettin artifacts) or F16 (Laya's file).
+    const vec = (/** @type {string} */ name) => { const t = get(p + name); return decodeTensor(t.dtype, t.bytes); };
+    // Matrices as stored, or 8-bit with an F16 scale per block of `q8Block` values of a row (the q8 artifact).
+    const mat = (/** @type {string} */ name) => {
+      const t = get(p + name);
+      const v = decodeTensor(t.dtype, t.bytes);
+      if (t.dtype !== 'I8') return v;
+      const sc = decodeTensor('F16', get(`${p}${name}_scale`).bytes);
+      const cols = /** @type {{ shape: number[] }} */ (/** @type {unknown} */ (tensors.get(p + name))).shape[1];
+      const blocks = cols / plan.q8Block;
+      for (let i = 0; i < v.length; i += 1) v[i] *= sc[Math.floor(i / cols) * blocks + Math.floor((i % cols) / plan.q8Block)];
+      return v;
+    };
     this.embNorm = vec('embeddings.norm.weight');
     this.finalNorm = vec('final_norm.weight');
     this.layers = [];

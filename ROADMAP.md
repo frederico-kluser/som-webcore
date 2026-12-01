@@ -5,6 +5,8 @@
 > As atividades formam um **grafo acíclico dirigido (DAG)**: cada uma declara de quais depende, o que entrega e como se prova que terminou.
 > As tabelas são a fonte; os grafos Mermaid, as ondas de execução e o caminho crítico são **gerados** por `python3 scripts/roadmap.py render` e validados na CI.
 
+> **Regra máxima do dono (2026-11-30, refinada e corrigida em 2026-12-01):** rodar no navegador modelos de decisão **System One** — por enquanto, **só o Laya**, e nada de LLM; a latência é medida e publicada, com 1 s como referência, **nunca como portão** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)). **Um download serve todos os sites:** o modelo fica, quando o navegador permitir, no armazenamento compartilhado entre sites ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md), `A-11`). Onde uma meta de latência abaixo aparecer como critério, ela vale como referência.
+
 **Atalhos:** [Valor](#valor) · [Como ler](#como-ler) · [Marcos](#marcos) · [Onde estamos e o que falta](#correcoes) · [M0](#m0) · [Padrão de chamada](#padrao-chamada) · [O padrão na prática](#padrao-pratica) · [Ambiente](#ambiente) · [Bifurcações](#bifurcacoes) · [T — Teste](#mt) · [Prompts](#prompts) · [M1 — PoC](#m1) · [Trilha C — Capacidade](#trilha-c) · [M2 — Alpha](#m2) · [M3 — Beta](#m3) · [M4 — v1.0.0](#m4) · [Trilha S — Padronização](#trilha-s) · [M5](#m5) · [Critérios globais](#dod) · [Riscos](#riscos-do-plano) · [Fora do roadmap](#fora) · [Manutenção](#manutencao)
 
 Documentos irmãos: [metodologia](docs/METHODOLOGY.md) · [estrutura do repositório](docs/STRUCTURE.md) · [como contribuir](CONTRIBUTING.md) · [governança](GOVERNANCE.md) · [errata da pesquisa](research/ERRATA.md).
@@ -65,8 +67,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 95 (36 feitos, 12 descartados) · **arestas:** 160.
-- **Esforço relativo:** 83/294 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 96 (46 feitos, 15 descartados) · **arestas:** 159.
+- **Esforço relativo:** 123/268 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (101 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `A-09` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -404,7 +406,7 @@ Uma **bifurcação** é um ponto em que o caminho se divide e a escolha é do us
 | **DT-02** | O modelo embutido do Chrome não fica disponível nesta máquina: como comparar com o nativo? | (a) comparar só a forma da API · (b) instalar o Edge Canary e usar o modelo embutido dele · (c) deixar a comparação de respostas para outra máquina | `T-03`, com o valor de `availability()` num perfil real |
 | **GT** | O motor existente serve, ou há uma janela para um motor nosso? | (a) motor existente, biblioteca fina (`L-01`, `L-02`) · (b) motor nosso em WebGPU (`DP-01`) · (c) só evidência e contribuições | `T-04`, com o veredito e a análise da janela |
 | **DP-01** | O motor nosso nasce de um fork ou do zero? | (a) fork do motor leve existente (`K-01`, `K-02`) · (b) do zero (`P-05` a `P-10`) | `T-10` e as licenças levantadas em `T-06` |
-| **DC-01** | Que família de modelos mais fortes portar para o fork? | (a) Laya, em inglês e multilíngue (`C-04`) · (b) EmbeddingGemma com o algoritmo do backend padrão do Chrome (`C-05`) · (c) decodificadores de passada única de até cerca de 1 GB (`C-06`) · (d) outro backbone de encoder, como o vela3-fast (atividade nova) · (e) nenhuma — ficar na escada ModernBERT. Um ou mais ramos podem ser escolhidos | `C-01`, `C-02`, `C-09`, o portão `G1` e as licenças lidas na fonte |
+| **DC-01** | Que família de modelos mais fortes portar para o fork? **Decidida pelo dono em 2026-11-30 e corrigida em 2026-12-01: (a) Laya — por enquanto, só ele; (b) e (c) cancelados — só modelos System One, nada de LLM; do LFM3, o dono quer o d1-Omni-2B, um modelo de decisão, e não agora ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)).** | (a) Laya, em inglês e multilíngue (`C-04`) · (b) EmbeddingGemma com o algoritmo do backend padrão do Chrome (`C-05`) · (c) decodificadores de passada única de até cerca de 1 GB (`C-06`) · (d) outro backbone de encoder, como o vela3-fast (atividade nova) · (e) nenhuma — ficar na escada ModernBERT. Um ou mais ramos podem ser escolhidos | `C-01`, `C-02`, `C-09`, o portão `G1` e as licenças lidas na fonte |
 | **DA-01** | O que fazer onde não há WebGPU? | (a) ONNX Runtime Wasm só onde não prende memória · (b) backend CPU do fork, otimizado · (c) kernels Wasm SIMD próprios, com memória de tamanho fixo · (d) nenhum: `availability()` responde `"unavailable"` | marco T (o CPU do fork, ≈ 6× mais lento que o ONNX Runtime Wasm), `K-04`, `C-01` |
 
 ---
@@ -980,6 +982,31 @@ A página vai cair de propósito: avise o dono antes de cada rodada e nunca a ro
 
 **Validação:** cada número com aparelho, sistema e navegador · o ponto de queda registrado pelo marcador · o resultado do `JetsamEvent` (ou a falta dele) para as quedas de 2026-11-22 · as vazões do OPFS, do `writeBuffer` e de ponta a ponta medidas com 1 GiB · a tabela de faixas pronta para a `C-08` · o teste das vagas Wasm decidindo entre contagem e bytes.
 
+<!-- prompt:C-07 -->
+#### `C-07` — Execução fora do núcleo
+
+```text
+Atividade C-07 do ROADMAP.md: investigação de prazo fixo — um modelo maior que a faixa do aparelho, lendo as camadas do OPFS a cada decisão.
+1. Por enquanto só há o Laya (ADR 0011), e os dois cabem no perfil do iPhone emulado (900 e 270 MB contra 1.664 MiB). Então meça o modo com o próprio Laya forçado a uma faixa menor (por exemplo, um teto de 400 MB de GPU): janela residente de 2 ou 3 fatias de camadas, criada uma vez; as camadas lidas do OPFS (A-02, sync access handles no worker) a cada passada, com buffer duplo e vários submits por passada.
+2. Meça vazão e latência no Chrome do computador (Intel UHD e RTX 4070), no Chromium do emulador e sob o perfil do iPhone emulado, contra o mesmo modelo inteiro na GPU; paridade igual.
+3. Decida na ADR: se o p50 ficar ≤ 10× o do modelo inteiro na GPU [ALVO], o modo entra, só com preference: "capability"; senão, acima da faixa availability() responde "unavailable".
+```
+
+**Validação:** vazão e latência medidas contra o modelo inteiro na GPU · paridade igual · ADR com a decisão.
+
+<!-- prompt:C-08 -->
+#### `C-08` — Modelos maiores pela API padrão
+
+```text
+Atividade C-08 do ROADMAP.md: a escolha do modelo pela preference, dentro da faixa do aparelho.
+1. A faixa: o orçamento de memória do aparelho (C-01: o teto medido no iPhone; no Android e no computador, o que o adaptador e o navegador permitem), sem nunca sondar alocando no iOS. pickTier (packages/core/src/catalog.js) passa a filtrar pela faixa, além de licença, idiomas e download.
+2. preference: "capability" escolhe o maior modelo da faixa; "speed", o menor que cumpre o alvo de latência; "auto", o que já está no aparelho. availability() = "available" só com a faixa verificada no OPFS (A-02).
+3. Queda segura: um marcador gravado antes da carga; se a aba morrer na carga, a página seguinte desce de faixa sozinha (marcador e reload), como na A-04. Nenhum nome de modelo na superfície da API.
+4. Teste no Chrome do computador, no Chromium do emulador e sob o perfil do iPhone emulado: o mesmo código de aplicação usa o modelo maior só trocando preference.
+```
+
+**Validação:** a faixa filtra a escolha · `"available"` só com a faixa no OPFS · a queda na carga desce de faixa na página seguinte · nenhum nome de modelo na superfície.
+
 <!-- prompt:C-09 -->
 #### `C-09` — Avaliação em português e calibração
 
@@ -996,6 +1023,8 @@ Atividade C-09 do ROADMAP.md: medir a qualidade das decisões em português, ant
 <!-- prompt:C-02 -->
 #### `C-02` — Escada ModernBERT no motor
 
+**Cancelada pelo dono em 2026-12-01** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)): por enquanto, só o Laya. O prompt fica como registro.
+
 ```text
 Atividade C-02 do ROADMAP.md: os checkpoints de decisão da família que o motor já executa, cada um com a sua cabeça e a sua calibração.
 1. Para cada candidato da tabela da trilha C nesta família — TS-Ettin 32M, 68M e 150M, TS-moBERTo-150M e, conforme a licença e o formato da cabeça, tasksource-decider-nano e Elfsong/jev-ettin-150m-v16 —: leia na fonte a licença, o config.json e o código de referência (dinah.py ou equivalente); fixe a revisão e o SHA-256 de cada arquivo em models/catalog.json; diga se a cabeça é a do TS-Ettin (scorer sobre os [OPT]) ou outra, e não porte o que não tiver referência executável.
@@ -1006,6 +1035,46 @@ Entregável: entradas no catálogo, conversões, fixtures e uma seção do relat
 ```
 
 **Validação:** cada modelo com revisão, hashes e licença lida na fonte · paridade nas tolerâncias de G1, no CPU e no WebGPU · nenhuma dimensão fixa nos shaders · medidas por modelo no perfil emulado, com o ambiente declarado.
+
+<!-- prompt:C-03 -->
+#### `C-03` — Fatias, embeddings fora da GPU e máscara no kernel
+
+```text
+(Feito em 2026-12-01: docs/reports/laya-no-navegador.md, seção 8.) Atividade C-03 do ROADMAP.md: o Laya com a memória de GPU do backbone, não da tabela de embeddings (por enquanto, só o Laya: ADR 0011).
+1. Já feito com o Laya (docs/reports/laya-no-navegador.md): matrizes, cabeça e tabela divididas no tamanho do binding concedido; máscara de janela no kernel; 8.192 tokens sem máscara densa.
+2. A tabela de embeddings fora da GPU: no host (ou no OPFS, com a A-02), só as linhas dos tokens de cada sequência sobem, por sequência, para o kernel de embedding + LayerNorm; a tabela continua conferida bloco a bloco pelo manifesto ao carregar. Meça o ganho no laya-multilingual (393 MB de tabela em F16) e o custo por decisão.
+3. Rode a paridade do Laya (packages/engine/test/laya.webgpu.js) com o binding padrão de 128 MiB e com o máximo do adaptador; meça sob o perfil do iPhone emulado (ADR 0007).
+```
+
+**Validação:** paridade do Laya igual nos dois limites de binding · memória de GPU do modelo ≤ backbone + ativações · entrada de 8.192 tokens sem máscara densa · medido sob o perfil do iPhone.
+
+<!-- prompt:C-04 -->
+#### `C-04` — Laya no fork
+
+```text
+Atividade C-04 do ROADMAP.md: o Laya inteiro no navegador. O inglês já roda (docs/reports/laya-no-navegador.md); falta o resto.
+1. (Feito em 2026-12-01.) laya-multilingual no catálogo, no oráculo (tools/reference/laya.py --model laya-multilingual), no motor (tabela de embeddings em partes, LayerNorm para H/4 que não é potência de dois) e na biblioteca (escolha do modelo pelos idiomas de expectedInputs).
+2. (Medido em 2026-12-01: fora do orçamento — Δp até 0,24 no inglês e 0,08 no multilíngue, top-1 de 98,2% e 98,5%; o suporte a 8 bits ficou no motor e no conversor, e a biblioteca segue só com o F16; ver o relatório, seção 7.) q8 na GPU para os dois: embeddings e matrizes em 8 bits com escala por bloco, dentro da tolerância de variante (Δp ≤ 0,03, top-1 ≥ 99%), com tools/convert/; o artefato convertido precisa de hospedagem (o site do GitHub Pages não leva arquivos de mais de 100 MB).
+3. (Feito em 2026-12-01.) Meça os dois no Chrome de desktop (Intel UHD e RTX 4070), no Chromium do emulador Android e no perfil do iPhone emulado (ADR 0007): carga, latência por decisão (1 s é referência, não portão), memória e sessões seguidas.
+4. Atualize o relatório e o catálogo; avaliação em português com a C-09, quando o gabarito existir.
+```
+
+**Validação:** laya-multilingual com paridade no motor e no navegador · q8 dentro da tolerância de variante · medidas no desktop, no emulador Android e no perfil do iPhone · relatório atualizado.
+
+<!-- prompt:C-06 -->
+#### `C-06` — LFM3 e decodificadores de passada única
+
+**Cancelada pelo dono em 2026-12-01** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)): o LFM3-1.7B é um LLM, e o projeto não roda LLMs agora. O prompt fica como registro.
+
+```text
+Atividade C-06 do ROADMAP.md: o LFM3 no navegador, pelo mesmo motor e pela mesma API (regra máxima do dono, ADR 0011).
+1. Leia na fonte e registre no catálogo: o repositório do LFM3-1.7B no Hugging Face (revisão, arquivos, SHA-256), o cartão, a arquitetura (camadas de convolução curta com porta, atenção com janela e global, normalização, ativação, RoPE, vocabulário) e a licença (LFM Open License v1.0: classifique a categoria; se não for permissiva, a política padrão da biblioteca exige aceite explícito da aplicação).
+2. Defina como o decodificador decide: a pontuação das opções pela saída do modelo, como o backend language_model do Chrome (probabilidade de cada rótulo ou primeiro token, com o modelo de prompt do Chrome lido na fonte). Escreva o oráculo em tools/reference/ (transformers, FP32) e as fixtures sobre o corpus da P-04.
+3. Divida em atividades menores antes de codar (registre no roadmap): kernels de convolução curta com porta, atenção causal com janela, decodificador e cache, pesos de 4 bits desquantizados no kernel, pontuação de opções. Cada uma com teste de paridade contra o oráculo.
+4. Meça no Chrome de desktop e no Chromium do emulador Android: carga, latência por decisão (1 s é referência, não portão), memória.
+```
+
+**Validação:** revisão, hashes e licença no catálogo · oráculo e fixtures · paridade do motor nas tolerâncias da variante · medido no desktop e no emulador Android · relatório publicado.
 
 ### M2 — desbloqueadas pelo G1 ([ADR 0009](docs/adr/0009-g1-seguir.md))
 
@@ -1027,7 +1096,7 @@ Tudo roda nesta máquina (Acer): Chrome no Windows, emulador Android, perfil do 
 #### `A-02` — Cache OPFS e integridade
 
 ```text
-Atividade A-02 do ROADMAP.md: o armazenamento local de modelos de produção.
+(Feito em 2026-12-01: docs/reports/armazenamento-local.md.) Atividade A-02 do ROADMAP.md: o armazenamento local de modelos de produção.
 1. Parta de packages/core/src/store.js (Cache Storage, leitura que retoma do mesmo byte, conferência por SHA-256): troque o armazenamento principal por OPFS, com download em blocos retomável por Range, hash por bloco contra o manifesto (o mesmo da K-03), nomes versionados por SHA-256, quota checada antes (navigator.storage.estimate) com erro tipado, e navigator.storage.persist() pedido no primeiro download.
 2. Sem OPFS, caia para a rede (ou para o Cache Storage de hoje) sem travar; o arquivo nunca fica inteiro na memória do JS.
 3. A remoção do armazenamento pelo Safari depois de 7 dias sem interação [REPORTADO]: detecte (o marcador some) e refaça o download sem erro para a aplicação.
@@ -1035,6 +1104,44 @@ Atividade A-02 do ROADMAP.md: o armazenamento local de modelos de produção.
 ```
 
 **Validação:** segunda visita com zero bytes de rede para os pesos · download interrompido retoma · corrompido detectado e refeito · quota insuficiente com erro tipado · o arquivo nunca inteiro na memória do JS · sem OPFS, cai para a rede sem travar · a remoção pelo Safari é detectada e refeita.
+
+<!-- prompt:A-04 -->
+#### `A-04` — Recuperação de falhas
+
+```text
+Atividade A-04 do ROADMAP.md: a biblioteca se recupera das falhas do navegador sem a aplicação perceber, como o Chrome.
+1. device.lost: o modelo marcado como perdido (já existe em engine-host.js) volta na decisão seguinte, do armazenamento local (A-02), sem rede, em ≤ 1 s [ALVO]; teste forçando a perda (GPUDevice.destroy()) no Dawn e no Canary.
+2. Falta de memória: um erro de escopo out-of-memory na carga (o motor já o captura) faz a sessão descer um degrau (o modelo menor que cobre os idiomas) em vez de falhar; a aba morta durante a carga (iPhone) deixa um marcador gravado antes da carga, e a página seguinte desce um degrau sozinha.
+3. Aba em segundo plano: decisões pedidas com a aba oculta esperam ou rodam sem travar; nada vaza.
+4. Testes de injeção de falha na CI (perda de dispositivo e OOM simulados, com o backend falso e com o Dawn); medidas no Canary e no Chromium do emulador (ADR 0007).
+```
+
+**Validação:** perda forçada → decisão seguinte em ≤ 1 s, sem rede · OOM simulado → um degrau abaixo, sem falha · marcador de aba morta → a página seguinte desce sozinha · testes de injeção na CI.
+
+<!-- prompt:A-08 -->
+#### `A-08` — SDK npm alpha
+
+```text
+Atividade A-08 do ROADMAP.md: @som-web/core publicável como alpha.
+1. Pacote ESM tipado (types/), com o worker do motor resolvido por new URL(..., import.meta.url) para os bundlers; exemplos em examples/ (vanilla e React) cujo início rápido é só a Decisions API, o mesmo código do nativo.
+2. Funciona em Vite, webpack e Next (cliente): um teste por bundler na CI, construindo o exemplo e abrindo-o no Chromium da CI.
+3. Orçamento de bundle verificado na CI; publicação com proveniência (npm publish --provenance) por um workflow com o token num Environment.
+4. Publicar é falar fora do repositório: a publicação no npm e o token ficam com o dono; o PR deixa o pacote pronto e o workflow, sem publicar.
+```
+
+**Validação:** exemplos vanilla e React com só a Decisions API · Vite, webpack e Next (cliente) na CI · orçamento de bundle na CI · workflow de publicação com proveniência, pronto para o token do dono.
+
+<!-- prompt:A-09 -->
+#### `A-09` — Modelo de ameaças
+
+```text
+Atividade A-09 do ROADMAP.md: o modelo de ameaças da biblioteca e o guia de segurança de quem a usa.
+1. Ameaças e defesas, cada uma com o teste ou o relatório que a prova: pesos adulterados (SHA-256 bloco a bloco, A-02), catálogo trocado (HTTPS e o SHA-256 de cada arquivo), entrada maliciosa (dado, nunca instrução), o armazenamento compartilhado entre sites (A-11: só o hash público dos pesos), o marcador de queda (A-04) e a cadeia de suprimentos (lockfile, ações fixadas por SHA, proveniência do npm).
+2. Guia de CSP, COOP e COEP para a aplicação: o worker (worker-src), os modelos (connect-src do catálogo), sem unsafe-eval nem WebAssembly; o exemplo vanilla rodando sob uma CSP estrita, no teste dos bundlers.
+3. Auditoria das dependências na CI (npm audit sobre o lockfile; npm audit signatures para a proveniência); SECURITY.md revisto.
+```
+
+**Validação:** `docs/guides/security.md` com as ameaças, as defesas e as provas · o exemplo decide sob uma CSP estrita · auditoria das dependências na CI · `SECURITY.md` revisto.
 
 <!-- prompt:A-06 -->
 #### `A-06` — Formato de pesos v1
@@ -1048,6 +1155,19 @@ Atividade A-06 do ROADMAP.md: o formato de pesos v1, especificado, com conversor
 ```
 
 **Validação:** RFC-0002 e especificação publicadas · vetores de conformidade publicados · o leitor independente em Python aprova os vetores só com a especificação · 1 h de fuzzing sem exceção não tratada · paridade do motor inalterada com o formato novo.
+
+<!-- prompt:A-11 -->
+#### `A-11` — Armazenamento compartilhado entre sites
+
+```text
+(Feito em 2026-12-01: docs/reports/armazenamento-compartilhado.md.) Atividade A-11 do ROADMAP.md: o primeiro site que baixa um modelo serve os outros (pedido do dono, ADR 0012).
+1. Leia o estado da Cross-Origin Storage na data do trabalho: o explainer (github.com/WICG/cross-origin-storage), o Chromium (chromestatus 5163371507875840) e o polyfill (github.com/web-ai-community/cross-origin-storage-extension); registre o que mudou desde 2026-12-01.
+2. Em packages/core, antes do armazenamento da origem: se navigator.crossOriginStorage existir, getFileHandle({ algorithm: 'SHA-256', value: <sha256 do catálogo> }) para cada arquivo do modelo; achou → o arquivo vem dali, e os pesos ainda passam pelo manifesto bloco a bloco; NotFoundError ou qualquer recusa → o caminho de sempre (A-02), sem esperar mais que um limite curto. Depois de um download conferido, grave com { create: true, origins: '*' }, dentro da ativação do usuário que o download já exige.
+3. Teste com o polyfill no Chrome Canary desta máquina: dois sites em origens diferentes (duas portas do servidor de bancada); o segundo carrega o Laya sem bytes de rede para os pesos (Resource Timing); sem o polyfill, nada muda.
+4. Documente em packages/core/README.md e em docs/reports/armazenamento-compartilhado.md: a ordem de busca, a privacidade (nenhum identificador novo; uma recusa parece um "não encontrado") e o que depende dos navegadores.
+```
+
+**Validação:** com o polyfill, o segundo site não baixa os pesos · sem a API, o comportamento de sempre, sem erro · pesos do armazenamento compartilhado conferidos bloco a bloco · relatório publicado.
 
 <!-- prompt:A-05 -->
 #### `A-05` — Matriz de navegadores
@@ -1066,6 +1186,8 @@ Atividade A-05 do ROADMAP.md: a matriz de navegadores da biblioteca.
 
 <!-- prompt:DC-01 -->
 #### `DC-01` — Bifurcação: que família mais forte portar
+
+**Decidida pelo dono em 2026-11-30 e corrigida em 2026-12-01** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)): só modelos System One e, por enquanto, só o Laya; o LFM3 que ele tinha em vista é o d1-Omni-2B, um modelo de decisão, e fica para depois. O prompt abaixo fica como registro do processo.
 
 ```text
 Bifurcação DC-01 do ROADMAP.md: que família de modelos mais fortes portar para o fork?
@@ -1201,7 +1323,7 @@ Cada decisão vira uma ADR em `docs/adr/` quando a atividade correspondente come
 | `P-13` | **Demo pública** — página estática com editor de estado, pergunta e opções, escrita só com a Decisions API, sobre o `DecisionModel` da biblioteca | `P-10`, `K-05`, `L-02` | `examples/decision-demo/` (GitHub Pages) | zero requisições de rede durante `decide()`, verificado por teste; pesos conferidos por hash; avisos de privacidade e de licença do modelo; abre no iPhone (0 requisições na página e no worker em 20 decisões, com um `create()` novo no meio, no Chrome Canary do Windows; abre e decide no Chromium do emulador Android; iPhone real **não medido** — ADR 0007; publicada pela CI em <https://frederico-kluser.github.io/som-webcore/>, os pesos convertidos na CI; [README](examples/decision-demo/README.md)) | S | feito |
 | `P-14` | **Medição e relatório da PoC** — motor e baseline no iPhone (laboratório), no Chrome do Mac (Metal), num Windows com GPU NVIDIA (D3D12) e, se houver aparelho, num Android com WebGPU | `P-12`, `P-13` | `docs/reports/poc-v0.1.0.md`, `bench/results/*.json` | dados brutos publicados, ambiente declarado, todo número rotulado; conclusão explícita contra cada critério de G1 (Chrome estável 158 e Canary 160 no Windows, Intel UHD e RTX 4070; emulador Android; perfil do iPhone emulado; iPhone, Mac e Android real **não medidos** — ADR 0007; todos os critérios medidos cumprem, e a regra de seguir com folga: p50 de 0,19× a 0,36× o do ONNX Runtime WebGPU, código de 1,8%; [relatório](docs/reports/poc-v0.1.0.md)) | M | feito |
 | `G1` | **Portão G1** — seguir, iterar ou pivotar | `P-14` | ADR com a decisão | critérios de [G1](#g1) (**seguir**, decidido por delegação do dono: p50 de 0,19× a 0,36× o do ONNX Runtime WebGPU, código de 1,8%, paridade fechada; iPhone, Mac e Android real não medidos — [ADR 0009](docs/adr/0009-g1-seguir.md)) | — | feito |
-| `P-15` | **Release v0.1.0** — primeira tag do runtime | `G1` | tag `v0.1.0`, notas de release, demo publicada | gate de release verde; changelog gerado; estado do README atualizado | S | a fazer |
+| `P-15` | **Release v0.1.0** — primeira tag do runtime; **feita em 2026-12-01** ([release](https://github.com/frederico-kluser/som-webcore/releases/tag/v0.1.0)): o `DecisionModel` com o TS-Ettin-17M e o Laya, com paridade | `G1` | tag `v0.1.0`, notas de release, demo publicada | gate de release verde; changelog gerado; estado do README atualizado | S | feito |
 
 <!-- dag:begin:M1 -->
 ```mermaid
@@ -1230,7 +1352,7 @@ flowchart LR
     P13["P-13 · Demo pública"]:::done
     P14["P-14 · Medição e relatório da PoC"]:::done
     G1{{"G1 · seguir, iterar ou pivotar"}}:::gate
-    P15["P-15 · Release v0.1.0"]:::todo
+    P15["P-15 · Release v0.1.0"]:::done
     GT -.-> P01
     GT -.-> P02
     GT -.-> P03
@@ -1379,15 +1501,15 @@ Três leituras guiam a ordem **[REPORTADO]**. O salto que importa é de encoder 
 | ID | Atividade | Depende de | Entregável | Critério de aceite | Tam. | Estado |
 |---|---|---|---|---|:---:|---|
 | `C-01` | **Orçamento de memória por aparelho** — medir, pelo laboratório, quanto uma página aloca (GPU e host) antes de falhar, a vazão do OPFS e do `writeBuffer`, e quantas memórias Wasm cabem num processo; antes, arrumar o laboratório para não confundir as duas falhas do iPhone ([análise forense](docs/reports/forense-iphone-2026-11-22.md)) | `GT` | perfil `memoria` do laboratório, `docs/reports/orcamento-memoria.md` | iPhone e desktop medidos — e um Android, se houver aparelho; por aparelho: maior alocação de GPU e de host que funcionou, ponto de queda registrado por marcador, vazão de leitura do OPFS, de `writeBuffer` e de ponta a ponta com 1 GiB, limites do adaptador; o limite das memórias Wasm decidido (contagem ou bytes; o que devolve as vagas); a causa das quedas de 2026-11-22 (`JetsamEvent` ou queda); a tabela de faixas por classe de aparelho, com margem | M | feito |
-| `C-09` | **Avaliação em português e calibração** — um conjunto de decisões tipadas em pt-BR, com gabarito, para medir a qualidade e o ECE dos candidatos na implementação de referência, antes de portar | `GT` | `tools/eval-ptbr/`, `docs/reports/avaliacao-ptbr.md` | ≥ 300 decisões em pt-BR com gabarito, nos três tipos, com licença declarada; acurácia e ECE de cada candidato da escada e da `DC-01`; temperaturas por tipo e número de opções ajustadas e publicadas | M | a fazer |
-| `C-02` | **Escada ModernBERT no fork** — os checkpoints de decisão da família que o fork já executa, cada um com a sua cabeça e a sua calibração: TS-Ettin 32M, 68M e 150M, TS-moBERTo-150M e, conforme licença e cabeça, tasksource-decider-nano e jev-ettin-150m-v16 | `K-04`, `P-04` | entradas no catálogo, conversões e fixtures por modelo | paridade em cada modelo, nas tolerâncias de G1; nenhuma dimensão fixa nos shaders; cada um medido no iPhone pelo laboratório: latência, memória e 10 sessões seguidas sem `Out of memory` | L | a fazer |
-| `C-03` | **Fatias, embeddings fora da GPU e máscara no kernel** — tensores divididos no tamanho do binding concedido; tabela de embeddings no host ou no OPFS, com só as linhas ativas subindo; máscara de janela calculada no kernel | `C-02`, `C-01` | gestor de memória em `packages/engine` | o 150M roda com binding de 128 MiB e com o máximo do adaptador, com a mesma paridade; memória de GPU do modelo ≤ backbone + ativações; entrada de 8.192 tokens sem máscara densa; no iPhone, o maior modelo dentro da faixa medida na `C-01` | L | a fazer |
-| `DC-01` | **Bifurcação DC-01** — que família de modelos mais fortes portar para o fork? | `G1`, `C-01`, `C-02`, `C-09` | ADR com a decisão | [consulta ao usuário](#bifurcacoes) feita e respondida | — | a fazer |
-| `C-04` | **Laya no fork** — Laya em inglês e laya-multilingual (mmBERT, vocabulário de 256 mil), com a cabeça de marcadores `[MASK]`, a calibração por tipo e os embeddings fora da GPU | `DC-01` (se Laya), `C-03` | entradas no catálogo, cabeça e fixtures | paridade com a referência do Laya, na tolerância da variante; q8 na GPU; português no corpus de paridade e na avaliação da `C-09`; medido no iPhone | L | a fazer |
-| `C-05` | **Backend de embeddings como o do Chrome** — EmbeddingGemma como bi-encoder (opções codificadas uma vez no `create()`) e o algoritmo do backend `embedding_gemma_v1`: centróide ponderado, norma RMS e softmax com T = 0,05 | `DC-01` (se EmbeddingGemma), `C-03` | backend de embeddings em `packages/engine` | concordância com o `DecisionModel` nativo do Chrome e com o MediaPipe Decision Maker, no mesmo corpus, medida e publicada — sem prometer probabilidades iguais, porque a quantização difere; licença do peso declarada no catálogo | L | a fazer |
-| `C-06` | **Decodificadores de passada única** — arquitetura Qwen3.5 no fork (atenção causal, GQA, RMSNorm, SwiGLU) com a cabeça de cada família, pesos q4 desquantizados no kernel e exportação calibrada | `DC-01` (se decodificador), `C-03` | backend de decodificador em `packages/engine`, exportações no catálogo | paridade com a referência do modelo escolhido, na tolerância da variante; pico de memória dentro da faixa medida na `C-01`; medido no iPhone; dividida em atividades menores antes de começar | XL | a fazer |
+| `C-09` | **Avaliação em português e calibração** — **em curso** ([relatório](docs/reports/avaliacao-ptbr.md)): 311 decisões tipadas em pt-BR, em quatro temas, com gabarito; o Laya multilíngue acerta 65,3% (IC 95%: 59,8–70,4%), 9,6 pontos a mais que o Laya em inglês nos mesmos itens (McNemar, p = 0,006), e as temperaturas por tipo e número de opções baixam o ECE de 0,152 para 0,064 em validação cruzada; **falta a revisão do gabarito pelo dono**; um conjunto de decisões tipadas em pt-BR, com gabarito, para medir a qualidade e o ECE dos candidatos na implementação de referência, antes de portar | `GT` | `tools/eval-ptbr/`, `docs/reports/avaliacao-ptbr.md` | ≥ 300 decisões em pt-BR com gabarito, nos três tipos, com licença declarada; acurácia e ECE de cada candidato da escada e da `DC-01`; temperaturas por tipo e número de opções ajustadas e publicadas | M | em curso |
+| `C-02` | **Escada ModernBERT no fork** — **cancelada pelo dono em 2026-12-01: por enquanto, só o Laya** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)). O plano eram os checkpoints de decisão da família que o fork já executa, cada um com a sua cabeça e a sua calibração: TS-Ettin 32M, 68M e 150M, TS-moBERTo-150M e, conforme licença e cabeça, tasksource-decider-nano e jev-ettin-150m-v16 | `K-04`, `P-04` | entradas no catálogo, conversões e fixtures por modelo | paridade em cada modelo, nas tolerâncias de G1; nenhuma dimensão fixa nos shaders; cada um medido no iPhone pelo laboratório: latência, memória e 10 sessões seguidas sem `Out of memory` | L | descartada |
+| `C-03` | **Fatias, embeddings fora da GPU e máscara no kernel** — **feito em 2026-12-01** ([relatório do Laya, seção 8](docs/reports/laya-no-navegador.md)): com o OPFS, a tabela de embeddings dos dois Laya fica fora da GPU (multilíngue: 662 → 269,5 MB de pico), com a paridade igual nos dois limites de binding e 8.192 tokens sem máscara densa; antes, matrizes, cabeça e tabela de embeddings divididas no tamanho do binding concedido, máscara de janela calculada no kernel e 8.192 tokens sem máscara densa; falta o resto: tensores divididos no tamanho do binding concedido; tabela de embeddings no host ou no OPFS, com só as linhas ativas subindo; máscara de janela calculada no kernel | `C-02`, `C-01` | gestor de memória em `packages/engine` | o Laya roda com binding de 128 MiB e com o máximo do adaptador, com a mesma paridade; memória de GPU do modelo ≤ backbone + ativações; entrada de 8.192 tokens sem máscara densa; no iPhone, o maior modelo dentro da faixa medida na `C-01` | L | feito |
+| `DC-01` | **Bifurcação DC-01** — que família de modelos mais fortes portar para o fork? | `G1`, `C-01` | [ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md) | [consulta ao usuário](#bifurcacoes) feita e respondida: o dono escolheu o Laya e o LFM3 em 2026-11-30 e corrigiu em 2026-12-01 — só modelos System One e, por enquanto, só o Laya (do LFM3, o d1-Omni-2B, depois) —, sem esperar a `C-02` e a `C-09`, que seguem, mas não decidem mais a família | — | feito |
+| `C-04` | **Laya no fork** — o Laya em inglês e o **laya-multilingual** (mmBERT-base, vocabulário de 256 mil, 100+ idiomas) **já rodam no motor e no navegador, com paridade**, e a biblioteca escolhe o multilíngue quando o português (ou outro idioma) é pedido ([relatório](docs/reports/laya-no-navegador.md)); o q8 na GPU foi medido e ficou fora do orçamento de variante (Δp até 0,24; [relatório, seção 7](docs/reports/laya-no-navegador.md)), e a biblioteca segue só com o F16 — o 8 bits calibrado passou para a `A-07`; os dois Laya foram medidos no Chrome do computador (Intel UHD e RTX 4070), no Chromium do emulador Android e sob o perfil do iPhone emulado (pico de GPU de 900 e 662 MB, abaixo do teto de 1.664 MiB), sempre com paridade; **feito em 2026-12-01**, com a `C-03` | `DC-01` (se Laya), `C-03` | entradas no catálogo, cabeça e fixtures | paridade com a referência do Laya, na tolerância da variante; q8 na GPU (medido fora do orçamento: passou para a `A-07`); português no corpus de paridade e na avaliação da `C-09`; medido no perfil do iPhone | L | feito |
+| `C-05` | **Backend de embeddings como o do Chrome** — **cancelada pelo dono em 2026-12-01: por enquanto, só o Laya** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)). O plano era o EmbeddingGemma como bi-encoder (opções codificadas uma vez no `create()`) e o algoritmo do backend `embedding_gemma_v1`: centróide ponderado, norma RMS e softmax com T = 0,05 | `DC-01` (se EmbeddingGemma), `C-03` | backend de embeddings em `packages/engine` | concordância com o `DecisionModel` nativo do Chrome e com o MediaPipe Decision Maker, no mesmo corpus, medida e publicada — sem prometer probabilidades iguais, porque a quantização difere; licença do peso declarada no catálogo | L | descartada |
+| `C-06` | **LFM3 e decodificadores de passada única** — **cancelada pelo dono em 2026-12-01: só modelos System One, nada de LLM; do LFM3, o que ele quer é o d1-Omni-2B, um modelo de decisão, e não agora** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)). O plano era o **LFM3-1.7B** da Liquid AI, lido como o pedido do dono (decodificador híbrido: convoluções curtas com porta, atenção com janela e atenção global; vocabulário de 128 mil; ~1 GB em 4 bits **[REPORTADO]**), com a pontuação das opções pela saída do modelo, como o backend `language_model` do Chrome; pesos de 4 bits desquantizados no kernel; depois, outros decodificadores | `DC-01` (se decodificador), `C-03` | backend de decodificador em `packages/engine`, exportações no catálogo | paridade com a referência do modelo, na tolerância da variante; licença (LFM Open License v1.0) lida na fonte e classificada no catálogo; medido no computador e no Chromium do Android; dividida em atividades menores antes de começar | XL | descartada |
 | `C-07` | **Execução fora do núcleo** — investigação de prazo fixo: ler as camadas do OPFS a cada decisão, para modelos maiores que a faixa — no iPhone, a única forma de passar do teto da aba; janela residente de 2 ou 3 fatias criada uma vez, vários submits por passada, buffer duplo e decisões em lote ([pesquisa sobre o limite da aba](research/04-streaming-de-pesos-e-o-limite-da-aba.md)) | `C-03`, `A-02` | relatório e ADR; o modo, se compensar | vazão e latência medidas no iPhone e no desktop; se um modelo com o dobro da faixa ficar com p50 ≤ 10× o do mesmo modelo inteiro na GPU **[ALVO]**, o modo entra, só com `preference: "capability"`; senão, a ADR registra que, acima da faixa, `availability()` responde `"unavailable"` | M | a fazer |
-| `C-08` | **Modelos maiores pela API padrão** — `preference: "capability"` escolhe o maior modelo que cabe na faixa do aparelho e na política de licenças; `"speed"`, o menor que cumpre o alvo; `availability()`, download com `monitor` para o OPFS e queda segura de faixa | `C-03`, `K-05`, `C-01` | seletor de faixa e modelos baixáveis em `packages/core` | o mesmo código de aplicação usa o modelo maior só trocando `preference`; `"available"` = faixa verificada no OPFS; nunca passa da faixa; depois de uma queda na carga, a página seguinte desce de faixa sozinha (marcador e `reload`); nunca sonda alocando no iOS; nenhum nome próprio na superfície | M | a fazer |
+| `C-08` | **Modelos maiores pela API padrão** — **feito em 2026-12-01** ([relatório](docs/reports/faixa-do-aparelho.md)): o que cada modelo ocupa na GPU, calculado pelos planos do motor e conferido byte a byte (Dawn e navegador); a faixa do aparelho sem alocar (iOS 400 MiB, Android ¼ e computador ½ do `deviceMemory`, ou `memoryBudgetBytes`); com `"capability"`, o Laya em inglês no Canary e no emulador e o multilíngue sob o perfil do iPhone, com o limite de tokens que a faixa deixa; `preference: "capability"` escolhe o maior modelo que cabe na faixa do aparelho e na política de licenças; `"speed"`, o menor que cumpre o alvo; `availability()`, download com `monitor` para o OPFS e queda segura de faixa | `C-03`, `K-05`, `C-01` | seletor de faixa e modelos baixáveis em `packages/core` | o mesmo código de aplicação usa o modelo maior só trocando `preference`; `"available"` = faixa verificada no OPFS; nunca passa da faixa; depois de uma queda na carga, a página seguinte desce de faixa sozinha (marcador e `reload`); nunca sonda alocando no iOS; nenhum nome próprio na superfície | M | feito |
 | `C-10` | **Relatório de capacidade** — o modelo mais forte que cada classe de aparelho roda, com paridade, qualidade em pt-BR, memória e latência | `C-04`, `C-05`, `C-06`, `C-07`, `C-08`, `C-09` | `docs/reports/capacidade.md`, `bench/results/` | por aparelho medido: modelos que rodam, pico de memória, p50 e p95, sessões seguidas sem `Out of memory`, acurácia e ECE em pt-BR; o que não roda e por quê; todo número rotulado | M | a fazer |
 
 <!-- dag:begin:C -->
@@ -1400,14 +1522,14 @@ flowchart LR
     G1(["G1"]):::ext
     A02(["A-02"]):::ext
     C01["C-01 · Orçamento de memória por aparelho"]:::done
-    C09["C-09 · Avaliação em português e calibração"]:::todo
-    C02["C-02 · Escada ModernBERT no fork"]:::todo
-    C03["C-03 · Fatias, embeddings fora da GPU e máscara no kernel"]:::todo
-    C08["C-08 · Modelos maiores pela API padrão"]:::todo
+    C09["C-09 · Avaliação em português e calibração"]:::doing
+    C02["C-02 · Escada ModernBERT no fork"]:::off
+    C03["C-03 · Fatias, embeddings fora da GPU e máscara no kernel"]:::done
+    C08["C-08 · Modelos maiores pela API padrão"]:::done
     DC01{"DC-01 · que família de modelos mais fortes portar para o fork?"}:::fork
-    C04["C-04 · Laya no fork"]:::opt
-    C05["C-05 · Backend de embeddings como o do Chrome"]:::opt
-    C06["C-06 · Decodificadores de passada única"]:::opt
+    C04["C-04 · Laya no fork"]:::done
+    C05["C-05 · Backend de embeddings como o do Chrome"]:::off
+    C06["C-06 · LFM3 e decodificadores de passada única"]:::off
     C07["C-07 · Execução fora do núcleo"]:::todo
     C10["C-10 · Relatório de capacidade"]:::todo
     GT -.-> C01
@@ -1421,8 +1543,6 @@ flowchart LR
     C01 --> C08
     G1 -.-> DC01
     C01 --> DC01
-    C02 --> DC01
-    C09 --> DC01
     DC01 -.->|"se Laya"| C04
     C03 --> C04
     DC01 -.->|"se EmbeddingGemma"| C05
@@ -1469,15 +1589,16 @@ flowchart LR
 |---|---|---|---|---|:---:|---|
 | `DA-01` | **Bifurcação DA-01** — o que fazer onde não há WebGPU? | `G1` | ADR com a decisão | [consulta ao usuário](#bifurcacoes) feita e respondida (ramo **(d)**: sem WebGPU, `availability()` responde `"unavailable"`; decidido por delegação do dono — [ADR 0010](docs/adr/0010-da-01-sem-webgpu.md)) | — | feito |
 | `A-01` | **Ciclo de vida no Worker** — fila, cancelamento por `signal` (`AbortSignal`), `destroy()` e liberação por ociosidade, como no Chrome | `G1` | `packages/core` | 10.000 decisões sem crescimento de memória (heap JS e bytes de GPU); cancelar libera os recursos; nenhuma tarefa longa (> 50 ms) na thread principal atribuível à biblioteca; nenhum nome fora da Decisions API na superfície (10.000 decisões no Chrome Canary e no Chromium do emulador Android: bytes de GPU, buffers e bind groups constantes, heap sem tendência, 0 tarefas longas; cancelamento na fila e em curso testado; [relatório](docs/reports/ciclo-de-vida.md)) | M | feito |
-| `A-02` | **Cache OPFS e integridade** — download em blocos e retomável (`Range`), hash por bloco, nomes versionados, quota e `navigator.storage.persist()` | `G1` | módulo de cache em `packages/core` | segunda visita com zero bytes de rede para pesos; download interrompido retoma; arquivo corrompido é detectado e refeito; quota insuficiente gera erro tipado; o arquivo nunca fica inteiro na memória do JS; sem OPFS, cai para a rede sem travar; a remoção do armazenamento pelo Safari depois de 7 dias sem interação **[REPORTADO]** é detectada e refeita sem erro | L | a fazer |
+| `A-02` | **Cache OPFS e integridade** — **feito em 2026-12-01** ([relatório](docs/reports/armazenamento-local.md)): OPFS com partes de 128 MiB nomeadas pela SHA-256, blocos conferidos no download, retomada medida no Canary (171,5 MB em vez de 842,6 depois de matar o navegador) e segunda visita sem rede no Canary, no emulador e no Firefox; download em blocos e retomável (`Range`), hash por bloco, nomes versionados, quota e `navigator.storage.persist()` | `G1` | módulo de cache em `packages/core` | segunda visita com zero bytes de rede para pesos; download interrompido retoma; arquivo corrompido é detectado e refeito; quota insuficiente gera erro tipado; o arquivo nunca fica inteiro na memória do JS; sem OPFS, cai para a rede sem travar; a remoção do armazenamento pelo Safari depois de 7 dias sem interação **[REPORTADO]** é detectada e refeita sem erro | L | feito |
 | `A-03` | **Caminho sem WebGPU** — o ramo escolhido na `DA-01` | `DA-01` | backend escolhido, em `packages/engine` | mesmo contrato e mesmas respostas, na tolerância da variante; seleção automática na ausência de WebGPU; latência medida e publicada — alvo inicial **[ALVO]**: p50 ≤ 150 ms (17M, 128 tokens, 1 thread, notebook de referência); no iPhone, 20 sessões seguidas sem `Out of memory` (substituída pela [ADR 0010](docs/adr/0010-da-01-sem-webgpu.md): a `DA-01` escolheu o ramo (d), sem caminho alternativo) | L | descartada |
-| `A-04` | **Recuperação de falhas** — `device.lost`, falta de memória (erro de escopo e aba morta) e aba em segundo plano | `A-01`, `A-02` | taxonomia de erros implementada | perda de dispositivo forçada → decisão seguinte em ≤ 1 s, sem rede; falta de memória simulada → a sessão desce um degrau em vez de falhar; aba morta durante a carga no iPhone → a página seguinte desce um degrau sozinha (marcador gravado antes da carga); testes de injeção de falha na CI | M | a fazer |
-| `A-05` | **Matriz de navegadores** — Chrome e Edge (D3D12, Metal, Vulkan no Android), Safari (macOS e iOS) e Firefox, com aparelhos reais pelo laboratório | `A-01`, `A-03` | `docs/reports/compat-matrix.md` | suíte de paridade aprovada em cada combinação suportada; o WGSL compila em Tint, Naga e WebKit; problemas conhecidos documentados por navegador | L | a fazer |
+| `A-04` | **Recuperação de falhas** — **feito em 2026-12-01** ([relatório](docs/reports/recuperacao-de-falhas.md)): a GPU perdida (o processo de GPU do Chrome morto no meio de 150 decisões: todas responderam, a recarga do OPFS levou 5,9 s com o Laya multilíngue, sem rede); a carga sem memória e a aba morta descem um degrau (no Canary e no emulador, a página seguinte à aba derrubada na carga trocou sozinha o Laya em inglês pelo multilíngue; marcador com Web Lock e diário no IndexedDB); a aba oculta decide igual (200 decisões no Canary, 600 no emulador, sem falha nem vazamento); injeção de falhas no Dawn na CI; `device.lost`, falta de memória (erro de escopo e aba morta) e aba em segundo plano | `A-01`, `A-02` | taxonomia de erros implementada | perda de dispositivo forçada → decisão seguinte em ≤ 1 s, sem rede; falta de memória simulada → a sessão desce um degrau em vez de falhar; aba morta durante a carga no iPhone → a página seguinte desce um degrau sozinha (marcador gravado antes da carga); testes de injeção de falha na CI | M | feito |
+| `A-05` | **Matriz de navegadores** — **em curso** ([relatório](docs/reports/compat-matrix.md)): Chrome e Edge estáveis, Canary, **Firefox 160** (Naga) e o Chromium do emulador Android, com paridade nos dois modelos; falta o Safari (macOS e iOS) e o WebKit, só em aparelhos da Apple; Chrome e Edge (D3D12, Metal, Vulkan no Android), Safari (macOS e iOS) e Firefox, com aparelhos reais pelo laboratório | `A-01`, `A-03` | `docs/reports/compat-matrix.md` | suíte de paridade aprovada em cada combinação suportada; o WGSL compila em Tint, Naga e WebKit; problemas conhecidos documentados por navegador | L | em curso |
 | `A-06` | **Formato de pesos v1** — RFC-0002: little-endian com offsets explícitos, manifesto, seções (embeddings à parte), hash por bloco e leitura em streaming; conversor em Python e leitor no fork | `G1` | `docs/spec/weights-format.md`, `tools/convert/`, leitor em `packages/engine` | vetores de conformidade publicados; um leitor independente em Python aprova os vetores usando só a especificação; 1 h de fuzzing do leitor sem exceção não tratada | L | a fazer |
-| `A-07` | **Quantização v1** — embeddings Q8 no host, backbone FP16 por padrão, int8 e int4 opcionais por orçamento; o iPhone expõe `packed_4x8_integer_dot_product` **[MEDIDO]**, e o int8 pode usar `dot4I8Packed` | `A-06` | variantes no catálogo e ADR do orçamento de paridade | download do modelo de 17M ≤ 22 MB; int8 e int4 só entram se `Δp` ≤ 0,03 e top-1 ≥ 99% no corpus | M | a fazer |
-| `A-08` | **SDK npm alpha** — pacote ESM tipado, estratégia de Worker para bundlers e exemplos | `A-01`, `A-02`, `A-03` | pacote com a tag `alpha`, `examples/` (vanilla e React) | o início rápido é o mesmo código do nativo — só a Decisions API — e funciona em Vite, webpack e Next (cliente); orçamento de bundle verificado na CI; publicação com proveniência | M | a fazer |
-| `A-09` | **Modelo de ameaças** — integridade do modelo, CSP e cadeia de suprimentos | `A-02`, `A-08` | `docs/guides/security.md` | auditoria de dependências npm na CI (lockfile e proveniência); guia de CSP, COOP e COEP; `SECURITY.md` revisto | M | a fazer |
+| `A-07` | **Quantização v1** — o Laya em 8 bits com escala por bloco ficou fora do orçamento (Δp até 0,24; [relatório do Laya, seção 7](docs/reports/laya-no-navegador.md)): o 8 bits do Laya pede quantização calibrada (GPTQ ou AWQ), medida contra o oráculo; embeddings Q8 no host, backbone FP16 por padrão, int8 e int4 opcionais por orçamento; o iPhone expõe `packed_4x8_integer_dot_product` **[MEDIDO]**, e o int8 pode usar `dot4I8Packed` | `A-06` | variantes no catálogo e ADR do orçamento de paridade | download do modelo de 17M ≤ 22 MB; int8 e int4 só entram se `Δp` ≤ 0,03 e top-1 ≥ 99% no corpus | M | a fazer |
+| `A-08` | **SDK npm alpha** — **feito em 2026-12-01** ([relatório](docs/reports/sdk-alpha.md)): o core e o motor publicáveis, sem publicar (o workflow manual com proveniência e o token no Environment ficam com o dono); o worker nos bundlers, sem caminho local no bundle; exemplos vanilla (Vite e webpack) e React (Next), só com a Decisions API; os três decidem no worker da biblioteca, dentro do orçamento, no Canary e na CI (Chrome sobre o SwiftShader); pacote ESM tipado, estratégia de Worker para bundlers e exemplos | `A-01`, `A-02`, `A-03` | pacote com a tag `alpha`, `examples/` (vanilla e React) | o início rápido é o mesmo código do nativo — só a Decisions API — e funciona em Vite, webpack e Next (cliente); orçamento de bundle verificado na CI; publicação com proveniência | M | feito |
+| `A-09` | **Modelo de ameaças** — **feito em 2026-12-01** ([guia](docs/guides/security.md)): as ameaças, as defesas e as provas; a biblioteca decide sob uma CSP estrita (nada *inline*, sem `eval`, sem WebAssembly) no Vite e no webpack, sem violação, com controles negativos; auditoria das dependências na CI (`npm audit` e `npm audit signatures`; o `cross-spawn` crítico do eslint corrigido); `SECURITY.md` revisto; integridade do modelo, CSP e cadeia de suprimentos | `A-02`, `A-08` | `docs/guides/security.md` | auditoria de dependências npm na CI (lockfile e proveniência); guia de CSP, COOP e COEP; `SECURITY.md` revisto | M | feito |
 | `A-10` | **Relatório alpha** — matriz de compatibilidade e de benchmark | `A-04`, `A-05`, `A-07`, `A-09` | `docs/reports/alpha.md`, `bench/results/` | ≥ 6 combinações de dispositivo e navegador com dados brutos; nenhum bug P0 aberto | M | a fazer |
+| `A-11` | **Armazenamento compartilhado entre sites** — **feito em 2026-12-01, sobre o armazenamento atual** ([relatório](docs/reports/armazenamento-compartilhado.md)): com o *polyfill* no Canary, o segundo site carregou o Laya sem bytes de rede para os pesos e com paridade; pedido do dono ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md)): antes de baixar, procurar os arquivos do modelo pela SHA-256 do catálogo no armazenamento do navegador compartilhado entre sites (Cross-Origin Storage, onde houver); depois de baixar e conferir, gravar lá — o primeiro site que baixa serve os outros | `G1` | busca e gravação na Cross-Origin Storage em `packages/core`; `docs/reports/armazenamento-compartilhado.md` | com o polyfill da Cross-Origin Storage no Chrome Canary, um segundo site, noutra origem, carrega o Laya sem nenhum byte de rede para os pesos; sem a API, o caminho de sempre, sem erro e sem espera; pesos lidos do armazenamento compartilhado conferidos bloco a bloco antes da GPU; nenhum identificador novo exposto entre sites | M | feito |
 | `G2` | **Portão G2** — pronto para crescer | `A-10` | ADR com a decisão | critérios de [G2](#g2) | — | a fazer |
 
 <!-- dag:begin:M2 -->
@@ -1486,20 +1607,22 @@ flowchart LR
     G1(["G1"]):::ext
     DA01{"DA-01 · o que fazer onde não há WebGPU?"}:::fork
     A01["A-01 · Ciclo de vida no Worker"]:::done
-    A02["A-02 · Cache OPFS e integridade"]:::todo
+    A02["A-02 · Cache OPFS e integridade"]:::done
     A06["A-06 · Formato de pesos v1"]:::todo
+    A11["A-11 · Armazenamento compartilhado entre sites"]:::done
     A03["A-03 · Caminho sem WebGPU"]:::off
-    A04["A-04 · Recuperação de falhas"]:::todo
+    A04["A-04 · Recuperação de falhas"]:::done
     A07["A-07 · Quantização v1"]:::todo
-    A05["A-05 · Matriz de navegadores"]:::todo
-    A08["A-08 · SDK npm alpha"]:::todo
-    A09["A-09 · Modelo de ameaças"]:::todo
+    A05["A-05 · Matriz de navegadores"]:::doing
+    A08["A-08 · SDK npm alpha"]:::done
+    A09["A-09 · Modelo de ameaças"]:::done
     A10["A-10 · Relatório alpha"]:::todo
     G2{{"G2 · pronto para crescer"}}:::gate
     G1 -.-> DA01
     G1 -.-> A01
     G1 -.-> A02
     G1 -.-> A06
+    G1 -.-> A11
     DA01 --> A03
     A01 --> A04
     A02 --> A04
@@ -1528,7 +1651,7 @@ flowchart LR
 
 **Ondas de execução** (atividades da mesma onda não dependem entre si):
 
-1. `DA-01` · `A-01` · `A-02` · `A-06`
+1. `DA-01` · `A-01` · `A-02` · `A-06` · `A-11`
 2. `A-03` · `A-04` · `A-07`
 3. `A-05` · `A-08`
 4. `A-09`
@@ -1903,7 +2026,7 @@ Os riscos técnicos do motor estão na [seção 7 do README](README.md#riscos). 
 <a id="fora"></a>
 ## 14. Fora do roadmap
 
-- Geração de texto, chat, RAG ou agentes autônomos. Decodificadores entram só como modelos de decisão de passada única, sem gerar token (`C-06`).
+- Geração de texto, chat, RAG ou agentes autônomos — e **LLMs de qualquer tipo, mesmo pontuando as opções numa passada**: o projeto roda só modelos de decisão System One (o dono, 2026-12-01; [ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)).
 - Treino ou fine-tuning no navegador.
 - Um teto fixo de parâmetros. O teto é o orçamento **medido** de cada classe de aparelho ([trilha C](#trilha-c)); o que não cabe nele, nem por streaming de camadas, responde `"unavailable"` — nunca trava a aba.
 - Substituir ONNX Runtime Web ou Transformers.js como motor genérico de qualquer arquitetura: o fork roda só as arquiteturas de decisão que portarmos.

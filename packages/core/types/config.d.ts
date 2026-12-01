@@ -10,6 +10,12 @@ export interface DecisionModelLibraryConfig {
   catalog?: string | URL | object;
   /** Upper bound for one model download, in bytes. Default: none of our own (the device's measured budget). */
   downloadBudgetBytes?: number;
+  /**
+   * GPU bytes one model may hold on this device (C-08). Default: the device's band, decided without
+   * allocating: 400 MiB on iOS; a quarter of navigator.deviceMemory on Android; half of it on a
+   * computer (1.5 GiB when the browser does not say).
+   */
+  memoryBudgetBytes?: number;
   /** Licence categories the library may pick a model from. Default: ["permissive"]. */
   licenses?: readonly LicenseCategory[];
   /** Milliseconds without a decision before the model leaves the GPU. Default: 60000, as Chrome. */

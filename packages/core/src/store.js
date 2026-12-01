@@ -5,16 +5,35 @@
 // Integrity: the small files are checked by SHA-256 when read; the weights, block by block against
 // their manifest, as they stream to the GPU (packages/engine, K-03). A file that fails is dropped.
 // A stored file that stops arriving is opened again and resumed at the same byte (resumableBody).
-// OPFS, resumable downloads and quota handling come with A-02.
+// A file larger than PART_BYTES is stored in parts, each fetched with a byte range: Chromium on
+// Android refuses one Cache Storage entry of Laya's size, and an interrupted download resumes from
+// the parts it already has. OPFS and quota handling come with A-02.
+// One download serves every site (A-11, ADR 0012): where the browser offers the Cross-Origin
+// Storage (`navigator.crossOriginStorage`, a proposal; a polyfill extension today), the weights are
+// looked up there by their SHA-256 before a download, and offered there after one. A lookup happens
+// only when the weights are not stored here yet, so the browser's budget of cross-site lookups is
+// spent once per model and site; a miss, a refusal (they look the same) or no answer in a short
+// time is just the network, as always. The weights from there still pass the engine's block-by-block
+// check against the manifest before the GPU, and the browser checks the hash of what is offered.
 
 /** @typedef {import('./catalog.js').CatalogModel} CatalogModel */
 /** @typedef {import('./catalog.js').CatalogFile} CatalogFile */
 
-/** @param {CatalogModel} m */
-const filesOf = (m) => [m.files.config, m.files.tokenizer, m.files.tokenizerConfig, m.files.weights.manifest, m.files.weights];
+/** Every file of a model, the weights last (their manifest is read before them). @param {CatalogModel} m */
+export const filesOf = (m) => [m.files.config, ...(m.files.agentConfig ? [m.files.agentConfig] : []), m.files.tokenizer, m.files.tokenizerConfig, m.files.weights.manifest, m.files.weights];
 // The "complete" marker of a model. A query, not a fragment: Cache Storage ignores fragments when it
 // matches URLs, and a fragment here would overwrite the weights' own entry.
 const marker = (/** @type {CatalogModel} */ m) => `${m.files.weights.url}${m.files.weights.url.includes('?') ? '&' : '?'}som-complete=${m.files.weights.sha256}`;
+
+/**
+ * Files above this size are stored in parts of this size. Chromium 160 on Android (emulator,
+ * 2026-12-01) stores a 300 MB Cache Storage entry but refuses one of 500 MB with "Cache.put()
+ * encountered a network error", with 8.6 GB of quota free; Laya's weights are 842 MB.
+ */
+export const PART_BYTES = 128 * 1024 * 1024;
+
+/** The key of part `i` of a file: a query, not a fragment (Cache Storage ignores fragments). @param {string} url @param {number} i */
+const partUrl = (url, i) => `${url}${url.includes('?') ? '&' : '?'}som-part=${i}`;
 
 /** Whether the store has the URL; the body of the match, never read, is released at once. @param {Cache} cache @param {string} url */
 async function present(cache, url) {
@@ -118,15 +137,127 @@ export function resumableBody(first, reopen, options = {}) {
   });
 }
 
-/** @param {ArrayBuffer | Uint8Array} bytes */
-async function sha256(bytes) {
+/** The SHA-256 of some bytes, in lower-case hex. @param {ArrayBuffer | Uint8Array} bytes */
+export async function sha256(bytes) {
   const digest = await globalThis.crypto.subtle.digest('SHA-256', /** @type {BufferSource} */ (bytes));
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 /**
- * @param {{ cacheName?: string, fetcher?: typeof fetch, cacheStorage?: CacheStorage, stallMs?: number }} [options]
- *   stallMs: how long a read of a stored file may go without a byte before it is resumed (10 s)
+ * The bytes of `body` in consecutive pieces of the given sizes: a stream per piece, read in order
+ * (each one is consumed before the next is asked for).
+ * @param {ReadableStream<Uint8Array>} body
+ */
+export function splitter(body) {
+  const reader = body.getReader();
+  /** @type {Uint8Array | null} */
+  let carry = null;
+  return {
+    /** The next `length` bytes as a stream. @param {number} length */
+    next(length) {
+      let left = length;
+      return new ReadableStream({
+        async pull(controller) {
+          if (left === 0) {
+            controller.close();
+            return;
+          }
+          let chunk = carry;
+          carry = null;
+          if (!chunk) {
+            const { value, done } = await reader.read();
+            if (done) {
+              controller.error(new Error(`the response ended ${left} bytes early`));
+              return;
+            }
+            chunk = value;
+          }
+          if (chunk.byteLength > left) {
+            carry = chunk.subarray(left);
+            chunk = chunk.subarray(0, left);
+          }
+          left -= chunk.byteLength;
+          controller.enqueue(chunk);
+        },
+      });
+    },
+    cancel() {
+      return reader.cancel().catch(() => {});
+    },
+  };
+}
+
+/**
+ * The Cross-Origin Storage, as far as the store uses it.
+ * @typedef {{ getFileHandle(hash: { algorithm: string, value: string }, options?: { create?: boolean, origins?: string | string[] }): Promise<{ getFile(): Promise<Blob>, createWritable(): Promise<WritableStream<Uint8Array>> }> }} CrossOriginStorage
+ */
+
+/**
+ * The storage shared across sites (A-11), for either store: a lookup that never waits long and
+ * never fails (a miss, a refusal, no answer in time or another size are all `null`), and an offer
+ * that never throws. `stats` gets hits, misses, written and writeErrors.
+ * @param {{ crossOriginStorage?: CrossOriginStorage | null, sharedLookupMs?: number }} options
+ * @param {{ hits: number, misses: number, written: number, writeErrors: number }} stats
+ */
+export function createSharedStorage(options, stats) {
+  const shared = options.crossOriginStorage === undefined
+    ? /** @type {CrossOriginStorage | undefined} */ (/** @type {any} */ (globalThis.navigator)?.crossOriginStorage) ?? null
+    : options.crossOriginStorage;
+  const lookupMs = options.sharedLookupMs ?? 3000;
+  const hashOf = (/** @type {CatalogFile} */ f) => ({ algorithm: 'SHA-256', value: f.sha256 });
+  return {
+    available: !!shared && typeof shared.getFileHandle === 'function',
+    /** @param {CatalogFile} f @returns {Promise<Blob | null>} */
+    async lookup(f) {
+      if (!shared || typeof shared.getFileHandle !== 'function') return null;
+      /** @type {ReturnType<typeof setTimeout> | undefined} */
+      let timer;
+      try {
+        const handle = await Promise.race([
+          shared.getFileHandle(hashOf(f)),
+          new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error('no answer from the shared storage')), lookupMs);
+          }),
+        ]);
+        const file = await /** @type {{ getFile(): Promise<Blob> }} */ (handle).getFile();
+        if (file.size !== f.size) throw new Error('another size');
+        stats.hits += 1;
+        return file;
+      } catch {
+        stats.misses += 1;
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+    /**
+     * Writes the file there for every site (`origins: '*'`); the browser hashes it when the stream
+     * closes and keeps it only if it matches. Resolves to whether it was written.
+     * @param {CatalogFile} f @param {() => Promise<ReadableStream<Uint8Array>>} read
+     */
+    async offer(f, read) {
+      if (!shared) return false;
+      try {
+        const handle = await shared.getFileHandle(hashOf(f), { create: true, origins: '*' });
+        const writable = await handle.createWritable();
+        await (await read()).pipeTo(writable);
+        stats.written += 1;
+        return true;
+      } catch {
+        stats.writeErrors += 1;
+        return false;
+      }
+    },
+  };
+}
+
+/**
+ * @param {{ cacheName?: string, fetcher?: typeof fetch, cacheStorage?: CacheStorage, stallMs?: number, partBytes?: number, crossOriginStorage?: CrossOriginStorage | null, sharedLookupMs?: number }} [options]
+ *   stallMs: how long a read of a stored file may go without a byte before it is resumed (10 s);
+ *   partBytes: the size of the parts a large file is stored in (PART_BYTES);
+ *   crossOriginStorage: the storage shared across sites (default `navigator.crossOriginStorage`,
+ *   where the browser has it; null turns it off); sharedLookupMs: how long a lookup there may take
+ *   before the download goes to the network (3 s)
  */
 export function createStore(options = {}) {
   const cacheName = options.cacheName ?? 'som-models-v1';
@@ -136,10 +267,97 @@ export function createStore(options = {}) {
   const downloads = new Map();
   const open = () => /** @type {CacheStorage} */ (storage).open(cacheName);
   const stallMs = options.stallMs ?? 10_000;
-  /** Diagnostics: reads of a stored file that stopped and were resumed. */
-  const stats = { stalls: 0 };
+  const partBytes = options.partBytes ?? PART_BYTES;
+  /** How many parts a file is stored in (0: one entry). @param {CatalogFile} f */
+  const partsOf = (f) => (f.size > partBytes ? Math.ceil(f.size / partBytes) : 0);
+  /**
+   * Diagnostics: reads of a stored file that stopped and were resumed; byte-range requests made; the
+   * shared storage: weights found there, lookups that found nothing, weights offered there, offers
+   * that failed.
+   */
+  const stats = { stalls: 0, ranges: 0, shared: { hits: 0, misses: 0, written: 0, writeErrors: 0 } };
+  const sharedStorage = createSharedStorage(options, stats.shared);
+  const shared = sharedStorage.available;
+  const sharedFile = sharedStorage.lookup;
+  /** Weights this context took from the network, still to be offered to the shared storage. @type {Set<string>} */
+  const toShare = new Set();
 
-  return {
+  /**
+   * Stores a large file in parts, each fetched with a byte range; the parts already stored are kept,
+   * so an interrupted download resumes where it stopped. A server that answers a range with the
+   * whole file (HTTP 200) is read once and split. With `from` (the file from the shared storage),
+   * the parts come from it instead of the network.
+   * @param {Cache} cache @param {CatalogFile} f @param {(bytes: number) => void} progress @param {Blob | null} [from]
+   */
+  const downloadParts = async (cache, f, progress, from = null) => {
+    const parts = partsOf(f);
+    /** @type {ReturnType<typeof splitter> | null} */
+    let whole = null;
+    try {
+      for (let i = 0; i < parts; i += 1) {
+        const key = partUrl(f.url, i);
+        const start = i * partBytes;
+        const length = Math.min(partBytes, f.size - start);
+        const stored = await present(cache, key);
+        let body;
+        if (whole) {
+          body = whole.next(length);
+          if (stored) {
+            await body.pipeTo(new WritableStream());
+            progress(length);
+            continue;
+          }
+        } else {
+          if (stored) {
+            progress(length);
+            continue;
+          }
+          if (from) {
+            body = /** @type {ReadableStream<Uint8Array>} */ (from.slice(start, start + length).stream());
+          }
+        }
+        if (!body) {
+          const response = await fetcher(f.url, { headers: { Range: `bytes=${start}-${start + length - 1}` } });
+          stats.ranges += 1;
+          if (response.status === 206) {
+            const expected = `bytes ${start}-${start + length - 1}/${f.size}`;
+            const got = response.headers.get('Content-Range');
+            if (got && got !== expected) throw new Error(`download ${f.url}: Content-Range ${got}, expected ${expected}`);
+            body = /** @type {ReadableStream<Uint8Array>} */ (response.body);
+          } else if (response.ok && response.body) {
+            whole = splitter(response.body);
+            if (start > 0) await whole.next(start).pipeTo(new WritableStream());
+            body = whole.next(length);
+          } else {
+            throw new Error(`download ${f.url}: HTTP ${response.status}`);
+          }
+        }
+        let got = 0;
+        const counted = body.pipeThrough(new TransformStream({
+          transform(chunk, controller) {
+            got += chunk.byteLength;
+            progress(chunk.byteLength);
+            controller.enqueue(chunk);
+          },
+        }));
+        await cache.put(key, new Response(counted, { headers: { 'Content-Type': 'application/octet-stream', 'X-Som-Part': `${i}/${parts}` } }));
+        if (got !== length) {
+          await cache.delete(key);
+          throw new Error(`download ${f.url}: part ${i} has ${got} bytes, expected ${length}`);
+        }
+      }
+    } finally {
+      await whole?.cancel();
+    }
+  };
+
+  /** Whether every part of a file is stored. @param {Cache} cache @param {CatalogFile} f */
+  const allPresent = async (cache, f) => {
+    for (let i = 0; i < partsOf(f); i += 1) if (!(await present(cache, partUrl(f.url, i)))) return false;
+    return true;
+  };
+
+  const store = {
     /** Whether files can be kept at all (Cache Storage exists in secure contexts). */
     persistent: !!storage,
     stats,
@@ -170,13 +388,25 @@ export function createStore(options = {}) {
         const total = files.reduce((n, f) => n + f.size, 0);
         let done = 0;
         onProgress?.(0);
+        // The weights from the storage shared across sites, when they are not here yet and it has them.
+        const w = m.files.weights;
+        const wMissing = partsOf(w) ? !(await allPresent(cache, w)) : !(await present(cache, w.url));
+        const from = wMissing ? await sharedFile(w) : null;
         for (const f of files) {
+          const source = f === w ? from : null;
+          if (partsOf(f)) {
+            await downloadParts(cache, f, (bytes) => {
+              done += bytes;
+              onProgress?.(Math.min(1, done / total));
+            }, source);
+            continue;
+          }
           if (await present(cache, f.url)) {
             done += f.size;
             onProgress?.(done / total);
             continue;
           }
-          const response = await fetcher(f.url);
+          const response = source ? new Response(source.stream()) : await fetcher(f.url);
           if (!response.ok || !response.body) throw new Error(`download ${f.url}: HTTP ${response.status}`);
           let got = 0;
           const counted = response.body.pipeThrough(new TransformStream({
@@ -194,6 +424,8 @@ export function createStore(options = {}) {
           done += f.size;
         }
         await cache.put(marker(m), new Response(JSON.stringify({ tier: m.tier, sha256: m.files.weights.sha256 })));
+        // Weights that came from the network are offered to the shared storage once the model has loaded (share()).
+        if (wMissing && !from && shared) toShare.add(w.sha256);
         onProgress?.(1);
       })();
       downloads.set(m.tier, job);
@@ -222,7 +454,49 @@ export function createStore(options = {}) {
      * @param {CatalogFile} f
      */
     async stream(f) {
-      const stored = storage ? await (await open()).match(f.url) : undefined;
+      const parts = partsOf(f);
+      if (parts && storage && (await present(await open(), partUrl(f.url, 0)))) {
+        // The parts, one after the other, each read with resumableBody.
+        let i = 0;
+        /** @type {ReadableStreamDefaultReader<Uint8Array> | null} */
+        let reader = null;
+        return new ReadableStream({
+          async pull(controller) {
+            for (;;) {
+              if (!reader) {
+                if (i >= parts) {
+                  controller.close();
+                  return;
+                }
+                const key = partUrl(f.url, i);
+                const first = await (await open()).match(key);
+                if (!first?.body) {
+                  controller.error(new Error(`${key}: a stored part is missing`));
+                  return;
+                }
+                reader = resumableBody(first, async () => (await open()).match(key), {
+                  stallMs,
+                  onStall: () => {
+                    stats.stalls += 1;
+                  },
+                }).getReader();
+              }
+              const { value, done } = await reader.read();
+              if (done) {
+                reader = null;
+                i += 1;
+                continue;
+              }
+              controller.enqueue(value);
+              return;
+            }
+          },
+          cancel(reason) {
+            return reader?.cancel(reason);
+          },
+        });
+      }
+      const stored = !parts && storage ? await (await open()).match(f.url) : undefined;
       if (stored?.ok && stored.body) {
         return resumableBody(stored, async () => (await open()).match(f.url), {
           stallMs,
@@ -236,11 +510,27 @@ export function createStore(options = {}) {
       return response.body;
     },
 
+    /**
+     * Offers the weights this context downloaded to the storage shared across sites (`origins: '*'`),
+     * so the next site that needs them finds them there. The browser hashes what is written and keeps
+     * it only if it matches; a refusal or any error just leaves things as they were. Called after the
+     * model has loaded, so it never delays a decision. Resolves to whether they were written.
+     * @param {CatalogModel} m
+     */
+    async share(m) {
+      const f = m.files.weights;
+      if (!shared || !toShare.has(f.sha256)) return false;
+      toShare.delete(f.sha256);
+      return sharedStorage.offer(f, () => store.stream(f)); // closing it makes the browser check the hash
+    },
+
     /** Drops every file of a model (after an integrity failure). @param {CatalogModel} m */
     async forget(m) {
       if (!storage) return;
       const cache = await open();
-      await Promise.all([marker(m), ...filesOf(m).map((f) => f.url)].map((u) => cache.delete(u)));
+      const urls = filesOf(m).flatMap((f) => [f.url, ...Array.from({ length: partsOf(f) }, (_, i) => partUrl(f.url, i))]);
+      await Promise.all([marker(m), ...urls].map((u) => cache.delete(u)));
     },
   };
+  return store;
 }

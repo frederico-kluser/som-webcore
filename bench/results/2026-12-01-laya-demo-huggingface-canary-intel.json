@@ -1,0 +1,29 @@
+{
+ "kind": "demo-drive",
+ "date": "2026-12-01",
+ "page": "examples/decision-demo, built site served at http://localhost:8395/som-webcore/?modelo=laya",
+ "browser": "Chrome Canary 160 (Windows, Intel UHD Graphics by default), fresh profile, no Decisions API flag: the library's DecisionModel",
+ "model": "laya-en/original, files from https://huggingface.co/convaiinnovations/laya/resolve/44240c3b14f06c5559c20adeb61eb6aa89fa2007/ (CORS, byte ranges, stored in parts)",
+ "driver": "click on #download with user activation (DevTools protocol), then 10 decisions with other texts",
+ "firstDecisionMsAfterClick": 93772,
+ "first": {
+  "timing": "Decidido em 3488 ms, neste aparelho.",
+  "answers": [
+   "sim · confiança 79%",
+   "billing · confiança 98%",
+   "1 (esperado 1.31) · confiança 78%"
+  ]
+ },
+ "decisionTimingsMs": [
+  747,
+  745,
+  744,
+  749,
+  750,
+  749,
+  753,
+  745,
+  746,
+  753
+ ]
+}

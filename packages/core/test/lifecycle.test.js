@@ -201,3 +201,27 @@ test('10,000 decisions keep nothing per decision in the library', async () => {
   assert.ok(grown < 1024 * 1024, `the heap grew ${(grown / 1024).toFixed(0)} KiB over 10,000 decisions`);
   model.destroy();
 });
+
+test('a lost GPU device: the model comes back from the local storage and the decision still answers', async () => {
+  const backend = fakeBackend({ availability: 'available', loseDeviceAt: 2 });
+  const DecisionModel = createDecisionModelClass(backend);
+  const model = await DecisionModel.create(schema);
+  await model.decide('x');
+  const result = await model.decide('y'); // the device is lost during this one
+  assert.equal(result.q.label, 'false', 'the decision answers, on the reloaded model');
+  assert.equal(backend.stats.loads, 2, 'reloaded once');
+  assert.equal(backend.stats.unloads, 1, 'the lost model was freed');
+  await model.decide('z');
+  assert.equal(backend.stats.loads, 2, 'and stays loaded');
+  model.destroy();
+});
+
+test('an error that is not a lost device is not retried', async () => {
+  const backend = fakeBackend({ availability: 'available', quotaTokens: 3 });
+  const DecisionModel = createDecisionModelClass(backend);
+  const model = await DecisionModel.create(schema);
+  await assert.rejects(model.decide('much too long'), { name: 'QuotaExceededError' });
+  assert.equal(backend.stats.loads, 1);
+  assert.equal(backend.stats.scores, 1, 'no second try');
+  model.destroy();
+});

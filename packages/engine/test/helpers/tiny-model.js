@@ -22,12 +22,44 @@ export const TINY_CONFIG = Object.freeze({
 });
 
 /**
- * @param {'f32' | 'f16' | 'q8'} variant
+ * The same tiny model with H = 192 (three heads of 64): H / 4 = 48 is not a power of two, as in
+ * mmBERT (H = 768), so the LayerNorm kernels run with threads that hold no values; and a vocabulary
+ * of 3,000 tokens, so its table (1.1 MB in F16) is larger than any matrix and can be split alone.
+ */
+export const TINY_CONFIG_192 = Object.freeze({ ...TINY_CONFIG, hidden_size: 192, num_attention_heads: 3, vocab_size: 3000 });
+
+/**
+ * Symmetric 8-bit per block of 32 values of a row, with the F16-rounded scale used to quantize — as
+ * tools/convert/convert.py does.
+ * @param {Float32Array} v [rows, cols], row-major
+ * @param {number} rows
+ * @param {number} cols
+ */
+export function quantizeRows(v, rows, cols) {
+  const q = new Int8Array(v.length);
+  const scales = new Uint16Array(rows * (cols / 32));
+  for (let r = 0; r < rows; r += 1) {
+    for (let blk = 0; blk < cols / 32; blk += 1) {
+      let max = 0;
+      for (let i = 0; i < 32; i += 1) max = Math.max(max, Math.abs(v[r * cols + blk * 32 + i]));
+      const bits = toHalfBits(max / 127);
+      scales[r * (cols / 32) + blk] = bits;
+      const scale = halfValue(bits);
+      for (let i = 0; i < 32; i += 1) q[r * cols + blk * 32 + i] = scale > 0 ? Math.max(-127, Math.min(127, Math.round(v[r * cols + blk * 32 + i] / scale))) : 0;
+    }
+  }
+  return { q, scales };
+}
+
+/**
+ * @param {'f32' | 'f16' | 'q8' | 'q8all'} variant q8: 8-bit embeddings, F16 matrices (the q8f16
+ *   artifact); q8all: the embeddings and every layer matrix in 8 bits (the q8 artifact)
  * @param {number} [seed]
+ * @param {Record<string, any>} [config] TINY_CONFIG or TINY_CONFIG_192
  * @returns {Uint8Array} a safetensors file
  */
-export function tinyModel(variant, seed = 7) {
-  const c = TINY_CONFIG;
+export function tinyModel(variant, seed = 7, config = TINY_CONFIG) {
+  const c = config;
   const H = c.hidden_size;
   const I = c.intermediate_size;
   const rand = uniform(seed);
@@ -42,24 +74,19 @@ export function tinyModel(variant, seed = 7) {
   };
   const matrix = (/** @type {string} */ name, /** @type {number[]} */ shape, /** @type {number} */ scale) => {
     const v = values(shape[0] * shape[1], scale);
+    if (variant === 'q8all') {
+      const { q, scales } = quantizeRows(v, shape[0], shape[1]);
+      tensors.push([name, 'I8', shape, new Uint8Array(q.buffer)]);
+      tensors.push([`${name}_scale`, 'F16', [shape[0], shape[1] / 32], new Uint8Array(scales.buffer)]);
+      return;
+    }
     tensors.push(variant === 'f32' ? [name, 'F32', shape, f32(v)] : [name, 'F16', shape, f16(v)]);
   };
   const norm = (/** @type {string} */ name) => tensors.push([name, 'F32', [H], f32(values(H, 0.2, 1))]);
 
   const emb = values(c.vocab_size * H, 0.5);
-  if (variant === 'q8') {
-    const q = new Int8Array(emb.length);
-    const scales = new Uint16Array(c.vocab_size * (H / 32));
-    for (let r = 0; r < c.vocab_size; r += 1) {
-      for (let blk = 0; blk < H / 32; blk += 1) {
-        let max = 0;
-        for (let i = 0; i < 32; i += 1) max = Math.max(max, Math.abs(emb[r * H + blk * 32 + i]));
-        const bits = toHalfBits(max / 127);
-        scales[r * (H / 32) + blk] = bits;
-        const scale = halfValue(bits);
-        for (let i = 0; i < 32; i += 1) q[r * H + blk * 32 + i] = scale > 0 ? Math.max(-127, Math.min(127, Math.round(emb[r * H + blk * 32 + i] / scale))) : 0;
-      }
-    }
+  if (variant === 'q8' || variant === 'q8all') {
+    const { q, scales } = quantizeRows(emb, c.vocab_size, H);
     tensors.push(['encoder.embeddings.tok_embeddings.weight', 'I8', [c.vocab_size, H], new Uint8Array(q.buffer)]);
     tensors.push(['encoder.embeddings.tok_embeddings.weight_scale', 'F16', [c.vocab_size, H / 32], new Uint8Array(scales.buffer)]);
   } else {

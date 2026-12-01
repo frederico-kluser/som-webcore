@@ -28,12 +28,18 @@ export interface SelectRequest {
   devTrialBackend?: string;
   /** Tiers already loaded in this page: "auto" reuses one rather than loading a second model. */
   resident: string[];
+  /** Primary subtags of the expected languages (lower case): the tier must cover all of them. */
+  languages?: string[];
+  /** Tiers left out: their load ran out of memory, or the page died loading them (A-04). */
+  exclude?: string[];
   config: Readonly<DecisionModelLibraryConfig>;
 }
 
 export interface DecisionBackend {
-  /** Primary language subtags the models cover (lower case): an expected language outside them gives "unavailable". */
+  /** Primary language subtags the models cover (lower case; "mul" = any): an expected language outside them gives "unavailable". */
   readonly languages: readonly string[];
+  /** The same, after loading the configured catalog when the backend has one (optional). */
+  languagesOf?(config: Readonly<DecisionModelLibraryConfig>): Promise<readonly string[]>;
   /**
    * Picks the tier for a preference and says where it stands: "available" when it is verified in
    * the local cache (no network needed), "downloadable" when it fits the device and the policy but

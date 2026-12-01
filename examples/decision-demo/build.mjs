@@ -62,6 +62,22 @@ const pinned = JSON.parse(readFileSync(join(ROOT, 'models', 'catalog.json'), 'ut
 let bytes = 0;
 for (const m of catalog.models) {
   const source = pinned.find((/** @type {any} */ p) => p.id === m.id);
+  if (m.format === 'laya') {
+    // Laya's files are served by Hugging Face at the pinned revision (842 MB of weights do not fit
+    // GitHub Pages); the site carries only this project's block manifest of the weights.
+    const resolve = `https://huggingface.co/${source.repo}/resolve/${source.revision}/`;
+    for (const f of [m.files.config, m.files.agentConfig, m.files.tokenizer, m.files.tokenizerConfig, m.files.weights]) {
+      if (!f || !String(f.url).startsWith(resolve)) fail(`${m.id}: ${f?.url} não aponta para ${resolve}`, 'gere o catálogo com scripts/runtime-catalog.mjs --layout site');
+    }
+    const from = join(ROOT, 'models', 'manifests', m.id, source.revision, 'original.manifest.json');
+    const got = sha256(from);
+    if (got !== m.files.weights.manifest.sha256) fail(`${from}: SHA-256 ${got}, o catálogo diz ${m.files.weights.manifest.sha256}`, 'gere o manifesto de novo (tools/convert/manifest.py)');
+    const to = join(out, 'models', ...m.files.weights.manifest.url.split('/'));
+    mkdirSync(dirname(to), { recursive: true });
+    copyFileSync(from, to);
+    bytes += readFileSync(to).length;
+    continue;
+  }
   const sourceDir = join(cache, ...source.repo.split('/'), source.revision);
   const artifactDir = join(cache, 'derived', ...source.repo.split('/'), source.revision, 'som');
   /** @type {[any, string][]} */

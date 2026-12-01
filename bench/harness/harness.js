@@ -23,6 +23,15 @@ const config = {
   threads: Number(params.get('threads') ?? 1),
   // opt=basic|disabled|all: ONNX Runtime's graph optimization level (engine=ort-*), default "all".
   optimization: params.get('opt'),
+  // preference=capability|speed|auto: the Decisions API option every create() gets (core-som: which tier
+  // of the runtime catalog — capability picks the largest, Laya).
+  preference: params.get('preference'),
+  // languages=pt,en: the expected input languages of every schema that declares none (the corpus's
+  // Portuguese schemas): with core-som, a model that covers them is picked (laya-multilingual).
+  languages: params.get('languages')?.split(',').map((l) => l.trim()).filter(Boolean) ?? null,
+  // schemas=pt-: only the corpus schemas whose id starts with one of these prefixes (each model the
+  // library picks needs its own download gesture; one prefix keeps a run to one model).
+  schemas: params.get('schemas')?.split(',').map((p) => p.trim()).filter(Boolean) ?? null,
   warmup: Number(params.get('warmup') ?? 3),
   warm: Number(params.get('warm') ?? 200),
   sessions: Number(params.get('sessions') ?? 20),
@@ -37,6 +46,13 @@ const config = {
   snapshotEvery: Number(params.get('snapshotEvery') ?? 0),
   // A session that takes longer than this is the first failure (a hang must not stop the report).
   sessionTimeoutMs: Number(params.get('sessionTimeout') ?? 120) * 1000,
+};
+/** The schema with the run's preference and languages, when the query sets them. @param {any} schema */
+const withPreference = (schema) => {
+  let out = config.preference ? { ...schema, preference: config.preference } : schema;
+  const declared = (schema.expectedInputs ?? []).some((/** @type {any} */ e) => e.languages?.length);
+  if (config.languages && !declared) out = { ...out, expectedInputs: [{ type: 'text', languages: config.languages }] };
+  return out;
 };
 // Where the page is, for whoever looks from outside (the DevTools protocol, the device lab's logs).
 const stage = /** @type {any} */ (window).__harness = { stage: 'start', session: null, since: 0 };
@@ -117,6 +133,10 @@ const setStage = (/** @type {string} */ name, /** @type {number | null} */ sessi
 const out = document.getElementById('out');
 const log = (/** @type {string} */ line) => { out.textContent += `\n${line}`; };
 const started = performance.now();
+// The page's visibility (A-04, a tab in the background): when it changed, and the warm decisions made
+// with the page hidden from start to end.
+const visibility = { atStart: document.visibilityState, changes: /** @type {{ atMs: number, state: string }[]} */ ([]), hiddenMs: /** @type {number[]} */ ([]), visible: 0 };
+document.addEventListener('visibilitychange', () => visibility.changes.push({ atMs: performance.now() - started, state: document.visibilityState }));
 
 /** @param {number[]} sorted @param {number} q */
 function quantile(sorted, q) {
@@ -222,14 +242,25 @@ function bytes(workerEntries) {
 /** @param {any} report filled as the run goes, so a failure keeps what was measured before it */
 async function main(report) {
   if (!config.engine) throw new Error('no ?engine= (the harness never picks one by itself)');
+  /** @type {any} */
+  let profileDef = null;
   if (config.profile) {
     const response = await fetch(`/harness/profiles/${encodeURIComponent(config.profile)}.json`);
     if (!response.ok) throw new Error(`unknown profile ${config.profile}`);
     const profile = await response.json();
+    profileDef = profile;
     report.profile = { id: profile.id, gpuBudgetBytes: profile.memory.gpuBudgetBytes, source: `bench/harness/profiles/${config.profile}.json` };
     profileLocks = installProfileLocks(profile);
   }
   report.environment = await probeEnvironment();
+  // The emulated device's identity, for the library's band (C-08): its user agent, no deviceMemory
+  // (Safari has none) and a touch screen. The environment above stays the real one.
+  if (profileDef?.browser) {
+    Object.defineProperty(navigator, 'userAgent', { value: profileDef.browser, configurable: true });
+    Object.defineProperty(navigator, 'deviceMemory', { value: undefined, configurable: true });
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5, configurable: true });
+    report.profile.identity = { userAgent: profileDef.browser, deviceMemory: null, maxTouchPoints: 5 };
+  }
   const binding = await getDecisionModel({ engine: config.engine, model: config.model, variant: config.variant, threads: config.threads, optimization: config.optimization });
   const { DecisionModel } = binding;
   const engineInfo = async () => (binding.describe ? await binding.describe() : null);
@@ -250,6 +281,11 @@ async function main(report) {
     });
   };
   const corpus = await (await fetch('/corpus.json')).json();
+  if (config.schemas) {
+    const wanted = (/** @type {string} */ id) => /** @type {string[]} */ (config.schemas).some((prefix) => id.startsWith(prefix));
+    corpus.schemas = Object.fromEntries(Object.entries(corpus.schemas).filter(([id]) => wanted(id)));
+    corpus.items = corpus.items.filter((/** @type {any} */ i) => wanted(i.schema));
+  }
   const items = corpus.items.map((/** @type {any} */ i) => ({ ...i, schema: corpus.schemas[i.schema], schemaId: i.schema }));
   await snapshot('start');
 
@@ -257,7 +293,7 @@ async function main(report) {
   // API follow): wait for a click on #go, which the runners give through the DevTools protocol
   // (--click "#go"). The T-milestone polyfill of the other engines does not ask for one.
   const firstSchema = /** @type {any} */ (Object.values(corpus.schemas)[0]);
-  report.availabilityAtStart = await DecisionModel.availability(firstSchema);
+  report.availabilityAtStart = await DecisionModel.availability(withPreference(firstSchema));
   const asksForGesture = config.engine === 'native' || String(config.engine).startsWith('core-');
   if (asksForGesture && (report.availabilityAtStart === 'downloadable' || report.availabilityAtStart === 'downloading')) {
     const button = /** @type {HTMLButtonElement} */ (document.getElementById('go'));
@@ -276,7 +312,7 @@ async function main(report) {
   for (const [id, schema] of Object.entries(corpus.schemas)) {
     const t0 = performance.now();
     try {
-      sessions.set(id, await DecisionModel.create(/** @type {any} */ (schema)));
+      sessions.set(id, await DecisionModel.create(/** @type {any} */ (withPreference(schema))));
       report.timings.createMs.push({ schema: id, ms: performance.now() - t0 });
     } catch (error) {
       report.failures.push({ stage: 'create', item: id, error: describeError(error) });
@@ -325,12 +361,17 @@ async function main(report) {
   const warm = [];
   const watched = await watchFrames(async () => {
     for (let i = 0; i < config.warm; i += 1) {
-      warm.push((await decide(runnable[i % runnable.length])).ms);
+      const hiddenBefore = document.visibilityState === 'hidden';
+      const { ms } = await decide(runnable[i % runnable.length]);
+      warm.push(ms);
+      if (hiddenBefore && document.visibilityState === 'hidden') visibility.hiddenMs.push(ms);
+      else visibility.visible += 1;
       await yieldToEventLoop();
       if (config.snapshotEvery && (i + 1) % config.snapshotEvery === 0) await snapshot(`warm-${i + 1}`);
     }
   });
   report.latency.warm = { ...stats(warm), samplesMs: warm };
+  report.visibility = { atStart: visibility.atStart, changes: visibility.changes, warmHidden: visibility.hiddenMs.length ? stats(visibility.hiddenMs) : null, warmVisible: visibility.visible };
   report.frames = watched.frames;
   await snapshot('after-warm');
   log(`warm: n=${warm.length} p50=${report.latency.warm.p50?.toFixed(2)} p95=${report.latency.warm.p95?.toFixed(2)} ms${report.frames ? `; worst frame ${report.frames.worstMs.toFixed(1)} ms` : ''}`);
@@ -345,7 +386,7 @@ async function main(report) {
     const t0 = performance.now();
     setStage('sessions:create', n);
     const one = (async () => {
-      const s = await DecisionModel.create(/** @type {any} */ (pick[0].schema));
+      const s = await DecisionModel.create(/** @type {any} */ (withPreference(pick[0].schema)));
       setStage('sessions:decide', n);
       for (const item of pick.filter((/** @type {any} */ i) => i.schemaId === pick[0].schemaId)) await s.decide(item.input);
       setStage('sessions:destroy', n);

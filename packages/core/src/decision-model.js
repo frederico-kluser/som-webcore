@@ -11,6 +11,8 @@
 //   - one result decoder for every model (decode.js); QuotaExceededError instead of truncation;
 //   - the native DecisionModel, when the browser has one, is never replaced (index.js).
 
+import { pageFallback } from './fallback.js';
+import { gpuGone } from './gpu-errors.js';
 import { getConfig } from './config.js';
 import { decodeDecision, layoutOf } from './decode.js';
 import { convertOptions, languageTags, prefix, unsupportedReason, validateQuestions } from './validate.js';
@@ -146,7 +148,15 @@ class ModelHost {
       this.#clearTimer();
       this.#busy += 1;
       try {
-        return await fn(await this.#ensure(undefined, undefined));
+        try {
+          return await fn(await this.#ensure(undefined, undefined));
+        } catch (error) {
+          if (!gpuGone(error) || cancelled()) throw error;
+          // The GPU device was lost (a driver reset, the GPU process gone): the model comes back on a
+          // new device, from the local storage, and the decision runs again, once (A-04).
+          this.#drop();
+          return await fn(await this.#ensure(undefined, undefined));
+        }
       } finally {
         this.#busy -= 1;
         if (this.#busy === 0 && (this.#unloadWhenFree || this.#sessions === 0)) this.unload();
@@ -155,6 +165,22 @@ class ModelHost {
     });
     this.#queue = job.catch(() => {});
     return job;
+  }
+
+  /**
+   * Forgets a model whose GPU device is gone, even mid-decision: the next use loads it again. The
+   * unload is asked now, not in a later task, so that it reaches the engine (the worker's messages
+   * go in order) before the load that replaces the model — never after it.
+   */
+  #drop() {
+    const model = this.#model;
+    this.#model = null;
+    if (!model) return;
+    try {
+      Promise.resolve(model.unload()).catch(() => {});
+    } catch {
+      /* its device is gone */
+    }
   }
 
   /** Frees the model now (last session, idle time, pagehide). Sessions stay valid. */
@@ -208,10 +234,15 @@ function abortable(promise, signal) {
   });
 }
 
-/** @param {unknown} error */
+/**
+ * An engine error that carries a Decisions API name (a request that does not fit; a question the
+ * model cannot score, such as more options than Laya takes) becomes a DOMException with that name.
+ * @param {unknown} error
+ */
 function asQuota(error) {
-  if (error && typeof error === 'object' && /** @type {Error} */ (error).name === 'QuotaExceededError' && !(error instanceof DOMException)) {
-    return domError(/** @type {Error} */ (error).message, 'QuotaExceededError');
+  const name = error && typeof error === 'object' ? /** @type {Error} */ (error).name : '';
+  if ((name === 'QuotaExceededError' || name === 'NotSupportedError') && !(error instanceof DOMException)) {
+    return domError(/** @type {Error} */ (error).message, name);
   }
   return error;
 }
@@ -221,6 +252,7 @@ const defaultActivation = () => /** @type {any} */ (globalThis).navigator?.userA
 /**
  * @typedef {object} ClassOptions
  * @property {() => boolean} [hasActivation] transient user activation (default: navigator.userActivation.isActive)
+ * @property {ReturnType<typeof import('./fallback.js').createFallback>} [fallback] the step-down state (A-04; default: the page's, over localStorage, Web Locks and IndexedDB)
  */
 
 /**
@@ -231,6 +263,7 @@ const defaultActivation = () => /** @type {any} */ (globalThis).navigator?.userA
  */
 export function createDecisionModelClass(backend, classOptions = {}) {
   const hasActivation = classOptions.hasActivation ?? defaultActivation;
+  const fallback = classOptions.fallback ?? pageFallback();
   const token = Symbol('DecisionModel');
   /** @type {Map<string, ModelHost>} */
   const hosts = new Map();
@@ -246,12 +279,24 @@ export function createDecisionModelClass(backend, classOptions = {}) {
   if (typeof globalThis.addEventListener === 'function') {
     globalThis.addEventListener('pagehide', () => hosts.forEach((host) => host.unload()));
   }
+  // Tiers left out of the choice: out of memory before, or a page died loading them (A-04).
+  /** @type {Promise<Set<string>> | null} */
+  let demotedReady = null;
+  const demoted = () => (demotedReady ??= fallback.demotedTiers().catch(() => new Set()));
 
-  /** @param {ReturnType<typeof convertOptions>} opts */
-  const select = (opts) => backend.select({
+  /** The languages the backend's models cover, once its catalog is known. */
+  const languagesOf = async () => (backend.languagesOf ? backend.languagesOf(getConfig()) : backend.languages);
+
+  /**
+   * @param {ReturnType<typeof convertOptions>} opts
+   * @param {string[]} tags the expected languages: the tier must cover them (a multilingual model for Portuguese)
+   */
+  const select = async (opts, tags) => backend.select({
     preference: opts.preference,
     devTrialBackend: opts.devTrialBackend,
+    languages: [...new Set(tags.map((tag) => tag.split('-')[0].toLowerCase()))],
     resident: [...hosts.values()].filter((h) => h.loaded).map((h) => h.tier),
+    exclude: [...(await demoted())],
     config: getConfig(),
   });
 
@@ -287,8 +332,8 @@ export function createDecisionModelClass(backend, classOptions = {}) {
       const opts = convertOptions(options, 'availability');
       validateQuestions(opts.questions, false, 'availability');
       const tags = languageTags(opts, 'availability');
-      if (unsupportedReason(opts, tags, backend.languages)) return 'unavailable';
-      return (await select(opts)).availability;
+      if (unsupportedReason(opts, tags, await languagesOf())) return 'unavailable';
+      return (await select(opts, tags)).availability;
     }
 
     /**
@@ -302,7 +347,7 @@ export function createDecisionModelClass(backend, classOptions = {}) {
       const tags = languageTags(opts, 'create');
       const { signal } = opts;
       if (signal?.aborted) throw signal.reason;
-      const why = unsupportedReason(opts, tags, backend.languages);
+      const why = unsupportedReason(opts, tags, await languagesOf());
       if (why === 'modality') throw domError("Only 'text' expectedInputs modality is currently supported.", 'NotSupportedError');
       if (why === 'language') throw domError('The requested language options are not supported.', 'NotSupportedError');
       if (why === 'backend') throw domError('The requested backend is not available.', 'NotSupportedError');
@@ -311,17 +356,44 @@ export function createDecisionModelClass(backend, classOptions = {}) {
       const monitor = new CreateMonitor();
       if (opts.monitor) opts.monitor(monitor);
 
-      const { tier, availability } = await select(opts);
-      if (availability === 'unavailable' || !READY_STATES.includes(availability)) {
-        throw domError('The model is not available on this device.', 'NotSupportedError');
+      let { tier, availability } = await select(opts, tags);
+      /** @type {ModelHost} */
+      let host;
+      /** @type {LoadedModel} */
+      let model;
+      let lostLoads = 0;
+      for (;;) {
+        if (availability === 'unavailable' || !READY_STATES.includes(availability)) {
+          throw domError('The model is not available on this device.', 'NotSupportedError');
+        }
+        if (availability !== 'available' && !activated) {
+          throw domError('Requires a user gesture when availability is "downloading" or "downloadable".', 'NotAllowedError');
+        }
+        host = hostFor(tier);
+        // If the page dies while this load runs, the next page leaves the tier out (A-04).
+        const ended = host.loaded ? null : await fallback.markLoading(tier);
+        monitor.progress(0);
+        try {
+          model = await host.attach((f) => monitor.progress(f), signal);
+          break;
+        } catch (error) {
+          // A load that ran out of GPU memory, or that lost its GPU twice (the GPU process killed for
+          // memory, on Android), goes one step down: the next model that covers the languages. A first
+          // loss is tried again, on a new device.
+          const oom = /** @type {Error} */ (error)?.name === 'GPUOutOfMemoryError';
+          if (!oom && !gpuGone(error)) throw error;
+          if (signal?.aborted) throw signal.reason;
+          lostLoads = oom ? 0 : lostLoads + 1;
+          if (!oom && lostLoads < 2) continue;
+          lostLoads = 0;
+          fallback.demote(tier);
+          (await demoted()).add(tier);
+          ({ tier, availability } = await select(opts, tags));
+          if ((await demoted()).has(tier)) throw error; // a backend that does not leave tiers out
+        } finally {
+          ended?.();
+        }
       }
-      if (availability !== 'available' && !activated) {
-        throw domError('Requires a user gesture when availability is "downloading" or "downloadable".', 'NotAllowedError');
-      }
-
-      const host = hostFor(tier);
-      monitor.progress(0);
-      const model = await host.attach((f) => monitor.progress(f), signal);
       monitor.progress(1);
       try {
         if (signal?.aborted) throw signal.reason;

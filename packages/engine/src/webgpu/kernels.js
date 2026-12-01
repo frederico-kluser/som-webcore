@@ -16,7 +16,7 @@ struct Params {
   L: u32,       // tokens in the sequence
   K: u32,       // [OPT] rows to gather
   outBase: u32, // first output row of this sequence
-  pad: u32,
+  qtype: u32,   // the question type, for heads that embed it (Laya)
 }`;
 
 // erf with max abs error ~1.6e-7 in f32: odd polynomial on |x|<1, Numerical Recipes erfc form beyond.
@@ -72,46 +72,71 @@ fn rowSum(v: f32, lid: u32) -> f32 {
 }
 
 /**
- * Threads per LayerNorm row: H / 4, at most 256; each thread holds 4 values.
+ * Threads per LayerNorm row: the power of two at or above H / 4 (each thread holds 4 values), at
+ * most 256. When H / 4 is not a power of two (mmBERT: H = 768, 192 values per thread group), the
+ * threads past H / 4 hold zeros, take part in the reductions and write nothing.
  * @param {number} H
  */
 export function normThreads(H) {
-  if (H % 4 !== 0 || H / 4 > 256 || ((H / 4) & (H / 4 - 1)) !== 0) throw new RangeError(`hidden size ${H}: LayerNorm kernels need H/4 to be a power of two up to 256`);
-  return H / 4;
+  if (H % 4 !== 0 || H / 4 > 256) throw new RangeError(`hidden size ${H}: LayerNorm kernels need H divisible by 4 and H/4 up to 256`);
+  let T = 1;
+  while (T < H / 4) T *= 2;
+  return T;
 }
 
 /**
- * LayerNorm body: `vals` (4 per thread) → normalized, scaled by w (and b) — two-pass mean/variance.
+ * LayerNorm statistics over the row, with every thread of the workgroup (the reductions have
+ * barriers): `vals` holds zeros in the threads past H / 4, and their deviation is zeroed too.
  * @param {number} H
- * @param {boolean} bias
  */
-function normCore(H, bias) {
+function normStats(H) {
   return /* wgsl */ `
   let mean = rowSum(vals.x + vals.y + vals.z + vals.w, lid) / ${H}.0;
-  let d = vals - vec4<f32>(mean);
+  let d = select(vec4<f32>(0.0), vals - vec4<f32>(mean), inrow);
   let variance = rowSum(dot(d, d), lid) / ${H}.0;
-  let inv = inverseSqrt(variance + EPS);
-  let wv = vec4<f32>(nw[NOFF + c], nw[NOFF + c + 1u], nw[NOFF + c + 2u], nw[NOFF + c + 3u]);
-  var y = d * vec4<f32>(inv) * wv;
-  ${bias ? 'y = y + vec4<f32>(nb[NOFF + c], nb[NOFF + c + 1u], nb[NOFF + c + 2u], nb[NOFF + c + 3u]);' : ''}`;
+  let inv = inverseSqrt(variance + EPS);`;
+}
+
+/**
+ * The normalized values of this thread, scaled by w (and shifted by b); only in active threads.
+ * @param {boolean} bias
+ */
+function normApply(bias) {
+  return /* wgsl */ `
+    let wv = vec4<f32>(nw[NOFF + c], nw[NOFF + c + 1u], nw[NOFF + c + 2u], nw[NOFF + c + 3u]);
+    var y = d * vec4<f32>(inv) * wv;
+    ${bias ? 'y = y + vec4<f32>(nb[NOFF + c], nb[NOFF + c + 1u], nb[NOFF + c + 2u], nb[NOFF + c + 3u]);' : ''}`;
 }
 
 /**
  * Token embedding + LayerNorm, one workgroup per token.
- * Bindings: 0 P, 1 ids (u32), 2 table, 3 scales (q8 only: the binding does not exist otherwise), 4 norm weights (f32), 5 out x (f32).
- * @param {{ H: number, eps: number, dtype: 'f32' | 'f16' | 'q8', normOffset: number, block?: number }} o
+ * Bindings: 0 P, 1 ids (u32), 2 table, 3 scales (q8 only: the binding does not exist otherwise), 4 norm weights (f32), 5 out x (f32),
+ * and, when the table is in several buffers (`chunks` > 1, `rowsPerChunk` rows each), 6, 7 … its other parts.
+ * @param {{ H: number, eps: number, dtype: 'f32' | 'f16' | 'q8', normOffset: number, block?: number, chunks?: number, rowsPerChunk?: number }} o
  */
-export function embedLayerNormKernel({ H, eps, dtype, normOffset, block = 32 }) {
+export function embedLayerNormKernel({ H, eps, dtype, normOffset, block = 32, chunks = 1, rowsPerChunk = 0 }) {
   const T = normThreads(H);
   const table = dtype === 'f32' ? 'array<f32>' : 'array<u32>';
+  if (chunks > 5) throw new RangeError(`an embedding table in ${chunks} buffers: at most 5 fit in the default binding limits`);
+  const tabName = (/** @type {number} */ k) => (k === 0 ? 'tab' : `tab${k}`);
+  /** One read per part of the table, chosen by the row's part (WGSL cannot index across bindings). @param {(name: string) => string} read */
+  const byChunk = (read) => {
+    if (chunks === 1) return read('tab');
+    let code = '';
+    for (let k = 0; k < chunks; k += 1) code += `${k === 0 ? '' : ' else '}${k < chunks - 1 ? `if (pidx == ${k}u) ` : ''}{ ${read(tabName(k))} }`;
+    return `let pidx = row / ${rowsPerChunk}u; let lrow = row - pidx * ${rowsPerChunk}u;\n    ${code}`;
+  };
+  const rowExpr = chunks === 1 ? 'row' : 'lrow';
   let load;
   if (dtype === 'f32') {
-    load = 'let base = row * H + c; vals = vec4<f32>(tab[base], tab[base + 1u], tab[base + 2u], tab[base + 3u]);';
+    load = byChunk((t) => `let base = ${rowExpr} * H + c; vals = vec4<f32>(${t}[base], ${t}[base + 1u], ${t}[base + 2u], ${t}[base + 3u]);`);
   } else if (dtype === 'f16') {
-    load = 'let w = (row * H + c) / 2u; let a = unpack2x16float(tab[w]); let b = unpack2x16float(tab[w + 1u]); vals = vec4<f32>(a.x, a.y, b.x, b.y);';
+    load = byChunk((t) => `let w = (${rowExpr} * H + c) / 2u; let a = unpack2x16float(${t}[w]); let b = unpack2x16float(${t}[w + 1u]); vals = vec4<f32>(a.x, a.y, b.x, b.y);`);
   } else {
-    // 4 int8 in one u32 (little-endian), sign-extended by extractBits on an i32; one FP16 scale per block.
-    load = `let q = bitcast<i32>(tab[(row * H + c) / 4u]);
+    // 4 int8 in one u32 (little-endian), sign-extended by extractBits on an i32; one FP16 scale per block
+    // (the scales of every row in one buffer, indexed by the row in the whole table).
+    load = `var q = 0i;
+    ${byChunk((t) => `q = bitcast<i32>(${t}[(${rowExpr} * H + c) / 4u]);`)}
     let blocks = H / ${block}u;
     let si = row * blocks + c / ${block}u;
     let s = unpack2x16float(sc[si / 2u])[si % 2u];
@@ -127,6 +152,7 @@ const NOFF = ${normOffset}u;
 ${dtype === 'q8' ? '@group(0) @binding(3) var<storage, read> sc: array<u32>;' : ''}
 @group(0) @binding(4) var<storage, read> nw: array<f32>;
 @group(0) @binding(5) var<storage, read_write> x: array<f32>;
+${Array.from({ length: chunks - 1 }, (_, k) => `@group(0) @binding(${6 + k}) var<storage, read> ${tabName(k + 1)}: ${table};`).join('\n')}
 ${reduceWgsl(T)}
 @compute @workgroup_size(${T})
 fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) lid: u32) {
@@ -134,19 +160,26 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
   if (t >= P.L) { return; }
   let row = ids[t];
   let c = lid * 4u;
-  var vals: vec4<f32>;
-  ${load}
-  ${normCore(H, false)}
-  let o = t * H + c;
-  x[o] = y.x; x[o + 1u] = y.y; x[o + 2u] = y.z; x[o + 3u] = y.w;
+  let inrow = lid < ${H / 4}u;
+  var vals = vec4<f32>(0.0);
+  if (inrow) {
+    ${load}
+  }
+  ${normStats(H)}
+  if (inrow) {
+    ${normApply(false)}
+    let o = t * H + c;
+    x[o] = y.x; x[o + 1u] = y.y; x[o + 2u] = y.z; x[o + 3u] = y.w;
+  }
 }`;
 }
 
 /**
- * LayerNorm over L rows, one workgroup per row. Bindings: 0 P, 1 in (f32), 2 norm weights (f32), 3 out (f32).
- * @param {{ H: number, eps: number, normOffset: number }} o
+ * LayerNorm over L rows, one workgroup per row. Bindings: 0 P, 1 in (f32), 2 norm weights (f32), 3 out (f32),
+ * 4 norm bias (f32; only with `bias`).
+ * @param {{ H: number, eps: number, normOffset: number, bias?: boolean }} o
  */
-export function layerNormKernel({ H, eps, normOffset }) {
+export function layerNormKernel({ H, eps, normOffset, bias = false }) {
   const T = normThreads(H);
   return /* wgsl */ `${PARAMS_WGSL}
 const H = ${H}u;
@@ -156,6 +189,7 @@ const NOFF = ${normOffset}u;
 @group(0) @binding(1) var<storage, read> src: array<f32>;
 @group(0) @binding(2) var<storage, read> nw: array<f32>;
 @group(0) @binding(3) var<storage, read_write> dst: array<f32>;
+${bias ? '@group(0) @binding(4) var<storage, read> nb: array<f32>;' : ''}
 ${reduceWgsl(T)}
 @compute @workgroup_size(${T})
 fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) lid: u32) {
@@ -163,26 +197,38 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
   if (t >= P.L) { return; }
   let c = lid * 4u;
   let i = t * H + c;
-  let vals = vec4<f32>(src[i], src[i + 1u], src[i + 2u], src[i + 3u]);
-  ${normCore(H, false)}
-  dst[i] = y.x; dst[i + 1u] = y.y; dst[i + 2u] = y.z; dst[i + 3u] = y.w;
+  let inrow = lid < ${H / 4}u;
+  var vals = vec4<f32>(0.0);
+  if (inrow) { vals = vec4<f32>(src[i], src[i + 1u], src[i + 2u], src[i + 3u]); }
+  ${normStats(H)}
+  if (inrow) {
+    ${normApply(bias)}
+    dst[i] = y.x; dst[i + 1u] = y.y; dst[i + 2u] = y.z; dst[i + 3u] = y.w;
+  }
 }`;
 }
 
 /**
- * Y[M, N] = X[M, K] · W[N, K]^T (+ R), tiles of 64×64 with steps of 16 along K and 256 threads, each
+ * Y[M, N] = act(X[M, K] · W[N, K]^T + b) (+ R), tiles of 64×64 with steps of 16 along K and 256 threads, each
  * computing 4×4 outputs with vec4 arithmetic. Both tiles sit transposed in workgroup memory as
  * vec4 (k-major: 4 consecutive rows per vec4), so in the inner loop thread (tx, ty) reads
  * As[k][ty] and Bs[k][tx] — consecutive threads, consecutive 16-byte words, no bank conflicts;
  * 8 KiB of workgroup memory. Function-scope vectors are written by component; workgroup memory
- * only by whole vec4. W is f32, or FP16 packed two per u32 along K (`unpack2x16float`).
- * With `residual`, Y is read and added in place (Y = R + X·W^T): each output is read and written by
- * the same thread. Bindings: 0 P, 1 X, 2 W, 3 Y. M = P.L rows; N and K fixed.
- * @param {{ N: number, K: number, wdtype: 'f32' | 'f16', residual: boolean, wOffset: number }} o
- *   wOffset: first element of W in its buffer (in f32 elements, or in u32 words for f16)
+ * only by whole vec4. W is f32, FP16 packed two per u32 along K (`unpack2x16float`), or 8-bit (`q8`:
+ * four int8 per u32 along K, sign-extended by `extractBits`, times the FP16 scale of their block of 32
+ * values of the row, from binding 5: [N, K / 32] packed two per u32).
+ * With `residual`, Y is read and added in place (Y = R + X·W^T + b): each output is read and written
+ * by the same thread. Bindings: 0 P, 1 X, 2 W, 3 Y, 4 bias (f32; only with `bias`). M = P.L rows (P.K
+ * with rows 'K': the option rows of a head); N and K fixed. With `outBase`, output row r is written
+ * at row P.outBase + r.
+ * @param {{ N: number, K: number, wdtype: 'f32' | 'f16' | 'q8', residual: boolean, wOffset: number, bias?: boolean, act?: 'none' | 'relu' | 'gelu', rows?: 'L' | 'K', outBase?: boolean }} o
+ *   wOffset: first element of W in its buffer (in f32 elements, or in u32 words for f16 and q8)
  */
-export function gemmKernel({ N, K, wdtype, residual, wOffset }) {
+export function gemmKernel({ N, K, wdtype, residual, wOffset, bias = false, act = 'none', rows = 'L', outBase = false }) {
   if (K % 16 !== 0) throw new RangeError(`gemm: K = ${K} must be a multiple of 16`);
+  if (wdtype === 'q8' && K % 32 !== 0) throw new RangeError(`gemm: K = ${K} must be a multiple of 32 for 8-bit weights (one scale per block of 32)`);
+  if (residual && act !== 'none') throw new RangeError('gemm: an activation and a residual in the same epilogue are not supported');
+  const epilogue = [bias ? 'v = v + bv[c];' : '', act === 'relu' ? 'v = max(v, 0.0);' : act === 'gelu' ? 'v = gelu_(v);' : ''].join(' ');
   const wArray = wdtype === 'f32' ? 'array<f32>' : 'array<u32>';
   // Thread lid loads column k = lid % 16 of rows 4·(lid / 16) … +3 of each tile — consecutive
   // threads read consecutive k of a row (coalesced) — and stores them as one vec4 (no partial writes).
@@ -192,12 +238,23 @@ export function gemmKernel({ N, K, wdtype, residual, wOffset }) {
         let r = n0 + r4 * 4u + c;
         if (r < N) { wv[c] = w[WOFF + r * K + k0 + kc]; }
       }`
+    : wdtype === 'q8'
+    ? `var wv = vec4<f32>(0.0);
+      for (var c = 0u; c < 4u; c = c + 1u) {
+        let r = n0 + r4 * 4u + c;
+        if (r < N) {
+          let e = r * K + k0 + kc;
+          let si = r * (K / 32u) + (k0 + kc) / 32u;
+          wv[c] = f32(extractBits(bitcast<i32>(w[WOFF + e / 4u]), 8u * (e % 4u), 8u)) * unpack2x16float(ws[si / 2u])[si % 2u];
+        }
+      }`
     : `var wv = vec4<f32>(0.0);
       for (var c = 0u; c < 4u; c = c + 1u) {
         let r = n0 + r4 * 4u + c;
         if (r < N) { let e = r * K + k0 + kc; wv[c] = unpack2x16float(w[WOFF + e / 2u])[e % 2u]; }
       }`;
   return /* wgsl */ `${PARAMS_WGSL}
+${act === 'gelu' ? ERF_WGSL : ''}
 const N = ${N}u;
 const K = ${K}u;
 const WOFF = ${wOffset}u;
@@ -205,11 +262,13 @@ const WOFF = ${wOffset}u;
 @group(0) @binding(1) var<storage, read> xin: array<f32>;
 @group(0) @binding(2) var<storage, read> w: ${wArray};
 @group(0) @binding(3) var<storage, read_write> y: array<f32>;
+${bias ? '@group(0) @binding(4) var<storage, read> bv: array<f32>;' : ''}
+${wdtype === 'q8' ? '@group(0) @binding(5) var<storage, read> ws: array<u32>;' : ''}
 var<workgroup> As: array<vec4<f32>, 256>;
 var<workgroup> Bs: array<vec4<f32>, 256>;
 @compute @workgroup_size(16, 16)
 fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) l: vec3<u32>, @builtin(local_invocation_index) lid: u32) {
-  let M = P.L;
+  let M = ${rows === 'K' ? 'P.K' : 'P.L'};
   let m0 = wid.y * 64u;
   let n0 = wid.x * 64u;
   if (m0 >= M) { return; }
@@ -242,8 +301,10 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) l: 
     for (var j = 0u; j < 4u; j = j + 1u) {
       let c = n0 + l.x * 4u + j;
       if (c >= N) { continue; }
-      let o = r * N + c;
-      ${residual ? 'y[o] = y[o] + acc[i][j];' : 'y[o] = acc[i][j];'}
+      let o = ${outBase ? '(P.outBase + r)' : 'r'} * N + c;
+      var v = acc[i][j];
+      ${epilogue}
+      ${residual ? 'y[o] = y[o] + v;' : 'y[o] = v;'}
     }
   }
 }`;
@@ -473,11 +534,12 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(num_workgroups) 
 
 /**
  * The [OPT] rows: out[P.outBase + k] = LayerNorm_final(x[pos[k]]), one workgroup per option. Only
- * these K rows are normalized and read back (K × H floats, not [L, H]).
- * Bindings: 0 P, 1 positions (u32), 2 x, 3 norm weights, 4 out rows.
- * @param {{ H: number, eps: number, normOffset: number }} o
+ * these K rows are normalized and read back (K × H floats, not [L, H]). Without `base`, row k is
+ * written at k (a head that scores the rows of one sequence at a time).
+ * Bindings: 0 P, 1 positions (u32), 2 x, 3 norm weights, 4 out rows, 5 norm bias (only with `bias`).
+ * @param {{ H: number, eps: number, normOffset: number, bias?: boolean, base?: boolean }} o
  */
-export function gatherNormKernel({ H, eps, normOffset }) {
+export function gatherNormKernel({ H, eps, normOffset, bias = false, base = true }) {
   const T = normThreads(H);
   return /* wgsl */ `${PARAMS_WGSL}
 const H = ${H}u;
@@ -488,6 +550,7 @@ const NOFF = ${normOffset}u;
 @group(0) @binding(2) var<storage, read> src: array<f32>;
 @group(0) @binding(3) var<storage, read> nw: array<f32>;
 @group(0) @binding(4) var<storage, read_write> rows: array<f32>;
+${bias ? '@group(0) @binding(5) var<storage, read> nb: array<f32>;' : ''}
 ${reduceWgsl(T)}
 @compute @workgroup_size(${T})
 fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) lid: u32) {
@@ -496,10 +559,34 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
   let t = pos[k];
   let c = lid * 4u;
   let i = t * H + c;
-  let vals = vec4<f32>(src[i], src[i + 1u], src[i + 2u], src[i + 3u]);
-  ${normCore(H, false)}
-  let o = (P.outBase + k) * H + c;
-  rows[o] = y.x; rows[o + 1u] = y.y; rows[o + 2u] = y.z; rows[o + 3u] = y.w;
+  let inrow = lid < ${H / 4}u;
+  var vals = vec4<f32>(0.0);
+  if (inrow) { vals = vec4<f32>(src[i], src[i + 1u], src[i + 2u], src[i + 3u]); }
+  ${normStats(H)}
+  if (inrow) {
+    ${normApply(bias)}
+    let o = (${base ? 'P.outBase + ' : ''}k) * H + c;
+    rows[o] = y.x; rows[o + 1u] = y.y; rows[o + 2u] = y.z; rows[o + 3u] = y.w;
+  }
+}`;
+}
+
+/**
+ * x[t, :] += table[P.qtype, :] for every token t < P.L: Laya adds its question-type embedding to every
+ * position before the decision head. Bindings: 0 P, 1 table [types, H] (f32), 2 x [L, H].
+ * @param {{ H: number }} o
+ */
+export function addTypeKernel({ H }) {
+  return /* wgsl */ `${PARAMS_WGSL}
+const H = ${H}u;
+@group(0) @binding(0) var<uniform> P: Params;
+@group(0) @binding(1) var<storage, read> table: array<f32>;
+@group(0) @binding(2) var<storage, read_write> x: array<f32>;
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+  let idx = gid.x + gid.y * nwg.x * 64u;
+  if (idx >= P.L * H) { return; }
+  x[idx] = x[idx] + table[P.qtype * H + idx % H];
 }`;
 }
 

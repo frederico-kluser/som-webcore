@@ -1,7 +1,8 @@
-"""Converts the pinned TS-Ettin checkpoint into the engine's weight artifacts (activity K-02).
+"""Converts the pinned checkpoints into the engine's weight artifacts (activities K-02 and C-04).
 
     .venv/Scripts/python.exe -I tools/convert/convert.py                 # every variant of ts-ettin-17m
     .venv/Scripts/python.exe -I tools/convert/convert.py --variant q8f16 # only the default artifact
+    .venv/Scripts/python.exe -I tools/convert/convert.py --model laya-en --variant q8
 
 Variants (ROADMAP §6.2, decision 2: FP16 weights, 8-bit embeddings, arithmetic in f32):
 
@@ -10,6 +11,14 @@ Variants (ROADMAP §6.2, decision 2: FP16 weights, 8-bit embeddings, arithmetic 
   q8f16  the default artifact: the embedding table in 8 bits, symmetric, one F16 scale per block of
          32 values of a row (round(x / s), s = f16(max|x| / 127)); the other matrices in F16; norms
          and the head in F32
+  q8     the embedding table and every encoder layer matrix in 8 bits, the same way (each with its
+         F16 `<name>_scale`); norms in F32
+
+Laya (laya-en, laya-multilingual): only q8 — the original is the published F16 file, which the
+engine reads as it is. The decision head stays as published (its matrices and the type embedding in
+F16); its vectors go to F32, so every tensor keeps the 4-byte grid (the file's 2-byte scorer bias
+would not). The artifact of each Laya model goes to its own folder: the two share a repository and
+a revision.
 
 The container is safetensors (8-byte little-endian header length, a JSON header, raw little-endian
 data): a standard any tool reads, and that the engine reads as a stream (the header first, then
@@ -40,7 +49,9 @@ FORMAT = "som-weights"
 FORMAT_VERSION = 0
 Q8_BLOCK = 32
 MANIFEST_BLOCK = 4 * 1024 * 1024
-VARIANTS = ("f32", "f16", "q8f16")
+VARIANTS = ("f32", "f16", "q8f16", "q8")
+# What a run without --variant writes for TS-Ettin (the CI's artifacts); q8 only when asked.
+DEFAULT_VARIANTS = ("f32", "f16", "q8f16")
 MATRICES = ("attn.Wqkv.weight", "attn.Wo.weight", "mlp.Wi.weight", "mlp.Wo.weight")
 EMBEDDINGS = "encoder.embeddings.tok_embeddings.weight"
 
@@ -101,18 +112,41 @@ def serialize(tensors: dict, metadata: dict) -> bytes:
     return struct.pack("<Q", len(text)) + text + body
 
 
+def is_laya(entry: dict) -> bool:
+    """A Laya checkpoint: its decision head is configured by an rl_agent_config.json."""
+    return any(name.endswith("rl_agent_config.json") for name in entry["files"])
+
+
+def weights_file(entry: dict) -> str:
+    """The checkpoint's weights file: model.safetensors, or multilingual/model.safetensors."""
+    names = [name for name, f in entry["files"].items() if f.get("role") == "weights" and name.endswith(".safetensors")]
+    if len(names) != 1:
+        raise OracleError(f"{entry['id']}: {len(names)} arquivos de pesos safetensors no catálogo", "a conversão precisa de exatamente um")
+    return names[0]
+
+
 def convert(entry: dict, variant: str) -> tuple[bytes, dict]:
     import numpy as np
     from safetensors.numpy import load, load_file
 
-    directory = model_dir(entry, ("model.safetensors",))
-    source = load_file(str(directory / "model.safetensors"))
+    laya = is_laya(entry)
+    if laya and variant != "q8":
+        raise OracleError(f"{entry['id']}: a variante {variant} não existe para o Laya", "use --variant q8 (o original é o arquivo publicado)")
+    weights = weights_file(entry)
+    directory = model_dir(entry, (weights,))
+    source = load_file(str(directory / weights))
     tensors = {}
     for name in sorted(source):
         if name.startswith("confidence."):
             continue
         value = source[name]
-        if variant == "f32" or not is_matrix(name):
+        if variant == "q8" and is_matrix(name):
+            q, scale = quantize_q8(value)
+            tensors[name] = q
+            tensors[name + "_scale"] = scale
+        elif laya:
+            tensors[name] = value if value.ndim >= 2 else value.astype(np.float32)
+        elif variant == "f32" or not is_matrix(name):
             tensors[name] = value.astype(np.float32)
         elif variant == "q8f16" and name == EMBEDDINGS:
             q, scale = quantize_q8(value)
@@ -130,7 +164,7 @@ def convert(entry: dict, variant: str) -> tuple[bytes, dict]:
         "model": entry["id"],
         "repo": entry["repo"],
         "revision": entry["revision"],
-        "sourceSha256": entry["files"]["model.safetensors"]["sha256"],
+        "sourceSha256": entry["files"][weights]["sha256"],
         "q8Block": str(Q8_BLOCK),
     }
     data = serialize(tensors, metadata)
@@ -149,7 +183,7 @@ def convert(entry: dict, variant: str) -> tuple[bytes, dict]:
         "sha256": hashlib.sha256(data).hexdigest(),
         "blockSize": MANIFEST_BLOCK,
         "blocks": blocks,
-        "source": {"repo": entry["repo"], "revision": entry["revision"], "file": "model.safetensors", "sha256": entry["files"]["model.safetensors"]["sha256"]},
+        "source": {"repo": entry["repo"], "revision": entry["revision"], "file": weights, "sha256": entry["files"][weights]["sha256"]},
         "tensors": {name: {"dtype": DTYPES[str(tensors[name].dtype)], "shape": list(tensors[name].shape)} for name in tensor_order(tensors)},
     }
     return data, manifest
@@ -158,7 +192,8 @@ def convert(entry: dict, variant: str) -> tuple[bytes, dict]:
 def output_dir(entry: dict) -> Path:
     from common import cache_dir
 
-    return cache_dir() / "derived" / entry["repo"] / entry["revision"] / "som"
+    base = cache_dir() / "derived" / entry["repo"] / entry["revision"] / "som"
+    return base / entry["id"] if is_laya(entry) else base
 
 
 def main(argv: list[str]) -> int:
@@ -171,7 +206,7 @@ def main(argv: list[str]) -> int:
         entry = catalog_entry(args.model)
         target = args.out or output_dir(entry)
         target.mkdir(parents=True, exist_ok=True)
-        for variant in args.variant or VARIANTS:
+        for variant in args.variant or (("q8",) if is_laya(entry) else DEFAULT_VARIANTS):
             data, manifest = convert(entry, variant)
             (target / manifest["file"]).write_bytes(data)
             (target / f"{variant}.manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")

@@ -95,10 +95,18 @@ function renderQuestions() {
   });
 }
 
+/** The model the page asks for: "speed" (the default, the smallest), "capability" (Laya) or "multilingual". */
+const chosen = () => /** @type {HTMLSelectElement} */ ($('model')).value;
+const SIZES = { speed: '≈ 22 MB', capability: '≈ 842 MB', multilingual: '≈ 644 MB' };
+
 /** The create() options for the current questions. */
 function schema() {
+  const model = chosen();
   return {
-    expectedInputs: [{ type: 'text', languages: ['en'] }],
+    // Portuguese among the expected languages: the library picks a model that covers it (laya-multilingual).
+    expectedInputs: [{ type: 'text', languages: model === 'multilingual' ? ['pt', 'en'] : ['en'] }],
+    // preference: "capability" picks the largest model that covers the languages; the default stays the smallest.
+    ...(model === 'speed' ? {} : { preference: 'capability' }),
     questions: questions.map((q, index) => ({
       id: `q${index + 1}`,
       type: q.type,
@@ -253,14 +261,35 @@ async function main() {
   $('download').addEventListener('click', () => decide(true));
   $('decide').addEventListener('click', () => decide(false));
   loadPreset(0);
+  const model = /** @type {HTMLSelectElement} */ ($('model'));
+  const asked = new URLSearchParams(location.search).get('modelo');
+  if (asked === 'laya') model.value = 'capability';
+  if (asked === 'laya-multilingue') model.value = 'multilingual';
+  model.addEventListener('change', () => {
+    session?.destroy();
+    session = null;
+    sessionKey = '';
+    changed();
+    refresh().catch((error) => setState('error', String(error)));
+  });
+  await refresh();
+}
+
+/** The state of the chosen model on this device: ready, to download, or unavailable. */
+async function refresh() {
+  $('download').textContent = `Baixar o modelo (${SIZES[/** @type {keyof typeof SIZES} */ (chosen())] ?? SIZES.speed}) e decidir`;
   const availability = await DecisionModel.availability(schema());
   if (availability === 'unavailable') {
+    /** @type {HTMLButtonElement} */ ($('decide')).disabled = true;
+    $('download').hidden = true;
     setState('unavailable', 'O modelo não está disponível neste aparelho (é preciso WebGPU).');
     return;
   }
   /** @type {HTMLButtonElement} */ ($('decide')).disabled = false;
-  if (availability === 'available') setState('ready', 'Modelo neste aparelho. Toque em “Decidir”.');
-  else {
+  if (availability === 'available') {
+    $('download').hidden = true;
+    setState('ready', 'Modelo neste aparelho. Toque em “Decidir”.');
+  } else {
     $('download').hidden = false;
     setState('needs-download', 'O modelo ainda não está neste aparelho: toque em “Baixar o modelo”.');
   }

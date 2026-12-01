@@ -34,7 +34,18 @@ export async function requestDawnDevice() {
   const options = power === 'high-performance' || power === 'low-power' ? { powerPreference: /** @type {GPUPowerPreference} */ (power) } : power === 'fallback' ? { forceFallbackAdapter: true } : undefined;
   const adapter = await gpu.requestAdapter(options);
   if (!adapter) return { reason: 'Dawn found no WebGPU adapter' };
-  const device = await adapter.requestDevice();
+  // SOM_WEBGPU_LIMITS=max asks for every limit the adapter has (C-03: the engine at the adapter's
+  // binding size, not only at WebGPU's default 128 MiB); the library itself never does.
+  /** @type {Record<string, number> | undefined} */
+  let requiredLimits;
+  if (process.env.SOM_WEBGPU_LIMITS === 'max') {
+    requiredLimits = {};
+    for (const key in adapter.limits) {
+      const value = /** @type {any} */ (adapter.limits)[key];
+      if (typeof value === 'number') requiredLimits[key] = value;
+    }
+  }
+  const device = await adapter.requestDevice(requiredLimits ? { requiredLimits } : undefined);
   const info = adapter.info ?? {};
   const description = [info.vendor, info.architecture, info.device, info.description]
     .filter(Boolean)

@@ -1,0 +1,34 @@
+{
+ "kind": "laya-fixtures-manifest",
+ "model": "laya-en",
+ "repo": "convaiinnovations/laya",
+ "revision": "44240c3b14f06c5559c20adeb61eb6aa89fa2007",
+ "weightsSha256": "891102d372688fc2a094dac56a384bc537b87c63f21f9f3dac0be2b7cbc8d86c",
+ "tokenizerSha256": "6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30",
+ "command": ".venv/Scripts/python.exe -I tools/reference/laya.py",
+ "versions": {
+  "python": "3.12.10",
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.0",
+  "numpy": "2.5.5"
+ },
+ "stats": {
+  "requests": 338,
+  "tokens": [
+   19,
+   1043
+  ],
+  "truncated": 0,
+  "ties": 0,
+  "nearTies": 11,
+  "byType": {
+   "choice": 154,
+   "score": 96,
+   "boolean": 88
+  }
+ },
+ "files": {
+  "reference.json": "c0524283c64738815df96ded0468985c7c92f8bc6de81d7600fb1b1ee7e92dfa",
+  "layers.json": "55ddd63acad33bc74297b5c0c633380f8a6a178cf329c6f27cbd849f5ee655d3"
+ }
+}

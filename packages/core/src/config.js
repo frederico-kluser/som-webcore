@@ -8,12 +8,13 @@
 
 const LICENSE_CATEGORIES = /** @type {const} */ (['permissive', 'non-commercial', 'custom']);
 
-/** @type {Readonly<Required<Omit<DecisionModelLibraryConfig, 'catalog' | 'downloadBudgetBytes'>> & Pick<DecisionModelLibraryConfig, 'catalog' | 'downloadBudgetBytes'>>} */
+/** @type {Readonly<Required<Omit<DecisionModelLibraryConfig, 'catalog' | 'downloadBudgetBytes' | 'memoryBudgetBytes'>> & Pick<DecisionModelLibraryConfig, 'catalog' | 'downloadBudgetBytes' | 'memoryBudgetBytes'>>} */
 export const DEFAULT_CONFIG = Object.freeze({
   // The catalog bundled with the library (models/catalog.json); a URL or an object replaces it.
   catalog: undefined,
   // No budget of our own: the device's measured budget decides (C-01, B-07).
   downloadBudgetBytes: undefined,
+  memoryBudgetBytes: undefined,
   // Only models whose licence allows commercial use and redistribution, unless the application widens it.
   licenses: Object.freeze(/** @type {LicenseCategory[]} */ (['permissive'])),
   // Chrome unloads an idle model after 60 s ("O padrão na prática", ROADMAP); the same here.
@@ -42,6 +43,10 @@ export function configure(options) {
       case 'downloadBudgetBytes':
         if (value !== undefined && !(Number.isSafeInteger(value) && value > 0)) throw new RangeError('downloadBudgetBytes must be a positive integer');
         next.downloadBudgetBytes = value;
+        break;
+      case 'memoryBudgetBytes':
+        if (value !== undefined && !(Number.isSafeInteger(value) && value > 0)) throw new RangeError('memoryBudgetBytes must be a positive integer');
+        next.memoryBudgetBytes = value;
         break;
       case 'licenses':
         if (!Array.isArray(value) || value.length === 0 || value.some((c) => !LICENSE_CATEGORIES.includes(c))) {

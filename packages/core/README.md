@@ -23,13 +23,40 @@ if ((await DecisionModel.availability(options)) !== 'unavailable') {
 }
 ```
 
-O código da aplicação usa só a Decisions API: o mesmo código roda sobre o `DecisionModel` do Chrome. Exemplo completo: [`examples/decision-demo`](../../examples/decision-demo/).
+O código da aplicação usa só a Decisions API: o mesmo código roda sobre o `DecisionModel` do Chrome. Exemplos: [`examples/vanilla`](../../examples/vanilla/) (Vite e webpack), [`examples/react`](../../examples/react/) (Next) e o site de demonstração, [`examples/decision-demo`](../../examples/decision-demo/).
+
+```bash
+npm install @som-web/core@alpha
+```
+
+**Com bundler** (Vite, webpack, Next), nada a configurar: o worker do motor vira um pedaço próprio do build ([exemplos](../../examples/README.md)). **Sem bundler**, um *import map* na página resolve `@som-web/core`, `@som-web/engine` e `@huggingface/tokenizers`.
 
 ## Requisitos
 
 - **WebGPU.** Sem WebGPU, `availability()` responde `"unavailable"` e `create()` rejeita com `NotSupportedError`, como o Chrome responde onde o seu modelo não roda — não há caminho alternativo ([ADR 0010](../../docs/adr/0010-da-01-sem-webgpu.md)). A aplicação deve tratar `"unavailable"` como “decidir de outro jeito” (no servidor, com uma regra fixa ou perguntando ao usuário).
 - Só os recursos padrão da WebGPU: nenhum recurso opcional nem limite acima do padrão.
 - O motor roda num *module worker* quando o navegador expõe WebGPU a workers; senão, na página.
+
+## Modelos
+
+O catálogo padrão traz três modelos. A aplicação não escolhe modelo pelo nome — como no Chrome —: a biblioteca escolhe um a cada `create()`, pela opção `preference` e pelos idiomas de `expectedInputs`.
+
+| Modelo | Download | Idiomas | Quando é escolhido |
+|---|---|---|---|
+| TS-Ettin-17M | ≈ 22 MB | inglês | o padrão: sem `preference`, `"auto"` ou `"speed"` |
+| Laya (inglês) | ≈ 842 MB | inglês | `preference: "capability"` |
+| Laya multilíngue | ≈ 644 MB | 100+ idiomas, inclusive português | um idioma que o inglês não cobre em `expectedInputs` (por exemplo `['pt']`), com ou sem `preference` |
+
+- O modelo escolhido cobre todos os idiomas pedidos; se nenhum cobre, `availability()` responde `"unavailable"`.
+- O Laya é o modelo de decisão que o Chrome usa no backend `laya` da Decisions API; a biblioteca o enquadra como o Chrome ([relatório](../../docs/reports/laya-no-navegador.md)). Os arquivos vêm do Hugging Face, na revisão fixada no catálogo, e são conferidos por SHA-256 — os pesos, bloco a bloco, antes da GPU. Arquivos grandes ficam guardados em partes.
+- Com o modelo guardado no OPFS, a tabela de embeddings do Laya fica fora da GPU: só as linhas de cada pergunta sobem, e o multilíngue usa ~270 MB de memória de GPU em vez de ~660 MB ([relatório](../../docs/reports/laya-no-navegador.md)).
+- Uma decisão do Laya leva de dezenas de milissegundos (GPU dedicada) a alguns segundos (GPU integrada, textos longos): a latência é medida e publicada, não limita o modelo ([ADR 0011](../../docs/adr/0011-regra-maxima-laya-e-lfm3.md)).
+- **Um download serve todos os sites, quando o navegador permitir** ([ADR 0012](../../docs/adr/0012-modelo-compartilhado-entre-sites.md), [relatório](../../docs/reports/armazenamento-compartilhado.md)). A ordem é esta:
+  1. o armazenamento deste site;
+  2. se os pesos ainda não estão aqui, o armazenamento compartilhado entre sites (`navigator.crossOriginStorage`, a Cross-Origin Storage), procurado pela SHA-256 do catálogo;
+  3. a rede.
+
+  Depois de baixar pela rede e carregar o modelo, a biblioteca oferece os pesos ao armazenamento compartilhado, para o próximo site. Só os pesos são procurados, e só quando faltam: o navegador limita as consultas entre sites. Uma falta, uma recusa ou uma resposta que demora são a rede, como sempre. A API ainda é uma proposta: hoje existe numa extensão (*polyfill*), e sem ela nada muda.
 
 ## Configuração
 
@@ -40,12 +67,13 @@ O código da aplicação usa só a Decisions API: o mesmo código roda sobre o `
 | `catalog` | `https://frederico-kluser.github.io/som-webcore/models/catalog.json` | URL (ou objeto) do catálogo de modelos: arquivos, tamanhos, SHA-256, licença e idiomas |
 | `licenses` | `['permissive']` | as categorias de licença de modelo aceitas |
 | `downloadBudgetBytes` | sem limite | o maior download de modelo aceito; `preference` escolhe a faixa dentro dele |
+| `memoryBudgetBytes` | a faixa do aparelho: 400 MiB no iOS; ¼ de `navigator.deviceMemory` no Android; ½ no computador (1,5 GiB sem ele) | os bytes de GPU que um modelo pode ocupar; `"capability"` escolhe o maior que cabe, e uma sequência fica limitada ao espaço que sobra ([RFC-0004](../../docs/rfcs/0004-faixa-do-aparelho.md)) |
 | `idleUnloadMs` | `60000` | depois de quanto tempo sem decisões o modelo sai da GPU (volta do armazenamento local na decisão seguinte) |
 
 ## Privacidade e integridade
 
-O texto e as perguntas não saem do aparelho; a única requisição é o download do modelo, uma vez, guardado no navegador. Nenhuma requisição de rede durante `decide()` (teste automatizado em [`examples/decision-demo/test/no-network.mjs`](../../examples/decision-demo/test/no-network.mjs)). Os arquivos do modelo são conferidos por SHA-256 — os pesos, bloco a bloco, antes de chegar à GPU.
+O texto e as perguntas não saem do aparelho; a única requisição é o download do modelo, uma vez, guardado no armazenamento de arquivos do site (OPFS; sem ele, o Cache Storage), em partes que retomam se o download parar ([relatório](../../docs/reports/armazenamento-local.md)). Nenhuma requisição de rede durante `decide()` (teste automatizado em [`examples/decision-demo/test/no-network.mjs`](../../examples/decision-demo/test/no-network.mjs)). Os arquivos do modelo são conferidos por SHA-256 — os pesos, bloco a bloco, antes de chegar à GPU. Com o armazenamento compartilhado, a biblioteca só consulta e oferece o hash público dos pesos de um modelo do catálogo: nenhum identificador novo passa entre sites, e o navegador conta e limita as consultas. Os pesos que vêm de lá passam pela mesma conferência bloco a bloco que os da rede.
 
 ## Licença
 
-Apache-2.0. O motor inclui código adaptado do `@johnhenry/backend-webgpu` (MIT; ver [`NOTICE`](../../NOTICE)). Os modelos têm as licenças do catálogo (TS-Ettin-17M: Apache-2.0).
+Apache-2.0. O motor inclui código adaptado do `@johnhenry/backend-webgpu` (MIT; ver [`NOTICE`](../../NOTICE)). Os modelos têm as licenças do catálogo (TS-Ettin-17M e Laya: Apache-2.0).

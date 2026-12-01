@@ -5,14 +5,24 @@
 > segue-as SEM precisar de invocar a skill. Os comandos abaixo vivem na instalação da
 > skill (`C:/Users/kluse/.dsh/skills/opensource-project`) e são suficientes para todo o ciclo de vida.
 
-## Regra máxima do projeto (do dono, 2026-11-30) — acima de todas as outras prioridades
+## Regra máxima do projeto (do dono, 2026-11-30; refinada e corrigida em 2026-12-01) — acima de todas as outras prioridades
 
-**O objetivo é rodar no navegador modelos como o Laya e o LFM3. A latência não é o critério que manda: até 1 segundo por decisão é aceitável.**
+**O objetivo é rodar no navegador modelos de decisão System One, como o Laya — por enquanto, só o Laya; nada de LLM agora. A latência não é o critério que manda — nem mesmo 1 segundo é teto: passar de 1 s também não impede. O importante é rodar o Laya para validar a ideia, mesmo que uma decisão demore mais que um segundo** (o dono, 2026-12-01).
 
-- Ao escolher o que fazer, ao planejar e ao medir, a primeira pergunta é: **o modelo X roda certo no navegador, em até 1 s por decisão?**
-- Nunca descarte nem rebaixe um modelo mais forte por ser mais lento que as metas antigas de latência (os 150 ms do `GT`, do `G1` e da `A-03`) se ele ficar em até 1 s por decisão.
+- **System One** é um modelo de decisão que responde às perguntas numa só passada, com probabilidades, sem gerar texto: o Laya, os d1 da Liquid AI. **LLMs** (modelos de chat que geram texto, como o LFM3-1.7B) **não se rodam agora** — nem pontuando as letras das opções numa passada, como faz o backend `language-model` do Chrome.
+- **Por enquanto, só o Laya.** Os outros modelos estão cancelados (`C-05`, `C-06`). Do LFM3, o que o dono quer é o **d1-Omni-2B** (decisão, sobre o LFM3-Omni-2B) — e não agora.
+- Ao escolher o que fazer, ao planejar e ao medir, a primeira pergunta é: **o modelo X roda certo no navegador?** A latência é medida e publicada, com 1 s como linha de referência, nunca como portão.
+- Nunca descarte, rebaixe nem adie um modelo mais forte, um aparelho ou um teste por ser mais lento — nem que as metas antigas de latência (os 150 ms do `GT`, do `G1` e da `A-03`), nem que 1 s por decisão.
 - A correção não se afrouxa: paridade com a referência de cada modelo, pesos conferidos por SHA-256, nenhuma rede durante `decide()`.
-- **Laya**: o modelo de decisão de pesos abertos da ConvAI Innovations (Apache-2.0; ModernBERT com cabeça de decisão tipada; inglês e multilíngue), que o Chromium adotou como backend `laya` da Decisions API. **LFM3**: a família da Liquid AI (LFM3-1.7B, decodificador híbrido de convoluções curtas e atenção). Detalhes e consequências: [ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md).
+- **Laya**: o modelo de decisão de pesos abertos da ConvAI Innovations (Apache-2.0; ModernBERT com cabeça de decisão tipada; inglês e multilíngue), que o Chromium adotou como backend `laya` da Decisions API. Detalhes e consequências: [ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md).
+
+## Um download serve todos os sites (do dono, 2026-12-01)
+
+**Se possível, o modelo fica no armazenamento do navegador compartilhado entre sites: todo site procura ali primeiro e só baixa se não achar — o primeiro site que baixa serve os outros.**
+
+- Ordem de busca dos arquivos de um modelo: armazenamento compartilhado entre sites (a Cross-Origin Storage, onde o navegador oferecer: `navigator.crossOriginStorage`, endereçada pela SHA-256 do catálogo) → armazenamento da própria origem → rede. Depois de baixar e conferir, gravar no compartilhado.
+- O cache HTTP e o armazenamento comum são particionados por site: não contorne isso. A Cross-Origin Storage ainda não foi lançada em navegador nenhum (protótipo no Chromium; polyfill em extensão); sem ela, o caminho de sempre, sem erro e sem espera.
+- Pesos lidos do armazenamento compartilhado são conferidos bloco a bloco, como os da rede. Detalhes: [ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md); atividade `A-11` do roadmap.
 
 As regras operacionais abaixo (merge, nomes de ramificação, commits, gates) continuam valendo: a regra máxima diz **o que** construir; elas dizem **como**.
 

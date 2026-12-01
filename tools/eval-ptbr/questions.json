@@ -1,0 +1,67 @@
+{
+  "description": "As perguntas do conjunto de avaliação em pt-BR (C-09), no formato da Decisions API (RFC-0001). Cada item de decisions/*.json aponta uma delas pela chave.",
+  "questions": {
+    "atendimento-reembolso": { "id": "reembolso", "type": "boolean", "prompt": "O cliente está pedindo o dinheiro de volta?" },
+    "atendimento-assunto": {
+      "id": "assunto", "type": "choice", "prompt": "Qual é o assunto principal da mensagem?",
+      "options": [{ "label": "cobrança" }, { "label": "entrega" }, { "label": "defeito no produto" }, { "label": "cancelamento" }, { "label": "troca" }, { "label": "outro" }]
+    },
+    "atendimento-urgencia": {
+      "id": "urgencia", "type": "score", "prompt": "Qual é a urgência da mensagem?",
+      "options": [
+        { "label": "1", "description": "pode esperar, é só uma dúvida ou um elogio" },
+        { "label": "2", "description": "pouca urgência" },
+        { "label": "3", "description": "precisa de resposta nos próximos dias" },
+        { "label": "4", "description": "urgente, o cliente está prejudicado" },
+        { "label": "5", "description": "precisa de resposta imediata, há prejuízo grave ou risco" }
+      ]
+    },
+    "saude-emergencia": { "id": "emergencia", "type": "boolean", "prompt": "A pessoa descreve uma situação de emergência médica?" },
+    "saude-pedido": {
+      "id": "pedido", "type": "choice", "prompt": "O que a pessoa está pedindo?",
+      "options": [{ "label": "marcar consulta" }, { "label": "resultado de exame" }, { "label": "remarcar ou cancelar" }, { "label": "preparo de exame" }, { "label": "receita ou medicamento" }]
+    },
+    "saude-especialidade": {
+      "id": "especialidade", "type": "choice", "prompt": "Que especialidade médica a mensagem pede?",
+      "options": [{ "label": "cardiologia" }, { "label": "dermatologia" }, { "label": "ortopedia" }, { "label": "pediatria" }, { "label": "ginecologia" }, { "label": "oftalmologia" }, { "label": "clínica geral" }]
+    },
+    "saude-dor": {
+      "id": "dor", "type": "score", "prompt": "Qual é a intensidade da dor ou do desconforto descrito?",
+      "options": [
+        { "label": "1", "description": "nenhuma dor ou incômodo leve" },
+        { "label": "2", "description": "incômodo que não atrapalha o dia" },
+        { "label": "3", "description": "dor moderada, atrapalha algumas atividades" },
+        { "label": "4", "description": "dor forte, difícil de aguentar" },
+        { "label": "5", "description": "dor insuportável" }
+      ]
+    },
+    "comercio-positiva": { "id": "positiva", "type": "boolean", "prompt": "A avaliação do produto é positiva?" },
+    "comercio-aspecto": {
+      "id": "aspecto", "type": "choice", "prompt": "Qual aspecto a avaliação critica?",
+      "options": [{ "label": "preço" }, { "label": "qualidade" }, { "label": "entrega" }, { "label": "atendimento" }, { "label": "nenhum, a avaliação não critica nada" }]
+    },
+    "comercio-nota": {
+      "id": "nota", "type": "score", "prompt": "Que nota, de 1 a 5 estrelas, o comprador daria?",
+      "options": [{ "label": "1" }, { "label": "2" }, { "label": "3" }, { "label": "4" }, { "label": "5" }]
+    },
+    "informal-convite": { "id": "convite", "type": "boolean", "prompt": "A mensagem é um convite para fazer algo junto?" },
+    "informal-tom": {
+      "id": "tom", "type": "choice", "prompt": "Qual é o tom da mensagem?",
+      "options": [{ "label": "alegre" }, { "label": "triste" }, { "label": "irritado" }, { "label": "neutro" }]
+    },
+    "informal-tema": {
+      "id": "tema", "type": "choice", "prompt": "Sobre o que é a mensagem?",
+      "options": [{ "label": "futebol" }, { "label": "trabalho" }, { "label": "família" }, { "label": "comida" }, { "label": "viagem" }, { "label": "estudos" }, { "label": "saúde" }, { "label": "outro" }]
+    },
+    "informal-positividade": {
+      "id": "positividade", "type": "score", "prompt": "Quão positiva é a mensagem?",
+      "options": [
+        { "label": "1", "description": "muito negativa" },
+        { "label": "2", "description": "negativa" },
+        { "label": "3", "description": "neutra" },
+        { "label": "4", "description": "positiva" },
+        { "label": "5", "description": "muito positiva" }
+      ]
+    }
+  }
+}

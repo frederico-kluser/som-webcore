@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { downloadBytes, loadCatalog, pickTier } from '../src/catalog.js';
+import { covers, downloadBytes, loadCatalog, pickTier } from '../src/catalog.js';
+import { unsupportedReason } from '../src/validate.js';
 import { createDecisionModelClass } from '../src/decision-model.js';
 import { createEngineBackend } from '../src/engine-backend.js';
 import { resetConfig } from '../src/config.js';
@@ -36,6 +37,49 @@ test('the catalog resolves URLs against its own URL and checks every file', asyn
   await assert.rejects(loadCatalog('https://example.test/none.json', fetcher), /HTTP 404/);
   await assert.rejects(loadCatalog({ schemaVersion: 2, models: [] }), /schemaVersion 1/);
   await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...model('x', 1), files: {} }] }), /needs url, size and sha256/);
+});
+
+test('a Laya entry carries its agent config (temperatures) and absolute URLs stay as given', async () => {
+  const laya = {
+    ...model('laya-en', 4, 'permissive', 842609210),
+    tier: 'laya-en/original',
+    format: 'laya',
+    files: {
+      ...model('laya-en', 4).files,
+      agentConfig: file('https://huggingface.co/convaiinnovations/laya/resolve/abc/rl_agent_config.json', 745, 'f'),
+      weights: { ...file('https://huggingface.co/convaiinnovations/laya/resolve/abc/model.safetensors', 842609210, 'd'), manifest: file('laya-en/abc/original.manifest.json', 14554, 'e') },
+    },
+  };
+  const [m] = await loadCatalog({ schemaVersion: 1, models: [laya] }, /** @type {typeof fetch} */ (async () => new Response('', { status: 404 })));
+  assert.equal(m.format, 'laya');
+  assert.equal(m.files.agentConfig?.url, 'https://huggingface.co/convaiinnovations/laya/resolve/abc/rl_agent_config.json');
+  assert.equal(m.files.weights.url, 'https://huggingface.co/convaiinnovations/laya/resolve/abc/model.safetensors');
+  assert.equal(downloadBytes(m), 10 + 745 + 20 + 5 + 842609210 + 14554);
+  const without = /** @type {Record<string, unknown>} */ ({ ...laya.files });
+  delete without.agentConfig;
+  await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...laya, files: without }] }), /agentConfig needs url, size and sha256/);
+  await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...laya, format: 'gguf' }] }), /format gguf; this version reads ts-ettin, laya/);
+  // capability picks the largest rank: Laya over the TS-Ettin tiers.
+  const all = await loadCatalog({ schemaVersion: 1, models: [...catalog.models, laya] });
+  assert.equal(pickTier(all, { preference: 'capability', resident: [], licenses: ['permissive'] })?.id, 'laya-en');
+  assert.equal(pickTier(all, { preference: 'speed', resident: [], licenses: ['permissive'] })?.id, 'small');
+});
+
+test('the tier covers the expected languages: Portuguese goes to a multilingual ("mul") model', async () => {
+  const models = await loadCatalog({ schemaVersion: 1, models: [model('en-big', 3), { ...model('multi', 2), languages: ['mul'] }, model('small', 1)] });
+  const pick = (/** @type {any} */ r) => pickTier(models, { resident: [], licenses: ['permissive'], ...r })?.id ?? null;
+  assert.equal(pick({ preference: 'capability', languages: ['en'] }), 'en-big');
+  assert.equal(pick({ preference: 'capability', languages: ['pt'] }), 'multi');
+  assert.equal(pick({ preference: 'speed', languages: ['pt'] }), 'multi');
+  assert.equal(pick({ preference: 'speed', languages: ['en', 'pt'] }), 'multi');
+  assert.equal(pick({ preference: 'speed', languages: ['en'] }), 'small');
+  assert.equal(pick({ preference: 'speed' }), 'small');
+  assert.equal(covers(models[0], ['pt']), false);
+  assert.equal(covers(models[1], ['pt', 'ja']), true);
+  // The early check: Portuguese is "unavailable" only when no model of the catalog covers it.
+  const text = { expectedInputs: [{ type: 'text', languages: ['pt'] }] };
+  assert.equal(unsupportedReason(/** @type {any} */ (text), ['pt'], ['en']), 'language');
+  assert.equal(unsupportedReason(/** @type {any} */ (text), ['pt-BR'], ['en', 'mul']), null);
 });
 
 test('preference picks the tier, inside the licence policy and the download budget', async () => {
@@ -105,6 +149,22 @@ test('availability() goes downloadable → available, and one model serves every
   for (const s of sessions) s.destroy();
   await new Promise((r) => setTimeout(r, 0)); // the unload runs right after the last destroy(), in a microtask
   assert.deepEqual(fake.calls, ['load small/q8f16', 'unload small/q8f16'], 'the last destroy() unloads');
+  resetConfig();
+});
+
+test('a first request in Portuguese waits for the catalog and gets the multilingual model', async () => {
+  resetConfig();
+  const fake = fakeHost();
+  const multilingual = { schemaVersion: 1, models: [model('en-only', 1), { ...model('multi', 2), languages: ['mul'] }] };
+  const backend = createEngineBackend({ hostFactory: async () => fake.host });
+  const { configure } = await import('../src/config.js');
+  configure({ catalog: multilingual, idleUnloadMs: Infinity });
+  const DecisionModel = createDecisionModelClass(backend, { hasActivation: () => true });
+  const schema = { expectedInputs: [{ type: /** @type {const} */ ('text'), languages: ['pt'] }], questions: [{ id: 'q', type: /** @type {const} */ ('boolean'), prompt: 'É?' }] };
+  // The very first call: the catalog has not been read yet, and English is not the answer.
+  const session = await DecisionModel.create(schema);
+  assert.deepEqual(fake.calls, ['load multi/q8f16']);
+  session.destroy();
   resetConfig();
 });
 
