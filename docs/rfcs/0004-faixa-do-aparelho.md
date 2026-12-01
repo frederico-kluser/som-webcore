@@ -1,6 +1,6 @@
 # RFC-0004 — A faixa do aparelho: a memória de cada modelo no catálogo e `memoryBudgetBytes`
 
-- **Estado:** em comentários de 2026-12-01 a **2026-12-08** (7 dias, regra antes da v0.5, [metodologia, seção 9](../METHODOLOGY.md#decisoes)); aceita por consenso preguiçoso se não houver objeção fundamentada ([governança](../../GOVERNANCE.md)).
+- **Estado:** aceita em 2026-12-01 pelo dono, único mantenedor, que encerrou antes do prazo o período de comentários aberto no PR #71 (iria até 2026-12-08) para integrar o trabalho pendente. Nenhuma objeção tinha sido registrada. Com um único mantenedor, ele decide e registra o motivo ([governança](../../GOVERNANCE.md)); a decisão pode ser reaberta com evidência nova.
 - **Atividade:** `C-08` do [roadmap](../../ROADMAP.md).
 - **Implementação de referência:** o mesmo PR. O motor tem [`residency.js`](../../packages/engine/src/residency.js). A biblioteca tem [`band.js`](../../packages/core/src/band.js), [`catalog.js`](../../packages/core/src/catalog.js) e `config.js`. O catálogo ganha [`catalog.schema.json`](../../models/catalog.schema.json) e [`catalog.json`](../../models/catalog.json). Medidas: [relatório](../reports/faixa-do-aparelho.md).
 - **Superfície da Decisions API:** nenhum nome novo ([`decisions-api-surface.md`](../spec/decisions-api-surface.md)). O que muda está fora dela: o esquema do catálogo e o `configure()` da biblioteca (RFC-0001, seção 2.5). Por isso esta RFC.

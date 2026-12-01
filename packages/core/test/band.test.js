@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { deviceBand } from '../src/band.js';
-import { BAND_CHECK_TOKENS, bandTokens, pickTier, residentBytes } from '../src/catalog.js';
+import { BAND_CHECK_TOKENS, bandTokens, fitOf, pickTier, residentBytes } from '../src/catalog.js';
 
 const MiB = 1024 * 1024;
 const GiB = 1024 * MiB;
@@ -63,4 +63,26 @@ test('the tokens of one sequence are capped where the band leaves room', () => {
   assert.ok(/** @type {number} */ (residentBytes(ml, cap + 1, true)) > 400 * MiB, 'and not one token more');
   assert.ok(/** @type {number} */ (bandTokens(en, 4 * GiB, true)) > 8192, 'a computer leaves room for the whole model limit');
   assert.equal(bandTokens(ml, undefined, true), null);
+});
+
+// Out of core (C-07): the same models with one layer's bytes and the count (models/catalog.json).
+const enL = { ...en, memory: { ...en.memory, layer: 24510464, layers: 28 } };
+const mlL = { ...ml, memory: { ...ml.memory, layer: 10027008, layers: 22 } };
+const tsL = { ...ts, memory: { ...ts.memory, layer: 1114112, layers: 7 } };
+const pickL = (/** @type {number} */ bandBytes, preference = 'capability', languages = ['en'], opfs = true) =>
+  pickTier([tsL, mlL, enL], { preference, resident: [], licenses: ['permissive'], languages, bandBytes, offGpuTable: opfs })?.tier;
+
+test('out of core: with "capability", the English Laya runs in the iPhone band one layer at a time', () => {
+  assert.deepEqual(fitOf(enL, 400 * MiB, true, 'capability'), { slots: 1 });
+  assert.equal(fitOf(enL, 4 * GiB, true, 'capability'), 'whole', 'whole where it fits');
+  assert.equal(pickL(400 * MiB), 'laya-en/original', 'the strongest model, out of core');
+  assert.equal(pickL(400 * MiB, 'auto'), 'ts-ettin-17m/q8f16', '"auto" and "speed" never go out of core');
+  assert.equal(fitOf(enL, 400 * MiB, true, 'auto'), null);
+  assert.equal(pickL(400 * MiB, 'capability', ['en'], false), 'ts-ettin-17m/q8f16', 'without the OPFS there is nothing to read the layers from');
+  // One layer, the head, the norms and the arena: what the window holds.
+  const streamed = /** @type {number} */ (residentBytes(enL, 512, true, 1));
+  assert.equal(streamed, 739088640 - 27 * 24510464 + 267392 + 512 * (56580 + 2048));
+  assert.ok(streamed < 400 * MiB);
+  const cap = /** @type {number} */ (bandTokens(enL, 400 * MiB, true, 1));
+  assert.ok(/** @type {number} */ (residentBytes(enL, cap, true, 1)) <= 400 * MiB && cap > 2000, `${cap} tokens out of core`);
 });
