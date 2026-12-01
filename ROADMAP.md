@@ -65,7 +65,7 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 95 (32 feitos, 11 descartados) · **arestas:** 160.
+- **Nós:** 95 (33 feitos, 11 descartados) · **arestas:** 160.
 - **Esforço relativo:** 77/302 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (103 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `DA-01` → `A-03` → `A-05` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
@@ -1007,6 +1007,48 @@ Entregável: entradas no catálogo, conversões, fixtures e uma seção do relat
 
 **Validação:** cada modelo com revisão, hashes e licença lida na fonte · paridade nas tolerâncias de G1, no CPU e no WebGPU · nenhuma dimensão fixa nos shaders · medidas por modelo no perfil emulado, com o ambiente declarado.
 
+### M2 — desbloqueadas pelo G1 ([ADR 0009](docs/adr/0009-g1-seguir.md))
+
+<!-- prompt:A-01 -->
+#### `A-01` — Ciclo de vida no Worker
+
+```text
+Atividade A-01 do ROADMAP.md: o ciclo de vida da biblioteca como o do Chrome, com o motor no worker.
+1. Parta do que a K-05 entregou (packages/core: decision-model.js, engine-backend.js, worker.js): fila de decisões por modelo, cancelamento por signal (AbortSignal) em create() e decide() — também com a decisão já no worker —, destroy() que libera a sessão e, com a última, o modelo; descarga por ociosidade (idleUnloadMs) e em pagehide; device.lost recuperado recarregando do armazenamento local.
+2. Compare cada comportamento com o Chrome (RFC-0001, docs/spec/decisions-api-surface.md) e acrescente os casos que faltarem ao compare_surface.py.
+3. Meça pelo harness (bench/harness/, P-11): 10.000 decisões seguidas no Chrome de desktop e no Chromium do emulador Android, com o perfil do iPhone emulado (ADR 0007): heap JS e bytes de GPU estáveis, nenhuma tarefa longa (> 50 ms) na thread principal atribuível à biblioteca, cancelar no meio libera tudo.
+4. Nenhum nome fora da Decisions API na superfície exportada (o que é diagnóstico fica fora dela, como em engine-backend.js).
+Tudo roda nesta máquina (Acer): Chrome no Windows, emulador Android, perfil do iPhone emulado — nunca o Mac mini.
+```
+
+**Validação:** 10.000 decisões sem crescimento de memória (heap JS e bytes de GPU) · cancelar libera os recursos, também durante a decisão · nenhuma tarefa longa atribuível à biblioteca · superfície só com nomes da Decisions API · casos novos no `compare_surface.py` sem diferença não justificada.
+
+<!-- prompt:A-02 -->
+#### `A-02` — Cache OPFS e integridade
+
+```text
+Atividade A-02 do ROADMAP.md: o armazenamento local de modelos de produção.
+1. Parta de packages/core/src/store.js (Cache Storage, leitura que retoma do mesmo byte, conferência por SHA-256): troque o armazenamento principal por OPFS, com download em blocos retomável por Range, hash por bloco contra o manifesto (o mesmo da K-03), nomes versionados por SHA-256, quota checada antes (navigator.storage.estimate) com erro tipado, e navigator.storage.persist() pedido no primeiro download.
+2. Sem OPFS, caia para a rede (ou para o Cache Storage de hoje) sem travar; o arquivo nunca fica inteiro na memória do JS.
+3. A remoção do armazenamento pelo Safari depois de 7 dias sem interação [REPORTADO]: detecte (o marcador some) e refaça o download sem erro para a aplicação.
+4. Testes: segunda visita com zero bytes de rede para os pesos (Resource Timing do harness, P-11); download interrompido no meio retoma do byte certo; arquivo corrompido é detectado e refeito; quota insuficiente gera o erro tipado. No Chrome de desktop e no Chromium do emulador Android (ADR 0007).
+```
+
+**Validação:** segunda visita com zero bytes de rede para os pesos · download interrompido retoma · corrompido detectado e refeito · quota insuficiente com erro tipado · o arquivo nunca inteiro na memória do JS · sem OPFS, cai para a rede sem travar · a remoção pelo Safari é detectada e refeita.
+
+<!-- prompt:A-06 -->
+#### `A-06` — Formato de pesos v1
+
+```text
+Atividade A-06 do ROADMAP.md: o formato de pesos v1, especificado, com conversor, leitor e vetores de conformidade.
+1. Escreva a RFC-0002 (docs/rfcs/) e a especificação docs/spec/weights-format.md a partir do que o motor já usa (safetensors com manifesto de hashes por bloco, artefato q8f16 de tools/convert/convert.py): little-endian, offsets explícitos, manifesto, seções (embeddings à parte, para baixar em partes), hash por bloco e leitura em streaming. A RFC segue o fluxo das RFCs do projeto (janela de comentários antes de aceitar).
+2. Conversor em Python (tools/convert/) e leitor em packages/engine, que substitui o safetensors no caminho do motor sem dupla residência (K-03).
+3. Vetores de conformidade publicados (válidos e inválidos) e um leitor independente em Python que aprova os vetores usando só a especificação.
+4. 1 hora de fuzzing do leitor JavaScript (entradas mutadas dos vetores) sem exceção não tratada; registre o comando e o resultado.
+```
+
+**Validação:** RFC-0002 e especificação publicadas · vetores de conformidade publicados · o leitor independente em Python aprova os vetores só com a especificação · 1 h de fuzzing sem exceção não tratada · paridade do motor inalterada com o formato novo.
+
 ### Bifurcações abertas
 
 <!-- prompt:DC-01 -->
@@ -1145,7 +1187,7 @@ Cada decisão vira uma ADR em `docs/adr/` quando a atividade correspondente come
 | `P-12` | **Baseline ONNX Runtime Web** — o mesmo checkpoint em ORT Web (Wasm e WebGPU), sob o mesmo protocolo | `P-04`, `P-11` | `bench/baseline-ort/` | reproduz as probabilidades da referência (`Δp` ≤ 1e-3 em FP32), exportando um ONNX de operadores padrão se o grafo publicado não rodar em WebGPU; relatório no esquema, com versões e hashes fixados — a 1.31.1, porque o repositório-fonte do ONNX Runtime estava fora do ar e a 1.32 não saiu no npm **[REPORTADO, 2026-11-23]**; as travas do iPhone medidas no mesmo protocolo (Wasm `fp32` com Δp de 1,61e-6; o provedor WebGPU desvia 4,8e-2, igual na Intel e na NVIDIA; `lock.json` com o pacote, os 6 arquivos do runtime e os 2 grafos; no perfil do iPhone emulado, o ONNX Runtime ocupa 1 das 3 vagas Wasm por página e a biblioteca nenhuma; [relatório](docs/reports/baseline-ort.md)) | M | feito |
 | `P-13` | **Demo pública** — página estática com editor de estado, pergunta e opções, escrita só com a Decisions API, sobre o `DecisionModel` da biblioteca | `P-10`, `K-05`, `L-02` | `examples/decision-demo/` (GitHub Pages) | zero requisições de rede durante `decide()`, verificado por teste; pesos conferidos por hash; avisos de privacidade e de licença do modelo; abre no iPhone (0 requisições na página e no worker em 20 decisões, com um `create()` novo no meio, no Chrome Canary do Windows; abre e decide no Chromium do emulador Android; iPhone real **não medido** — ADR 0007; publicada pela CI em <https://frederico-kluser.github.io/som-webcore/>, os pesos convertidos na CI; [README](examples/decision-demo/README.md)) | S | feito |
 | `P-14` | **Medição e relatório da PoC** — motor e baseline no iPhone (laboratório), no Chrome do Mac (Metal), num Windows com GPU NVIDIA (D3D12) e, se houver aparelho, num Android com WebGPU | `P-12`, `P-13` | `docs/reports/poc-v0.1.0.md`, `bench/results/*.json` | dados brutos publicados, ambiente declarado, todo número rotulado; conclusão explícita contra cada critério de G1 (Chrome estável 158 e Canary 160 no Windows, Intel UHD e RTX 4070; emulador Android; perfil do iPhone emulado; iPhone, Mac e Android real **não medidos** — ADR 0007; todos os critérios medidos cumprem, e a regra de seguir com folga: p50 de 0,19× a 0,36× o do ONNX Runtime WebGPU, código de 1,8%; [relatório](docs/reports/poc-v0.1.0.md)) | M | feito |
-| `G1` | **Portão G1** — seguir, iterar ou pivotar | `P-14` | ADR com a decisão | critérios de [G1](#g1) | — | a fazer |
+| `G1` | **Portão G1** — seguir, iterar ou pivotar | `P-14` | ADR com a decisão | critérios de [G1](#g1) (**seguir**, decidido por delegação do dono: p50 de 0,19× a 0,36× o do ONNX Runtime WebGPU, código de 1,8%, paridade fechada; iPhone, Mac e Android real não medidos — [ADR 0009](docs/adr/0009-g1-seguir.md)) | — | feito |
 | `P-15` | **Release v0.1.0** — primeira tag do runtime | `G1` | tag `v0.1.0`, notas de release, demo publicada | gate de release verde; changelog gerado; estado do README atualizado | S | a fazer |
 
 <!-- dag:begin:M1 -->
