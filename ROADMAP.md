@@ -67,8 +67,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 96 (37 feitos, 14 descartados) · **arestas:** 159.
-- **Esforço relativo:** 83/276 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 96 (37 feitos, 15 descartados) · **arestas:** 159.
+- **Esforço relativo:** 83/268 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (101 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `A-09` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -998,6 +998,8 @@ Atividade C-09 do ROADMAP.md: medir a qualidade das decisões em português, ant
 <!-- prompt:C-02 -->
 #### `C-02` — Escada ModernBERT no motor
 
+**Cancelada pelo dono em 2026-12-01** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)): por enquanto, só o Laya. O prompt fica como registro.
+
 ```text
 Atividade C-02 do ROADMAP.md: os checkpoints de decisão da família que o motor já executa, cada um com a sua cabeça e a sua calibração.
 1. Para cada candidato da tabela da trilha C nesta família — TS-Ettin 32M, 68M e 150M, TS-moBERTo-150M e, conforme a licença e o formato da cabeça, tasksource-decider-nano e Elfsong/jev-ettin-150m-v16 —: leia na fonte a licença, o config.json e o código de referência (dinah.py ou equivalente); fixe a revisão e o SHA-256 de cada arquivo em models/catalog.json; diga se a cabeça é a do TS-Ettin (scorer sobre os [OPT]) ou outra, e não porte o que não tiver referência executável.
@@ -1008,6 +1010,18 @@ Entregável: entradas no catálogo, conversões, fixtures e uma seção do relat
 ```
 
 **Validação:** cada modelo com revisão, hashes e licença lida na fonte · paridade nas tolerâncias de G1, no CPU e no WebGPU · nenhuma dimensão fixa nos shaders · medidas por modelo no perfil emulado, com o ambiente declarado.
+
+<!-- prompt:C-03 -->
+#### `C-03` — Fatias, embeddings fora da GPU e máscara no kernel
+
+```text
+Atividade C-03 do ROADMAP.md: o Laya com a memória de GPU do backbone, não da tabela de embeddings (por enquanto, só o Laya: ADR 0011).
+1. Já feito com o Laya (docs/reports/laya-no-navegador.md): matrizes, cabeça e tabela divididas no tamanho do binding concedido; máscara de janela no kernel; 8.192 tokens sem máscara densa.
+2. A tabela de embeddings fora da GPU: no host (ou no OPFS, com a A-02), só as linhas dos tokens de cada sequência sobem, por sequência, para o kernel de embedding + LayerNorm; a tabela continua conferida bloco a bloco pelo manifesto ao carregar. Meça o ganho no laya-multilingual (393 MB de tabela em F16) e o custo por decisão.
+3. Rode a paridade do Laya (packages/engine/test/laya.webgpu.js) com o binding padrão de 128 MiB e com o máximo do adaptador; meça sob o perfil do iPhone emulado (ADR 0007).
+```
+
+**Validação:** paridade do Laya igual nos dois limites de binding · memória de GPU do modelo ≤ backbone + ativações · entrada de 8.192 tokens sem máscara densa · medido sob o perfil do iPhone.
 
 <!-- prompt:C-04 -->
 #### `C-04` — Laya no fork
@@ -1425,8 +1439,8 @@ Três leituras guiam a ordem **[REPORTADO]**. O salto que importa é de encoder 
 |---|---|---|---|---|:---:|---|
 | `C-01` | **Orçamento de memória por aparelho** — medir, pelo laboratório, quanto uma página aloca (GPU e host) antes de falhar, a vazão do OPFS e do `writeBuffer`, e quantas memórias Wasm cabem num processo; antes, arrumar o laboratório para não confundir as duas falhas do iPhone ([análise forense](docs/reports/forense-iphone-2026-11-22.md)) | `GT` | perfil `memoria` do laboratório, `docs/reports/orcamento-memoria.md` | iPhone e desktop medidos — e um Android, se houver aparelho; por aparelho: maior alocação de GPU e de host que funcionou, ponto de queda registrado por marcador, vazão de leitura do OPFS, de `writeBuffer` e de ponta a ponta com 1 GiB, limites do adaptador; o limite das memórias Wasm decidido (contagem ou bytes; o que devolve as vagas); a causa das quedas de 2026-11-22 (`JetsamEvent` ou queda); a tabela de faixas por classe de aparelho, com margem | M | feito |
 | `C-09` | **Avaliação em português e calibração** — um conjunto de decisões tipadas em pt-BR, com gabarito, para medir a qualidade e o ECE dos candidatos na implementação de referência, antes de portar | `GT` | `tools/eval-ptbr/`, `docs/reports/avaliacao-ptbr.md` | ≥ 300 decisões em pt-BR com gabarito, nos três tipos, com licença declarada; acurácia e ECE de cada candidato da escada e da `DC-01`; temperaturas por tipo e número de opções ajustadas e publicadas | M | a fazer |
-| `C-02` | **Escada ModernBERT no fork** — os checkpoints de decisão da família que o fork já executa, cada um com a sua cabeça e a sua calibração: TS-Ettin 32M, 68M e 150M, TS-moBERTo-150M e, conforme licença e cabeça, tasksource-decider-nano e jev-ettin-150m-v16 | `K-04`, `P-04` | entradas no catálogo, conversões e fixtures por modelo | paridade em cada modelo, nas tolerâncias de G1; nenhuma dimensão fixa nos shaders; cada um medido no iPhone pelo laboratório: latência, memória e 10 sessões seguidas sem `Out of memory` | L | a fazer |
-| `C-03` | **Fatias, embeddings fora da GPU e máscara no kernel** — **em parte feito com o Laya** ([relatório](docs/reports/laya-no-navegador.md)): matrizes, cabeça e tabela de embeddings divididas no tamanho do binding concedido, máscara de janela calculada no kernel e 8.192 tokens sem máscara densa; falta o resto: tensores divididos no tamanho do binding concedido; tabela de embeddings no host ou no OPFS, com só as linhas ativas subindo; máscara de janela calculada no kernel | `C-02`, `C-01` | gestor de memória em `packages/engine` | o 150M roda com binding de 128 MiB e com o máximo do adaptador, com a mesma paridade; memória de GPU do modelo ≤ backbone + ativações; entrada de 8.192 tokens sem máscara densa; no iPhone, o maior modelo dentro da faixa medida na `C-01` | L | em curso |
+| `C-02` | **Escada ModernBERT no fork** — **cancelada pelo dono em 2026-12-01: por enquanto, só o Laya** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)). O plano eram os checkpoints de decisão da família que o fork já executa, cada um com a sua cabeça e a sua calibração: TS-Ettin 32M, 68M e 150M, TS-moBERTo-150M e, conforme licença e cabeça, tasksource-decider-nano e jev-ettin-150m-v16 | `K-04`, `P-04` | entradas no catálogo, conversões e fixtures por modelo | paridade em cada modelo, nas tolerâncias de G1; nenhuma dimensão fixa nos shaders; cada um medido no iPhone pelo laboratório: latência, memória e 10 sessões seguidas sem `Out of memory` | L | descartada |
+| `C-03` | **Fatias, embeddings fora da GPU e máscara no kernel** — **em parte feito com o Laya** ([relatório](docs/reports/laya-no-navegador.md)): matrizes, cabeça e tabela de embeddings divididas no tamanho do binding concedido, máscara de janela calculada no kernel e 8.192 tokens sem máscara densa; falta o resto: tensores divididos no tamanho do binding concedido; tabela de embeddings no host ou no OPFS, com só as linhas ativas subindo; máscara de janela calculada no kernel | `C-02`, `C-01` | gestor de memória em `packages/engine` | o Laya roda com binding de 128 MiB e com o máximo do adaptador, com a mesma paridade; memória de GPU do modelo ≤ backbone + ativações; entrada de 8.192 tokens sem máscara densa; no iPhone, o maior modelo dentro da faixa medida na `C-01` | L | em curso |
 | `DC-01` | **Bifurcação DC-01** — que família de modelos mais fortes portar para o fork? | `G1`, `C-01` | [ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md) | [consulta ao usuário](#bifurcacoes) feita e respondida: o dono escolheu o Laya e o LFM3 em 2026-11-30 e corrigiu em 2026-12-01 — só modelos System One e, por enquanto, só o Laya (do LFM3, o d1-Omni-2B, depois) —, sem esperar a `C-02` e a `C-09`, que seguem, mas não decidem mais a família | — | feito |
 | `C-04` | **Laya no fork** — o Laya em inglês e o **laya-multilingual** (mmBERT-base, vocabulário de 256 mil, 100+ idiomas) **já rodam no motor e no navegador, com paridade**, e a biblioteca escolhe o multilíngue quando o português (ou outro idioma) é pedido ([relatório](docs/reports/laya-no-navegador.md)); o q8 na GPU foi medido e ficou fora do orçamento de variante (Δp até 0,24; [relatório, seção 7](docs/reports/laya-no-navegador.md)), e a biblioteca segue só com o F16 — o 8 bits calibrado passou para a `A-07`; os dois Laya foram medidos no Chrome do computador (Intel UHD e RTX 4070), no Chromium do emulador Android e sob o perfil do iPhone emulado (pico de GPU de 900 e 662 MB, abaixo do teto de 1.664 MiB), sempre com paridade; fecha com a `C-03` | `DC-01` (se Laya), `C-03` | entradas no catálogo, cabeça e fixtures | paridade com a referência do Laya, na tolerância da variante; q8 na GPU (medido fora do orçamento: passou para a `A-07`); português no corpus de paridade e na avaliação da `C-09`; medido no perfil do iPhone | L | em curso |
 | `C-05` | **Backend de embeddings como o do Chrome** — **cancelada pelo dono em 2026-12-01: por enquanto, só o Laya** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)). O plano era o EmbeddingGemma como bi-encoder (opções codificadas uma vez no `create()`) e o algoritmo do backend `embedding_gemma_v1`: centróide ponderado, norma RMS e softmax com T = 0,05 | `DC-01` (se EmbeddingGemma), `C-03` | backend de embeddings em `packages/engine` | concordância com o `DecisionModel` nativo do Chrome e com o MediaPipe Decision Maker, no mesmo corpus, medida e publicada — sem prometer probabilidades iguais, porque a quantização difere; licença do peso declarada no catálogo | L | descartada |
@@ -1446,7 +1460,7 @@ flowchart LR
     A02(["A-02"]):::ext
     C01["C-01 · Orçamento de memória por aparelho"]:::done
     C09["C-09 · Avaliação em português e calibração"]:::todo
-    C02["C-02 · Escada ModernBERT no fork"]:::todo
+    C02["C-02 · Escada ModernBERT no fork"]:::off
     C03["C-03 · Fatias, embeddings fora da GPU e máscara no kernel"]:::doing
     C08["C-08 · Modelos maiores pela API padrão"]:::todo
     DC01{"DC-01 · que família de modelos mais fortes portar para o fork?"}:::fork
