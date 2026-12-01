@@ -16,6 +16,7 @@
     "lint": "eslint packages scripts examples eslint.config.js && tsc -p tsconfig.json",
     "test": "npm test --workspaces",
     "test:webgpu": "npm run test:webgpu --workspaces --if-present",
+    "test:laya-real": "npm run test:laya-real --workspace packages/engine",
     "validate:wgsl": "node scripts/validate-wgsl.mjs",
     "validate:reports": "node scripts/validate-reports.mjs"
   },
