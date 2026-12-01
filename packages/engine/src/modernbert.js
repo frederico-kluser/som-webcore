@@ -102,8 +102,10 @@ export const chunkName = (i) => (i === 0 ? 'mat' : `mat${i}`);
  * Matrices: offsets in bytes inside matrix buffers of at most `maxChunk` bytes each (a large model
  * does not fit in one: Laya's layers hold 686 MB in FP16, and WebGPU's default limits are 256 MiB
  * per buffer and 128 MiB per binding), each matrix whole in one buffer and aligned to 256 B (so a
- * bind group can bind the sub-range). Norms are F32, or F16 widened to F32 while loading. Returns
- * the tensors the encoder does not use (the decision head) as `extra`.
+ * bind group can bind the sub-range). 8-bit matrices (I8, the `q8` artifact) carry an F16
+ * `<name>_scale` of [rows, cols / q8Block], placed right after the matrix in the same buffer. Norms
+ * are F32, or F16 widened to F32 while loading. Returns the tensors the encoder does not use (the
+ * decision head) as `extra`.
  * @param {ModernBertSpec} s
  * @param {import('./safetensors.js').SafetensorsHeader} header
  * @param {{ maxChunk?: number }} [options]
@@ -137,7 +139,6 @@ export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
   /** @type {{ name: string, bytes: number }[]} */
   let embChunks = [{ name: 'emb', bytes: emb.bytes }];
   if (emb.bytes > maxChunk) {
-    if (embDtype === 'q8') throw new RangeError(`an 8-bit embedding table of ${emb.bytes} bytes does not fit one binding of ${maxChunk}`);
     embRowsPerChunk = Math.floor(maxChunk / rowBytes);
     const parts = Math.ceil(s.vocab / embRowsPerChunk);
     if (parts > 5) throw new RangeError(`the embedding table needs ${parts} buffers; at most 5 fit in the default binding limits`);
@@ -145,10 +146,13 @@ export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
   }
 
   const shapes = layerMatrixShapes(s);
-  /** @type {'f32' | 'f16' | null} */
+  const q8Block = Number(header.metadata.q8Block ?? 32);
+  /** @type {'f32' | 'f16' | 'q8' | null} */
   let matDtype = null;
-  /** @type {Map<string, { buffer: string, offset: number, bytes: number, layer: number, which: string }>} */
+  /** @type {Map<string, { buffer: string, offset: number, bytes: number, layer: number, which: string, scaleOffset?: number, scaleBytes?: number }>} */
   const matrices = new Map();
+  /** Where each 8-bit matrix's scales go: the tensor name → its buffer and offset. @type {Map<string, { buffer: string, offset: number }>} */
+  const scales = new Map();
   /** @type {{ name: string, bytes: number }[]} */
   const chunks = [{ name: chunkName(0), bytes: 0 }];
   let total = 0;
@@ -156,18 +160,25 @@ export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
     for (const which of LAYER_MATRICES) {
       const t = get(`layers.${l}.${which}`);
       if (!same(t.shape, /** @type {number[]} */ (shapes[/** @type {keyof typeof shapes} */ (which)]))) throw new TypeError(`${t.name}: shape [${t.shape}]`);
-      const dtype = t.dtype === 'F32' ? 'f32' : t.dtype === 'F16' ? 'f16' : null;
+      const dtype = t.dtype === 'F32' ? 'f32' : t.dtype === 'F16' ? 'f16' : t.dtype === 'I8' ? 'q8' : null;
       if (!dtype) throw new TypeError(`${t.name}: unsupported dtype ${t.dtype}`);
       if (matDtype && dtype !== matDtype) throw new TypeError('every layer matrix must have the same dtype');
       matDtype = dtype;
-      const size = Math.ceil(t.bytes / 256) * 256;
+      let sc = null;
+      if (dtype === 'q8') {
+        sc = header.byName.get(`${t.name}_scale`);
+        if (!sc || sc.dtype !== 'F16' || !same(sc.shape, [t.shape[0], t.shape[1] / q8Block])) throw new TypeError(`${t.name}: an 8-bit matrix needs an F16 ${t.name}_scale of [${t.shape[0]}, ${t.shape[1] / q8Block}]`);
+      }
+      const matSize = Math.ceil(t.bytes / 256) * 256;
+      const size = matSize + (sc ? Math.ceil(sc.bytes / 256) * 256 : 0);
       if (size > maxChunk) throw new RangeError(`${t.name}: ${t.bytes} bytes, above the ${maxChunk} bytes one binding may hold`);
       let chunk = chunks[chunks.length - 1];
       if (chunk.bytes + size > maxChunk) {
         chunk = { name: chunkName(chunks.length), bytes: 0 };
         chunks.push(chunk);
       }
-      matrices.set(t.name, { buffer: chunk.name, offset: chunk.bytes, bytes: t.bytes, layer: l, which });
+      matrices.set(t.name, { buffer: chunk.name, offset: chunk.bytes, bytes: t.bytes, layer: l, which, ...(sc ? { scaleOffset: chunk.bytes + matSize, scaleBytes: sc.bytes } : {}) });
+      if (sc) scales.set(sc.name, { buffer: chunk.name, offset: chunk.bytes + matSize });
       chunk.bytes += size;
       total += size;
     }
@@ -180,7 +191,7 @@ export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
     if ((t.dtype !== 'F32' && t.dtype !== 'F16') || !same(t.shape, [s.H])) throw new TypeError(`${t.name}: norms must be F32 or F16 [${s.H}]`);
     norms.set(t.name, slot);
   }
-  const used = new Set([emb.name, ...(scale ? [scale.name] : []), ...matrices.keys(), ...norms.keys()]);
+  const used = new Set([emb.name, ...(scale ? [scale.name] : []), ...matrices.keys(), ...scales.keys(), ...norms.keys()]);
   const extra = header.tensors.filter((t) => !used.has(t.name));
   return {
     prefix,
@@ -189,9 +200,10 @@ export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
     embChunks,
     embRowsPerChunk,
     scale,
-    q8Block: Number(header.metadata.q8Block ?? 32),
-    matDtype: /** @type {'f32' | 'f16'} */ (matDtype),
+    q8Block,
+    matDtype: /** @type {'f32' | 'f16' | 'q8'} */ (matDtype),
     matrices,
+    scales,
     chunks,
     matrixBytes: total,
     norms,

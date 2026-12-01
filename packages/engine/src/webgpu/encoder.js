@@ -173,6 +173,8 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
     const widen = t.dtype === 'F16';
     if (t.name === pl.emb.name) return { buffer: weights.emb, offset: within, widen: false };
     if (pl.scale && t.name === pl.scale.name) return { buffer: weights.scale, offset: within, widen: false };
+    const sc = pl.scales.get(t.name);
+    if (sc) return { buffer: weights[sc.buffer], offset: sc.offset + within, widen: false };
     const m = pl.matrices.get(t.name) ?? pl.head?.matrices.get(t.name);
     if (m) return { buffer: weights[m.buffer], offset: m.offset + within, widen: false };
     const slot = pl.norms.get(t.name);
@@ -469,6 +471,15 @@ export class WebGpuEncoder {
       const m = /** @type {{ buffer: string, offset: number, bytes: number }} */ (this.#plan.matrices.get(`${this.#plan.prefix}layers.${l}.${which}`));
       return range(this.#w[m.buffer], m.offset, m.bytes);
     };
+    /**
+     * The scales of an 8-bit matrix, at binding 5 of its GEMM (nothing for F32 and F16).
+     * @param {number} l @param {string} which
+     * @returns {Record<number, GPUBindingResource>}
+     */
+    const scl = (l, which) => {
+      const m = /** @type {{ buffer: string, scaleOffset?: number, scaleBytes?: number }} */ (this.#plan.matrices.get(`${this.#plan.prefix}layers.${l}.${which}`));
+      return m.scaleOffset === undefined ? {} : { 5: range(this.#w[m.buffer], m.scaleOffset, /** @type {number} */ (m.scaleBytes)) };
+    };
     const rows = (/** @type {number} */ L) => [L, 1];
     const tiles = (/** @type {number} */ N) => (/** @type {number} */ L) => [Math.ceil(N / 64), Math.ceil(L / 64)];
     /** @type {{ pipe: GPUComputePipeline, group: GPUBindGroup, grid: (L: number, K: number) => [number, number] }[]} */
@@ -488,14 +499,14 @@ export class WebGpuEncoder {
       const kind = s.types[l];
       const r = /** @type {{ cos: GPUBuffer, sin: GPUBuffer }} */ (rope.get(s.ropeBase[kind]));
       if (l > 0) step('norm', { 0: P, 1: whole(a.x), 2: normRange(l), 3: whole(a.h) }, rows);
-      step('gemmQkv', { 0: P, 1: whole(l > 0 ? a.h : a.x), 2: mat(l, 'attn.Wqkv.weight'), 3: whole(a.qkv) }, tiles(3 * H));
+      step('gemmQkv', { 0: P, 1: whole(l > 0 ? a.h : a.x), 2: mat(l, 'attn.Wqkv.weight'), 3: whole(a.qkv), ...scl(l, 'attn.Wqkv.weight') }, tiles(3 * H));
       step('rope', { 0: P, 1: whole(a.qkv), 2: whole(r.cos), 3: whole(r.sin) }, (L) => grid1d(Math.ceil((L * 2 * s.heads * (s.headDim / 2)) / 64)));
       step(kind === 'full' ? 'attnFull' : 'attnSliding', { 0: P, 1: whole(a.qkv), 2: whole(a.att) }, (L) => [Math.ceil(L / 16), s.heads]);
-      step('gemmWo', { 0: P, 1: whole(a.att), 2: mat(l, 'attn.Wo.weight'), 3: whole(a.x) }, tiles(H));
+      step('gemmWo', { 0: P, 1: whole(a.att), 2: mat(l, 'attn.Wo.weight'), 3: whole(a.x), ...scl(l, 'attn.Wo.weight') }, tiles(H));
       step('norm', { 0: P, 1: whole(a.x), 2: normRange(s.layers + l), 3: whole(a.h) }, rows);
-      step('gemmWi', { 0: P, 1: whole(a.h), 2: mat(l, 'mlp.Wi.weight'), 3: whole(a.m) }, tiles(2 * s.I));
+      step('gemmWi', { 0: P, 1: whole(a.h), 2: mat(l, 'mlp.Wi.weight'), 3: whole(a.m), ...scl(l, 'mlp.Wi.weight') }, tiles(2 * s.I));
       step('geglu', { 0: P, 1: whole(a.m), 2: whole(a.g) }, (L) => grid1d(Math.ceil((L * s.I) / 64)));
-      step('gemmWo2', { 0: P, 1: whole(a.g), 2: mat(l, 'mlp.Wo.weight'), 3: whole(a.x) }, tiles(H));
+      step('gemmWo2', { 0: P, 1: whole(a.g), 2: mat(l, 'mlp.Wo.weight'), 3: whole(a.x), ...scl(l, 'mlp.Wo.weight') }, tiles(H));
     }
     const hd = this.#head;
     if (!hd) {
