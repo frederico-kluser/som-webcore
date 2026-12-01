@@ -3,7 +3,10 @@
 // examples/react built by Next, each opened in a desktop Chromium with a profile of its own:
 //   - the page decides: a click with user activation downloads the model and runs one decision;
 //   - the engine runs in the library's worker (a worker target named som-decisions);
-//   - the JavaScript stays within the bundle budget (examples/bundle-budget.json), gzip.
+//   - the JavaScript stays within the bundle budget (examples/bundle-budget.json), gzip;
+//   - the vanilla builds (Vite, webpack) run under the strict CSP of docs/guides/security.md, with no
+//     violation reported by the page or by its workers (A-09). Next inlines its bootstrap script, so
+//     its page goes without: a Next application follows Next's own guide (nonces).
 // The examples use only the Decisions API, so the library fetches its default catalog (the demo
 // site). The test answers those requests itself, from the site examples/decision-demo/build.mjs builds
 // from the model cache: nothing leaves the machine, and the examples are not changed for the test.
@@ -11,6 +14,7 @@
 //
 //   node examples/test-bundlers.mjs [--browser canary|stable|<path>] [--flags "<chromium flags>"]
 //        [--only vite,webpack,next] [--skip-install] [--timeout 600] [--result <bench/results name>]
+//        [--csp-policy "<policy>"]   (replaces the strict policy: a negative control must fail)
 
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -46,9 +50,9 @@ execFileSync(process.execPath, [join(HERE, 'decision-demo', 'build.mjs'), '--out
 
 // 2. The builds.
 const BUILDS = {
-  vite: { dir: join(HERE, 'vanilla'), script: 'build:vite', out: join(HERE, 'vanilla', 'dist', 'vite') },
-  webpack: { dir: join(HERE, 'vanilla'), script: 'build:webpack', out: join(HERE, 'vanilla', 'dist', 'webpack') },
-  next: { dir: join(HERE, 'react'), script: 'build', out: join(HERE, 'react', 'dist') },
+  vite: { dir: join(HERE, 'vanilla'), script: 'build:vite', out: join(HERE, 'vanilla', 'dist', 'vite'), csp: true },
+  webpack: { dir: join(HERE, 'vanilla'), script: 'build:webpack', out: join(HERE, 'vanilla', 'dist', 'webpack'), csp: true },
+  next: { dir: join(HERE, 'react'), script: 'build', out: join(HERE, 'react', 'dist'), csp: false },
 };
 for (const dir of new Set(only.map((b) => BUILDS[/** @type {keyof typeof BUILDS} */ (b)].dir))) {
   if (!argv.includes('--skip-install')) run(dir, ['ci', '--no-audit', '--no-fund']);
@@ -70,17 +74,33 @@ function jsFiles(dir) {
   return files;
 }
 
-// 3. A static server for one build.
+// The strict policy of docs/guides/security.md: the page's own scripts, styles and worker; the
+// models from the catalog's origin; no eval, no WebAssembly, nothing inline.
+export const STRICT_CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "worker-src 'self'",
+  "connect-src 'self' https://frederico-kluser.github.io",
+  "img-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+].join('; ');
+const policy = opt('csp-policy', STRICT_CSP);
+
+// 3. A static server for one build (with the strict CSP on every response, when asked).
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.txt': 'text/plain' };
 /** @param {string} root @returns {Promise<{ url: string, close: () => void }>} */
-function serve(root) {
+function serve(root, csp = false) {
   const server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
     let file = normalize(join(root, path));
     if (!file.startsWith(root + sep) && file !== root) return void res.writeHead(403).end();
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
     if (!existsSync(file)) return void res.writeHead(404).end();
-    res.writeHead(200, { 'Content-Type': TYPES[/** @type {keyof typeof TYPES} */ (extname(file))] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': TYPES[/** @type {keyof typeof TYPES} */ (extname(file))] ?? 'application/octet-stream', 'Cache-Control': 'no-store', ...(csp ? { 'Content-Security-Policy': policy } : {}) });
     res.end(readFileSync(file));
   });
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/`, close: () => server.close() })));
@@ -148,13 +168,17 @@ function siteResponse(/** @type {string} */ url, /** @type {Record<string, strin
 }
 
 /** @param {string} name @param {string} root */
-async function check(name, root) {
-  const { url, close } = await serve(root);
+async function check(name, root, csp = false) {
+  const { url, close } = await serve(root, csp);
   const profile = mkdtempSync(join(tmpdir(), `som-bundler-${name}-`));
   const port = 9600 + Math.floor(Math.random() * 300);
   const child = spawn(exe, [`--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, '--no-first-run', '--no-default-browser-check', ...extraFlags, 'about:blank'], { stdio: 'ignore' });
   /** @type {any} */
   const result = { bundler: name, ok: false };
+  /** @type {string[]} */
+  const errors = [];
+  /** @type {string[]} */
+  const violations = [];
   try {
     /** @type {any} */
     let version = null;
@@ -170,13 +194,12 @@ async function check(name, root) {
     const cdp = await connect(version.webSocketDebuggerUrl);
     /** @type {Set<string>} */
     const workers = new Set();
-    /** @type {string[]} */
-    const errors = [];
     // Every target the page starts (its workers too) is paused at start, gets the catalog
     // interception, and runs.
     const intercept = async (/** @type {string} */ sessionId) => {
       await cdp.send('Fetch.enable', { patterns: [{ urlPattern: `${SITE_BASE}*` }] }, sessionId);
       await cdp.send('Runtime.enable', {}, sessionId);
+      await cdp.send('Log.enable', {}, sessionId);
       await cdp.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }, sessionId);
     };
     cdp.on(async (m) => {
@@ -188,6 +211,8 @@ async function check(name, root) {
       } else if (m.method === 'Fetch.requestPaused') {
         const { requestId, request } = m.params;
         await cdp.send('Fetch.fulfillRequest', { requestId, ...siteResponse(request.url, request.headers) }, m.sessionId);
+      } else if (m.method === 'Log.entryAdded' && /Content Security Policy/i.test(m.params.entry?.text ?? '')) {
+        violations.push(m.params.entry.text);
       } else if (m.method === 'Runtime.exceptionThrown') {
         errors.push(m.params.exceptionDetails?.exception?.description ?? m.params.exceptionDetails?.text);
       }
@@ -221,6 +246,8 @@ async function check(name, root) {
     result.workers = [...workers];
     if (![...workers].some((w) => w.includes('som-decisions'))) throw new Error(`the engine did not run in the library's worker (workers: ${result.workers.join(', ') || 'none'})`);
     result.errors = errors;
+    result.csp = csp ? { policy, violations } : null;
+    if (violations.length) throw new Error(`CSP violations: ${violations.join(' | ')}`);
     const js = jsFiles(root);
     result.js = { files: js.length, gzipBytes: js.reduce((n, f) => n + f.gzip, 0) };
     const max = budget[name]?.gzipBytes;
@@ -229,6 +256,7 @@ async function check(name, root) {
     cdp.close();
   } catch (error) {
     result.error = String(/** @type {Error} */ (error)?.message ?? error);
+    result.csp = csp ? { policy, violations } : null;
   } finally {
     child.kill();
     close();
@@ -241,7 +269,7 @@ async function check(name, root) {
 const startedAt = new Date().toISOString();
 const results = [];
 for (const b of only) {
-  const r = await check(b, BUILDS[/** @type {keyof typeof BUILDS} */ (b)].out);
+  const r = await check(b, BUILDS[/** @type {keyof typeof BUILDS} */ (b)].out, BUILDS[/** @type {keyof typeof BUILDS} */ (b)].csp);
   console.log(JSON.stringify(r));
   results.push(r);
 }
