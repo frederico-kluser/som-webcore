@@ -26,6 +26,12 @@ const config = {
   // preference=capability|speed|auto: the Decisions API option every create() gets (core-som: which tier
   // of the runtime catalog — capability picks the largest, Laya).
   preference: params.get('preference'),
+  // languages=pt,en: the expected input languages of every schema that declares none (the corpus's
+  // Portuguese schemas): with core-som, a model that covers them is picked (laya-multilingual).
+  languages: params.get('languages')?.split(',').map((l) => l.trim()).filter(Boolean) ?? null,
+  // schemas=pt-: only the corpus schemas whose id starts with one of these prefixes (each model the
+  // library picks needs its own download gesture; one prefix keeps a run to one model).
+  schemas: params.get('schemas')?.split(',').map((p) => p.trim()).filter(Boolean) ?? null,
   warmup: Number(params.get('warmup') ?? 3),
   warm: Number(params.get('warm') ?? 200),
   sessions: Number(params.get('sessions') ?? 20),
@@ -41,8 +47,13 @@ const config = {
   // A session that takes longer than this is the first failure (a hang must not stop the report).
   sessionTimeoutMs: Number(params.get('sessionTimeout') ?? 120) * 1000,
 };
-/** The schema with the run's preference, when the query sets one. @param {any} schema */
-const withPreference = (schema) => (config.preference ? { ...schema, preference: config.preference } : schema);
+/** The schema with the run's preference and languages, when the query sets them. @param {any} schema */
+const withPreference = (schema) => {
+  let out = config.preference ? { ...schema, preference: config.preference } : schema;
+  const declared = (schema.expectedInputs ?? []).some((/** @type {any} */ e) => e.languages?.length);
+  if (config.languages && !declared) out = { ...out, expectedInputs: [{ type: 'text', languages: config.languages }] };
+  return out;
+};
 // Where the page is, for whoever looks from outside (the DevTools protocol, the device lab's logs).
 const stage = /** @type {any} */ (window).__harness = { stage: 'start', session: null, since: 0 };
 
@@ -255,6 +266,11 @@ async function main(report) {
     });
   };
   const corpus = await (await fetch('/corpus.json')).json();
+  if (config.schemas) {
+    const wanted = (/** @type {string} */ id) => /** @type {string[]} */ (config.schemas).some((prefix) => id.startsWith(prefix));
+    corpus.schemas = Object.fromEntries(Object.entries(corpus.schemas).filter(([id]) => wanted(id)));
+    corpus.items = corpus.items.filter((/** @type {any} */ i) => wanted(i.schema));
+  }
   const items = corpus.items.map((/** @type {any} */ i) => ({ ...i, schema: corpus.schemas[i.schema], schemaId: i.schema }));
   await snapshot('start');
 
