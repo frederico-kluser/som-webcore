@@ -152,6 +152,22 @@ test('availability() goes downloadable → available, and one model serves every
   resetConfig();
 });
 
+test('a first request in Portuguese waits for the catalog and gets the multilingual model', async () => {
+  resetConfig();
+  const fake = fakeHost();
+  const multilingual = { schemaVersion: 1, models: [model('en-only', 1), { ...model('multi', 2), languages: ['mul'] }] };
+  const backend = createEngineBackend({ hostFactory: async () => fake.host });
+  const { configure } = await import('../src/config.js');
+  configure({ catalog: multilingual, idleUnloadMs: Infinity });
+  const DecisionModel = createDecisionModelClass(backend, { hasActivation: () => true });
+  const schema = { expectedInputs: [{ type: /** @type {const} */ ('text'), languages: ['pt'] }], questions: [{ id: 'q', type: /** @type {const} */ ('boolean'), prompt: 'É?' }] };
+  // The very first call: the catalog has not been read yet, and English is not the answer.
+  const session = await DecisionModel.create(schema);
+  assert.deepEqual(fake.calls, ['load multi/q8f16']);
+  session.destroy();
+  resetConfig();
+});
+
 test('availability() is "unavailable" without a catalog or without an admissible model', async () => {
   resetConfig();
   const { configure } = await import('../src/config.js');

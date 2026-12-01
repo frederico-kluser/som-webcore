@@ -36,6 +36,8 @@ export interface SelectRequest {
 export interface DecisionBackend {
   /** Primary language subtags the models cover (lower case; "mul" = any): an expected language outside them gives "unavailable". */
   readonly languages: readonly string[];
+  /** The same, after loading the configured catalog when the backend has one (optional). */
+  languagesOf?(config: Readonly<DecisionModelLibraryConfig>): Promise<readonly string[]>;
   /**
    * Picks the tier for a preference and says where it stands: "available" when it is verified in
    * the local cache (no network needed), "downloadable" when it fits the device and the policy but
