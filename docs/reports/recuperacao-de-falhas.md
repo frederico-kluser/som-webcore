@@ -106,7 +106,38 @@ O job `webgpu` da CI (Dawn sobre o lavapipe, com o modelo de 17M) roda dois test
 
 O job `code` roda os testes com o backend falso: a perda da GPU numa decisão, os degraus e o marcador.
 
-## 5. O que fica para depois
+## 5. Como repetir
+
+Os scripts estão em [`bench/spike-mobile/falhas/`](../../bench/spike-mobile/falhas/). Todos falam com o navegador pelo protocolo de depuração e recebem o resultado do harness pelo servidor da bancada:
+
+```bash
+node bench/spike-mobile/serve.mjs --port 8392 --no-compress     # deixe rodando
+Q="engine=core-som&preference=capability&languages=en&schemas=en-&warmup=3&warm=30&sessions=1&sessionDecisions=3&frames=0"
+CANARY="$LOCALAPPDATA/Google/Chrome SxS/Application/chrome.exe"
+# a aba morta (seção 2), num perfil com os dois Laya no OPFS
+node bench/spike-mobile/falhas/canary.mjs "$CANARY" <perfil> dead-tab \
+  "http://localhost:8392/harness/?$Q&name=<visita1>" "http://localhost:8392/harness/?$Q&name=<visita2>" bench/results/<visita2>.json
+# o marcador de uma carga que terminou (seção 2)
+node bench/spike-mobile/falhas/canary.mjs "$CANARY" <perfil> ended "http://localhost:8392/harness/?$Q&name=<nome>" bench/results/<nome>.json
+# a aba oculta (seção 3): outra aba vai para a frente 1,5 s depois de a página abrir
+node bench/spike-mobile/falhas/aba-oculta.mjs "$CANARY" <perfil> "<url do harness com frames=0>" bench/results/<nome>.json 1500
+# no emulador: segundo plano durante a primeira passada, por 60 s; e a aba morta
+MSYS_NO_PATHCONV=1 node bench/spike-mobile/falhas/android.mjs background "<url>" bench/results/<nome>.json 60 first-pass
+MSYS_NO_PATHCONV=1 node bench/spike-mobile/falhas/android.mjs dead-tab "<url1>" "<url2>" bench/results/<visita2>.json
+# depois: os rebaixamentos de teste saem dos perfis, para o Laya em inglês voltar nas medidas seguintes
+node bench/spike-mobile/falhas/limpar.mjs canary "$CANARY" <perfil>
+MSYS_NO_PATHCONV=1 node bench/spike-mobile/falhas/limpar.mjs android
+```
+
+**A GPU perdida** (seção 1): o harness roda pelo `run-desktop.mjs`, e o processo de GPU daquele perfil é morto no meio das decisões:
+
+```powershell
+Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" |
+  Where-Object { $_.CommandLine -match 'type=gpu-process' -and $_.CommandLine -match '<pasta do perfil>' } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+```
+
+## 6. O que fica para depois
 
 - **O iPhone de verdade.** A aba morta foi simulada no Canary e no emulador (`Page.crash`). O teste no iPhone espera o aparelho; o Mac mini não é usado agora.
 - **Um teto de memória medido por aparelho** (`C-08`, `B-07`) escolheria o degrau antes da carga, em vez de depois da falha.
