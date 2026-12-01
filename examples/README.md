@@ -7,6 +7,7 @@ Todos usam só a Decisions API: o mesmo código roda sobre o `DecisionModel` nat
 | [`vanilla/`](vanilla/) | o início rápido em JavaScript puro, construído pelo **Vite** e pelo **webpack** | `npm ci && npm run build:vite` (ou `build:webpack`) |
 | [`react/`](react/) | o mesmo em React, num componente de cliente do **Next** (exportação estática) | `npm ci && npm run build` (com `NEXT_TELEMETRY_DISABLED=1` para não mandar telemetria ao Next) |
 | [`decision-demo/`](decision-demo/) | o site de demonstração (GitHub Pages), com o polyfill e o catálogo do próprio site | `node decision-demo/build.mjs --out _site` |
+| [`playground/`](playground/) | a demo local (`R-05`): `npm run playground` sobe o servidor em localhost e na rede, com **QR code**, HTTPS com CA local e o modelo do cache local; é um workspace | `npm run playground` na raiz |
 
 **Antes do `npm ci` de um exemplo**, rode o `npm ci` na raiz do repositório: os exemplos usam o `@som-web/core` da pasta `packages/` (`file:`).
 

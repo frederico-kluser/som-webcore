@@ -1,0 +1,331 @@
+{
+ "kind": "playground-e2e",
+ "schemaVersion": 1,
+ "startedAt": "2026-12-01T23:21:34.290Z",
+ "model": "synthetic",
+ "browser": "Chrome/160.0.8174.2",
+ "flags": [
+  "--headless=new",
+  "--enable-unsafe-webgpu",
+  "--ignore-gpu-blocklist",
+  "--ignore-certificate-errors"
+ ],
+ "node": "v24.22.3",
+ "platform": "win32 x64",
+ "checks": [
+  {
+   "name": "session: computador em http://localhost",
+   "ok": true,
+   "detail": "http://localhost:54490/"
+  },
+  {
+   "name": "session: rede em https://<ip>:<porta>",
+   "ok": true,
+   "detail": "https://192.168.100.75:54491/"
+  },
+  {
+   "name": "session: o QR é o endereço HTTPS da rede",
+   "ok": true,
+   "detail": {
+    "url": "https://192.168.100.75:54491/",
+    "svg": "/api/qr.svg"
+   }
+  },
+  {
+   "name": "session: CA local fora do repositório",
+   "ok": true,
+   "detail": "~\\AppData\\Local\\Temp\\som-playground-e2e-kVK4OM\\ca"
+  },
+  {
+   "name": "session: a CA tem impressão digital SHA-256",
+   "ok": true,
+   "detail": "1F:9F:AF:BE:88:D2:24:9F:D2:FA:5B:89:FB:2E:A9:D1:AF:26:A1:7D:A1:F4:21:72:AC:78:29:A9:10:6D:1C:80"
+  },
+  {
+   "name": "modelo: vem do cache local",
+   "ok": true,
+   "detail": "cache local (Laya sintético de teste, R-01)"
+  },
+  {
+   "name": "modelo: conferido por SHA-256",
+   "ok": true,
+   "detail": {
+    "sha256": true,
+    "bytes": 1938822,
+    "files": 6
+   }
+  },
+  {
+   "name": "modelo: bytes > 0",
+   "ok": true,
+   "detail": 1938822
+  },
+  {
+   "name": "terminal: imprime o endereço da rede",
+   "ok": true,
+   "detail": "https://192.168.100.75:54491/"
+  },
+  {
+   "name": "terminal: imprime o QR code",
+   "ok": true,
+   "detail": "half-block characters found"
+  },
+  {
+   "name": "CA: servida em http para o celular",
+   "ok": true,
+   "detail": "200 application/x-x509-ca-cert"
+  },
+  {
+   "name": "HTTPS: /api/session responde",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "HTTPS: a página responde",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "página: contexto seguro em localhost",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "name": "página: WebGPU presente",
+   "ok": true,
+   "detail": "object"
+  },
+  {
+   "name": "página: o QR code carregou na página",
+   "ok": true,
+   "detail": "264 px"
+  },
+  {
+   "name": "página: o endereço da rede é o do servidor",
+   "ok": true,
+   "detail": "https://192.168.100.75:54491/"
+  },
+  {
+   "name": "página: o estado é um dos de availability()",
+   "ok": true,
+   "detail": "downloadable"
+  },
+  {
+   "name": "página: o botão do download existe",
+   "ok": true,
+   "detail": "download"
+  },
+  {
+   "name": "decisão: o modelo rodou no aparelho",
+   "ok": true,
+   "detail": {
+    "state": "decided",
+    "out": "refund: true (0.71) · topic: cobrança (0.37)",
+    "elapsedMs": 2692.800000011921,
+    "downloadMs": 121.40000000596046
+   }
+  },
+  {
+   "name": "decisão: a saída tem os rótulos e a confiança",
+   "ok": true,
+   "detail": "refund: true (0.71) · topic: cobrança (0.37)"
+  },
+  {
+   "name": "rede: todas as requisições são do próprio servidor",
+   "ok": true,
+   "detail": [
+    "http://localhost:54490"
+   ]
+  },
+  {
+   "name": "rede: nenhuma requisição ao Hugging Face",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "modelo: servido do cache local, sem rede",
+   "ok": true,
+   "detail": {
+    "requests": 6,
+    "bytes": 1938822,
+    "expected": 1938822
+   }
+  },
+  {
+   "name": "motor: roda no worker da biblioteca",
+   "ok": true,
+   "detail": [
+    "worker som-decisions http://localhost:54490/@fs/C:/Users/kluse/Projects/som-webcore-wt/playground/packages/core/src/worker.js?worker_file&type=module"
+   ]
+  },
+  {
+   "name": "CSP: nenhuma violação na página",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "página: nenhuma exceção",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "HTTPS: a página pode decidir pela rede",
+   "ok": true,
+   "detail": {
+    "state": "downloadable",
+    "logs": [
+     "console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+     "warning: The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127"
+    ],
+    "exceptions": []
+   }
+  },
+  {
+   "name": "HTTPS: a página é contexto seguro",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "name": "HTTPS: a página mostra o QR code",
+   "ok": true,
+   "detail": "264 px"
+  },
+  {
+   "name": "HTTPS: nenhuma violação de CSP",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "status": "ok",
+ "server": {
+  "startedAt": "2026-12-01T23:21:34.525Z",
+  "startupMs": 535,
+  "urls": {
+   "localhost": "http://localhost:54490/",
+   "lan": "https://192.168.100.75:54491/",
+   "ca": "http://192.168.100.75:54492/ca.crt"
+  },
+  "ports": {
+   "http": 54490,
+   "https": 54491,
+   "ca": 54492
+  },
+  "model": {
+   "models": [
+    {
+     "id": "laya-synthetic",
+     "tier": "laya-synthetic/f16",
+     "label": "Laya sintético de teste",
+     "license": {
+      "spdx": "Apache-2.0",
+      "category": "permissive"
+     },
+     "bytes": 1938822,
+     "weightsSha256": "77c2e789a7681624e535680068c996ebce4d4c6786e16d9d59e5ac637f256534",
+     "source": "cache local (Laya sintético de teste, R-01)"
+    }
+   ],
+   "bytes": 1938822,
+   "source": "cache local (Laya sintético de teste, R-01)",
+   "verified": {
+    "sha256": true,
+    "bytes": 1938822,
+    "files": 6
+   },
+   "files": [
+    {
+     "url": "/models/synthetic/laya-synthetic/2026-12-01/config.json",
+     "size": 958
+    },
+    {
+     "url": "/models/synthetic/laya-synthetic/2026-12-01/model.manifest.json",
+     "size": 4681
+    },
+    {
+     "url": "/models/synthetic/laya-synthetic/2026-12-01/model.safetensors",
+     "size": 1902744
+    },
+    {
+     "url": "/models/synthetic/laya-synthetic/2026-12-01/rl_agent_config.json",
+     "size": 244
+    },
+    {
+     "url": "/models/synthetic/laya-synthetic/2026-12-01/tokenizer/tokenizer_config.json",
+     "size": 270
+    },
+    {
+     "url": "/models/synthetic/laya-synthetic/2026-12-01/tokenizer/tokenizer.json",
+     "size": 29925
+    }
+   ]
+  },
+  "ca": {
+   "path": "~\\AppData\\Local\\Temp\\som-playground-e2e-kVK4OM\\ca",
+   "fingerprint": "1F:9F:AF:BE:88:D2:24:9F:D2:FA:5B:89:FB:2E:A9:D1:AF:26:A1:7D:A1:F4:21:72:AC:78:29:A9:10:6D:1C:80",
+   "url": "http://192.168.100.75:54492/ca.crt",
+   "leafCreated": true,
+   "caCreated": true,
+   "names": [
+    "localhost"
+   ],
+   "ips": [
+    "127.0.0.1",
+    "::1",
+    "192.168.100.75"
+   ]
+  }
+ },
+ "page": {
+  "initial": {
+   "state": "downloadable",
+   "status": "O modelo (≈ 644 MB) baixa no primeiro clique, como o Chrome exige.",
+   "secure": true,
+   "webgpu": "object",
+   "qr": 264,
+   "lan": "https://192.168.100.75:54491/"
+  },
+  "pageMs": 832,
+  "decision": {
+   "state": "decided",
+   "out": "refund: true (0.71) · topic: cobrança (0.37)",
+   "elapsedMs": 2692.800000011921,
+   "downloadMs": 121.40000000596046,
+   "wallMs": 3069
+  },
+  "workers": [
+   "worker som-decisions http://localhost:54490/@fs/C:/Users/kluse/Projects/som-webcore-wt/playground/packages/core/src/worker.js?worker_file&type=module"
+  ],
+  "lan": {
+   "state": "downloadable",
+   "secure": true,
+   "qr": 264,
+   "title": "SOM WebCore — demo local"
+  }
+ },
+ "device": {
+  "gpu": {
+   "vendor": "intel",
+   "architecture": "gen-12lp",
+   "device": "",
+   "description": ""
+  },
+  "deviceMemory": 32,
+  "hardwareConcurrency": 32,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.0.0 Safari/537.36"
+ },
+ "stats": {
+  "startedAt": "2026-12-01T23:21:34.525Z",
+  "catalog": 1,
+  "modelRequests": 6,
+  "modelBytes": 1938822,
+  "session": 3,
+  "results": 0
+ },
+ "network": {
+  "requests": 50,
+  "origins": [
+   "http://localhost:54490"
+  ]
+ },
+ "finishedAt": "2026-12-01T23:21:42.580Z"
+}
