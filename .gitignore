@@ -28,6 +28,9 @@ node_modules/
 dist/
 build/
 .venv/
+.venv-*/
+# the demo site, built by examples/decision-demo/build.mjs (weights inside: never in git)
+_site/
 __pycache__/
 *.pyc
 
