@@ -31,6 +31,21 @@ O código da aplicação usa só a Decisions API: o mesmo código roda sobre o `
 - Só os recursos padrão da WebGPU: nenhum recurso opcional nem limite acima do padrão.
 - O motor roda num *module worker* quando o navegador expõe WebGPU a workers; senão, na página.
 
+## Modelos
+
+O catálogo padrão traz três modelos. A aplicação não escolhe modelo pelo nome — como no Chrome —: a biblioteca escolhe um a cada `create()`, pela opção `preference` e pelos idiomas de `expectedInputs`.
+
+| Modelo | Download | Idiomas | Quando é escolhido |
+|---|---|---|---|
+| TS-Ettin-17M | ≈ 22 MB | inglês | o padrão: sem `preference`, `"auto"` ou `"speed"` |
+| Laya (inglês) | ≈ 842 MB | inglês | `preference: "capability"` |
+| Laya multilíngue | ≈ 644 MB | 100+ idiomas, inclusive português | um idioma que o inglês não cobre em `expectedInputs` (por exemplo `['pt']`), com ou sem `preference` |
+
+- O modelo escolhido cobre todos os idiomas pedidos; se nenhum cobre, `availability()` responde `"unavailable"`.
+- O Laya é o modelo de decisão que o Chrome usa no backend `laya` da Decisions API; a biblioteca o enquadra como o Chrome ([relatório](../../docs/reports/laya-no-navegador.md)). Os arquivos vêm do Hugging Face, na revisão fixada no catálogo, e são conferidos por SHA-256 — os pesos, bloco a bloco, antes da GPU. Arquivos grandes ficam guardados em partes.
+- Uma decisão do Laya leva de dezenas de milissegundos (GPU dedicada) a alguns segundos (GPU integrada, textos longos): a latência é medida e publicada, não limita o modelo ([ADR 0011](../../docs/adr/0011-regra-maxima-laya-e-lfm3.md)).
+- Um download servindo todos os sites, quando o navegador permitir, está em desenvolvimento ([ADR 0012](../../docs/adr/0012-modelo-compartilhado-entre-sites.md)).
+
 ## Configuração
 
 `configure()` (fora da Decisions API, uma vez, antes do primeiro `create()`):
@@ -48,4 +63,4 @@ O texto e as perguntas não saem do aparelho; a única requisição é o downloa
 
 ## Licença
 
-Apache-2.0. O motor inclui código adaptado do `@johnhenry/backend-webgpu` (MIT; ver [`NOTICE`](../../NOTICE)). Os modelos têm as licenças do catálogo (TS-Ettin-17M: Apache-2.0).
+Apache-2.0. O motor inclui código adaptado do `@johnhenry/backend-webgpu` (MIT; ver [`NOTICE`](../../NOTICE)). Os modelos têm as licenças do catálogo (TS-Ettin-17M e Laya: Apache-2.0).

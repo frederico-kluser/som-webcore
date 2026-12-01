@@ -220,7 +220,8 @@ export function languageTags(opts, method) {
  */
 export function unsupportedReason(opts, tags, languages) {
   if ((opts.expectedInputs ?? []).some((e) => e.type !== 'text')) return 'modality';
-  if (tags.some((tag) => !languages.includes(tag.split('-')[0].toLowerCase()))) return 'language';
+  // "mul" (ISO 639-2: multiple languages) is a model that declares no list (laya-multilingual: 100+).
+  if (!languages.includes('mul') && tags.some((tag) => !languages.includes(tag.split('-')[0].toLowerCase()))) return 'language';
   if (opts.devTrialBackend === 'language-model') return 'backend';
   return null;
 }

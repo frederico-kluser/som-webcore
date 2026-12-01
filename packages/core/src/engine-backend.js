@@ -210,6 +210,7 @@ export function createEngineBackend(options = {}) {
       }
       const m = pickTier(models, {
         preference: request.preference,
+        languages: request.languages,
         resident: request.resident,
         licenses: request.config.licenses ?? ['permissive'],
         downloadBudgetBytes: request.config.downloadBudgetBytes,

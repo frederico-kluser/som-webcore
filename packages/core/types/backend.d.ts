@@ -28,11 +28,13 @@ export interface SelectRequest {
   devTrialBackend?: string;
   /** Tiers already loaded in this page: "auto" reuses one rather than loading a second model. */
   resident: string[];
+  /** Primary subtags of the expected languages (lower case): the tier must cover all of them. */
+  languages?: string[];
   config: Readonly<DecisionModelLibraryConfig>;
 }
 
 export interface DecisionBackend {
-  /** Primary language subtags the models cover (lower case): an expected language outside them gives "unavailable". */
+  /** Primary language subtags the models cover (lower case; "mul" = any): an expected language outside them gives "unavailable". */
   readonly languages: readonly string[];
   /**
    * Picks the tier for a preference and says where it stands: "available" when it is verified in

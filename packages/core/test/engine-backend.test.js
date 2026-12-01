@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { downloadBytes, loadCatalog, pickTier } from '../src/catalog.js';
+import { covers, downloadBytes, loadCatalog, pickTier } from '../src/catalog.js';
+import { unsupportedReason } from '../src/validate.js';
 import { createDecisionModelClass } from '../src/decision-model.js';
 import { createEngineBackend } from '../src/engine-backend.js';
 import { resetConfig } from '../src/config.js';
@@ -62,6 +63,23 @@ test('a Laya entry carries its agent config (temperatures) and absolute URLs sta
   const all = await loadCatalog({ schemaVersion: 1, models: [...catalog.models, laya] });
   assert.equal(pickTier(all, { preference: 'capability', resident: [], licenses: ['permissive'] })?.id, 'laya-en');
   assert.equal(pickTier(all, { preference: 'speed', resident: [], licenses: ['permissive'] })?.id, 'small');
+});
+
+test('the tier covers the expected languages: Portuguese goes to a multilingual ("mul") model', async () => {
+  const models = await loadCatalog({ schemaVersion: 1, models: [model('en-big', 3), { ...model('multi', 2), languages: ['mul'] }, model('small', 1)] });
+  const pick = (/** @type {any} */ r) => pickTier(models, { resident: [], licenses: ['permissive'], ...r })?.id ?? null;
+  assert.equal(pick({ preference: 'capability', languages: ['en'] }), 'en-big');
+  assert.equal(pick({ preference: 'capability', languages: ['pt'] }), 'multi');
+  assert.equal(pick({ preference: 'speed', languages: ['pt'] }), 'multi');
+  assert.equal(pick({ preference: 'speed', languages: ['en', 'pt'] }), 'multi');
+  assert.equal(pick({ preference: 'speed', languages: ['en'] }), 'small');
+  assert.equal(pick({ preference: 'speed' }), 'small');
+  assert.equal(covers(models[0], ['pt']), false);
+  assert.equal(covers(models[1], ['pt', 'ja']), true);
+  // The early check: Portuguese is "unavailable" only when no model of the catalog covers it.
+  const text = { expectedInputs: [{ type: 'text', languages: ['pt'] }] };
+  assert.equal(unsupportedReason(/** @type {any} */ (text), ['pt'], ['en']), 'language');
+  assert.equal(unsupportedReason(/** @type {any} */ (text), ['pt-BR'], ['en', 'mul']), null);
 });
 
 test('preference picks the tier, inside the licence policy and the download budget', async () => {

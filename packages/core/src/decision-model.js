@@ -252,10 +252,14 @@ export function createDecisionModelClass(backend, classOptions = {}) {
     globalThis.addEventListener('pagehide', () => hosts.forEach((host) => host.unload()));
   }
 
-  /** @param {ReturnType<typeof convertOptions>} opts */
-  const select = (opts) => backend.select({
+  /**
+   * @param {ReturnType<typeof convertOptions>} opts
+   * @param {string[]} tags the expected languages: the tier must cover them (a multilingual model for Portuguese)
+   */
+  const select = (opts, tags) => backend.select({
     preference: opts.preference,
     devTrialBackend: opts.devTrialBackend,
+    languages: [...new Set(tags.map((tag) => tag.split('-')[0].toLowerCase()))],
     resident: [...hosts.values()].filter((h) => h.loaded).map((h) => h.tier),
     config: getConfig(),
   });
@@ -293,7 +297,7 @@ export function createDecisionModelClass(backend, classOptions = {}) {
       validateQuestions(opts.questions, false, 'availability');
       const tags = languageTags(opts, 'availability');
       if (unsupportedReason(opts, tags, backend.languages)) return 'unavailable';
-      return (await select(opts)).availability;
+      return (await select(opts, tags)).availability;
     }
 
     /**
@@ -316,7 +320,7 @@ export function createDecisionModelClass(backend, classOptions = {}) {
       const monitor = new CreateMonitor();
       if (opts.monitor) opts.monitor(monitor);
 
-      const { tier, availability } = await select(opts);
+      const { tier, availability } = await select(opts, tags);
       if (availability === 'unavailable' || !READY_STATES.includes(availability)) {
         throw domError('The model is not available on this device.', 'NotSupportedError');
       }
