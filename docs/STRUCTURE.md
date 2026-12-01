@@ -63,6 +63,7 @@ som-webcore/
 │
 ├── examples/
 │   ├── decision-demo/           ✅ demo estática no GitHub Pages, só com a Decisions API          P-13
+│   ├── playground/              ✅ demo local: `npm run playground`, QR code, HTTPS e cache local    R-05
 │   └── vanilla/ · react/        integrações mínimas                                              A-08
 │
 ├── docs/
@@ -102,7 +103,7 @@ Três pastas mudaram de conteúdo com a [ADR 0015](adr/0015-sem-modelos-pequenos
 <a id="pacotes"></a>
 ## 2. Pacotes npm
 
-O workspace é npm (`workspaces` no `package.json` da raiz), com um lockfile só. Os dois pacotes são privados: nada é publicado no npm até a `A-08`, e publicar é decisão do dono.
+O workspace é npm (`workspaces` no `package.json` da raiz), com um lockfile só. Os dois pacotes são privados: nada é publicado no npm até a `A-08`, e publicar é decisão do dono. A demo local (`examples/playground/`) também é um workspace privado: o comando `npm run playground` precisa das ferramentas do servidor (Vite, node-forge, qrcode-generator), que entram só como devDependencies e ficam fixadas no lockfile.
 
 | Pacote | Conteúdo | Observações |
 |---|---|---|
