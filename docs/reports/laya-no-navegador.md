@@ -1,4 +1,4 @@
-# O Laya no navegador (`C-04`, inglês)
+# O Laya no navegador (`C-04`)
 
 Atividade `C-04` do [roadmap](../../ROADMAP.md#trilha-c), sob a regra máxima do dono ([ADR 0011](../adr/0011-regra-maxima-laya-e-lfm3.md)): **o Laya roda no navegador**, pelo motor deste projeto em WebGPU e pela biblioteca, com a mesma superfície da Decisions API do Chrome, e responde como a sua referência. Medido em 2026-12-01 nesta máquina ([ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md)). Rótulos como na [metodologia](../METHODOLOGY.md#rotulos).
 
@@ -72,9 +72,25 @@ Pela regra máxima, a latência é medida e publicada, com 1 s como linha de ref
 
 A GPU é a RTX 4070 do computador, vista pelo emulador: isto prova que funciona no Chrome para Android (o mesmo navegador, as mesmas regras de armazenamento e de memória), **não** é a latência de um celular ([EMULADOR.md](../../bench/spike-mobile/EMULADOR.md)).
 
-## 6. O que falta
+## 6. O Laya multilíngue
 
-- **`laya-multilingual`** (mmBERT-base, vocabulário de 256 mil): a tabela de embeddings em F16 tem 393 MB, acima de um binding padrão; precisa de embeddings divididos ou fora da GPU (`C-03`).
+O `laya-multilingual` (pasta `multilingual/` da mesma revisão) é um mmBERT-base com a mesma cabeça: H = 768, 22 camadas, 12 cabeças, vocabulário de 256 mil, 100+ idiomas, 322M de parâmetros e 643.835.514 B em F16 **[MEDIDO]**. Saiu sem calibração (temperatura 1,0 nos três tipos); o cartão avisa que é superconfiante, com ECE média de 0,314 como publicado **[REPORTADO]**. O mesmo oráculo, com `--model laya-multilingual`, gerou as respostas das 338 requisições ([`tests/fixtures/laya-multilingual/`](../../tests/fixtures/laya-multilingual/)).
+
+**O que o motor precisou:** a tabela de embeddings tem 393 MB em F16 e vai para 3 buffers de linhas inteiras (87.381 linhas cada, no limite de 128 MiB), e o kernel escolhe o buffer pela linha; e os kernels de LayerNorm passaram a aceitar H/4 = 192, que não é potência de dois (as threads a mais seguram zeros). O teto de tokens é o do modelo, 8.192.
+
+**A biblioteca escolhe pelo idioma:** o `laya-multilingual` declara `mul` (vários idiomas) no catálogo, e o modelo escolhido para um `create()` cobre todos os idiomas de `expectedInputs`: um pedido em português vai para o multilíngue, mesmo sem `preference`; um em inglês com `preference: "capability"` vai para o Laya em inglês. Medindo isso no Canary achou-se um erro, já corrigido: a checagem de idioma lia o catálogo antes de ele chegar e recusava um primeiro pedido em português.
+
+| Onde | Paridade com o oráculo | Tempo | Evidência |
+|---|---|---|---|
+| Dawn no Node, RTX 4070 (338 req.) | Δp ≤ 1,73e-5; top-1 326/326 | por pergunta: p50 13,5 ms, p95 24,7 ms | [`…-multilingue-paridade-dawn-rtx-4070`](../../bench/results/2026-12-01-laya-multilingue-paridade-dawn-rtx-4070.json) |
+| Dawn no Node, Intel UHD (338 req.) | Δp ≤ 1,10e-5; top-1 326/326 | por pergunta: p50 131 ms, p95 751 ms | [`…-multilingue-paridade-dawn-intel-uhd`](../../bench/results/2026-12-01-laya-multilingue-paridade-dawn-intel-uhd.json) |
+| Chrome Canary 160, Intel UHD: os esquemas em português, pela biblioteca | 76 perguntas, Δp ≤ 1,10e-5, top-1 76/76 | `decide()` quente: p50 266 ms, p95 791 ms; primeiro `create()` em 3,7 s (644 MB do servidor local) | [`…-multilingue-canary-intel-uhd`](../../bench/results/2026-12-01-laya-multilingue-canary-intel-uhd.json) |
+| Chrome Canary 160, Intel UHD: corpus inteiro, inglês e português | os esquemas em inglês foram para o Laya em inglês (80 perguntas, Δp ≤ 2,7e-6) e os em português pediram o multilíngue | — | [`…-roteamento-por-idioma-canary-intel-uhd`](../../bench/results/2026-12-01-laya-roteamento-por-idioma-canary-intel-uhd.json) |
+
+**[MEDIDO]** em todas as linhas. Na última, os esquemas em português pararam em `NotAllowedError`, como devem: o segundo modelo ainda não estava no aparelho, e cada download pede um gesto do usuário, como no Chrome; o harness só dá um gesto por execução (por isso a linha anterior roda só os esquemas em português). Sem tarefas longas na página; 662 MB vivos na GPU com o multilíngue.
+
+## 7. O que falta
+
 - **q8 na GPU**, para reduzir os 842 MB pela metade; **medição no perfil do iPhone** (o orçamento medido de ~1,6 GB de GPU por aba deve comportar os 871 MB do Laya **[HIPÓTESE]**); a avaliação em português da `C-09`.
 - **GEMM mais rápida em GPUs integradas**, para entradas longas abaixo de 1 s.
 - **Armazenamento** de produção (`A-02`, OPFS) e **compartilhado entre sites** (`A-11`, [ADR 0012](../adr/0012-modelo-compartilhado-entre-sites.md)): o primeiro site que baixa os 842 MB serve os outros.

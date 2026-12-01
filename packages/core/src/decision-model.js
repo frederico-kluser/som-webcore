@@ -252,10 +252,17 @@ export function createDecisionModelClass(backend, classOptions = {}) {
     globalThis.addEventListener('pagehide', () => hosts.forEach((host) => host.unload()));
   }
 
-  /** @param {ReturnType<typeof convertOptions>} opts */
-  const select = (opts) => backend.select({
+  /** The languages the backend's models cover, once its catalog is known. */
+  const languagesOf = async () => (backend.languagesOf ? backend.languagesOf(getConfig()) : backend.languages);
+
+  /**
+   * @param {ReturnType<typeof convertOptions>} opts
+   * @param {string[]} tags the expected languages: the tier must cover them (a multilingual model for Portuguese)
+   */
+  const select = (opts, tags) => backend.select({
     preference: opts.preference,
     devTrialBackend: opts.devTrialBackend,
+    languages: [...new Set(tags.map((tag) => tag.split('-')[0].toLowerCase()))],
     resident: [...hosts.values()].filter((h) => h.loaded).map((h) => h.tier),
     config: getConfig(),
   });
@@ -292,8 +299,8 @@ export function createDecisionModelClass(backend, classOptions = {}) {
       const opts = convertOptions(options, 'availability');
       validateQuestions(opts.questions, false, 'availability');
       const tags = languageTags(opts, 'availability');
-      if (unsupportedReason(opts, tags, backend.languages)) return 'unavailable';
-      return (await select(opts)).availability;
+      if (unsupportedReason(opts, tags, await languagesOf())) return 'unavailable';
+      return (await select(opts, tags)).availability;
     }
 
     /**
@@ -307,7 +314,7 @@ export function createDecisionModelClass(backend, classOptions = {}) {
       const tags = languageTags(opts, 'create');
       const { signal } = opts;
       if (signal?.aborted) throw signal.reason;
-      const why = unsupportedReason(opts, tags, backend.languages);
+      const why = unsupportedReason(opts, tags, await languagesOf());
       if (why === 'modality') throw domError("Only 'text' expectedInputs modality is currently supported.", 'NotSupportedError');
       if (why === 'language') throw domError('The requested language options are not supported.', 'NotSupportedError');
       if (why === 'backend') throw domError('The requested backend is not available.', 'NotSupportedError');
@@ -316,7 +323,7 @@ export function createDecisionModelClass(backend, classOptions = {}) {
       const monitor = new CreateMonitor();
       if (opts.monitor) opts.monitor(monitor);
 
-      const { tier, availability } = await select(opts);
+      const { tier, availability } = await select(opts, tags);
       if (availability === 'unavailable' || !READY_STATES.includes(availability)) {
         throw domError('The model is not available on this device.', 'NotSupportedError');
       }

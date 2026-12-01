@@ -226,8 +226,8 @@
       ],
       "calibration": {
         "status": "calibrated",
-        "detail": "temperatura por tipo de pergunta e por número de opções (temperature_by_options), ajustada depois do treino; o Laya relata a confiança como 1 − entropia normalizada, e a biblioteca segue o Chrome (a probabilidade do rótulo)",
-        "source": "rl_agent_config.json e rl_common.py (temp_bucket, confidence_from_probs) na revisão fixada"
+        "detail": "temperatura por tipo de pergunta e por número de opções (temperature_by_options), ajustada depois do treino; o Chrome usa só a temperatura por tipo, e a biblioteca segue o Chrome; o cartão avisa que o modelo sai superconfiante (ECE média 0,466 como publicado, 0,081 depois de reajustar uma temperatura por tipo e número de opções nos dados de quem usa)",
+        "source": "rl_agent_config.json, rl_common.py (temp_bucket) e README.md (limitações: Ships over-confident) na revisão fixada"
       },
       "languages": {
         "declared": [
@@ -251,6 +251,110 @@
         }
       ],
       "attribution": "Laya, de convaiinnovations (Apache-2.0), com o encoder answerdotai/ModernBERT-large (Apache-2.0); “From Laya to Vega: Open Non-Autoregressive Decision Models with Calibrated Probabilities” (Preprints 2026, doi:10.20944/preprints202611.0781.v1)."
+    },
+    {
+      "id": "laya-multilingual",
+      "name": "Laya (multilíngue)",
+      "repo": "convaiinnovations/laya",
+      "revision": "44240c3b14f06c5559c20adeb61eb6aa89fa2007",
+      "revisionDate": "2026-11-30",
+      "architecture": {
+        "family": "modernbert",
+        "layers": 22,
+        "hidden": 768,
+        "intermediate": 1152,
+        "heads": 12,
+        "vocab": 256000,
+        "maxTokens": 8192,
+        "parameters": 321710593,
+        "embeddingParameters": 196608000,
+        "source": "multilingual/encoder/config.json na revisão fixada (max_position_embeddings para maxTokens: o backend laya do Chromium aceita até a maior assinatura seq_N, 8.192, em laya_model.cc; o laya-multilingual foi treinado com max_len 1024, multilingual/rl_agent_config.json); parâmetros somados das formas dos tensores do encoder, da cabeça (2 camadas), de type_emb e do scorer no cabeçalho de model.safetensors (sem act_head), lido em 2026-12-01"
+      },
+      "files": {
+        "multilingual/encoder/config.json": {
+          "size": 1938,
+          "sha256": "83f6916d13ef0f556ac461f28308dc2bffa7ebeadee8ec9e2db5812020ea5bb4",
+          "role": "config"
+        },
+        "multilingual/rl_agent_config.json": {
+          "size": 472,
+          "sha256": "25061739243b617ad88d1219ba6f8a9c86c5881ca28df024fa2d9b3b2fcc30c6",
+          "role": "config"
+        },
+        "multilingual/tokenizer/tokenizer.json": {
+          "size": 34363188,
+          "sha256": "609d8f4c067cd3950f88594c5a802616cea245823836ef5848ee4fc40aab5b6f",
+          "role": "tokenizer"
+        },
+        "multilingual/tokenizer/tokenizer_config.json": {
+          "size": 524,
+          "sha256": "6c6b2d8e3c84ce0e671c129cd6b374b235d6f9863042a5836358d00a89bbb5a1",
+          "role": "tokenizer"
+        },
+        "rl_common.py": {
+          "size": 19139,
+          "sha256": "8d83611d480c971d640a7b7d3aa2f2219c5e8455e9cc2329fd073681bd8be23e",
+          "role": "reference"
+        },
+        "rl_agent_api.py": {
+          "size": 4732,
+          "sha256": "be3b46819c9999c3ef88e0f2ecf6d3ab1cdfed1d9a8b466fc89811e34d44031b",
+          "role": "reference"
+        },
+        "README.md": {
+          "size": 29261,
+          "sha256": "05c9c6b2e46c4e37c5b9554e347d3870a121dacd35401d5ffb995760d047f1ea",
+          "role": "card"
+        },
+        "multilingual/model.safetensors": {
+          "size": 643835514,
+          "sha256": "9d628fd971b700382ac6f65920a86f149777b2e748e0c955fb3b19695aa8f204",
+          "role": "weights",
+          "dtype": "F16",
+          "lfs": true
+        }
+      },
+      "license": {
+        "spdx": "Apache-2.0",
+        "category": "permissive",
+        "source": "cartão do modelo (README.md, metadado license: apache-2.0; etiqueta commercial-use) na revisão fixada; o repositório não traz arquivo LICENSE"
+      },
+      "provenance": [
+        {
+          "repo": "jhu-clsp/mmBERT-base",
+          "relation": "base_model (o encoder)",
+          "license": "MIT",
+          "revisionChecked": "c5955035435e2bf121cde7f3c8863ef52ff35d82",
+          "source": "multilingual/rl_agent_config.json (encoder) na revisão fixada e API do Hugging Face, 2026-12-01"
+        }
+      ],
+      "calibration": {
+        "status": "uncalibrated",
+        "detail": "temperatura 1,0 nos três tipos e nenhuma por número de opções (multilingual/rl_agent_config.json: temperature [1, 1, 1], temperature_by_options vazio); o cartão avisa que o modelo sai superconfiante (ECE média 0,314 como publicado)",
+        "source": "multilingual/rl_agent_config.json na revisão fixada"
+      },
+      "languages": {
+        "declared": [
+          "mul"
+        ],
+        "note": "o cartão declara 100+ idiomas, sem lista; o encoder é o mmBERT-base; o corpus de paridade deste projeto cobre inglês e português",
+        "source": "README.md na revisão fixada (tabela dos checkpoints: laya-multilingual, mmBERT-base, 100+ languages)"
+      },
+      "questionTypes": {
+        "boolean": "noul",
+        "choice": "choice",
+        "score": "score"
+      },
+      "quality": [
+        {
+          "metric": "ECE média como publicado (sem reajustar as temperaturas); 0,106 depois de reajustar uma por (tipo, número de opções)",
+          "value": 0.314,
+          "label": "REPORTADO",
+          "source": "README.md na revisão fixada, limitações (Ships over-confident)",
+          "date": "2026-11-30"
+        }
+      ],
+      "attribution": "Laya multilíngue, de convaiinnovations (Apache-2.0), com o encoder jhu-clsp/mmBERT-base (MIT); “From Laya to Vega: Open Non-Autoregressive Decision Models with Calibrated Probabilities” (Preprints 2026, doi:10.20944/preprints202611.0781.v1)."
     }
   ]
 }

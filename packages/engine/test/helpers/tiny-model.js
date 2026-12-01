@@ -22,12 +22,20 @@ export const TINY_CONFIG = Object.freeze({
 });
 
 /**
+ * The same tiny model with H = 192 (three heads of 64): H / 4 = 48 is not a power of two, as in
+ * mmBERT (H = 768), so the LayerNorm kernels run with threads that hold no values; and a vocabulary
+ * of 3,000 tokens, so its table (1.1 MB in F16) is larger than any matrix and can be split alone.
+ */
+export const TINY_CONFIG_192 = Object.freeze({ ...TINY_CONFIG, hidden_size: 192, num_attention_heads: 3, vocab_size: 3000 });
+
+/**
  * @param {'f32' | 'f16' | 'q8'} variant
  * @param {number} [seed]
+ * @param {Record<string, any>} [config] TINY_CONFIG or TINY_CONFIG_192
  * @returns {Uint8Array} a safetensors file
  */
-export function tinyModel(variant, seed = 7) {
-  const c = TINY_CONFIG;
+export function tinyModel(variant, seed = 7, config = TINY_CONFIG) {
+  const c = config;
   const H = c.hidden_size;
   const I = c.intermediate_size;
   const rand = uniform(seed);

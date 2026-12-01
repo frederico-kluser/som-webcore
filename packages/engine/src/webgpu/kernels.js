@@ -72,43 +72,67 @@ fn rowSum(v: f32, lid: u32) -> f32 {
 }
 
 /**
- * Threads per LayerNorm row: H / 4, at most 256; each thread holds 4 values.
+ * Threads per LayerNorm row: the power of two at or above H / 4 (each thread holds 4 values), at
+ * most 256. When H / 4 is not a power of two (mmBERT: H = 768, 192 values per thread group), the
+ * threads past H / 4 hold zeros, take part in the reductions and write nothing.
  * @param {number} H
  */
 export function normThreads(H) {
-  if (H % 4 !== 0 || H / 4 > 256 || ((H / 4) & (H / 4 - 1)) !== 0) throw new RangeError(`hidden size ${H}: LayerNorm kernels need H/4 to be a power of two up to 256`);
-  return H / 4;
+  if (H % 4 !== 0 || H / 4 > 256) throw new RangeError(`hidden size ${H}: LayerNorm kernels need H divisible by 4 and H/4 up to 256`);
+  let T = 1;
+  while (T < H / 4) T *= 2;
+  return T;
 }
 
 /**
- * LayerNorm body: `vals` (4 per thread) → normalized, scaled by w (and b) — two-pass mean/variance.
+ * LayerNorm statistics over the row, with every thread of the workgroup (the reductions have
+ * barriers): `vals` holds zeros in the threads past H / 4, and their deviation is zeroed too.
  * @param {number} H
- * @param {boolean} bias
  */
-function normCore(H, bias) {
+function normStats(H) {
   return /* wgsl */ `
   let mean = rowSum(vals.x + vals.y + vals.z + vals.w, lid) / ${H}.0;
-  let d = vals - vec4<f32>(mean);
+  let d = select(vec4<f32>(0.0), vals - vec4<f32>(mean), inrow);
   let variance = rowSum(dot(d, d), lid) / ${H}.0;
-  let inv = inverseSqrt(variance + EPS);
-  let wv = vec4<f32>(nw[NOFF + c], nw[NOFF + c + 1u], nw[NOFF + c + 2u], nw[NOFF + c + 3u]);
-  var y = d * vec4<f32>(inv) * wv;
-  ${bias ? 'y = y + vec4<f32>(nb[NOFF + c], nb[NOFF + c + 1u], nb[NOFF + c + 2u], nb[NOFF + c + 3u]);' : ''}`;
+  let inv = inverseSqrt(variance + EPS);`;
+}
+
+/**
+ * The normalized values of this thread, scaled by w (and shifted by b); only in active threads.
+ * @param {boolean} bias
+ */
+function normApply(bias) {
+  return /* wgsl */ `
+    let wv = vec4<f32>(nw[NOFF + c], nw[NOFF + c + 1u], nw[NOFF + c + 2u], nw[NOFF + c + 3u]);
+    var y = d * vec4<f32>(inv) * wv;
+    ${bias ? 'y = y + vec4<f32>(nb[NOFF + c], nb[NOFF + c + 1u], nb[NOFF + c + 2u], nb[NOFF + c + 3u]);' : ''}`;
 }
 
 /**
  * Token embedding + LayerNorm, one workgroup per token.
- * Bindings: 0 P, 1 ids (u32), 2 table, 3 scales (q8 only: the binding does not exist otherwise), 4 norm weights (f32), 5 out x (f32).
- * @param {{ H: number, eps: number, dtype: 'f32' | 'f16' | 'q8', normOffset: number, block?: number }} o
+ * Bindings: 0 P, 1 ids (u32), 2 table, 3 scales (q8 only: the binding does not exist otherwise), 4 norm weights (f32), 5 out x (f32),
+ * and, when the table is in several buffers (`chunks` > 1, `rowsPerChunk` rows each), 6, 7 … its other parts (f32 and f16 only).
+ * @param {{ H: number, eps: number, dtype: 'f32' | 'f16' | 'q8', normOffset: number, block?: number, chunks?: number, rowsPerChunk?: number }} o
  */
-export function embedLayerNormKernel({ H, eps, dtype, normOffset, block = 32 }) {
+export function embedLayerNormKernel({ H, eps, dtype, normOffset, block = 32, chunks = 1, rowsPerChunk = 0 }) {
   const T = normThreads(H);
   const table = dtype === 'f32' ? 'array<f32>' : 'array<u32>';
+  if (chunks > 1 && dtype === 'q8') throw new RangeError('an 8-bit embedding table in several buffers is not supported yet');
+  if (chunks > 5) throw new RangeError(`an embedding table in ${chunks} buffers: at most 5 fit in the default binding limits`);
+  const tabName = (/** @type {number} */ k) => (k === 0 ? 'tab' : `tab${k}`);
+  /** One read per part of the table, chosen by the row's part (WGSL cannot index across bindings). @param {(name: string) => string} read */
+  const byChunk = (read) => {
+    if (chunks === 1) return read('tab');
+    let code = '';
+    for (let k = 0; k < chunks; k += 1) code += `${k === 0 ? '' : ' else '}${k < chunks - 1 ? `if (pidx == ${k}u) ` : ''}{ ${read(tabName(k))} }`;
+    return `let pidx = row / ${rowsPerChunk}u; let lrow = row - pidx * ${rowsPerChunk}u;\n    ${code}`;
+  };
+  const rowExpr = chunks === 1 ? 'row' : 'lrow';
   let load;
   if (dtype === 'f32') {
-    load = 'let base = row * H + c; vals = vec4<f32>(tab[base], tab[base + 1u], tab[base + 2u], tab[base + 3u]);';
+    load = byChunk((t) => `let base = ${rowExpr} * H + c; vals = vec4<f32>(${t}[base], ${t}[base + 1u], ${t}[base + 2u], ${t}[base + 3u]);`);
   } else if (dtype === 'f16') {
-    load = 'let w = (row * H + c) / 2u; let a = unpack2x16float(tab[w]); let b = unpack2x16float(tab[w + 1u]); vals = vec4<f32>(a.x, a.y, b.x, b.y);';
+    load = byChunk((t) => `let w = (${rowExpr} * H + c) / 2u; let a = unpack2x16float(${t}[w]); let b = unpack2x16float(${t}[w + 1u]); vals = vec4<f32>(a.x, a.y, b.x, b.y);`);
   } else {
     // 4 int8 in one u32 (little-endian), sign-extended by extractBits on an i32; one FP16 scale per block.
     load = `let q = bitcast<i32>(tab[(row * H + c) / 4u]);
@@ -127,6 +151,7 @@ const NOFF = ${normOffset}u;
 ${dtype === 'q8' ? '@group(0) @binding(3) var<storage, read> sc: array<u32>;' : ''}
 @group(0) @binding(4) var<storage, read> nw: array<f32>;
 @group(0) @binding(5) var<storage, read_write> x: array<f32>;
+${Array.from({ length: chunks - 1 }, (_, k) => `@group(0) @binding(${6 + k}) var<storage, read> ${tabName(k + 1)}: ${table};`).join('\n')}
 ${reduceWgsl(T)}
 @compute @workgroup_size(${T})
 fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) lid: u32) {
@@ -134,11 +159,17 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
   if (t >= P.L) { return; }
   let row = ids[t];
   let c = lid * 4u;
-  var vals: vec4<f32>;
-  ${load}
-  ${normCore(H, false)}
-  let o = t * H + c;
-  x[o] = y.x; x[o + 1u] = y.y; x[o + 2u] = y.z; x[o + 3u] = y.w;
+  let inrow = lid < ${H / 4}u;
+  var vals = vec4<f32>(0.0);
+  if (inrow) {
+    ${load}
+  }
+  ${normStats(H)}
+  if (inrow) {
+    ${normApply(false)}
+    let o = t * H + c;
+    x[o] = y.x; x[o + 1u] = y.y; x[o + 2u] = y.z; x[o + 3u] = y.w;
+  }
 }`;
 }
 
@@ -165,9 +196,14 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
   if (t >= P.L) { return; }
   let c = lid * 4u;
   let i = t * H + c;
-  let vals = vec4<f32>(src[i], src[i + 1u], src[i + 2u], src[i + 3u]);
-  ${normCore(H, bias)}
-  dst[i] = y.x; dst[i + 1u] = y.y; dst[i + 2u] = y.z; dst[i + 3u] = y.w;
+  let inrow = lid < ${H / 4}u;
+  var vals = vec4<f32>(0.0);
+  if (inrow) { vals = vec4<f32>(src[i], src[i + 1u], src[i + 2u], src[i + 3u]); }
+  ${normStats(H)}
+  if (inrow) {
+    ${normApply(bias)}
+    dst[i] = y.x; dst[i + 1u] = y.y; dst[i + 2u] = y.z; dst[i + 3u] = y.w;
+  }
 }`;
 }
 
@@ -508,10 +544,15 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
   let t = pos[k];
   let c = lid * 4u;
   let i = t * H + c;
-  let vals = vec4<f32>(src[i], src[i + 1u], src[i + 2u], src[i + 3u]);
-  ${normCore(H, bias)}
-  let o = (${base ? 'P.outBase + ' : ''}k) * H + c;
-  rows[o] = y.x; rows[o + 1u] = y.y; rows[o + 2u] = y.z; rows[o + 3u] = y.w;
+  let inrow = lid < ${H / 4}u;
+  var vals = vec4<f32>(0.0);
+  if (inrow) { vals = vec4<f32>(src[i], src[i + 1u], src[i + 2u], src[i + 3u]); }
+  ${normStats(H)}
+  if (inrow) {
+    ${normApply(bias)}
+    let o = (${base ? 'P.outBase + ' : ''}k) * H + c;
+    rows[o] = y.x; rows[o + 1u] = y.y; rows[o + 2u] = y.z; rows[o + 3u] = y.w;
+  }
 }`;
 }
 

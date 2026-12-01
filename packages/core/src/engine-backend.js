@@ -175,6 +175,22 @@ export function createEngineBackend(options = {}) {
       return catalogLanguages ?? ['en'];
     },
 
+    /**
+     * The languages of the configured catalog, loading it first: the language check of the first
+     * availability() or create() must not see the English default before the catalog arrives (a
+     * first request in Portuguese, with a multilingual model in the catalog, would be refused).
+     * @param {Readonly<import('../types/config.js').DecisionModelLibraryConfig>} config
+     * @returns {Promise<readonly string[]>}
+     */
+    async languagesOf(config) {
+      try {
+        const list = await getCatalog(config.catalog);
+        return [...new Set(list.flatMap((m) => m.languages))];
+      } catch {
+        return catalogLanguages ?? ['en'];
+      }
+    },
+
     /** Where the engine runs, once it started: "worker", "page" or null (diagnostics). */
     async where() {
       return (await getHost())?.where ?? null;
@@ -210,6 +226,7 @@ export function createEngineBackend(options = {}) {
       }
       const m = pickTier(models, {
         preference: request.preference,
+        languages: request.languages,
         resident: request.resident,
         licenses: request.config.licenses ?? ['permissive'],
         downloadBudgetBytes: request.config.downloadBudgetBytes,

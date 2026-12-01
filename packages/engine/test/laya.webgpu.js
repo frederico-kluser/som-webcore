@@ -25,17 +25,22 @@ import { catalogEntry, fixtures, modelCache, streamFile } from './helpers/model.
 const LIMITS = { dp: 1e-3, score: 0.01, confidence: 1e-3 };
 
 /**
- * The pinned Laya files in the model cache, or why they are missing.
+ * The pinned files of a Laya checkpoint in the model cache, or why they are missing.
+ * @param {string} id laya-en or laya-multilingual
  * @returns {any}
  */
-function laya() {
-  const entry = catalogEntry('laya-en');
-  const dir = join(modelCache(), entry.repo, entry.revision);
+function laya(id) {
+  const entry = catalogEntry(id);
+  // The checkpoint's folder in the repository: "" (laya-en) or "multilingual/".
+  const agent = /** @type {string} */ (Object.keys(entry.files).find((n) => n.endsWith('rl_agent_config.json')));
+  const folder = agent.slice(0, -'rl_agent_config.json'.length);
+  const dir = join(modelCache(), entry.repo, entry.revision, folder);
   const files = ['encoder/config.json', 'rl_agent_config.json', 'tokenizer/tokenizer.json', 'tokenizer/tokenizer_config.json', 'model.safetensors'];
-  for (const f of files) if (!existsSync(join(dir, f))) return { reason: `${join(dir, f)} is missing (python3 tools/fetch_model.py laya-en)` };
+  for (const f of files) if (!existsSync(join(dir, f))) return { reason: `${join(dir, f)} is missing (python3 tools/fetch_model.py ${id})` };
   const json = (/** @type {string} */ f) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
   return {
     entry,
+    folder,
     config: json('encoder/config.json'),
     agent: json('rl_agent_config.json'),
     tokenizerJson: json('tokenizer/tokenizer.json'),
@@ -44,8 +49,8 @@ function laya() {
   };
 }
 
-test('Laya (en) on WebGPU agrees with the oracle', { timeout: 3_600_000 }, async (t) => {
-  const m = laya();
+for (const id of ['laya-en', 'laya-multilingual']) test(`Laya (${id}) on WebGPU agrees with the oracle`, { timeout: 3_600_000 }, async (t) => {
+  const m = laya(id);
   if (m.reason) {
     if (process.env.SOM_REQUIRE_LAYA === '1') assert.fail(m.reason);
     t.skip(m.reason);
@@ -63,7 +68,7 @@ test('Laya (en) on WebGPU agrees with the oracle', { timeout: 3_600_000 }, async
   const { encoder, extra } = await loadWebGpuEncoder({ device: ctx.device, spec, source: streamFile(m.weights, 1 << 20), head: 'laya' });
   t.diagnostic(`load: ${(performance.now() - started).toFixed(0)} ms, ${encoder.stats.uploadWrites} writes, ${encoder.stats.weightBytes} B of weights on the GPU, ${encoder.maxTokens} tokens at most per sequence; left on the host: ${[...extra.keys()].join(', ')}`);
   const codec = new LayaCodec(m.agent, new Tokenizer(m.tokenizerJson, m.tokenizerConfig), { maxSeqLen: m.entry.architecture.maxTokens, maxTokens: encoder.maxTokens });
-  const { reference } = fixtures('laya-en');
+  const { reference } = fixtures(id);
   const { corpus } = fixtures();
   const byId = new Map(corpus.requests.map((/** @type {any} */ r) => [r.id, r]));
 
@@ -91,9 +96,9 @@ test('Laya (en) on WebGPU agrees with the oracle', { timeout: 3_600_000 }, async
     `top-1 with margin ≥ 0.01 ${a.top1Clear}/${a.clear}, max Δ expectedScore ${a.maxScore.toExponential(2)}, max Δ confidence ${a.maxConfidence.toExponential(2)}`);
   t.diagnostic(`time per question (one sequence, read back included): p50 ${pct(0.5).toFixed(1)} ms, p95 ${pct(0.95).toFixed(1)} ms, max ${sorted[sorted.length - 1].toFixed(1)} ms`);
   if (process.env.SOM_RESULTS) {
-    writeFileSync(`${process.env.SOM_RESULTS}-laya-en.json`, JSON.stringify({
-      kind: 'engine-parity', engine: '@som-web/engine (WebGPU, Dawn in Node)', adapter: ctx.description, model: 'laya-en',
-      weightsSha256: m.entry.files['model.safetensors'].sha256, weightBytesOnGpu: encoder.stats.weightBytes, maxTokens: encoder.maxTokens, summary: a,
+    writeFileSync(`${process.env.SOM_RESULTS}-${id}.json`, JSON.stringify({
+      kind: 'engine-parity', engine: '@som-web/engine (WebGPU, Dawn in Node)', adapter: ctx.description, model: id,
+      weightsSha256: m.entry.files[`${m.folder}model.safetensors`].sha256, weightBytesOnGpu: encoder.stats.weightBytes, maxTokens: encoder.maxTokens, summary: a,
       requests: results.map((r, i) => ({ id: r.ref.id, tokens: r.ref.ids.length, ms: times[i].ms, p: Array.from(r.p), ref: r.ref.probabilities, margin: r.ref.margin })),
     }, null, 1) + '\n');
   }

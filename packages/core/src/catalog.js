@@ -90,16 +90,22 @@ export function downloadBytes(m) {
   return f.config.size + (f.agentConfig?.size ?? 0) + f.tokenizer.size + f.tokenizerConfig.size + f.weights.size + f.weights.manifest.size;
 }
 
+/** Whether a model covers every requested language ("mul": a model that covers any). @param {CatalogModel} m @param {readonly string[]} [languages] */
+export function covers(m, languages) {
+  return !languages?.length || m.languages.includes('mul') || languages.every((l) => m.languages.includes(l));
+}
+
 /**
- * The tier for a preference (RFC-0001 §2.4), among the models the policy admits:
- * "speed" the smallest, "capability" the largest, "auto" the one already loaded, else the smallest.
- * (The measured device budget joins in C-08 and B-07.)
+ * The tier for a preference (RFC-0001 §2.4), among the models the policy admits and that cover the
+ * expected languages: "speed" the smallest, "capability" the largest, "auto" the one already loaded,
+ * else the smallest. (The measured device budget joins in C-08 and B-07.)
  * @param {CatalogModel[]} models
- * @param {{ preference: string, resident: string[], licenses: readonly string[], downloadBudgetBytes?: number }} request
+ * @param {{ preference: string, resident: string[], licenses: readonly string[], downloadBudgetBytes?: number, languages?: readonly string[] }} request
  * @returns {CatalogModel | null}
  */
 export function pickTier(models, request) {
   const allowed = models
+    .filter((m) => covers(m, request.languages))
     .filter((m) => request.licenses.includes(m.license.category))
     .filter((m) => request.downloadBudgetBytes === undefined || downloadBytes(m) <= request.downloadBudgetBytes)
     .sort((a, b) => a.rank - b.rank);

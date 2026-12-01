@@ -207,7 +207,7 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
         total = h.dataOffset + h.dataBytes;
         for (const c of pl.chunks) weights[c.name] = alloc.make(c.bytes, STORAGE | COPY_DST | COPY_SRC, `weights: layer matrices (${c.name})`);
         weights.norm = alloc.make(pl.normBytes, STORAGE | COPY_DST | COPY_SRC, 'weights: norms');
-        weights.emb = alloc.make(pl.emb.bytes, STORAGE | COPY_DST | COPY_SRC, 'weights: token embeddings');
+        for (const c of pl.embChunks) weights[c.name] = alloc.make(c.bytes, STORAGE | COPY_DST | COPY_SRC, `weights: token embeddings (${c.name})`);
         if (pl.scale) weights.scale = alloc.make(pl.scale.bytes, STORAGE | COPY_DST | COPY_SRC, 'weights: embedding scales');
         if (plan.head) {
           for (const c of plan.head.chunks) weights[c.name] = alloc.make(c.bytes, STORAGE | COPY_DST | COPY_SRC, `weights: head matrices (${c.name})`);
@@ -240,6 +240,25 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
             device.queue.writeBuffer(d.buffer, d.offset, stage);
             stats.uploadWrites += 1;
             staged.delete(t.name);
+          }
+        } else if (t.name === /** @type {NonNullable<typeof plan>} */ (plan).emb.name && /** @type {NonNullable<typeof plan>} */ (plan).embChunks.length > 1) {
+          // The embedding table in parts of whole rows: a piece that crosses a part boundary is split.
+          const pl = /** @type {NonNullable<typeof plan>} */ (plan);
+          const partBytes = pl.embRowsPerChunk * (t.bytes / spec.vocab);
+          if (bytes.length % 4 !== 0 || within % 4 !== 0) throw new RangeError(`${t.name}: a piece of ${bytes.length} bytes at ${within} is not 4-byte aligned`);
+          for (let at = 0; at < bytes.length;) {
+            const pos = within + at;
+            const part = Math.floor(pos / partBytes);
+            const offset = pos - part * partBytes;
+            const n = Math.min(bytes.length - at, partBytes - offset, UPLOAD_BLOCK);
+            device.queue.writeBuffer(weights[pl.embChunks[part].name], offset, bytes, at, n);
+            stats.uploadWrites += 1;
+            at += n;
+            sinceDrain += n;
+            if (sinceDrain >= DRAIN_EVERY) {
+              sinceDrain = 0;
+              await device.queue.onSubmittedWorkDone();
+            }
           }
         } else {
           const d = /** @type {{ buffer: GPUBuffer, offset: number, widen: boolean }} */ (destination(t, within));
@@ -367,7 +386,7 @@ export class WebGpuEncoder {
       this.#pipes[key] = this.#device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' }, label: key });
       this.#stats.pipelines += 1;
     };
-    make('embed', embedLayerNormKernel({ H: s.H, eps: s.eps, dtype: p.embDtype, normOffset: 0, block: p.q8Block }));
+    make('embed', embedLayerNormKernel({ H: s.H, eps: s.eps, dtype: p.embDtype, normOffset: 0, block: p.q8Block, chunks: p.embChunks.length, rowsPerChunk: p.embRowsPerChunk }));
     make('norm', layerNormKernel({ H: s.H, eps: s.eps, normOffset: 0 }));
     make('gemmQkv', gemmKernel({ N: 3 * s.H, K: s.H, wdtype: p.matDtype, residual: false, wOffset: 0 }));
     make('gemmWo', gemmKernel({ N: s.H, K: s.H, wdtype: p.matDtype, residual: true, wOffset: 0 }));
@@ -458,7 +477,11 @@ export class WebGpuEncoder {
       steps.push({ pipe: this.#pipes[pipe], group: group(pipe, entries), grid: /** @type {any} */ (grid) });
     };
 
+    /** @type {Record<number, GPUBindingResource>} */
     const embedEntries = { 0: P, 1: whole(a.ids), 2: whole(this.#w.emb), 4: normRange(0), 5: whole(a.x) };
+    this.#plan.embChunks.slice(1).forEach((c, k) => {
+      embedEntries[6 + k] = whole(this.#w[c.name]);
+    });
     if (this.#plan.embDtype === 'q8') Object.assign(embedEntries, { 3: whole(this.#w.scale) });
     step('embed', embedEntries, rows);
     for (let l = 0; l < s.layers; l += 1) {

@@ -22,41 +22,53 @@ sys.path.insert(0, str(ROOT / "tools" / "reference"))
 
 from common import compile_question, decide  # noqa: E402
 
-FIXTURES = ROOT / "tests" / "fixtures" / "laya-en"
 CORPUS = ROOT / "tests" / "fixtures" / "ts-ettin-17m" / "corpus.json"
-CLS, SEP, MASK = 50281, 50282, 50284
 QTYPE = {"choice": 0, "score": 1, "boolean": 2}
+# [CLS], [SEP] and [MASK] of each checkpoint's tokenizer: ModernBERT's, and mmBERT's (<bos>, <eos>, <mask>).
+SPECIAL = {"laya-en": (50281, 50282, 50284), "laya-multilingual": (2, 1, 4)}
 
 
 def load(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def entry():
-    return next(m for m in load(ROOT / "models" / "catalog.json")["models"] if m["id"] == "laya-en")
+def entry(model_id):
+    return next(m for m in load(ROOT / "models" / "catalog.json")["models"] if m["id"] == model_id)
+
+
+def folder(pin):
+    name = next(n for n in pin["files"] if n.endswith("rl_agent_config.json"))
+    return name[: -len("rl_agent_config.json")]
 
 
 class LayaFixtures(unittest.TestCase):
+    MODEL = "laya-en"
+
     def setUp(self):
-        self.reference = load(FIXTURES / "reference.json")
-        self.manifest = load(FIXTURES / "MANIFEST.json")
+        fixtures = ROOT / "tests" / "fixtures" / self.MODEL
+        self.fixtures = fixtures
+        self.reference = load(fixtures / "reference.json")
+        self.manifest = load(fixtures / "MANIFEST.json")
         self.corpus = {r["id"]: r for r in load(CORPUS)["requests"]}
+        self.pin = entry(self.MODEL)
 
     def test_manifest_names_the_files_and_the_pinned_model(self):
         for name, digest in self.manifest["files"].items():
-            self.assertEqual(hashlib.sha256((FIXTURES / name).read_bytes()).hexdigest(), digest, name)
-        pin = entry()
+            self.assertEqual(hashlib.sha256((self.fixtures / name).read_bytes()).hexdigest(), digest, name)
+        pin, f = self.pin, folder(self.pin)
+        self.assertEqual(self.manifest["model"], self.MODEL)
         self.assertEqual(self.manifest["revision"], pin["revision"])
-        self.assertEqual(self.manifest["weightsSha256"], pin["files"]["model.safetensors"]["sha256"])
-        self.assertEqual(self.manifest["tokenizerSha256"], pin["files"]["tokenizer/tokenizer.json"]["sha256"])
+        self.assertEqual(self.manifest["weightsSha256"], pin["files"][f + "model.safetensors"]["sha256"])
+        self.assertEqual(self.manifest["tokenizerSha256"], pin["files"][f + "tokenizer/tokenizer.json"]["sha256"])
 
     def test_every_valid_corpus_request_has_an_answer(self):
         valid = [r for r in self.corpus.values() if r.get("apiValid")]
         self.assertEqual(len(self.reference["requests"]), len(valid))
         self.assertEqual(self.manifest["stats"]["requests"], len(valid))
-        self.assertEqual(self.reference["maxSeqLen"], entry()["architecture"]["maxTokens"])
+        self.assertEqual(self.reference["maxSeqLen"], self.pin["architecture"]["maxTokens"])
 
     def test_chrome_framing(self):
+        CLS, SEP, MASK = SPECIAL[self.MODEL]
         for r in self.reference["requests"]:
             question = self.corpus[r["id"]]["question"]
             ids, positions = r["ids"], r["positions"]
@@ -87,15 +99,24 @@ class LayaFixtures(unittest.TestCase):
             self.assertFalse(r["truncated"], r["id"])
 
 
+class LayaMultilingualFixtures(LayaFixtures):
+    MODEL = "laya-multilingual"
+
+
 class LayaWeightsManifest(unittest.TestCase):
-    def test_the_committed_manifest_describes_the_pinned_file(self):
-        pin = entry()
-        path = ROOT / "models" / "manifests" / pin["id"] / pin["revision"] / "original.manifest.json"
-        manifest = load(path)
-        weights = pin["files"]["model.safetensors"]
-        self.assertEqual(manifest["size"], weights["size"])
-        self.assertEqual(manifest["sha256"], weights["sha256"])
-        self.assertEqual(manifest["source"], {"repo": pin["repo"], "revision": pin["revision"], "file": "model.safetensors", "sha256": weights["sha256"]})
+    def test_the_committed_manifests_describe_the_pinned_files(self):
+        for model_id in SPECIAL:
+            pin = entry(model_id)
+            name = folder(pin) + "model.safetensors"
+            path = ROOT / "models" / "manifests" / pin["id"] / pin["revision"] / "original.manifest.json"
+            manifest = load(path)
+            weights = pin["files"][name]
+            self.assertEqual(manifest["size"], weights["size"])
+            self.assertEqual(manifest["sha256"], weights["sha256"])
+            self.assertEqual(manifest["source"], {"repo": pin["repo"], "revision": pin["revision"], "file": name, "sha256": weights["sha256"]})
+            self._blocks(manifest)
+
+    def _blocks(self, manifest):
         self.assertEqual(manifest["blockSize"], 4 * 1024 * 1024)
         self.assertEqual(len(manifest["blocks"]), math.ceil(manifest["size"] / manifest["blockSize"]))
         self.assertTrue(all(len(b) == 64 and int(b, 16) >= 0 for b in manifest["blocks"]))

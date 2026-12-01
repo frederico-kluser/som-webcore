@@ -95,15 +95,18 @@ function renderQuestions() {
   });
 }
 
-/** The model the page asks for: the default (the smallest), or the most capable one (Laya). */
-const capable = () => /** @type {HTMLSelectElement} */ ($('model')).value === 'capability';
+/** The model the page asks for: "speed" (the default, the smallest), "capability" (Laya) or "multilingual". */
+const chosen = () => /** @type {HTMLSelectElement} */ ($('model')).value;
+const SIZES = { speed: '≈ 22 MB', capability: '≈ 842 MB', multilingual: '≈ 644 MB' };
 
 /** The create() options for the current questions. */
 function schema() {
+  const model = chosen();
   return {
-    expectedInputs: [{ type: 'text', languages: ['en'] }],
-    // preference: "capability" picks the largest model of the catalog (Laya); the default stays the smallest.
-    ...(capable() ? { preference: 'capability' } : {}),
+    // Portuguese among the expected languages: the library picks a model that covers it (laya-multilingual).
+    expectedInputs: [{ type: 'text', languages: model === 'multilingual' ? ['pt', 'en'] : ['en'] }],
+    // preference: "capability" picks the largest model that covers the languages; the default stays the smallest.
+    ...(model === 'speed' ? {} : { preference: 'capability' }),
     questions: questions.map((q, index) => ({
       id: `q${index + 1}`,
       type: q.type,
@@ -259,7 +262,9 @@ async function main() {
   $('decide').addEventListener('click', () => decide(false));
   loadPreset(0);
   const model = /** @type {HTMLSelectElement} */ ($('model'));
-  if (new URLSearchParams(location.search).get('modelo') === 'laya') model.value = 'capability';
+  const asked = new URLSearchParams(location.search).get('modelo');
+  if (asked === 'laya') model.value = 'capability';
+  if (asked === 'laya-multilingue') model.value = 'multilingual';
   model.addEventListener('change', () => {
     session?.destroy();
     session = null;
@@ -272,7 +277,7 @@ async function main() {
 
 /** The state of the chosen model on this device: ready, to download, or unavailable. */
 async function refresh() {
-  $('download').textContent = `Baixar o modelo (${capable() ? '≈ 842 MB' : '≈ 22 MB'}) e decidir`;
+  $('download').textContent = `Baixar o modelo (${SIZES[/** @type {keyof typeof SIZES} */ (chosen())] ?? SIZES.speed}) e decidir`;
   const availability = await DecisionModel.availability(schema());
   if (availability === 'unavailable') {
     /** @type {HTMLButtonElement} */ ($('decide')).disabled = true;
