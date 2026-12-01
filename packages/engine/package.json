@@ -23,7 +23,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
-    "test:webgpu": "node --test \"test/**/*.webgpu.js\""
+    "test:webgpu": "node --test \"test/**/*.webgpu.js\"",
+    "test:laya-real": "node --test --test-concurrency=1 --test-name-pattern laya-multilingual test/laya.webgpu.js test/stream.webgpu.js test/residency.webgpu.js"
   },
   "exports": {
     ".": "./src/index.js"

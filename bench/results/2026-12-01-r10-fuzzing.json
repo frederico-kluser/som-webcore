@@ -1,0 +1,17 @@
+{
+ "kind": "fuzz-run",
+ "target": "packages/engine readSafetensors + verifiedBlocks",
+ "spec": "docs/spec/weights-format.md",
+ "startedAt": "2026-12-01T23:03:46.843Z",
+ "finishedAt": "2026-12-01T23:13:47.204Z",
+ "minutes": 10,
+ "firstSeed": 20261201,
+ "iterations": 9868319,
+ "outcomes": {
+  "ok": 99147,
+  "TypeError": 5078005,
+  "RangeError": 3000505,
+  "IntegrityError": 1690662
+ },
+ "findings": []
+}
