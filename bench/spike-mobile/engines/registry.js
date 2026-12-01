@@ -100,9 +100,10 @@ async function getCoreDecisionModel({ engine, entry, base, chosen, threads, opti
 // engine of packages/engine, configured with the local runtime catalog (scripts/runtime-catalog.mjs
 // writes it into the model cache, served at /models/catalog.json). Engine in a worker where the
 // browser exposes WebGPU to workers. The local store is Cache Storage: a fresh profile downloads.
-async function getLibraryDecisionModel() {
+async function getLibraryDecisionModel(band) {
   const core = await import("/packages/core/src/index.js");
-  core.configure({ catalog: new URL("/models/catalog.json", location.href).href });
+  // band (MiB): the device's memory band, set by the page (harness ?band=, C-07 and C-08).
+  core.configure({ catalog: new URL("/models/catalog.json", location.href).href, ...(band ? { memoryBudgetBytes: Math.round(band * 1024 * 1024) } : {}) });
   const backend = core.createEngineBackend();
   return {
     DecisionModel: core.createDecisionModelClass(backend),
@@ -116,8 +117,8 @@ async function getLibraryDecisionModel() {
   };
 }
 
-export async function getDecisionModel({ engine, model, variant, threads, optimization }) {
-  if (engine === "core-som") return getLibraryDecisionModel();
+export async function getDecisionModel({ engine, model, variant, threads, optimization, band }) {
+  if (engine === "core-som") return getLibraryDecisionModel(band);
   if (engine === "native") {
     if (typeof globalThis.DecisionModel === "undefined") throw new Error("this browser has no native DecisionModel (enable chrome://flags/#decisions-api)");
     return { DecisionModel: globalThis.DecisionModel, describe: () => ({ runtime: "native" }), variant: null };

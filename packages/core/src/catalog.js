@@ -38,8 +38,9 @@ export const DEFAULT_CATALOG_URL = 'https://frederico-kluser.github.io/som-webco
  */
 
 /**
- * GPU bytes of one model, as the engine allocates them (C-08, @som-web/engine residency()).
- * @typedef {{ weights: number, table: number, token: number, row: number, fixed: number }} Residency
+ * GPU bytes of one model, as the engine allocates them (C-08, @som-web/engine residency()); `layer` and
+ * `layers` (one layer's matrices and how many) let it run out of core (C-07).
+ * @typedef {{ weights: number, table: number, token: number, row: number, fixed: number, layer?: number, layers?: number }} Residency
  */
 
 /** The embedding table stays off the GPU from this size up, when the weights are in the OPFS (C-03). */
@@ -85,6 +86,10 @@ export async function loadCatalog(source, fetcher = globalThis.fetch) {
         throw new TypeError(`catalog: ${m.id} memory needs weights, table, token, row and fixed, in bytes`);
       }
       memory = { weights: r.weights, table: r.table, token: r.token, row: r.row, fixed: r.fixed };
+      if (r.layer !== undefined || r.layers !== undefined) {
+        if (!Number.isSafeInteger(r.layer) || r.layer <= 0 || !Number.isSafeInteger(r.layers) || r.layers <= 0) throw new TypeError(`catalog: ${m.id} memory.layer and memory.layers must be positive integers`);
+        Object.assign(memory, { layer: r.layer, layers: r.layers });
+      }
     }
     return {
       id: String(m.id),
@@ -108,27 +113,45 @@ export async function loadCatalog(source, fetcher = globalThis.fetch) {
 
 /**
  * GPU bytes a model holds with an arena of `tokens` (C-08), or null when the catalog does not say.
+ * Out of core (C-07, `slots`), the layer matrices are a window of that many layers instead of all.
  * @param {CatalogModel} m
  * @param {number} tokens
  * @param {boolean} offGpu the weights live in the OPFS, so a large embedding table stays off the GPU
+ * @param {number} [slots] out of core: the layers the window holds
  */
-export function residentBytes(m, tokens, offGpu) {
+export function residentBytes(m, tokens, offGpu, slots) {
   const r = m.memory;
   if (!r) return null;
   const off = offGpu && r.table >= OFF_GPU_TABLE_BYTES;
-  return r.weights + (off ? 0 : r.table) + r.fixed + tokens * (r.token + (off ? r.row : 0));
+  const weights = slots && r.layer && r.layers ? r.weights - (r.layers - Math.min(slots, r.layers)) * r.layer : r.weights;
+  return weights + (off ? 0 : r.table) + r.fixed + tokens * (r.token + (off ? r.row : 0));
+}
+
+/**
+ * How a model runs within a band (C-07, C-08): whole on the GPU when it fits there with a typical
+ * decision; else out of core, one layer at a time from the OPFS, when the preference is "capability",
+ * the weights are in the OPFS and that fits; else not at all. Without a band, or without the model's
+ * residency, whole.
+ * @param {CatalogModel} m @param {number | undefined} bandBytes @param {boolean} opfs @param {string} preference
+ * @returns {{ slots: number } | 'whole' | null}
+ */
+export function fitOf(m, bandBytes, opfs, preference) {
+  if (!bandBytes || !m.memory) return 'whole';
+  if (/** @type {number} */ (residentBytes(m, BAND_CHECK_TOKENS, opfs)) <= bandBytes) return 'whole';
+  if (preference !== 'capability' || !opfs || !m.memory.layer) return null;
+  return /** @type {number} */ (residentBytes(m, BAND_CHECK_TOKENS, opfs, 1)) <= bandBytes ? { slots: 1 } : null;
 }
 
 /**
  * The longest sequence a band leaves room for: the engine caps one sequence there, so that the arena
  * never takes the model past the band (a longer input is a QuotaExceededError). Null without a band
  * or without the model's residency.
- * @param {CatalogModel} m @param {number | undefined} bandBytes @param {boolean} offGpu
+ * @param {CatalogModel} m @param {number | undefined} bandBytes @param {boolean} offGpu @param {number} [slots] out of core
  */
-export function bandTokens(m, bandBytes, offGpu) {
-  const base = residentBytes(m, 0, offGpu);
+export function bandTokens(m, bandBytes, offGpu, slots) {
+  const base = residentBytes(m, 0, offGpu, slots);
   if (!bandBytes || base === null) return null;
-  const perToken = /** @type {number} */ (residentBytes(m, 1, offGpu)) - base;
+  const perToken = /** @type {number} */ (residentBytes(m, 1, offGpu, slots)) - base;
   return Math.max(0, Math.floor((bandBytes - base) / perToken));
 }
 
@@ -147,7 +170,8 @@ export function covers(m, languages) {
  * The tier for a preference (RFC-0001 §2.4), among the models the policy admits, that cover the
  * expected languages and that fit the device's memory band with a typical decision (C-08): "speed"
  * the smallest, "capability" the largest, "auto" the one already loaded, else the smallest. A model
- * whose residency the catalog does not give is not held to the band.
+ * whose residency the catalog does not give is not held to the band. With "capability", a model too
+ * large for the band still counts when it fits out of core (C-07, fitOf).
  * @param {CatalogModel[]} models
  * @param {{ preference: string, resident: string[], licenses: readonly string[], downloadBudgetBytes?: number, languages?: readonly string[], exclude?: readonly string[], bandBytes?: number, offGpuTable?: boolean }} request
  * @returns {CatalogModel | null}
@@ -158,7 +182,7 @@ export function pickTier(models, request) {
     .filter((m) => covers(m, request.languages))
     .filter((m) => request.licenses.includes(m.license.category))
     .filter((m) => request.downloadBudgetBytes === undefined || downloadBytes(m) <= request.downloadBudgetBytes)
-    .filter((m) => !request.bandBytes || (residentBytes(m, BAND_CHECK_TOKENS, !!request.offGpuTable) ?? 0) <= request.bandBytes)
+    .filter((m) => fitOf(m, request.bandBytes, !!request.offGpuTable, request.preference) !== null)
     .sort((a, b) => a.rank - b.rank);
   if (allowed.length === 0) return null;
   if (request.preference === 'capability') return allowed[allowed.length - 1];

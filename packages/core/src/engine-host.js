@@ -66,6 +66,36 @@ const mark = (/** @type {string} */ name) => {
 };
 
 /**
+ * A reader of a stored file shared by several users (the embedding rows, the layer window): each
+ * use() is a handle whose close() lets go of it once; the load itself holds one reference, given back
+ * by release(). The file's handles close with the last one.
+ * @param {{ read(offset: number, into: Uint8Array): any, close(): void }} reader
+ */
+function shared(reader) {
+  let users = 1;
+  const drop = () => {
+    users -= 1;
+    if (users === 0) reader.close();
+  };
+  return {
+    use() {
+      users += 1;
+      let open = true;
+      return {
+        read: (/** @type {number} */ offset, /** @type {Uint8Array} */ into) => reader.read(offset, into),
+        close: () => {
+          if (open) {
+            open = false;
+            drop();
+          }
+        },
+      };
+    },
+    release: drop,
+  };
+}
+
+/**
  * @param {{ engine: any, Tokenizer: any, fetcher?: typeof fetch, store?: ReturnType<typeof import('./store.js').createStore>, powerPreference?: GPUPowerPreference }} deps
  */
 export function createEngineHost({ engine, Tokenizer, fetcher, store = createModelStore({ fetcher }), powerPreference = 'high-performance' }) {
@@ -140,6 +170,9 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
       const stored = await store.has(m);
       const downloadShare = stored ? 0 : 0.9;
       if (!stored) await store.download(m, (f) => onProgress(f * downloadShare));
+      // A model an earlier version kept in the Cache Storage moves into the OPFS folder, once, from the
+      // local copy: there it can be read at any offset (C-03, C-07).
+      if (stored) await /** @type {any} */ (store).migrate?.(m);
       mark(`som:load:stored:${m.tier}`);
       const dev = await device();
       mark(`som:load:device:${m.tier}`);
@@ -157,8 +190,14 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
       let loaded;
       // C-03: with the weights in the folder (OPFS), a large embedding table stays off the GPU; its
       // rows are read from there for each sequence.
-      const reader = typeof (/** @type {any} */ (store)).reader === 'function' ? await /** @type {any} */ (store).reader(m.files.weights) : null;
-      let readerUsed = false;
+      const opened = typeof (/** @type {any} */ (store)).reader === 'function' ? await /** @type {any} */ (store).reader(m.files.weights) : null;
+      // One reader of the stored file for the embedding rows (C-03) and the layer window (C-07): it
+      // closes when the last of them, and this load, let go of it.
+      const reader = opened ? shared(opened) : null;
+      const stream = /** @type {{ slots: number } | undefined} */ (/** @type {any} */ (m).stream);
+      // Out of core reads the layers from the OPFS. Without it (the browser refused it, or there was no
+      // room to move an older copy), the model does not fit this device: one step down (A-04).
+      if (stream && !reader) throw Object.assign(new Error("The model does not fit in this device's GPU memory, and running it out of core needs its weights in the OPFS."), { name: 'GPUOutOfMemoryError' });
       try {
         loaded = await engine.loadWebGpuEncoder({
           device: dev,
@@ -173,18 +212,19 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
             embeddingRows: (/** @type {{ offset: number, rowBytes: number, rows: number, scale: { offset: number, rowBytes: number } | null }} */ table) => {
               const bytes = table.rows * (table.rowBytes + (table.scale ? table.scale.rowBytes : 0));
               if (bytes < OFF_GPU_TABLE_BYTES) return null;
-              readerUsed = true;
-              return tableRows(reader, table);
+              return tableRows(/** @type {NonNullable<typeof reader>} */ (reader).use(), table);
             },
           } : {}),
+          // Out of core (C-07): the layer matrices read from the stored file at every pass.
+          ...(stream && reader ? { layerSource: reader.use(), layerSlots: stream.slots } : {}),
           onProgress: (/** @type {number} */ f) => onProgress(downloadShare + f * (1 - downloadShare)),
         });
       } catch (error) {
-        reader?.close();
+        reader?.release();
         if (/** @type {Error} */ (error)?.name === 'IntegrityError') await store.forget(m); // corrupt: download again next time
         throw error;
       }
-      if (reader && !readerUsed) reader.close();
+      reader?.release();
       mark(`som:load:weights:${m.tier}`);
       const tokenizer = new Tokenizer(JSON.parse(decoder.decode(tokBytes)), JSON.parse(decoder.decode(tokConfigBytes)));
       let model;
@@ -257,7 +297,7 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
     /** Diagnostics: the store's counters (reads of a stored file that stopped and were resumed; the shared storage). */
     storeStats() {
       const st = /** @type {any} */ (store.stats ?? {});
-      return { stalls: st.stalls ?? 0, ranges: st.ranges ?? 0, opfs: st.opfs ?? false, blocksVerified: st.blocksVerified ?? 0, shared: { ...(st.shared ?? {}) } };
+      return { stalls: st.stalls ?? 0, ranges: st.ranges ?? 0, opfs: st.opfs ?? false, blocksVerified: st.blocksVerified ?? 0, migrated: st.migrated ?? 0, shared: { ...(st.shared ?? {}) } };
     },
 
     /** Frees the model's GPU memory; compiled questions stay valid for the next load. @param {string} tier */

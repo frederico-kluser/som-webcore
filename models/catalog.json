@@ -28,7 +28,9 @@
             "table": 13700368,
             "token": 11012,
             "row": 272,
-            "fixed": 853888
+            "fixed": 853888,
+            "layer": 1114112,
+            "layers": 7
           }
         },
         "source": "calculado por packages/engine/src/residency.js (os mesmos planos do motor: planWeights e planLayaHead) sobre a configuração e o cabeçalho do arquivo de pesos na revisão fixada; conferido byte a byte contra o que o encoder aloca no Dawn (packages/engine/test/residency.webgpu.js), 2026-12-01"
@@ -185,7 +187,9 @@
             "table": 103153664,
             "token": 56580,
             "row": 2048,
-            "fixed": 267392
+            "fixed": 267392,
+            "layer": 24510464,
+            "layers": 28
           }
         },
         "source": "calculado por packages/engine/src/residency.js (os mesmos planos do motor: planWeights e planLayaHead) sobre a configuração e o cabeçalho do arquivo de pesos na revisão fixada; conferido byte a byte contra o que o encoder aloca no Dawn (packages/engine/test/residency.webgpu.js), 2026-12-01"
@@ -301,7 +305,9 @@
             "table": 393216000,
             "token": 35588,
             "row": 1536,
-            "fixed": 201856
+            "fixed": 201856,
+            "layer": 10027008,
+            "layers": 22
           }
         },
         "source": "calculado por packages/engine/src/residency.js (os mesmos planos do motor: planWeights e planLayaHead) sobre a configuração e o cabeçalho do arquivo de pesos na revisão fixada; conferido byte a byte contra o que o encoder aloca no Dawn (packages/engine/test/residency.webgpu.js), 2026-12-01"
