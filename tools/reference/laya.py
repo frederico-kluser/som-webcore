@@ -6,6 +6,7 @@ the engine's port of Laya (ADR 0011).
     .venv/Scripts/python.exe -I tools/reference/laya.py            # writes tests/fixtures/laya-en/
     .venv/Scripts/python.exe -I tools/reference/laya.py --check    # regenerates in memory, compares byte for byte
     .venv/Scripts/python.exe -I tools/reference/laya.py --limit 20 # the first 20 valid requests (a quick look)
+    .venv/Scripts/python.exe -I tools/reference/laya.py --model laya-multilingual   # tests/fixtures/laya-multilingual/
 
 The network is Laya's own `DecisionModel` (rl_common.py at the pinned revision, Apache-2.0,
 convaiinnovations), rebuilt here from what the revision publishes and never imported — code downloaded
@@ -47,9 +48,15 @@ from common import (DEFAULT_SCORE_LABELS, FIXTURES, OracleError, catalog_entry, 
                     dumps, margin, model_dir, sha256_bytes)
 
 CORPUS = FIXTURES / "ts-ettin-17m" / "corpus.json"
-OUT = FIXTURES / "laya-en"
+MODELS = ("laya-en", "laya-multilingual")
 FILES = ["encoder/config.json", "rl_agent_config.json", "tokenizer/tokenizer.json", "tokenizer/tokenizer_config.json", "model.safetensors"]
 NEAR_TIE = 0.01
+
+
+def prefix_of(entry: dict) -> str:
+    """Where the checkpoint sits in the repository: "" (laya-en) or "multilingual/"."""
+    name = next(n for n in entry["files"] if n.endswith("rl_agent_config.json"))
+    return name[: -len("rl_agent_config.json")]
 
 # Chrome's laya backend (laya_query_adapter.cc, ai_laya_decision_model.cc).
 LAYA_QTYPE = {"choice": 0, "score": 1, "boolean": 2}
@@ -60,7 +67,6 @@ FRAMING_TOKENS, MIN_INPUT_TOKENS, MAX_OPTION_TOKENS, MIN_OPTION_TOKENS, TARGET_H
 MAX_OPTIONS = 16
 ASCII_WHITESPACE = " \t\n\v\f\r"
 
-PROBE_LAYERS = [0, 9, 18, 27]
 PROBE_ROWS = 8
 PROBE_REQUESTS = 8
 
@@ -141,7 +147,7 @@ def build_sequence(tk: Tokenizer, prefix: list[int], text: str, max_seq_len: int
 
 
 # ----------------------------------------------------------------------------- the network
-def load_model(directory: Path):
+def load_model(directory: Path):  # the checkpoint's folder (with encoder/, model.safetensors)
     import torch
     import torch.nn as nn
     from safetensors.torch import load_file
@@ -173,7 +179,7 @@ def summary(name: str, tensor, positions: list[int]) -> dict:
             "cls": head(0), "markers": [head(p) for p in positions]}
 
 
-def run(limit: int | None) -> dict[str, bytes]:
+def run(model_id: str, limit: int | None) -> dict[str, bytes]:
     import math
 
     import numpy as np
@@ -183,13 +189,16 @@ def run(limit: int | None) -> dict[str, bytes]:
 
     torch.set_num_threads(1)
     torch.set_grad_enabled(False)
-    entry = catalog_entry("laya-en")
-    directory = model_dir(entry, files=FILES)
+    entry = catalog_entry(model_id)
+    folder = prefix_of(entry)
+    directory = model_dir(entry, files=[folder + f for f in FILES]) / folder
     agent = json.loads((directory / "rl_agent_config.json").read_text(encoding="utf-8"))
     temperature = [float(t) for t in agent["temperature"]]
     max_seq_len = entry["architecture"]["maxTokens"]
     tk = Tokenizer(AutoTokenizer.from_pretrained(directory / "tokenizer"))
     encoder, head, type_emb, scorer = load_model(directory)
+    depth = len(encoder.layers)
+    probe_layers = sorted({0, depth // 3, (2 * depth) // 3, depth - 1})
     corpus = json.loads(CORPUS.read_text(encoding="utf-8"))
     requests = [r for r in corpus["requests"] if r.get("apiValid")]
     if limit:
@@ -204,7 +213,7 @@ def run(limit: int | None) -> dict[str, bytes]:
         qtype = LAYA_QTYPE[question["type"]]
         captured, hooks = {}, []
         if n < PROBE_REQUESTS:
-            for i in PROBE_LAYERS:
+            for i in probe_layers:
                 hooks.append(encoder.layers[i].register_forward_hook(
                     lambda _m, _i, o, i=i: captured.__setitem__(f"encoder.layers.{i}", o[0] if isinstance(o, tuple) else o)))
         input_ids = torch.tensor([ids])
@@ -233,17 +242,17 @@ def run(limit: int | None) -> dict[str, bytes]:
         if (n + 1) % 25 == 0:
             print(f"  {n + 1}/{len(requests)}", file=sys.stderr, flush=True)
 
-    reference = {"kind": "laya-reference", "model": "laya-en",
+    reference = {"kind": "laya-reference", "model": model_id,
                  "implementation": "Laya DecisionModel rebuilt in PyTorch (FP32, CPU, one thread, batch of one) from the pinned F16 weights, framed as Chrome's laya backend",
                  "maxSeqLen": max_seq_len, "temperature": temperature, "nearTieMargin": NEAR_TIE, "requests": out}
     files = {"reference.json": dumps(reference).encode("utf-8"),
-             "layers.json": dumps({"kind": "laya-layers", "model": "laya-en", "probeRows": PROBE_ROWS, "requests": layers}).encode("utf-8")}
+             "layers.json": dumps({"kind": "laya-layers", "model": model_id, "probeRows": PROBE_ROWS, "requests": layers}).encode("utf-8")}
     count = lambda key: sum(1 for o in out if o[key])  # noqa: E731
     lengths = [len(o["ids"]) for o in out]
-    manifest = {"kind": "laya-fixtures-manifest", "model": "laya-en", "repo": entry["repo"], "revision": entry["revision"],
-                "weightsSha256": entry["files"]["model.safetensors"]["sha256"],
-                "tokenizerSha256": entry["files"]["tokenizer/tokenizer.json"]["sha256"],
-                "command": ".venv/Scripts/python.exe -I tools/reference/laya.py" + (f" --limit {limit}" if limit else ""),
+    manifest = {"kind": "laya-fixtures-manifest", "model": model_id, "repo": entry["repo"], "revision": entry["revision"],
+                "weightsSha256": entry["files"][folder + "model.safetensors"]["sha256"],
+                "tokenizerSha256": entry["files"][folder + "tokenizer/tokenizer.json"]["sha256"],
+                "command": ".venv/Scripts/python.exe -I tools/reference/laya.py" + ("" if model_id == "laya-en" else f" --model {model_id}") + (f" --limit {limit}" if limit else ""),
                 "versions": {"python": platform.python_version(), "torch": torch.__version__, "transformers": transformers.__version__, "numpy": np.__version__},
                 "stats": {"requests": len(out), "tokens": [min(lengths), max(lengths)], "truncated": count("truncated"), "ties": count("tie"),
                           "nearTies": count("nearTie"), "byType": {k: sum(1 for o in out if o["qtype"] == v) for k, v in LAYA_QTYPE.items()}},
@@ -254,25 +263,27 @@ def run(limit: int | None) -> dict[str, bytes]:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--model", choices=MODELS, default="laya-en", help="o checkpoint (padrão: laya-en)")
     parser.add_argument("--check", action="store_true", help="regenera em memória e compara com os arquivos")
     parser.add_argument("--limit", type=int, help="só as N primeiras requisições válidas")
     args = parser.parse_args(argv)
     try:
-        files = run(args.limit)
+        files = run(args.model, args.limit)
+        out = FIXTURES / args.model
     except OracleError as error:
         print(error, file=sys.stderr)
         return 1
     if args.check:
-        bad = [name for name, data in files.items() if not (OUT / name).exists() or (OUT / name).read_bytes() != data]
+        bad = [name for name, data in files.items() if not (out / name).exists() or (out / name).read_bytes() != data]
         if bad:
-            print(f"Erro: diferem de {OUT}: {', '.join(bad)} — Solução: rode sem --check e revise a diferença", file=sys.stderr)
+            print(f"Erro: diferem de {out}: {', '.join(bad)} — Solução: rode sem --check e revise a diferença", file=sys.stderr)
             return 1
         print(f"OK: {len(files)} arquivos iguais")
         return 0
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
-        (OUT / name).write_bytes(data)
-    print(f"tests/fixtures/laya-en: {len(files)} arquivos")
+        (out / name).write_bytes(data)
+    print(f"tests/fixtures/{args.model}: {len(files)} arquivos")
     return 0
 
 

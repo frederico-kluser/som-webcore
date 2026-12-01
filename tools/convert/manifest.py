@@ -4,7 +4,8 @@ conversion (Laya: the F16 file of the pinned revision, streamed from its source)
 
     python3 tools/convert/manifest.py --model laya-en
 
-Writes <cache>/derived/<repo>/<revision>/som/original.manifest.json: the file's size and SHA-256 and
+Writes <cache>/derived/<repo>/<revision>/som/<model>/original.manifest.json (per model: two checkpoints
+can share a repository and a revision, as laya-en and laya-multilingual do): the file's size and SHA-256 and
 the SHA-256 of every 4 MiB block, in the format of tools/convert/convert.py, so the engine checks each
 block before it reaches the GPU (K-03). The file is first checked against models/catalog.json.
 Deterministic: the same file gives the same manifest.
@@ -26,12 +27,20 @@ from common import OracleError, catalog_entry, cache_dir, model_dir  # noqa: E40
 FORMAT = "som-weights"
 FORMAT_VERSION = 0
 MANIFEST_BLOCK = 4 * 1024 * 1024
-WEIGHTS = "model.safetensors"
+
+
+def weights_of(entry: dict) -> str:
+    """The model's one weights file (model.safetensors, or multilingual/model.safetensors)."""
+    names = [name for name, f in entry["files"].items() if f["role"] == "weights" and name.endswith(".safetensors")]
+    if len(names) != 1:
+        raise OracleError(f"{entry['id']}: {len(names)} arquivos de pesos safetensors no catálogo", "o manifesto precisa de exatamente um")
+    return names[0]
 
 
 def manifest_of(entry: dict) -> dict:
-    directory = model_dir(entry, files=[WEIGHTS])
-    path = directory / WEIGHTS
+    weights = weights_of(entry)
+    directory = model_dir(entry, files=[weights])
+    path = directory / weights
     whole = hashlib.sha256()
     blocks = []
     size = 0
@@ -40,7 +49,7 @@ def manifest_of(entry: dict) -> dict:
             whole.update(block)
             blocks.append(hashlib.sha256(block).hexdigest())
             size += len(block)
-    pin = entry["files"][WEIGHTS]
+    pin = entry["files"][weights]
     if size != pin["size"] or whole.hexdigest() != pin["sha256"]:
         raise OracleError(f"{path} não confere com o catálogo", f"python3 tools/fetch_model.py {entry['id']}")
     return {
@@ -48,12 +57,12 @@ def manifest_of(entry: dict) -> dict:
         "formatVersion": FORMAT_VERSION,
         "variant": "original",
         "model": entry["id"],
-        "file": WEIGHTS,
+        "file": weights,
         "size": size,
         "sha256": whole.hexdigest(),
         "blockSize": MANIFEST_BLOCK,
         "blocks": blocks,
-        "source": {"repo": entry["repo"], "revision": entry["revision"], "file": WEIGHTS, "sha256": pin["sha256"]},
+        "source": {"repo": entry["repo"], "revision": entry["revision"], "file": weights, "sha256": pin["sha256"]},
     }
 
 
@@ -68,7 +77,7 @@ def main(argv: list[str]) -> int:
     except OracleError as error:
         print(error, file=sys.stderr)
         return 1
-    target = args.out or cache_dir() / "derived" / entry["repo"] / entry["revision"] / "som"
+    target = args.out or cache_dir() / "derived" / entry["repo"] / entry["revision"] / "som" / entry["id"]
     target.mkdir(parents=True, exist_ok=True)
     out = target / "original.manifest.json"
     out.write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
