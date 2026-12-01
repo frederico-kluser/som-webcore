@@ -1,0 +1,80 @@
+# O Laya no navegador (`C-04`, inglês)
+
+Atividade `C-04` do [roadmap](../../ROADMAP.md#trilha-c), sob a regra máxima do dono ([ADR 0011](../adr/0011-regra-maxima-laya-e-lfm3.md)): **o Laya roda no navegador**, pelo motor deste projeto em WebGPU e pela biblioteca, com a mesma superfície da Decisions API do Chrome, e responde como a sua referência. Medido em 2026-12-01 nesta máquina ([ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md)). Rótulos como na [metodologia](../METHODOLOGY.md#rotulos).
+
+## 1. O modelo e a referência
+
+- **O modelo:** `convaiinnovations/laya` na revisão `44240c3` (2026-11-30), Apache-2.0: um encoder ModernBERT-large (28 camadas, H = 1.024), o embedding do tipo de pergunta somado a todas as posições, uma cabeça de duas camadas de transformer (16 cabeças, ReLU, feed-forward de 4.096) e um pontuador sobre o marcador `[MASK]` de cada opção. São 421M de parâmetros e 842.609.210 B em F16, fixados por SHA-256 no [catálogo](../../models/catalog.json) **[MEDIDO]**.
+- **O enquadramento é o do Chrome**, porque o Chromium adotou o Laya como backend `laya` da Decisions API (CLs 8600368 e 8797626) **[REPORTADO: `laya_query_adapter.cc` e `ai_laya_decision_model.cc` no `main`, lidos em 2026-12-01]**: `[CLS] <tipo> question: <prompt> [SEP] [MASK] <opção 0> … [SEP] <entrada> [SEP]`; booleanas como `[true, false]` com as descrições treinadas do Laya; opções de até 48 tokens; orçamento do prefixo de `max_seq_len − 8`; uma temperatura por tipo de pergunta (as do `rl_agent_config.json`). O próprio código do Laya ajusta a temperatura das perguntas de escolha pelo número de opções; o Chrome não, e a biblioteca segue o Chrome.
+- **O oráculo** ([`tools/reference/laya.py`](../../tools/reference/laya.py)): a rede reconstruída em PyTorch FP32 a partir dos arquivos da revisão — o `rl_common.py` lido como especificação, nunca importado —, com esse enquadramento, sobre as 338 requisições válidas do corpus de ouro da `P-04` (19 a 1.043 tokens, inglês e português). As respostas ficam em [`tests/fixtures/laya-en/`](../../tests/fixtures/laya-en/).
+- **O que o Chrome faz diferente e a biblioteca não copia:** o Chrome roda o Laya reempacotado em TFLite com pesos int8, na CPU e só no computador, e corta a entrada que não cabe; a biblioteca usa os pesos F16 publicados, na GPU, e recusa a entrada que não cabe (`QuotaExceededError`), como faz com qualquer modelo.
+
+## 2. O que mudou no motor e na biblioteca
+
+- **Pesos grandes dentro dos limites padrão da WebGPU** (128 MiB por binding, 256 MiB por buffer): as matrizes das camadas (686 MB) e as da cabeça vão para vários buffers, cada matriz inteira num deles; as normas e os vetores da cabeça, em F16 no arquivo, chegam à GPU em F32; os poucos tensores fora da grade de 4 bytes do arquivo (o Laya termina com um bias de 2 bytes) são montados no host antes de subir.
+- **A cabeça do Laya roda na GPU**, depois do encoder: a norma final em todas as linhas, o embedding do tipo, as duas camadas (LayerNorm com bias, atenção, ReLU) e o pontuador (LayerNorm, GELU) sobre as linhas dos marcadores; só os K logits voltam ao JavaScript. Os kernels ganharam bias, ReLU e GELU no epílogo da GEMM e linhas de opção.
+- **O teto de tokens vem dos limites do aparelho:** com os limites padrão, a maior ativação do Laya (2 × 2.624 floats por token) limita uma sequência a **6.393 tokens**; o Chrome aceita até 8.192. Acima disso, `QuotaExceededError`.
+- **A biblioteca** lê o formato `laya` no catálogo de execução (com o `rl_agent_config.json`), e `preference: "capability"` escolhe o Laya. No site, os pesos vêm do próprio Hugging Face, na revisão fixada (CORS e `Range`), e só o manifesto por blocos é deste projeto ([`models/manifests/`](../../models/manifests/)).
+- **Arquivos grandes em partes:** o Chromium do Android recusa uma entrada de Cache Storage do tamanho do Laya (seção 4); a biblioteca guarda arquivos acima de 128 MiB em partes, cada uma baixada com um pedido de faixa de bytes, e um download interrompido continua das partes que já tem.
+
+## 3. Paridade com o oráculo
+
+| Onde | Requisições | Δp máximo | top-1 (margem ≥ 0,01) | Δ `expectedScore` | Evidência |
+|---|---:|---:|---:|---:|---|
+| Dawn no Node, RTX 4070 | 338 | 2,04e-5 | 327/327 | 2,03e-5 | [`…-paridade-dawn-rtx-4070`](../../bench/results/2026-12-01-laya-paridade-dawn-rtx-4070.json) |
+| Dawn no Node, Intel UHD | 338 | 1,47e-5 | 327/327 | 1,89e-5 | [`…-paridade-dawn-intel-uhd`](../../bench/results/2026-12-01-laya-paridade-dawn-intel-uhd.json) |
+| Chrome Canary 160, Intel UHD, pelo `DecisionModel` | 156 perguntas | 1,47e-5 | 151/151 | — | [`…-laya-canary-intel-uhd`](../../bench/results/2026-12-01-laya-canary-intel-uhd.json) |
+| Chrome Canary 160, RTX 4070, pelo `DecisionModel` | 156 perguntas | 7,69e-6 | 151/151 | — | [`…-laya-canary-rtx-4070`](../../bench/results/2026-12-01-laya-canary-rtx-4070.json) |
+
+Os ids de tokens de todas as requisições são idênticos aos do oráculo (`laya.webgpu.js`) **[MEDIDO]**. A tolerância das variantes FP16 do `G1` é Δp ≤ 1e-3: o Laya fica duas ordens de grandeza abaixo. Na CI, sem os 842 MB, um Laya minúsculo com o mesmo leiaute de arquivo confere a cabeça na GPU contra uma referência em f64: |Δ logit| máximo de 2,8e-7, com um e com seis buffers de matrizes (`laya-tiny.webgpu.js`).
+
+## 4. Latência e memória
+
+Pela regra máxima, a latência é medida e publicada, com 1 s como linha de referência, nunca como portão ([ADR 0011](../adr/0011-regra-maxima-laya-e-lfm3.md)).
+
+**Por pergunta, no motor** (Dawn no Node, uma sequência por vez, leitura incluída) **[MEDIDO]**:
+
+| Tokens | RTX 4070: p50 / máx. | Intel UHD: p50 / máx. |
+|---|---:|---:|
+| até 64 | 74 ms / 246 ms | 204 ms / 468 ms |
+| 65 a 128 | 74 ms / 266 ms | 364 ms / 624 ms |
+| 129 a 256 | 107 ms / 280 ms | 570 ms / 884 ms |
+| 257 a 512 | 150 ms / 277 ms | 1,21 s / 1,54 s |
+| 513 a 1.043 | 230 ms / 594 ms | 2,93 s / 3,60 s |
+
+**Por decisão, no navegador** (`decide()` de 2 a 4 perguntas, no worker da biblioteca) **[MEDIDO]**:
+
+| Onde | Visita | Primeira carga | `decide()` quente: p50 / p95 / máx. | Pior frame | Tarefas longas |
+|---|---|---|---|---:|---:|
+| Canary 160, Intel UHD | primeira: 842 MB do servidor local para o Cache Storage | 11,6 s até a primeira decisão | 746 ms / 2,26 s / 4,49 s | 4,6 ms | 0 |
+| Canary 160, RTX 4070 | segunda: pesos já guardados | 2,0 s no primeiro `create()` | 77 ms / 156 ms / 217 ms | 16,9 ms | 0 |
+
+**Pelo site de demonstração**, como um visitante: `?modelo=laya` num perfil novo do Canary (Intel UHD), com os arquivos vindos do próprio Hugging Face na revisão fixada — CORS, faixas de bytes e partes —, a primeira decisão saiu 94 s depois do clique (download de 842 MB incluído) e as seguintes, de 3 perguntas, em ~750 ms cada **[MEDIDO: [`…-laya-demo-huggingface-canary-intel`](../../bench/results/2026-12-01-laya-demo-huggingface-canary-intel.json)]**. O modelo padrão do site continua o TS-Ettin; o teste de rede zero da demo passou (0 requisições nas decisões).
+
+**Memória** **[MEDIDO]**: 871 MB vivos na GPU depois do `create()` (842 MB de pesos) e 900 MB depois das decisões quentes, porque a arena cresce com a entrada mais longa; heap JS abaixo de 4 MB; pico de 1.740 MiB de memória de GPU compartilhada no processo de GPU do Chrome, na Intel UHD (contador de memória de GPU por processo do Windows).
+
+**Leitura:** numa GPU dedicada, o Laya decide bem abaixo de 1 s em qualquer tamanho do corpus. Numa GPU integrada fraca, entradas acima de ~256 tokens passam de 1 s — o que a regra máxima aceita para validar a ideia; acelerar a GEMM nessas GPUs é trabalho seguinte, não condição.
+
+## 5. Android (emulador)
+
+**O primeiro download falhou**, e a causa foi achada e corrigida **[MEDIDO: [`…-laya-emulador-chromium160`](../../bench/results/2026-12-01-laya-emulador-chromium160.json)]**: no Chromium 160 do emulador, com 8,6 GB de quota livre, o `Cache.put()` dos 842 MB de pesos falhou com “network error”. A rede estava sã (o mesmo arquivo chegou inteiro em 24 s, a 35 MB/s); o que falha é o tamanho de uma entrada: corpos sintéticos de 100 e 300 MB entram, e de 500, 700 e 900 MB não. Daí o armazenamento em partes de 128 MiB (seção 2).
+
+**Com as partes, o Laya roda no Android** **[MEDIDO: [`…-laya-emulador-chromium160-partes`](../../bench/results/2026-12-01-laya-emulador-chromium160-partes.json)]** — Chromium 160.0.8195 no emulador, WebGPU sobre Vulkan na GPU do computador, pela biblioteca, num worker:
+
+| Medida | Valor |
+|---|---|
+| primeiro `create()`: 842 MB em 7 partes pelo `adb reverse`, gravação e carga na GPU | 40,5 s (primeira decisão aos 43,1 s) |
+| `decide()` quente (2 a 4 perguntas): p50 / p95 / máx. | 77 ms / 136 ms / 217 ms |
+| paridade com o oráculo | 156 perguntas, Δp máximo 1,37e-5, top-1 156/156 |
+| sessões seguidas (cada uma recarrega o modelo do armazenamento) | 3 de 3, ~11,5 s cada |
+| pior frame / tarefas longas | 33,4 ms / 0 |
+| GPU viva / PSS do Chrome (navegador, renderer, GPU) | 871 a 900 MB / 157, 154 e 87 MiB |
+
+A GPU é a RTX 4070 do computador, vista pelo emulador: isto prova que funciona no Chrome para Android (o mesmo navegador, as mesmas regras de armazenamento e de memória), **não** é a latência de um celular ([EMULADOR.md](../../bench/spike-mobile/EMULADOR.md)).
+
+## 6. O que falta
+
+- **`laya-multilingual`** (mmBERT-base, vocabulário de 256 mil): a tabela de embeddings em F16 tem 393 MB, acima de um binding padrão; precisa de embeddings divididos ou fora da GPU (`C-03`).
+- **q8 na GPU**, para reduzir os 842 MB pela metade; **medição no perfil do iPhone** (o orçamento medido de ~1,6 GB de GPU por aba deve comportar os 871 MB do Laya **[HIPÓTESE]**); a avaliação em português da `C-09`.
+- **GEMM mais rápida em GPUs integradas**, para entradas longas abaixo de 1 s.
+- **Armazenamento** de produção (`A-02`, OPFS) e **compartilhado entre sites** (`A-11`, [ADR 0012](../adr/0012-modelo-compartilhado-entre-sites.md)): o primeiro site que baixa os 842 MB serve os outros.

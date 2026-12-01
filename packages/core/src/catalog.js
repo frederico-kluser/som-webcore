@@ -16,6 +16,8 @@
 //   }]
 // }
 // URLs are resolved against the catalog's own URL. `rank` orders the tiers from the smallest.
+// Formats: "ts-ettin" (dinah.py checkpoints) and "laya" (convaiinnovations/laya: the encoder's
+// config.json as `config`, plus `agentConfig`, its rl_agent_config.json with the temperatures).
 
 /** The catalog of the project's demo site (P-13), the default when the application sets none. */
 export const DEFAULT_CATALOG_URL = 'https://frederico-kluser.github.io/som-webcore/models/catalog.json';
@@ -30,8 +32,11 @@ export const DEFAULT_CATALOG_URL = 'https://frederico-kluser.github.io/som-webco
  * @property {{ spdx: string, category: 'permissive' | 'non-commercial' | 'custom' }} license
  * @property {number} maxTokens
  * @property {number} rank
- * @property {{ config: CatalogFile, tokenizer: CatalogFile, tokenizerConfig: CatalogFile, weights: CatalogFile & { manifest: CatalogFile } }} files
+ * @property {{ config: CatalogFile, agentConfig?: CatalogFile, tokenizer: CatalogFile, tokenizerConfig: CatalogFile, weights: CatalogFile & { manifest: CatalogFile } }} files
  */
+
+/** The model formats this version reads. */
+export const FORMATS = Object.freeze(['ts-ettin', 'laya']);
 
 /**
  * Loads and checks a catalog: an object, or the URL of a JSON file. File URLs come back absolute.
@@ -59,7 +64,7 @@ export async function loadCatalog(source, fetcher = globalThis.fetch) {
       // Relative URLs resolve against the catalog's URL (or the page); with neither, they stay as given.
       return { url: base ? new URL(f.url, base).href : f.url, size: f.size, sha256: f.sha256 };
     };
-    if (m.format !== 'ts-ettin') throw new TypeError(`catalog: ${m.id} has format ${m.format}; this version reads ts-ettin`);
+    if (!FORMATS.includes(m.format)) throw new TypeError(`catalog: ${m.id} has format ${m.format}; this version reads ${FORMATS.join(', ')}`);
     return {
       id: String(m.id),
       tier: String(m.tier ?? m.id),
@@ -71,6 +76,7 @@ export async function loadCatalog(source, fetcher = globalThis.fetch) {
       files: {
         config: file(m.files?.config, 'config'),
         tokenizer: file(m.files?.tokenizer, 'tokenizer'),
+        ...(m.format === 'laya' ? { agentConfig: file(m.files?.agentConfig, 'agentConfig') } : {}),
         tokenizerConfig: file(m.files?.tokenizerConfig, 'tokenizerConfig'),
         weights: { ...file(m.files?.weights, 'weights'), manifest: file(m.files?.weights?.manifest, 'weights.manifest') },
       },
@@ -81,7 +87,7 @@ export async function loadCatalog(source, fetcher = globalThis.fetch) {
 /** Bytes a model downloads (all its files). @param {CatalogModel} m */
 export function downloadBytes(m) {
   const f = m.files;
-  return f.config.size + f.tokenizer.size + f.tokenizerConfig.size + f.weights.size + f.weights.manifest.size;
+  return f.config.size + (f.agentConfig?.size ?? 0) + f.tokenizer.size + f.tokenizerConfig.size + f.weights.size + f.weights.manifest.size;
 }
 
 /**

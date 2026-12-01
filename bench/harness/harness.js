@@ -23,6 +23,9 @@ const config = {
   threads: Number(params.get('threads') ?? 1),
   // opt=basic|disabled|all: ONNX Runtime's graph optimization level (engine=ort-*), default "all".
   optimization: params.get('opt'),
+  // preference=capability|speed|auto: the Decisions API option every create() gets (core-som: which tier
+  // of the runtime catalog — capability picks the largest, Laya).
+  preference: params.get('preference'),
   warmup: Number(params.get('warmup') ?? 3),
   warm: Number(params.get('warm') ?? 200),
   sessions: Number(params.get('sessions') ?? 20),
@@ -38,6 +41,8 @@ const config = {
   // A session that takes longer than this is the first failure (a hang must not stop the report).
   sessionTimeoutMs: Number(params.get('sessionTimeout') ?? 120) * 1000,
 };
+/** The schema with the run's preference, when the query sets one. @param {any} schema */
+const withPreference = (schema) => (config.preference ? { ...schema, preference: config.preference } : schema);
 // Where the page is, for whoever looks from outside (the DevTools protocol, the device lab's logs).
 const stage = /** @type {any} */ (window).__harness = { stage: 'start', session: null, since: 0 };
 
@@ -257,7 +262,7 @@ async function main(report) {
   // API follow): wait for a click on #go, which the runners give through the DevTools protocol
   // (--click "#go"). The T-milestone polyfill of the other engines does not ask for one.
   const firstSchema = /** @type {any} */ (Object.values(corpus.schemas)[0]);
-  report.availabilityAtStart = await DecisionModel.availability(firstSchema);
+  report.availabilityAtStart = await DecisionModel.availability(withPreference(firstSchema));
   const asksForGesture = config.engine === 'native' || String(config.engine).startsWith('core-');
   if (asksForGesture && (report.availabilityAtStart === 'downloadable' || report.availabilityAtStart === 'downloading')) {
     const button = /** @type {HTMLButtonElement} */ (document.getElementById('go'));
@@ -276,7 +281,7 @@ async function main(report) {
   for (const [id, schema] of Object.entries(corpus.schemas)) {
     const t0 = performance.now();
     try {
-      sessions.set(id, await DecisionModel.create(/** @type {any} */ (schema)));
+      sessions.set(id, await DecisionModel.create(/** @type {any} */ (withPreference(schema))));
       report.timings.createMs.push({ schema: id, ms: performance.now() - t0 });
     } catch (error) {
       report.failures.push({ stage: 'create', item: id, error: describeError(error) });
@@ -345,7 +350,7 @@ async function main(report) {
     const t0 = performance.now();
     setStage('sessions:create', n);
     const one = (async () => {
-      const s = await DecisionModel.create(/** @type {any} */ (pick[0].schema));
+      const s = await DecisionModel.create(/** @type {any} */ (withPreference(pick[0].schema)));
       setStage('sessions:decide', n);
       for (const item of pick.filter((/** @type {any} */ i) => i.schemaId === pick[0].schemaId)) await s.decide(item.input);
       setStage('sessions:destroy', n);

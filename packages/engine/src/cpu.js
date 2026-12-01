@@ -72,7 +72,8 @@ export class CpuEncoder {
     this.embTable = emb.dtype === 'I8' ? new Int8Array(emb.bytes.buffer, emb.bytes.byteOffset, emb.bytes.byteLength) : decodeTensor(emb.dtype, emb.bytes);
     this.embScale = plan.scale ? decodeTensor('F16', get(plan.scale.name).bytes) : null;
     this.q8Block = plan.q8Block;
-    const vec = (/** @type {string} */ name) => decodeTensor('F32', get(p + name).bytes);
+    // Norms as stored: F32 (TS-Ettin artifacts) or F16 (Laya's file).
+    const vec = (/** @type {string} */ name) => { const t = get(p + name); return decodeTensor(t.dtype, t.bytes); };
     const mat = (/** @type {string} */ name) => { const t = get(p + name); return decodeTensor(t.dtype, t.bytes); };
     this.embNorm = vec('embeddings.norm.weight');
     this.finalNorm = vec('final_norm.weight');

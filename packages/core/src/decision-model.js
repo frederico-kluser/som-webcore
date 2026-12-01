@@ -208,10 +208,15 @@ function abortable(promise, signal) {
   });
 }
 
-/** @param {unknown} error */
+/**
+ * An engine error that carries a Decisions API name (a request that does not fit; a question the
+ * model cannot score, such as more options than Laya takes) becomes a DOMException with that name.
+ * @param {unknown} error
+ */
 function asQuota(error) {
-  if (error && typeof error === 'object' && /** @type {Error} */ (error).name === 'QuotaExceededError' && !(error instanceof DOMException)) {
-    return domError(/** @type {Error} */ (error).message, 'QuotaExceededError');
+  const name = error && typeof error === 'object' ? /** @type {Error} */ (error).name : '';
+  if ((name === 'QuotaExceededError' || name === 'NotSupportedError') && !(error instanceof DOMException)) {
+    return domError(/** @type {Error} */ (error).message, name);
   }
   return error;
 }

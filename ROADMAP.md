@@ -5,6 +5,8 @@
 > As atividades formam um **grafo acíclico dirigido (DAG)**: cada uma declara de quais depende, o que entrega e como se prova que terminou.
 > As tabelas são a fonte; os grafos Mermaid, as ondas de execução e o caminho crítico são **gerados** por `python3 scripts/roadmap.py render` e validados na CI.
 
+> **Regra máxima do dono (2026-11-30, refinada em 2026-12-01):** rodar no navegador modelos como o **Laya** e o **LFM3**; a latência é medida e publicada, com 1 s como referência, **nunca como portão** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)). **Um download serve todos os sites:** o modelo fica, quando o navegador permitir, no armazenamento compartilhado entre sites ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md), `A-11`). Onde uma meta de latência abaixo aparecer como critério, ela vale como referência.
+
 **Atalhos:** [Valor](#valor) · [Como ler](#como-ler) · [Marcos](#marcos) · [Onde estamos e o que falta](#correcoes) · [M0](#m0) · [Padrão de chamada](#padrao-chamada) · [O padrão na prática](#padrao-pratica) · [Ambiente](#ambiente) · [Bifurcações](#bifurcacoes) · [T — Teste](#mt) · [Prompts](#prompts) · [M1 — PoC](#m1) · [Trilha C — Capacidade](#trilha-c) · [M2 — Alpha](#m2) · [M3 — Beta](#m3) · [M4 — v1.0.0](#m4) · [Trilha S — Padronização](#trilha-s) · [M5](#m5) · [Critérios globais](#dod) · [Riscos](#riscos-do-plano) · [Fora do roadmap](#fora) · [Manutenção](#manutencao)
 
 Documentos irmãos: [metodologia](docs/METHODOLOGY.md) · [estrutura do repositório](docs/STRUCTURE.md) · [como contribuir](CONTRIBUTING.md) · [governança](GOVERNANCE.md) · [errata da pesquisa](research/ERRATA.md).
@@ -65,7 +67,7 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 96 (36 feitos, 12 descartados) · **arestas:** 161.
+- **Nós:** 96 (37 feitos, 12 descartados) · **arestas:** 159.
 - **Esforço relativo:** 83/297 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (101 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `A-09` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
@@ -404,7 +406,7 @@ Uma **bifurcação** é um ponto em que o caminho se divide e a escolha é do us
 | **DT-02** | O modelo embutido do Chrome não fica disponível nesta máquina: como comparar com o nativo? | (a) comparar só a forma da API · (b) instalar o Edge Canary e usar o modelo embutido dele · (c) deixar a comparação de respostas para outra máquina | `T-03`, com o valor de `availability()` num perfil real |
 | **GT** | O motor existente serve, ou há uma janela para um motor nosso? | (a) motor existente, biblioteca fina (`L-01`, `L-02`) · (b) motor nosso em WebGPU (`DP-01`) · (c) só evidência e contribuições | `T-04`, com o veredito e a análise da janela |
 | **DP-01** | O motor nosso nasce de um fork ou do zero? | (a) fork do motor leve existente (`K-01`, `K-02`) · (b) do zero (`P-05` a `P-10`) | `T-10` e as licenças levantadas em `T-06` |
-| **DC-01** | Que família de modelos mais fortes portar para o fork? | (a) Laya, em inglês e multilíngue (`C-04`) · (b) EmbeddingGemma com o algoritmo do backend padrão do Chrome (`C-05`) · (c) decodificadores de passada única de até cerca de 1 GB (`C-06`) · (d) outro backbone de encoder, como o vela3-fast (atividade nova) · (e) nenhuma — ficar na escada ModernBERT. Um ou mais ramos podem ser escolhidos | `C-01`, `C-02`, `C-09`, o portão `G1` e as licenças lidas na fonte |
+| **DC-01** | Que família de modelos mais fortes portar para o fork? **Decidida pelo dono em 2026-11-30: (a) Laya e (c) decodificadores, começando pelo LFM3 ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)).** | (a) Laya, em inglês e multilíngue (`C-04`) · (b) EmbeddingGemma com o algoritmo do backend padrão do Chrome (`C-05`) · (c) decodificadores de passada única de até cerca de 1 GB (`C-06`) · (d) outro backbone de encoder, como o vela3-fast (atividade nova) · (e) nenhuma — ficar na escada ModernBERT. Um ou mais ramos podem ser escolhidos | `C-01`, `C-02`, `C-09`, o portão `G1` e as licenças lidas na fonte |
 | **DA-01** | O que fazer onde não há WebGPU? | (a) ONNX Runtime Wasm só onde não prende memória · (b) backend CPU do fork, otimizado · (c) kernels Wasm SIMD próprios, com memória de tamanho fixo · (d) nenhum: `availability()` responde `"unavailable"` | marco T (o CPU do fork, ≈ 6× mais lento que o ONNX Runtime Wasm), `K-04`, `C-01` |
 
 ---
@@ -1007,6 +1009,32 @@ Entregável: entradas no catálogo, conversões, fixtures e uma seção do relat
 
 **Validação:** cada modelo com revisão, hashes e licença lida na fonte · paridade nas tolerâncias de G1, no CPU e no WebGPU · nenhuma dimensão fixa nos shaders · medidas por modelo no perfil emulado, com o ambiente declarado.
 
+<!-- prompt:C-04 -->
+#### `C-04` — Laya no fork
+
+```text
+Atividade C-04 do ROADMAP.md: o Laya inteiro no navegador. O inglês já roda (docs/reports/laya-no-navegador.md); falta o resto.
+1. laya-multilingual (subpasta multilingual/ de convaiinnovations/laya; mmBERT-base, vocabulário de 256 mil): fixe a revisão no catálogo, estenda tools/reference/laya.py e gere as fixtures (o corpus da P-04 tem português). A tabela de embeddings em F16 (393 MB) passa de um binding padrão: divida-a em faixas de linhas ou leve-a para fora da GPU (C-03), sem mudar a paridade.
+2. q8 na GPU para os dois: embeddings e matrizes em 8 bits com escala por bloco, dentro da tolerância de variante (Δp ≤ 0,03, top-1 ≥ 99%), com tools/convert/; o artefato convertido precisa de hospedagem (o site do GitHub Pages não leva arquivos de mais de 100 MB).
+3. Meça os dois no Chrome de desktop (Intel UHD e RTX 4070), no Chromium do emulador Android e no perfil do iPhone emulado (ADR 0007): carga, latência por decisão (1 s é referência, não portão), memória e sessões seguidas.
+4. Atualize o relatório e o catálogo; avaliação em português com a C-09, quando o gabarito existir.
+```
+
+**Validação:** laya-multilingual com paridade no motor e no navegador · q8 dentro da tolerância de variante · medidas no desktop, no emulador Android e no perfil do iPhone · relatório atualizado.
+
+<!-- prompt:C-06 -->
+#### `C-06` — LFM3 e decodificadores de passada única
+
+```text
+Atividade C-06 do ROADMAP.md: o LFM3 no navegador, pelo mesmo motor e pela mesma API (regra máxima do dono, ADR 0011).
+1. Leia na fonte e registre no catálogo: o repositório do LFM3-1.7B no Hugging Face (revisão, arquivos, SHA-256), o cartão, a arquitetura (camadas de convolução curta com porta, atenção com janela e global, normalização, ativação, RoPE, vocabulário) e a licença (LFM Open License v1.0: classifique a categoria; se não for permissiva, a política padrão da biblioteca exige aceite explícito da aplicação).
+2. Defina como o decodificador decide: a pontuação das opções pela saída do modelo, como o backend language_model do Chrome (probabilidade de cada rótulo ou primeiro token, com o modelo de prompt do Chrome lido na fonte). Escreva o oráculo em tools/reference/ (transformers, FP32) e as fixtures sobre o corpus da P-04.
+3. Divida em atividades menores antes de codar (registre no roadmap): kernels de convolução curta com porta, atenção causal com janela, decodificador e cache, pesos de 4 bits desquantizados no kernel, pontuação de opções. Cada uma com teste de paridade contra o oráculo.
+4. Meça no Chrome de desktop e no Chromium do emulador Android: carga, latência por decisão (1 s é referência, não portão), memória.
+```
+
+**Validação:** revisão, hashes e licença no catálogo · oráculo e fixtures · paridade do motor nas tolerâncias da variante · medido no desktop e no emulador Android · relatório publicado.
+
 ### M2 — desbloqueadas pelo G1 ([ADR 0009](docs/adr/0009-g1-seguir.md))
 
 <!-- prompt:A-01 -->
@@ -1079,6 +1107,8 @@ Atividade A-05 do ROADMAP.md: a matriz de navegadores da biblioteca.
 
 <!-- prompt:DC-01 -->
 #### `DC-01` — Bifurcação: que família mais forte portar
+
+**Decidida pelo dono em 2026-11-30** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)): o Laya e o LFM3. O prompt abaixo fica como registro do processo.
 
 ```text
 Bifurcação DC-01 do ROADMAP.md: que família de modelos mais fortes portar para o fork?
@@ -1395,10 +1425,10 @@ Três leituras guiam a ordem **[REPORTADO]**. O salto que importa é de encoder 
 | `C-09` | **Avaliação em português e calibração** — um conjunto de decisões tipadas em pt-BR, com gabarito, para medir a qualidade e o ECE dos candidatos na implementação de referência, antes de portar | `GT` | `tools/eval-ptbr/`, `docs/reports/avaliacao-ptbr.md` | ≥ 300 decisões em pt-BR com gabarito, nos três tipos, com licença declarada; acurácia e ECE de cada candidato da escada e da `DC-01`; temperaturas por tipo e número de opções ajustadas e publicadas | M | a fazer |
 | `C-02` | **Escada ModernBERT no fork** — os checkpoints de decisão da família que o fork já executa, cada um com a sua cabeça e a sua calibração: TS-Ettin 32M, 68M e 150M, TS-moBERTo-150M e, conforme licença e cabeça, tasksource-decider-nano e jev-ettin-150m-v16 | `K-04`, `P-04` | entradas no catálogo, conversões e fixtures por modelo | paridade em cada modelo, nas tolerâncias de G1; nenhuma dimensão fixa nos shaders; cada um medido no iPhone pelo laboratório: latência, memória e 10 sessões seguidas sem `Out of memory` | L | a fazer |
 | `C-03` | **Fatias, embeddings fora da GPU e máscara no kernel** — tensores divididos no tamanho do binding concedido; tabela de embeddings no host ou no OPFS, com só as linhas ativas subindo; máscara de janela calculada no kernel | `C-02`, `C-01` | gestor de memória em `packages/engine` | o 150M roda com binding de 128 MiB e com o máximo do adaptador, com a mesma paridade; memória de GPU do modelo ≤ backbone + ativações; entrada de 8.192 tokens sem máscara densa; no iPhone, o maior modelo dentro da faixa medida na `C-01` | L | a fazer |
-| `DC-01` | **Bifurcação DC-01** — que família de modelos mais fortes portar para o fork? | `G1`, `C-01`, `C-02`, `C-09` | ADR com a decisão | [consulta ao usuário](#bifurcacoes) feita e respondida | — | a fazer |
-| `C-04` | **Laya no fork** — Laya em inglês e laya-multilingual (mmBERT, vocabulário de 256 mil), com a cabeça de marcadores `[MASK]`, a calibração por tipo e os embeddings fora da GPU | `DC-01` (se Laya), `C-03` | entradas no catálogo, cabeça e fixtures | paridade com a referência do Laya, na tolerância da variante; q8 na GPU; português no corpus de paridade e na avaliação da `C-09`; medido no iPhone | L | a fazer |
+| `DC-01` | **Bifurcação DC-01** — que família de modelos mais fortes portar para o fork? | `G1`, `C-01` | [ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md) | [consulta ao usuário](#bifurcacoes) feita e respondida: o dono escolheu o Laya e o LFM3 em 2026-11-30, sem esperar a `C-02` e a `C-09`, que seguem, mas não decidem mais a família | — | feito |
+| `C-04` | **Laya no fork** — o Laya em inglês **já roda no motor e no navegador, com paridade** (Chrome de desktop e Chromium do Android; [relatório](docs/reports/laya-no-navegador.md)); faltam o laya-multilingual (mmBERT, vocabulário de 256 mil, embeddings fora da GPU), o q8 na GPU e a medição no perfil do iPhone | `DC-01` (se Laya), `C-03` | entradas no catálogo, cabeça e fixtures | paridade com a referência do Laya, na tolerância da variante; q8 na GPU; português no corpus de paridade e na avaliação da `C-09`; medido no perfil do iPhone | L | em curso |
 | `C-05` | **Backend de embeddings como o do Chrome** — EmbeddingGemma como bi-encoder (opções codificadas uma vez no `create()`) e o algoritmo do backend `embedding_gemma_v1`: centróide ponderado, norma RMS e softmax com T = 0,05 | `DC-01` (se EmbeddingGemma), `C-03` | backend de embeddings em `packages/engine` | concordância com o `DecisionModel` nativo do Chrome e com o MediaPipe Decision Maker, no mesmo corpus, medida e publicada — sem prometer probabilidades iguais, porque a quantização difere; licença do peso declarada no catálogo | L | a fazer |
-| `C-06` | **Decodificadores de passada única** — arquitetura Qwen3.5 no fork (atenção causal, GQA, RMSNorm, SwiGLU) com a cabeça de cada família, pesos q4 desquantizados no kernel e exportação calibrada | `DC-01` (se decodificador), `C-03` | backend de decodificador em `packages/engine`, exportações no catálogo | paridade com a referência do modelo escolhido, na tolerância da variante; pico de memória dentro da faixa medida na `C-01`; medido no iPhone; dividida em atividades menores antes de começar | XL | a fazer |
+| `C-06` | **LFM3 e decodificadores de passada única** — primeiro o **LFM3-1.7B** da Liquid AI, pedido pelo dono (decodificador híbrido: convoluções curtas com porta, atenção com janela e atenção global; vocabulário de 128 mil; ~1 GB em 4 bits **[REPORTADO]**), com a pontuação das opções pela saída do modelo, como o backend `language_model` do Chrome; pesos de 4 bits desquantizados no kernel; depois, outros decodificadores | `DC-01` (se decodificador), `C-03` | backend de decodificador em `packages/engine`, exportações no catálogo | paridade com a referência do modelo, na tolerância da variante; licença (LFM Open License v1.0) lida na fonte e classificada no catálogo; medido no computador e no Chromium do Android; dividida em atividades menores antes de começar | XL | a fazer |
 | `C-07` | **Execução fora do núcleo** — investigação de prazo fixo: ler as camadas do OPFS a cada decisão, para modelos maiores que a faixa — no iPhone, a única forma de passar do teto da aba; janela residente de 2 ou 3 fatias criada uma vez, vários submits por passada, buffer duplo e decisões em lote ([pesquisa sobre o limite da aba](research/04-streaming-de-pesos-e-o-limite-da-aba.md)) | `C-03`, `A-02` | relatório e ADR; o modo, se compensar | vazão e latência medidas no iPhone e no desktop; se um modelo com o dobro da faixa ficar com p50 ≤ 10× o do mesmo modelo inteiro na GPU **[ALVO]**, o modo entra, só com `preference: "capability"`; senão, a ADR registra que, acima da faixa, `availability()` responde `"unavailable"` | M | a fazer |
 | `C-08` | **Modelos maiores pela API padrão** — `preference: "capability"` escolhe o maior modelo que cabe na faixa do aparelho e na política de licenças; `"speed"`, o menor que cumpre o alvo; `availability()`, download com `monitor` para o OPFS e queda segura de faixa | `C-03`, `K-05`, `C-01` | seletor de faixa e modelos baixáveis em `packages/core` | o mesmo código de aplicação usa o modelo maior só trocando `preference`; `"available"` = faixa verificada no OPFS; nunca passa da faixa; depois de uma queda na carga, a página seguinte desce de faixa sozinha (marcador e `reload`); nunca sonda alocando no iOS; nenhum nome próprio na superfície | M | a fazer |
 | `C-10` | **Relatório de capacidade** — o modelo mais forte que cada classe de aparelho roda, com paridade, qualidade em pt-BR, memória e latência | `C-04`, `C-05`, `C-06`, `C-07`, `C-08`, `C-09` | `docs/reports/capacidade.md`, `bench/results/` | por aparelho medido: modelos que rodam, pico de memória, p50 e p95, sessões seguidas sem `Out of memory`, acurácia e ECE em pt-BR; o que não roda e por quê; todo número rotulado | M | a fazer |
@@ -1418,9 +1448,9 @@ flowchart LR
     C03["C-03 · Fatias, embeddings fora da GPU e máscara no kernel"]:::todo
     C08["C-08 · Modelos maiores pela API padrão"]:::todo
     DC01{"DC-01 · que família de modelos mais fortes portar para o fork?"}:::fork
-    C04["C-04 · Laya no fork"]:::opt
+    C04["C-04 · Laya no fork"]:::doing
     C05["C-05 · Backend de embeddings como o do Chrome"]:::opt
-    C06["C-06 · Decodificadores de passada única"]:::opt
+    C06["C-06 · LFM3 e decodificadores de passada única"]:::opt
     C07["C-07 · Execução fora do núcleo"]:::todo
     C10["C-10 · Relatório de capacidade"]:::todo
     GT -.-> C01
@@ -1434,8 +1464,6 @@ flowchart LR
     C01 --> C08
     G1 -.-> DC01
     C01 --> DC01
-    C02 --> DC01
-    C09 --> DC01
     DC01 -.->|"se Laya"| C04
     C03 --> C04
     DC01 -.->|"se EmbeddingGemma"| C05

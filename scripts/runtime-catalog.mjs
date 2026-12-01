@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Builds the runtime catalog the library downloads models from (packages/core/src/catalog.js):
+// TS-Ettin as a converted artifact, Laya as its pinned file (see the Laya branch below);
 // the pinned files of models/catalog.json plus the converted artifact (tools/convert/convert.py),
 // each with URL, size and SHA-256. URLs are relative to where the catalog is served.
 //
@@ -34,7 +35,34 @@ const source = JSON.parse(readFileSync(join(ROOT, 'models', 'catalog.json'), 'ut
 const models = source.models.map((/** @type {any} */ m) => {
   const dir = layout === 'site' ? `${m.id}/${m.revision}` : `${m.repo}/${m.revision}`;
   const artifactDir = layout === 'site' ? `${m.id}/${m.revision}` : `derived/${m.repo}/${m.revision}/som`;
-  const pinned = (/** @type {string} */ name) => ({ url: `${dir}/${name}`, size: m.files[name].size, sha256: m.files[name].sha256 });
+  const pinned = (/** @type {string} */ name, where = dir) => ({ url: `${where}/${name}`, size: m.files[name].size, sha256: m.files[name].sha256 });
+  if (m.files['rl_agent_config.json']) {
+    // Laya: the engine reads the file as published (F16), so the weights are the pinned file itself —
+    // from its source on the site (842 MB do not fit GitHub Pages; Hugging Face serves it with CORS and
+    // Range), from the model cache on the bench server. Only the block manifest is this project's
+    // (tools/convert/manifest.py, committed under models/manifests/).
+    const from = layout === 'site' ? `https://huggingface.co/${m.repo}/resolve/${m.revision}` : dir;
+    const manifestBytes = readFileSync(join(ROOT, 'models', 'manifests', m.id, m.revision, 'original.manifest.json'));
+    return {
+      id: m.id,
+      tier: `${m.id}/original`,
+      format: 'laya',
+      languages: m.languages?.declared ?? ['en'],
+      license: { spdx: m.license.spdx, category: m.license.category },
+      maxTokens: m.architecture.maxTokens,
+      rank: m.architecture.parameters,
+      files: {
+        config: pinned('encoder/config.json', from),
+        agentConfig: pinned('rl_agent_config.json', from),
+        tokenizer: pinned('tokenizer/tokenizer.json', from),
+        tokenizerConfig: pinned('tokenizer/tokenizer_config.json', from),
+        weights: {
+          ...pinned('model.safetensors', from),
+          manifest: { url: `${artifactDir}/original.manifest.json`, size: manifestBytes.length, sha256: sha256(manifestBytes) },
+        },
+      },
+    };
+  }
   const manifestPath = join(cache, 'derived', m.repo, m.revision, 'som', `${variant}.manifest.json`);
   const manifestBytes = readFileSync(manifestPath);
   const manifest = JSON.parse(manifestBytes.toString('utf8'));

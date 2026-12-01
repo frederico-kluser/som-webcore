@@ -95,10 +95,15 @@ function renderQuestions() {
   });
 }
 
+/** The model the page asks for: the default (the smallest), or the most capable one (Laya). */
+const capable = () => /** @type {HTMLSelectElement} */ ($('model')).value === 'capability';
+
 /** The create() options for the current questions. */
 function schema() {
   return {
     expectedInputs: [{ type: 'text', languages: ['en'] }],
+    // preference: "capability" picks the largest model of the catalog (Laya); the default stays the smallest.
+    ...(capable() ? { preference: 'capability' } : {}),
     questions: questions.map((q, index) => ({
       id: `q${index + 1}`,
       type: q.type,
@@ -253,14 +258,33 @@ async function main() {
   $('download').addEventListener('click', () => decide(true));
   $('decide').addEventListener('click', () => decide(false));
   loadPreset(0);
+  const model = /** @type {HTMLSelectElement} */ ($('model'));
+  if (new URLSearchParams(location.search).get('modelo') === 'laya') model.value = 'capability';
+  model.addEventListener('change', () => {
+    session?.destroy();
+    session = null;
+    sessionKey = '';
+    changed();
+    refresh().catch((error) => setState('error', String(error)));
+  });
+  await refresh();
+}
+
+/** The state of the chosen model on this device: ready, to download, or unavailable. */
+async function refresh() {
+  $('download').textContent = `Baixar o modelo (${capable() ? '≈ 842 MB' : '≈ 22 MB'}) e decidir`;
   const availability = await DecisionModel.availability(schema());
   if (availability === 'unavailable') {
+    /** @type {HTMLButtonElement} */ ($('decide')).disabled = true;
+    $('download').hidden = true;
     setState('unavailable', 'O modelo não está disponível neste aparelho (é preciso WebGPU).');
     return;
   }
   /** @type {HTMLButtonElement} */ ($('decide')).disabled = false;
-  if (availability === 'available') setState('ready', 'Modelo neste aparelho. Toque em “Decidir”.');
-  else {
+  if (availability === 'available') {
+    $('download').hidden = true;
+    setState('ready', 'Modelo neste aparelho. Toque em “Decidir”.');
+  } else {
     $('download').hidden = false;
     setState('needs-download', 'O modelo ainda não está neste aparelho: toque em “Baixar o modelo”.');
   }

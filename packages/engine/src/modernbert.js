@@ -1,6 +1,6 @@
 // The ModernBERT encoder as the engine sees it: the shape read from a Hugging Face config.json, the
 // tensor names, and where each weight goes. Covers the encoders of the decision checkpoints the
-// project runs (TS-Ettin; ROADMAP §6.1): pre-norm layers, LayerNorm without bias, no linear biases,
+// project runs (TS-Ettin, Laya; ROADMAP §6.1): pre-norm layers, LayerNorm without bias, no linear biases,
 // rotary embeddings ("rotate half"), global and sliding-window attention, GeGLU.
 
 /**
@@ -91,14 +91,24 @@ export function detectPrefix(names) {
   throw new TypeError('no embeddings.tok_embeddings.weight under the prefixes encoder., model. or ""');
 }
 
+/** The default size of one matrix buffer: the WebGPU default of maxStorageBufferBindingSize. */
+export const MAX_CHUNK = 128 * 1024 * 1024;
+
+/** The name of matrix buffer `i`: "mat", then "mat1", "mat2" … @param {number} i */
+export const chunkName = (i) => (i === 0 ? 'mat' : `mat${i}`);
+
 /**
  * Where every encoder tensor of a header goes, after checking names, shapes and dtypes.
- * Matrices: offsets in bytes inside one buffer, each aligned to 256 B (so a bind group can bind
- * the sub-range). Returns the tensors the encoder does not use (the decision head) as `extra`.
+ * Matrices: offsets in bytes inside matrix buffers of at most `maxChunk` bytes each (a large model
+ * does not fit in one: Laya's layers hold 686 MB in FP16, and WebGPU's default limits are 256 MiB
+ * per buffer and 128 MiB per binding), each matrix whole in one buffer and aligned to 256 B (so a
+ * bind group can bind the sub-range). Norms are F32, or F16 widened to F32 while loading. Returns
+ * the tensors the encoder does not use (the decision head) as `extra`.
  * @param {ModernBertSpec} s
  * @param {import('./safetensors.js').SafetensorsHeader} header
+ * @param {{ maxChunk?: number }} [options]
  */
-export function planWeights(s, header) {
+export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
   const prefix = detectPrefix(header.byName.keys());
   const get = (/** @type {string} */ name) => {
     const t = header.byName.get(prefix + name);
@@ -124,9 +134,11 @@ export function planWeights(s, header) {
   const shapes = layerMatrixShapes(s);
   /** @type {'f32' | 'f16' | null} */
   let matDtype = null;
-  /** @type {Map<string, { offset: number, bytes: number, layer: number, which: string }>} */
+  /** @type {Map<string, { buffer: string, offset: number, bytes: number, layer: number, which: string }>} */
   const matrices = new Map();
-  let offset = 0;
+  /** @type {{ name: string, bytes: number }[]} */
+  const chunks = [{ name: chunkName(0), bytes: 0 }];
+  let total = 0;
   for (let l = 0; l < s.layers; l += 1) {
     for (const which of LAYER_MATRICES) {
       const t = get(`layers.${l}.${which}`);
@@ -135,8 +147,16 @@ export function planWeights(s, header) {
       if (!dtype) throw new TypeError(`${t.name}: unsupported dtype ${t.dtype}`);
       if (matDtype && dtype !== matDtype) throw new TypeError('every layer matrix must have the same dtype');
       matDtype = dtype;
-      matrices.set(t.name, { offset, bytes: t.bytes, layer: l, which });
-      offset += Math.ceil(t.bytes / 256) * 256;
+      const size = Math.ceil(t.bytes / 256) * 256;
+      if (size > maxChunk) throw new RangeError(`${t.name}: ${t.bytes} bytes, above the ${maxChunk} bytes one binding may hold`);
+      let chunk = chunks[chunks.length - 1];
+      if (chunk.bytes + size > maxChunk) {
+        chunk = { name: chunkName(chunks.length), bytes: 0 };
+        chunks.push(chunk);
+      }
+      matrices.set(t.name, { buffer: chunk.name, offset: chunk.bytes, bytes: t.bytes, layer: l, which });
+      chunk.bytes += size;
+      total += size;
     }
   }
   const slots = normSlots(s);
@@ -144,7 +164,7 @@ export function planWeights(s, header) {
   const norms = new Map();
   for (const [name, slot] of slots) {
     const t = get(name);
-    if (t.dtype !== 'F32' || !same(t.shape, [s.H])) throw new TypeError(`${t.name}: norms must be F32 [${s.H}]`);
+    if ((t.dtype !== 'F32' && t.dtype !== 'F16') || !same(t.shape, [s.H])) throw new TypeError(`${t.name}: norms must be F32 or F16 [${s.H}]`);
     norms.set(t.name, slot);
   }
   const used = new Set([emb.name, ...(scale ? [scale.name] : []), ...matrices.keys(), ...norms.keys()]);
@@ -157,7 +177,8 @@ export function planWeights(s, header) {
     q8Block: Number(header.metadata.q8Block ?? 32),
     matDtype: /** @type {'f32' | 'f16'} */ (matDtype),
     matrices,
-    matrixBytes: offset,
+    chunks,
+    matrixBytes: total,
     norms,
     normBytes: slots.size * s.H * 4,
     extra,

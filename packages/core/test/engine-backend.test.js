@@ -38,6 +38,32 @@ test('the catalog resolves URLs against its own URL and checks every file', asyn
   await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...model('x', 1), files: {} }] }), /needs url, size and sha256/);
 });
 
+test('a Laya entry carries its agent config (temperatures) and absolute URLs stay as given', async () => {
+  const laya = {
+    ...model('laya-en', 4, 'permissive', 842609210),
+    tier: 'laya-en/original',
+    format: 'laya',
+    files: {
+      ...model('laya-en', 4).files,
+      agentConfig: file('https://huggingface.co/convaiinnovations/laya/resolve/abc/rl_agent_config.json', 745, 'f'),
+      weights: { ...file('https://huggingface.co/convaiinnovations/laya/resolve/abc/model.safetensors', 842609210, 'd'), manifest: file('laya-en/abc/original.manifest.json', 14554, 'e') },
+    },
+  };
+  const [m] = await loadCatalog({ schemaVersion: 1, models: [laya] }, /** @type {typeof fetch} */ (async () => new Response('', { status: 404 })));
+  assert.equal(m.format, 'laya');
+  assert.equal(m.files.agentConfig?.url, 'https://huggingface.co/convaiinnovations/laya/resolve/abc/rl_agent_config.json');
+  assert.equal(m.files.weights.url, 'https://huggingface.co/convaiinnovations/laya/resolve/abc/model.safetensors');
+  assert.equal(downloadBytes(m), 10 + 745 + 20 + 5 + 842609210 + 14554);
+  const without = /** @type {Record<string, unknown>} */ ({ ...laya.files });
+  delete without.agentConfig;
+  await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...laya, files: without }] }), /agentConfig needs url, size and sha256/);
+  await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...laya, format: 'gguf' }] }), /format gguf; this version reads ts-ettin, laya/);
+  // capability picks the largest rank: Laya over the TS-Ettin tiers.
+  const all = await loadCatalog({ schemaVersion: 1, models: [...catalog.models, laya] });
+  assert.equal(pickTier(all, { preference: 'capability', resident: [], licenses: ['permissive'] })?.id, 'laya-en');
+  assert.equal(pickTier(all, { preference: 'speed', resident: [], licenses: ['permissive'] })?.id, 'small');
+});
+
 test('preference picks the tier, inside the licence policy and the download budget', async () => {
   const models = await loadCatalog(catalog);
   const pick = (/** @type {any} */ r) => pickTier(models, { resident: [], licenses: ['permissive'], ...r })?.id ?? null;
