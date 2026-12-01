@@ -242,14 +242,25 @@ function bytes(workerEntries) {
 /** @param {any} report filled as the run goes, so a failure keeps what was measured before it */
 async function main(report) {
   if (!config.engine) throw new Error('no ?engine= (the harness never picks one by itself)');
+  /** @type {any} */
+  let profileDef = null;
   if (config.profile) {
     const response = await fetch(`/harness/profiles/${encodeURIComponent(config.profile)}.json`);
     if (!response.ok) throw new Error(`unknown profile ${config.profile}`);
     const profile = await response.json();
+    profileDef = profile;
     report.profile = { id: profile.id, gpuBudgetBytes: profile.memory.gpuBudgetBytes, source: `bench/harness/profiles/${config.profile}.json` };
     profileLocks = installProfileLocks(profile);
   }
   report.environment = await probeEnvironment();
+  // The emulated device's identity, for the library's band (C-08): its user agent, no deviceMemory
+  // (Safari has none) and a touch screen. The environment above stays the real one.
+  if (profileDef?.browser) {
+    Object.defineProperty(navigator, 'userAgent', { value: profileDef.browser, configurable: true });
+    Object.defineProperty(navigator, 'deviceMemory', { value: undefined, configurable: true });
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5, configurable: true });
+    report.profile.identity = { userAgent: profileDef.browser, deviceMemory: null, maxTouchPoints: 5 };
+  }
   const binding = await getDecisionModel({ engine: config.engine, model: config.model, variant: config.variant, threads: config.threads, optimization: config.optimization });
   const { DecisionModel } = binding;
   const engineInfo = async () => (binding.describe ? await binding.describe() : null);

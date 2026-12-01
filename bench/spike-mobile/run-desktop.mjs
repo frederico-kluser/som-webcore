@@ -253,7 +253,18 @@ const collector = flag("console") ? await collectConsole().catch(() => null) : n
 let ok = await waitForResult(before, "first result");
 if (ok) console.log(`result: ${resultFile}`);
 const selector = opt("click");
-if (ok && selector) {
+// The harness posts first while it waits for the gesture (waiting: "gesture"); a model already stored
+// needs none, and its first post is the result. Other pages always get the click.
+const waitsForClick = () => {
+  try {
+    const posted = JSON.parse(readFileSync(resultFile, "utf8"));
+    return posted.kind !== "som-bench-report" || posted.waiting === "gesture";
+  } catch {
+    return true;
+  }
+};
+if (ok && selector && !waitsForClick()) console.log(`no click: the page did not wait for a gesture`);
+else if (ok && selector) {
   const first = mtime();
   await sleep(1000);
   await click(selector);

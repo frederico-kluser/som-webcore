@@ -45,6 +45,31 @@
             "source": { "$ref": "#/$defs/source" }
           }
         },
+        "memory": {
+          "type": "object",
+          "description": "O que o modelo ocupa na GPU, em bytes, como o motor aloca (C-08): a escolha pela faixa do aparelho usa estes números. Por variante de pesos (original, q8f16).",
+          "required": ["variants", "source"],
+          "additionalProperties": false,
+          "properties": {
+            "variants": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "required": ["weights", "table", "token", "row", "fixed"],
+                "additionalProperties": false,
+                "properties": {
+                  "weights": { "type": "integer", "minimum": 0, "description": "matrizes, normas e cabeça de decisão, sem a tabela de embeddings" },
+                  "table": { "type": "integer", "minimum": 0, "description": "a tabela de embeddings (e as suas escalas), na GPU a menos que fique fora dela (C-03)" },
+                  "token": { "type": "integer", "minimum": 1, "description": "a arena por token de sequência, com a tabela na GPU" },
+                  "row": { "type": "integer", "minimum": 0, "description": "por token a mais, com a tabela fora da GPU (as linhas da sequência)" },
+                  "fixed": { "type": "integer", "minimum": 0, "description": "os buffers feitos uma vez (parâmetros, posições, linhas da cabeça, leitura)" }
+                }
+              }
+            },
+            "source": { "$ref": "#/$defs/source" }
+          }
+        },
         "files": {
           "type": "object",
           "minProperties": 1,

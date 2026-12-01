@@ -7,10 +7,11 @@
 // they stay valid when the model is unloaded and loaded again, and nothing piles up per create()),
 // probabilities out.
 
+import { OFF_GPU_TABLE_BYTES } from './catalog.js';
 import { createModelStore } from './opfs-store.js';
 
 /** An embedding table at least this large stays off the GPU when its file is in the folder (C-03). */
-export const OFF_GPU_TABLE_BYTES = 64 * 1024 * 1024;
+export { OFF_GPU_TABLE_BYTES };
 
 /**
  * The rows of an embedding table read from a stored file, with a small cache: the questions of one
@@ -164,7 +165,8 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
           spec,
           source: await store.stream(m.files.weights),
           manifest,
-          maxTokens: m.maxTokens,
+          // The device's band caps one sequence (C-08): the arena never takes the model past it.
+          maxTokens: Math.min(m.maxTokens, m.bandTokens ?? Infinity),
           // Laya's decision head runs on the GPU, after the encoder (engine models/laya.js).
           ...(laya ? { head: /** @type {const} */ ('laya') } : {}),
           ...(reader ? {
@@ -193,7 +195,7 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
         const codec = new engine.LayaCodec(JSON.parse(decoder.decode(agentBytes)), tokenizer, { maxSeqLen: m.maxTokens, maxTokens: loaded.encoder.maxTokens });
         model = engine.createLayaModel({ codec, encoder: loaded.encoder });
       } else {
-        const codec = new engine.TsEttinCodec(config, tokenizer, m.maxTokens);
+        const codec = new engine.TsEttinCodec(config, tokenizer, loaded.encoder.maxTokens);
         model = engine.createTsEttinModel({ codec, head: new engine.TsEttinHead(loaded.extra, spec.H), encoder: loaded.encoder });
       }
       if (gone.has(dev)) {

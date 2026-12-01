@@ -21,6 +21,18 @@
         "embeddingParameters": 12894464,
         "source": "config.json (dinah.max_length para maxTokens); parâmetros somados das formas dos 57 tensores F32 no cabeçalho de model.safetensors (8 + 5.568 + 4 × 16.869.762 = 67.484.624 B), lido em 2026-11-23"
       },
+      "memory": {
+        "variants": {
+          "q8f16": {
+            "weights": 7814144,
+            "table": 13700368,
+            "token": 11012,
+            "row": 272,
+            "fixed": 853888
+          }
+        },
+        "source": "calculado por packages/engine/src/residency.js (os mesmos planos do motor: planWeights e planLayaHead) sobre a configuração e o cabeçalho do arquivo de pesos na revisão fixada; conferido byte a byte contra o que o encoder aloca no Dawn (packages/engine/test/residency.webgpu.js), 2026-12-01"
+      },
       "files": {
         "config.json": {
           "size": 2648,
@@ -166,6 +178,18 @@
         "embeddingParameters": 51576832,
         "source": "encoder/config.json na revisão fixada (max_position_embeddings para maxTokens: o backend laya do Chromium aceita até a maior assinatura seq_N, 8.192, em laya_model.cc; o Laya foi treinado com max_len 512, rl_agent_config.json); parâmetros somados das formas dos tensores do encoder, da cabeça (2 camadas), de type_emb e do scorer no cabeçalho de model.safetensors (sem act_head), lido em 2026-12-01"
       },
+      "memory": {
+        "variants": {
+          "original": {
+            "weights": 739088640,
+            "table": 103153664,
+            "token": 56580,
+            "row": 2048,
+            "fixed": 267392
+          }
+        },
+        "source": "calculado por packages/engine/src/residency.js (os mesmos planos do motor: planWeights e planLayaHead) sobre a configuração e o cabeçalho do arquivo de pesos na revisão fixada; conferido byte a byte contra o que o encoder aloca no Dawn (packages/engine/test/residency.webgpu.js), 2026-12-01"
+      },
       "files": {
         "encoder/config.json": {
           "size": 2083,
@@ -269,6 +293,18 @@
         "parameters": 321710593,
         "embeddingParameters": 196608000,
         "source": "multilingual/encoder/config.json na revisão fixada (max_position_embeddings para maxTokens: o backend laya do Chromium aceita até a maior assinatura seq_N, 8.192, em laya_model.cc; o laya-multilingual foi treinado com max_len 1024, multilingual/rl_agent_config.json); parâmetros somados das formas dos tensores do encoder, da cabeça (2 camadas), de type_emb e do scorer no cabeçalho de model.safetensors (sem act_head), lido em 2026-12-01"
+      },
+      "memory": {
+        "variants": {
+          "original": {
+            "weights": 250323712,
+            "table": 393216000,
+            "token": 35588,
+            "row": 1536,
+            "fixed": 201856
+          }
+        },
+        "source": "calculado por packages/engine/src/residency.js (os mesmos planos do motor: planWeights e planLayaHead) sobre a configuração e o cabeçalho do arquivo de pesos na revisão fixada; conferido byte a byte contra o que o encoder aloca no Dawn (packages/engine/test/residency.webgpu.js), 2026-12-01"
       },
       "files": {
         "multilingual/encoder/config.json": {
