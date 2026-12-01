@@ -54,7 +54,8 @@ test('a Laya entry carries its agent config (temperatures) and absolute URLs sta
   assert.equal(m.files.agentConfig?.url, 'https://huggingface.co/convaiinnovations/laya/resolve/abc/rl_agent_config.json');
   assert.equal(m.files.weights.url, 'https://huggingface.co/convaiinnovations/laya/resolve/abc/model.safetensors');
   assert.equal(downloadBytes(m), 10 + 745 + 20 + 5 + 842609210 + 14554);
-  const { agentConfig: _, ...without } = laya.files;
+  const without = /** @type {Record<string, unknown>} */ ({ ...laya.files });
+  delete without.agentConfig;
   await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...laya, files: without }] }), /agentConfig needs url, size and sha256/);
   await assert.rejects(loadCatalog({ schemaVersion: 1, models: [{ ...laya, format: 'gguf' }] }), /format gguf; this version reads ts-ettin, laya/);
   // capability picks the largest rank: Laya over the TS-Ettin tiers.
