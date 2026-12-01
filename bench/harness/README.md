@@ -39,6 +39,8 @@ node bench/spike-mobile/lab/run-lab-android.mjs --perfil harness --package org.c
 
 Quando o modelo ainda precisa ser baixado, a página posta um relatório parcial (`"waiting": "gesture"`) e mostra o botão `#go`: os executores clicam nele pelo protocolo de depuração depois do primeiro *post* (`--click "#go"`), e no laboratório o dono toca nele. Com o modelo já guardado, não passe `--click`: não há segundo *post*.
 
-Parâmetros: `engine`, `model`, `variant`, `warm` (padrão 200), `warmup` (3), `sessions` (20), `sessionDecisions` (5), `rounds` (1; fora do laboratório) e `name` (arquivo do resultado).
+Parâmetros: `engine`, `model`, `variant`, `warm` (padrão 200), `warmup` (3), `sessions` (20), `sessionDecisions` (5), `rounds` (1; fora do laboratório), `opt` (nível de otimização do grafo do ONNX Runtime), `frames=0` (sem o laço de frames), `sessionTimeout` (120 s), `profile` e `name` (arquivo do resultado).
+
+**Perfil de aparelho emulado** (`profile=iphone`, [ADR 0007](../../docs/adr/0007-ambiente-de-teste-no-acer.md)): antes de qualquer código do motor, a página aplica as travas medidas no iPhone ([`profiles/iphone.json`](profiles/iphone.json)) — as vagas de memória Wasm (até 3 memórias compartilhadas vivas com máximo grande; a 4ª dá `RangeError: Out of memory`; a vaga volta pela coleta) e um livro-caixa de GPU contra o teto da aba —, registra cada descritor de memória Wasm e o pico de GPU, e reprova a execução que passar do teto. O gesto do download só é esperado com a biblioteca (`core-*`) e com a API nativa; o polyfill do marco T não o pede.
 
 O coeficiente de variação do p50 entre execuções e o resumo de cada relatório saem dos arquivos; os números desta máquina estão no [relatório da P-11](../../docs/reports/harness-de-benchmark.md).

@@ -37,6 +37,17 @@ const ramps = [...lastConfirmed.values()];
 if (ramps.length < 3) throw new Error(`only ${ramps.length} GPU ramps in the logs`);
 const budgetMiB = Math.min(...ramps);
 
+// Wasm slots: how many shared memories with a large maximum the iPhone created before the
+// RangeError, in the lab's "vagas" experiments (lab/memoria.js: "ort" has maximum 65,536 pages,
+// "max1g" 16,384, "shim" 0).
+const slotRuns = ['bench/results/2026-11-23-iphone-2011-vagas-ort.json', 'bench/results/2026-11-23-iphone-2124-vagas-max1g.json'].map((file) => {
+  const run = JSON.parse(readFileSync(join(ROOT, file), 'utf8'));
+  const m = String(run.resumo).match(/(\d+) mem/);
+  if (!m || !/Out of memory/.test(String(run.erro))) throw new Error(`${file}: no slot count before an Out of memory`);
+  return Number(m[1]);
+});
+const slots = Math.min(...slotRuns);
+
 const profile = {
   id: 'iphone',
   description: 'Emulated iPhone (ADR 0007, decision 4): what the owner\'s iPhone has, measured by the device lab; the engine runs under it in Chromium (desktop and Android emulator). It is not an iPhone measurement.',
@@ -52,7 +63,12 @@ const profile = {
     gpuBudgetBytes: budgetMiB * MiB,
     rampsMiB: ramps,
     note: 'the lowest GPU total of 64 MiB STORAGE buffers the iPhone held before the step that killed the tab, over the GPU ramps of the lab (rampsMiB); above it the run fails, as the iPhone kills the tab',
-    sharedWasmMemoriesPerProcess: 3,
+    sharedWasm: {
+      slots,
+      minMaximumPages: 16384,
+      note: 'live shared memories with a maximum of 16,384 pages (1 GiB) or more: 3, the 4th fails with RangeError: Out of memory; a slot comes back when the memory is collected and after a navigation; shared memories with maximum 0 and memories that are not shared took no slot (16 of 16). Measured descriptors: maximum 65,536 and 16,384 pages counted, 0 did not; smaller maximums were not measured.',
+      sources: ['bench/results/2026-11-23-iphone-2011-vagas-ort.json', 'bench/results/2026-11-23-iphone-2124-vagas-max1g.json', 'bench/results/2026-11-23-iphone-2124-vagas-shim.json', 'bench/results/2026-11-23-iphone-2124-vagas-minima.json', 'bench/results/2026-11-23-iphone-2124-vagas-naocompart.json'],
+    },
   },
 };
 
