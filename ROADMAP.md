@@ -6,8 +6,10 @@
 > As tabelas são a fonte; os grafos Mermaid, as ondas de execução e o caminho crítico são **gerados** por `python3 scripts/roadmap.py render` e validados na CI.
 
 > **Regra máxima do dono (2026-11-30, refinada e corrigida em 2026-12-01):** rodar no navegador modelos de decisão **System One** — por enquanto, **só o Laya**, e nada de LLM; a latência é medida e publicada, com 1 s como referência, **nunca como portão** ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)). **Um download serve todos os sites:** o modelo fica, quando o navegador permitir, no armazenamento compartilhado entre sites ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md), `A-11`). Onde uma meta de latência abaixo aparecer como critério, ela vale como referência.
+>
+> **Estado em 2026-12-01 (`v0.2.0`):** o Laya multilíngue roda no navegador com paridade; [o que falta e a dívida técnica dos testes](#o-que-falta) estão na seção 4.0.
 
-**Atalhos:** [Valor](#valor) · [Como ler](#como-ler) · [Marcos](#marcos) · [Onde estamos e o que falta](#correcoes) · [M0](#m0) · [Padrão de chamada](#padrao-chamada) · [O padrão na prática](#padrao-pratica) · [Ambiente](#ambiente) · [Bifurcações](#bifurcacoes) · [T — Teste](#mt) · [Prompts](#prompts) · [M1 — PoC](#m1) · [Trilha C — Capacidade](#trilha-c) · [M2 — Alpha](#m2) · [M3 — Beta](#m3) · [M4 — v1.0.0](#m4) · [Trilha S — Padronização](#trilha-s) · [M5](#m5) · [Critérios globais](#dod) · [Riscos](#riscos-do-plano) · [Fora do roadmap](#fora) · [Manutenção](#manutencao)
+**Atalhos:** [Valor](#valor) · [Como ler](#como-ler) · [Marcos](#marcos) · [O que falta (2026-12-01)](#o-que-falta) · [Dívida técnica](#divida-tecnica) · [Onde estamos e o que mudou](#correcoes) · [M0](#m0) · [Padrão de chamada](#padrao-chamada) · [O padrão na prática](#padrao-pratica) · [Ambiente](#ambiente) · [Bifurcações](#bifurcacoes) · [T — Teste](#mt) · [Prompts](#prompts) · [M1 — PoC](#m1) · [Trilha C — Capacidade](#trilha-c) · [M2 — Alpha](#m2) · [M3 — Beta](#m3) · [M4 — v1.0.0](#m4) · [Trilha S — Padronização](#trilha-s) · [M5](#m5) · [Critérios globais](#dod) · [Riscos](#riscos-do-plano) · [Fora do roadmap](#fora) · [Manutenção](#manutencao)
 
 Documentos irmãos: [metodologia](docs/METHODOLOGY.md) · [estrutura do repositório](docs/STRUCTURE.md) · [como contribuir](CONTRIBUTING.md) · [governança](GOVERNANCE.md) · [errata da pesquisa](research/ERRATA.md).
 
@@ -121,7 +123,54 @@ flowchart LR
 ## 4. Onde estamos, o que falta e o que mudou no plano
 
 <a id="estado"></a>
-### 4.1 Onde estamos (2026-11-25)
+<a id="o-que-falta"></a>
+### 4.0 Onde estamos e o que falta (2026-12-01, `v0.2.0`)
+
+**Onde estamos.**
+- **O que roda:** o Laya multilíngue roda no navegador, pela API igual à do Chrome, com paridade com a referência ([ADR 0014](docs/adr/0014-so-o-laya-multilingue.md): só ele, em todos os idiomas).
+- **Onde se mediu o Laya multilíngue:**
+  - o Chrome Canary com Intel UHD;
+  - o Chromium 160 no emulador Android;
+  - o perfil do iPhone emulado;
+  - o Dawn no Node, com RTX 4070 e Intel UHD.
+- **A matriz de navegadores** ([A-05](docs/reports/compat-matrix.md)) rodou o motor no Chrome, no Edge, no Canary e no Firefox 160. Ela usou o TS-Ettin e o Laya em inglês, antes da ADR 0014.
+- **O estado completo, os tempos medidos e a linha do tempo** estão no [README](README.md#status). As atividades e as dependências estão nas tabelas abaixo: só `C-09` e `A-05` estão em curso.
+
+<a id="divida-tecnica"></a>
+**Dívida técnica: os testes que faltam.** Cada linha é um teste que **não rodou**: por que não rodou e o que ele pede. Nenhum deles conta como passado.
+
+| Teste que falta | Por que não rodou | O que pede | Atividade |
+|---|---|---|---|
+| Revisão do gabarito das 311 decisões em pt-BR | o gabarito vale só depois da revisão do dono | o dono revisa ([como](tools/eval-ptbr/README.md)); depois, `evaluate.py --reuse` e uma ADR sobre usar as temperaturas medidas | `C-09` |
+| O Laya num iPhone e no Safari ou WebKit de verdade, no macOS e no iOS | sem hardware da Apple: o Mac mini não é usado, por ordem do dono. O iPhone real só rodou o motor leve do marco T | um iPhone e um Mac, com o [laboratório de aparelho real](bench/spike-mobile/) | `A-05`, `A-10`, `G2` |
+| A matriz de navegadores com o Laya multilíngue | a `A-05` rodou o TS-Ettin e o Laya em inglês, antes da ADR 0014; o multilíngue usa os mesmos kernels, mas não passou pelo Edge nem pelo Firefox | repetir a matriz (Chrome, Edge, Canary, Firefox) com o multilíngue | `A-05` |
+| O Laya num Android físico | todo teste de Android rodou no emulador, com a GPU do computador | um aparelho de entrada e um intermediário, para medir a faixa de memória real, a GPU móvel e a térmica | `A-05`, `C-10` |
+| 10 sessões seguidas sem `Out of memory`, por classe de aparelho | medidas só no computador e no emulador | aparelhos reais | `C-10` |
+| Endurecimento: 1 h de decisões, comportamento térmico e tetos de memória em mobile | depende de aparelhos reais | aparelhos reais | `V-01` |
+| A qualidade do Laya multilíngue em inglês, contra um gabarito | o corpus dourado mede a paridade com a referência, não o acerto | um conjunto em inglês, como o da `C-09` | `C-09` (extensão) |
+| Os testes do motor com os pesos do Laya, na CI | a CI não baixa os 644 MB. `laya.webgpu.js`, `stream.webgpu.js` e `residency.webgpu.js` rodam só nesta máquina, com o cache de modelos | um runner com o cache de modelos, ou um modelo reduzido com a mesma arquitetura | `V-01` |
+| *Fuzzing* contínuo do leitor de pesos | rodou uma hora, uma vez: 60.169.970 entradas, nenhum achado | uma rotina agendada | `V-01` |
+| As perguntas `score` como no Chrome 160.0.8195 | a [RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md) foi aceita, mas o código, o oráculo e os corpora ainda usam `expectedScore` | implementar a RFC-0003, regenerar as fixtures e comparar com uma captura do Chrome | `A-12` |
+
+**O que falta fazer, em ordem:**
+1. **`C-09`:** a revisão do gabarito pelo dono, e depois as temperaturas.
+2. **`A-12`:** as perguntas `score` como no Chrome, pela RFC-0003.
+3. **`A-07`:** o Laya multilíngue em 8 bits, com quantização calibrada (GPTQ ou AWQ), medida contra o oráculo.
+4. **`A-05` → `A-10` → `G2`:** o Safari e o iPhone, o relatório alpha e o portão G2. Pedem hardware da Apple.
+5. **`C-10`:** o relatório de capacidade, com aparelhos reais.
+6. **Depois:** o M3 (`B-03` a `B-11`), o M4 (`V-01` a `V-06`), a trilha S (`S-03` a `S-07`) e o pós-1.0 (`X-01` a `X-05`), como no grafo.
+
+**Com o dono:**
+- a revisão do gabarito (`C-09`);
+- a publicação no npm: o pacote está pronto, e falta o token (`A-08`);
+- falar fora do repositório (`S-04`, `S-06`).
+
+**Fora do escopo agora:**
+- LLMs;
+- os outros modelos (`C-02`, `C-05` e `C-06`, cancelados);
+- o d1-Omni-2B, para depois ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)).
+
+### 4.1 Onde estávamos em 2026-11-25
 
 **O que já existe**, tudo em `main`:
 

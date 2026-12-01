@@ -7,7 +7,7 @@
 **Web Inteligente e a Era das Condicionais Abstratas (JEV)**  
 *Uma infraestrutura open-source de inferência em passada única para democratizar a tomada de decisão no navegador.*
 
-[![Status](https://img.shields.io/badge/status-v0.1.0%20prova%20de%20conceito-22d3ee.svg)](#status)
+[![Status](https://img.shields.io/badge/status-v0.2.0%20alpha-22d3ee.svg)](#status)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-blue.svg)](LICENSE)
 [![Plataforma](https://img.shields.io/badge/plataforma-WebGPU%20%2B%20Wasm32-7c3aed.svg)](#arquitetura)
 [![Linguagem](https://img.shields.io/badge/n%C3%BAcleo-Rust%20%2B%20WGSL-b7410e.svg)](#blueprint)
@@ -38,15 +38,63 @@
 
 <a id="status"></a>
 
-> ### Status deste repositório
+> ### Estado do projeto: `v0.2.0` (2026-12-01)
 >
-> **`v0.1.0` — prova de conceito, 2026-12-01.** O runtime existe e roda. A biblioteca [`@som-web/core`](packages/core/) dá ao navegador o `DecisionModel` da Decisions API do Chrome (a mesma superfície e as mesmas validações; usa o nativo quando o navegador o tem). Ela roda sobre o motor próprio [`@som-web/engine`](packages/engine/), escrito em WGSL só com o núcleo da WebGPU.
+> **Em uma frase:** a biblioteca [`@som-web/core`](packages/core/) dá a qualquer página a Decisions API do Chrome (`DecisionModel`) e roda o **Laya multilíngue** no motor próprio em WebGPU ([`@som-web/engine`](packages/engine/)). As respostas a perguntas tipadas (`boolean`, `choice`, `score`) vêm com probabilidades, numa só passada, sem rede durante `decide()` e com paridade com a referência do modelo.
 >
-> O catálogo tem dois modelos de decisão System One: o TS-Ettin-17M (o padrão, 22 MB) e o **Laya multilíngue** do Chrome (644 MB), que responde em todos os idiomas. O Laya em inglês saiu em 2026-12-01 ([ADR 0014](docs/adr/0014-so-o-laya-multilingue.md)). O Laya tem **paridade com a referência** (Δp ≤ 2,1e-5 nas 338 requisições do corpus) no Chrome do computador (RTX 4070 e Intel UHD), no Chromium do Android (emulador) e sob o perfil do iPhone emulado ([relatório](docs/reports/laya-no-navegador.md)). Onde há a Cross-Origin Storage, um download serve todos os sites ([relatório](docs/reports/armazenamento-compartilhado.md)). Demo: <https://frederico-kluser.github.io/som-webcore/>.
+> **O que roda hoje:**
+> - **A API igual à do Chrome:** a mesma superfície, as mesmas validações e as mesmas mensagens. Onde o navegador tem a API nativa, a biblioteca a usa ([RFC-0001](docs/rfcs/0001-decision-contract.md)).
+> - **Os modelos:**
+>   - o **Laya multilíngue** (644 MB, 100+ idiomas, inglês incluído; o Laya em inglês saiu, [ADR 0014](docs/adr/0014-so-o-laya-multilingue.md));
+>   - o **TS-Ettin-17M** (22 MB, inglês): o degrau pequeno e o modelo da CI.
+> - **A memória do aparelho manda:**
+>   - a biblioteca calcula a faixa de GPU do aparelho e escolhe o modelo que cabe nela ([C-08](docs/reports/faixa-do-aparelho.md));
+>   - a tabela de embeddings fica fora da GPU, e o Laya multilíngue ocupa 269,5 MB de GPU ([C-03](docs/reports/laya-no-navegador.md));
+>   - acima da faixa, o modelo roda fora do núcleo, uma camada por vez ([C-07](docs/reports/fora-do-nucleo.md)).
+> - **Um download serve todos os sites:**
+>   - os pesos ficam no OPFS e são conferidos bloco a bloco por SHA-256 ([A-02](docs/reports/armazenamento-local.md));
+>   - onde o navegador tiver a Cross-Origin Storage, o primeiro site que baixa serve os outros ([A-11](docs/reports/armazenamento-compartilhado.md)).
+> - **Robustez:**
+>   - a decisão sobrevive à perda da GPU e desce um degrau na falta de memória ([A-04](docs/reports/recuperacao-de-falhas.md));
+>   - a biblioteca roda sob CSP estrita ([A-09](docs/guides/security.md)).
+> - **O formato de pesos v1:**
+>   - especificação e 35 vetores de conformidade, que um leitor independente aprova ([A-06](docs/spec/weights-format.md));
+>   - uma hora de *fuzzing* do leitor, sem nenhum achado.
+> - **Pronto para publicar:** o pacote npm alpha, com exemplos para Vite, webpack e Next.js ([A-08](docs/reports/sdk-alpha.md)). Publicar no npm é com o dono.
 >
-> **Ainda não:** o Safari e um iPhone de verdade (só o perfil emulado), o armazenamento OPFS (`A-02`), a tabela de embeddings fora da GPU (`C-03`), a avaliação em português com o gabarito revisto (`C-09`) e o pacote npm. As seções de arquitetura abaixo descrevem o **alvo da v1.0.0**. O que já existe está no [roadmap](ROADMAP.md) e nos [relatórios](docs/reports/).
+> **Os tempos medidos do Laya multilíngue** **[MEDIDO]**, 2026-12-01, num computador com Intel UHD e RTX 4070. A latência é medida e publicada, nunca portão ([regra máxima](#regra-maxima)):
 >
-> **O que mudou em 2026-11-21.** A pesquisa foi conferida em fontes primárias e os erros estão em [research/ERRATA.md](research/ERRATA.md). O planejamento passou a ser um DAG com critérios de aceite ([ROADMAP.md](ROADMAP.md)): primeiro o [marco T](ROADMAP.md#mt) — API idêntica à do Chrome e teste do motor leve existente no Android, que decide se o motor será o existente ou um nosso; depois uma **prova de conceito com um modelo de 17M de parâmetros** (TS-Ettin-17M); a **v1.0.0** analisa o dispositivo e recomenda o modelo ([seção 4.5](#analise-dispositivo)). As seções 2, 3 e 6 descrevem a **arquitetura-alvo da v1.0.0**; a PoC implementa um subconjunto deliberadamente simples.
+> | Onde | Primeira decisão, com a carga do modelo | `decide()` quente, p50 / p95 |
+> |---|---|---|
+> | Chrome Canary 160, Intel UHD (GPU integrada) | 8,2 s | **269 / 809 ms** |
+> | Chrome Canary, perfil do iPhone emulado (faixa de 400 MiB) | 3,7 s | **269 / 811 ms** |
+> | Chromium 160 no emulador Android, GPU do computador por Vulkan | 28 s, com os 644 MB pelo `adb reverse` | **31 / 51 ms** |
+> | Dawn no Node, RTX 4070 | — | **13,5 / 24,7 ms** por pergunta |
+>
+> - **Fontes:** [C-03](docs/reports/laya-no-navegador.md#8-a-tabela-de-embeddings-fora-da-gpu-c-03) nas duas primeiras linhas e [C-04](docs/reports/laya-no-navegador.md) nas duas últimas.
+> - **O TS-Ettin-17M** decide em 7 a 16 ms no computador.
+> - **Fora do núcleo, o tempo sobe:** 1,5× na Intel UHD e 10,4× na RTX 4070, medidos com o Laya em inglês ([C-07](docs/reports/fora-do-nucleo.md)).
+> - **A qualidade em português** **[MEDIDO, provisório]:** 65,3% de acerto em 311 decisões. O ECE cai de 0,152 para 0,064 com temperaturas ajustadas ([C-09](docs/reports/avaliacao-ptbr.md)). O gabarito espera a revisão do dono.
+>
+> **Como chegamos aqui (2026-11-18 a 2026-12-01):**
+>
+> | Data | Marco |
+> |---|---|
+> | 11-18 | a fundação open-source e o whitepaper |
+> | 11-21 e 11-22 | a auditoria da pesquisa e o roadmap em DAG; o marco T: a superfície da Decisions API, testes no emulador Android, no simulador do iOS e num iPhone real, e a escolha de um motor próprio em WebGPU, a partir de um fork do motor leve ([ADR 0003](docs/adr/0003-gt-motor-nosso-em-webgpu.md), [ADR 0004](docs/adr/0004-dp-01-fork-do-motor-leve.md)) |
+> | 11-23 | o replanejamento para modelos maiores sem travas de memória ([ADR 0005](docs/adr/0005-replanejamento-capacidade-e-memoria.md)), o orçamento de memória por aparelho (`C-01`), o TS-Ettin-17M no catálogo e a CI de código |
+> | 11-30 | o contrato de decisão ([RFC-0001](docs/rfcs/0001-decision-contract.md)), o oráculo e o corpus dourado, o motor de decisão em WebGPU, o `DecisionModel` sobre ele e a demo pública |
+> | 12-01 | o portão G1 e a regra máxima, só o Laya ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)); o Laya no navegador com paridade e a `v0.1.0`; o armazenamento local e o compartilhado, a recuperação de falhas, o pacote npm alpha, o modelo de ameaças, o formato de pesos v1, a faixa do aparelho, a execução fora do núcleo e a avaliação em português; só o Laya multilíngue e a `v0.2.0` |
+>
+> **O que falta**, com a dívida técnica dos testes que não rodaram, está no [roadmap](ROADMAP.md#o-que-falta). Em resumo:
+> - a revisão do gabarito em português, pelo dono (`C-09`);
+> - o Laya num iPhone e no Safari de verdade, que pedem hardware da Apple (`A-05`, `A-10`, `G2`). O iPhone real só rodou o motor leve do marco T;
+> - um Android físico: até aqui, só o emulador;
+> - a implementação da [RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), as perguntas `score` como no Chrome 160.0.8195 (`A-12`);
+> - o Laya em 8 bits calibrado (`A-07`) e o relatório de capacidade (`C-10`);
+> - a publicação no npm, que é com o dono.
+>
+> As seções de arquitetura abaixo descrevem o **alvo da v1.0.0**. O que já existe está no [roadmap](ROADMAP.md) e nos [relatórios](docs/reports/).
 
 ---
 
