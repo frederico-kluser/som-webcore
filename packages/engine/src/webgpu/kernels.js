@@ -111,13 +111,12 @@ function normApply(bias) {
 /**
  * Token embedding + LayerNorm, one workgroup per token.
  * Bindings: 0 P, 1 ids (u32), 2 table, 3 scales (q8 only: the binding does not exist otherwise), 4 norm weights (f32), 5 out x (f32),
- * and, when the table is in several buffers (`chunks` > 1, `rowsPerChunk` rows each), 6, 7 … its other parts (f32 and f16 only).
+ * and, when the table is in several buffers (`chunks` > 1, `rowsPerChunk` rows each), 6, 7 … its other parts.
  * @param {{ H: number, eps: number, dtype: 'f32' | 'f16' | 'q8', normOffset: number, block?: number, chunks?: number, rowsPerChunk?: number }} o
  */
 export function embedLayerNormKernel({ H, eps, dtype, normOffset, block = 32, chunks = 1, rowsPerChunk = 0 }) {
   const T = normThreads(H);
   const table = dtype === 'f32' ? 'array<f32>' : 'array<u32>';
-  if (chunks > 1 && dtype === 'q8') throw new RangeError('an 8-bit embedding table in several buffers is not supported yet');
   if (chunks > 5) throw new RangeError(`an embedding table in ${chunks} buffers: at most 5 fit in the default binding limits`);
   const tabName = (/** @type {number} */ k) => (k === 0 ? 'tab' : `tab${k}`);
   /** One read per part of the table, chosen by the row's part (WGSL cannot index across bindings). @param {(name: string) => string} read */
@@ -134,8 +133,10 @@ export function embedLayerNormKernel({ H, eps, dtype, normOffset, block = 32, ch
   } else if (dtype === 'f16') {
     load = byChunk((t) => `let w = (${rowExpr} * H + c) / 2u; let a = unpack2x16float(${t}[w]); let b = unpack2x16float(${t}[w + 1u]); vals = vec4<f32>(a.x, a.y, b.x, b.y);`);
   } else {
-    // 4 int8 in one u32 (little-endian), sign-extended by extractBits on an i32; one FP16 scale per block.
-    load = `let q = bitcast<i32>(tab[(row * H + c) / 4u]);
+    // 4 int8 in one u32 (little-endian), sign-extended by extractBits on an i32; one FP16 scale per block
+    // (the scales of every row in one buffer, indexed by the row in the whole table).
+    load = `var q = 0i;
+    ${byChunk((t) => `q = bitcast<i32>(${t}[(${rowExpr} * H + c) / 4u]);`)}
     let blocks = H / ${block}u;
     let si = row * blocks + c / ${block}u;
     let s = unpack2x16float(sc[si / 2u])[si % 2u];
@@ -213,16 +214,19 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
  * vec4 (k-major: 4 consecutive rows per vec4), so in the inner loop thread (tx, ty) reads
  * As[k][ty] and Bs[k][tx] — consecutive threads, consecutive 16-byte words, no bank conflicts;
  * 8 KiB of workgroup memory. Function-scope vectors are written by component; workgroup memory
- * only by whole vec4. W is f32, or FP16 packed two per u32 along K (`unpack2x16float`).
+ * only by whole vec4. W is f32, FP16 packed two per u32 along K (`unpack2x16float`), or 8-bit (`q8`:
+ * four int8 per u32 along K, sign-extended by `extractBits`, times the FP16 scale of their block of 32
+ * values of the row, from binding 5: [N, K / 32] packed two per u32).
  * With `residual`, Y is read and added in place (Y = R + X·W^T + b): each output is read and written
  * by the same thread. Bindings: 0 P, 1 X, 2 W, 3 Y, 4 bias (f32; only with `bias`). M = P.L rows (P.K
  * with rows 'K': the option rows of a head); N and K fixed. With `outBase`, output row r is written
  * at row P.outBase + r.
- * @param {{ N: number, K: number, wdtype: 'f32' | 'f16', residual: boolean, wOffset: number, bias?: boolean, act?: 'none' | 'relu' | 'gelu', rows?: 'L' | 'K', outBase?: boolean }} o
- *   wOffset: first element of W in its buffer (in f32 elements, or in u32 words for f16)
+ * @param {{ N: number, K: number, wdtype: 'f32' | 'f16' | 'q8', residual: boolean, wOffset: number, bias?: boolean, act?: 'none' | 'relu' | 'gelu', rows?: 'L' | 'K', outBase?: boolean }} o
+ *   wOffset: first element of W in its buffer (in f32 elements, or in u32 words for f16 and q8)
  */
 export function gemmKernel({ N, K, wdtype, residual, wOffset, bias = false, act = 'none', rows = 'L', outBase = false }) {
   if (K % 16 !== 0) throw new RangeError(`gemm: K = ${K} must be a multiple of 16`);
+  if (wdtype === 'q8' && K % 32 !== 0) throw new RangeError(`gemm: K = ${K} must be a multiple of 32 for 8-bit weights (one scale per block of 32)`);
   if (residual && act !== 'none') throw new RangeError('gemm: an activation and a residual in the same epilogue are not supported');
   const epilogue = [bias ? 'v = v + bv[c];' : '', act === 'relu' ? 'v = max(v, 0.0);' : act === 'gelu' ? 'v = gelu_(v);' : ''].join(' ');
   const wArray = wdtype === 'f32' ? 'array<f32>' : 'array<u32>';
@@ -233,6 +237,16 @@ export function gemmKernel({ N, K, wdtype, residual, wOffset, bias = false, act 
       for (var c = 0u; c < 4u; c = c + 1u) {
         let r = n0 + r4 * 4u + c;
         if (r < N) { wv[c] = w[WOFF + r * K + k0 + kc]; }
+      }`
+    : wdtype === 'q8'
+    ? `var wv = vec4<f32>(0.0);
+      for (var c = 0u; c < 4u; c = c + 1u) {
+        let r = n0 + r4 * 4u + c;
+        if (r < N) {
+          let e = r * K + k0 + kc;
+          let si = r * (K / 32u) + (k0 + kc) / 32u;
+          wv[c] = f32(extractBits(bitcast<i32>(w[WOFF + e / 4u]), 8u * (e % 4u), 8u)) * unpack2x16float(ws[si / 2u])[si % 2u];
+        }
       }`
     : `var wv = vec4<f32>(0.0);
       for (var c = 0u; c < 4u; c = c + 1u) {
@@ -249,6 +263,7 @@ const WOFF = ${wOffset}u;
 @group(0) @binding(2) var<storage, read> w: ${wArray};
 @group(0) @binding(3) var<storage, read_write> y: array<f32>;
 ${bias ? '@group(0) @binding(4) var<storage, read> bv: array<f32>;' : ''}
+${wdtype === 'q8' ? '@group(0) @binding(5) var<storage, read> ws: array<u32>;' : ''}
 var<workgroup> As: array<vec4<f32>, 256>;
 var<workgroup> Bs: array<vec4<f32>, 256>;
 @compute @workgroup_size(16, 16)

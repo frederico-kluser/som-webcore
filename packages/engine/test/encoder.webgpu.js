@@ -35,7 +35,7 @@ async function device(t) {
   return ctx.device;
 }
 
-for (const variant of /** @type {const} */ (['f32', 'f16', 'q8'])) {
+for (const variant of /** @type {const} */ (['f32', 'f16', 'q8', 'q8all'])) {
   test(`encoder (${variant} weights) matches the CPU reference within 1e-4`, async (t) => {
     const dev = await device(t);
     if (!dev) return;
@@ -56,15 +56,16 @@ for (const variant of /** @type {const} */ (['f32', 'f16', 'q8'])) {
   });
 }
 
-for (const variant of /** @type {const} */ (['f32', 'f16'])) {
+for (const variant of /** @type {const} */ (['f32', 'f16', 'q8all'])) {
   test(`H/4 not a power of two and the embedding table in several buffers (${variant}) match the CPU reference`, async (t) => {
     const dev = await device(t);
     if (!dev) return;
     const spec192 = modernBertSpec(TINY_CONFIG_192);
     const bytes = tinyModel(variant, 9, TINY_CONFIG_192);
-    // 1 MiB per buffer: every matrix fits, the 3,000 × 192 table (1.1 or 2.3 MB) goes to 2 or 3 parts,
-    // as mmBERT's 393 MB do with the default limits.
-    const { encoder } = await loadWebGpuEncoder({ device: dev, spec: spec192, source: chunked(bytes, 4093), initialTokens: 16, maxChunk: 1 << 20 });
+    // 1 MiB per buffer (256 KiB in 8 bits): every matrix fits, the 3,000 × 192 table (1.1 or 2.3 MB,
+    // 576 kB in 8 bits) goes to 2 or 3 parts, as mmBERT's 393 MB (197 MB in 8 bits) do with the default limits.
+    const maxChunk = variant === 'q8all' ? 1 << 18 : 1 << 20;
+    const { encoder } = await loadWebGpuEncoder({ device: dev, spec: spec192, source: chunked(bytes, 4093), initialTokens: 16, maxChunk });
     assert.ok(encoder.layout.embChunks.length > 1, 'the table spans several buffers');
     const { header, tensors } = await readAllTensors(chunked(bytes, 1 << 20));
     const cpu = new CpuEncoder(spec192, header, tensors);
@@ -138,7 +139,7 @@ test('the streamed load puts every tensor on the GPU bit for bit', async (t) => 
   const dev = await device(t);
   if (!dev) return;
   const { readAllTensors: readAll } = await import('../src/cpu.js');
-  for (const variant of /** @type {const} */ (['f32', 'f16', 'q8'])) {
+  for (const variant of /** @type {const} */ (['f32', 'f16', 'q8', 'q8all'])) {
     const bytes = tinyModel(variant);
     const { encoder } = await loadWebGpuEncoder({ device: dev, spec, source: chunked(bytes, 333) });
     const gpu = await encoder.readWeights();
@@ -150,6 +151,7 @@ test('the streamed load puts every tensor on the GPU bit for bit', async (t) => 
     same(gpu.emb.subarray(0, plan.emb.bytes), bytesOf(plan.emb.name), 'embeddings');
     if (plan.scale) same(gpu.scale.subarray(0, plan.scale.bytes), bytesOf(plan.scale.name), 'scales');
     for (const [name, m] of plan.matrices) same(gpu[m.buffer].subarray(m.offset, m.offset + m.bytes), bytesOf(name), name);
+    for (const [name, sc] of plan.scales) same(gpu[sc.buffer].subarray(sc.offset, sc.offset + bytesOf(name).length), bytesOf(name), name);
     for (const [name, slot] of plan.norms) same(gpu.norm.subarray(slot * spec.H * 4, (slot + 1) * spec.H * 4), bytesOf(name), name);
     encoder.destroy();
   }

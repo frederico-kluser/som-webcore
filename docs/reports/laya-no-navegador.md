@@ -89,8 +89,30 @@ O `laya-multilingual` (pasta `multilingual/` da mesma revisão) é um mmBERT-bas
 
 **[MEDIDO]** em todas as linhas. Na última, os esquemas em português pararam em `NotAllowedError`, como devem: o segundo modelo ainda não estava no aparelho, e cada download pede um gesto do usuário, como no Chrome; o harness só dá um gesto por execução (por isso a linha anterior roda só os esquemas em português). Sem tarefas longas na página; 662 MB vivos na GPU com o multilíngue.
 
-## 7. O que falta
+## 7. Pesos de 8 bits: medidos e fora do orçamento
 
-- **q8 na GPU**, para reduzir os 842 MB pela metade; **medição no perfil do iPhone** (o orçamento medido de ~1,6 GB de GPU por aba deve comportar os 871 MB do Laya **[HIPÓTESE]**); a avaliação em português da `C-09`.
+A `C-04` pedia o Laya em 8 bits na GPU, dentro do orçamento de uma variante quantizada (Δp ≤ 0,03 e top-1 ≥ 99% no corpus, [metodologia](../METHODOLOGY.md#paridade)). O motor e o conversor passaram a ter o formato: [`tools/convert/convert.py`](../../tools/convert/convert.py) `--model laya-en --variant q8` grava a tabela de embeddings e as matrizes das camadas em int8, simétrico, com uma escala F16 por bloco de 32 valores de cada linha; a cabeça de decisão fica como publicada. O motor lê os int8 na GEMM (quatro por palavra, com `extractBits`, vezes a escala do bloco), e a tabela de 8 bits também em partes (a do multilíngue tem 197 MB). Na CI, um modelo minúsculo com tudo em 8 bits confere a GPU contra a referência em CPU com os mesmos pesos (erro ≤ 2,7e-6). **Contra o oráculo, o resultado não cabe no orçamento** **[MEDIDO]**:
+
+| Modelo | Arquivo q8 (original) | Na GPU | Δp mediano / p99 / máximo | Top-1 (com margem ≥ 0,01) | Por pergunta, RTX 4070 (F16) | Resultado |
+|---|---|---|---|---|---|---|
+| Laya em inglês | 472.745.392 B (842.609.210) | 472 MB | 0,0043 / 0,048 / **0,243** | 98,2% (325/327) | p50 23 ms (76 ms) | [`…-laya-q8-paridade-dawn-rtx-4070`](../../bench/results/2026-12-01-laya-q8-paridade-dawn-rtx-4070.json) |
+| Laya multilíngue | 356.235.928 B (643.835.514) | 356 MB | 0,0047 / 0,060 / **0,082** | 98,5% (322/326) | p50 10 ms (13,5 ms) | [`…-multilingue-q8-paridade-dawn-rtx-4070`](../../bench/results/2026-12-01-laya-multilingue-q8-paridade-dawn-rtx-4070.json) |
+
+**Onde está o erro.** Para saber se algum grupo de tensores concentrava o erro, cada grupo foi arredondado para a grade de 8 bits e guardado de volta em F16, para o caminho F16 do motor rodar sem mudança (o caso “tudo” reproduz o q8 de verdade: 0,2455 contra 0,243). No Laya em inglês, sobre as 338 requisições **[MEDIDO]**:
+
+| Em 8 bits | Δp p99 | Δp máximo | Acima de 0,03 | Top-1 |
+|---|---|---|---|---|
+| só a tabela de embeddings | 0,034 | 0,202 | 6 | 98,8% |
+| só a atenção (Wqkv, Wo) | 0,035 | 0,062 | 4 | 98,8% |
+| só o MLP (Wi, Wo) | 0,023 | 0,082 | 2 | 98,5% |
+| tudo, blocos de 32 / 16 / 8 | 0,048 / 0,053 / 0,037 | 0,246 / 0,063 / 0,075 | 10 / 10 / 7 | 98,5% / 97,6% / 99,4% |
+| atenção e MLP, embeddings em F16, blocos de 32 / 16 | 0,038 / 0,038 | 0,057 / 0,042 | 7 / 6 | 98,5% / 98,2% |
+
+Nenhum grupo sozinho cabe no orçamento, e blocos menores pouco ajudam: o ruído de 8 bits por peso, somado em 28 camadas, passa de 0,03 num punhado de entradas sensíveis — a mediana fica em 0,003 a 0,004. **Por isso a biblioteca continua oferecendo só o arquivo publicado (F16).** A correção não se afrouxa ([ADR 0011](../adr/0011-regra-maxima-laya-e-lfm3.md)): um Laya de 8 bits só entra com uma quantização que compense o erro com dados de calibração, ao estilo GPTQ ou AWQ (`A-07`), e medida contra o mesmo oráculo. O suporte a 8 bits fica no motor e no conversor, testado. `SOM_LAYA_VARIANT=q8` roda [o teste de paridade](../../packages/engine/test/laya.webgpu.js) com o artefato e o orçamento de 8 bits, e hoje ele falha, como os números acima dizem.
+
+## 8. O que falta
+
+- **Medição no perfil do iPhone** (o orçamento medido de ~1,6 GB de GPU por aba deve comportar os 871 MB do Laya **[HIPÓTESE]**); a avaliação em português da `C-09`.
+- **8 bits dentro do orçamento**, com quantização calibrada (`A-07`; seção 7).
 - **GEMM mais rápida em GPUs integradas**, para entradas longas abaixo de 1 s.
 - **Armazenamento** de produção (`A-02`, OPFS) e **compartilhado entre sites** (`A-11`, [ADR 0012](../adr/0012-modelo-compartilhado-entre-sites.md)): o primeiro site que baixa os 842 MB serve os outros.
