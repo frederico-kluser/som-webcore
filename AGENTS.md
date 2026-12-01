@@ -25,6 +25,10 @@
 - O cache HTTP e o armazenamento comum são particionados por site: não contorne isso. A Cross-Origin Storage ainda não foi lançada em navegador nenhum (protótipo no Chromium; polyfill em extensão); sem ela, o caminho de sempre, sem erro e sem espera.
 - Pesos lidos do armazenamento compartilhado são conferidos bloco a bloco, como os da rede. Detalhes: [ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md); atividade `A-11` do roadmap.
 
+## README em inglês (do dono, 2026-12-01)
+
+**O `README.md` é escrito em inglês**; os outros documentos (roadmap, ADRs, RFCs, relatórios, contratos) seguem em português do Brasil. O README mantém a seção `#origem`. Ela diz que a Decisions API é do Google, cita quem a fez, o autor deste projeto (Frederico Kluser, https://www.linkedin.com/in/frederico-kluser) e o objetivo de levar a comunidade a adotar e testar a API até os navegadores a trazerem. Também diz que o download compartilhado ainda é experimental. O `scripts/check-docs.py` confere as âncoras e as frases obrigatórias do README.
+
 As regras operacionais abaixo (merge, nomes de ramificação, commits, gates) continuam valendo: a regra máxima diz **o que** construir; elas dizem **como**.
 
 <!-- oss:merge-policy:begin -->
