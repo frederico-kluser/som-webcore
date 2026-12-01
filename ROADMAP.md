@@ -67,8 +67,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 96 (38 feitos, 15 descartados) · **arestas:** 159.
-- **Esforço relativo:** 86/268 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 96 (39 feitos, 15 descartados) · **arestas:** 159.
+- **Esforço relativo:** 87/268 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (101 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `A-09` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -1260,7 +1260,7 @@ Cada decisão vira uma ADR em `docs/adr/` quando a atividade correspondente come
 | `P-13` | **Demo pública** — página estática com editor de estado, pergunta e opções, escrita só com a Decisions API, sobre o `DecisionModel` da biblioteca | `P-10`, `K-05`, `L-02` | `examples/decision-demo/` (GitHub Pages) | zero requisições de rede durante `decide()`, verificado por teste; pesos conferidos por hash; avisos de privacidade e de licença do modelo; abre no iPhone (0 requisições na página e no worker em 20 decisões, com um `create()` novo no meio, no Chrome Canary do Windows; abre e decide no Chromium do emulador Android; iPhone real **não medido** — ADR 0007; publicada pela CI em <https://frederico-kluser.github.io/som-webcore/>, os pesos convertidos na CI; [README](examples/decision-demo/README.md)) | S | feito |
 | `P-14` | **Medição e relatório da PoC** — motor e baseline no iPhone (laboratório), no Chrome do Mac (Metal), num Windows com GPU NVIDIA (D3D12) e, se houver aparelho, num Android com WebGPU | `P-12`, `P-13` | `docs/reports/poc-v0.1.0.md`, `bench/results/*.json` | dados brutos publicados, ambiente declarado, todo número rotulado; conclusão explícita contra cada critério de G1 (Chrome estável 158 e Canary 160 no Windows, Intel UHD e RTX 4070; emulador Android; perfil do iPhone emulado; iPhone, Mac e Android real **não medidos** — ADR 0007; todos os critérios medidos cumprem, e a regra de seguir com folga: p50 de 0,19× a 0,36× o do ONNX Runtime WebGPU, código de 1,8%; [relatório](docs/reports/poc-v0.1.0.md)) | M | feito |
 | `G1` | **Portão G1** — seguir, iterar ou pivotar | `P-14` | ADR com a decisão | critérios de [G1](#g1) (**seguir**, decidido por delegação do dono: p50 de 0,19× a 0,36× o do ONNX Runtime WebGPU, código de 1,8%, paridade fechada; iPhone, Mac e Android real não medidos — [ADR 0009](docs/adr/0009-g1-seguir.md)) | — | feito |
-| `P-15` | **Release v0.1.0** — primeira tag do runtime | `G1` | tag `v0.1.0`, notas de release, demo publicada | gate de release verde; changelog gerado; estado do README atualizado | S | a fazer |
+| `P-15` | **Release v0.1.0** — primeira tag do runtime; **feita em 2026-12-01** ([release](https://github.com/frederico-kluser/som-webcore/releases/tag/v0.1.0)): o `DecisionModel` com o TS-Ettin-17M e o Laya, com paridade | `G1` | tag `v0.1.0`, notas de release, demo publicada | gate de release verde; changelog gerado; estado do README atualizado | S | feito |
 
 <!-- dag:begin:M1 -->
 ```mermaid
@@ -1289,7 +1289,7 @@ flowchart LR
     P13["P-13 · Demo pública"]:::done
     P14["P-14 · Medição e relatório da PoC"]:::done
     G1{{"G1 · seguir, iterar ou pivotar"}}:::gate
-    P15["P-15 · Release v0.1.0"]:::todo
+    P15["P-15 · Release v0.1.0"]:::done
     GT -.-> P01
     GT -.-> P02
     GT -.-> P03

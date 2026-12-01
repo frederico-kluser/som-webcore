@@ -12,86 +12,80 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-
-- **Memória CoALA local** (`.agents/som-webcore-coala-agent-skill/`) com o catálogo dos dois
-  relatórios de pesquisa, notas de arquitetura, riscos, modelos, benchmarks e roadmap.
-- **README/whitepaper autossuficiente** (`README.md`) com manifesto, arquitetura, especificação
-  técnica, catálogo de modelos, números, blueprint de implementação, riscos, roadmap, FAQ,
-  glossário e bibliografia completa dos dois relatórios.
-- **Cinco figuras-infográfico** em `docs/figures/` e banner em `docs/assets/banner.svg`.
-- **Fundação open-source**: `LICENSE` Apache-2.0, `NOTICE`, `CONTRIBUTING.md`, `SECURITY.md`,
-  `CODE_OF_CONDUCT.md`, `CODEOWNERS`, templates de issue/PR e `CHANGELOG.md`.
-- **Governança como código**: rulesets de branch, tags imutáveis, nomes de branch e commits
-  convencionais; hooks locais `pre-push` + `commit-msg`.
-- **CI de documentação** (`scripts/check-docs.py`) que valida links, âncoras, tabelas, figuras,
-  placeholders e o contrato mínimo do README.
-
-- **Roadmap em DAG** (`ROADMAP.md`): 62 atividades com dependências, entregável e critério de
-  aceite; portões G0–G4; prova de conceito com o TS-Ettin-17M antes de qualquer otimização; v1.0.0
-  com análise do dispositivo e escolha automática do modelo. `scripts/roadmap.py` valida o grafo e
-  gera os diagramas, as ondas de execução e o caminho crítico; a CI executa a validação.
-- **Auditoria da pesquisa** (`research/ERRATA.md`): afirmações dos dois relatórios conferidas em
-  fontes primárias em 2026-11-21, com marcação nos próprios relatórios.
-- **Metodologia** (`docs/METHODOLOGY.md`), **estrutura do repositório** (`docs/STRUCTURE.md`) e
-  **governança** (`GOVERNANCE.md`); modelos de issue para atividade do roadmap, errata, benchmark
-  e compatibilidade de modelo.
-- **README:** seção 1.4 (valor: decisão local como padrão da web) e seção 4.5 (análise do
-  dispositivo e escada de modelos da v1.0.0).
-
-### Changed
-
-- **Ambiente verificado:** a Decisions API foi confirmada no Chrome estável 157 e no Canary 160
-  (flag `decisions-api`), incluindo um membro que o explainer não descreve; o roadmap ganhou a
-  seção “Ambiente verificado”, a bifurcação `DT-02` e prompts ajustados aos achados. O README
-  passa a mostrar a API idêntica à do Chrome.
-- **API idêntica à do Chrome e bifurcações:** o roadmap fixa o padrão de chamada igual ao da
-  Decisions API (`DecisionModel`), reorganiza o marco T (levantamento e teste do motor leve
-  existente no emulador Android, análise da janela) e descreve os ramos opcionais — motor
-  existente, fork ou motor do zero — com consulta ao usuário em cada bifurcação e um prompt com
-  validação por atividade. `scripts/roadmap.py` passa a validar bifurcações, ramos e prompts.
-- **Celular primeiro:** novo marco T no roadmap — um teste em celulares reais e o portão `GT` —
-  antes de qualquer código de produto; o marco do motor próprio fica suspenso até lá. Corrigida a
-  afirmação de que o projeto seria “o polyfill” da Decisions API: já existe um.
-- **Padronização realinhada:** já existe a proposta da Decisions API (`window.DecisionModel`); o
-  projeto passa a posicionar-se como polyfill aberto, fonte de evidência e de testes de
-  conformidade, em vez de propor um padrão concorrente.
-- **Catálogo de modelos:** a escada da v1.0.0 é a família Ettin (17M → 1B, uma arquitetura), com
-  licença declarada por checkpoint; o fallback remoto saiu do escopo até a v1.0.0.
-- **`CONTRIBUTING.md` reescrito** para o projeto real: atividades do DAG, barra por tipo de
-  mudança, sincronização por merge (a instrução antiga de rebase contradizia a política do repo).
-- **`scripts/check-docs.py`:** links relativos passam a resolver a partir da pasta do documento e
-  âncoras entre documentos são verificadas.
-- O escopo desta primeira entrega é **memória + documentação**; o runtime Rust/Wasm32 e os
-  shaders WGSL ainda não foram implementados.
-- A política de revisão foi adaptada para **mantenedor único**: PR obrigatório, `build` verde e
-  squash merge, sem exigir aprovações externas enquanto não houver uma segunda pessoa.
-- **Auditoria de arquitetura aplicada ao README:** embeddings passam a viver na Seção A/OPFS
-  (o slab estático não contém `tok_embeddings`), a submissão é explicitamente **3 chunks**,
-  Q4_K é formato de origem (o runtime executa Q8_0/Q4_0), o `S_max` normativo é **1.024**, o
-  `DecisionPacket`/ring tem capacidade de **1.056 B**, e as unidades das tabelas são **MiB**.
-- **Fatos do d1-omni reconciliados com o `config.json` oficial:** 16 camadas (10 conv + 6
-  full attention), temperaturas por bucket (`choice:11+ = 1.3725`), `projector_hidden_size=2048`.
-- **Bibliografia:** 41 URLs quebradas por quebra de linha foram corrigidas; entradas sem URL
-  foram marcadas como “fonte não identificada no relatório”, sem inventar links.
-- Adicionados apêndices de **quantização** (Q8_0/Q4_0/Q4_K), **classes de dispositivo**,
-  **Tabela 3 — de onde copiar kernels** e **cooperative matrix** (SPIR-V/MSL).
-- **Release Please desativado** nesta fase (`gh workflow disable`): não há runtime/pacote e o
-  GitHub Actions não pode criar PRs; o motivo e o procedimento de reativação estão no cabeçalho
-  do workflow.
-- **`.gitattributes`** marca a memória CoALA como vendorizada e os textos de pesquisa/figuras
-  como documentação, para que a estatística de linguagens do GitHub reflita o estado real
-  (repositório de documentação, não projeto Python).
-
-### Fixed
-
-- **Fatos corrigidos no README** (detalhe e fontes em `research/ERRATA.md`): RoPE local do Ettin e
-  do mmBERT (θ = 160.000, não 10.000); contexto (7.999) e licença (MIT) do Ettin; a semente é um
-  checkpoint de decisão (TS-Ettin-17M), não o encoder Ettin-17M; a WebGPU só vem ativa por padrão
-  no Safari 26, nos sistemas 26; licenças do Von e do d1-omni; temperaturas do d1-omni e fórmula
-  do RMSNorm no apêndice; cabeçalho `.sombin` (ocupava 264 bytes, não 256); título de referência.
-- Nenhuma correção de código nesta versão; o projeto ainda não tem runtime.
-
 <!--
   [Unreleased]: https://github.com/frederico-kluser/som-webcore/compare/v0.1.0...HEAD
 -->
+
+## [0.1.0] - 2026-12-01
+
+### Features
+- **core:** um download serve todos os sites (A-11) (#64) ([ac5d1a1](https://github.com/frederico-kluser/som-webcore/commit/ac5d1a1))
+- **engine:** pesos de 8 bits nas matrizes; Laya q8 medido (C-04) (#61) ([fa2cfa8](https://github.com/frederico-kluser/som-webcore/commit/fa2cfa8))
+- o Laya multilíngue no navegador, escolhido pelo idioma (C-04) (#59) ([c52ce85](https://github.com/frederico-kluser/som-webcore/commit/c52ce85))
+- o Laya roda no navegador, com paridade (C-04) (#58) ([65751c5](https://github.com/frederico-kluser/som-webcore/commit/65751c5))
+- **demo:** demo pública no GitHub Pages (P-13) (#48) ([3a91a03](https://github.com/frederico-kluser/som-webcore/commit/3a91a03))
+- **bench:** baseline ONNX Runtime Web fixado (P-12) (#47) ([310195c](https://github.com/frederico-kluser/som-webcore/commit/310195c))
+- **bench:** harness de benchmark e esquema de relatório (P-11) (#46) ([7a71464](https://github.com/frederico-kluser/som-webcore/commit/7a71464))
+- **core:** DecisionModel sobre o motor, num worker (K-05) (#45) ([3b52817](https://github.com/frederico-kluser/som-webcore/commit/3b52817))
+- **engine:** motor de decisão WebGPU, carga e memória (K-02..K-04) (#44) ([a6aca14](https://github.com/frederico-kluser/som-webcore/commit/a6aca14))
+- **tools:** oráculo PyTorch e corpus dourado (P-04) (#50) ([84f65d9](https://github.com/frederico-kluser/som-webcore/commit/84f65d9))
+- **core:** contrato de decisão v0 (RFC-0001) sobre um backend (#41) ([9ac0c40](https://github.com/frederico-kluser/som-webcore/commit/9ac0c40))
+- **models:** fixar o TS-Ettin-17M no catálogo com download verificado (#37) ([7dd67b4](https://github.com/frederico-kluser/som-webcore/commit/7dd67b4))
+- **lab:** laboratório de aparelho real com QR code (#21) ([286675a](https://github.com/frederico-kluser/som-webcore/commit/286675a))
+- **spike:** Safari do iOS no simulador e execução pelo Mac mini (#14) ([b2d99f3](https://github.com/frederico-kluser/som-webcore/commit/b2d99f3))
+- **spike:** página de teste do marco T e referência (#11) ([390d765](https://github.com/frederico-kluser/som-webcore/commit/390d765))
+- **spike:** fixa a superfície da Decisions API e prepara o emulador (#9) ([f6b293a](https://github.com/frederico-kluser/som-webcore/commit/f6b293a))
+- fundação open-source, memória CoALA e README whitepaper (#1) ([68603e4](https://github.com/frederico-kluser/som-webcore/commit/68603e4))
+
+### Bug Fixes
+- **lab:** reabrir o Safari quando o Wasm fica sem memória (#24) ([8fea8db](https://github.com/frederico-kluser/som-webcore/commit/8fea8db))
+- **lab:** aba nova a cada 3 sessões do ONNX Runtime (#23) ([238dcf9](https://github.com/frederico-kluser/som-webcore/commit/238dcf9))
+- **lab:** cada etapa numa navegação da aba, não num iframe (#22) ([3aa70f4](https://github.com/frederico-kluser/som-webcore/commit/3aa70f4))
+- **docs:** alinhar parâmetros da matriz de modelos (#4) ([3e327d0](https://github.com/frederico-kluser/som-webcore/commit/3e327d0))
+- **docs:** reconciliar arquitetura, unidades e fatos do d1-omni (#2) ([08ac856](https://github.com/frederico-kluser/som-webcore/commit/08ac856))
+
+### Documentation
+- **roadmap:** C-02 cancelada; C-03 só com o Laya (#63) ([2949b14](https://github.com/frederico-kluser/som-webcore/commit/2949b14))
+- **reports:** o Laya sob o perfil do iPhone e no emulador (C-04) (#62) ([f7a83ef](https://github.com/frederico-kluser/som-webcore/commit/f7a83ef))
+- só modelos System One; por enquanto, só o Laya (#60) ([8ccce00](https://github.com/frederico-kluser/som-webcore/commit/8ccce00))
+- um download serve todos os sites (ADR 0012, A-11) (#57) ([16d4b01](https://github.com/frederico-kluser/som-webcore/commit/16d4b01))
+- a latência não é teto, nem acima de 1 s (#56) ([590622a](https://github.com/frederico-kluser/som-webcore/commit/590622a))
+- **standards:** alinhamento com a Decisions API (S-02) (#54) ([0109fc1](https://github.com/frederico-kluser/som-webcore/commit/0109fc1))
+- **adr:** DA-01, sem WebGPU a biblioteca responde unavailable (#53) ([a11b46c](https://github.com/frederico-kluser/som-webcore/commit/a11b46c))
+- regra máxima, rodar o Laya e o LFM3 no navegador (#51) ([4b482eb](https://github.com/frederico-kluser/som-webcore/commit/4b482eb))
+- **reports:** relatório da PoC e portão G1 (P-14, G1) (#49) ([ca8e19a](https://github.com/frederico-kluser/som-webcore/commit/ca8e19a))
+- **research:** escada de modelos conferida na fonte em 2026-11-25 (#40) ([a0cfc2f](https://github.com/frederico-kluser/som-webcore/commit/a0cfc2f))
+- **fork:** base do fork do motor leve e auditoria de memória (K-01) (#36) ([ff05ce6](https://github.com/frederico-kluser/som-webcore/commit/ff05ce6))
+- **roadmap:** C-01 feita sem a confirmação do JetsamEvent (#35) ([f0b1eed](https://github.com/frederico-kluser/som-webcore/commit/f0b1eed))
+- **research:** limite da aba e análise forense do iPhone (#33) ([d6f60f2](https://github.com/frederico-kluser/som-webcore/commit/d6f60f2))
+- **roadmap:** modelos maiores sem travas de memória (#31) ([18a6ddd](https://github.com/frederico-kluser/som-webcore/commit/18a6ddd))
+- **readme:** marco T concluído e o próximo passo (#30) ([7a6bc3d](https://github.com/frederico-kluser/som-webcore/commit/7a6bc3d))
+- **lab:** o iPhone ainda precisa de um QR para o token fixo (#28) ([8a5b877](https://github.com/frederico-kluser/som-webcore/commit/8a5b877))
+- **relatorios:** relatório da execução pelo Mac mini (#20) ([9f88680](https://github.com/frederico-kluser/som-webcore/commit/9f88680))
+- **adr:** DP-01 — fork do motor leve existente (#19) ([cf08239](https://github.com/frederico-kluser/som-webcore/commit/cf08239))
+- **roadmap:** fechar o marco T — janela e portão GT (#18) ([0567f40](https://github.com/frederico-kluser/som-webcore/commit/0567f40))
+- **spike:** plano do Mac mini para o Safari do iPhone (#13) ([7bff87a](https://github.com/frederico-kluser/som-webcore/commit/7bff87a))
+- **reports:** relatório final da execução autônoma (#12) ([b6d6f3f](https://github.com/frederico-kluser/som-webcore/commit/b6d6f3f))
+- **roadmap:** ambiente verificado e ajustes pelos achados (#8) ([43b9777](https://github.com/frederico-kluser/som-webcore/commit/43b9777))
+- **roadmap:** API igual à do Chrome, bifurcações e prompts (#7) ([72239e3](https://github.com/frederico-kluser/som-webcore/commit/72239e3))
+- **roadmap:** teste em celular antes de escolher o motor (#6) ([42a708a](https://github.com/frederico-kluser/som-webcore/commit/42a708a))
+- **roadmap:** roadmap em DAG, auditoria da pesquisa e metodologia (#5) ([c19e00f](https://github.com/frederico-kluser/som-webcore/commit/c19e00f))
+
+### Tests
+- **core:** ciclo de vida no worker e 10.000 decisões (A-01) (#52) ([38ccfce](https://github.com/frederico-kluser/som-webcore/commit/38ccfce))
+- **emulador:** WebGPU no emulador Android e ambiente de teste no Acer (#42) ([0cf3e44](https://github.com/frederico-kluser/som-webcore/commit/0cf3e44))
+- **lab:** orçamento de memória por aparelho (C-01) (#34) ([7bd6fd6](https://github.com/frederico-kluser/som-webcore/commit/7bd6fd6))
+- **lab:** três rodadas no iPhone real (#27) ([9b62bcf](https://github.com/frederico-kluser/som-webcore/commit/9b62bcf))
+- **spike:** T-03 na API nativa e as bifurcações DT-01 e DT-02 (#17) ([0ecb4ec](https://github.com/frederico-kluser/som-webcore/commit/0ecb4ec))
+- **spike:** T-01 no Chrome de desktop do Mac e WebGPU na T-09 (#16) ([255e4bf](https://github.com/frederico-kluser/som-webcore/commit/255e4bf))
+- **spike:** T-08 no emulador Android do Mac mini (#15) ([71e67b7](https://github.com/frederico-kluser/som-webcore/commit/71e67b7))
+
+### Build & CI
+- **workspace:** add npm workspace, code CI and WebGPU parity (#38) ([fd15709](https://github.com/frederico-kluser/som-webcore/commit/fd15709))
+- **governanca:** ruleset de nomes sem parâmetro padrão (#32) ([d81c0d5](https://github.com/frederico-kluser/som-webcore/commit/d81c0d5))
+
+### Chores
+- **coala:** memória indexa ADRs, relatórios e a bancada (#29) ([e7747b8](https://github.com/frederico-kluser/som-webcore/commit/e7747b8))
+- **repo:** finais de linha LF em todo o repositório (#26) ([bdf6bf2](https://github.com/frederico-kluser/som-webcore/commit/bdf6bf2))
+- **repo:** higiene de linguagens e release desativado (#3) ([78e313e](https://github.com/frederico-kluser/som-webcore/commit/78e313e))
+
