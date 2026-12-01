@@ -118,13 +118,13 @@ def weights_file(entry: dict) -> str:
 
 
 def convert(entry: dict, variant: str) -> tuple[bytes, dict]:
-    import numpy as np
-    from safetensors.numpy import load, load_file
-
     if not is_laya(entry):
         raise OracleError(f"{entry['id']}: não é um Laya", "só o Laya está no catálogo (ADR 0014/0015)")
     if variant != "q8":
         raise OracleError(f"{entry['id']}: a variante {variant} não existe para o Laya", "use --variant q8 (o original é o arquivo publicado)")
+    import numpy as np
+    from safetensors.numpy import load, load_file
+
     weights = weights_file(entry)
     directory = model_dir(entry, (weights,))
     source = load_file(str(directory / weights))

@@ -11,7 +11,7 @@
 
 import { gpuGone } from './gpu-errors.js';
 import { deviceBand } from './band.js';
-import { bandTokens, fitOf, loadCatalog, pickTier } from './catalog.js';
+import { bandTokens, downloadBytes, fitOf, loadCatalog, pickTier } from './catalog.js';
 import { getConfig } from './config.js';
 
 /** @typedef {import('./catalog.js').CatalogModel} CatalogModel */
@@ -86,16 +86,21 @@ function workerHost(worker) {
 }
 
 /**
- * @param {{ mode?: 'auto' | 'worker' | 'page', fetcher?: typeof fetch, hostFactory?: () => Promise<EngineHost> }} [options]
+ * @param {{ mode?: 'auto' | 'worker' | 'page', fetcher?: typeof fetch, hostFactory?: () => Promise<EngineHost>, progress?: { begin?: (file: { tier: string, model: string, bytes: number, stored: boolean }) => void, update?: (tier: string, fraction: number, stored: boolean) => void, complete?: (tier: string) => void, error?: (tier: string, name: string) => void } }} [options]
  *   mode: where the engine runs (default "auto": a worker if WebGPU is there, else the page);
  *   hostFactory: replaces the host (tests)
+ *   progress: the download-progress registry of RFC-0006 (the library's page); it never changes
+ *   the decision path, and a page without it (the tests, the bench) behaves as before
  */
 export function createEngineBackend(options = {}) {
+  const progress = options.progress;
   const mode = options.mode ?? 'auto';
   /** @type {Promise<{ host: EngineHost, where: 'worker' | 'page' } | null> | null} */
   let hostPromise = null;
   /** @type {{ source: unknown, models: Promise<CatalogModel[]> } | null} */
   let catalog = null;
+  /** The catalog already loaded: the only one a progress consult may use (it never fetches). @type {CatalogModel[] | null} */
+  let catalogList = null;
   /** @type {string[] | null} */
   let catalogLanguages = null;
   /** @type {Set<string>} */
@@ -195,6 +200,7 @@ export function createEngineBackend(options = {}) {
       catalog = { source, models };
       models.then((list) => {
         catalogLanguages = [...new Set(list.flatMap((m) => m.languages))];
+        catalogList = list;
       }, () => {});
     }
     return catalog.models;
@@ -208,10 +214,45 @@ export function createEngineBackend(options = {}) {
     return m;
   }
 
+  /** The unavailable answer of the catalog's choice. */
+  const unavailable = { tier: 'none', availability: /** @type {const} */ ('unavailable') };
+
+  /**
+   * The choice over an already loaded catalog: the same rules as select(), without loading the
+   * catalog (a progress consult must never fetch) and without touching the preference of the last
+   * real choice (load() reads it for the out-of-core decision).
+   * @param {import('../types/backend.js').SelectRequest} request
+   * @param {CatalogModel[]} models
+   */
+  async function choose(request, models) {
+    const { band, offGpuTable } = bandOf(request.config);
+    const m = pickTier(models, {
+      preference: request.preference,
+      languages: request.languages,
+      resident: request.resident,
+      licenses: request.config.licenses ?? ['permissive'],
+      downloadBudgetBytes: request.config.downloadBudgetBytes,
+      exclude: request.exclude,
+      bandBytes: band.bytes,
+      offGpuTable,
+    });
+    if (!m) return unavailable;
+    const got = await getHost();
+    if (!got) return unavailable;
+    const described = { model: m.id, bytes: downloadBytes(m) };
+    if (await got.host.isStored(m)) return { tier: m.tier, availability: /** @type {const} */ ('available'), ...described };
+    return { tier: m.tier, availability: loading.has(m.tier) ? /** @type {const} */ ('downloading') : /** @type {const} */ ('downloadable'), ...described };
+  }
+
   return {
     /** Languages the catalog's models declare (English until a catalog says otherwise). */
     get languages() {
       return catalogLanguages ?? ['en'];
+    },
+
+    /** Whether the configured catalog is already loaded (a progress consult never fetches it). */
+    get catalogLoaded() {
+      return catalogList !== null;
     },
 
     /**
@@ -257,30 +298,26 @@ export function createEngineBackend(options = {}) {
 
     /** @param {import('../types/backend.js').SelectRequest} request */
     async select(request) {
-      const unavailable = { tier: 'none', availability: /** @type {const} */ ('unavailable') };
       let models;
       try {
         models = await getCatalog(request.config.catalog);
       } catch {
         return unavailable;
       }
-      const { band, offGpuTable } = bandOf(request.config);
       lastPreference = request.preference;
-      const m = pickTier(models, {
-        preference: request.preference,
-        languages: request.languages,
-        resident: request.resident,
-        licenses: request.config.licenses ?? ['permissive'],
-        downloadBudgetBytes: request.config.downloadBudgetBytes,
-        exclude: request.exclude,
-        bandBytes: band.bytes,
-        offGpuTable,
-      });
-      if (!m) return unavailable;
-      const got = await getHost();
-      if (!got) return unavailable;
-      if (await got.host.isStored(m)) return { tier: m.tier, availability: /** @type {const} */ ('available') };
-      return { tier: m.tier, availability: loading.has(m.tier) ? /** @type {const} */ ('downloading') : /** @type {const} */ ('downloadable') };
+      return choose(request, models);
+    },
+
+    /**
+     * The same choice, over the catalog already loaded: for the RFC-0006 consult, which must not
+     * fetch. Null when the catalog has not been loaded yet (the page has never asked the library
+     * anything): there is nothing to say without a network.
+     * @param {import('../types/backend.js').SelectRequest} request
+     * @returns {Promise<{ tier: string, availability: 'unavailable' | 'downloadable' | 'downloading' | 'available', model?: string, bytes?: number } | null>}
+     */
+    async cachedSelect(request) {
+      if (!catalogList) return null;
+      return choose(request, catalogList);
     },
 
     /** @param {{ tier: string, onProgress: (fraction: number) => void }} request */
@@ -297,10 +334,16 @@ export function createEngineBackend(options = {}) {
       const m = { ...chosen, ...(cap === null ? {} : { bandTokens: cap }), ...(stream ? { stream } : {}) };
       if (cap !== null) tokenCaps[tier] = Math.min(cap, chosen.maxTokens);
       if (stream) streamed[tier] = stream.slots;
+      const stored = await got.host.isStored(chosen);
+      progress?.begin?.({ tier, model: chosen.id, bytes: downloadBytes(chosen), stored });
       loading.add(tier);
+      let done = false;
       try {
         try {
-          await got.host.load(m, onProgress);
+          await got.host.load(m, (fraction) => {
+            progress?.update?.(tier, fraction, stored);
+            onProgress(fraction);
+          });
         } catch (error) {
           if (!gpuGone(error) || got.where !== 'worker') throw error;
           // The worker's WebGPU went away with the GPU process: a new worker has a new one, and the
@@ -311,10 +354,18 @@ export function createEngineBackend(options = {}) {
           loaded.clear();
           got = await getHost();
           if (!got) throw error;
-          await got.host.load(m, onProgress);
+          await got.host.load(m, (fraction) => {
+            progress?.update?.(tier, fraction, stored);
+            onProgress(fraction);
+          });
         }
+        done = true;
+      } catch (error) {
+        progress?.error?.(tier, /** @type {Error} */ (error)?.name || 'Error');
+        throw error;
       } finally {
         loading.delete(tier);
+        if (done) progress?.complete?.(tier);
       }
       const { host } = got;
       loaded.add(tier);

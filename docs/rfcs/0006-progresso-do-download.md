@@ -93,7 +93,7 @@ button.onclick = async () => {
 export type DownloadState = "none" | "downloading" | "complete" | "error";
 
 export interface DownloadBytes {
-  /** Bytes já conferidos por SHA-256 (download, armazenamento local ou compartilhado). */
+  /** Bytes do download já gravados no armazenamento desta origem: um arquivo que já estava guardado conta inteiro, inclusive um que veio do armazenamento compartilhado. A conferência por SHA-256 continua no carregamento, bloco a bloco, e não muda o estado do download. */
   loaded: number;
   /** Soma dos tamanhos dos arquivos do modelo, do catálogo. */
   total: number;
@@ -135,7 +135,7 @@ else show(`${Math.round(progress.fraction * 100)}%`);
 
 ### 3.2 Modelo já guardado
 
-`state: "complete"`, `fraction: 1`, `bytes: { loaded: total, total }`, `model` preenchido, **sem rede** e sem ativação do usuário. A conferência é a do armazenamento local ([`store.js`](../../packages/core/src/store.js)): a resposta não espera a leitura do arquivo, só a confirmação de que ele está lá.
+`state: "complete"`, `fraction: 1`, `bytes: { loaded: total, total }`, `model` preenchido, **sem rede** e sem ativação do usuário. A resposta olha só a presença dos arquivos (o marcador do modelo no armazenamento local, [`store.js`](../../packages/core/src/store.js)) — não relê nem reconfere os bytes para responder.
 
 ### 3.3 Download completo
 
@@ -144,6 +144,8 @@ Depois que o último bloco é conferido, `state` passa a `"complete"` e o retrat
 ### 3.4 Erro
 
 `state: "error"`, com `error` igual ao **nome** do erro, e `fraction` no ponto em que a falha aconteceu (o que já foi conferido continua guardado; um download retomado recomeça dali). A observação recebe essa última chamada e para. O detalhe do erro não entra no retrato: mensagens podem carregar URL, origem ou *headers*, e o retrato é para exibir.
+
+Numa página com a API nativa, o monitor do navegador não informa a falha do `create()`: o retrato fica no último evento recebido (ou em `"downloading"` até a página fechar), e a promessa do `create()` é quem carrega o erro.
 
 ### 3.5 Cancelamento, aba fechada e download interrompido
 
