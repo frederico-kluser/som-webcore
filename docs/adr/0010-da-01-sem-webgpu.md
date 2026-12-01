@@ -34,6 +34,10 @@ O alvo da `A-03` (p50 ≤ 150 ms, 17M, 1 thread) elimina o (b) pela evidência. 
 
 **(d): sem WebGPU, `availability()` responde `"unavailable"`.** A `A-03` passa a `descartada` (substituída por esta decisão); a seleção automática que ela pedia fica como está: o anfitrião do motor tenta a WebGPU e, sem adaptador, a biblioteca diz `"unavailable"`.
 
+## Sob a regra máxima ([ADR 0011](0011-regra-maxima-laya-e-lfm3.md))
+
+Depois desta decisão, o dono fixou a regra máxima do projeto (2026-11-30): rodar no navegador modelos como o Laya e o LFM3, com até 1 s por decisão. O critério de 150 ms usado acima deixa de decidir — e a decisão continua de pé, mais forte: os modelos da regra não cabem em 1 s sem GPU. O Laya em inglês tem ~370M de parâmetros fora dos embeddings, cerca de 90 vezes os ~4M do TS-Ettin-17M; se a latência crescer na proporção da conta, o p50 de 35,5 ms do ONNX Runtime Wasm (uma thread, computador) vira algo como 3 s, e no celular bem mais **[ESTIMATIVA]**. O LFM3-1.7B fica muito acima disso. Os ramos (a), (b) e (c) não levariam os modelos da regra para onde não há WebGPU; a fatia sem WebGPU segue com `"unavailable"`.
+
 ## Consequências
 
 - A documentação da biblioteca diz, no README e nos guias, que ela precisa de WebGPU e o que a aplicação deve fazer com `"unavailable"` (como com o `DecisionModel` do Chrome).
