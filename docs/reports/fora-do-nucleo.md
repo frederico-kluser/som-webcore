@@ -32,14 +32,22 @@ O Laya em inglês, as 34 respostas e 50 decisões quentes do corpus em inglês. 
 |---|---|---|---|---|---|
 | Canary 160, Intel UHD | 750 ms / 769,4 MB | **1.110 ms / 107,6 MB** | 1,5× | 80/80, Δp ≤ 2,7e-6 nos dois | [inteiro](../../bench/results/2026-12-01-c07-inteiro-canary-intel.json), [fora](../../bench/results/2026-12-01-c07-fora-do-nucleo-canary-intel.json) |
 | Chrome 158 estável, RTX 4070 | 77 ms / 769,4 MB | **802 ms / 107,6 MB** | 10,4× | 80/80, Δp ≤ 2,4e-6 nos dois | [inteiro](../../bench/results/2026-12-01-c07-inteiro-stable-rtx4070.json), [fora](../../bench/results/2026-12-01-c07-fora-do-nucleo-stable-rtx4070.json) |
-| Chromium 160, emulador Android | 85 ms / 769,4 MB | EMULADOR | | | [inteiro](../../bench/results/2026-12-01-c07-inteiro-emulador-chromium160.json) |
+| Chromium 160, emulador Android | 85 ms / 769,4 MB | **32,8 s / 107,6 MB** | ~385× | 80/80, Δp ≤ 4,2e-6 nos dois | [inteiro](../../bench/results/2026-12-01-c07-inteiro-emulador-chromium160.json), [fora](../../bench/results/2026-12-01-c07-fora-do-nucleo-emulador-chromium160.json) |
 
 - **A leitura custa a mesma coisa em qualquer GPU; o cálculo, não.** Uma decisão em inglês faz em média 2,35 perguntas, e cada pergunta é uma sequência que lê as 28 camadas: ~1,6 GB por decisão. Na Intel UHD, o cálculo é lento (750 ms), e a leitura quase some atrás dele. Na RTX, o cálculo leva 77 ms, e a leitura (~2,2 GB/s) domina **[HIPÓTESE: a vazão sai da diferença das medianas e da média de perguntas]**.
+- **O emulador lê o seu disco a ~50 MB/s** (os ~1,6 GB por decisão em 32,8 s). Ali, a leitura domina tudo. Um celular de verdade lê a sua memória *flash* muito mais rápido. O número do emulador mostra só que o modo funciona lá **[HIPÓTESE sobre os celulares: não medido]**. Fora do núcleo, ele fez 10 decisões quentes; inteiro, 50.
 - **O alvo do prompt** era p50 até 10× o do modelo inteiro **[ALVO]**. Na Intel UHD, ficou em 1,5×; na RTX, em 10,4×. Pela regra máxima, a latência é medida, não portão ([ADR 0011](../adr/0011-regra-maxima-laya-e-lfm3.md)): o critério da ADR 0013 é a correção.
 
 ## 4. Sob o perfil do iPhone emulado
 
-IPHONE
+No Canary (Intel UHD), com o harness emulando a identidade do iPhone (`profile=iphone`: o *user agent* do Safari do iPhone, sem `deviceMemory`, com tela de toque). **Nada foi forçado** **[MEDIDO]**:
+- a regra `ios` da biblioteca deu a faixa de 400 MiB;
+- `"capability"` em inglês escolheu sozinho o Laya em inglês, fora do núcleo, com sequências até 5.830 tokens;
+- pico de GPU de 107,6 MB, dentro dos 1,74 GB do perfil;
+- paridade 80/80, Δp ≤ 2,7e-6;
+- p50 quente de 1,17 s.
+
+Resultado: [`…-c07-fora-do-nucleo-perfil-iphone-canary`](../../bench/results/2026-12-01-c07-fora-do-nucleo-perfil-iphone-canary.json). Antes da `C-07`, o mesmo perfil escolhia o Laya multilíngue ([C-08](faixa-do-aparelho.md)).
 
 ## 5. O que fica para depois
 
