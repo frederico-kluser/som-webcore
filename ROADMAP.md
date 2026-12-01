@@ -67,8 +67,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 96 (48 feitos, 15 descartados) · **arestas:** 159.
-- **Esforço relativo:** 134/268 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 97 (48 feitos, 15 descartados) · **arestas:** 161.
+- **Esforço relativo:** 134/271 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (101 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `A-09` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -1156,6 +1156,20 @@ Atividade A-06 do ROADMAP.md: o formato de pesos v1, especificado, com conversor
 
 **Validação:** RFC-0002 e especificação publicadas · vetores de conformidade publicados · o leitor independente em Python aprova os vetores só com a especificação · 1 h de fuzzing sem exceção não tratada · paridade do motor inalterada com o formato novo.
 
+<!-- prompt:A-12 -->
+#### `A-12` — Perguntas `score` como no Chrome 160.0.8195
+
+```text
+Atividade A-12 do ROADMAP.md: implementar a RFC-0003 (docs/rfcs/0003-score-como-no-chrome-160-8195.md), aceita pelo dono em 2026-12-01.
+1. Confira na fonte o Chromium e o explainer na data do trabalho (decision_model.idl, decision_model.cc, decision_model_schema_compiler.cc). Se mudaram de novo, emende a RFC antes do código.
+2. Em packages/core: uma pergunta score sem options, ou com menos de 2 ou mais de 11, dá TypeError com a mensagem do Chromium, em availability() e create(). O resultado de score traz score = Σ i·pᵢ, com i de 0 a N − 1, e perde expectedScore; os membros do resultado ficam na ordem lexicográfica.
+3. Nos corpora (P-04, marco T, demo, tools/eval-ptbr): opções explícitas onde a escala padrão era usada. O oráculo (tools/reference/) calcula score pela definição nova; regenere as fixtures e confira a paridade de G1 no valor novo.
+4. A suíte de conformidade troca as mensagens de score. Até haver uma captura do Chrome com a regra nova, a fonte é o código do Chromium, rotulada [REPORTADO].
+5. Escreva a nota de migração no changelog: renomeie expectedScore para score, subtraia 1 dos valores da escala "1"–"5" padrão e escreva as opções de toda pergunta score. A mudança quebra a API: antes da 1.0, sobe o minor (oss-version.py next --bump minor, com a justificativa).
+```
+
+**Validação:** mensagens e resultado iguais aos do Chromium 160.0.8195 · corpora, oráculo e fixtures regenerados, com a paridade de G1 · nota de migração no changelog.
+
 <!-- prompt:A-07 -->
 #### `A-07` — Quantização v1
 
@@ -1611,17 +1625,20 @@ flowchart LR
 | `A-09` | **Modelo de ameaças** — **feito em 2026-12-01** ([guia](docs/guides/security.md)): as ameaças, as defesas e as provas; a biblioteca decide sob uma CSP estrita (nada *inline*, sem `eval`, sem WebAssembly) no Vite e no webpack, sem violação, com controles negativos; auditoria das dependências na CI (`npm audit` e `npm audit signatures`; o `cross-spawn` crítico do eslint corrigido); `SECURITY.md` revisto; integridade do modelo, CSP e cadeia de suprimentos | `A-02`, `A-08` | `docs/guides/security.md` | auditoria de dependências npm na CI (lockfile e proveniência); guia de CSP, COOP e COEP; `SECURITY.md` revisto | M | feito |
 | `A-10` | **Relatório alpha** — matriz de compatibilidade e de benchmark | `A-04`, `A-05`, `A-07`, `A-09` | `docs/reports/alpha.md`, `bench/results/` | ≥ 6 combinações de dispositivo e navegador com dados brutos; nenhum bug P0 aberto | M | a fazer |
 | `A-11` | **Armazenamento compartilhado entre sites** — **feito em 2026-12-01, sobre o armazenamento atual** ([relatório](docs/reports/armazenamento-compartilhado.md)): com o *polyfill* no Canary, o segundo site carregou o Laya sem bytes de rede para os pesos e com paridade; pedido do dono ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md)): antes de baixar, procurar os arquivos do modelo pela SHA-256 do catálogo no armazenamento do navegador compartilhado entre sites (Cross-Origin Storage, onde houver); depois de baixar e conferir, gravar lá — o primeiro site que baixa serve os outros | `G1` | busca e gravação na Cross-Origin Storage em `packages/core`; `docs/reports/armazenamento-compartilhado.md` | com o polyfill da Cross-Origin Storage no Chrome Canary, um segundo site, noutra origem, carrega o Laya sem nenhum byte de rede para os pesos; sem a API, o caminho de sempre, sem erro e sem espera; pesos lidos do armazenamento compartilhado conferidos bloco a bloco antes da GPU; nenhum identificador novo exposto entre sites | M | feito |
+| `A-12` | **Perguntas `score` como no Chrome 160.0.8195** — implementar a [RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), aceita em 2026-12-01: uma pergunta `score` exige de 2 a 11 opções, e o resultado traz `score` = Σ i·pᵢ, de 0 a N − 1, no lugar de `expectedScore` | `S-02`, `G1` | validação e resultado em `packages/core`; o oráculo (`tools/reference/`), os corpora e as fixtures; a suíte de conformidade | as mensagens e o resultado iguais aos do Chromium 160.0.8195; os corpora com as opções explícitas; o oráculo e as fixtures regenerados, com a paridade de G1 no valor novo; a nota de migração no changelog | M | a fazer |
 | `G2` | **Portão G2** — pronto para crescer | `A-10` | ADR com a decisão | critérios de [G2](#g2) | — | a fazer |
 
 <!-- dag:begin:M2 -->
 ```mermaid
 flowchart LR
     G1(["G1"]):::ext
+    S02(["S-02"]):::ext
     DA01{"DA-01 · o que fazer onde não há WebGPU?"}:::fork
     A01["A-01 · Ciclo de vida no Worker"]:::done
     A02["A-02 · Cache OPFS e integridade"]:::done
     A06["A-06 · Formato de pesos v1"]:::done
     A11["A-11 · Armazenamento compartilhado entre sites"]:::done
+    A12["A-12 · Perguntas `score` como no Chrome 160.0.8195"]:::todo
     A03["A-03 · Caminho sem WebGPU"]:::off
     A04["A-04 · Recuperação de falhas"]:::done
     A07["A-07 · Quantização v1"]:::todo
@@ -1635,6 +1652,8 @@ flowchart LR
     G1 -.-> A02
     G1 -.-> A06
     G1 -.-> A11
+    S02 -.-> A12
+    G1 -.-> A12
     DA01 --> A03
     A01 --> A04
     A02 --> A04
@@ -1663,7 +1682,7 @@ flowchart LR
 
 **Ondas de execução** (atividades da mesma onda não dependem entre si):
 
-1. `DA-01` · `A-01` · `A-02` · `A-06` · `A-11`
+1. `DA-01` · `A-01` · `A-02` · `A-06` · `A-11` · `A-12`
 2. `A-03` · `A-04` · `A-07`
 3. `A-05` · `A-08`
 4. `A-09`
@@ -1702,7 +1721,7 @@ O desenho dos sinais, do microbenchmark, dos tiers e da política de download e 
 | `B-05` | **Microbenchmark e modelo de custo** — medir a semente e prever a latência de cada degrau | `C-02`, `B-04` | módulo de calibração em `packages/core` | erro de predição do p50 ≤ 30% em ≥ 80% das combinações da matriz; custo total ≤ 300 ms, em tempo ocioso; resultado em cache por dispositivo e versão | M | a fazer |
 | `B-06` | **Catálogo e registro de modelos** — esquema, hospedagem dos artefatos convertidos e política de licenças, com as categorias que a pesquisa encontrou (permissiva; não comercial; termos próprios, como Gemma, LFM e Fastino) | `G2` | `models/catalog.json` com esquema; artefatos publicados | toda entrada com licença SPDX, categoria de uso comercial, revisão de origem, hashes, estado de calibração, idiomas e fonte datada da métrica de qualidade; o filtro padrão só admite licenças permissivas; artefatos servidos com CORS e Range | M | a fazer |
 | `B-07` | **Seletor de degrau e upgrade progressivo** — `preference: "auto"` escolhe o degrau pela sonda, pelo microbenchmark e pelo orçamento do ponto de configuração; semente primeiro, upgrade em segundo plano | `C-08`, `B-05`, `B-06` | seletor em `packages/core`, sem API própria | escolha determinística para as mesmas entradas (tabela de ≥ 30 perfis em teste); nunca excede o orçamento de download; respeita `saveData`; a troca de modelo não perde decisões em curso; a aplicação não chama nada fora da Decisions API | L | a fazer |
-| `B-08` | **API v1 candidata** — RFC-0003: superfície pública compatível com a Decisions API, eventos, erros e lote de perguntas | `B-07`, `S-04` | `docs/rfcs/0003-api-v1.md`, relatório de API | RFC aprovada após 14 dias de comentários; cada divergência em relação ao explainer vigente é justificada; relatório de API versionado; depois disso, mudança incompatível exige nova RFC | M | a fazer |
+| `B-08` | **API v1 candidata** — RFC-0006: superfície pública compatível com a Decisions API, eventos, erros e lote de perguntas | `B-07`, `S-04` | `docs/rfcs/0006-api-v1.md`, relatório de API | RFC aprovada após 14 dias de comentários; cada divergência em relação ao explainer vigente é justificada; relatório de API versionado; depois disso, mudança incompatível exige nova RFC | M | a fazer |
 | `B-09` | **Suíte de conformidade** — vetores neutros de implementação e executor público | `C-02`, `B-08` | `conformance/` | o motor e o baseline ORT passam; tolerâncias documentadas; suíte versionada | M | a fazer |
 | `B-10` | **Documentação e tradução** — site, guia, referência de API e versão em inglês | `B-08` | site de documentação; README revisto | toda API pública tem exemplo executável; links verificados; pt-BR e inglês; nenhum exemplo com API própria (as seções 4.5 e 6.7 do README ainda mostram `SOM.load`) | M | a fazer |
 | `B-11` | **Matriz pública e regressão contínua** — relatórios da comunidade e alarme de regressão | `B-03`, `B-07` | `bench/results/`, painel | ≥ 12 combinações, das quais ≥ 3 móveis; alarme a partir de 10% de regressão no p50 ou na memória de pico | M | a fazer |
