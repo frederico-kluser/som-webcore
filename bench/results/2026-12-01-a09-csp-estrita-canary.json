@@ -1,0 +1,78 @@
+{
+ "kind": "bundlers-run",
+ "schemaVersion": 1,
+ "startedAt": "2026-12-01T12:20:31.580Z",
+ "finishedAt": "2026-12-01T12:20:41.912Z",
+ "flags": [],
+ "budget": {
+  "description": "O JavaScript de cada build dos exemplos, gzip, somando todos os arquivos .js (a página, o worker e os pedaços que só carregam ao decidir). Medido em 2026-12-01 (Vite 82.218 B, webpack 47.553 B, Next 331.697 B, este com o React e o Next); teto ~20% acima.",
+  "vite": {
+   "gzipBytes": 100000
+  },
+  "webpack": {
+   "gzipBytes": 60000
+  },
+  "next": {
+   "gzipBytes": 400000
+  }
+ },
+ "results": [
+  {
+   "bundler": "vite",
+   "ok": true,
+   "browser": "Chrome/160.0.8174.2",
+   "availability": "ready|The model downloads on the first click.",
+   "decision": "decided|refund: false (0.52) · topic: delivery (0.45)",
+   "decisionMs": 1743,
+   "workers": [
+    "som-decisions http://127.0.0.1:56690/assets/worker-B-6k3dCc.js"
+   ],
+   "errors": [],
+   "csp": {
+    "policy": "default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'self' https://frederico-kluser.github.io; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "violations": []
+   },
+   "js": {
+    "files": 8,
+    "gzipBytes": 82218
+   }
+  },
+  {
+   "bundler": "webpack",
+   "ok": true,
+   "browser": "Chrome/160.0.8174.2",
+   "availability": "ready|The model downloads on the first click.",
+   "decision": "decided|refund: false (0.52) · topic: delivery (0.45)",
+   "decisionMs": 1761,
+   "workers": [
+    "som-decisions http://127.0.0.1:55264/som-decisions.7cbe8d45102bcc0c5467.js"
+   ],
+   "errors": [],
+   "csp": {
+    "policy": "default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'self' https://frederico-kluser.github.io; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "violations": []
+   },
+   "js": {
+    "files": 5,
+    "gzipBytes": 47553
+   }
+  },
+  {
+   "bundler": "next",
+   "ok": true,
+   "browser": "Chrome/160.0.8174.2",
+   "availability": "ready|The model downloads on the first click.",
+   "decision": "decided|refund: false (0.52) · topic: delivery (0.45)",
+   "decisionMs": 1857,
+   "workers": [
+    "som-decisions http://127.0.0.1:53316/_next/static/chunks/som-decisions.7ffaf185824b5e27.js"
+   ],
+   "errors": [],
+   "csp": null,
+   "js": {
+    "files": 24,
+    "gzipBytes": 331697
+   }
+  }
+ ]
+}

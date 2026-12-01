@@ -59,6 +59,15 @@ jobs:
       - name: Unit tests (Node, CPU)
         run: npm test
 
+      # The dependency audit (A-09, docs/guides/security.md): no high or critical advisory in the
+      # tree the packages and their tooling install, and the registry signatures and provenance
+      # attestations of what was installed. Once per run: the advisories do not depend on the OS.
+      - name: Dependency audit
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          npm audit --audit-level=high
+          npm audit signatures
+
       - name: Benchmark reports against the schema
         run: npm run validate:reports
 
