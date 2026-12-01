@@ -62,6 +62,40 @@ O catálogo tem um modelo só: o **Laya multilíngue** ([ADR 0014](../../docs/ad
 
 ## Configuração
 
+## Progresso do download
+
+Dois métodos além da Decisions API ([RFC-0006](../../docs/rfcs/0006-progresso-do-download.md), seção 9 da [superfície normativa](../../docs/spec/decisions-api-surface.md#9-extensões-da-biblioteca-aceitas-por-rfc)): um devolve o retrato do download a qualquer momento, o outro o amostra a cada intervalo. São exportações do módulo — nada entra no `DecisionModel` global — e funcionam também numa página que usa o `DecisionModel` nativo, pelo `monitor`.
+
+```js
+import { downloadProgress, watchDownloadProgress, observeDownload } from '@som-web/core';
+
+// O retrato: estado, fração, bytes, velocidade e tempo restante enquanto baixa.
+const status = await downloadProgress({ expectedInputs: [{ type: 'text', languages: ['pt'] }] });
+if (status.state === 'complete') console.log('modelo pronto');
+else if (status.state === 'none') console.log('o modelo baixa no primeiro clique');
+else console.log(`${Math.round(status.fraction * 100)}% — ${status.bytes.loaded} de ${status.bytes.total} bytes`);
+
+// A observação a cada intervalo (padrão 250 ms; mínimo 100 ms); a função devolvida para.
+const stop = watchDownloadProgress((p) => console.log(p.fraction), { intervalMs: 250 });
+stop();
+
+// Numa página com o DecisionModel nativo, o monitor do navegador alimenta as duas:
+const model = await DecisionModel.create({ questions, monitor: observeDownload });
+```
+
+| Campo | O que é |
+|---|---|
+| `state` | `"none"` (sem download), `"downloading"`, `"complete"` ou `"error"` |
+| `fraction` | bytes gravados ÷ total do catálogo; 1 quando completo; no caminho nativo, a fração do `monitor` |
+| `bytes` | `{ loaded, total }`; `null` com a API nativa, cujo `monitor` não diz bytes |
+| `model` | id do modelo do catálogo; `null` sem download e sem modelo guardado |
+| `bytesPerSecond`, `remainingMs` | só enquanto baixa com bytes conhecidos |
+| `error` | só no estado `"error"`: o nome do erro, nunca a mensagem |
+
+Consultar nunca baixa nada, nunca pede gesto do usuário e nunca gasta a cota de consultas ao armazenamento compartilhado; `watchDownloadProgress` não deixa *timer* vivo depois de parar (fim, erro, `signal`, `pagehide` ou a função devolvida).
+
+## Configuração
+
 `configure()` (fora da Decisions API, uma vez, antes do primeiro `create()`):
 
 | Chave | Padrão | O que faz |
