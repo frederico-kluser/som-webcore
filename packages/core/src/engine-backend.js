@@ -10,7 +10,9 @@
 // while this page downloads it; else "downloadable".
 
 import { gpuGone } from './gpu-errors.js';
-import { loadCatalog, pickTier } from './catalog.js';
+import { deviceBand } from './band.js';
+import { bandTokens, loadCatalog, pickTier } from './catalog.js';
+import { getConfig } from './config.js';
 
 /** @typedef {import('./catalog.js').CatalogModel} CatalogModel */
 
@@ -104,6 +106,20 @@ export function createEngineBackend(options = {}) {
   let lastTier = null;
   /** Workers replaced after the GPU went away under them (A-04). */
   let workerResets = 0;
+  /** The device's memory band and how it was decided (C-08). @type {{ bytes: number, rule: string } | null} */
+  let lastBand = null;
+  /** The cap on one sequence the band gave each loaded tier (C-08). @type {Record<string, number>} */
+  const tokenCaps = {};
+  /**
+   * The band: the application's, or the device's, decided without allocating (band.js). And whether a
+   * large embedding table stays off the GPU: it does where the weights live in the OPFS (C-03).
+   * @param {Readonly<import('../types/config.js').DecisionModelLibraryConfig>} config
+   */
+  const bandOf = (config) => {
+    lastBand = config.memoryBudgetBytes ? { bytes: config.memoryBudgetBytes, rule: 'config' } : deviceBand();
+    const storage = /** @type {any} */ (globalThis.navigator)?.storage;
+    return { band: lastBand, offGpuTable: typeof storage?.getDirectory === 'function' };
+  };
 
   async function pageHost() {
     if (options.hostFactory) return options.hostFactory();
@@ -232,7 +248,7 @@ export function createEngineBackend(options = {}) {
       const resources = got?.where === 'worker' && got.host.resources ? await got.host.resources() : [];
       const store = got?.host.storeStats ? await got.host.storeStats() : null;
       const counters = { ...(got?.host.counters ? await got.host.counters() : {}), workerResets };
-      return { where: got?.where ?? null, tier: lastTier, stats, gpuLiveBytes, store, counters, resources };
+      return { where: got?.where ?? null, tier: lastTier, band: lastBand ? { ...lastBand, tokens: { ...tokenCaps } } : null, stats, gpuLiveBytes, store, counters, resources };
     },
 
     /** @param {import('../types/backend.js').SelectRequest} request */
@@ -244,6 +260,7 @@ export function createEngineBackend(options = {}) {
       } catch {
         return unavailable;
       }
+      const { band, offGpuTable } = bandOf(request.config);
       const m = pickTier(models, {
         preference: request.preference,
         languages: request.languages,
@@ -251,6 +268,8 @@ export function createEngineBackend(options = {}) {
         licenses: request.config.licenses ?? ['permissive'],
         downloadBudgetBytes: request.config.downloadBudgetBytes,
         exclude: request.exclude,
+        bandBytes: band.bytes,
+        offGpuTable,
       });
       if (!m) return unavailable;
       const got = await getHost();
@@ -263,7 +282,12 @@ export function createEngineBackend(options = {}) {
     async load({ tier, onProgress }) {
       let got = await getHost();
       if (!got) throw Object.assign(new Error('The model is not available on this device.'), { name: 'NotSupportedError' });
-      const m = await modelOf(tier);
+      const chosen = await modelOf(tier);
+      // One sequence is capped where the band leaves room (C-08): the arena never takes the model past it.
+      const { band, offGpuTable } = bandOf(getConfig());
+      const cap = bandTokens(chosen, band.bytes, offGpuTable);
+      const m = cap === null ? chosen : { ...chosen, bandTokens: cap };
+      if (cap !== null) tokenCaps[tier] = Math.min(cap, chosen.maxTokens);
       loading.add(tier);
       try {
         try {

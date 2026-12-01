@@ -56,6 +56,8 @@ const models = source.models.map((/** @type {any} */ m) => {
       license: { spdx: m.license.spdx, category: m.license.category },
       maxTokens: m.architecture.maxTokens,
       rank: m.architecture.parameters,
+      // What the model holds on the GPU (C-08): the library checks it against the device's band.
+      ...(m.memory?.variants?.original ? { memory: m.memory.variants.original } : {}),
       files: {
         config: pinned(`${folder}encoder/config.json`, from),
         agentConfig: pinned(`${folder}rl_agent_config.json`, from),
@@ -79,6 +81,7 @@ const models = source.models.map((/** @type {any} */ m) => {
     license: { spdx: m.license.spdx, category: m.license.category },
     maxTokens: m.architecture.maxTokens,
     rank: m.architecture.parameters,
+    ...(m.memory?.variants?.[variant] ? { memory: m.memory.variants[variant] } : {}),
     files: {
       config: pinned('config.json'),
       tokenizer: pinned('tokenizer.json'),

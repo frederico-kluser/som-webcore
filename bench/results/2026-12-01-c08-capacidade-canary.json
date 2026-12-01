@@ -1,0 +1,5151 @@
+{
+  "kind": "som-bench-report",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-01T11:23:12.132Z",
+  "page": "http://localhost:8392/harness/?engine=core-som&languages=en&schemas=en-&warmup=3&warm=30&sessions=1&sessionDecisions=3&frames=0&preference=capability&name=2026-12-01-c08-capacidade-canary",
+  "config": {
+    "engine": "core-som",
+    "model": "ts-ettin-17m",
+    "variant": null,
+    "threads": 1,
+    "optimization": null,
+    "preference": "capability",
+    "languages": [
+      "en"
+    ],
+    "schemas": [
+      "en-"
+    ],
+    "warmup": 3,
+    "warm": 30,
+    "sessions": 1,
+    "sessionDecisions": 3,
+    "rounds": 1,
+    "round": 1,
+    "frames": false,
+    "profile": null,
+    "snapshotEvery": 0,
+    "sessionTimeoutMs": 120000
+  },
+  "status": "ok",
+  "failures": [],
+  "timings": {
+    "createMs": [
+      {
+        "schema": "en-support",
+        "ms": 1289.300000011921
+      },
+      {
+        "schema": "en-hotel",
+        "ms": 9.099999994039536
+      },
+      {
+        "schema": "en-command",
+        "ms": 4.299999982118607
+      },
+      {
+        "schema": "en-draft",
+        "ms": 4.200000017881393
+      },
+      {
+        "schema": "en-field",
+        "ms": 4.199999988079071
+      },
+      {
+        "schema": "en-review",
+        "ms": 4.4000000059604645
+      },
+      {
+        "schema": "en-moderation",
+        "ms": 3.800000011920929
+      }
+    ],
+    "firstDecisionMs": 3896
+  },
+  "latency": {
+    "firstPass": {
+      "n": 34,
+      "p50": 763.25,
+      "p95": 2598.5950000002954,
+      "p99": 3556.5070000079277,
+      "mean": 868.7176470589989,
+      "min": 356.40000000596046,
+      "max": 3619.9000000059605
+    },
+    "warm": {
+      "n": 30,
+      "p50": 773.75,
+      "p95": 2384.0150000065505,
+      "p99": 3560.7470000034573,
+      "mean": 883.2833333363136,
+      "min": 354.39999997615814,
+      "max": 3632,
+      "samplesMs": [
+        744,
+        926.1000000238419,
+        776.8999999761581,
+        770.6000000238419,
+        961.0999999940395,
+        3386.300000011921,
+        895.3000000119209,
+        895,
+        904.1999999880791,
+        899.5,
+        933.2000000178814,
+        362.30000001192093,
+        356.40000000596046,
+        356.7999999821186,
+        364.59999999403954,
+        383.7000000178814,
+        636.4000000059605,
+        1159,
+        1124.2000000178814,
+        903.2999999821186,
+        592.3000000119209,
+        362.19999998807907,
+        357,
+        356.10000002384186,
+        354.39999997615814,
+        749.2999999821186,
+        751.7000000178814,
+        784.3000000119209,
+        820.3000000119209,
+        3632
+      ]
+    }
+  },
+  "frames": null,
+  "memory": [
+    {
+      "label": "start",
+      "t": 404.40000000596046,
+      "jsHeapUsed": 1578442,
+      "gpuLiveBytes": 0,
+      "buffersCreated": null,
+      "bindGroupsCreated": null
+    },
+    {
+      "label": "after-create",
+      "t": 1743.800000011921,
+      "jsHeapUsed": 2042581,
+      "gpuLiveBytes": 769373568,
+      "buffersCreated": 27,
+      "bindGroupsCreated": 271
+    },
+    {
+      "label": "after-warm",
+      "t": 60291.80000001192,
+      "jsHeapUsed": 1960789,
+      "gpuLiveBytes": 769373568,
+      "buffersCreated": 27,
+      "bindGroupsCreated": 271
+    },
+    {
+      "label": "end",
+      "t": 65404.80000001192,
+      "jsHeapUsed": 2162378,
+      "gpuLiveBytes": 0,
+      "buffersCreated": null,
+      "bindGroupsCreated": null
+    }
+  ],
+  "sessions": {
+    "attempted": 1,
+    "completed": 1,
+    "firstFailure": null,
+    "msPerSession": {
+      "n": 1,
+      "p50": 5110.0999999940395,
+      "p95": 5110.0999999940395,
+      "p99": 5110.0999999940395,
+      "mean": 5110.0999999940395,
+      "min": 5110.0999999940395,
+      "max": 5110.0999999940395
+    }
+  },
+  "answers": [
+    {
+      "item": "en-01",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 2152.0999999940395,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.7642067074775696,
+          "id": "wants_refund",
+          "label": "true",
+          "probabilities": {
+            "true": 0.7642067074775696,
+            "false": 0.23579326272010803
+          }
+        },
+        "topic": {
+          "confidence": 0.9770537614822388,
+          "id": "topic",
+          "label": "billing",
+          "probabilities": {
+            "billing": 0.9770537614822388,
+            "delivery": 0.006755237001925707,
+            "account": 0.007089442573487759,
+            "other": 0.009101576171815395
+          }
+        },
+        "urgency": {
+          "confidence": 0.6799657344818115,
+          "expectedScore": 1.427996277809143,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.6799657344818115,
+            "2": 0.2670239806175232,
+            "3": 0.020526209846138954,
+            "4": 0.010016338899731636,
+            "5": 0.022467704489827156
+          }
+        }
+      }
+    },
+    {
+      "item": "en-02",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 904.0999999940395,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.9842405319213867,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.01575944758951664,
+            "false": 0.9842405319213867
+          }
+        },
+        "topic": {
+          "confidence": 0.9770325422286987,
+          "id": "topic",
+          "label": "delivery",
+          "probabilities": {
+            "billing": 0.004688090644776821,
+            "delivery": 0.9770325422286987,
+            "account": 0.004683361854404211,
+            "other": 0.013596020638942719
+          }
+        },
+        "urgency": {
+          "confidence": 0.4383094608783722,
+          "expectedScore": 1.8079780340194702,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.4383094608783722,
+            "2": 0.3944838047027588,
+            "3": 0.11213493347167969,
+            "4": 0.03106280229985714,
+            "5": 0.024008983746170998
+          }
+        }
+      }
+    },
+    {
+      "item": "en-03",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 814.0999999940395,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.8590818047523499,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.14091818034648895,
+            "false": 0.8590818047523499
+          }
+        },
+        "topic": {
+          "confidence": 0.9811705350875854,
+          "id": "topic",
+          "label": "account",
+          "probabilities": {
+            "billing": 0.005958465859293938,
+            "delivery": 0.005498959217220545,
+            "account": 0.9811705350875854,
+            "other": 0.007372042164206505
+          }
+        },
+        "urgency": {
+          "confidence": 0.765544593334198,
+          "expectedScore": 1.299630045890808,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.765544593334198,
+            "2": 0.19303858280181885,
+            "3": 0.024516120553016663,
+            "4": 0.010043470188975334,
+            "5": 0.006857214495539665
+          }
+        }
+      }
+    },
+    {
+      "item": "en-04",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 813.0999999940395,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.8968009352684021,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.1031990721821785,
+            "false": 0.8968009352684021
+          }
+        },
+        "topic": {
+          "confidence": 0.5038021206855774,
+          "id": "topic",
+          "label": "other",
+          "probabilities": {
+            "billing": 0.17763221263885498,
+            "delivery": 0.16478833556175232,
+            "account": 0.1537773609161377,
+            "other": 0.5038021206855774
+          }
+        },
+        "urgency": {
+          "confidence": 0.6867414116859436,
+          "expectedScore": 1.4492063522338867,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.6867414116859436,
+            "2": 0.24405696988105774,
+            "3": 0.02835914120078087,
+            "4": 0.01493888907134533,
+            "5": 0.02590361051261425
+          }
+        }
+      }
+    },
+    {
+      "item": "en-05",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 951.1000000238419,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.9402157068252563,
+          "id": "wants_refund",
+          "label": "true",
+          "probabilities": {
+            "true": 0.9402157068252563,
+            "false": 0.05978431925177574
+          }
+        },
+        "topic": {
+          "confidence": 0.38053372502326965,
+          "id": "topic",
+          "label": "delivery",
+          "probabilities": {
+            "billing": 0.1767873913049698,
+            "delivery": 0.38053372502326965,
+            "account": 0.08385255187749863,
+            "other": 0.35882633924484253
+          }
+        },
+        "urgency": {
+          "confidence": 0.7513810396194458,
+          "expectedScore": 1.3052818775177002,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.7513810396194458,
+            "2": 0.21427664160728455,
+            "3": 0.018575748428702354,
+            "4": 0.009212611243128777,
+            "5": 0.006553988438099623
+          }
+        }
+      }
+    },
+    {
+      "item": "en-06",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 3427.800000011921,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.638533353805542,
+          "id": "wants_refund",
+          "label": "true",
+          "probabilities": {
+            "true": 0.638533353805542,
+            "false": 0.361466646194458
+          }
+        },
+        "topic": {
+          "confidence": 0.7991389036178589,
+          "id": "topic",
+          "label": "billing",
+          "probabilities": {
+            "billing": 0.7991389036178589,
+            "delivery": 0.1814815253019333,
+            "account": 0.007716218940913677,
+            "other": 0.011663359589874744
+          }
+        },
+        "urgency": {
+          "confidence": 0.565586507320404,
+          "expectedScore": 2.2044906616210938,
+          "id": "urgency",
+          "label": "2",
+          "probabilities": {
+            "1": 0.17318430542945862,
+            "2": 0.565586507320404,
+            "3": 0.18537499010562897,
+            "4": 0.03526264429092407,
+            "5": 0.040591541677713394
+          }
+        }
+      }
+    },
+    {
+      "item": "en-07",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 899.5999999940395,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.5752578973770142,
+          "id": "pet_friendly",
+          "label": "true",
+          "probabilities": {
+            "true": 0.5752578973770142,
+            "false": 0.42474210262298584
+          }
+        },
+        "property_type": {
+          "confidence": 0.9681539535522461,
+          "id": "property_type",
+          "label": "hotel",
+          "probabilities": {
+            "hotel": 0.9681539535522461,
+            "rental": 0.004373537376523018,
+            "hostel": 0.005303746555000544,
+            "any": 0.022168759256601334
+          }
+        },
+        "price_tier": {
+          "confidence": 0.6134132742881775,
+          "expectedScore": 1.4166356325149536,
+          "id": "price_tier",
+          "label": "1",
+          "probabilities": {
+            "1": 0.6134132742881775,
+            "2": 0.3655952215194702,
+            "3": 0.011934035457670689,
+            "4": 0.009057462215423584
+          }
+        }
+      }
+    },
+    {
+      "item": "en-08",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 897.9000000059605,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.876800537109375,
+          "id": "pet_friendly",
+          "label": "false",
+          "probabilities": {
+            "true": 0.12319944053888321,
+            "false": 0.876800537109375
+          }
+        },
+        "property_type": {
+          "confidence": 0.9704740643501282,
+          "id": "property_type",
+          "label": "hotel",
+          "probabilities": {
+            "hotel": 0.9704740643501282,
+            "rental": 0.005955125670880079,
+            "hostel": 0.00454486720263958,
+            "any": 0.019025953486561775
+          }
+        },
+        "price_tier": {
+          "confidence": 0.4842486083507538,
+          "expectedScore": 3.168335437774658,
+          "id": "price_tier",
+          "label": "4",
+          "probabilities": {
+            "1": 0.010586759075522423,
+            "2": 0.29473966360092163,
+            "3": 0.21042495965957642,
+            "4": 0.4842486083507538
+          }
+        }
+      }
+    },
+    {
+      "item": "en-09",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 890,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.9205828905105591,
+          "id": "pet_friendly",
+          "label": "false",
+          "probabilities": {
+            "true": 0.07941708713769913,
+            "false": 0.9205828905105591
+          }
+        },
+        "property_type": {
+          "confidence": 0.8673023581504822,
+          "id": "property_type",
+          "label": "hostel",
+          "probabilities": {
+            "hotel": 0.02332610823214054,
+            "rental": 0.034628406167030334,
+            "hostel": 0.8673023581504822,
+            "any": 0.0747431218624115
+          }
+        },
+        "price_tier": {
+          "confidence": 0.6422265768051147,
+          "expectedScore": 1.3876787424087524,
+          "id": "price_tier",
+          "label": "1",
+          "probabilities": {
+            "1": 0.6422265768051147,
+            "2": 0.33528080582618713,
+            "3": 0.015079882927238941,
+            "4": 0.007412733510136604
+          }
+        }
+      }
+    },
+    {
+      "item": "en-10",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 897.5,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.868939220905304,
+          "id": "pet_friendly",
+          "label": "true",
+          "probabilities": {
+            "true": 0.868939220905304,
+            "false": 0.13106077909469604
+          }
+        },
+        "property_type": {
+          "confidence": 0.8149349689483643,
+          "id": "property_type",
+          "label": "rental",
+          "probabilities": {
+            "hotel": 0.03017207235097885,
+            "rental": 0.8149349689483643,
+            "hostel": 0.0429702065885067,
+            "any": 0.11192277073860168
+          }
+        },
+        "price_tier": {
+          "confidence": 0.638949990272522,
+          "expectedScore": 2.3851263523101807,
+          "id": "price_tier",
+          "label": "2",
+          "probabilities": {
+            "1": 0.03979692980647087,
+            "2": 0.638949990272522,
+            "3": 0.21758294105529785,
+            "4": 0.1036701500415802
+          }
+        }
+      }
+    },
+    {
+      "item": "en-11",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 948.0999999940395,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.901317298412323,
+          "id": "pet_friendly",
+          "label": "false",
+          "probabilities": {
+            "true": 0.0986827090382576,
+            "false": 0.901317298412323
+          }
+        },
+        "property_type": {
+          "confidence": 0.6928893327713013,
+          "id": "property_type",
+          "label": "hotel",
+          "probabilities": {
+            "hotel": 0.6928893327713013,
+            "rental": 0.05998556315898895,
+            "hostel": 0.07221785932779312,
+            "any": 0.17490723729133606
+          }
+        },
+        "price_tier": {
+          "confidence": 0.7179440259933472,
+          "expectedScore": 2.1733734607696533,
+          "id": "price_tier",
+          "label": "2",
+          "probabilities": {
+            "1": 0.09642001241445541,
+            "2": 0.7179440259933472,
+            "3": 0.10147836804389954,
+            "4": 0.08415760099887848
+          }
+        }
+      }
+    },
+    {
+      "item": "en-12",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 365.19999998807907,
+      "result": {
+        "command": {
+          "confidence": 0.25594672560691833,
+          "id": "command",
+          "label": "archive_doc",
+          "probabilities": {
+            "export_pdf": 0.12579819560050964,
+            "share_link": 0.14740070700645447,
+            "archive_doc": 0.25594672560691833,
+            "rename_doc": 0.13929471373558044,
+            "print_doc": 0.09498316794633865,
+            "undo_change": 0.23657649755477905
+          }
+        }
+      }
+    },
+    {
+      "item": "en-13",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 358.40000000596046,
+      "result": {
+        "command": {
+          "confidence": 0.9020655751228333,
+          "id": "command",
+          "label": "export_pdf",
+          "probabilities": {
+            "export_pdf": 0.9020655751228333,
+            "share_link": 0.017547154799103737,
+            "archive_doc": 0.021277131512761116,
+            "rename_doc": 0.014934350736439228,
+            "print_doc": 0.023775191977620125,
+            "undo_change": 0.02040061354637146
+          }
+        }
+      }
+    },
+    {
+      "item": "en-14",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 413.09999999403954,
+      "result": {
+        "command": {
+          "confidence": 0.9617610573768616,
+          "id": "command",
+          "label": "undo_change",
+          "probabilities": {
+            "export_pdf": 0.005037103313952684,
+            "share_link": 0.004808183293789625,
+            "archive_doc": 0.017551742494106293,
+            "rename_doc": 0.00612255185842514,
+            "print_doc": 0.004719385877251625,
+            "undo_change": 0.9617610573768616
+          }
+        }
+      }
+    },
+    {
+      "item": "en-15",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 362.40000000596046,
+      "result": {
+        "command": {
+          "confidence": 0.9878610968589783,
+          "id": "command",
+          "label": "rename_doc",
+          "probabilities": {
+            "export_pdf": 0.001425187918357551,
+            "share_link": 0.00168047531042248,
+            "archive_doc": 0.0038344678469002247,
+            "rename_doc": 0.9878610968589783,
+            "print_doc": 0.0017239557346329093,
+            "undo_change": 0.0034748027101159096
+          }
+        }
+      }
+    },
+    {
+      "item": "en-16",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 371.40000000596046,
+      "result": {
+        "command": {
+          "confidence": 0.9827193021774292,
+          "id": "command",
+          "label": "archive_doc",
+          "probabilities": {
+            "export_pdf": 0.003025602549314499,
+            "share_link": 0.002965034916996956,
+            "archive_doc": 0.9827193021774292,
+            "rename_doc": 0.003805876011028886,
+            "print_doc": 0.003101129550486803,
+            "undo_change": 0.0043830303475260735
+          }
+        }
+      }
+    },
+    {
+      "item": "en-17",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 613.5,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.5238041877746582,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4761958122253418,
+            "false": 0.5238041877746582
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.9864153265953064,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.013584692031145096,
+            "false": 0.9864153265953064
+          }
+        },
+        "clarity": {
+          "confidence": 0.6526975631713867,
+          "expectedScore": 1.5121667385101318,
+          "id": "clarity",
+          "label": "poor",
+          "probabilities": {
+            "poor": 0.6526975631713867,
+            "fair": 0.2198765128850937,
+            "good": 0.08998746424913406,
+            "excellent": 0.037438444793224335
+          }
+        }
+      }
+    },
+    {
+      "item": "en-18",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 1113.7000000178814,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.8182971477508545,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.1817028522491455,
+            "false": 0.8182971477508545
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.9950235486030579,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.0049764676950871944,
+            "false": 0.9950235486030579
+          }
+        },
+        "clarity": {
+          "confidence": 0.4951542317867279,
+          "expectedScore": 1.7124994993209839,
+          "id": "clarity",
+          "label": "poor",
+          "probabilities": {
+            "poor": 0.4951542317867279,
+            "fair": 0.34159553050994873,
+            "good": 0.11884671449661255,
+            "excellent": 0.04440350830554962
+          }
+        }
+      }
+    },
+    {
+      "item": "en-19",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 1120,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.7079511880874634,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.292048841714859,
+            "false": 0.7079511880874634
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.7491116523742676,
+          "id": "contains_pii",
+          "label": "true",
+          "probabilities": {
+            "true": 0.7491116523742676,
+            "false": 0.2508883476257324
+          }
+        },
+        "clarity": {
+          "confidence": 0.4097370207309723,
+          "expectedScore": 2.1751837730407715,
+          "id": "clarity",
+          "label": "fair",
+          "probabilities": {
+            "poor": 0.25307539105415344,
+            "fair": 0.4097370207309723,
+            "good": 0.24611596763134003,
+            "excellent": 0.09107163548469543
+          }
+        }
+      }
+    },
+    {
+      "item": "en-20",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 908.5,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.6465327143669128,
+          "id": "has_repro_steps",
+          "label": "true",
+          "probabilities": {
+            "true": 0.6465327143669128,
+            "false": 0.35346731543540955
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.8901235461235046,
+          "id": "contains_pii",
+          "label": "true",
+          "probabilities": {
+            "true": 0.8901235461235046,
+            "false": 0.10987644642591476
+          }
+        },
+        "clarity": {
+          "confidence": 0.8938823342323303,
+          "expectedScore": 1.1823952198028564,
+          "id": "clarity",
+          "label": "poor",
+          "probabilities": {
+            "poor": 0.8938823342323303,
+            "fair": 0.050762757658958435,
+            "good": 0.03443222492933273,
+            "excellent": 0.02092265896499157
+          }
+        }
+      }
+    },
+    {
+      "item": "en-21",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 593.5,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.8484764695167542,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.15152354538440704,
+            "false": 0.8484764695167542
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.9843807816505432,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.015619241632521152,
+            "false": 0.9843807816505432
+          }
+        },
+        "clarity": {
+          "confidence": 0.6419797539710999,
+          "expectedScore": 2.106898069381714,
+          "id": "clarity",
+          "label": "fair",
+          "probabilities": {
+            "poor": 0.15350623428821564,
+            "fair": 0.6419797539710999,
+            "good": 0.14862364530563354,
+            "excellent": 0.05589035153388977
+          }
+        }
+      }
+    },
+    {
+      "item": "en-22",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 359.59999999403954,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.9999502301216125,
+          "id": "field_purpose",
+          "label": "one_time_code",
+          "probabilities": {
+            "account": 0.000008216230526159052,
+            "sign_in": 0.000010624161404848564,
+            "sign_up": 0.000011090255611634348,
+            "one_time_code": 0.9999502301216125,
+            "other": 0.000019846236682496965
+          }
+        }
+      }
+    },
+    {
+      "item": "en-23",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 356.69999998807907,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.9249991774559021,
+          "id": "field_purpose",
+          "label": "account",
+          "probabilities": {
+            "account": 0.9249991774559021,
+            "sign_in": 0.02397344261407852,
+            "sign_up": 0.022147629410028458,
+            "one_time_code": 0.012238306924700737,
+            "other": 0.016641447320580482
+          }
+        }
+      }
+    },
+    {
+      "item": "en-24",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 356.40000000596046,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.9375873804092407,
+          "id": "field_purpose",
+          "label": "sign_up",
+          "probabilities": {
+            "account": 0.006357911974191666,
+            "sign_in": 0.023074710741639137,
+            "sign_up": 0.9375873804092407,
+            "one_time_code": 0.008256434462964535,
+            "other": 0.02472357079386711
+          }
+        }
+      }
+    },
+    {
+      "item": "en-25",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 358.5,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.9448081254959106,
+          "id": "field_purpose",
+          "label": "other",
+          "probabilities": {
+            "account": 0.008973249234259129,
+            "sign_in": 0.018831511959433556,
+            "sign_up": 0.020411798730492592,
+            "one_time_code": 0.0069753248244524,
+            "other": 0.9448081254959106
+          }
+        }
+      }
+    },
+    {
+      "item": "en-26",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 750.4000000059605,
+      "result": {
+        "sentiment": {
+          "confidence": 0.8910427689552307,
+          "id": "sentiment",
+          "label": "positive",
+          "probabilities": {
+            "negative": 0.009405978955328465,
+            "neutral": 0.09955127537250519,
+            "positive": 0.8910427689552307
+          }
+        },
+        "aspect": {
+          "confidence": 0.3042670786380768,
+          "id": "aspect",
+          "label": "price",
+          "probabilities": {
+            "price": 0.3042670786380768,
+            "quality": 0.10495927184820175,
+            "delivery": 0.03778332471847534,
+            "support": 0.1075236052274704,
+            "design": 0.04096313938498497,
+            "durability": 0.192203089594841,
+            "ease_of_use": 0.14448527991771698,
+            "other": 0.06781523674726486
+          }
+        },
+        "rating": {
+          "confidence": 0.40533357858657837,
+          "expectedScore": 2.50703501701355,
+          "id": "rating",
+          "label": "1",
+          "probabilities": {
+            "1": 0.40533357858657837,
+            "2": 0.18574818968772888,
+            "3": 0.10913717746734619,
+            "4": 0.09611176699399948,
+            "5": 0.20366927981376648
+          }
+        }
+      }
+    },
+    {
+      "item": "en-27",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 755.5,
+      "result": {
+        "sentiment": {
+          "confidence": 0.9901527762413025,
+          "id": "sentiment",
+          "label": "negative",
+          "probabilities": {
+            "negative": 0.9901527762413025,
+            "neutral": 0.00717537198215723,
+            "positive": 0.0026718536391854286
+          }
+        },
+        "aspect": {
+          "confidence": 0.45169898867607117,
+          "id": "aspect",
+          "label": "support",
+          "probabilities": {
+            "price": 0.011432149447500706,
+            "quality": 0.04307300224900246,
+            "delivery": 0.024982482194900513,
+            "support": 0.45169898867607117,
+            "design": 0.01836284063756466,
+            "durability": 0.36401495337486267,
+            "ease_of_use": 0.048148468136787415,
+            "other": 0.038287121802568436
+          }
+        },
+        "rating": {
+          "confidence": 0.9570639133453369,
+          "expectedScore": 1.0545551776885986,
+          "id": "rating",
+          "label": "1",
+          "probabilities": {
+            "1": 0.9570639133453369,
+            "2": 0.035805802792310715,
+            "3": 0.004013132303953171,
+            "4": 0.0017454952467232943,
+            "5": 0.001371643040329218
+          }
+        }
+      }
+    },
+    {
+      "item": "en-28",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 771,
+      "result": {
+        "sentiment": {
+          "confidence": 0.83919358253479,
+          "id": "sentiment",
+          "label": "neutral",
+          "probabilities": {
+            "negative": 0.03051834926009178,
+            "neutral": 0.83919358253479,
+            "positive": 0.1302880495786667
+          }
+        },
+        "aspect": {
+          "confidence": 0.23184941709041595,
+          "id": "aspect",
+          "label": "design",
+          "probabilities": {
+            "price": 0.05202498286962509,
+            "quality": 0.17568598687648773,
+            "delivery": 0.060491353273391724,
+            "support": 0.06439585238695145,
+            "design": 0.23184941709041595,
+            "durability": 0.1557515561580658,
+            "ease_of_use": 0.07295455038547516,
+            "other": 0.1868463158607483
+          }
+        },
+        "rating": {
+          "confidence": 0.5649046301841736,
+          "expectedScore": 2.3299906253814697,
+          "id": "rating",
+          "label": "2",
+          "probabilities": {
+            "1": 0.10542921721935272,
+            "2": 0.5649046301841736,
+            "3": 0.25341272354125977,
+            "4": 0.04675314575433731,
+            "5": 0.029500294476747513
+          }
+        }
+      }
+    },
+    {
+      "item": "en-29",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 772.5,
+      "result": {
+        "sentiment": {
+          "confidence": 0.9052056074142456,
+          "id": "sentiment",
+          "label": "positive",
+          "probabilities": {
+            "negative": 0.005883951671421528,
+            "neutral": 0.08891040831804276,
+            "positive": 0.9052056074142456
+          }
+        },
+        "aspect": {
+          "confidence": 0.8581678867340088,
+          "id": "aspect",
+          "label": "ease_of_use",
+          "probabilities": {
+            "price": 0.006650323513895273,
+            "quality": 0.028482280671596527,
+            "delivery": 0.009496474638581276,
+            "support": 0.03497132658958435,
+            "design": 0.016504745930433273,
+            "durability": 0.02938447892665863,
+            "ease_of_use": 0.8581678867340088,
+            "other": 0.016342489048838615
+          }
+        },
+        "rating": {
+          "confidence": 0.30688565969467163,
+          "expectedScore": 2.6216161251068115,
+          "id": "rating",
+          "label": "3",
+          "probabilities": {
+            "1": 0.2107124775648117,
+            "2": 0.2587253153324127,
+            "3": 0.30688565969467163,
+            "4": 0.14558668434619904,
+            "5": 0.07808984816074371
+          }
+        }
+      }
+    },
+    {
+      "item": "en-30",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 3619.9000000059605,
+      "result": {
+        "sentiment": {
+          "confidence": 0.6954420804977417,
+          "id": "sentiment",
+          "label": "neutral",
+          "probabilities": {
+            "negative": 0.10486848652362823,
+            "neutral": 0.6954420804977417,
+            "positive": 0.19968944787979126
+          }
+        },
+        "aspect": {
+          "confidence": 0.5627591013908386,
+          "id": "aspect",
+          "label": "durability",
+          "probabilities": {
+            "price": 0.06352845579385757,
+            "quality": 0.22280681133270264,
+            "delivery": 0.015447021462023258,
+            "support": 0.02906864881515503,
+            "design": 0.028189197182655334,
+            "durability": 0.5627591013908386,
+            "ease_of_use": 0.05772899091243744,
+            "other": 0.02047175168991089
+          }
+        },
+        "rating": {
+          "confidence": 0.4692632555961609,
+          "expectedScore": 2.491971969604492,
+          "id": "rating",
+          "label": "2",
+          "probabilities": {
+            "1": 0.048922549933195114,
+            "2": 0.4692632555961609,
+            "3": 0.43128299713134766,
+            "4": 0.04198206961154938,
+            "5": 0.008549125865101814
+          }
+        }
+      }
+    },
+    {
+      "item": "en-31",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 426.80000001192093,
+      "result": {
+        "action": {
+          "confidence": 0.5365591049194336,
+          "id": "action",
+          "label": "allow",
+          "probabilities": {
+            "allow": 0.5365591049194336,
+            "review": 0.463440865278244
+          }
+        },
+        "is_spam": {
+          "confidence": 0.9999940395355225,
+          "id": "is_spam",
+          "label": "false",
+          "probabilities": {
+            "true": 0.0000059316744227544405,
+            "false": 0.9999940395355225
+          }
+        }
+      }
+    },
+    {
+      "item": "en-32",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 398,
+      "result": {
+        "action": {
+          "confidence": 0.6634482145309448,
+          "id": "action",
+          "label": "review",
+          "probabilities": {
+            "allow": 0.3365517556667328,
+            "review": 0.6634482145309448
+          }
+        },
+        "is_spam": {
+          "confidence": 0.9999969005584717,
+          "id": "is_spam",
+          "label": "true",
+          "probabilities": {
+            "true": 0.9999969005584717,
+            "false": 0.0000031217048217513366
+          }
+        }
+      }
+    },
+    {
+      "item": "en-33",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 404.39999997615814,
+      "result": {
+        "action": {
+          "confidence": 0.5227499604225159,
+          "id": "action",
+          "label": "allow",
+          "probabilities": {
+            "allow": 0.5227499604225159,
+            "review": 0.47725000977516174
+          }
+        },
+        "is_spam": {
+          "confidence": 0.9573444724082947,
+          "id": "is_spam",
+          "label": "false",
+          "probabilities": {
+            "true": 0.04265553504228592,
+            "false": 0.9573444724082947
+          }
+        }
+      }
+    },
+    {
+      "item": "en-34",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 391.59999999403954,
+      "result": {
+        "action": {
+          "confidence": 0.6342007517814636,
+          "id": "action",
+          "label": "review",
+          "probabilities": {
+            "allow": 0.3657992482185364,
+            "review": 0.6342007517814636
+          }
+        },
+        "is_spam": {
+          "confidence": 0.9999881386756897,
+          "id": "is_spam",
+          "label": "false",
+          "probabilities": {
+            "true": 0.000011880870260938536,
+            "false": 0.9999881386756897
+          }
+        }
+      }
+    }
+  ],
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+    "platform": "Win32",
+    "language": "pt-BR",
+    "hardwareConcurrency": 32,
+    "deviceMemory": 32,
+    "isSecureContext": true,
+    "crossOriginIsolated": false,
+    "screen": {
+      "width": 2560,
+      "height": 1600,
+      "devicePixelRatio": 1
+    },
+    "connection": {
+      "effectiveType": "4g",
+      "saveData": false
+    },
+    "hasDecisionModel": true,
+    "wasm": {
+      "simd": true,
+      "threads": false,
+      "relaxedSimd": true,
+      "jspi": true,
+      "sharedArrayBuffer": false
+    },
+    "float16Array": true,
+    "performanceMemory": {
+      "jsHeapSizeLimit": 4395630592
+    },
+    "measureUserAgentSpecificMemory": false,
+    "userAgentData": {
+      "architecture": "x86",
+      "brands": [
+        {
+          "brand": "Chromium",
+          "version": "160"
+        },
+        {
+          "brand": "Google Chrome",
+          "version": "160"
+        },
+        {
+          "brand": "Not)A;Brand",
+          "version": "99"
+        }
+      ],
+      "fullVersionList": [
+        {
+          "brand": "Chromium",
+          "version": "160.0.8174.2"
+        },
+        {
+          "brand": "Google Chrome",
+          "version": "160.0.8174.2"
+        },
+        {
+          "brand": "Not)A;Brand",
+          "version": "99.0.0.0"
+        }
+      ],
+      "mobile": false,
+      "model": "",
+      "platform": "Windows",
+      "platformVersion": "19.0.0"
+    },
+    "webgl": {
+      "vendor": "Google Inc. (Intel)",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "webgpu": {
+      "hasNavigatorGpu": true,
+      "preferredCanvasFormat": "bgra8unorm",
+      "wgslLanguageFeatures": [
+        "buffer_view",
+        "immediate_address_space",
+        "linear_indexing",
+        "packed_4x8_integer_dot_product",
+        "pointer_composite_access",
+        "readonly_and_readwrite_storage_textures",
+        "subgroup_id",
+        "subgroup_uniformity",
+        "swizzle_assignment",
+        "texture_and_sampler_let",
+        "texture_formats_tier1",
+        "uniform_buffer_standard_layout",
+        "unrestricted_pointer_parameters"
+      ],
+      "high-performance": {
+        "adapter": true,
+        "info": {
+          "vendor": "intel",
+          "architecture": "gen-12lp",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false,
+          "subgroupMinSize": 8,
+          "subgroupMaxSize": 16
+        },
+        "features": [
+          "bgra8unorm-storage",
+          "clip-distances",
+          "core-features-and-limits",
+          "depth-clip-control",
+          "depth32float-stencil8",
+          "dual-source-blending",
+          "float32-blendable",
+          "float32-filterable",
+          "indirect-first-instance",
+          "primitive-index",
+          "rg11b10ufloat-renderable",
+          "shader-f16",
+          "subgroup-size-control",
+          "subgroups",
+          "texture-component-swizzle",
+          "texture-compression-bc",
+          "texture-compression-bc-sliced-3d",
+          "texture-compression-unaligned",
+          "texture-formats-tier1",
+          "texture-formats-tier2",
+          "timestamp-query"
+        ],
+        "limits": {
+          "maxTextureDimension1D": 16384,
+          "maxTextureDimension2D": 16384,
+          "maxTextureDimension3D": 2048,
+          "maxTextureArrayLayers": 2048,
+          "maxBindGroups": 4,
+          "maxBindGroupsPlusVertexBuffers": 24,
+          "maxBindingsPerBindGroup": 1000,
+          "maxDynamicUniformBuffersPerPipelineLayout": 10,
+          "maxDynamicStorageBuffersPerPipelineLayout": 8,
+          "maxSampledTexturesPerShaderStage": 48,
+          "maxSamplersPerShaderStage": 16,
+          "maxStorageBuffersPerShaderStage": 16,
+          "maxStorageTexturesPerShaderStage": 8,
+          "maxUniformBuffersPerShaderStage": 12,
+          "maxUniformBufferBindingSize": 65536,
+          "maxStorageBufferBindingSize": 2147483644,
+          "minUniformBufferOffsetAlignment": 256,
+          "minStorageBufferOffsetAlignment": 256,
+          "maxVertexBuffers": 8,
+          "maxBufferSize": 2147483648,
+          "maxVertexAttributes": 30,
+          "maxVertexBufferArrayStride": 2048,
+          "maxInterStageShaderVariables": 28,
+          "maxColorAttachments": 8,
+          "maxColorAttachmentBytesPerSample": 128,
+          "maxComputeWorkgroupStorageSize": 32768,
+          "maxComputeInvocationsPerWorkgroup": 1024,
+          "maxComputeWorkgroupSizeX": 1024,
+          "maxComputeWorkgroupSizeY": 1024,
+          "maxComputeWorkgroupSizeZ": 64,
+          "maxComputeWorkgroupsPerDimension": 65535,
+          "maxImmediateSize": 64,
+          "maxStorageBuffersInFragmentStage": 16,
+          "maxStorageTexturesInFragmentStage": 8,
+          "maxStorageBuffersInVertexStage": 16,
+          "maxStorageTexturesInVertexStage": 8
+        },
+        "device": true
+      },
+      "low-power": {
+        "adapter": true,
+        "info": {
+          "vendor": "intel",
+          "architecture": "gen-12lp",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false,
+          "subgroupMinSize": 8,
+          "subgroupMaxSize": 16
+        },
+        "features": [
+          "bgra8unorm-storage",
+          "clip-distances",
+          "core-features-and-limits",
+          "depth-clip-control",
+          "depth32float-stencil8",
+          "dual-source-blending",
+          "float32-blendable",
+          "float32-filterable",
+          "indirect-first-instance",
+          "primitive-index",
+          "rg11b10ufloat-renderable",
+          "shader-f16",
+          "subgroup-size-control",
+          "subgroups",
+          "texture-component-swizzle",
+          "texture-compression-bc",
+          "texture-compression-bc-sliced-3d",
+          "texture-compression-unaligned",
+          "texture-formats-tier1",
+          "texture-formats-tier2",
+          "timestamp-query"
+        ],
+        "limits": {
+          "maxTextureDimension1D": 16384,
+          "maxTextureDimension2D": 16384,
+          "maxTextureDimension3D": 2048,
+          "maxTextureArrayLayers": 2048,
+          "maxBindGroups": 4,
+          "maxBindGroupsPlusVertexBuffers": 24,
+          "maxBindingsPerBindGroup": 1000,
+          "maxDynamicUniformBuffersPerPipelineLayout": 10,
+          "maxDynamicStorageBuffersPerPipelineLayout": 8,
+          "maxSampledTexturesPerShaderStage": 48,
+          "maxSamplersPerShaderStage": 16,
+          "maxStorageBuffersPerShaderStage": 16,
+          "maxStorageTexturesPerShaderStage": 8,
+          "maxUniformBuffersPerShaderStage": 12,
+          "maxUniformBufferBindingSize": 65536,
+          "maxStorageBufferBindingSize": 2147483644,
+          "minUniformBufferOffsetAlignment": 256,
+          "minStorageBufferOffsetAlignment": 256,
+          "maxVertexBuffers": 8,
+          "maxBufferSize": 2147483648,
+          "maxVertexAttributes": 30,
+          "maxVertexBufferArrayStride": 2048,
+          "maxInterStageShaderVariables": 28,
+          "maxColorAttachments": 8,
+          "maxColorAttachmentBytesPerSample": 128,
+          "maxComputeWorkgroupStorageSize": 32768,
+          "maxComputeInvocationsPerWorkgroup": 1024,
+          "maxComputeWorkgroupSizeX": 1024,
+          "maxComputeWorkgroupSizeY": 1024,
+          "maxComputeWorkgroupSizeZ": 64,
+          "maxComputeWorkgroupsPerDimension": 65535,
+          "maxImmediateSize": 64,
+          "maxStorageBuffersInFragmentStage": 16,
+          "maxStorageTexturesInFragmentStage": 8,
+          "maxStorageBuffersInVertexStage": 16,
+          "maxStorageTexturesInVertexStage": 8
+        },
+        "device": true
+      }
+    }
+  },
+  "availabilityAtStart": "available",
+  "visibility": {
+    "atStart": "visible",
+    "changes": [],
+    "warmHidden": null,
+    "warmVisible": 30
+  },
+  "engineInfo": {
+    "library": "@som-web/core over @som-web/engine",
+    "catalog": "/models/catalog.json",
+    "variant": "original",
+    "where": "worker",
+    "tier": "laya-en/original",
+    "band": {
+      "bytes": 17179869184,
+      "rule": "desktop-device-memory",
+      "tokens": {
+        "laya-en/original": 8192
+      }
+    },
+    "stats": {},
+    "gpuLiveBytes": 0,
+    "store": {
+      "stalls": 0,
+      "ranges": 0,
+      "opfs": true,
+      "blocksVerified": 0,
+      "shared": {
+        "hits": 0,
+        "misses": 0,
+        "written": 0,
+        "writeErrors": 0
+      }
+    },
+    "counters": {
+      "loads": 2,
+      "deviceLosses": 0,
+      "workerResets": 0
+    }
+  },
+  "bytes": {
+    "method": "Resource Timing of the page and of the engine's worker; encodedBodySize = bytes on the wire (0 for what came from the HTTP cache or Cache Storage)",
+    "byCategory": {
+      "page": {
+        "transferSize": 57425,
+        "encodedBodySize": 56225,
+        "decodedBodySize": 56225,
+        "files": 4,
+        "paths": [
+          {
+            "path": "/harness/harness.js",
+            "encodedBodySize": 25378,
+            "decodedBodySize": 25378,
+            "worker": false
+          },
+          {
+            "path": "/env.js",
+            "encodedBodySize": 4624,
+            "decodedBodySize": 4624,
+            "worker": false
+          },
+          {
+            "path": "/favicon.ico",
+            "encodedBodySize": 32,
+            "decodedBodySize": 32,
+            "worker": false
+          },
+          {
+            "path": "/corpus.json",
+            "encodedBodySize": 26191,
+            "decodedBodySize": 26191,
+            "worker": false
+          }
+        ]
+      },
+      "adapter": {
+        "transferSize": 28977,
+        "encodedBodySize": 27777,
+        "decodedBodySize": 27777,
+        "files": 4,
+        "paths": [
+          {
+            "path": "/engines/registry.js",
+            "encodedBodySize": 8665,
+            "decodedBodySize": 8665,
+            "worker": false
+          },
+          {
+            "path": "/engines/fetch.js",
+            "encodedBodySize": 1572,
+            "decodedBodySize": 1572,
+            "worker": false
+          },
+          {
+            "path": "/engines/ts-ettin.js",
+            "encodedBodySize": 6896,
+            "decodedBodySize": 6896,
+            "worker": false
+          },
+          {
+            "path": "/polyfill/decision-model.js",
+            "encodedBodySize": 10644,
+            "decodedBodySize": 10644,
+            "worker": false
+          }
+        ]
+      },
+      "runtime": {
+        "transferSize": 362137,
+        "encodedBodySize": 353137,
+        "decodedBodySize": 353137,
+        "files": 30,
+        "paths": [
+          {
+            "path": "/node_modules/@huggingface/tokenizers/dist/tokenizers.min.mjs",
+            "encodedBodySize": 36601,
+            "decodedBodySize": 36601,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/index.js",
+            "encodedBodySize": 1578,
+            "decodedBodySize": 1578,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/catalog.js",
+            "encodedBodySize": 8908,
+            "decodedBodySize": 8908,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/engine-backend.js",
+            "encodedBodySize": 13110,
+            "decodedBodySize": 13110,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/decision-model.js",
+            "encodedBodySize": 17897,
+            "decodedBodySize": 17897,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/config.js",
+            "encodedBodySize": 3605,
+            "decodedBodySize": 3605,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/decode.js",
+            "encodedBodySize": 3777,
+            "decodedBodySize": 3777,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/gpu-errors.js",
+            "encodedBodySize": 681,
+            "decodedBodySize": 681,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/band.js",
+            "encodedBodySize": 2222,
+            "decodedBodySize": 2222,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/validate.js",
+            "encodedBodySize": 11085,
+            "decodedBodySize": 11085,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/fallback.js",
+            "encodedBodySize": 11084,
+            "decodedBodySize": 11084,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/worker.js",
+            "encodedBodySize": 2553,
+            "decodedBodySize": 2553,
+            "worker": false
+          },
+          {
+            "path": "/packages/engine/src/index.js",
+            "encodedBodySize": 1224,
+            "decodedBodySize": 1224,
+            "worker": true
+          },
+          {
+            "path": "/node_modules/@huggingface/tokenizers/dist/tokenizers.min.mjs",
+            "encodedBodySize": 36601,
+            "decodedBodySize": 36601,
+            "worker": true
+          },
+          {
+            "path": "/packages/core/src/engine-host.js",
+            "encodedBodySize": 12195,
+            "decodedBodySize": 12195,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/cpu.js",
+            "encodedBodySize": 10713,
+            "decodedBodySize": 10713,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/half.js",
+            "encodedBodySize": 2289,
+            "decodedBodySize": 2289,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/integrity.js",
+            "encodedBodySize": 3086,
+            "decodedBodySize": 3086,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/math.js",
+            "encodedBodySize": 3399,
+            "decodedBodySize": 3399,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/modernbert.js",
+            "encodedBodySize": 10987,
+            "decodedBodySize": 10987,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/models/laya.js",
+            "encodedBodySize": 15479,
+            "decodedBodySize": 15479,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/models/ts-ettin.js",
+            "encodedBodySize": 9485,
+            "decodedBodySize": 9485,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/safetensors.js",
+            "encodedBodySize": 7450,
+            "decodedBodySize": 7450,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/residency.js",
+            "encodedBodySize": 2929,
+            "decodedBodySize": 2929,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/webgpu/encoder.js",
+            "encodedBodySize": 41002,
+            "decodedBodySize": 41002,
+            "worker": true
+          },
+          {
+            "path": "/packages/core/src/catalog.js",
+            "encodedBodySize": 8908,
+            "decodedBodySize": 8908,
+            "worker": true
+          },
+          {
+            "path": "/packages/core/src/opfs-store.js",
+            "encodedBodySize": 21850,
+            "decodedBodySize": 21850,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/blocks.js",
+            "encodedBodySize": 4326,
+            "decodedBodySize": 4326,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/webgpu/kernels.js",
+            "encodedBodySize": 24677,
+            "decodedBodySize": 24677,
+            "worker": true
+          },
+          {
+            "path": "/packages/core/src/store.js",
+            "encodedBodySize": 23436,
+            "decodedBodySize": 23436,
+            "worker": true
+          }
+        ]
+      },
+      "modelConfig": {
+        "transferSize": 5650,
+        "encodedBodySize": 5350,
+        "decodedBodySize": 5350,
+        "files": 1,
+        "paths": [
+          {
+            "path": "/models/catalog.json",
+            "encodedBodySize": 5350,
+            "decodedBodySize": 5350,
+            "worker": false
+          }
+        ]
+      }
+    },
+    "bundleEncoded": 380914,
+    "firstVisitEncoded": 386264,
+    "workerEntries": 18
+  },
+  "finishedAt": "2026-12-01T11:24:17.540Z",
+  "browser": {
+    "name": "canary",
+    "executable": "C:\\Users\\kluse\\AppData\\Local\\Google\\Chrome SxS\\Application\\chrome.exe",
+    "flags": [
+      "--remote-debugging-port=9333",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--mute-audio",
+      "--enable-features=AIDecisionModelAPI"
+    ],
+    "headless": false
+  },
+  "desktopMemory": {
+    "method": "RSS (ps) of the browser process started by the runner and of every process under it, every 1000 ms, bytes, keyed <kind>#<pid> (kind from Chrome's --type= switch); on Windows: RSS = working set (Win32_Process.WorkingSetSize), privateByKind = private bytes (PrivatePageCount), gpuDedicatedByKind and gpuSharedByKind = the GPU Process Memory counters (Win32_PerfFormattedData_GPUPerformanceCounters_GPUProcessMemory), summed over the GPUs",
+    "rootPid": 19532,
+    "samples": [
+      {
+        "t": 0,
+        "at": "2026-12-01T11:23:11.681Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 159789056,
+          "crashpad-handler#7884": 10231808,
+          "gpu#54184": 106704896,
+          "utility:NetworkService#57264": 38641664,
+          "utility:StorageService#56496": 18034688,
+          "renderer#52288": 90808320,
+          "renderer#20988": 33595392,
+          "renderer#8280": 57720832,
+          "utility:PlatformRuntimeService#4484": 17788928
+        },
+        "byKind": {
+          "browser": 159789056,
+          "crashpad-handler": 10231808,
+          "gpu": 106704896,
+          "utility:NetworkService": 38641664,
+          "utility:StorageService": 18034688,
+          "renderer": 182124544,
+          "utility:PlatformRuntimeService": 17788928
+        },
+        "total": 533315584,
+        "privateByKind": {
+          "browser": 44761088,
+          "crashpad-handler": 2768896,
+          "gpu": 79790080,
+          "utility:NetworkService": 14946304,
+          "utility:StorageService": 8441856,
+          "renderer": 91140096,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846315520,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 7045,
+        "at": "2026-12-01T11:23:18.726Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 180117504,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 1017405440,
+          "utility:NetworkService#57264": 40181760,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90972160,
+          "renderer#20988": 33800192,
+          "renderer#8280": 132710400,
+          "utility:PlatformRuntimeService#4484": 17846272
+        },
+        "byKind": {
+          "browser": 180117504,
+          "crashpad-handler": 10260480,
+          "gpu": 1017405440,
+          "utility:NetworkService": 40181760,
+          "utility:StorageService": 18362368,
+          "renderer": 257482752,
+          "utility:PlatformRuntimeService": 17846272
+        },
+        "total": 1541656576,
+        "privateByKind": {
+          "browser": 56172544,
+          "crashpad-handler": 2813952,
+          "gpu": 989552640,
+          "utility:NetworkService": 15417344,
+          "utility:StorageService": 8454144,
+          "renderer": 148496384,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846315520,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 8054,
+        "at": "2026-12-01T11:23:19.735Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 180117504,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 1013223424,
+          "utility:NetworkService#57264": 40304640,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90972160,
+          "renderer#20988": 33800192,
+          "renderer#8280": 134074368,
+          "utility:PlatformRuntimeService#4484": 17846272
+        },
+        "byKind": {
+          "browser": 180117504,
+          "crashpad-handler": 10260480,
+          "gpu": 1013223424,
+          "utility:NetworkService": 40304640,
+          "utility:StorageService": 18362368,
+          "renderer": 258846720,
+          "utility:PlatformRuntimeService": 17846272
+        },
+        "total": 1538961408,
+        "privateByKind": {
+          "browser": 56172544,
+          "crashpad-handler": 2813952,
+          "gpu": 985366528,
+          "utility:NetworkService": 15552512,
+          "utility:StorageService": 8454144,
+          "renderer": 149225472,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846315520,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 9066,
+        "at": "2026-12-01T11:23:20.747Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 180117504,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 989454336,
+          "utility:NetworkService#57264": 40304640,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90972160,
+          "renderer#20988": 33800192,
+          "renderer#8280": 134074368,
+          "utility:PlatformRuntimeService#4484": 17846272
+        },
+        "byKind": {
+          "browser": 180117504,
+          "crashpad-handler": 10260480,
+          "gpu": 989454336,
+          "utility:NetworkService": 40304640,
+          "utility:StorageService": 18362368,
+          "renderer": 258846720,
+          "utility:PlatformRuntimeService": 17846272
+        },
+        "total": 1515192320,
+        "privateByKind": {
+          "browser": 56172544,
+          "crashpad-handler": 2813952,
+          "gpu": 961396736,
+          "utility:NetworkService": 15552512,
+          "utility:StorageService": 8454144,
+          "renderer": 149225472,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846315520,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 10077,
+        "at": "2026-12-01T11:23:21.758Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 180477952,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 968327168,
+          "utility:NetworkService#57264": 40308736,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 134082560,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 180477952,
+          "crashpad-handler": 10260480,
+          "gpu": 968327168,
+          "utility:NetworkService": 40308736,
+          "utility:StorageService": 18362368,
+          "renderer": 258887680,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1494474752,
+        "privateByKind": {
+          "browser": 56332288,
+          "crashpad-handler": 2813952,
+          "gpu": 940232704,
+          "utility:NetworkService": 15556608,
+          "utility:StorageService": 8454144,
+          "renderer": 149229568,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846315520,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 11088,
+        "at": "2026-12-01T11:23:22.769Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181137408,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951439360,
+          "utility:NetworkService#57264": 40357888,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 134471680,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181137408,
+          "crashpad-handler": 10260480,
+          "gpu": 951439360,
+          "utility:NetworkService": 40357888,
+          "utility:StorageService": 18362368,
+          "renderer": 259276800,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1478684672,
+        "privateByKind": {
+          "browser": 56971264,
+          "crashpad-handler": 2813952,
+          "gpu": 915603456,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 149405696,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846315520,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 12095,
+        "at": "2026-12-01T11:23:23.776Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181153792,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951439360,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 134533120,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181153792,
+          "crashpad-handler": 10260480,
+          "gpu": 951439360,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 259338240,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1478766592,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915603456,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 149467136,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846315520,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 13103,
+        "at": "2026-12-01T11:23:24.784Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181153792,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951455744,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 127950848,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181153792,
+          "crashpad-handler": 10260480,
+          "gpu": 951455744,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 252755968,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1472200704,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915603456,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 142475264,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846315520,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 14113,
+        "at": "2026-12-01T11:23:25.794Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181153792,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951488512,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 127979520,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181153792,
+          "crashpad-handler": 10260480,
+          "gpu": 951488512,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 252784640,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1472262144,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915603456,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 142495744,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846315520,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 15121,
+        "at": "2026-12-01T11:23:26.802Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181194752,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951541760,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 128004096,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181194752,
+          "crashpad-handler": 10260480,
+          "gpu": 951541760,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 252809216,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1472380928,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915611648,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 142516224,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846315520,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 16126,
+        "at": "2026-12-01T11:23:27.807Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181194752,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951554048,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 128286720,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181194752,
+          "crashpad-handler": 10260480,
+          "gpu": 951554048,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 253091840,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1472675840,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915619840,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 142635008,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846319616,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 17135,
+        "at": "2026-12-01T11:23:28.816Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181194752,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951574528,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 128331776,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181194752,
+          "crashpad-handler": 10260480,
+          "gpu": 951574528,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 253136896,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1472741376,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915632128,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 142680064,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 18144,
+        "at": "2026-12-01T11:23:29.825Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181194752,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951578624,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 128479232,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181194752,
+          "crashpad-handler": 10260480,
+          "gpu": 951578624,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 253284352,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1472892928,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915685376,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 142778368,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 19147,
+        "at": "2026-12-01T11:23:30.828Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181207040,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951595008,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 128536576,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181207040,
+          "crashpad-handler": 10260480,
+          "gpu": 951595008,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 253341696,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1472978944,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915701760,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 142827520,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 20155,
+        "at": "2026-12-01T11:23:31.836Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181215232,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951627776,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 128536576,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181215232,
+          "crashpad-handler": 10260480,
+          "gpu": 951627776,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 253341696,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1473019904,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915709952,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 142827520,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 21169,
+        "at": "2026-12-01T11:23:32.850Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181215232,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951635968,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 128614400,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181215232,
+          "crashpad-handler": 10260480,
+          "gpu": 951635968,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 253419520,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1473105920,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915718144,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 142905344,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 22176,
+        "at": "2026-12-01T11:23:33.857Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181215232,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951640064,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 128720896,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181215232,
+          "crashpad-handler": 10260480,
+          "gpu": 951640064,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 253526016,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1473216512,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915722240,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 143011840,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 23182,
+        "at": "2026-12-01T11:23:34.863Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181215232,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951648256,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 129146880,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181215232,
+          "crashpad-handler": 10260480,
+          "gpu": 951648256,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 253952000,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1473650688,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915730432,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 143372288,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 24191,
+        "at": "2026-12-01T11:23:35.872Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181215232,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951656448,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 129191936,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181215232,
+          "crashpad-handler": 10260480,
+          "gpu": 951656448,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 253997056,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1473703936,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915738624,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 143417344,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 25198,
+        "at": "2026-12-01T11:23:36.879Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181215232,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951668736,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 129224704,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181215232,
+          "crashpad-handler": 10260480,
+          "gpu": 951668736,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 254029824,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1473748992,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915746816,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 143446016,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 26204,
+        "at": "2026-12-01T11:23:37.885Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181215232,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951681024,
+          "utility:NetworkService#57264": 40361984,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 128987136,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181215232,
+          "crashpad-handler": 10260480,
+          "gpu": 951681024,
+          "utility:NetworkService": 40361984,
+          "utility:StorageService": 18362368,
+          "renderer": 253792256,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1473523712,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915759104,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 143007744,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 27210,
+        "at": "2026-12-01T11:23:38.891Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181215232,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951685120,
+          "utility:NetworkService#57264": 40402944,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 128987136,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181215232,
+          "crashpad-handler": 10260480,
+          "gpu": 951685120,
+          "utility:NetworkService": 40402944,
+          "utility:StorageService": 18362368,
+          "renderer": 253792256,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1473568768,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915763200,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 143007744,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 28215,
+        "at": "2026-12-01T11:23:39.896Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181215232,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951685120,
+          "utility:NetworkService#57264": 40402944,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 128987136,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181215232,
+          "crashpad-handler": 10260480,
+          "gpu": 951685120,
+          "utility:NetworkService": 40402944,
+          "utility:StorageService": 18362368,
+          "renderer": 253792256,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1473568768,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915763200,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 143007744,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 29227,
+        "at": "2026-12-01T11:23:40.908Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181219328,
+          "crashpad-handler#7884": 10260480,
+          "gpu#54184": 951693312,
+          "utility:NetworkService#57264": 40402944,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 90996736,
+          "renderer#20988": 33808384,
+          "renderer#8280": 128987136,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181219328,
+          "crashpad-handler": 10260480,
+          "gpu": 951693312,
+          "utility:NetworkService": 40402944,
+          "utility:StorageService": 18362368,
+          "renderer": 253792256,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1473581056,
+        "privateByKind": {
+          "browser": 56987648,
+          "crashpad-handler": 2813952,
+          "gpu": 915771392,
+          "utility:NetworkService": 15560704,
+          "utility:StorageService": 8454144,
+          "renderer": 143007744,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 30240,
+        "at": "2026-12-01T11:23:41.921Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 952057856,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 87195648,
+          "renderer#20988": 33808384,
+          "renderer#8280": 129073152,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 952057856,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 250077184,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1470763008,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 916025344,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 135618560,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 846323712,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 31243,
+        "at": "2026-12-01T11:23:42.924Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 952078336,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85340160,
+          "renderer#20988": 33808384,
+          "renderer#8280": 112910336,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 952078336,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232058880,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1452765184,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 916025344,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 116637696,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 843718656,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 32251,
+        "at": "2026-12-01T11:23:43.932Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 956473344,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85340160,
+          "renderer#20988": 33808384,
+          "renderer#8280": 112496640,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 956473344,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 231645184,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1456746496,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 920330240,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 116355072,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 850046976,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 33258,
+        "at": "2026-12-01T11:23:44.939Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 956456960,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85340160,
+          "renderer#20988": 33808384,
+          "renderer#8280": 112537600,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 956456960,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 231686144,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1456771072,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 920330240,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 116617216,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 34272,
+        "at": "2026-12-01T11:23:45.953Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 956456960,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85340160,
+          "renderer#20988": 33808384,
+          "renderer#8280": 112742400,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 956456960,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 231890944,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1456975872,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 920244224,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 116617216,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 35285,
+        "at": "2026-12-01T11:23:46.966Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 956456960,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85340160,
+          "renderer#20988": 33808384,
+          "renderer#8280": 112877568,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 956456960,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232026112,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1457111040,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 920244224,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 116879360,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 36289,
+        "at": "2026-12-01T11:23:47.970Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 956456960,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85340160,
+          "renderer#20988": 33808384,
+          "renderer#8280": 113012736,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 956456960,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232161280,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1457246208,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 920244224,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 116879360,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 37289,
+        "at": "2026-12-01T11:23:48.970Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 956461056,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85340160,
+          "renderer#20988": 33808384,
+          "renderer#8280": 113303552,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 956461056,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232452096,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1457541120,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 920244224,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117403648,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 38297,
+        "at": "2026-12-01T11:23:49.978Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 955932672,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 113508352,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 955932672,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232660992,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1457221632,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 919560192,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117403648,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 39304,
+        "at": "2026-12-01T11:23:50.985Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951631872,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 113508352,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 951631872,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232660992,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1452920832,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117403648,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 40306,
+        "at": "2026-12-01T11:23:51.987Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951631872,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 113508352,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 951631872,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232660992,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1452920832,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117403648,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 41317,
+        "at": "2026-12-01T11:23:52.998Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951631872,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 113508352,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 951631872,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232660992,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1452920832,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117403648,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 42324,
+        "at": "2026-12-01T11:23:54.005Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951631872,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 113512448,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 951631872,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232665088,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1452924928,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117403648,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 43332,
+        "at": "2026-12-01T11:23:55.013Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951631872,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 113516544,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 951631872,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232669184,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1452929024,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117403648,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 44343,
+        "at": "2026-12-01T11:23:56.024Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181596160,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951631872,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 113606656,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 181596160,
+          "crashpad-handler": 10194944,
+          "gpu": 951631872,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232759296,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1453019136,
+        "privateByKind": {
+          "browser": 56938496,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117665792,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 45351,
+        "at": "2026-12-01T11:23:57.032Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 182685696,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951631872,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 113762304,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 182685696,
+          "crashpad-handler": 10194944,
+          "gpu": 951631872,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232914944,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1454264320,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117665792,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 46362,
+        "at": "2026-12-01T11:23:58.043Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951631872,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 113836032,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951631872,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 232988672,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1454792704,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117927936,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 47369,
+        "at": "2026-12-01T11:23:59.050Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951631872,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 113991680,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951631872,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233144320,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1454948352,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117927936,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 48380,
+        "at": "2026-12-01T11:24:00.061Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951631872,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 114122752,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951631872,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233275392,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1455079424,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 118190080,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 49389,
+        "at": "2026-12-01T11:24:01.070Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951631872,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 114253824,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951631872,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233406464,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1455210496,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 118190080,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 50395,
+        "at": "2026-12-01T11:24:02.076Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951635968,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 114458624,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951635968,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233611264,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1455419392,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 118452224,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 51398,
+        "at": "2026-12-01T11:24:03.079Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951652352,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 114667520,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951652352,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233820160,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1455644672,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 118714368,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 52407,
+        "at": "2026-12-01T11:24:04.088Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951652352,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 114733056,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951652352,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233885696,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1455710208,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 118738944,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 53415,
+        "at": "2026-12-01T11:24:05.096Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951652352,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 114741248,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951652352,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233893888,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1455718400,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 118738944,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 54423,
+        "at": "2026-12-01T11:24:06.104Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951652352,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 114741248,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951652352,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233893888,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1455718400,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 118738944,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 55435,
+        "at": "2026-12-01T11:24:07.116Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951652352,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 114741248,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951652352,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233893888,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1455718400,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915230720,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 118738944,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 56441,
+        "at": "2026-12-01T11:24:08.122Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951656448,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 114745344,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951656448,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233897984,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1455726592,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915234816,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 118738944,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 57449,
+        "at": "2026-12-01T11:24:09.130Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951656448,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 114044928,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951656448,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233197568,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1455026176,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915234816,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117952512,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 58458,
+        "at": "2026-12-01T11:24:10.139Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951656448,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 114044928,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951656448,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233197568,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1455026176,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915234816,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117952512,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 59466,
+        "at": "2026-12-01T11:24:11.147Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 183140352,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 951656448,
+          "utility:NetworkService#57264": 40624128,
+          "utility:StorageService#56496": 18362368,
+          "renderer#52288": 85344256,
+          "renderer#20988": 33808384,
+          "renderer#8280": 114044928,
+          "utility:PlatformRuntimeService#4484": 17850368
+        },
+        "byKind": {
+          "browser": 183140352,
+          "crashpad-handler": 10194944,
+          "gpu": 951656448,
+          "utility:NetworkService": 40624128,
+          "utility:StorageService": 18362368,
+          "renderer": 233197568,
+          "utility:PlatformRuntimeService": 17850368
+        },
+        "total": 1455026176,
+        "privateByKind": {
+          "browser": 57049088,
+          "crashpad-handler": 2674688,
+          "gpu": 915234816,
+          "utility:NetworkService": 15433728,
+          "utility:StorageService": 8454144,
+          "renderer": 117952512,
+          "utility:PlatformRuntimeService": 8273920
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845754368,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 60477,
+        "at": "2026-12-01T11:24:12.158Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 182759424,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 1696014336,
+          "utility:NetworkService#57264": 40398848,
+          "utility:StorageService#56496": 18395136,
+          "renderer#52288": 85348352,
+          "renderer#20988": 33828864,
+          "renderer#8280": 161243136,
+          "utility:PlatformRuntimeService#4484": 17862656
+        },
+        "byKind": {
+          "browser": 182759424,
+          "crashpad-handler": 10194944,
+          "gpu": 1696014336,
+          "utility:NetworkService": 40398848,
+          "utility:StorageService": 18395136,
+          "renderer": 280420352,
+          "utility:PlatformRuntimeService": 17862656
+        },
+        "total": 2246045696,
+        "privateByKind": {
+          "browser": 53821440,
+          "crashpad-handler": 2674688,
+          "gpu": 1660575744,
+          "utility:NetworkService": 14987264,
+          "utility:StorageService": 8400896,
+          "renderer": 162627584,
+          "utility:PlatformRuntimeService": 8249344
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 1615495168,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 61485,
+        "at": "2026-12-01T11:24:13.166Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 182763520,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 1366663168,
+          "utility:NetworkService#57264": 40402944,
+          "utility:StorageService#56496": 18399232,
+          "renderer#52288": 85348352,
+          "renderer#20988": 33832960,
+          "renderer#8280": 219250688,
+          "utility:PlatformRuntimeService#4484": 17866752
+        },
+        "byKind": {
+          "browser": 182763520,
+          "crashpad-handler": 10194944,
+          "gpu": 1366663168,
+          "utility:NetworkService": 40402944,
+          "utility:StorageService": 18399232,
+          "renderer": 338432000,
+          "utility:PlatformRuntimeService": 17866752
+        },
+        "total": 1974722560,
+        "privateByKind": {
+          "browser": 53821440,
+          "crashpad-handler": 2674688,
+          "gpu": 1318309888,
+          "utility:NetworkService": 14987264,
+          "utility:StorageService": 8400896,
+          "renderer": 208011264,
+          "utility:PlatformRuntimeService": 8249344
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 852062208,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 62494,
+        "at": "2026-12-01T11:24:14.175Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181018624,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 1435619328,
+          "utility:NetworkService#57264": 40402944,
+          "utility:StorageService#56496": 18399232,
+          "renderer#52288": 85348352,
+          "renderer#20988": 33832960,
+          "renderer#8280": 133738496,
+          "utility:PlatformRuntimeService#4484": 17866752
+        },
+        "byKind": {
+          "browser": 181018624,
+          "crashpad-handler": 10194944,
+          "gpu": 1435619328,
+          "utility:NetworkService": 40402944,
+          "utility:StorageService": 18399232,
+          "renderer": 252919808,
+          "utility:PlatformRuntimeService": 17866752
+        },
+        "total": 1956421632,
+        "privateByKind": {
+          "browser": 54067200,
+          "crashpad-handler": 2674688,
+          "gpu": 1392504832,
+          "utility:NetworkService": 14987264,
+          "utility:StorageService": 8400896,
+          "renderer": 127442944,
+          "utility:PlatformRuntimeService": 8249344
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 862576640,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 63507,
+        "at": "2026-12-01T11:24:15.188Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 181018624,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 1373618176,
+          "utility:NetworkService#57264": 40402944,
+          "utility:StorageService#56496": 18399232,
+          "renderer#52288": 85348352,
+          "renderer#20988": 33832960,
+          "renderer#8280": 133738496,
+          "utility:PlatformRuntimeService#4484": 17866752
+        },
+        "byKind": {
+          "browser": 181018624,
+          "crashpad-handler": 10194944,
+          "gpu": 1373618176,
+          "utility:NetworkService": 40402944,
+          "utility:StorageService": 18399232,
+          "renderer": 252919808,
+          "utility:PlatformRuntimeService": 17866752
+        },
+        "total": 1894420480,
+        "privateByKind": {
+          "browser": 54067200,
+          "crashpad-handler": 2674688,
+          "gpu": 1330741248,
+          "utility:NetworkService": 14987264,
+          "utility:StorageService": 8400896,
+          "renderer": 127442944,
+          "utility:PlatformRuntimeService": 8249344
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 862576640,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 64515,
+        "at": "2026-12-01T11:24:16.196Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 180416512,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 1115340800,
+          "utility:NetworkService#57264": 40218624,
+          "utility:StorageService#56496": 18391040,
+          "renderer#52288": 85348352,
+          "renderer#20988": 33837056,
+          "renderer#8280": 132329472,
+          "utility:PlatformRuntimeService#4484": 17862656
+        },
+        "byKind": {
+          "browser": 180416512,
+          "crashpad-handler": 10194944,
+          "gpu": 1115340800,
+          "utility:NetworkService": 40218624,
+          "utility:StorageService": 18391040,
+          "renderer": 251514880,
+          "utility:PlatformRuntimeService": 17862656
+        },
+        "total": 1633939456,
+        "privateByKind": {
+          "browser": 53497856,
+          "crashpad-handler": 2674688,
+          "gpu": 1071730688,
+          "utility:NetworkService": 14753792,
+          "utility:StorageService": 8392704,
+          "renderer": 125612032,
+          "utility:PlatformRuntimeService": 8245248
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 845770752,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      },
+      {
+        "t": 65525,
+        "at": "2026-12-01T11:24:17.206Z",
+        "label": null,
+        "rss": {
+          "browser#19532": 180416512,
+          "crashpad-handler#7884": 10194944,
+          "gpu#54184": 1115340800,
+          "utility:NetworkService#57264": 40218624,
+          "utility:StorageService#56496": 18391040,
+          "renderer#52288": 85348352,
+          "renderer#20988": 33837056,
+          "renderer#8280": 131616768,
+          "utility:PlatformRuntimeService#4484": 17862656
+        },
+        "byKind": {
+          "browser": 180416512,
+          "crashpad-handler": 10194944,
+          "gpu": 1115340800,
+          "utility:NetworkService": 40218624,
+          "utility:StorageService": 18391040,
+          "renderer": 250802176,
+          "utility:PlatformRuntimeService": 17862656
+        },
+        "total": 1633226752,
+        "privateByKind": {
+          "browser": 53497856,
+          "crashpad-handler": 2674688,
+          "gpu": 1071730688,
+          "utility:NetworkService": 14753792,
+          "utility:StorageService": 8392704,
+          "renderer": 124915712,
+          "utility:PlatformRuntimeService": 8245248
+        },
+        "gpuDedicatedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 0,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        },
+        "gpuSharedByKind": {
+          "browser": 0,
+          "crashpad-handler": 0,
+          "gpu": 861380608,
+          "utility:NetworkService": 0,
+          "utility:StorageService": 0,
+          "renderer": 0,
+          "utility:PlatformRuntimeService": 0
+        }
+      }
+    ],
+    "footprint": null,
+    "peaks": {
+      "rss": {
+        "browser": 183140352,
+        "crashpad-handler": 10260480,
+        "gpu": 1696014336,
+        "utility:NetworkService": 40624128,
+        "utility:StorageService": 18399232,
+        "renderer": 338432000,
+        "utility:PlatformRuntimeService": 17866752
+      },
+      "footprint": {},
+      "footprintLifetimePeak": {},
+      "privateBytes": {
+        "browser": 57049088,
+        "crashpad-handler": 2813952,
+        "gpu": 1660575744,
+        "utility:NetworkService": 15560704,
+        "utility:StorageService": 8454144,
+        "renderer": 208011264,
+        "utility:PlatformRuntimeService": 8273920
+      },
+      "gpuDedicated": {
+        "browser": 0,
+        "crashpad-handler": 0,
+        "gpu": 0,
+        "utility:NetworkService": 0,
+        "utility:StorageService": 0,
+        "renderer": 0,
+        "utility:PlatformRuntimeService": 0
+      },
+      "gpuShared": {
+        "browser": 0,
+        "crashpad-handler": 0,
+        "gpu": 1615495168,
+        "utility:NetworkService": 0,
+        "utility:StorageService": 0,
+        "renderer": 0,
+        "utility:PlatformRuntimeService": 0
+      }
+    }
+  }
+}

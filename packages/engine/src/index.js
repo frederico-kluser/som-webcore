@@ -10,4 +10,5 @@ export { chunkName, detectPrefix, layerMatrixShapes, MAX_CHUNK, modernBertSpec, 
 export { BOOLEAN_DESCRIPTIONS, createLayaModel, LAYA_MAX_OPTIONS, LAYA_QTYPE, LayaCodec, planLayaHead } from './models/laya.js';
 export { createTsEttinModel, NOUL_FALSE_DEFAULT, quotaError, TsEttinCodec, TsEttinHead } from './models/ts-ettin.js';
 export { chunksOf, DTYPE_BYTES, parseHeader, readSafetensors } from './safetensors.js';
+export { arenaTokenBytes, residency } from './residency.js';
 export { DRAIN_EVERY, HEAD_ROWS, loadWebGpuEncoder, MAX_IN_FLIGHT, UPLOAD_BLOCK, WebGpuEncoder } from './webgpu/encoder.js';
