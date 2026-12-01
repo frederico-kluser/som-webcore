@@ -4,7 +4,9 @@
 // the model cache; the head's F16 norms and biases are widened to F32 while loading.
 // Tolerances: the G1 measures of the FP16 artifacts (METHODOLOGY §6) — Δp ≤ 1e-3, top-1 identical
 // whenever the reference margin is ≥ 0.01, expected score within 0.01, confidence within 1e-3.
-// SOM_WEBGPU_POWER=high-performance runs it on the discrete GPU where there are two.
+// SOM_WEBGPU_POWER=high-performance runs it on the discrete GPU where there are two. The CI does not
+// download the 842 MB: the test skips without them, unless SOM_REQUIRE_LAYA=1 (SOM_REQUIRE_MODEL is
+// about the CI's pinned model, TS-Ettin).
 
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -18,7 +20,7 @@ import { modernBertSpec } from '../src/modernbert.js';
 import { loadWebGpuEncoder } from '../src/webgpu/encoder.js';
 import { agreement } from './helpers/agreement.js';
 import { requestDawnDevice, webgpuRequired } from './helpers/dawn.js';
-import { catalogEntry, fixtures, modelCache, needModel, streamFile } from './helpers/model.js';
+import { catalogEntry, fixtures, modelCache, streamFile } from './helpers/model.js';
 
 const LIMITS = { dp: 1e-3, score: 0.01, confidence: 1e-3 };
 
@@ -44,7 +46,11 @@ function laya() {
 
 test('Laya (en) on WebGPU agrees with the oracle', { timeout: 3_600_000 }, async (t) => {
   const m = laya();
-  if (!needModel(t, m)) return;
+  if (m.reason) {
+    if (process.env.SOM_REQUIRE_LAYA === '1') assert.fail(m.reason);
+    t.skip(m.reason);
+    return;
+  }
   const ctx = await requestDawnDevice();
   if ('reason' in ctx) {
     if (webgpuRequired) assert.fail(ctx.reason);
