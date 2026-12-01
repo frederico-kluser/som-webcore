@@ -65,8 +65,8 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 95 (35 feitos, 12 descartados) · **arestas:** 160.
-- **Esforço relativo:** 80/294 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 95 (36 feitos, 12 descartados) · **arestas:** 160.
+- **Esforço relativo:** 83/294 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (101 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `A-09` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -1750,7 +1750,7 @@ O caminho usual da plataforma web é: *explainer* → incubação num Community 
 | ID | Atividade | Depende de | Entregável | Critério de aceite | Tam. | Estado |
 |---|---|---|---|---|:---:|---|
 | `S-01` | **Prior art e posicionamento** — Decisions API (explainer e protótipos), WebNN, APIs de IA embutidas e Cross-Origin Storage | `G0` | `docs/standards/prior-art.md` | cada item com fonte primária e data; o papel do projeto frente a cada um cabe em uma frase | M | feito |
-| `S-02` | **Alinhamento com a Decisions API** — tabela de equivalência entre o nosso contrato e `DecisionModel`, e lista de lacunas | `P-02`, `S-01` | `docs/standards/decisions-api-alignment.md` (em inglês) | cada membro da API do explainer está mapeado; cada divergência tem justificativa; o documento é revisto a cada mudança do explainer | M | a fazer |
+| `S-02` | **Alinhamento com a Decisions API** — tabela de equivalência entre o nosso contrato e `DecisionModel`, e lista de lacunas | `P-02`, `S-01` | `docs/standards/decisions-api-alignment.md` (em inglês) | cada membro da API do explainer está mapeado; cada divergência tem justificativa; o documento é revisto a cada mudança do explainer (explainer em `78816ab` e Chromium `main` 160.0.8195 lidos na fonte: o Chrome passou a exigir opções em `score` e trocou `expectedScore` por `score` de 0 a N − 1 — mudanças pendentes P1 e P2, por emenda da RFC-0001 e na `v0.2.0`; a `v0.1.0` reproduz o Chrome 160.0.8174; [documento](docs/standards/decisions-api-alignment.md)) | M | feito |
 | `S-03` | **Pacote de evidências** — medições em hardware modesto, paridade entre motores e integrações reais | `G2`, `S-02` | `docs/standards/evidence.md` | dados reproduzíveis nos três motores de navegador; ≥ 3 integrações reais descritas | M | a fazer |
 | `S-04` | **Contribuição ao explainer e ao WebML Community Group** — levar evidências e lacunas ao repositório do explainer e ao grupo: celular, memória, modelos por aparelho; o PR #8 e a issue #9 do explainer; a proposta #20 do grupo | `S-03` | contribuições prontas em `docs/standards/`, enviadas pelo dono | cada contribuição com dados reproduzíveis; enviadas pelo dono ao repositório do explainer e ao WebML Community Group; feedback acompanhado em issues públicas | M | a fazer |
 | `S-05` | **Polyfill e testes de conformidade** — expor `DecisionModel` onde o nativo não existir, delegar onde existir, e derivar testes no estilo web-platform-tests | `B-08`, `B-09`, `S-04` | ponto de entrada de polyfill no SDK, testes | o mesmo código de aplicação roda sobre o nativo e sobre o polyfill; testes executáveis contra ambos | M | a fazer |
@@ -1767,7 +1767,7 @@ flowchart LR
     B09(["B-09"]):::ext
     G4(["G4"]):::ext
     S01["S-01 · Prior art e posicionamento"]:::done
-    S02["S-02 · Alinhamento com a Decisions API"]:::todo
+    S02["S-02 · Alinhamento com a Decisions API"]:::done
     S03["S-03 · Pacote de evidências"]:::todo
     S04["S-04 · Contribuição ao explainer e ao WebML Community Group"]:::todo
     S05["S-05 · Polyfill e testes de conformidade"]:::todo
