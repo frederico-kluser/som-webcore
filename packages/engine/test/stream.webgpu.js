@@ -90,7 +90,7 @@ test('out of core, TS-Ettin-17M (q8f16): the same outputs as with every layer re
   await compare(t, m.weights, modernBertSpec(m.config), undefined);
 });
 
-for (const id of ['laya-en', 'laya-multilingual']) test(`out of core, ${id}: the same outputs as with every layer resident`, { timeout: 900_000 }, async (t) => {
+for (const id of ['laya-multilingual']) test(`out of core, ${id}: the same outputs as with every layer resident`, { timeout: 900_000 }, async (t) => {
   const entry = catalogEntry(id);
   const folder = /** @type {string} */ (Object.keys(entry.files).find((n) => n.endsWith('rl_agent_config.json'))).slice(0, -'rl_agent_config.json'.length);
   const dir = join(modelCache(), entry.repo, entry.revision, folder);

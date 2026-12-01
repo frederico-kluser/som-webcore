@@ -1,5 +1,7 @@
 # O Laya no navegador (`C-04`)
 
+> **Nota de 2026-12-01.** O Laya em inglês saiu do catálogo: o projeto usa só o multilíngue, em todos os idiomas ([ADR 0014](../adr/0014-so-o-laya-multilingue.md)). As medidas dele ficam aqui como registro.
+
 Atividade `C-04` do [roadmap](../../ROADMAP.md#trilha-c), sob a regra máxima do dono ([ADR 0011](../adr/0011-regra-maxima-laya-e-lfm3.md)): **o Laya roda no navegador**, pelo motor deste projeto em WebGPU e pela biblioteca, com a mesma superfície da Decisions API do Chrome, e responde como a sua referência. Medido em 2026-12-01 nesta máquina ([ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md)). Rótulos como na [metodologia](../METHODOLOGY.md#rotulos).
 
 ## 1. O modelo e a referência

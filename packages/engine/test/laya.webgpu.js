@@ -31,12 +31,12 @@ const Q8_LIMITS = { dp: 0.03, top1: 0.99 };
 
 /**
  * The pinned files of a Laya checkpoint in the model cache, or why they are missing.
- * @param {string} id laya-en or laya-multilingual
+ * @param {string} id laya-multilingual (the only Laya of the catalog, ADR 0014)
  * @returns {any}
  */
 function laya(id) {
   const entry = catalogEntry(id);
-  // The checkpoint's folder in the repository: "" (laya-en) or "multilingual/".
+  // The checkpoint's folder in the repository: "multilingual/".
   const agent = /** @type {string} */ (Object.keys(entry.files).find((n) => n.endsWith('rl_agent_config.json')));
   const folder = agent.slice(0, -'rl_agent_config.json'.length);
   const dir = join(modelCache(), entry.repo, entry.revision, folder);
@@ -66,7 +66,7 @@ function laya(id) {
   };
 }
 
-for (const id of ['laya-en', 'laya-multilingual']) test(`Laya (${id}, ${VARIANT}) on WebGPU agrees with the oracle`, { timeout: 3_600_000 }, async (t) => {
+for (const id of ['laya-multilingual']) test(`Laya (${id}, ${VARIANT}) on WebGPU agrees with the oracle`, { timeout: 3_600_000 }, async (t) => {
   const m = laya(id);
   if (m.reason) {
     if (process.env.SOM_REQUIRE_LAYA === '1') assert.fail(m.reason);

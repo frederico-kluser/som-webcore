@@ -2,7 +2,7 @@
 
     .venv/Scripts/python.exe -I tools/convert/convert.py                 # every variant of ts-ettin-17m
     .venv/Scripts/python.exe -I tools/convert/convert.py --variant q8f16 # only the default artifact
-    .venv/Scripts/python.exe -I tools/convert/convert.py --model laya-en --variant q8
+    .venv/Scripts/python.exe -I tools/convert/convert.py --model laya-multilingual --variant q8
 
 Variants (ROADMAP §6.2, decision 2: FP16 weights, 8-bit embeddings, arithmetic in f32):
 
@@ -14,7 +14,7 @@ Variants (ROADMAP §6.2, decision 2: FP16 weights, 8-bit embeddings, arithmetic 
   q8     the embedding table and every encoder layer matrix in 8 bits, the same way (each with its
          F16 `<name>_scale`); norms in F32
 
-Laya (laya-en, laya-multilingual): only q8 — the original is the published F16 file, which the
+Laya (laya-multilingual): only q8 — the original is the published F16 file, which the
 engine reads as it is. The decision head stays as published (its matrices and the type embedding in
 F16); its vectors go to F32, so every tensor keeps the 4-byte grid (the file's 2-byte scorer bias
 would not). The artifact of each Laya model goes to its own folder: the two share a repository and

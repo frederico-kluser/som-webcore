@@ -47,14 +47,14 @@ O modelo da revisão fixada, enquadrado como o backend `laya` do Chrome, pela im
 
 ## 3. O Laya em inglês, para comparar
 
-A biblioteca escolhe o Laya multilíngue quando a aplicação pede português. Para conferir essa escolha, o Laya em inglês (ModernBERT-large, 28 camadas) respondeu ao mesmo conjunto, pelo mesmo caminho: 86 s na CPU. Resultado: [`results/laya-en.json`](../../tools/eval-ptbr/results/laya-en.json).
+A biblioteca escolhia o Laya multilíngue quando a aplicação pedia português. Para conferir essa escolha, o Laya em inglês (ModernBERT-large, 28 camadas) respondeu ao mesmo conjunto, pelo mesmo caminho: 86 s na CPU. Resultado: [`results/laya-en.json`](../../tools/eval-ptbr/results/laya-en.json).
 
 | | Acurácia | ECE, temperaturas publicadas | ECE, ajustadas (validação cruzada) | NLL, ajustadas | `boolean` / `choice` / `score` |
 |---|---|---|---|---|---|
 | **Laya multilíngue** | **65,3%** (59,8–70,4%) | 0,152 | 0,064 (0,045–0,121) | **0,847** | 74,3% / **72,5%** / 40,0% |
 | Laya em inglês | 55,6% (49,8–60,8%) | 0,087 (0,062–0,146) | 0,057 (0,051–0,125) | 1,129 | 72,4% / 51,1% / 40,0% |
 
-- **O multilíngue acerta 9,6 pontos a mais nos mesmos itens:** IC 95% de +3,5 a +16,1, por *bootstrap* pareado. Só o multilíngue acerta 72 itens; só o inglês, 42 (teste exato de McNemar, p = 0,006). A diferença está nas `choice`: nas `boolean` e nas `score`, os dois empatam. **A escolha da biblioteca se sustenta.**
+- **O multilíngue acerta 9,6 pontos a mais nos mesmos itens:** IC 95% de +3,5 a +16,1, por *bootstrap* pareado. Só o multilíngue acerta 72 itens; só o inglês, 42 (teste exato de McNemar, p = 0,006). A diferença está nas `choice`: nas `boolean` e nas `score`, os dois empatam. **A escolha da biblioteca se sustenta.** Depois desta comparação, o dono decidiu ficar só com o multilíngue, em todos os idiomas ([ADR 0014](../adr/0014-so-o-laya-multilingue.md)). As respostas do inglês ficam gravadas, como evidência.
 - **O inglês sai menos superconfiante como publicado**, porque as temperaturas dele já são maiores que 1: 1,64 nas `choice`, 1,25 nas `score` e 1,98 nas `boolean`. Depois de ajustar, os dois ficam parecidos, com intervalos que se sobrepõem.
 - `python3 tools/eval-ptbr/evaluate.py --compare` refaz a comparação sobre as respostas gravadas.
 

@@ -57,9 +57,13 @@ class DatasetTest(unittest.TestCase):
             with self.subTest(model=model):
                 committed = json.loads(ev.out_of(model).read_text(encoding="utf-8"))
                 self.assertEqual(committed["run"]["model"], model)
-                entry = next(m for m in catalog["models"] if m["id"] == model)
-                self.assertEqual(committed["run"]["revision"], entry["revision"])
-                self.assertEqual(committed["run"]["weightsSha256"], next(f["sha256"] for n, f in entry["files"].items() if n.endswith("model.safetensors")))
+                entry = next((m for m in catalog["models"] if m["id"] == model), None)
+                # A model that left the catalog (ADR 0014) keeps its recorded answers, as evidence.
+                self.assertEqual(entry is None, model in ev.FROZEN)
+                if entry is not None:
+                    self.assertEqual(committed["run"]["revision"], entry["revision"])
+                    self.assertEqual(committed["run"]["weightsSha256"],
+                                     next(f["sha256"] for n, f in entry["files"].items() if n.endswith("model.safetensors")))
                 result = ev.evaluate(self.dataset, committed["run"])  # raises when an item has no recorded answer
                 stored = committed["metrics"]
                 self.assertEqual(committed["items"], len(self.dataset))

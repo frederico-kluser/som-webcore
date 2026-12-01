@@ -40,8 +40,10 @@ Cada resposta gravada vale pelo par (pergunta, texto). Mudar um gabarito não pe
 
 ```bash
 .venv/Scripts/python.exe -I tools/eval-ptbr/evaluate.py                    # o Laya multilíngue (CPU, ~30 s)
-.venv/Scripts/python.exe -I tools/eval-ptbr/evaluate.py --model laya-en    # o Laya em inglês, para comparar (CPU, ~90 s)
+python3 tools/eval-ptbr/evaluate.py --model laya-en --reuse                # o Laya em inglês, das respostas gravadas
 python3 tools/eval-ptbr/evaluate.py --compare                              # a diferença de acurácia, nos mesmos itens
 ```
+
+O Laya em inglês saiu do catálogo depois desta comparação ([ADR 0014](../../docs/adr/0014-so-o-laya-multilingue.md)): as respostas dele ficam gravadas, como evidência, e não se roda mais o modelo.
 
 Cada item é enquadrado como o backend `laya` do Chrome enquadra uma pergunta, pela implementação de referência ([`tools/reference/laya.py`](../reference/laya.py)). Os pesos vêm da revisão fixada, conferidos por SHA-256. As respostas e as medidas ficam em [`results/`](results/), um arquivo por modelo.

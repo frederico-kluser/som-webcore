@@ -2,10 +2,10 @@
 """The block manifest of a pinned weights file as published — for models the engine reads without
 conversion (Laya: the F16 file of the pinned revision, streamed from its source).
 
-    python3 tools/convert/manifest.py --model laya-en
+    python3 tools/convert/manifest.py --model laya-multilingual
 
 Writes <cache>/derived/<repo>/<revision>/som/<model>/original.manifest.json (per model: two checkpoints
-can share a repository and a revision, as laya-en and laya-multilingual do): the file's size and SHA-256 and
+can share a repository and a revision, as the two Laya checkpoints of convaiinnovations/laya do): the file's size and SHA-256 and
 the SHA-256 of every 4 MiB block, in the format of tools/convert/convert.py, so the engine checks each
 block before it reaches the GPU (K-03). The file is first checked against models/catalog.json.
 Deterministic: the same file gives the same manifest.

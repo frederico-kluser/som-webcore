@@ -24,8 +24,9 @@ from common import compile_question, decide  # noqa: E402
 
 CORPUS = ROOT / "tests" / "fixtures" / "ts-ettin-17m" / "corpus.json"
 QTYPE = {"choice": 0, "score": 1, "boolean": 2}
-# [CLS], [SEP] and [MASK] of each checkpoint's tokenizer: ModernBERT's, and mmBERT's (<bos>, <eos>, <mask>).
-SPECIAL = {"laya-en": (50281, 50282, 50284), "laya-multilingual": (2, 1, 4)}
+# [CLS], [SEP] and [MASK] of the checkpoint's tokenizer: mmBERT's (<bos>, <eos>, <mask>). The English
+# checkpoint (ModernBERT's tokenizer) left the catalog (ADR 0014).
+SPECIAL = {"laya-multilingual": (2, 1, 4)}
 
 
 def load(path: Path):
@@ -42,7 +43,7 @@ def folder(pin):
 
 
 class LayaFixtures(unittest.TestCase):
-    MODEL = "laya-en"
+    MODEL = "laya-multilingual"
 
     def setUp(self):
         fixtures = ROOT / "tests" / "fixtures" / self.MODEL
@@ -97,10 +98,6 @@ class LayaFixtures(unittest.TestCase):
                 self.assertAlmostEqual(got, want, delta=1e-12, msg=r["id"])
             self.assertEqual(r["decision"], decide(r["probabilities"], compiled), r["id"])
             self.assertFalse(r["truncated"], r["id"])
-
-
-class LayaMultilingualFixtures(LayaFixtures):
-    MODEL = "laya-multilingual"
 
 
 class LayaWeightsManifest(unittest.TestCase):

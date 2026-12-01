@@ -18,7 +18,7 @@ medida). Até lá, os números são provisórios. As respostas gravadas valem pe
 chave do par (pergunta, texto), e um texto mudado pede rodar o modelo de novo.
 
     .venv/Scripts/python.exe -I tools/eval-ptbr/evaluate.py                    # roda o Laya multilíngue e mede
-    .venv/Scripts/python.exe -I tools/eval-ptbr/evaluate.py --model laya-en    # o Laya em inglês, para comparar
+    python3 tools/eval-ptbr/evaluate.py --model laya-en --reuse                # o Laya em inglês, só das respostas gravadas
     .venv/Scripts/python.exe -I tools/eval-ptbr/evaluate.py --reuse            # mede de novo sobre as respostas gravadas
     python3 tools/eval-ptbr/evaluate.py --review > revisao.md          # o conjunto para revisar, sem as respostas
 """
@@ -37,7 +37,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "reference"))
 
-MODELS = ("laya-multilingual", "laya-en")  # o multilíngue é o que a biblioteca escolhe para o português; o inglês, para comparar
+# O multilíngue é o único Laya da biblioteca. O inglês saiu do catálogo (ADR 0014), e esta comparação ajudou a decidir:
+# as respostas dele ficam gravadas, como evidência, e só se medem de novo com --reuse.
+MODELS = ("laya-multilingual", "laya-en")
+FROZEN = ("laya-en",)
 BINS = 10
 FOLDS = 5
 BOOTSTRAP = 1000
@@ -287,6 +290,8 @@ def main(argv: list[str]) -> int:
         return 0
     out = out_of(args.model)
     try:
+        if args.model in FROZEN and not args.reuse:
+            raise EvalError(f"o {args.model} saiu do catálogo (ADR 0014) e não roda mais — Solução: use --reuse, que mede de novo as respostas gravadas")
         if args.reuse and not out.exists():
             raise EvalError(f"não há respostas gravadas ({out.relative_to(ROOT).as_posix()}) — Solução: rode sem --reuse")
         run = json.loads(out.read_text(encoding="utf-8"))["run"] if args.reuse else run_model(dataset, args.model)

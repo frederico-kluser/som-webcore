@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Parity of a harness run (bench/harness, engine=core-som) against the oracle fixtures of its models.
 
-    python3 bench/harness/parity.py bench/results/<run>.json laya-en [laya-multilingual ...]
+    python3 bench/harness/parity.py bench/results/<run>.json laya-multilingual [ts-ettin-17m ...]
 
 Each answer of the run is matched to the oracle's request `bench/<item>/<question id>`, in the first of
 the given models (tests/fixtures/<model>/reference.json) that has it. Prints the answers by status, the
