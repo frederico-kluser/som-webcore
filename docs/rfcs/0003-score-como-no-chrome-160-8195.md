@@ -1,6 +1,7 @@
 # RFC-0003 — Emenda à RFC-0001: perguntas `score` como no Chrome 160.0.8195
 
-- **Estado:** em comentários — período de 7 dias (regra antes da v0.5, [metodologia, seção 9](../METHODOLOGY.md#decisoes)) a partir da abertura do PR que traz este arquivo; aceita por consenso preguiçoso ([governança](../../GOVERNANCE.md)) se não houver objeção até o fim do período.
+- **Estado:** aceita em 2026-12-01 pelo dono, único mantenedor, que encerrou antes do prazo o período de comentários aberto no PR #55 (iria até 2026-12-08) para integrar o trabalho pendente. Nenhuma objeção tinha sido registrada. Com um único mantenedor, ele decide e registra o motivo ([governança](../../GOVERNANCE.md)); a decisão pode ser reaberta com evidência nova.
+- **Implementação:** a fazer, na atividade `A-12` do [roadmap](../../ROADMAP.md). Até ela entrar, a biblioteca segue a RFC-0001 (`expectedScore`).
 - **Emenda:** [RFC-0001](0001-decision-contract.md) (contrato de decisão v0) e a [superfície normativa](../spec/decisions-api-surface.md).
 - **Origem:** o [alinhamento com a Decisions API](../standards/decisions-api-alignment.md) (`S-02`), mudanças pendentes **P1** e **P2**.
 
@@ -27,7 +28,7 @@ Nada mais muda: os limites de perguntas (16) e de opções de `choice` (2–26),
 
 ## 3. Consequências
 
-- **Versão.** A mudança quebra quem usava `expectedScore` ou a escala padrão: entra na **`v0.2.0`** (antes da 1.0, uma mudança incompatível sobe o *minor*, como manda o SemVer para a série 0), com a nota de migração no changelog: renomeie `expectedScore` para `score`, subtraia 1 de valores que vinham da escala `"1"`–`"5"` padrão e escreva as opções de toda pergunta `score`.
+- **Versão.** A mudança quebra quem usava `expectedScore` ou a escala padrão: entra na primeira versão *minor* depois da implementação (`A-12`), porque antes da 1.0 uma mudança incompatível sobe o *minor*, como manda o SemVer para a série 0, com a nota de migração no changelog: renomeie `expectedScore` para `score`, subtraia 1 de valores que vinham da escala `"1"`–`"5"` padrão e escreva as opções de toda pergunta `score`.
 - **Dados.** Os corpora com perguntas `score` sem opções (41 de 97 no corpus dourado da `P-04`, o corpus do marco T, os exemplos da demo) ganham as opções explícitas da escala que já usavam (`"1"`–`"5"`), e o oráculo calcula `score` pela definição nova; as tolerâncias de G1 para `score` (Δ ≤ 0,01) valem para o valor novo.
 - **Conformidade.** A suíte de 72 casos troca as mensagens de `score` e passa a comparar com uma captura do Chrome que tenha a regra nova; até haver essa captura, a fonte é o código do Chromium em 160.0.8195.0, rotulado **[REPORTADO]**.
 - **Alternativa rejeitada:** manter `expectedScore` até o Chrome estável trazer a mudança. Rejeitada porque o canal de desenvolvimento já a tem e o explainer a descreve; esperar deixaria a biblioteca atrás da superfície que ela promete reproduzir.
