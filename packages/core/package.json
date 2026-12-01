@@ -1,9 +1,25 @@
 {
   "name": "@som-web/core",
-  "private": true,
   "version": "0.1.0",
   "description": "The public API: the Decisions API (DecisionModel) surface, identical to Chrome's, over the engine.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/frederico-kluser/som-webcore.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/frederico-kluser/som-webcore/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/frederico-kluser/som-webcore/issues"
+  },
+  "keywords": [
+    "decisions-api",
+    "decisionmodel",
+    "webgpu",
+    "on-device",
+    "polyfill",
+    "laya"
+  ],
   "type": "module",
   "exports": {
     ".": {
@@ -14,9 +30,6 @@
       "types": "./types/global.d.ts"
     },
     "./schema/questions.schema.json": "./schema/questions.schema.json"
-  },
-  "engines": {
-    "node": ">=22.12.0 <23"
   },
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
@@ -31,5 +44,8 @@
   "dependencies": {
     "@huggingface/tokenizers": "0.2.0",
     "@som-web/engine": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
