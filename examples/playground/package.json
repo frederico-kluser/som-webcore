@@ -1,0 +1,23 @@
+{
+  "name": "som-webcore-playground",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The local demo: the Decisions API on this machine's GPU, served to the computer and to the phone by QR code (R-05).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test \"test/**/*.test.js\"",
+    "test:e2e": "node test/local.mjs"
+  },
+  "dependencies": {
+    "@som-web/core": "file:../../packages/core",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "node-forge": "1.4.4",
+    "qrcode-generator": "2.0.4",
+    "vite": "8.4.0"
+  }
+}
