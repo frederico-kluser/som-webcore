@@ -47,12 +47,8 @@
 
     <section aria-labelledby="h-run" class="run">
       <h2 id="h-run" class="visually-hidden">Decidir</h2>
-      <label for="model">Modelo</label>
-      <select id="model">
-        <option value="speed">Rápido — TS-Ettin-17M (≈ 22 MB)</option>
-        <option value="multilingual">Laya multilíngue — o modelo do backend laya do Chrome, em português, inglês e mais de 100 idiomas (≈ 644 MB; melhor com GPU dedicada)</option>
-      </select>
-      <button type="button" id="download" hidden>Baixar o modelo (≈ 22 MB) e decidir</button>
+      <p class="muted">Modelo: <strong>Laya multilíngue</strong> — o modelo do backend <code>laya</code> do Chrome, em português, inglês e mais de 100 idiomas (≈ 644 MB; melhor com GPU dedicada).</p>
+      <button type="button" id="download" hidden>Baixar o modelo (≈ 644 MB) e decidir</button>
       <progress id="progress" max="1" value="0" hidden></progress>
       <button type="button" id="decide" disabled>Decidir</button>
       <p id="timing" class="timing"></p>
@@ -68,7 +64,7 @@
     <h2>Privacidade</h2>
     <p>O texto e as perguntas não saem deste aparelho: a decisão roda no navegador, na GPU (WebGPU). A única coisa baixada é o modelo, uma vez, deste mesmo site; ele fica guardado no navegador, e as decisões seguintes não fazem nenhuma requisição de rede — o que um teste automatizado do projeto confere.</p>
     <h2>Modelo e licença</h2>
-    <p>Modelo <a href="https://huggingface.co/typestrict/TS-Ettin-17M">TS-Ettin-17M</a>, de typestrict, sob a <a href="./models/ts-ettin-17m/026af312e41d24a1126f8d927bb6314fc2d5f592/LICENSE">licença Apache-2.0</a>. Os pesos foram convertidos para 8 bits por este projeto (<a href="https://github.com/frederico-kluser/som-webcore/tree/main/tools/convert"><code>tools/convert</code></a>) e são conferidos por SHA-256, bloco a bloco, antes de chegar à GPU. O modelo declara inglês; os exemplos estão em inglês.</p>
+    <p>Modelo <a href="https://huggingface.co/convaiinnovations/laya">Laya multilíngue</a>, de ConvAI Innovations, sob a <a href="https://huggingface.co/convaiinnovations/laya">licença Apache-2.0</a> — o único modelo do projeto (ADR 0014). Os pesos vêm da revisão fixada do Hugging Face e são conferidos por SHA-256, bloco a bloco (<a href="https://github.com/frederico-kluser/som-webcore/tree/main/models/manifests"><code>models/manifests</code></a>), antes de chegar à GPU. O modelo é multilíngue; os exemplos estão em português e em inglês.</p>
     <h2>Requisitos</h2>
     <p>Um navegador com WebGPU (Chrome ou Edge recentes no computador e no Android; Safari 26 no iPhone e no Mac). Sem WebGPU, a página diz que o modelo não está disponível neste aparelho.</p>
     <p class="muted">Código: <a href="https://github.com/frederico-kluser/som-webcore">github.com/frederico-kluser/som-webcore</a> · Apache-2.0</p>

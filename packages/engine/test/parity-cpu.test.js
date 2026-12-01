@@ -1,81 +1,115 @@
-// The CPU reference against the oracle (METHODOLOGY §6). With the published FP32 weights: per layer,
-// absolute error ≤ 1e-4 on the probes of layers.json, and per answer Δp ≤ 1e-5 with the same top-1
-// — the CPU link is in double precision, so what it measures is the oracle's own float32 rounding.
-// With the FP16 and the default (8-bit embeddings) artifacts: the G1 budgets, Δp ≤ 1e-3 with the
-// top-1 whenever the margin is ≥ 0.01, and Δp ≤ 0.03 with top-1 ≥ 99%.
-// JavaScript in double precision is slow, so the suite runs the requests up to 256 tokens (128 for
-// the quantized artifacts) and the probed ones up to 512; parity.webgpu.js covers the whole corpus.
+// The CPU reference against the synthetic Laya oracle (METHODOLOGY §6). With the same F16 weights the
+// oracle reads: per-layer probes ≤ 1e-4 on the stages of layers.json (the encoder layers and the final
+// norm, which CpuEncoder exposes through onStage) and per answer Δp ≤ 1e-3 with the same top-1 — the
+// CPU link is in double precision, so what it measures is the oracle's own float32 rounding. The Laya
+// head (layers.json also probes type_emb and its two layers) is covered by the final answer through
+// the f64 head of helpers/tiny-laya.js.
+// JavaScript in double precision is slow, so SOM_CPU_MAX_TOKENS bounds the run (CI); the eight probed
+// requests always run, and parity.webgpu.js covers the whole corpus.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { CpuEncoder, readAllTensors } from '../src/cpu.js';
+import { Tokenizer } from '@huggingface/tokenizers';
+
+import { CpuEncoder, decodeTensor, readAllTensors } from '../src/cpu.js';
+import { LayaCodec } from '../src/models/laya.js';
 import { modernBertSpec } from '../src/modernbert.js';
-import { TsEttinCodec, TsEttinHead } from '../src/models/ts-ettin.js';
 import { agreement } from './helpers/agreement.js';
-import { fixtures, model, needModel, streamFile } from './helpers/model.js';
+import { layaHeadCpu } from './helpers/tiny-laya.js';
+import { needModel, streamFile, synthetic, syntheticFixtures } from './helpers/model.js';
 
-const BUDGET = {
-  f32: { dp: 1e-5, maxTokens: 256, layers: true },
-  f16: { dp: 1e-3, maxTokens: 128, layers: false },
-  q8f16: { dp: 0.03, maxTokens: 128, layers: false },
-};
+const BUDGET = { dp: 1e-3, probe: 1e-4 };
 
-for (const variant of /** @type {const} */ (['f32', 'f16', 'q8f16'])) test(`the CPU reference (${variant} weights) agrees with the oracle`, { timeout: 900_000 }, async (t) => {
-  // SOM_CPU_MAX_TOKENS bounds the run (CI): requests and probes above it are left out.
-  const cap = Number(process.env.SOM_CPU_MAX_TOKENS ?? Infinity);
-  const budget = { ...BUDGET[variant], maxTokens: Math.min(BUDGET[variant].maxTokens, cap) };
-  const m = model(variant);
+test('the CPU reference (f64) agrees with the synthetic Laya oracle', { timeout: 900_000 }, async (t) => {
+  const m = /** @type {any} */ (synthetic());
   if (!needModel(t, m)) return;
+  const fx = /** @type {any} */ (syntheticFixtures());
+  if (!needModel(t, fx)) return;
+  // SOM_CPU_MAX_TOKENS bounds the run (CI): requests above it are left out (the probed ones stay).
+  const cap = Number(process.env.SOM_CPU_MAX_TOKENS ?? Infinity);
   const spec = modernBertSpec(m.config);
   const { header, tensors } = await readAllTensors(streamFile(m.weights, 1 << 20));
   const cpu = new CpuEncoder(spec, header, tensors);
-  const head = new TsEttinHead(tensors, spec.H);
-  const codec = new TsEttinCodec(m.config, { encode: () => ({ ids: [] }), token_to_id: () => m.config.dinah.opt_token_id });
-  const { corpus, reference, layers } = fixtures();
-  const refs = new Map(reference.requests.map((/** @type {any} */ r) => [r.id, r]));
-  const probed = new Map(layers.requests.map((/** @type {any} */ r) => [r.id, r]));
+  const codec = new LayaCodec(m.agentConfig, new Tokenizer(m.tokenizerJson, m.tokenizerConfig), { maxSeqLen: spec.maxTokens });
+  /** @param {string} name */
+  const w = (name) => {
+    const tensor = /** @type {{ dtype: string, bytes: Uint8Array }} */ (tensors.get(name));
+    return decodeTensor(tensor.dtype, tensor.bytes);
+  };
+  const finalNorm = w('encoder.final_norm.weight');
+  const FF = /** @type {any} */ (header.byName.get('head.layers.0.linear1.weight')).shape[0];
+  const refs = new Map(fx.reference.requests.map((/** @type {any} */ r) => [r.id, r]));
+  const probed = new Map(fx.layers.requests.map((/** @type {any} */ r) => [r.id, r]));
 
+  let maxProbe = 0;
+  let worstProbe = '';
   const results = [];
-  let maxLayer = 0;
-  let worstLayer = '';
   const started = performance.now();
-  for (const request of corpus.requests) {
-    const probe = budget.layers && request.tokens <= Math.min(512, cap) ? probed.get(request.id) : undefined;
-    if (request.tokens > budget.maxTokens && !probe) continue;
+  for (const request of fx.corpus.requests) {
+    if (!request.apiValid) continue;
     const ref = refs.get(request.id);
-    const compiled = codec.compile({ ...request.question, prompt: '' }); // ids come from the oracle; only the layout is used
+    const probe = probed.get(request.id);
+    if (!ref || (ref.ids.length > cap && !probe)) continue;
+    const L = ref.ids.length;
+    const H = spec.H;
+    // The probed requests gather every row, so that the final-normed sequence of layers.json is
+    // reproduced whole (the CPU encoder only returns the rows it is asked for).
     /** @type {Map<string, any>} */
     const stages = new Map(probe ? probe.stages.map((/** @type {any} */ s) => [s.stage, s]) : []);
-    const rows = cpu.run([{ ids: ref.ids, positions: ref.positions }], {
-      onStage(name, x, L) {
-        const s = stages.get(name);
-        if (!s) return;
-        const H = spec.H;
-        const check = (/** @type {number} */ row, /** @type {number[]} */ want) => {
-          for (let d = 0; d < want.length; d += 1) {
-            const e = Math.abs(x[row * H + d] - want[d]);
-            if (e > maxLayer) {
-              maxLayer = e;
-              worstLayer = `${request.id} ${name}`;
-            }
-          }
-        };
-        check(0, s.cls);
-        ref.positions.forEach((/** @type {number} */ p, /** @type {number} */ k) => check(p, s.opt[k]));
-        let sum = 0;
-        for (let i = 0; i < L * H; i += 1) sum += x[i];
-        assert.ok(Math.abs(sum / (L * H) - s.mean) < 1e-4, `${request.id} ${name}: mean`);
+    /** @param {Float64Array} values @param {number} row @param {number[]} want @param {string} label */
+    const checkRow = (values, row, want, label) => {
+      for (let d = 0; d < want.length; d += 1) {
+        const e = Math.abs(values[row * H + d] - want[d]);
+        if (e > maxProbe) {
+          maxProbe = e;
+          worstProbe = `${request.id} ${label}`;
+        }
+      }
+    };
+    /** @param {Float64Array} values @param {number} rows @param {any} stage @param {string} label */
+    const checkStats = (values, rows, stage, label) => {
+      let sum = 0;
+      let sq = 0;
+      for (let i = 0; i < rows * H; i += 1) {
+        sum += values[i];
+        sq += values[i] * values[i];
+      }
+      const mean = sum / (rows * H);
+      const std = Math.sqrt(Math.max(0, sq / (rows * H) - mean * mean));
+      const l2 = Math.sqrt(sq);
+      const e = Math.max(Math.abs(mean - stage.mean), Math.abs(std - stage.std), Math.abs(l2 - stage.l2));
+      if (e > maxProbe) {
+        maxProbe = e;
+        worstProbe = `${request.id} ${label} mean/std/l2`;
+      }
+    };
+    /** @type {Float64Array | null} */
+    let x = null;
+    const rows = cpu.run([{ ids: ref.ids, positions: probe ? Array.from({ length: L }, (_, i) => i) : ref.positions }], {
+      onStage(name, values) {
+        if (name === `layers.${spec.layers - 1}`) x = values.slice(0, L * H);
+        const stage = stages.get(`encoder.${name}`);
+        if (!stage) return;
+        checkRow(values, 0, stage.cls, name);
+        ref.positions.forEach((/** @type {number} */ p, /** @type {number} */ k) => checkRow(values, p, stage.markers[k], name));
+        checkStats(values, L, stage, name);
       },
     });
-    const logits = head.logits(rows, 0, ref.positions.length, compiled.qtype);
+    if (probe) {
+      const stage = stages.get('encoder.final');
+      checkRow(rows, 0, stage.cls, 'encoder.final');
+      ref.positions.forEach((/** @type {number} */ p, /** @type {number} */ k) => checkRow(rows, p, stage.markers[k], 'encoder.final'));
+      checkStats(rows, L, stage, 'encoder.final');
+    }
+    const compiled = codec.compile(request.question);
+    const logits = layaHeadCpu(w, /** @type {Float64Array} */ (/** @type {unknown} */ (x)), { L, H, FF, eps: spec.eps, positions: ref.positions, qtype: ref.qtype, finalNorm });
     results.push({ request, ref, compiled, p: codec.probabilities(compiled, logits) });
   }
   const a = agreement(results);
   t.diagnostic(`${a.n} requests in ${((performance.now() - started) / 1000).toFixed(1)} s: max Δp ${a.maxDp.toExponential(2)} (${a.worst}), top-1 ${(a.top1 * 100).toFixed(2)}%, ` +
-    `max per-layer error ${maxLayer.toExponential(2)} (${worstLayer})`);
-  assert.ok(maxLayer <= 1e-4, `per-layer error ${maxLayer} (${worstLayer})`);
-  assert.ok(a.maxDp <= budget.dp, `max Δp ${a.maxDp} (${a.worst})`);
-  if (variant === 'q8f16') assert.ok(a.top1 >= 0.99, `top-1 ${a.top1}`);
-  else assert.equal(a.top1Clear, a.clear, 'top-1 whenever the reference margin is ≥ 0.01');
+    `max per-layer error ${maxProbe.toExponential(2)} (${worstProbe})`);
+  assert.ok(maxProbe <= BUDGET.probe, `per-layer error ${maxProbe} (${worstProbe})`);
+  assert.ok(a.maxDp <= BUDGET.dp, `max Δp ${a.maxDp} (${a.worst})`);
+  assert.equal(a.top1Clear, a.clear, 'top-1 whenever the reference margin is ≥ 0.01');
 });

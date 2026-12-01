@@ -1,7 +1,7 @@
 // The ModernBERT encoder as the engine sees it: the shape read from a Hugging Face config.json, the
-// tensor names, and where each weight goes. Covers the encoders of the decision checkpoints the
-// project runs (TS-Ettin, Laya; ROADMAP §6.1): pre-norm layers, LayerNorm without bias, no linear biases,
-// rotary embeddings ("rotate half"), global and sliding-window attention, GeGLU.
+// tensor names, and where each weight goes. Covers the encoder of the model the project runs (Laya;
+// ROADMAP §6.1), and any ModernBERT checkpoint with its layout: pre-norm layers, LayerNorm without
+// bias, no linear biases, rotary embeddings ("rotate half"), global and sliding-window attention, GeGLU.
 
 /**
  * @typedef {object} ModernBertSpec
@@ -15,7 +15,7 @@
  * @property {number} window sliding layers see keys with |i - j| <= window (local_attention / 2)
  * @property {('full' | 'sliding')[]} types per layer
  * @property {{ full: number, sliding: number }} ropeBase
- * @property {number} maxTokens the model's limit (dinah.max_length, else max_position_embeddings)
+ * @property {number} maxTokens the model's limit (max_position_embeddings)
  */
 
 /**
@@ -24,7 +24,7 @@
  */
 export function modernBertSpec(config) {
   if ((config.model_type ?? 'modernbert') !== 'modernbert') throw new TypeError(`unsupported model_type ${config.model_type}`);
-  if (config.norm_bias || config.attention_bias || config.mlp_bias) throw new TypeError('biases in norms or linear layers are not supported yet (TS-Ettin has none)');
+  if (config.norm_bias || config.attention_bias || config.mlp_bias) throw new TypeError('biases in norms or linear layers are not supported yet (Laya has none)');
   if ((config.hidden_activation ?? 'gelu') !== 'gelu') throw new TypeError(`unsupported activation ${config.hidden_activation}`);
   const H = config.hidden_size;
   const heads = config.num_attention_heads;
@@ -51,7 +51,7 @@ export function modernBertSpec(config) {
       full: Number(rope.full_attention?.rope_theta ?? config.global_rope_theta ?? 160000),
       sliding: Number(rope.sliding_attention?.rope_theta ?? config.local_rope_theta ?? 10000),
     }),
-    maxTokens: config.dinah?.max_length ?? config.max_position_embeddings ?? 8192,
+    maxTokens: config.max_position_embeddings ?? 8192,
   });
 }
 
@@ -82,7 +82,7 @@ export function normSlots(s) {
 }
 
 /**
- * The encoder prefix of a checkpoint: "encoder." (dinah.py), "model." (Hugging Face) or "".
+ * The encoder prefix of a checkpoint: "encoder." (Laya's file), "model." (Hugging Face) or "".
  * @param {Iterable<string>} names
  */
 export function detectPrefix(names) {

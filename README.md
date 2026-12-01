@@ -58,7 +58,7 @@
 >
 > The models are by other authors:
 > - **Laya**, by ConvAI Innovations ([`NandhaKishorM/laya`](https://github.com/NandhaKishorM/laya)), based on mmBERT, from the CLSP at Johns Hopkins University;
-> - **TS-Ettin**, by typestrict.ai, based on Ettin, from the same CLSP.
+> - **TS-Ettin**, by typestrict.ai, based on Ettin, from the same CLSP — it was this project's proof-of-concept model until it left with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md).
 >
 > **This project is by Frederico Kluser** ([LinkedIn](https://www.linkedin.com/in/frederico-kluser)). It replicates Google's API in open source, for any browser with WebGPU:
 > - **The goal** is to encourage the community to adopt and test on-device decision-making, already in the form the web should have.
@@ -78,18 +78,19 @@
 >
 > **What runs today:**
 > - **The same API as Chrome's:** the same surface, the same validations, and the same messages. Where the browser has the native API, the library uses it ([RFC-0001](docs/rfcs/0001-decision-contract.md)).
-> - **The models:**
->   - the **multilingual Laya** (644 MB, 100+ languages, English included; the English Laya was dropped, [ADR 0014](docs/adr/0014-so-o-laya-multilingue.md));
->   - **TS-Ettin-17M** (22 MB, English): still the small rung and the CI model in `v0.2.0`. The owner decided on 2026-12-01 that there will be no small models ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)), and activity `R-01` removes it.
-> - **Device memory decides:**
->   - the library computes the device's GPU band and picks the model that fits in it ([C-08](docs/reports/faixa-do-aparelho.md));
+> - **One model:**
+>   - the **multilingual Laya** (644 MB, 100+ languages, English included) is the catalog's only model: the English Laya left with [ADR 0014](docs/adr/0014-so-o-laya-multilingue.md) and the small model with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md) (`R-01`);
+>   - the model the CI runs is not a product model: it is the **synthetic Laya** of `R-01` ([`tools/synthetic/generate.py`](tools/synthetic/generate.py)), 1.9 MB and deterministic, never in the catalog. The product model's 644 MB run in the scheduled routine (`R-10`), not in every PR.
+> - **Device memory decides how the same model runs, not which model:**
+>   - the library computes the device's GPU band ([C-08](docs/reports/faixa-do-aparelho.md));
+>   - `preference` (`"auto"`, `"speed"`, `"capability"`) does not pick between models ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)): `"auto"` and `"speed"` run the Laya whole in the band, and `"capability"` also accepts running it out of core, one layer at a time, when only that fits ([C-07](docs/reports/fora-do-nucleo.md));
 >   - the embedding table stays off the GPU, and the multilingual Laya takes up 269.5 MB of GPU memory ([C-03](docs/reports/laya-no-navegador.md));
->   - above the band, the model runs out of core, one layer at a time ([C-07](docs/reports/fora-do-nucleo.md)).
+>   - where it does not fit at all, `availability()` answers `"unavailable"`.
 > - **One download serves all sites:**
 >   - the weights are kept in the OPFS and verified block by block with SHA-256 ([A-02](docs/reports/armazenamento-local.md));
 >   - where the browser has Cross-Origin Storage, the first site that downloads the model serves the others ([A-11](docs/reports/armazenamento-compartilhado.md)).
 > - **Robustness:**
->   - the decision survives GPU loss and steps down a rung when memory runs short ([A-04](docs/reports/recuperacao-de-falhas.md));
+>   - the decision survives GPU loss, and, when memory runs short, the same model runs out of core ([A-04](docs/reports/recuperacao-de-falhas.md), [C-07](docs/reports/fora-do-nucleo.md));
 >   - the library runs under a strict CSP ([A-09](docs/guides/security.md)).
 > - **The v1 weights format:**
 >   - a specification and 35 conformance vectors, which an independent reader passes ([A-06](docs/spec/weights-format.md));
@@ -106,7 +107,7 @@
 > | Dawn in Node, RTX 4070 | — | **13.5 / 24.7 ms** per question |
 >
 > - **Sources:** [C-03](docs/reports/laya-no-navegador.md#8-a-tabela-de-embeddings-fora-da-gpu-c-03) for the first two rows and [C-04](docs/reports/laya-no-navegador.md) for the last two.
-> - **TS-Ettin-17M** decides in 7 to 16 ms on the computer.
+> - **TS-Ettin-17M**, the proof-of-concept model until [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md), decided in 7 to 16 ms on the computer.
 > - **Out of core, time goes up:** 1.5× on the Intel UHD and 10.4× on the RTX 4070, measured with the English Laya ([C-07](docs/reports/fora-do-nucleo.md)).
 > - **Quality in Portuguese** **[MEDIDO, provisório]:** 65.3% accuracy on 311 decisions. ECE drops from 0.152 to 0.064 with fitted temperatures ([C-09](docs/reports/avaliacao-ptbr.md)). The answer key awaits the owner's review.
 >
@@ -121,7 +122,7 @@
 > | 12-01 | the G1 gate and the top rule, only Laya ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)); Laya in the browser with parity, and `v0.1.0`; local and shared storage, failure recovery, the alpha npm package, the threat model, the v1 weights format, the device band, out-of-core execution, and the Portuguese evaluation; only the multilingual Laya, and `v0.2.0` |
 >
 > **What remains**, with the technical debt from the tests that did not run, is in the [roadmap](ROADMAP.md#o-que-falta). In short:
-> - **only the multilingual Laya:** remove the small model and move CI to a synthetic test model with Laya's architecture (`R-01`);
+> - **one model only:** the oracle, the fixtures, the demo and the CI on the synthetic Laya, with no product reference to the small model left (`R-01`, [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md));
 > - **which quantized Laya runs on the device:** an analysis (`R-02`), then the implementation (`A-07`);
 > - **two methods beyond Google's API:** one returns how much of the download is done, the other reports the percentage at an interval (RFC and implementation: `R-03`, `R-04`);
 > - **a local demo:** a localhost server with a QR code (`R-05`), React download animations (`R-06`) and a playground (`R-07`);
@@ -161,7 +162,7 @@
     - [Ettin-150M](#ettin) · [Laya](#laya) · [Von-1.3](#von) · [d1-omni](#d1) · [DeBERTa-v3](#deberta)
   - [4.3 How to choose a model](#escolher)
   - [4.4 Model licenses](#licencas-modelos)
-  - [4.5 Device analysis and the model ladder (v1.0.0)](#analise-dispositivo)
+  - [4.5 Device analysis: how the one model runs (v1.0.0)](#analise-dispositivo)
 - [5. Numbers: what the research measured](#numeros)
   - [5.1 Roofline: compute-bound, not memory-bound](#roofline)
   - [5.2 VRAM footprint by quantization](#vram)
@@ -201,9 +202,9 @@
 | **Why now?** | WebGPU has reached ~89% coverage; 150M–600M SOM models fit in 80–400 MB; the bottleneck has shifted from memory to **compute and driver stability**. |
 | **What is the latency target?** | **[ALVO, ainda não medido]** **< 50 ms** per decision on mobile for 150M models on sequences of up to ~240 tokens; 15–40 ms on desktop; 380–395M models are limited to 80–88 tokens under the same p95 target. |
 | **How?** | Direct OPFS → VRAM streaming, embeddings off the GPU, Q8_0/Q4_0 quantization, 6 WGSL shaders, in-shader calibration, and a **micro-readback of 64–256 bytes**. |
-| **Status?** | **`v0.1.0`, the proof of concept.** `DecisionModel` runs in the browser on our own WebGPU engine, with TS-Ettin-17M and Laya (English and multilingual), at parity with the references ([status](#status)). |
-| **Where does it start?** | With **milestone T of the [roadmap](ROADMAP.md#mt)**: lock down an API identical to Chrome's Decisions API and test the existing lightweight engine on Android with a 17M model — before deciding whether a WebGPU engine of our own is worth it. **Mobile is the priority.** |
-| **And v1.0.0?** | The SDK **analyzes the device** and downloads the strongest model that fits the declared budget — from 17M to 150M in the default catalog ([section 4.5](#analise-dispositivo)). |
+| **Status?** | **`v0.2.0`, alpha.** `DecisionModel` runs in the browser on our own WebGPU engine, with the multilingual Laya, at parity with the reference ([status](#status)). |
+| **Where does it start?** | With **milestone T of the [roadmap](ROADMAP.md#mt)**: lock down an API identical to Chrome's Decisions API and test the existing lightweight engine on Android — with the 17M checkpoint used at the time, the TS-Ettin that left the project with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md) — before deciding whether a WebGPU engine of our own was worth it. **Mobile is the priority.** |
+| **And v1.0.0?** | The SDK **analyzes the device** and runs the one model, the multilingual Laya: whole when it fits the device's memory band, out of core when only that fits, and `"unavailable"` where it does not fit at all ([section 4.5](#analise-dispositivo)). |
 | **License?** | **Apache-2.0** for the code/documentation. Model weights have their own licenses. |
 
 > **The sentence that sums up the project:** *turn “the site decides” into a local, private, offline, zero-marginal-cost operation — and prove that this can become a web primitive.*
@@ -256,7 +257,7 @@ JEV is the decision contract that gives this idea its shape. Instead of “gener
 
 - **Zero marginal cost.** Personal sites, NGOs, non-monetized projects, and small businesses should be able to use local intelligence without cloud bills.
 - **100% offline operation (local-first).** Once the site and the model are stored in the browser, the intelligence works in the middle of the ocean or in airplane mode, with absolute privacy. **Honest caveat:** this holds when `privacy: 'local-only'`; the remote fallback is opt-in, emits an event, and breaks the promise — it is never silent.
-- **A catalyst for the web.** Single-pass decisions should be a **standard API built into the browser**, with access to the NPUs and accelerators in the silicon. That proposal already exists — the Decisions API, from Chrome's Built-in AI team, with a prototype in Chromium and a preview in Edge — and our role is to cover what is missing, mobile first: measured evidence, automatic per-device model selection, and conformance tests ([1.4](#valor)).
+- **A catalyst for the web.** Single-pass decisions should be a **standard API built into the browser**, with access to the NPUs and accelerators in the silicon. That proposal already exists — the Decisions API, from Chrome's Built-in AI team, with a prototype in Chromium and a preview in Edge — and our role is to cover what is missing, mobile first: measured evidence, the one model adapted to each device (whole or out of core), and conformance tests ([1.4](#valor)).
 - **Honest engineering.** No “AGI in the browser.” The scope is deliberately narrow: typed decisions, compact models, one pass, predictable latency. Whatever does not fit this contract stays out.
 
 <a id="nao-e"></a>
@@ -404,7 +405,7 @@ An autoregressive LLM, during `decode`, processes **1 token per step** (`S = 1`)
 
 > Roofline ridge point on a mid-range mobile GPU: **~34 FLOPs/byte** (≈1.2 TFLOPS ÷ ≈35 GB/s). Since SOMs operate in the range of **hundreds of FLOPs/byte**, bandwidth is not the bottleneck — the ALU, the registers, and driver stability are. The intensities above are the **reported** ones; recomputing them with the footprints from Table 1 changes the values (see the note in [5.1](#roofline)), but not the thesis. This changes every engineering decision: quantization, tiling, kernel fusion, and submission granularity.
 
-**Practical corollary:** the 50 ms SLA is not a generic promise. It is achievable for ~150M models on sequences of up to ~240 tokens on mid-range mobile GPUs; 380–395M models only fit within the same SLA at ~80–88 tokens. For longer sequences, the product has to degrade explicitly (seed model, CPU fallback, or a “don't decide now” answer).
+**Practical corollary:** the 50 ms SLA is not a generic promise. It is achievable for ~150M models on sequences of up to ~240 tokens on mid-range mobile GPUs; 380–395M models only fit within the same SLA at ~80–88 tokens. For longer sequences, the product has to degrade explicitly (out of core, CPU fallback, or a “don't decide now” answer).
 
 <a id="especificacao"></a>
 ## 3. Technical specification
@@ -441,7 +442,7 @@ This section is the heart of the document. It describes **what to build**, **why
 
 | Model | Typical size | Note |
 |---|---:|---|
-| TS-Ettin-17M (seed) | **17.2 MB** in int8 (published ONNX) · 67.5 MB in FP32 · ≈ 21 MB in the planned packaging (FP16 backbone + Q8 embeddings) | Decision checkpoint on top of Ettin-17M; the bare encoder decides nothing ([erratum E-04](research/ERRATA.md)) |
+| TS-Ettin-17M (the proof-of-concept model until [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)) | **17.2 MB** in int8 (published ONNX) · 67.5 MB in FP32 · ≈ 21 MB in the planned packaging (FP16 backbone + Q8 embeddings) | Decision checkpoint on top of Ettin-17M; the bare encoder decides nothing ([erratum E-04](research/ERRATA.md)) |
 | Ettin-150M | **~80–112 MB** | Fits in one 128 MiB slab in Q8_0 without embeddings |
 | Laya-Multilingual | **~647 MB** on disk (checkpoint) | 322M parameters; 61.1% are embeddings |
 | d1-omni-600M (text) | **240 MB** at 4 bits · **410 MB** at 8 bits (ONNX) | Full multimodal: 670 MB (FP16 vision + Q8 audio + FP16 embeddings) |
@@ -685,7 +686,7 @@ The WGSL kernel keeps `B`, `C`, `x_in` and the convolution state in `var<workgro
   With `--noul-decision raw`, it returns the calibrated posterior without the band.
 - **Laya.** The temperature of the `choice:11+` bucket ships as **0.1006** and requires `clamp(T, 0.5, 5.0)`; `act_probability` is saturated at 1.0 (issue #185; AUROC 0.30) and must be ignored. The confidence is `p1 - p2`.
 - **d1-omni-600M.** Per-bucket temperatures in the official `config.json` (checked on 2026-11-19): `choice:2 = 1.7465`, `choice:3-5 = 1.3999`, `choice:6-10 = 1.1751`, `choice:11+ = 1.3725`; `noul:2 = 1.6663`; `score:3-5 = 1.7301`, `score:6-10 = 1.0`. Report 2 listed only “1.7465 to 1.1751”; the full list is in the config. Applying the correct per-bucket temperature is mandatory; the global average degrades the ECE.
-- **TS-Ettin (PoC model).** Sequence `[CLS] instructions [SEP] state [SEP] [OPT] option₁ [OPT] option₂ …`; one logit per option, read at the `[OPT]` marker; temperature per (question type, 2–9 options); confidence from a 7-feature MLP followed by Platt scaling. **The checkpoints are published without calibration** (temperature 1.0, identity Platt) — the runtime applies what the model ships with; it does not invent calibration. The INT8 reference preserves the decision on TS-Ettin-150M: 0.704 accuracy versus 0.709 in FP32 **[REPORTADO pelo autor]**.
+- **TS-Ettin (the proof-of-concept model until [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)).** Sequence `[CLS] instructions [SEP] state [SEP] [OPT] option₁ [OPT] option₂ …`; one logit per option, read at the `[OPT]` marker; temperature per (question type, 2–9 options); confidence from a 7-feature MLP followed by Platt scaling. **The checkpoints are published without calibration** (temperature 1.0, identity Platt) — the runtime applies what the model ships with; it does not invent calibration. The INT8 reference preserves the decision on TS-Ettin-150M: 0.704 accuracy versus 0.709 in FP32 **[REPORTADO pelo autor]**.
 
 > **Rule:** never use `f16` for dot-product accumulators, RMSNorm or softmax reductions. f16 is for **storage and transfer**; accumulation is **f32**. The Pooled.run team demonstrated that f16 accumulation corrupts the results; d1-omni changes its top answer in 0.8% (text) and 1.7% (audio) just from swapping f16 for bfloat16.
 
@@ -753,13 +754,13 @@ Loading 80–204 MB on the first visit must not penalize LCP or INP. The loading
 1. **100% Web Worker execution + zero-byte pre-flight probe.** The entire wgpu instance, WGSL compilation and synchronous OPFS access live in the Worker (`WorkerNavigator.gpu`). On page load, run only a lightweight asynchronous probe:
    `navigator.gpu.requestAdapter()`, `adapter.features.has('shader-f16')`, `adapter.limits.maxStorageBufferBindingSize`, `navigator.deviceMemory`, `navigator.storage.estimate()` — **without triggering any download before LCP**.
 2. **Post-LCP network decoupling + asynchronous compilation.** Reserve the initial bandwidth for critical resources (`fetchpriority="high"`); start streaming the `.sombin` only after LCP, in `requestIdleCallback`, with `fetch(url, { priority: 'low' })` in the Worker. Validate each chunk with BLAKE3 before persisting it. Restrict the engine to **6–8 parameterized shaders** and compile with `device.createComputePipelineAsync()` — engines with 20–40 kernels can block the GPU process for seconds in Tint/WebKit.
-3. **Progressive enhancement with a seed model.** The Ettin family (17M/32M/68M/150M/400M/1B) uses the same training recipe. The SDK first downloads a **17M decision checkpoint** (TS-Ettin-17M, 17.2 MB in int8), small enough to deliver immediate decisions while the main model streams silently into OPFS.
+3. **Progressive enhancement without a smaller model.** There is one model, and it is 644 MB: it streams into OPFS after LCP, and the first decision waits for it. What makes that lighter is the download progress (activities `R-03` and `R-04` of the [roadmap](ROADMAP.md#o-que-falta)) and the storage shared across sites ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md)) — not a smaller checkpoint, since the owner ruled those out ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)).
 4. **Three-level fallback.**
    - **WebGL2: rejected.** It has no compute shaders, no `var<workgroup>` and no group barriers; emulating attention and dequantization in fragment shaders takes dozens of passes and has high CPU overhead.
-   - **Wasm32 SIMD128 + Relaxed SIMD multithreaded.** On the ~10–11% of browsers without WebGPU, use `i32x4.relaxed_dot_i8x16_i7x16_add_s` (maps to `sdot` on ARM and AVX-VNNI on x86). With `SharedArrayBuffer` (COOP/COEP), 4 Workers reach **3.2×** over scalar Wasm and run a 150M model in INT8 in **~196 ms**; light models (Ettin-17M/32M) stay at **15–80 ms**.
+   - **Wasm32 SIMD128 + Relaxed SIMD multithreaded.** On the ~10–11% of browsers without WebGPU, use `i32x4.relaxed_dot_i8x16_i7x16_add_s` (maps to `sdot` on ARM and AVX-VNNI on x86). With `SharedArrayBuffer` (COOP/COEP), 4 Workers reach **3.2×** over scalar Wasm and run a 150M model in INT8 in **~196 ms**.
    - **Remote API: out of scope until v1.0.0.** The original blueprint called for switching to a remote endpoint. That breaks the local-first promise and requires a service, which this project is not. When no local path works, the SDK returns a typed error and the application decides what to do.
 
-**Core Web Vitals.** The goal is: the host page's LCP and INP **unchanged**; the engine only comes in after LCP; no long tasks on the main thread; the Worker is terminated when the site no longer needs it. The first decision can arrive in < 1 s with the seed model; the main model gets ready in the background.
+**Core Web Vitals.** The goal is: the host page's LCP and INP **unchanged**; the engine only comes in after LCP; no long tasks on the main thread; the Worker is terminated when the site no longer needs it. The first decision arrives once the model is in OPFS; later visits read it from the disk, with no download ([3.1](#armazenamento)).
 
 **Thermal pressure.** WebGPU exposes neither temperature nor battery. Mitigation: operate in **ephemeral event-driven pulses**, never in a continuous loop. A 15–45 ms pass uses an insignificant fraction of energy; triggering the model on every keystroke without debounce saturates a mobile SoC in ~30 s and **triples the latency** (8 ms → 25 ms). The SDK must offer `debounce`, cancellation of stale requests and an “economy” mode that reduces the decision frequency.
 
@@ -773,8 +774,8 @@ A SOM is not “a BERT with a head.” The families below have different topolog
 
 | Model | Total parameters (embeddings / backbone) | Backbone and attention | Decision head / calibration | Status and license |
 |---|---:|---|---|---|
-| **ModernBERT-base / Ettin-150M** | **149.01M** (38.68M embeddings / 110.33M backbone; +~1M head) | 22 layers · H=768 · I=1,152 (GeGLU) · 12 heads (d_h=64) · RoPE θ=160,000 in all layers (ModernBERT-base uses 10,000 in the local ones) · vocab 50,368 · G-L-L: **8 global** (0,3,6,9,12,15,18,21) + **14 local** W=128 · context 7,999 in Ettin, 8,192 in ModernBERT | `[OPT]` head of the TS-Ettin family: one logit per option at the `[OPT]` marker, for `choice`, `noul`, `score` | **Active; base of the model ladder** ([4.5](#analise-dispositivo)) · Ettin encoders: MIT; ModernBERT, rerankers and TS-Ettin: Apache-2.0 · sizes 17M, 32M, 68M, 150M, 400M, 1B |
-| **Laya-Multilingual (mmBERT-base)** | **321.94M** (196.61M / 125.33M) | 22 mmBERT-base layers · H=768 · I=1,152 · G-L-L 8 global / 14 local W=128 · **vocab 256,000** (Gemma 2) · +2 decision Transformer layers | Per-option `[MASK]` markers (`[CLS] question [SEP] [MASK] opt1 … [SEP] state [SEP]`) · `head_max_len=256` · `choice:11+` temperature = 0.1006 → **clamp [0.5, 5.0]** · `act_probability` saturated (issue #185; AUROC 0.30) | Active · Apache-2.0 · 100+ languages |
+| **ModernBERT-base / Ettin-150M** | **149.01M** (38.68M embeddings / 110.33M backbone; +~1M head) | 22 layers · H=768 · I=1,152 (GeGLU) · 12 heads (d_h=64) · RoPE θ=160,000 in all layers (ModernBERT-base uses 10,000 in the local ones) · vocab 50,368 · G-L-L: **8 global** (0,3,6,9,12,15,18,21) + **14 local** W=128 · context 7,999 in Ettin, 8,192 in ModernBERT | `[OPT]` head of the TS-Ettin family: one logit per option at the `[OPT]` marker, for `choice`, `noul`, `score` | **Reference only**: the family was the base of the model ladder, and the TS-Ettin checkpoints left the project with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md) · Ettin encoders: MIT; ModernBERT, rerankers and TS-Ettin: Apache-2.0 · sizes 17M, 32M, 68M, 150M, 400M, 1B |
+| **Laya-Multilingual (mmBERT-base)** | **321.94M** (196.61M / 125.33M) | 22 mmBERT-base layers · H=768 · I=1,152 · G-L-L 8 global / 14 local W=128 · **vocab 256,000** (Gemma 2) · +2 decision Transformer layers | Per-option `[MASK]` markers (`[CLS] question [SEP] [MASK] opt1 … [SEP] state [SEP]`) · `head_max_len=256` · `choice:11+` temperature = 0.1006 → **clamp [0.5, 5.0]** · `act_probability` saturated (issue #185; AUROC 0.30) | **Active — the catalog's only model** · Apache-2.0 · 100+ languages |
 | **Von-1.3 (ModernBERT-large)** | **395.83M** (51.58M / 343.20M; +~1.05M head) | 28 layers · H=1,024 · I=2,624 (GeGLU) · 16 heads (d_h=64) · vocab 50,368 · G-L-L: **10 global** + **18 local** W=128 · **training context 512**; the backbone supports 8,192 | Option-Marker (`[MASK]` before each option) · RLCD dual loss · post-training temperature scaling · entropy-based dynamic calibration | **Discontinued** · weights archived (`wfzyx/von`) · suffers mode collapse out of distribution |
 | **LiquidAI d1-omni-600M (backbone)** | **380.73M** in the backbone (67.11M / 313.62M); **587M** with vision+audio | LFM2.5-Encoder-350M · **16 layers** · H=1,024 · SwiGLU with `ff_dim=4608` · vocab 65,536 · context 16,384 · **10 LFM2BiShortConv** + **6 GQA** (8 KV heads) · qNorm/kNorm RMSNorm · 2 decision blocks | 2 dedicated blocks (`lfm2.decision.block_count=2`) · per-bucket temperatures in `config.json`: `choice:2=1.7465`, `choice:3-5=1.3999`, `choice:6-10=1.1751`, `choice:11+=1.3725`; `noul:2=1.6663`; `score:3-5=1.7301`, `score:6-10=1.0` · 0 tokens generated | **Active (multimodal SOTA)** · LFM Open License v1.0 · **does not support bfloat16** on GPU |
 | **DeBERTa-v3-base** | **183.83M** (98.77M / 85.06M) | 12 layers · H=768 · I=3,072 (GELU) · 12 heads · **disentangled attention** (c2p+p2c) · SentencePiece vocab 128,100 | Customizable head; relative attention requires gathers for each (i,j) pair | Viable, but **passed over** · MIT · 53.7% of the weights are embeddings |
@@ -785,19 +786,19 @@ A SOM is not “a BERT with a head.” The families below have different topolog
 
 > **Note:** “G-L-L” = Global-Local-Local pattern. In ModernBERT, out of every 3 layers, 1 is global and 2 are local. In Von-1.3, 10 global and 18 local. The number of layers varies across sources (22 for base; 28 for large) — the `.sombin` carries `num_layers`, `global_attn_every_n` and the list of global layers, instead of assuming a fixed value.
 >
-> **Quality, measured by third parties [REPORTADO].** On Decision Index 0.4 (public leaderboard, 2026-11-21, “Full” score; the Jev 1.14 reference scores 60.24): Laya 9.21 · Von 1.3 11.65 · d1-omni-600M 11.75 — the same level as **17M** models (Crivo-17M 11.65). In the Ettin family, quality rises with size: Crivo-68M 19.51 · Amber-150M 24.67 · Crivo-400M 23.74 · Crivo-1B 29.25. That is why the v1.0.0 ladder is the Ettin family, and not this matrix ([erratum E-13](research/ERRATA.md)).
+> **Quality, measured by third parties [REPORTADO].** On Decision Index 0.4 (public leaderboard, 2026-11-21, “Full” score; the Jev 1.14 reference scores 60.24): Laya 9.21 · Von 1.3 11.65 · d1-omni-600M 11.75 — the same level as **17M** models (Crivo-17M 11.65). In the Ettin family, quality rises with size: Crivo-68M 19.51 · Amber-150M 24.67 · Crivo-400M 23.74 · Crivo-1B 29.25. That was why the v1.0.0 ladder was the Ettin family, and not this matrix; the ladder itself was retired with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md), and the catalog now has one model ([erratum E-13](research/ERRATA.md)).
 
 <a id="fichas"></a>
 ### 4.2 Model cards
 
 <a id="ettin"></a>
-#### 4.2.1 Ettin-150M / ModernBERT-base — the “gold standard” to start with
+#### 4.2.1 Ettin-150M / ModernBERT-base — the reference encoder family
 
 - **Geometry:** 22 layers, `H=768`, `I=1152` (GeGLU), 12 heads of 64 dimensions, vocabulary 50,368, context 7,999 (8,192 in ModernBERT), RoPE with θ = 160,000 in the global **and local** layers (in ModernBERT-base, 10,000 in the local ones).
 - **Attention:** 8 global layers (0, 3, 6, 9, 12, 15, 18, 21) and 14 local ones with window W=128 (a token sees at most 129 positions, inclusive, ±64).
 - **Implementation detail:** ModernBERT uses **Pre-Norm**, but **layer 0 omits the pre-attention normalization** (`layer_0.attn_norm = None`), because the tensor already comes out normalized from `embed_norm(tok_embeddings(ids))`. In layers 1–21: `h = h + Attn(attn_norm(h))`; `h = h + MLP(mlp_norm(h))`; at the top, `final_norm(h)`.
 - **FFN:** `mlp.Wi` projects from 768 to 2×1152 = 2304 channels, splits them into `x_val` and `gate` of 1152, computes `GeGLU(x_val, gate) = GELU(x_val) * gate` and projects back to 768 via `mlp.Wo`.
-- **Why it is the standard:** the 111.32M-parameter backbone takes up **112.8 MiB in Q8_0** — it fits whole in a 128 MiB slab, without Q4_K, preserving calibration and maximizing prefill. The Ettin family covers 17M/32M/68M/150M/400M/1B with the same recipe; Ettin-17M is the ideal seed model.
+- **Why it was the standard:** the 111.32M-parameter backbone takes up **112.8 MiB in Q8_0** — it fits whole in a 128 MiB slab, without Q4_K, preserving calibration and maximizing prefill. The Ettin family covers 17M/32M/68M/150M/400M/1B with the same recipe, and it was the base of the model ladder until [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md) retired the ladder and the small checkpoints with it.
 - **Quality:** the Ettin suite (trained on **2 trillion tokens of open data** by Johns Hopkins CLSP) beats ModernBERT on GLUE (88.9 vs. 88.4 for Base; 90.8 vs. 90.4 for Large) and already serves as the base for open SOMs (`openjev-flash`, `mola-150m`).
 - **Risk:** the bare encoder (`jhu-clsp/ettin-encoder-*`) decides nothing; the decision comes from a checkpoint with a head, such as the `typestrict/TS-Ettin-*` family (Apache-2.0), whose `model.safetensors` already includes the encoder, type embedding, head and confidence MLP. These checkpoints are published **without calibration** and with modest quality at the small sizes.
 
@@ -856,23 +857,24 @@ d1-omni is a single-pass multimodal SOM with **587M** total parameters, split in
 <a id="escolher"></a>
 ### 4.3 How to choose a model
 
+**The product does not choose a model: it has one.** The catalog holds the multilingual Laya, and `preference` decides only how it runs — whole or out of core ([4.5](#analise-dispositivo), [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). The other families below exist in the ecosystem; choosing among them is what you do when you bring your own checkpoint.
+
 ```mermaid
 flowchart TD
     A[Need multimodal?] -->|Yes| B[d1-omni-600M<br/>backbone first, towers later]
     A -->|No| C{Multilingual / large vocabulary?}
-    C -->|Yes| D[Laya-Multilingual 322M<br/>embedding offload required]
+    C -->|Yes| D[Laya-Multilingual 322M<br/>the catalog's only model<br/>embedding offload required]
     C -->|No| E{What is the latency target?}
-    E -->|"< 50 ms mobile"| F[TS-Ettin-150M<br/>backbone 112.8 MiB in Q8_0]
-    E -->|"< 1 s, first visit"| G[TS-Ettin-17M seed<br/>17 MB in int8]
-    E -->|"Maximum quality, desktop"| H[Ettin-400M / Laya-EN 421M]
-    F --> I[If more context is needed:<br/>reduce S or use a fallback]
+    E -->|"< 50 ms mobile"| F[Ettin-150M with a decision head<br/>backbone 112.8 MiB in Q8_0]
+    E -->|"Maximum quality, desktop"| H[Ettin-400M / Laya-English 421M]
+    F --> I[If more context is needed:<br/>reduce S or accept out of core]
     B --> J[If 587M does not fit:<br/>use only the 380.73M backbone]
 ```
 
 **Rules of thumb:**
 
-- **Start with the 17M seed and climb the ladder.** TS-Ettin-17M answers first; the device analysis decides how far to climb (32M, 68M, 150M) — see [4.5](#analise-dispositivo). The API exposes `seedReady` and `fullReady`.
-- **Bigger is not always better.** Measure on your task: the 17M model is weak without training on your data, and reported quality varies more between families than between sizes.
+- **With one model, `preference` is about how it runs.** `"auto"` and `"speed"` run the Laya whole in the device's band; `"capability"` also accepts out-of-core execution when only that fits ([C-08](docs/reports/faixa-do-aparelho.md), [C-07](docs/reports/fora-do-nucleo.md)). It no longer chooses between checkpoints: the ladder was retired and no small model replaces the 17M one ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). Where it does not fit at all, `availability()` answers `"unavailable"`.
+- **Bigger is not always better.** Measure on your task: reported quality varies more between families than between sizes.
 - **Only enable embedding offload if `vocab_size × H` is > ~15% of the weights.** In Ettin, the gain is modest (~39 MiB); in Laya, it is transformative (~199 MiB).
 - **Do not use Q4_K in the browser.** The cost of unpacking 6-bit scales in a compute-bound regime cancels out the memory gain. Prefer Q8_0 and, when needed, repacked Q4_0.
 - **Von-1.3: for research/compatibility only.** Archived weights, mode collapse, no long-term support.
@@ -885,7 +887,7 @@ flowchart TD
 |---|---|---|
 | ModernBERT | **Apache-2.0** | `answerdotai/ModernBERT-*` |
 | Ettin (encoders) | **MIT** | `jhu-clsp/ettin-encoder-*`, in all six sizes |
-| Ettin rerankers · TS-Ettin family | **Apache-2.0** | `cross-encoder/ettin-reranker-*`, `typestrict/TS-Ettin-*` — default catalog |
+| Ettin rerankers · TS-Ettin family | **Apache-2.0** | `cross-encoder/ettin-reranker-*`, `typestrict/TS-Ettin-*` — not in the catalog since [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md) |
 | Crivo · Amber · Mola | **CC BY-NC 4.0** | Same Ettin architecture, higher reported quality, **non-commercial use** — outside the default filter |
 | Laya / Laya-Multilingual | **Apache-2.0** | `convaiinnovations/laya`; check the checkpoint's model card |
 | Von-1.3 | **Apache-2.0** | Repository and weights **archived**; not recommended for new projects |
@@ -897,22 +899,19 @@ flowchart TD
 > **The repository does not distribute weights.** The `.sombin` is generated locally by the user from the original checkpoints; the model's license still applies to the derived artifact. This repository's Apache-2.0 license covers the runtime's code and documentation, not the weights.
 
 <a id="analise-dispositivo"></a>
-### 4.5 Device analysis and model ladder (v1.0.0)
+### 4.5 Device analysis: how the one model runs (v1.0.0)
 
-v1.0.0 does not ask the developer to choose a model: it **measures the machine and chooses**. The flow is seed → probe → microbenchmark → recommendation → background upgrade. Activities `B-04` to `B-07` of the [roadmap](ROADMAP.md#m3) implement it; the numbers in this section are **[REPORTADO]** or **[ALVO]** until then.
+v1.0.0 does not ask the developer to choose a model: the product has **one**, the multilingual Laya ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). The flow is probe → memory band → microbenchmark → how it runs. Activities `C-08` (the band) and `C-07` (out of core) carry the mechanics; the numbers in this section are **[REPORTADO]** or **[ALVO]** until the device matrix closes.
 
-**1. The ladder.** The Ettin family covers 17M to 1B with the same architecture — the same kernels serve every rung.
+**1. Three ways to run the same model.**
 
-| Rung | Default-catalog checkpoint (Apache-2.0) | Parameters | Published download (ONNX int8) | Public index, Decision Index 0.3 | Same-architecture alternatives |
-|---|---|---:|---:|---:|---|
-| 17M — seed | `typestrict/TS-Ettin-17M` | 16.9M | 16.4 MiB | 15.76 | Crivo-17M (22.15), Amber-17M (28.40) — CC BY-NC |
-| 32M | `typestrict/TS-Ettin-32M` | 32.0M | 31.0 MiB | 19.70 | Crivo-32M (27.34), Amber-32M (33.16) — CC BY-NC |
-| 68M | `typestrict/TS-Ettin-68M` | 68.4M | 66.1 MiB | 27.61 | Crivo-68M (32.82), Amber-68M (37.89) — CC BY-NC |
-| 150M | `typestrict/TS-Ettin-150M` (English) · `TS-moBERTo-150M` (English and Portuguese) | 149.6M | 143.7 MiB | 31.96 · 31.20 | Crivo-150M (34.38), Amber-150M (42.75) — CC BY-NC; `tasksource-decider-nano` (33.51), `jev-ettin-150m` (37.31) — Apache-2.0 |
-| 400M | — no permissive checkpoint | 395.8M | ≈ 380 MiB | — | Crivo-400M (39.79) — CC BY-NC |
-| 1B | — no permissive checkpoint | 1.03B | ≈ 987 MiB | — | Crivo-1B (47.77) — CC BY-NC |
+| The device's band… | What the library does | Evidence |
+|---|---|---|
+| holds the whole model, with the embedding table off the GPU (269.5 MB) | loads it whole into one slab | [C-03](docs/reports/laya-no-navegador.md) |
+| holds a window of layers, not the whole model | runs it out of core, one layer at a time from OPFS; the time goes up 1.5× to 10.4× depending on the device, measured with the English Laya | [C-07](docs/reports/fora-do-nucleo.md) |
+| holds neither | `availability()` answers `"unavailable"`, and nothing is downloaded | [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md) |
 
-> TS family scores as reported by their author; the others, by the Decision Index leaderboard on 2026-11-21. They are not strictly comparable with one another, and none replaces measuring on your task. The TS checkpoints are published **without calibration**.
+`preference` keeps Chrome's three values and does not choose a checkpoint: `"auto"` and `"speed"` run the model whole, and `"capability"` also accepts running it out of core when only that fits.
 
 **2. The signals a page can read** — all standard, none of them identifies the hardware:
 
@@ -929,33 +928,15 @@ v1.0.0 does not ask the developer to choose a model: it **measures the machine a
 
 WebGPU **does not expose VRAM**, temperature or battery, and browsers deliberately limit what distinguishes one device from another. That is why the classification does not rely on hardware names.
 
-**3. The microbenchmark.** With the seed loaded, the SDK measures a few synthetic decisions during idle time (target: up to 300 ms in total) and fits a simple cost model — latency ≈ fixed cost + cost per operation × the model's operations. Since all rungs share the same architecture, the per-operation cost measured on the seed predicts the latency of the others. The result is cached per device and version.
+**3. The microbenchmark.** With the model loaded, the SDK measures a few synthetic decisions during idle time (target: up to 300 ms in total) and fits a simple cost model — latency ≈ fixed cost + cost per operation × the model's operations. That tells it whether the band holds the whole model or only a window of layers, and how long one sequence may be (`bandTokens`, the limit the engine enforces). The result is cached per device and version.
 
-**4. The choice.** The developer declares a budget; the SDK picks the largest rung that meets it:
+**4. The first decision.** The model is 644 MB: the first visit downloads it once, after LCP, into OPFS, and the first decision waits for it. What makes the second site cheaper is the storage shared across sites ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md)), not a second, smaller model; and what makes the model lighter is quantizing the Laya itself (analysis in `R-02`, implementation in `A-07`).
 
-```ts
-const som = await SOM.load({
-  model: 'auto',
-  budget: { latencyMs: 50, maxDownloadMB: 160 },   // p95 per decision; download ceiling
-  languages: ['pt', 'en'],
-  licensePolicy: 'permissive',                      // default: only Apache-2.0, MIT and equivalents
-});
-som.on('tier', (t) => console.log(t.model, t.reason)); // e.g., 'ts-ettin-68m', 'predicted latency 31 ms'
-```
+The latency and download ceilings, the languages and the license policy still apply, in the separate configuration point outside the Decisions API surface; `preference` is the only one the API itself receives.
 
-| Tier (defined by measurement) | Typical devices | Likely rung |
-|---|---|---|
-| T0 — no WebGPU | Browsers and systems without support; software adapter | 17M on Wasm SIMD |
-| T1 — basic GPU | Mid-range phones, older integrated GPUs | 17M → 32M |
-| T2 — mid-range GPU | High-end phones, recent integrated GPUs | 32M → 68M |
-| T3 — strong GPU | Apple Silicon, entry-level dedicated GPUs | 68M → 150M |
-| T4 — dedicated GPU | Desktops with a dedicated GPU | 150M; 400M and 1B only with a `licensePolicy` that allows non-commercial use |
+As an order-of-magnitude reference, the third-party baseline in [section 5.6](#comparativo) measured, on an Apple M4 with WebGPU, from 12.6 ms (a 17M model) to 68.4 ms (a 150M one) per three-question request — numbers from other models, kept as reference.
 
-As an order-of-magnitude reference, the third-party baseline in [section 5.6](#comparativo) measured, on an Apple M4 with WebGPU, from 12.6 ms (17M) to 68.4 ms (150M) per three-question request.
-
-**5. Download policy.** The first visit downloads only the seed. The upgrade happens in the background and only if: the network is not in data-saver mode, storage quota is available, the page is idle and the size fits within `maxDownloadMB`. The model swap is atomic and does not lose in-flight decisions. Everything is observable through events and can be turned off.
-
-**6. Catalog and licenses.** Each catalog entry declares its license, source revision, hashes, languages, calibration status and the dated source of the quality metric. The default filter only admits permissive licenses; non-commercial or custom-license models require an explicit opt-in from the developer. The repository still does not distribute weights: the artifacts come from the source repository or from the project's model registry.
+**5. Catalog and licenses.** Each catalog entry declares its license, source revision, hashes, languages, calibration status and the dated source of the quality metric. The default filter only admits permissive licenses; non-commercial or custom-license models require an explicit opt-in from the developer. The repository still does not distribute weights: the artifacts come from the source repository or from the project's model registry.
 
 <a id="numeros"></a>
 ## 5. Numbers: what the research measured
@@ -993,7 +974,7 @@ Q8_0:  34 B /  32 weights = 1.0625 B/param
 | Mobile GPU ~1.2 TFLOPS | **≤ 240 tokens** | **80–88 tokens** |
 | Desktop ~6.0 TFLOPS | much larger; limited by memory/overhead | ~4× mobile |
 
-**Product implication:** the sub-50 ms SLA is a **conditional** promise. The SDK must measure the device during preflight and choose: seed model, context reduction, CPU fallback or “do not decide now”. Promising 50 ms for any model and any context is dishonest.
+**Product implication:** the sub-50 ms SLA is a **conditional** promise. The SDK must measure the device during preflight and choose: run it whole or out of core, reduce the context, the CPU fallback or “do not decide now”. Promising 50 ms for any model and any context is dishonest.
 
 **Table 1b — device classes and budgets** (source: report 2; bandwidths are architectural estimates, not runtime measurements):
 
@@ -1198,7 +1179,7 @@ som-webcore/
 ├── shaders/         pure WGSL kernels, reusable by any orchestrator
 ├── packages/        TypeScript SDK (core, react)
 ├── models/          model catalog and schema
-├── tools/           reference oracle and converter (Python, offline)
+├── tools/           reference oracle, synthetic test model and converter (Python, offline)
 ├── tests/           fixtures, parity, end-to-end
 ├── conformance/     public, engine-neutral vectors
 ├── bench/           harness, ONNX Runtime Web baseline, results
@@ -1323,7 +1304,7 @@ Inside each layer slab, each layer occupies exactly `layer_stride_bytes` (a mult
 
 | Format | Block | Bytes/block | Layout | Runtime use |
 |---|---:|---:|---|---|
-| **Q8_0** | 32 weights | **34 B** | `d: f16` + `qs: [i8; 32]` | **Default** for Ettin/Laya; calibration nearly intact |
+| **Q8_0** | 32 weights | **34 B** | `d: f16` + `qs: [i8; 32]` | **Default** for the Laya kernels; calibration nearly intact |
 | **Q4_0 repacked** | 32 weights | **18 B** | `d: f16` + `qs: [u8; 16]` (contiguous nibbles; lo/hi order documented in the converter) | **Low-VRAM mode** for d1/Von; 4.5 bpw |
 | **Q4_K** | 256 weights | **144 B** | `d: f16` + `dmin: f16` + `scales: [u8; 12]` (packed 6-bit) + `qs: [u8; 128]` | **Source/read format**; the converter repacks it to Q4_0. The runtime **does not execute Q4_K** on the fly |
 
@@ -1824,7 +1805,7 @@ The skeleton above is **conceptual**: in wgpu, you cannot “reopen” the same 
 - **Never** group all layers into a single submit.
 - **Never** wait for the GPU on the DOM thread; the Worker uses `mapAsync` and `postMessage`.
 - **Always** cancel stale decisions: if the user has typed again, the previous decision is discarded before the readback (AbortSignal).
-- **Always** measure `p50`/`p95` per device and tune the chunk size (7 or 8 layers) and the seed model.
+- **Always** measure `p50`/`p95` per device and tune the chunk size (7 or 8 layers).
 
 <a id="api"></a>
 ### 6.7 Proposed JavaScript API
@@ -1864,7 +1845,7 @@ if (status === "available" || status === "downloadable") {
 
 - The public surface is that of the Decisions API: `DecisionModel.availability()`, `DecisionModel.create()`, `decide()` and `destroy()`, with `boolean`, `choice` and `score` questions and a result indexed by the question's `id`. The names from the earlier design — `SOM.load`, `som.decide`, `som.eval`, `noul` — are not part of it; `noul` is `boolean`.
 - The same application code runs on the native implementation and on the library. When the browser's `DecisionModel` exists, the library does not replace it.
-- What is ours alone — model choice, download budget, license policy and diagnostics — stays outside that surface, in a separate configuration point, to be defined in RFC-0001.
+- What is ours alone — the memory band, the download budget, license policy and diagnostics — stays outside that surface, in a separate configuration point, to be defined in RFC-0001.
 - No network call happens once the model is cached, and no user data leaves the device.
 - The reference is Chrome's implementation: when it and the explainer diverge, the implementation prevails.
 
@@ -1880,7 +1861,7 @@ if (status === "available" || status === "downloadable") {
 | `ModelFormatError` | Invalid magic/version/alignment; mismatched BLAKE3 hash | Reject; download again; never “try anyway” |
 | `OutOfMemoryError` | `createBuffer` fails, `device.lost` due to OOM | Reduce slabs/model; free buffers; reload |
 | `DeviceLostError` | Driver reset, background tab, D3D12 bug | Recreate the device; reload from OPFS; rerun 1× |
-| `TimeoutError` | `timeoutMs`/SLA exceeded | Cancel; degrade to the seed model/CPU |
+| `TimeoutError` | `timeoutMs`/SLA exceeded | Cancel; degrade to the CPU fallback or answer `"unavailable"` |
 | `ThermalPressureError` | Sustained performance drop | Reduce frequency; notify the app |
 | `RemoteFallbackError` | Remote endpoint failed | Fall back to local; never mask it |
 
@@ -1895,7 +1876,7 @@ device.lost.then(async (info) => {
 });
 ```
 
-> **How it turned out in `A-04`** ([report](docs/reports/recuperacao-de-falhas.md)): the application sees none of this, as in Chrome. A decision that finds the GPU lost reloads the model from OPFS on a new device and is retried once; if the worker's WebGPU died with it, the worker is replaced. A load that runs out of memory, or a page that died while loading (the iPhone kills the tab without warning), makes the session step down one level: the smaller model that covers the languages. A marker in `localStorage`, guarded by a Web Lock and checked against an IndexedDB journal, makes this apply to the next page as well.
+> **How it turned out in `A-04`** ([report](docs/reports/recuperacao-de-falhas.md)): the application sees none of this, as in Chrome. A decision that finds the GPU lost reloads the model from OPFS on a new device and is retried once; if the worker's WebGPU died with it, the worker is replaced. A load that runs out of memory, or a page that died while loading (the iPhone kills the tab without warning), makes the session run the same model out of core; with one model ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)), where even that does not fit, the answer is `"unavailable"`. A marker in `localStorage`, guarded by a Web Lock and checked against an IndexedDB journal, makes this apply to the next page as well.
 
 **Privacy and security:**
 
@@ -1922,14 +1903,14 @@ This is the section that separates a blueprint from a wish. Every row comes from
 | 6 | **`maxStorageBufferBindingSize` 128 MiB** | `createBindGroup` fails on ARM Mali; model “does not load” | Negotiate `requiredLimits`; fallback to 2–3 slabs with dynamic offsets | Device matrix; force a 128 MiB limit and run the suite |
 | 7 | **2 GiB SRV limit on D3D12** | A >2 GiB binding fails on NVIDIA/AMD | Keep slabs < 2 GiB; 16% of devices do not support it; do not promise a single buffer | `adapter.limits` on Windows/NVIDIA and AMD; test 2 GiB |
 | 8 | **f16 accumulation** | Corrupted probabilities; ranking flips | f16 for storage only; f32 accumulators in GEMM, RMSNorm, and softmax | Compare against the PyTorch f32 reference; ECE and top-1 |
-| 9 | **On-the-fly Q4_K** | Prefill 21–51% slower; ALU saturated | Pure Q8_0 on Ettin/Laya; repacked Q4_0 on d1; preserve calibration | A/B benchmark of Q4_K vs. Q8_0 vs. Q4_0 on the same device |
+| 9 | **On-the-fly Q4_K** | Prefill 21–51% slower; ALU saturated | Pure Q8_0 on Laya; repacked Q4_0 on d1; preserve calibration | A/B benchmark of Q4_K vs. Q8_0 vs. Q4_0 on the same device |
 | 10 | **Partial `vec4` writes to `var<workgroup>` on Metal** | Corrupted data on Apple; neighbors overwritten | Write the full `vec4`; or use scalar arrays | Correctness test on M1/M2/M3; compare WGSL vs. CPU |
 | 11 | **Mismatched access mode** | No validation error, silently wrong results | Identical host layout and `var<storage, read>`; contract test | Smoke test that compares 1 layer against the reference |
 | 12 | **`enable subgroups;` between Naga and Dawn** | Shader rejected by native wgpu; works in the browser | Remove/keep the line via `cfg!(target_arch = "wasm32")`; optional subgroups | Compile the same shader on all 3 backends |
 | 13 | **AMD RDNA1 `subgroupMax(vec4<f16>)` bug** | 29% dequantization error; half of the scales corrupted | Reduce in-lane to an f32 scalar before `subgroupMax`; never pass `vec4<f16>` | Test on RDNA1/Navi 10/D3D12; compare scales |
 | 14 | **`simd_max(half)` bug with −INF on AMD/Metal** | Softmax with the wrong maximum; “NaN/garbage” output | Convert the score to f32 before `subgroupMax`; avoid `-65504` in half | Test with −∞ masks on AMD/Metal |
 | 15 | **OPFS `removeEntry` with delayed accounting** | The new version is written before the space is freed; quota exceeded | Versioned name; `storage.estimate()` before writing; delete afterward | Model update test 10×; measure quota |
-| 16 | **Jetsam / OOM on iOS** | Tab reloaded; `device.lost`; model disappears | Budget < 1 GB; embedding offload; slabs; seed model fallback | Test on an iPhone with 4–6 GB; Instruments; 30 min of use |
+| 16 | **Jetsam / OOM on iOS** | Tab reloaded; `device.lost`; model disappears | Budget < 1 GB; embedding offload; slabs; out-of-core execution ([C-07](docs/reports/fora-do-nucleo.md)) | Test on an iPhone with 4–6 GB; Instruments; 30 min of use |
 | 17 | **Thermal throttling** | 8 ms → 25 ms after 30 s; battery drains | Event-driven pulses; debounce; power-saving mode; no looping | Measure p50/p95 over 5–30 min; monitor external temperature |
 | 18 | **Shader cold start** | 20–40 kernels block the GPU process for seconds | 6–8 shaders; `createComputePipelineAsync`; compile after LCP | Measure `performance.now()` until `pipelineReady` on M1/iPhone |
 | 19 | **WebGL2 as a fallback** | No compute; slow emulation; wrong results | Do not use WebGL2; Wasm SIMD/Relaxed SIMD or remote fallback | Test in a browser without WebGPU |
@@ -1942,13 +1923,13 @@ This is the section that separates a blueprint from a wish. Every row comes from
 | 26 | **Tokenizer without parity** | IDs differ from the reference's; wrong answers with no visible error | Reference implementation in the PoC; a lean version only at 100% identity | 10,000 texts with identical IDs |
 | 27 | **Architecture assumption inherited from the research** | RoPE θ, per-option mask, or token layout wrong for the model | Everything comes from the checkpoint manifest; per-layer parity against the reference | Golden corpus with per-layer activations |
 | 28 | **Our own engine does not beat the baseline** | Latency above that of ONNX Runtime Web on the same model | Gate `G1`: iterate once; after that, pivot to a third-party engine | Side-by-side measurement on the same machine |
-| 29 | **Weight licensing** | The strongest rungs are CC BY-NC or under their own licenses | License policy in the selector; the catalog declares the permitted use | Catalog audit |
-| 30 | **Duplicate download per origin** | Each site downloads its own copy of the model | Small seed and download limits; this is the central argument for the native API | Bytes downloaded per origin |
+| 29 | **Weight licensing** | The strongest checkpoints are CC BY-NC or under their own licenses | License policy in the configuration point; the catalog declares the permitted use | Catalog audit |
+| 30 | **Duplicate download per origin** | Each site downloads its own copy of the model | Download limits and the storage shared across sites ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md)); this is the central argument for the native API | Bytes downloaded per origin |
 
 **“Production-ready” checklist** — inherited from the blueprint; the current criteria, per gate, are in [ROADMAP.md](ROADMAP.md#g4):
 
 - [ ] 1,000 decisions without `device.lost` on Chrome/Windows D3D12, Safari/iOS, and Chrome/Android.
-- [ ] p95 < 50 ms for Ettin-150M at `S=256` on an iPhone 15 / M1 and on an Android flagship.
+- [ ] p95 < 50 ms at `S=256` on an iPhone 15 / M1 and on an Android flagship — the target set for a ~150M model.
 - [ ] Zero network requests after the model is in OPFS (verified via DevTools/Network).
 - [ ] Peak memory < 1 GB on iOS and < 1.5 GB on Android.
 - [ ] Numerical correctness: top-1 and ECE within 1% of the PyTorch f32 reference.
@@ -1969,9 +1950,9 @@ The full plan — activities as a DAG, acceptance criteria, gates, and risks —
 | **M0 — Foundation and audit** | documentation | Plan and research checked against primary sources ([errata](research/ERRATA.md)). **Completed on 2026-11-21.** |
 | **Milestone T — The same API as Chrome and a test of the existing engine** | — | Pins down an API identical to the Decisions API, tests the engines that already exist (Android emulator, iOS simulator, desktop, and later a real iPhone), and analyzes whether there is a window for our own WebGPU engine. **Completed on 2026-11-22.** The existing engine (ONNX Runtime Web) does not deliver parity and a 25 MB first visit at the same time; the GT gate chose our own WebGPU engine, and the DP-01 branch point chose a fork of the lightweight `@johnhenry` engine ([ADRs 0001 to 0004](docs/adr/), [report](docs/reports/teste-mobile.md)). |
 | **M1 — Proof of concept** | `v0.1.0` | TS-Ettin-17M decides through the library's `DecisionModel`, on iPhone and desktop, with the same probabilities as the reference, on top of the fork of the lightweight engine — without holding on to memory: weights streamed to the GPU, fixed memory per session, and `destroy()` releasing everything ([2026-11-23 revision](docs/adr/0005-replanejamento-capacidade-e-memoria.md)). **Completed on 2026-12-01 with `v0.1.0`** — and Laya, Chrome's model, runs too (track C). |
-| **Track C — Capability** | up to G3 | The strongest decision model each device can handle, through the same API (`preference: "capability"`); the ceiling is each device's measured budget, not a parameter count. It starts with the memory budget in the lab (`C-01`) and the evaluation in Portuguese (`C-09`). |
+| **Track C — Capability** | up to G3 | The strongest decision model each device can handle, through the same API (`preference: "capability"`); the ceiling is each device's measured budget, not a parameter count. With one model it means running the Laya out of core when only that fits ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). It starts with the memory budget in the lab (`C-01`) and the evaluation in Portuguese (`C-09`). |
 | **M2 — Alpha** | `v0.2`–`v0.4` | Offline with OPFS, a settled path for devices without WebGPU (`DA-01`), failure recovery — including from a tab killed for lack of memory — three browser engines, an alpha npm package. |
-| **M3 — Beta** | `v0.5`–`v0.9` | Automatic model choice through the standard API (`preference`), device analysis ([4.5](#analise-dispositivo)), candidate API, conformance. |
+| **M3 — Beta** | `v0.5`–`v0.9` | How the one model runs through the standard API (`preference`), device analysis ([4.5](#analise-dispositivo)), candidate API, conformance. |
 | **M4 — v1.0.0** | `v1.0.0` | Stable library, audited catalog, `preference: "auto"` on the three browser engines. |
 | **Track S — Standardization** | ongoing | Alignment with the Decisions API, polyfill, evidence, and conformance tests. |
 | **M5 — Post-1.0** | `v1.x` | WebNN, multilingual, multimodal (d1-omni), native SDKs, our own models. |
@@ -2071,7 +2052,7 @@ The memory is the entry point; the current code and state are the truth. Content
 - Implement `compute_2d_workgroups()` and test it with `N=1,024` and the `N=8,192` stress profile.
 - Compare Q8_0 vs. Q4_0 in an isolated GEMM kernel.
 - Measure the cost of `mapAsync` in 4 browsers.
-- Create a minimal `som.eval` example with the seed model.
+- Create a minimal `som.eval` example with the multilingual Laya.
 - Translate the README into English (with a link to the pt-BR version).
 - Add a Mermaid diagram of the calibration flow.
 
@@ -2097,7 +2078,7 @@ Yes, once the model is in OPFS. The first visit downloads the `.sombin`; later v
 WebGPU is on by default in Safari 26+ (only on the version 26 operating systems), Chrome 113+ on desktop, Chrome 121+ on Android 12+ with an Adreno or Mali GPU, Firefox 141+ on Windows, and 145+ on Macs with Apple Silicon — always depending on the OS and the GPU, which is why the SDK detects the feature instead of trusting the version. Reported coverage: ~89%. Without WebGPU, there is a Wasm SIMD/Relaxed SIMD fallback; WebGL2 is not suitable.
 
 **7. How big is the model?**
-TS-Ettin-17M seed: 17 MB in int8. TS-Ettin-150M: ~144 MB in int8. Laya-Multilingual: ~647 MB on disk. d1-omni-600M: 240–410 MB (text) / ~670 MB (multimodal). The `.sombin` is generated locally; the repository does not distribute weights.
+There is one: the multilingual Laya, ~647 MB on disk (644 MB in the catalog). The 22 MB TS-Ettin-17M left the catalog with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md), and the way to make the model smaller is to quantize the Laya itself. For comparison, inside the ecosystem, d1-omni-600M is 240–410 MB (text) / ~670 MB (multimodal). The `.sombin` is generated locally; the repository does not distribute weights.
 
 **8. Does my data go anywhere?**
 Not by default. `privacy: 'local-only'` guarantees zero network requests after load. The remote fallback is opt-in and emits an event; it is never silent.
@@ -2138,11 +2119,11 @@ A SOM does not generate free text, so it does not hallucinate in the classic sen
 **20. How do I contribute?**
 Read [CONTRIBUTING.md](CONTRIBUTING.md), pick an issue labeled `good first issue`, and follow the branch/PR flow. For research, use the benchmark protocol in section 9.3. For security, [SECURITY.md](SECURITY.md).
 
-**21. Which model does the proof of concept use?**
-`typestrict/TS-Ettin-17M` (Apache-2.0): 16.9M parameters, 76% of which are the embedding table, which stays on the CPU. It is a weak model without training on its users' data — and that is enough, because the PoC proves the runtime, whose job is to faithfully reproduce the model's reference.
+**21. Which model does the product use?**
+`convaiinnovations/laya`, the multilingual one (Apache-2.0): 322M parameters, 61% of which are the embedding table, which stays off the GPU. It is the catalog's only model. The proof of concept ran `typestrict/TS-Ettin-17M` until it left with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md).
 
 **22. How will the SDK choose the model in v1.0.0?**
-It loads the 17M seed, reads the device's standard signals, runs a microbenchmark, and picks the strongest rung that fits the latency and download budget declared by the developer — see [4.5](#analise-dispositivo).
+It does not choose a model — there is one. It reads the device's standard signals, runs a microbenchmark, and decides **how** the Laya runs: whole in the memory band, or out of core when only that fits; where it does not fit at all, `availability()` answers `"unavailable"` — see [4.5](#analise-dispositivo).
 
 **23. Won't the browser have this natively?**
 That is the goal. There is the Decisions API proposal, with a prototype in Chromium and a preview in Edge. But neither the proposal nor the preview mentions mobile, and a polyfill for it already exists. This project covers what is missing — mobile first, automatic model choice per device — and remains useful afterward, for anyone who needs to choose or bring their own model.
@@ -2201,10 +2182,9 @@ That is the goal. There is the Decisions API proposal, with a prototype in Chrom
 | **`[MASK]`** | A special token used as the read-out marker for the decision. |
 | **`DecisionPacket`** | A 64–256 B structure with the calibrated decision, read by the CPU. |
 | **Micro-readback** | Reading only the decision packet from the GPU, instead of logit tensors. |
-| **Seed model (modelo semente)** | A tiny decision checkpoint (TS-Ettin-17M) for the first decision, before the main model. |
-| **Model ladder (escada de modelos)** | A sequence of checkpoints of the same architecture (17M → 32M → 68M → 150M…) from which the SDK chooses according to the device. |
-| **Tier** | A device's capability class, defined by measurement, which determines its rung on the ladder. |
-| **`[OPT]`** | The option-marker token of the TS-Ettin family; each option's logit is read at its position. |
+| **Memory band (faixa de memória)** | What the model may occupy on a device's GPU, computed without allocating anything; it decides whether the same Laya runs whole or out of core ([C-08](docs/reports/faixa-do-aparelho.md)). |
+| **Out of core (fora do núcleo)** | Running the model one layer at a time from OPFS when the band does not hold it whole ([C-07](docs/reports/fora-do-nucleo.md)). |
+| **`[OPT]`** | The option-marker token of the Ettin/TS-Ettin family; each option's logit is read at its position. |
 | **Decisions API** | A proposed native decision API (`window.DecisionModel`), from Chrome's Built-in AI team. |
 | **Decision Index** | A public benchmark of decision models; the source of the quality scores cited. |
 | **DAG** | Directed acyclic graph; the shape of the [roadmap](ROADMAP.md). |
@@ -2262,7 +2242,7 @@ That is the goal. There is the Decisions API proposal, with a prototype in Chrom
 - JHU CLSP. *Ettin-Encoder-150M*. <https://huggingface.co/jhu-clsp/ettin-encoder-150m>
 - LightOn. *Introducing Ettin Suite*. <https://lighton.ai/fr-blog-posts/introducing-ettin-suite-the-sota-open-recipe-to-outperform-existing-generative-retrieval-models>
 - TypeStrict. *TS-Ettin-150M*. <https://huggingface.co/typestrict/TS-Ettin-150M>
-- TypeStrict. *TS-Ettin-17M* (the PoC model). <https://huggingface.co/typestrict/TS-Ettin-17M>
+- TypeStrict. *TS-Ettin-17M* (the PoC model, until [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). <https://huggingface.co/typestrict/TS-Ettin-17M>
 - dizyann. *Crivo Web — typed decisions* (typed decisions in the browser on top of ONNX Runtime Web). <https://huggingface.co/dizyann/crivo-web>
 - Stekel. *Joint or Per-Option? Compact Encoders for Closed-Set Decisions from 17 Million to 1 Billion Parameters* (2026). <https://arxiv.org/abs/2610.30970>
 - *Decision Index* (benchmark and leaderboard for decision models). <https://github.com/apolinario/decision-index>
@@ -2744,4 +2724,3 @@ Report 2 devotes Pillar 4 to mapping **what to study and translate** from open p
 [Back to top](#som-webcore) · [Manifesto](#manifesto) · [Roadmap](#roadmap) · [Contribute](#contribuir)
 
 </div>
-

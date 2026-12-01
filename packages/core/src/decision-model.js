@@ -378,8 +378,10 @@ export function createDecisionModelClass(backend, classOptions = {}) {
           break;
         } catch (error) {
           // A load that ran out of GPU memory, or that lost its GPU twice (the GPU process killed for
-          // memory, on Android), goes one step down: the next model that covers the languages. A first
-          // loss is tried again, on a new device.
+          // memory, on Android), goes one step down. With one model (ADR 0014) the step down is "out
+          // of core, then unavailable": "capability" already chose the out-of-core window when only
+          // that fit (catalog.js fitOf), and once the only tier is left out select() has no model and
+          // answers "unavailable". A first loss is tried again, on a new device.
           const oom = /** @type {Error} */ (error)?.name === 'GPUOutOfMemoryError';
           if (!oom && !gpuGone(error)) throw error;
           if (signal?.aborted) throw signal.reason;

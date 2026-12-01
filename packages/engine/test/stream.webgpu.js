@@ -1,13 +1,11 @@
 // Out of core (C-07): the layer matrices read from the weights file at every pass, into a window of 1 or
 // 2 slots, give the same outputs as the encoder with every layer resident — bit for bit, since the
-// kernels and the weights are the same and only the submits differ. In Node with Dawn: TS-Ettin-17M
-// (q8f16, its 8-bit matrices and their scales) in the CI; the two Laya checkpoints where they are in
+// kernels and the weights are the same and only the submits differ. In Node with Dawn: the synthetic
+// Laya (R-01, F16 weights and its manifest) in the CI; the real Laya multilíngue where its 644 MB are in
 // the model cache.
 
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
 import { open } from 'node:fs/promises';
-import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { modernBertSpec } from '../src/modernbert.js';
@@ -15,7 +13,7 @@ import { residency } from '../src/residency.js';
 import { parseHeader } from '../src/safetensors.js';
 import { loadWebGpuEncoder } from '../src/webgpu/encoder.js';
 import { requestDawnDevice, webgpuRequired } from './helpers/dawn.js';
-import { catalogEntry, model, modelCache, needModel, streamFile } from './helpers/model.js';
+import { needModel, needRealModel, realLaya, streamFile, synthetic } from './helpers/model.js';
 
 /** The safetensors header of a file. @param {string} path */
 async function headerOf(path) {
@@ -48,8 +46,9 @@ function sequences(vocab) {
  * @param {string} weights the weights file
  * @param {import('../src/modernbert.js').ModernBertSpec} spec
  * @param {'laya' | undefined} head
+ * @param {any} [manifest] the v1 block manifest, when the file has one
  */
-async function compare(t, weights, spec, head) {
+async function compare(t, weights, spec, head, manifest) {
   const ctx = await requestDawnDevice();
   if ('reason' in ctx) {
     if (webgpuRequired) assert.fail(ctx.reason);
@@ -58,9 +57,12 @@ async function compare(t, weights, spec, head) {
   }
   const r = residency(spec, await headerOf(weights), head ? { head } : {});
   const seqs = sequences(spec.vocab);
-  const { encoder: resident } = await loadWebGpuEncoder({ device: ctx.device, spec, source: streamFile(weights, 1 << 20), ...(head ? { head } : {}) });
+  const { encoder: resident } = await loadWebGpuEncoder({ device: ctx.device, spec, source: streamFile(weights, 1 << 20), manifest, ...(head ? { head } : {}) });
   const expected = await resident.run(seqs);
   resident.destroy();
+  // With the window shorter than the model every layer is read again at every pass; with a slot for
+  // every layer, the second pass already finds them all in place.
+  const expectedLoads = (/** @type {number} */ slots) => (slots < r.layers ? r.layers * seqs.length : r.layers);
   for (const slots of [1, 2]) {
     const handle = await open(weights);
     /** @type {import('../src/webgpu/encoder.js').LayerSource} */
@@ -71,33 +73,27 @@ async function compare(t, weights, spec, head) {
       },
       close: () => void handle.close(),
     };
-    const { encoder: streamed } = await loadWebGpuEncoder({ device: ctx.device, spec, source: streamFile(weights, 1 << 20), ...(head ? { head } : {}), layerSource, layerSlots: slots });
+    const { encoder: streamed } = await loadWebGpuEncoder({ device: ctx.device, spec, source: streamFile(weights, 1 << 20), manifest, ...(head ? { head } : {}), layerSource, layerSlots: slots });
     const got = await streamed.run(seqs);
     const st = streamed.stats;
     t.diagnostic(`${slots} slot(s): ${st.weightBytes} B of weights on the GPU (resident: ${r.weights + r.table}); ${st.layerWindow?.layerLoads} layer loads, ${st.layerWindow?.streamedBytes} B read; ${st.submits} submits`);
     assert.deepEqual(Array.from(got), Array.from(expected), `the same outputs, bit for bit, with ${slots} slot(s)`);
     assert.equal(st.weightBytes, r.weights - r.layers * r.layer + slots * r.layer + r.table, 'the window instead of every layer, as residency() says');
     assert.equal(st.layerWindow?.slotBytes, r.layer, 'one slot is one layer');
-    assert.equal(st.layerWindow?.layerLoads, r.layers * seqs.length, 'every layer read again at every pass, the window smaller than the model');
+    assert.equal(st.layerWindow?.layerLoads, expectedLoads(slots), 'the layer loads the window implies');
     streamed.destroy();
     assert.equal(streamed.stats.liveBytes, 0, 'everything freed');
   }
 }
 
-test('out of core, TS-Ettin-17M (q8f16): the same outputs as with every layer resident', { timeout: 600_000 }, async (t) => {
-  const m = model('q8f16');
+test('out of core, the synthetic Laya: the same outputs as with every layer resident', { timeout: 600_000 }, async (t) => {
+  const m = /** @type {any} */ (synthetic());
   if (!needModel(t, m)) return;
-  await compare(t, m.weights, modernBertSpec(m.config), undefined);
+  await compare(t, m.weights, modernBertSpec(m.config), 'laya', m.manifestJson);
 });
 
 for (const id of ['laya-multilingual']) test(`out of core, ${id}: the same outputs as with every layer resident`, { timeout: 900_000 }, async (t) => {
-  const entry = catalogEntry(id);
-  const folder = /** @type {string} */ (Object.keys(entry.files).find((n) => n.endsWith('rl_agent_config.json'))).slice(0, -'rl_agent_config.json'.length);
-  const dir = join(modelCache(), entry.repo, entry.revision, folder);
-  const weights = join(dir, 'model.safetensors');
-  if (!existsSync(weights)) {
-    t.skip(`${weights} is missing (python3 tools/fetch_model.py ${id})`);
-    return;
-  }
-  await compare(t, weights, modernBertSpec(JSON.parse(readFileSync(join(dir, 'encoder', 'config.json'), 'utf8'))), 'laya');
+  const m = realLaya('original', id);
+  if (!needRealModel(t, m)) return;
+  await compare(t, m.weights, modernBertSpec(m.config), 'laya', m.manifest);
 });

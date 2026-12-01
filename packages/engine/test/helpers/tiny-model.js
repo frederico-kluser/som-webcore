@@ -52,8 +52,8 @@ export function quantizeRows(v, rows, cols) {
 }
 
 /**
- * @param {'f32' | 'f16' | 'q8' | 'q8all'} variant q8: 8-bit embeddings, F16 matrices (the q8f16
- *   artifact); q8all: the embeddings and every layer matrix in 8 bits (the q8 artifact)
+ * @param {'f32' | 'f16' | 'q8' | 'q8all'} variant q8: 8-bit embeddings, F16 matrices; q8all: the
+ *   embeddings and every layer matrix in 8 bits
  * @param {number} [seed]
  * @param {Record<string, any>} [config] TINY_CONFIG or TINY_CONFIG_192
  * @returns {Uint8Array} a safetensors file

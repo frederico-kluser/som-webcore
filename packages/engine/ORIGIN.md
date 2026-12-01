@@ -16,8 +16,8 @@ O `erf` foi copiado sem mudança; a atenção, adaptada como descrito. O cabeça
 
 | O quê | Fonte do comportamento | Licença da fonte |
 |---|---|---|
-| a passada do ModernBERT (norma pré-camada, RoPE “rotate half” com `inv_freq` em float32, atenção global e por janela inclusiva `|i − j| ≤ local_attention / 2`, GeGLU `act(input) · gate`) | `transformers` 5.24.0, `models/modernbert/modeling_modernbert.py` e `masking_utils.py` (a implementação de referência que o `dinah.py` do checkpoint usa); o grafo do `@johnhenry/modernbert` 0.3.1 segue a mesma conta | Apache-2.0 |
-| a cabeça de decisão do TS-Ettin e a tradução das perguntas | `dinah.py` da revisão fixada (`typestrict/TS-Ettin-17M`), já portado na bancada do marco T (`bench/spike-mobile/engines/`) | Apache-2.0 |
+| a passada do ModernBERT (norma pré-camada, RoPE “rotate half” com `inv_freq` em float32, atenção global e por janela inclusiva `|i − j| ≤ local_attention / 2`, GeGLU `act(input) · gate`) | `transformers` 5.24.0, `models/modernbert/modeling_modernbert.py` e `masking_utils.py` (a implementação de referência que o `rl_common.py` do Laya usa); o grafo do `@johnhenry/modernbert` 0.3.1 segue a mesma conta | Apache-2.0 |
+| a cabeça de decisão do Laya e a tradução das perguntas | `rl_common.py` da revisão fixada (`convaiinnovations/laya`) e o enquadramento do backend `laya` do Chromium (`laya_query_adapter.cc`, `ai_laya_decision_model.cc`), lidos na fonte | Apache-2.0 |
 | o leitor de safetensors | a especificação do formato (`huggingface/safetensors`) | Apache-2.0 |
 
 ## O que do upstream não veio

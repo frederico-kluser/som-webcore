@@ -1,17 +1,16 @@
 // The library end to end in Node with Dawn (K-05): DecisionModel → the engine backend → the decision
-// engine, with the real TS-Ettin-17M artifact served by a fake network from the local model cache.
-//   - the answers agree with the oracle (P-04) within the default artifact's budget (Δp ≤ 0.03);
+// engine, with the synthetic Laya of R-01 served by a fake network from the local model cache.
+//   - the answers agree with the oracle (P-04) within the synthetic model's budget (Δp ≤ 1e-3: its
+//     whole checkpoint is one F16 block, so only the GPU's own arithmetic rounds the answer);
 //   - fifty create() of the same schema load the model once, and the GPU bytes do not grow with them;
 //   - the last destroy() frees the model's GPU memory; a later create() loads it again.
-// Skips without the model, unless SOM_REQUIRE_MODEL=1.
+// Skips without the generator's checkpoint, unless SOM_REQUIRE_MODEL=1.
 
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { createReadStream, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import { create, globals } from 'webgpu';
 
@@ -19,47 +18,39 @@ import { configure, resetConfig } from '../src/config.js';
 import { createDecisionModelClass } from '../src/decision-model.js';
 import { createEngineBackend } from '../src/engine-backend.js';
 
-const ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
-const CACHE = process.env.SOM_MODEL_CACHE ?? (process.platform === 'win32' ? join(process.env.LOCALAPPDATA ?? '', 'som-webcore', 'models') : join(process.env.HOME ?? '.', '.cache', 'som-webcore', 'models'));
-const BASE = 'http://som.test/models/';
+const BASE = 'http://synthetic.test/models/';
+/** The synthetic Laya's budget: the whole checkpoint is one F16 block (R-01), so the engine's own
+ * arithmetic is all that separates it from the oracle. */
+const MAX_DP = 1e-3;
 
-/** The runtime catalog of scripts/runtime-catalog.mjs (layout "cache"), built in memory. */
-function runtimeCatalog() {
-  const m = JSON.parse(readFileSync(join(ROOT, 'models', 'catalog.json'), 'utf8')).models[0];
-  const dir = `${m.repo}/${m.revision}`;
-  const art = `derived/${m.repo}/${m.revision}/som`;
-  const manifestPath = join(CACHE, art, 'q8f16.manifest.json');
-  if (!existsSync(manifestPath)) return null;
-  const manifestBytes = readFileSync(manifestPath);
-  const manifest = JSON.parse(manifestBytes.toString('utf8'));
-  const pinned = (/** @type {string} */ n) => ({ url: `${BASE}${dir}/${n}`, size: m.files[n].size, sha256: m.files[n].sha256 });
-  return {
-    schemaVersion: 1,
-    models: [{
-      id: m.id, tier: `${m.id}/q8f16`, format: 'ts-ettin', languages: ['en'], license: { spdx: 'Apache-2.0', category: 'permissive' }, maxTokens: 8192, rank: 1,
-      files: {
-        config: pinned('config.json'), tokenizer: pinned('tokenizer.json'), tokenizerConfig: pinned('tokenizer_config.json'),
-        weights: { url: `${BASE}${art}/q8f16.safetensors`, size: manifest.size, sha256: manifest.sha256, manifest: { url: `${BASE}${art}/q8f16.manifest.json`, size: manifestBytes.length, sha256: createHash('sha256').update(manifestBytes).digest('hex') } },
-      },
-    }],
-  };
-}
+/** scripts/synthetic-model.mjs: the checkpoint (R-01) and the oracle over the golden corpus. */
+const syntheticModule = () => import('../../../scripts/synthetic-model.mjs');
 
-/** The network: URLs under BASE come from the model cache, as streams. @type {typeof fetch} */
-const fetcher = async (url) => {
-  const path = join(CACHE, decodeURI(String(url).slice(BASE.length)));
-  if (!String(url).startsWith(BASE) || !existsSync(path)) return new Response('not found', { status: 404 });
+/** The network: URLs under BASE are files of the synthetic checkpoint, as streams. @param {string} dir @returns {typeof fetch} */
+const network = (dir) => async (url) => {
+  const href = String(url);
+  if (!href.startsWith(BASE)) return new Response('not found', { status: 404 });
+  const path = join(dir, decodeURI(href.slice(BASE.length)));
+  if (!existsSync(path)) return new Response('not found', { status: 404 });
   return new Response(/** @type {ReadableStream} */ (Readable.toWeb(createReadStream(path))), { status: 200 });
 };
 
-test('the library decides with the engine, shares one model and frees it', { timeout: 600_000 }, async (t) => {
-  const catalog = runtimeCatalog();
-  if (!catalog) {
-    if (process.env.SOM_REQUIRE_MODEL === '1') assert.fail('the q8f16 artifact is missing (tools/convert/convert.py)');
-    t.skip('the q8f16 artifact is missing');
-    return;
+/** The checkpoint and the oracle, or the reason to skip. @param {import('node:test').TestContext} t */
+async function setup(t) {
+  const { synthetic, fixtures, syntheticCatalog } = await syntheticModule();
+  const artifact = /** @type {any} */ (synthetic());
+  const oracle = /** @type {any} */ (fixtures());
+  const reason = artifact.reason ?? oracle.reason;
+  if (reason) {
+    if (process.env.SOM_REQUIRE_MODEL === '1') assert.fail(reason);
+    t.skip(reason);
+    return null;
   }
-  // navigator.gpu from Dawn, with a ledger of GPU bytes over the device the library creates.
+  return { artifact, oracle, catalog: await syntheticCatalog(), fetcher: network(artifact.dir) };
+}
+
+/** navigator.gpu from Dawn, with a ledger of GPU bytes over the device the library creates. */
+function dawnWithLedger() {
   Object.assign(globalThis, globals);
   const gpu = create([]);
   const ledger = { live: 0, created: 0 };
@@ -96,14 +87,25 @@ test('the library decides with the engine, shares one model and frees it', { tim
     },
   };
   Object.defineProperty(globalThis.navigator, 'gpu', { value: navigatorGpu, configurable: true });
+  return ledger;
+}
+
+test('the library decides with the engine, shares one model and frees it', { timeout: 600_000 }, async (t) => {
+  const setupData = await setup(t);
+  if (!setupData) return;
+  const { artifact, oracle, catalog, fetcher } = setupData;
+  const ledger = dawnWithLedger();
   resetConfig();
   configure({ catalog, idleUnloadMs: Infinity });
   const backend = createEngineBackend({ mode: 'page', fetcher });
   const DecisionModel = createDecisionModelClass(backend, { hasActivation: () => true });
 
-  const corpus = JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', 'ts-ettin-17m', 'corpus.json'), 'utf8'));
-  const reference = new Map(JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', 'ts-ettin-17m', 'reference.json'), 'utf8')).requests.map((/** @type {any} */ r) => [r.id, r]));
-  const requests = corpus.requests.filter((/** @type {any} */ r) => r.apiValid && r.tokens <= Number(process.env.SOM_PARITY_MAX_TOKENS ?? 300)).slice(0, 120);
+  const corpus = oracle.corpus;
+  const reference = new Map(/** @type {any[]} */ (oracle.reference.requests).map((/** @type {any} */ r) => [r.id, r]));
+  // The whole corpus, unless a slow adapter asks for short requests (CI: SOM_PARITY_MAX_TOKENS).
+  const maxTokens = Number(process.env.SOM_PARITY_MAX_TOKENS ?? Infinity);
+  const requests = corpus.requests.filter((/** @type {any} */ r) => r.apiValid && r.tokens <= maxTokens);
+  assert.ok(requests.length > 100, `${requests.length} requests of the corpus`);
 
   const schema = { questions: [requests[0].question] };
   assert.equal(await DecisionModel.availability(schema), 'downloadable');
@@ -117,23 +119,35 @@ test('the library decides with the engine, shares one model and frees it', { tim
   // Answers through the whole library against the oracle.
   let maxDp = 0;
   let worst = '';
-  for (const r of requests) {
-    const session = await DecisionModel.create({ questions: [r.question] });
-    const result = await session.decide(r.input);
-    session.destroy();
-    const got = Object.values(result[r.question.id].probabilities);
-    const ref = reference.get(r.id).probabilities;
-    for (let i = 0; i < ref.length; i += 1) {
-      const d = Math.abs(got[i] - ref[i]);
-      if (d > maxDp) {
-        maxDp = d;
-        worst = r.id;
+  /** @param {boolean} compare */
+  const decideCorpus = async (compare) => {
+    for (const r of requests) {
+      const session = await DecisionModel.create({ questions: [r.question] });
+      const result = await session.decide(r.input);
+      session.destroy();
+      if (!compare) continue;
+      // By label: the keys of a result are in option order, but "0", "1" and "2" enumerate first in
+      // JavaScript, so the values' order would not be the oracle's for numeric score labels.
+      const got = result[r.question.id].probabilities;
+      const ref = reference.get(r.id).decision.probabilities;
+      for (const [label, p] of Object.entries(got)) {
+        const d = Math.abs(p - ref[label]);
+        assert.ok(Number.isFinite(d), `${r.id}: the oracle has no probability for "${label}"`);
+        if (d > maxDp) {
+          maxDp = d;
+          worst = r.id;
+        }
       }
     }
-  }
+  };
+  await decideCorpus(true);
   t.diagnostic(`${requests.length} decisions through DecisionModel: max Δp ${maxDp.toExponential(2)} (${worst}), where the engine ran: ${await backend.where()}`);
-  assert.ok(maxDp <= 0.03, `max Δp ${maxDp}`);
-  assert.equal(ledger.live, afterFirst, 'GPU bytes after create()/decide()/destroy() of 120 more sessions');
+  assert.ok(maxDp <= MAX_DP, `max Δp ${maxDp}`);
+  // The engine's arena grew once, to the longest sequence of the corpus; the sessions of a second
+  // pass create and destroy no buffer.
+  const afterCorpus = ledger.live;
+  await decideCorpus(false);
+  assert.equal(ledger.live, afterCorpus, 'GPU bytes after a second pass over the corpus');
 
   for (const s of sessions) s.destroy();
   await new Promise((r) => setTimeout(r, 10));
@@ -143,15 +157,13 @@ test('the library decides with the engine, shares one model and frees it', { tim
   assert.ok(ledger.live > 0, 'a later create() loads the model again');
   again.destroy();
   resetConfig();
+  t.diagnostic(`the checkpoint: ${artifact.pin.model} ${artifact.pin.revision}, deterministic seed ${artifact.pin.seed}`);
 });
 
 test('a destroyed GPU device: the next decide() reloads the model on a new device and answers the same (A-04)', { timeout: 600_000 }, async (t) => {
-  const catalog = runtimeCatalog();
-  if (!catalog) {
-    if (process.env.SOM_REQUIRE_MODEL === '1') assert.fail('the q8f16 artifact is missing (tools/convert/convert.py)');
-    t.skip('the q8f16 artifact is missing');
-    return;
-  }
+  const setupData = await setup(t);
+  if (!setupData) return;
+  const { oracle, catalog, fetcher } = setupData;
   Object.assign(globalThis, globals);
   const gpu = create([]);
   /** @type {GPUDevice[]} */
@@ -177,8 +189,7 @@ test('a destroyed GPU device: the next decide() reloads the model on a new devic
   configure({ catalog, idleUnloadMs: Infinity });
   const backend = createEngineBackend({ mode: 'page', fetcher });
   const DecisionModel = createDecisionModelClass(backend, { hasActivation: () => true });
-  const corpus = JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', 'ts-ettin-17m', 'corpus.json'), 'utf8'));
-  const r = corpus.requests.find((/** @type {any} */ x) => x.apiValid && x.question.type === 'choice');
+  const r = oracle.corpus.requests.find((/** @type {any} */ x) => x.apiValid && x.question.type === 'choice');
   const session = await DecisionModel.create({ questions: [r.question] });
   const before = await session.decide(r.input);
   assert.equal(devices.length, 1);
@@ -196,13 +207,11 @@ test('a destroyed GPU device: the next decide() reloads the model on a new devic
 });
 
 test('a load out of GPU memory steps down to the next tier, with the real engine (A-04)', { timeout: 600_000 }, async (t) => {
-  const base = runtimeCatalog();
-  if (!base) {
-    if (process.env.SOM_REQUIRE_MODEL === '1') assert.fail('the q8f16 artifact is missing (tools/convert/convert.py)');
-    t.skip('the q8f16 artifact is missing');
-    return;
-  }
-  // Two tiers over the same files: "capability" asks for the larger one first.
+  const setupData = await setup(t);
+  if (!setupData) return;
+  const { oracle, catalog: base, fetcher } = setupData;
+  // Two tiers over the same files: "capability" asks for the larger one first, then the fallback of
+  // one model (ADR 0014) leaves the tier that ran out of memory out and the smaller one answers.
   const small = base.models[0];
   const catalog = { ...base, models: [small, { ...small, id: `${small.id}-big`, tier: `${small.id}/big`, rank: 2 }] };
   Object.assign(globalThis, globals);
@@ -245,18 +254,17 @@ test('a load out of GPU memory steps down to the next tier, with the real engine
   configure({ catalog, idleUnloadMs: Infinity });
   const backend = createEngineBackend({ mode: 'page', fetcher });
   const DecisionModel = createDecisionModelClass(backend, { hasActivation: () => true });
-  const corpus = JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', 'ts-ettin-17m', 'corpus.json'), 'utf8'));
-  const reference = new Map(JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', 'ts-ettin-17m', 'reference.json'), 'utf8')).requests.map((/** @type {any} */ r) => [r.id, r]));
-  const r = corpus.requests.find((/** @type {any} */ x) => x.apiValid && x.question.type === 'choice');
+  const reference = new Map(/** @type {any[]} */ (oracle.reference.requests).map((/** @type {any} */ r) => [r.id, r]));
+  const r = oracle.corpus.requests.find((/** @type {any} */ x) => x.apiValid && x.question.type === 'choice');
   const session = await DecisionModel.create({ questions: [r.question], preference: 'capability' });
   assert.equal(simulate, false, 'the larger tier ran out of memory');
-  const got = Object.values((await session.decide(r.input))[r.question.id].probabilities);
-  const ref = reference.get(r.id).probabilities;
-  const maxDp = Math.max(...ref.map((/** @type {number} */ p, /** @type {number} */ i) => Math.abs(got[i] - p)));
+  const got = (await session.decide(r.input))[r.question.id].probabilities;
+  const ref = reference.get(r.id).decision.probabilities;
+  const maxDp = Math.max(...Object.entries(got).map(([label, p]) => Math.abs(p - ref[label])));
   const diagnostics = await backend.diagnostics();
   t.diagnostic(`answered by ${diagnostics.tier}; max Δp ${maxDp.toExponential(2)}; counters ${JSON.stringify(diagnostics.counters)}`);
   assert.equal(diagnostics.tier, small.tier, 'the smaller tier answered');
-  assert.ok(maxDp <= 0.03, `max Δp ${maxDp}`);
+  assert.ok(maxDp <= MAX_DP, `max Δp ${maxDp}`);
   assert.equal(diagnostics.counters.loads, 1, 'one model loaded: the smaller tier');
   session.destroy();
   resetConfig();

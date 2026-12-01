@@ -1,6 +1,8 @@
-// One step down to a smaller model (A-04). A tier whose load ran out of GPU memory, or that was loading
-// when its page died in front of the user, is left out of the choice for a week. The next create() (in
-// this page, or in the next one) then takes the next model that covers the languages.
+// One step down when the model does not fit (A-04). The product has one model, the multilingual Laya
+// (ADR 0014): a tier whose load ran out of GPU memory, or that was loading when its page died in front
+// of the user, is left out of the choice for a week, and the next create() — in this page, or in the
+// next one — answers "unavailable" instead of risking a second dead tab. (A model that still fits out
+// of core was chosen that way before the load: the preference and the band decide it, see fitOf.)
 //
 // Why a marker: the iPhone kills a tab that asks for too much memory, with no event, and Safari reloads
 // it. Without the marker, the reload loads the same model and dies again.

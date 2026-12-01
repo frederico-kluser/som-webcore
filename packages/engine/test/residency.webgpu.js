@@ -1,22 +1,21 @@
 // What a model holds on the GPU (C-08, src/residency.js), against what the encoder allocates, in Node
 // with Dawn: the weights to the byte, the arena per token at the capacity it grew to, and the fixed
-// buffers. TS-Ettin-17M (q8f16) in the CI; the two Laya checkpoints where they are in the model cache.
+// buffers. The synthetic Laya (R-01) is the CI's model; the real Laya multilíngue is checked where its
+// 644 MB are in the model cache (otherwise the test always skips).
 
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
 import { open } from 'node:fs/promises';
-import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { Tokenizer } from '@huggingface/tokenizers';
 
+import { createLayaModel, LayaCodec } from '../src/models/laya.js';
 import { modernBertSpec } from '../src/modernbert.js';
-import { createTsEttinModel, TsEttinCodec, TsEttinHead } from '../src/models/ts-ettin.js';
 import { residency } from '../src/residency.js';
 import { parseHeader } from '../src/safetensors.js';
 import { loadWebGpuEncoder } from '../src/webgpu/encoder.js';
 import { requestDawnDevice, webgpuRequired } from './helpers/dawn.js';
-import { catalogEntry, fixtures, model, modelCache, needModel, streamFile } from './helpers/model.js';
+import { catalogEntry, needModel, needRealModel, realLaya, streamFile, synthetic, syntheticFixtures } from './helpers/model.js';
 
 /** The safetensors header of a file (its first 8 + N bytes). @param {string} path */
 async function headerOf(path) {
@@ -48,9 +47,11 @@ function check(t, stats, r) {
   assert.equal(stats.liveBytes, stats.weightBytes + stats.arenaBytes + r.fixed, 'every live byte accounted for');
 }
 
-test('the residency of TS-Ettin-17M (q8f16) is what the encoder allocates', { timeout: 600_000 }, async (t) => {
-  const m = model('q8f16');
+test('the residency of the synthetic Laya is what the encoder allocates', { timeout: 600_000 }, async (t) => {
+  const m = /** @type {any} */ (synthetic());
   if (!needModel(t, m)) return;
+  const fx = /** @type {any} */ (syntheticFixtures());
+  if (!needModel(t, fx)) return;
   const ctx = await requestDawnDevice();
   if ('reason' in ctx) {
     if (webgpuRequired) assert.fail(ctx.reason);
@@ -58,36 +59,30 @@ test('the residency of TS-Ettin-17M (q8f16) is what the encoder allocates', { ti
     return;
   }
   const spec = modernBertSpec(m.config);
-  const r = residency(spec, await headerOf(m.weights));
-  assert.deepEqual(cataloged('ts-ettin-17m', 'q8f16'), r, 'models/catalog.json gives this residency');
-  const { encoder, extra } = await loadWebGpuEncoder({ device: ctx.device, spec, source: streamFile(m.weights, 1 << 20), manifest: m.manifest });
-  const mdl = createTsEttinModel({ codec: new TsEttinCodec(m.config, new Tokenizer(m.tokenizerJson, m.tokenizerConfig)), head: new TsEttinHead(extra, spec.H), encoder });
+  const r = residency(spec, await headerOf(m.weights), { head: 'laya' });
+  const { encoder } = await loadWebGpuEncoder({ device: ctx.device, spec, source: streamFile(m.weights, 1 << 20), manifest: m.manifestJson, head: 'laya' });
+  const mdl = createLayaModel({ codec: new LayaCodec(m.agentConfig, new Tokenizer(m.tokenizerJson, m.tokenizerConfig), { maxSeqLen: spec.maxTokens, maxTokens: encoder.maxTokens }), encoder });
   // The longest request of the corpus makes the arena grow past its first capacity.
-  const requests = fixtures().corpus.requests.filter((/** @type {any} */ q) => q.apiValid).sort((/** @type {any} */ a, /** @type {any} */ b) => b.tokens - a.tokens);
+  const refs = new Map(fx.reference.requests.map((/** @type {any} */ r) => [r.id, r]));
+  const requests = fx.corpus.requests.filter((/** @type {any} */ q) => q.apiValid && refs.has(q.id)).sort((/** @type {any} */ a, /** @type {any} */ b) => refs.get(b.id).ids.length - refs.get(a.id).ids.length);
   await mdl.score([mdl.compile(requests[0].question)], requests[0].input);
   check(t, encoder.stats, r);
   mdl.unload();
 });
 
 for (const id of ['laya-multilingual']) test(`the residency of ${id} is what the encoder allocates`, { timeout: 900_000 }, async (t) => {
-  const entry = catalogEntry(id);
-  const folder = /** @type {string} */ (Object.keys(entry.files).find((n) => n.endsWith('rl_agent_config.json'))).slice(0, -'rl_agent_config.json'.length);
-  const dir = join(modelCache(), entry.repo, entry.revision, folder);
-  const weights = join(dir, 'model.safetensors');
-  if (!existsSync(weights)) {
-    t.skip(`${weights} is missing (python3 tools/fetch_model.py ${id})`);
-    return;
-  }
+  const m = realLaya('original', id);
+  if (!needRealModel(t, m)) return;
   const ctx = await requestDawnDevice();
   if ('reason' in ctx) {
     if (webgpuRequired) assert.fail(ctx.reason);
     t.skip(ctx.reason);
     return;
   }
-  const spec = modernBertSpec(JSON.parse(readFileSync(join(dir, 'encoder', 'config.json'), 'utf8')));
-  const r = residency(spec, await headerOf(weights), { head: 'laya' });
+  const spec = modernBertSpec(m.config);
+  const r = residency(spec, await headerOf(m.weights), { head: 'laya' });
   assert.deepEqual(cataloged(id, 'original'), r, 'models/catalog.json gives this residency');
-  const { encoder } = await loadWebGpuEncoder({ device: ctx.device, spec, source: streamFile(weights, 1 << 20), head: 'laya' });
+  const { encoder } = await loadWebGpuEncoder({ device: ctx.device, spec, source: streamFile(m.weights, 1 << 20), head: 'laya' });
   check(t, encoder.stats, r);
   encoder.destroy();
 });
