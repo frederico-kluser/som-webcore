@@ -55,10 +55,10 @@ export function streamFile(path, chunk = 64 * 1024) {
   return /** @type {AsyncIterable<Uint8Array>} */ (/** @type {unknown} */ (createReadStream(path, { highWaterMark: chunk })));
 }
 
-/** The oracle fixtures of P-04. @param {string} [id] */
+/** The oracle fixtures of P-04 (a model's folder may hold only some of them: Laya reuses TS-Ettin's corpus). @param {string} [id] */
 export function fixtures(id = 'ts-ettin-17m') {
   const dir = join(ROOT, 'tests', 'fixtures', id);
-  const read = (/** @type {string} */ name) => JSON.parse(readFileSync(join(dir, name), 'utf8'));
+  const read = (/** @type {string} */ name) => (existsSync(join(dir, name)) ? JSON.parse(readFileSync(join(dir, name), 'utf8')) : null);
   return { corpus: read('corpus.json'), reference: read('reference.json'), layers: read('layers.json') };
 }
 

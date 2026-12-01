@@ -123,7 +123,7 @@ test('the streamed load puts every tensor on the GPU bit for bit', async (t) => 
     const bytesOf = (/** @type {string} */ name) => /** @type {{ bytes: Uint8Array }} */ (tensors.get(name)).bytes;
     same(gpu.emb.subarray(0, plan.emb.bytes), bytesOf(plan.emb.name), 'embeddings');
     if (plan.scale) same(gpu.scale.subarray(0, plan.scale.bytes), bytesOf(plan.scale.name), 'scales');
-    for (const [name, m] of plan.matrices) same(gpu.mat.subarray(m.offset, m.offset + m.bytes), bytesOf(name), name);
+    for (const [name, m] of plan.matrices) same(gpu[m.buffer].subarray(m.offset, m.offset + m.bytes), bytesOf(name), name);
     for (const [name, slot] of plan.norms) same(gpu.norm.subarray(slot * spec.H * 4, (slot + 1) * spec.H * 4), bytesOf(name), name);
     encoder.destroy();
   }

@@ -12,11 +12,14 @@
 //   - destroy() frees every buffer, and the stats say how many bytes are alive.
 
 import { blocksOf } from '../blocks.js';
+import { fromHalfBits } from '../half.js';
 import { verifiedBlocks } from '../integrity.js';
-import { planWeights } from '../modernbert.js';
+import { planLayaHead } from '../models/laya.js';
+import { MAX_CHUNK, planWeights } from '../modernbert.js';
 import { ropeTables } from '../math.js';
 import { readSafetensors } from '../safetensors.js';
 import {
+  addTypeKernel,
   attentionKernel,
   embedLayerNormKernel,
   gatherNormKernel,
@@ -41,6 +44,21 @@ export const UPLOAD_BLOCK = 1 << 20;
 export const DRAIN_EVERY = 64 << 20;
 /** Command buffers (one per sequence) queued before waiting for the GPU (K-04). */
 export const MAX_IN_FLIGHT = 2;
+/** Option rows one sequence may have when the decision head runs on the GPU (Laya scores up to 16). */
+export const HEAD_ROWS = 32;
+/** The largest tensor the loader gathers on the host because it is off the 4-byte grid in the file. */
+const STAGED_MAX = 16 << 20;
+
+/**
+ * F16 bytes widened to F32 bytes: norms and head vectors stored in F16 (Laya) are kept in F32 on the
+ * GPU, where the kernels read them. Small tensors only (vectors of a few thousand values).
+ * @param {Uint8Array} bytes
+ */
+function widenHalf(bytes) {
+  const out = new Float32Array(bytes.length / 2);
+  for (let i = 0; i < out.length; i += 1) out[i] = fromHalfBits(bytes[2 * i] | (bytes[2 * i + 1] << 8));
+  return new Uint8Array(out.buffer);
+}
 
 /**
  * @typedef {object} EncoderStats
@@ -60,6 +78,7 @@ export const MAX_IN_FLIGHT = 2;
  * @typedef {object} Sequence
  * @property {ArrayLike<number>} ids token ids, [CLS] … [OPT] option …
  * @property {ArrayLike<number>} positions index of each [OPT] in `ids`
+ * @property {number} [qtype] the question type, for a head that embeds it (Laya)
  */
 
 /**
@@ -120,12 +139,18 @@ function lossOf(device) {
  * @param {import('../integrity.js').WeightsManifest} [o.manifest] when given, every block is checked
  *   by SHA-256 before it reaches the GPU, and a mismatch aborts the load and frees everything (K-03)
  * @param {Partial<EncoderStats>} [o.stats] an object to fill with the statistics (also after a failure)
+ * @param {number} [o.maxChunk] the most bytes one matrix buffer holds (default and ceiling: the device's
+ *   binding and buffer limits; tests set it lower to split a small model)
+ * @param {'laya'} [o.head] a decision head that runs on the GPU after the encoder: then run() returns
+ *   one logit per option instead of the [OPT] rows (Laya: type embedding, two transformer layers and
+ *   the scorer, models/laya.js)
  * @returns {Promise<{ encoder: WebGpuEncoder, extra: Map<string, { dtype: string, shape: number[], bytes: Uint8Array }>, metadata: Record<string, string> }>}
  */
-export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxRows = 16 * 26, initialTokens = 512, maxTokens = spec.maxTokens, manifest, stats: given }) {
+export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxRows = 16 * 26, initialTokens = 512, maxTokens = spec.maxTokens, manifest, stats: given, head, maxChunk: chunkCap }) {
   const stats = /** @type {EncoderStats} */ (Object.assign(given ?? {}, { buffersCreated: 0, bindGroupsCreated: 0, pipelines: 0, liveBytes: 0, weightBytes: 0, arenaBytes: 0, capacity: 0, sequences: 0, submits: 0, uploadWrites: 0 }));
   const alloc = allocator(device, stats);
-  /** @type {ReturnType<typeof planWeights> | null} */
+  const maxChunk = Math.min(device.limits?.maxStorageBufferBindingSize ?? MAX_CHUNK, device.limits?.maxBufferSize ?? MAX_CHUNK, chunkCap ?? Infinity);
+  /** @type {(ReturnType<typeof planWeights> & { head?: ReturnType<typeof planLayaHead> }) | null} */
   let plan = null;
   /** @type {Record<string, GPUBuffer>} */
   const weights = {};
@@ -133,25 +158,34 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
   const extra = new Map();
   /** @type {Record<string, string>} */
   let metadata = {};
+  /** @type {Map<string, Uint8Array>} */
+  const staged = new Map();
   let total = 0;
   let delivered = 0;
   let sinceDrain = 0;
 
-  /** @param {import('../safetensors.js').TensorInfo} t @param {number} within */
+  /**
+   * Where a piece of a tensor goes; `widen`: F16 on the file, F32 on the GPU (offsets double).
+   * @param {import('../safetensors.js').TensorInfo} t @param {number} within
+   */
   const destination = (t, within) => {
     const pl = /** @type {NonNullable<typeof plan>} */ (plan);
-    if (t.name === pl.emb.name) return { buffer: weights.emb, offset: within };
-    if (pl.scale && t.name === pl.scale.name) return { buffer: weights.scale, offset: within };
-    const m = pl.matrices.get(t.name);
-    if (m) return { buffer: weights.mat, offset: m.offset + within };
+    const widen = t.dtype === 'F16';
+    if (t.name === pl.emb.name) return { buffer: weights.emb, offset: within, widen: false };
+    if (pl.scale && t.name === pl.scale.name) return { buffer: weights.scale, offset: within, widen: false };
+    const m = pl.matrices.get(t.name) ?? pl.head?.matrices.get(t.name);
+    if (m) return { buffer: weights[m.buffer], offset: m.offset + within, widen: false };
     const slot = pl.norms.get(t.name);
-    if (slot !== undefined) return { buffer: weights.norm, offset: slot * spec.H * 4 + within };
+    if (slot !== undefined) return { buffer: weights.norm, offset: slot * spec.H * 4 + (widen ? 2 * within : within), widen };
+    const v = pl.head?.vectors.get(t.name);
+    if (v) return { buffer: weights.hvec, offset: v.offset + (widen ? 2 * within : within), widen };
     return null;
   };
 
   // Blocks of the source, verified against the manifest when there is one. Tensor pieces inside a
-  // block start and end on 4-byte boundaries (the data section starts at 8 + N with N padded to 8,
-  // and every tensor size is a multiple of 4), so each piece goes to the GPU straight from the block.
+  // block start and end on 4-byte boundaries when the tensors do (the data section starts at 8 + N
+  // with N padded to 8), so each piece goes to the GPU straight from the block; the rare small tensor
+  // off that grid is staged (see `staged`).
   const blocks = manifest ? verifiedBlocks(source, manifest) : blocksOf(source, UPLOAD_BLOCK);
   device.pushErrorScope('out-of-memory');
   device.pushErrorScope('validation');
@@ -159,24 +193,64 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
     await readSafetensors(blocks, {
       header(h) {
         if (h.dataOffset % 4 !== 0) throw new TypeError(`the data section starts at byte ${h.dataOffset}, not on a 4-byte boundary`);
-        plan = planWeights(spec, h);
+        const pl = planWeights(spec, h, { maxChunk });
+        if (head === 'laya') {
+          const hp = planLayaHead(spec, h, { maxChunk });
+          pl.extra = pl.extra.filter((t) => !hp.matrices.has(t.name) && !hp.vectors.has(t.name));
+          plan = Object.assign(pl, { head: hp });
+        } else if (head !== undefined) {
+          throw new TypeError(`unknown decision head ${head}`);
+        } else {
+          plan = pl;
+        }
         metadata = h.metadata;
         total = h.dataOffset + h.dataBytes;
-        weights.mat = alloc.make(plan.matrixBytes, STORAGE | COPY_DST | COPY_SRC, 'weights: layer matrices');
-        weights.norm = alloc.make(plan.normBytes, STORAGE | COPY_DST | COPY_SRC, 'weights: norms');
-        weights.emb = alloc.make(plan.emb.bytes, STORAGE | COPY_DST | COPY_SRC, 'weights: token embeddings');
-        if (plan.scale) weights.scale = alloc.make(plan.scale.bytes, STORAGE | COPY_DST | COPY_SRC, 'weights: embedding scales');
+        for (const c of pl.chunks) weights[c.name] = alloc.make(c.bytes, STORAGE | COPY_DST | COPY_SRC, `weights: layer matrices (${c.name})`);
+        weights.norm = alloc.make(pl.normBytes, STORAGE | COPY_DST | COPY_SRC, 'weights: norms');
+        weights.emb = alloc.make(pl.emb.bytes, STORAGE | COPY_DST | COPY_SRC, 'weights: token embeddings');
+        if (pl.scale) weights.scale = alloc.make(pl.scale.bytes, STORAGE | COPY_DST | COPY_SRC, 'weights: embedding scales');
+        if (plan.head) {
+          for (const c of plan.head.chunks) weights[c.name] = alloc.make(c.bytes, STORAGE | COPY_DST | COPY_SRC, `weights: head matrices (${c.name})`);
+          weights.hvec = alloc.make(plan.head.vectorBytes, STORAGE | COPY_DST | COPY_SRC, 'weights: head vectors');
+        }
         stats.weightBytes = stats.liveBytes;
         for (const t of plan.extra) extra.set(t.name, { dtype: t.dtype, shape: t.shape, bytes: new Uint8Array(t.bytes) });
+        // A tensor that goes to the GPU as stored but does not sit on 4-byte boundaries in the file
+        // (Laya's file ends with a 2-byte bias, which shifts the two tensors after it) is gathered on
+        // the host and written once whole; only small tensors may need it.
+        for (const t of h.tensors) {
+          if (t.begin % 4 === 0 && t.bytes % 4 === 0) continue;
+          const d = destination(t, 0);
+          if (!d || d.widen) continue;
+          if (t.bytes > STAGED_MAX) throw new RangeError(`${t.name}: ${t.bytes} bytes off the 4-byte grid; only tensors up to ${STAGED_MAX} bytes can be staged`);
+          staged.set(t.name, new Uint8Array(Math.ceil(t.bytes / 4) * 4));
+        }
         delivered = h.dataOffset;
       },
       async data(t, bytes, within) {
         delivered += bytes.length;
         const hostCopy = extra.get(t.name);
+        const stage = staged.get(t.name);
         if (hostCopy) {
           hostCopy.bytes.set(bytes, within);
+        } else if (stage) {
+          stage.set(bytes, within);
+          if (within + bytes.length === t.bytes) {
+            const d = /** @type {{ buffer: GPUBuffer, offset: number }} */ (destination(t, 0));
+            device.queue.writeBuffer(d.buffer, d.offset, stage);
+            stats.uploadWrites += 1;
+            staged.delete(t.name);
+          }
         } else {
-          const d = /** @type {{ buffer: GPUBuffer, offset: number }} */ (destination(t, within));
+          const d = /** @type {{ buffer: GPUBuffer, offset: number, widen: boolean }} */ (destination(t, within));
+          if (d.widen) {
+            // F16 values are whole in every piece (tensors and blocks start on even bytes); widened, the write is 4-byte aligned.
+            if (bytes.length % 2 !== 0 || within % 2 !== 0) throw new RangeError(`${t.name}: a piece of ${bytes.length} bytes at ${within} splits an F16 value`);
+            device.queue.writeBuffer(d.buffer, d.offset, widenHalf(bytes));
+            stats.uploadWrites += 1;
+            onProgress?.(total ? delivered / total : 0);
+            return;
+          }
           if (bytes.length % 4 !== 0 || d.offset % 4 !== 0) throw new RangeError(`${t.name}: a piece of ${bytes.length} bytes at ${within} is not 4-byte aligned`);
           for (let at = 0; at < bytes.length; at += UPLOAD_BLOCK) {
             const n = Math.min(UPLOAD_BLOCK, bytes.length - at);
@@ -235,27 +309,43 @@ export class WebGpuEncoder {
   #destroyed = false;
   /** @type {{ message: string | null }} */
   #loss;
+  /** @type {ReturnType<typeof planLayaHead> | null} */
+  #head = null;
+  #mWidth = 0;
 
   /** @param {any} o */
   constructor(o) {
     this.#device = /** @type {GPUDevice} */ (o.device);
     this.#spec = /** @type {import('../modernbert.js').ModernBertSpec} */ (o.spec);
-    this.#plan = /** @type {ReturnType<typeof planWeights>} */ (o.plan);
+    this.#plan = /** @type {ReturnType<typeof planWeights> & { head?: ReturnType<typeof planLayaHead> }} */ (o.plan);
     this.#w = o.weights;
     this.#stats = /** @type {EncoderStats} */ (o.stats);
     this.#make = o.alloc.make;
     this.#free = o.alloc.free;
     this.#owned = o.alloc.owned;
     this.#maxRows = o.maxRows;
-    this.#maxTokens = Math.min(o.maxTokens, this.#spec.maxTokens);
+    this.#head = this.#plan.head ?? null;
+    // The widest arena buffer must fit in one binding: that caps the tokens of one sequence below the
+    // model's limit on large models with WebGPU's default limits (Laya: 2I = 5248 floats per token).
+    const s = this.#spec;
+    this.#mWidth = Math.max(2 * s.I, this.#head ? this.#head.FF : 0);
+    const binding = Math.min(this.#device.limits?.maxStorageBufferBindingSize ?? MAX_CHUNK, this.#device.limits?.maxBufferSize ?? MAX_CHUNK);
+    this.#maxTokens = Math.min(o.maxTokens, s.maxTokens, Math.floor(binding / (4 * Math.max(3 * s.H, this.#mWidth))));
     this.#posHost = new Uint32Array(this.#maxRows);
     this.#idsHost = new Uint32Array(0);
     this.#loss = lossOf(this.#device);
     this.#buildPipelines();
     this.#fixed.params = this.#make(256, UNIFORM | COPY_DST, 'per-sequence params');
     this.#fixed.pos = this.#make(this.#maxRows * 4, STORAGE | COPY_DST, '[OPT] positions');
-    this.#fixed.rows = this.#make(this.#maxRows * this.#spec.H * 4, STORAGE | COPY_SRC, '[OPT] rows');
-    this.#fixed.staging = this.#make(this.#maxRows * this.#spec.H * 4, MAP_READ | COPY_DST, 'readback');
+    if (this.#head) {
+      this.#fixed.srow = this.#make(HEAD_ROWS * s.H * 4, STORAGE, 'head: option rows');
+      this.#fixed.sg = this.#make(HEAD_ROWS * s.H * 4, STORAGE, 'head: scorer hidden');
+      this.#fixed.rows = this.#make(this.#maxRows * 4, STORAGE | COPY_SRC, 'head: logits');
+      this.#fixed.staging = this.#make(this.#maxRows * 4, MAP_READ | COPY_DST, 'readback');
+    } else {
+      this.#fixed.rows = this.#make(this.#maxRows * s.H * 4, STORAGE | COPY_SRC, '[OPT] rows');
+      this.#fixed.staging = this.#make(this.#maxRows * s.H * 4, MAP_READ | COPY_DST, 'readback');
+    }
     this.#grow(Math.min(o.initialTokens, this.#maxTokens));
   }
 
@@ -288,7 +378,24 @@ export class WebGpuEncoder {
     if (s.types.includes('full')) make('attnFull', attentionKernel({ H: s.H, headDim: s.headDim, window: null, scale }));
     if (s.types.includes('sliding')) make('attnSliding', attentionKernel({ H: s.H, headDim: s.headDim, window: s.window, scale }));
     make('geglu', gegluKernel({ I: s.I }));
-    make('gather', gatherNormKernel({ H: s.H, eps: s.eps, normOffset: 0 }));
+    const hd = this.#head;
+    if (!hd) {
+      make('gather', gatherNormKernel({ H: s.H, eps: s.eps, normOffset: 0 }));
+      return;
+    }
+    // Laya's decision head (models/laya.js): every weight read where it was loaded, every bias added
+    // in a GEMM epilogue; the scorer runs over the K option rows of one sequence (rows 'K').
+    const w = hd.matDtype;
+    if (!this.#pipes.attnFull) make('attnFull', attentionKernel({ H: s.H, headDim: s.headDim, window: null, scale }));
+    make('addType', addTypeKernel({ H: s.H }));
+    make('hNorm', layerNormKernel({ H: s.H, eps: hd.eps, normOffset: 0, bias: true }));
+    make('hQkv', gemmKernel({ N: 3 * s.H, K: s.H, wdtype: w, residual: false, wOffset: 0, bias: true }));
+    make('hOut', gemmKernel({ N: s.H, K: s.H, wdtype: w, residual: true, wOffset: 0, bias: true }));
+    make('hFf1', gemmKernel({ N: hd.FF, K: s.H, wdtype: w, residual: false, wOffset: 0, bias: true, act: 'relu' }));
+    make('hFf2', gemmKernel({ N: s.H, K: hd.FF, wdtype: w, residual: true, wOffset: 0, bias: true }));
+    make('hGather', gatherNormKernel({ H: s.H, eps: hd.eps, normOffset: 0, bias: true, base: false }));
+    make('sc1', gemmKernel({ N: s.H, K: s.H, wdtype: w, residual: false, wOffset: 0, bias: true, act: 'gelu', rows: 'K' }));
+    make('sc2', gemmKernel({ N: 1, K: s.H, wdtype: w, residual: false, wOffset: 0, bias: true, rows: 'K', outBase: true }));
   }
 
   /** (Re)builds the arena for `tokens` and the bind groups over it. @param {number} tokens */
@@ -305,7 +412,7 @@ export class WebGpuEncoder {
       h: this.#make(T * s.H * f32, STORAGE, 'arena: normed'),
       qkv: this.#make(T * 3 * s.H * f32, STORAGE, 'arena: qkv'),
       att: this.#make(T * s.H * f32, STORAGE, 'arena: attention'),
-      m: this.#make(T * 2 * s.I * f32, STORAGE, 'arena: mlp in'),
+      m: this.#make(T * this.#mWidth * f32, STORAGE, 'arena: mlp in'),
       g: this.#make(T * s.I * f32, STORAGE, 'arena: geglu'),
     };
     const bases = [...new Set(s.types.map((t) => s.ropeBase[t]))];
@@ -340,8 +447,8 @@ export class WebGpuEncoder {
     const H = s.H;
     const normRange = (/** @type {number} */ slot) => range(this.#w.norm, slot * H * 4, H * 4);
     const mat = (/** @type {number} */ l, /** @type {string} */ which) => {
-      const m = /** @type {{ offset: number, bytes: number }} */ (this.#plan.matrices.get(`${this.#plan.prefix}layers.${l}.${which}`));
-      return range(this.#w.mat, m.offset, m.bytes);
+      const m = /** @type {{ buffer: string, offset: number, bytes: number }} */ (this.#plan.matrices.get(`${this.#plan.prefix}layers.${l}.${which}`));
+      return range(this.#w[m.buffer], m.offset, m.bytes);
     };
     const rows = (/** @type {number} */ L) => [L, 1];
     const tiles = (/** @type {number} */ N) => (/** @type {number} */ L) => [Math.ceil(N / 64), Math.ceil(L / 64)];
@@ -367,13 +474,45 @@ export class WebGpuEncoder {
       step('geglu', { 0: P, 1: whole(a.m), 2: whole(a.g) }, (L) => grid1d(Math.ceil((L * s.I) / 64)));
       step('gemmWo2', { 0: P, 1: whole(a.g), 2: mat(l, 'mlp.Wo.weight'), 3: whole(a.x) }, tiles(H));
     }
-    step('gather', { 0: P, 1: whole(this.#fixed.pos), 2: whole(a.x), 3: normRange(2 * s.layers), 4: whole(this.#fixed.rows) }, (_L, K) => [K, 1]);
+    const hd = this.#head;
+    if (!hd) {
+      step('gather', { 0: P, 1: whole(this.#fixed.pos), 2: whole(a.x), 3: normRange(2 * s.layers), 4: whole(this.#fixed.rows) }, (_L, K) => [K, 1]);
+      this.#steps = steps;
+      return;
+    }
+    // Laya: h = final_norm(x) + type_emb[qtype]; two pre-norm layers on h (scratch in x, qkv, att, m);
+    // the option rows of h through the scorer; logits[P.outBase + k].
+    const vec = (/** @type {string} */ name) => {
+      const v = /** @type {{ offset: number, count: number }} */ (hd.vectors.get(name));
+      return range(this.#w.hvec, v.offset, v.count * 4);
+    };
+    const hmat = (/** @type {string} */ name) => {
+      const m = /** @type {{ buffer: string, offset: number, bytes: number }} */ (hd.matrices.get(name));
+      return range(this.#w[m.buffer], m.offset, m.bytes);
+    };
+    const optionTiles = (/** @type {number} */ N) => (/** @type {number} */ _L, /** @type {number} */ K) => [Math.ceil(N / 64), Math.ceil(K / 64)];
+    step('norm', { 0: P, 1: whole(a.x), 2: normRange(2 * s.layers), 3: whole(a.h) }, rows);
+    step('addType', { 0: P, 1: vec('type_emb.weight'), 2: whole(a.h) }, (L) => grid1d(Math.ceil((L * H) / 64)));
+    for (let i = 0; i < hd.layers; i += 1) {
+      const n = `head.layers.${i}.`;
+      step('hNorm', { 0: P, 1: whole(a.h), 2: vec(`${n}norm1.weight`), 3: whole(a.x), 4: vec(`${n}norm1.bias`) }, rows);
+      step('hQkv', { 0: P, 1: whole(a.x), 2: hmat(`${n}self_attn.in_proj_weight`), 3: whole(a.qkv), 4: vec(`${n}self_attn.in_proj_bias`) }, tiles(3 * H));
+      step('attnFull', { 0: P, 1: whole(a.qkv), 2: whole(a.att) }, (L) => [Math.ceil(L / 16), H / 64]);
+      step('hOut', { 0: P, 1: whole(a.att), 2: hmat(`${n}self_attn.out_proj.weight`), 3: whole(a.h), 4: vec(`${n}self_attn.out_proj.bias`) }, tiles(H));
+      step('hNorm', { 0: P, 1: whole(a.h), 2: vec(`${n}norm2.weight`), 3: whole(a.x), 4: vec(`${n}norm2.bias`) }, rows);
+      step('hFf1', { 0: P, 1: whole(a.x), 2: hmat(`${n}linear1.weight`), 3: whole(a.m), 4: vec(`${n}linear1.bias`) }, tiles(hd.FF));
+      step('hFf2', { 0: P, 1: whole(a.m), 2: hmat(`${n}linear2.weight`), 3: whole(a.h), 4: vec(`${n}linear2.bias`) }, tiles(H));
+    }
+    step('hGather', { 0: P, 1: whole(this.#fixed.pos), 2: whole(a.h), 3: vec('scorer.0.weight'), 4: whole(this.#fixed.srow), 5: vec('scorer.0.bias') }, (_L, K) => [K, 1]);
+    step('sc1', { 0: P, 1: whole(this.#fixed.srow), 2: hmat('scorer.1.weight'), 3: whole(this.#fixed.sg), 4: vec('scorer.1.bias') }, optionTiles(H));
+    step('sc2', { 0: P, 1: whole(this.#fixed.sg), 2: hmat('scorer.3.weight'), 3: whole(this.#fixed.rows), 4: vec('scorer.3.bias') }, optionTiles(1));
     this.#steps = steps;
   }
 
   /**
    * Runs the encoder on each sequence (one command buffer each) and returns the final-normed
-   * [OPT] rows of all of them, in order: Float32Array of (Σ K) × H.
+   * [OPT] rows of all of them, in order: Float32Array of (Σ K) × H — or, with a head on the GPU
+   * (Laya), one logit per option: Float32Array of Σ K.
    * @param {Sequence[]} sequences
    * @returns {Promise<Float32Array>}
    */
@@ -391,6 +530,7 @@ export class WebGpuEncoder {
       }
       need = Math.max(need, q.ids.length);
       rowsTotal += q.positions.length;
+      if (this.#head && q.positions.length > HEAD_ROWS) throw new RangeError(`${q.positions.length} options in one sequence, above ${HEAD_ROWS}`);
     }
     if (rowsTotal > this.#maxRows) throw new RangeError(`${rowsTotal} [OPT] rows in one run, above ${this.#maxRows}`);
     if (need > this.#capacity) {
@@ -401,6 +541,8 @@ export class WebGpuEncoder {
     const dev = this.#device;
     const steps = /** @type {{ pipe: GPUComputePipeline, group: GPUBindGroup, grid: (L: number, K: number) => [number, number] }[]} */ (this.#steps);
     const arena = /** @type {Record<string, GPUBuffer>} */ (this.#arena);
+    // What comes back per option: its final-normed row (H floats), or its logit when the head runs here.
+    const width = this.#head ? 1 : s.H;
     let base = 0;
     for (let i = 0; i < sequences.length; i += 1) {
       const q = sequences[i];
@@ -409,6 +551,7 @@ export class WebGpuEncoder {
       this.#params[0] = L;
       this.#params[1] = K;
       this.#params[2] = base;
+      this.#params[3] = /** @type {{ qtype?: number }} */ (q).qtype ?? 0;
       dev.queue.writeBuffer(this.#fixed.params, 0, this.#params);
       this.#idsHost.set(q.ids);
       dev.queue.writeBuffer(arena.ids, 0, this.#idsHost, 0, L);
@@ -424,7 +567,7 @@ export class WebGpuEncoder {
       }
       pass.end();
       base += K;
-      if (i === sequences.length - 1) enc.copyBufferToBuffer(this.#fixed.rows, 0, this.#fixed.staging, 0, base * s.H * 4);
+      if (i === sequences.length - 1) enc.copyBufferToBuffer(this.#fixed.rows, 0, this.#fixed.staging, 0, base * width * 4);
       dev.queue.submit([enc.finish()]);
       this.#stats.submits += 1;
       this.#stats.sequences += 1;
@@ -432,9 +575,9 @@ export class WebGpuEncoder {
       // passes, and a long run of submits can stall its queue (ROADMAP §6.2, decision 9).
       if ((i + 1) % MAX_IN_FLIGHT === 0 && i + 1 < sequences.length) await dev.queue.onSubmittedWorkDone();
     }
-    const bytes = base * s.H * 4;
+    const bytes = base * width * 4;
     await this.#fixed.staging.mapAsync(MAP_MODE_READ, 0, bytes);
-    const out = new Float32Array(base * s.H);
+    const out = new Float32Array(base * width);
     out.set(new Float32Array(this.#fixed.staging.getMappedRange(0, bytes)));
     this.#fixed.staging.unmap();
     if (this.#loss.message) throw new Error(`the GPU device was lost: ${this.#loss.message}`);
