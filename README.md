@@ -14,7 +14,7 @@
 [![Documentação](https://img.shields.io/badge/docs-pt--BR-0ea5e9.svg)](#sumario)
 [![PRs](https://img.shields.io/badge/PRs-bem--vindos-22c55e.svg)](CONTRIBUTING.md)
 
-[Regra máxima](#regra-maxima) · [Manifesto](#manifesto) · [Arquitetura](#arquitetura) · [Especificação](#especificacao) · [Modelos](#modelos) · [Números](#numeros) · [Blueprint](#blueprint) · [Riscos](#riscos) · [Roadmap](#roadmap) · [FAQ](#faq) · [Referências](#referencias)
+[Regra máxima](#regra-maxima) · [Um download serve todos](#um-download) · [Manifesto](#manifesto) · [Arquitetura](#arquitetura) · [Especificação](#especificacao) · [Modelos](#modelos) · [Números](#numeros) · [Blueprint](#blueprint) · [Riscos](#riscos) · [Roadmap](#roadmap) · [FAQ](#faq) · [Referências](#referencias)
 
 </div>
 
@@ -26,6 +26,15 @@
 >
 > - **Laya** — o modelo de decisão de pesos abertos da ConvAI Innovations (Apache-2.0): um encoder ModernBERT com cabeça de decisão tipada, em inglês (ModernBERT-large, 421M de parâmetros) e multilíngue (mmBERT-base, 100+ idiomas). O Chromium o adotou como backend `laya` da Decisions API: o mesmo modelo, reempacotado em TFLite com pesos int8, na CPU do computador (CLs 8600368 e 8797626, de novembro de 2026, lidos na fonte). É a família que o motor deste projeto já executa.
 > - **LFM3** — a família de modelos de pesos abertos da Liquid AI, na faixa de 2B parâmetros (LFM3-1.7B: decodificador híbrido de convoluções curtas e atenção) **[REPORTADO]**.
+
+<a id="um-download"></a>
+
+> ## Um download serve todos os sites
+>
+> **Se possível, o modelo fica no armazenamento do navegador compartilhado entre sites: todo site que usa a biblioteca procura ali primeiro e só baixa se não achar — o primeiro site que baixa serve todos os outros.** Com modelos de 0,8 a 1 GB, como o Laya e o LFM3, isso é o que torna a ideia praticável. — *o dono do projeto, 2026-12-01 ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md))*
+>
+> - **Como:** antes de baixar, a biblioteca procura cada arquivo pela SHA-256 do catálogo na **Cross-Origin Storage** (`navigator.crossOriginStorage`), a API proposta para compartilhar arquivos grandes entre origens pelo hash; depois de baixar e conferir, grava lá. Os pesos lidos dali passam pela mesma conferência bloco a bloco que os da rede.
+> - **Hoje:** o cache HTTP e o armazenamento comum são particionados por site, para impedir rastreamento, e a Cross-Origin Storage ainda não foi lançada em navegador nenhum (protótipo no Chromium; polyfill em extensão para Chrome, Firefox e Safari; Transformers.js, WebLLM e wllama já a usam como opção) **[REPORTADO]**. Sem ela, a biblioteca segue com o armazenamento da própria origem, sem erro e sem espera. Atividade `A-11` do [roadmap](ROADMAP.md).
 
 <a id="status"></a>
 

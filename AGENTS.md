@@ -14,6 +14,14 @@
 - A correção não se afrouxa: paridade com a referência de cada modelo, pesos conferidos por SHA-256, nenhuma rede durante `decide()`.
 - **Laya**: o modelo de decisão de pesos abertos da ConvAI Innovations (Apache-2.0; ModernBERT com cabeça de decisão tipada; inglês e multilíngue), que o Chromium adotou como backend `laya` da Decisions API. **LFM3**: a família da Liquid AI (LFM3-1.7B, decodificador híbrido de convoluções curtas e atenção). Detalhes e consequências: [ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md).
 
+## Um download serve todos os sites (do dono, 2026-12-01)
+
+**Se possível, o modelo fica no armazenamento do navegador compartilhado entre sites: todo site procura ali primeiro e só baixa se não achar — o primeiro site que baixa serve os outros.**
+
+- Ordem de busca dos arquivos de um modelo: armazenamento compartilhado entre sites (a Cross-Origin Storage, onde o navegador oferecer: `navigator.crossOriginStorage`, endereçada pela SHA-256 do catálogo) → armazenamento da própria origem → rede. Depois de baixar e conferir, gravar no compartilhado.
+- O cache HTTP e o armazenamento comum são particionados por site: não contorne isso. A Cross-Origin Storage ainda não foi lançada em navegador nenhum (protótipo no Chromium; polyfill em extensão); sem ela, o caminho de sempre, sem erro e sem espera.
+- Pesos lidos do armazenamento compartilhado são conferidos bloco a bloco, como os da rede. Detalhes: [ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md); atividade `A-11` do roadmap.
+
 As regras operacionais abaixo (merge, nomes de ramificação, commits, gates) continuam valendo: a regra máxima diz **o que** construir; elas dizem **como**.
 
 <!-- oss:merge-policy:begin -->
