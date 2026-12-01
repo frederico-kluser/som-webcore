@@ -1,0 +1,51 @@
+# `@som-web/core`
+
+O `DecisionModel` da [Decisions API](https://github.com/webmachinelearning/decisions-api) no navegador, com o comportamento do Chrome ([RFC-0001](../../docs/rfcs/0001-decision-contract.md)), sobre o motor de decisão próprio em WebGPU ([`@som-web/engine`](../engine/)). Onde o navegador já tem o `DecisionModel` nativo, a biblioteca o devolve e não carrega nada.
+
+```js
+import { DecisionModel } from '@som-web/core';
+
+const options = {
+  expectedInputs: [{ type: 'text', languages: ['en'] }],
+  questions: [
+    { id: 'refund', type: 'boolean', prompt: 'Does the customer ask for a refund?' },
+    { id: 'topic', type: 'choice', prompt: 'What is the message about?', options: [{ label: 'billing' }, { label: 'delivery' }, { label: 'other' }] },
+    { id: 'urgency', type: 'score', prompt: 'From 1 (low) to 5 (high), how urgent is it?' },
+  ],
+};
+
+if ((await DecisionModel.availability(options)) !== 'unavailable') {
+  // Com o modelo ainda por baixar, create() precisa de um gesto do usuário (como no Chrome).
+  const model = await DecisionModel.create({ ...options, monitor: (m) => m.addEventListener('downloadprogress', (e) => console.log(e.loaded)) });
+  const result = await model.decide('I was charged twice for my order.');
+  console.log(result.refund.label, result.topic.probabilities, result.urgency.expectedScore);
+  model.destroy();
+}
+```
+
+O código da aplicação usa só a Decisions API: o mesmo código roda sobre o `DecisionModel` do Chrome. Exemplo completo: [`examples/decision-demo`](../../examples/decision-demo/).
+
+## Requisitos
+
+- **WebGPU.** Sem WebGPU, `availability()` responde `"unavailable"` e `create()` rejeita com `NotSupportedError`, como o Chrome responde onde o seu modelo não roda — não há caminho alternativo ([ADR 0010](../../docs/adr/0010-da-01-sem-webgpu.md)). A aplicação deve tratar `"unavailable"` como “decidir de outro jeito” (no servidor, com uma regra fixa ou perguntando ao usuário).
+- Só os recursos padrão da WebGPU: nenhum recurso opcional nem limite acima do padrão.
+- O motor roda num *module worker* quando o navegador expõe WebGPU a workers; senão, na página.
+
+## Configuração
+
+`configure()` (fora da Decisions API, uma vez, antes do primeiro `create()`):
+
+| Chave | Padrão | O que faz |
+|---|---|---|
+| `catalog` | `https://frederico-kluser.github.io/som-webcore/models/catalog.json` | URL (ou objeto) do catálogo de modelos: arquivos, tamanhos, SHA-256, licença e idiomas |
+| `licenses` | `['permissive']` | as categorias de licença de modelo aceitas |
+| `downloadBudgetBytes` | sem limite | o maior download de modelo aceito; `preference` escolhe a faixa dentro dele |
+| `idleUnloadMs` | `60000` | depois de quanto tempo sem decisões o modelo sai da GPU (volta do armazenamento local na decisão seguinte) |
+
+## Privacidade e integridade
+
+O texto e as perguntas não saem do aparelho; a única requisição é o download do modelo, uma vez, guardado no navegador. Nenhuma requisição de rede durante `decide()` (teste automatizado em [`examples/decision-demo/test/no-network.mjs`](../../examples/decision-demo/test/no-network.mjs)). Os arquivos do modelo são conferidos por SHA-256 — os pesos, bloco a bloco, antes de chegar à GPU.
+
+## Licença
+
+Apache-2.0. O motor inclui código adaptado do `@johnhenry/backend-webgpu` (MIT; ver [`NOTICE`](../../NOTICE)). Os modelos têm as licenças do catálogo (TS-Ettin-17M: Apache-2.0).

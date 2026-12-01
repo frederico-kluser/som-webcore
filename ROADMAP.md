@@ -65,9 +65,9 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 **Números do grafo (gerado):**
 
 <!-- dag:begin:critical -->
-- **Nós:** 95 (34 feitos, 11 descartados) · **arestas:** 160.
-- **Esforço relativo:** 80/302 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
-- **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (103 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `DA-01` → `A-03` → `A-05` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
+- **Nós:** 95 (35 feitos, 12 descartados) · **arestas:** 160.
+- **Esforço relativo:** 80/294 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (101 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `A-09` → `A-10` → `G2` → `B-04` → `B-05` → `B-07` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
 ---
@@ -158,7 +158,7 @@ flowchart LR
 | A escolha do modelo passava por uma API própria (`SOM.load`, `SOM.recommend()`) | contradiz a regra da API idêntica | `preference` e `availability()` ([o padrão na prática](#padrao-pratica)), `C-08`, `B-07` |
 | Não há medida de qualidade em português | o Decision Index só mede inglês | `C-09` |
 | Nenhum Android real medido | o emulador não tem WebGPU, e 26% dos Android têm binding de 128 MiB **[REPORTADO]** | `C-01`, `P-14`, `A-05` |
-| Não há caminho decidido para aparelhos sem WebGPU | o Wasm prende memória no iPhone, o ONNX Runtime saiu do GitHub **[REPORTADO]** e o CPU do fork é ~6× mais lento **[MEDIDO]** | `DA-01`, `A-03` |
+| Não há caminho decidido para aparelhos sem WebGPU | o Wasm prende memória no iPhone, o ONNX Runtime saiu do GitHub **[REPORTADO]** e o CPU do fork é ~6× mais lento **[MEDIDO]** | decidido na `DA-01` ([ADR 0010](docs/adr/0010-da-01-sem-webgpu.md)): sem WebGPU, `"unavailable"`, com gatilho para reabrir; `A-03` descartada |
 
 <a id="correcoes-2026-11-23"></a>
 ### 4.3 O que a revisão de 2026-11-23 corrigiu
@@ -1049,6 +1049,19 @@ Atividade A-06 do ROADMAP.md: o formato de pesos v1, especificado, com conversor
 
 **Validação:** RFC-0002 e especificação publicadas · vetores de conformidade publicados · o leitor independente em Python aprova os vetores só com a especificação · 1 h de fuzzing sem exceção não tratada · paridade do motor inalterada com o formato novo.
 
+<!-- prompt:A-05 -->
+#### `A-05` — Matriz de navegadores
+
+```text
+Atividade A-05 do ROADMAP.md: a matriz de navegadores da biblioteca.
+1. Rode a suíte de paridade (corpus dourado da P-04, pelo DecisionModel) e o harness (bench/harness/) em cada combinação que esta máquina alcança (ADR 0007): Chrome e Edge estáveis no Windows (D3D12, Intel UHD e RTX 4070), Chrome Canary, Firefox no Windows (WebGPU desde a 141), o Chromium do emulador Android (Vulkan) e o perfil do iPhone emulado. Nunca o Mac mini.
+2. O WGSL compila em Tint (o da CI), em Naga (wgpu, por exemplo naga-cli) e no compilador do WebKit quando houver um meio nesta máquina; o que não puder ser compilado aqui fica como não medido.
+3. Sem WebGPU (Firefox fora do Windows, Chrome no Linux sem flags, Safari anterior ao 26): availability() responde "unavailable" — registre como "indisponível por decisão (ADR 0010)", não como falha.
+4. Escreva docs/reports/compat-matrix.md: por combinação, paridade, latência, problemas conhecidos e o que não foi medido (Safari, Metal, Android com GPU de celular).
+```
+
+**Validação:** suíte de paridade aprovada em cada combinação medida · WGSL compilado em Tint e Naga (e no WebKit, se possível) · problemas conhecidos por navegador · combinações não medidas declaradas.
+
 ### Bifurcações abertas
 
 <!-- prompt:DC-01 -->
@@ -1454,10 +1467,10 @@ flowchart LR
 
 | ID | Atividade | Depende de | Entregável | Critério de aceite | Tam. | Estado |
 |---|---|---|---|---|:---:|---|
-| `DA-01` | **Bifurcação DA-01** — o que fazer onde não há WebGPU? | `G1` | ADR com a decisão | [consulta ao usuário](#bifurcacoes) feita e respondida | — | a fazer |
+| `DA-01` | **Bifurcação DA-01** — o que fazer onde não há WebGPU? | `G1` | ADR com a decisão | [consulta ao usuário](#bifurcacoes) feita e respondida (ramo **(d)**: sem WebGPU, `availability()` responde `"unavailable"`; decidido por delegação do dono — [ADR 0010](docs/adr/0010-da-01-sem-webgpu.md)) | — | feito |
 | `A-01` | **Ciclo de vida no Worker** — fila, cancelamento por `signal` (`AbortSignal`), `destroy()` e liberação por ociosidade, como no Chrome | `G1` | `packages/core` | 10.000 decisões sem crescimento de memória (heap JS e bytes de GPU); cancelar libera os recursos; nenhuma tarefa longa (> 50 ms) na thread principal atribuível à biblioteca; nenhum nome fora da Decisions API na superfície (10.000 decisões no Chrome Canary e no Chromium do emulador Android: bytes de GPU, buffers e bind groups constantes, heap sem tendência, 0 tarefas longas; cancelamento na fila e em curso testado; [relatório](docs/reports/ciclo-de-vida.md)) | M | feito |
 | `A-02` | **Cache OPFS e integridade** — download em blocos e retomável (`Range`), hash por bloco, nomes versionados, quota e `navigator.storage.persist()` | `G1` | módulo de cache em `packages/core` | segunda visita com zero bytes de rede para pesos; download interrompido retoma; arquivo corrompido é detectado e refeito; quota insuficiente gera erro tipado; o arquivo nunca fica inteiro na memória do JS; sem OPFS, cai para a rede sem travar; a remoção do armazenamento pelo Safari depois de 7 dias sem interação **[REPORTADO]** é detectada e refeita sem erro | L | a fazer |
-| `A-03` | **Caminho sem WebGPU** — o ramo escolhido na `DA-01` | `DA-01` | backend escolhido, em `packages/engine` | mesmo contrato e mesmas respostas, na tolerância da variante; seleção automática na ausência de WebGPU; latência medida e publicada — alvo inicial **[ALVO]**: p50 ≤ 150 ms (17M, 128 tokens, 1 thread, notebook de referência); no iPhone, 20 sessões seguidas sem `Out of memory` | L | a fazer |
+| `A-03` | **Caminho sem WebGPU** — o ramo escolhido na `DA-01` | `DA-01` | backend escolhido, em `packages/engine` | mesmo contrato e mesmas respostas, na tolerância da variante; seleção automática na ausência de WebGPU; latência medida e publicada — alvo inicial **[ALVO]**: p50 ≤ 150 ms (17M, 128 tokens, 1 thread, notebook de referência); no iPhone, 20 sessões seguidas sem `Out of memory` (substituída pela [ADR 0010](docs/adr/0010-da-01-sem-webgpu.md): a `DA-01` escolheu o ramo (d), sem caminho alternativo) | L | descartada |
 | `A-04` | **Recuperação de falhas** — `device.lost`, falta de memória (erro de escopo e aba morta) e aba em segundo plano | `A-01`, `A-02` | taxonomia de erros implementada | perda de dispositivo forçada → decisão seguinte em ≤ 1 s, sem rede; falta de memória simulada → a sessão desce um degrau em vez de falhar; aba morta durante a carga no iPhone → a página seguinte desce um degrau sozinha (marcador gravado antes da carga); testes de injeção de falha na CI | M | a fazer |
 | `A-05` | **Matriz de navegadores** — Chrome e Edge (D3D12, Metal, Vulkan no Android), Safari (macOS e iOS) e Firefox, com aparelhos reais pelo laboratório | `A-01`, `A-03` | `docs/reports/compat-matrix.md` | suíte de paridade aprovada em cada combinação suportada; o WGSL compila em Tint, Naga e WebKit; problemas conhecidos documentados por navegador | L | a fazer |
 | `A-06` | **Formato de pesos v1** — RFC-0002: little-endian com offsets explícitos, manifesto, seções (embeddings à parte), hash por bloco e leitura em streaming; conversor em Python e leitor no fork | `G1` | `docs/spec/weights-format.md`, `tools/convert/`, leitor em `packages/engine` | vetores de conformidade publicados; um leitor independente em Python aprova os vetores usando só a especificação; 1 h de fuzzing do leitor sem exceção não tratada | L | a fazer |
@@ -1475,7 +1488,7 @@ flowchart LR
     A01["A-01 · Ciclo de vida no Worker"]:::done
     A02["A-02 · Cache OPFS e integridade"]:::todo
     A06["A-06 · Formato de pesos v1"]:::todo
-    A03["A-03 · Caminho sem WebGPU"]:::todo
+    A03["A-03 · Caminho sem WebGPU"]:::off
     A04["A-04 · Recuperação de falhas"]:::todo
     A07["A-07 · Quantização v1"]:::todo
     A05["A-05 · Matriz de navegadores"]:::todo
