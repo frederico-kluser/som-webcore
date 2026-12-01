@@ -66,7 +66,24 @@
    "question": {
     "id": "urgency",
     "type": "score",
-    "prompt": "From 1 (low) to 5 (high), how urgent is the message?"
+    "prompt": "From 1 (low) to 5 (high), how urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "I was charged twice for my last order and I need this fixed today.",
    "tokens": 44
@@ -132,7 +149,24 @@
    "question": {
     "id": "urgency",
     "type": "score",
-    "prompt": "From 1 (low) to 5 (high), how urgent is the message?"
+    "prompt": "From 1 (low) to 5 (high), how urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "My package says delivered but it is not at my door. Can you check the tracking?",
    "tokens": 47
@@ -198,7 +232,24 @@
    "question": {
     "id": "urgency",
     "type": "score",
-    "prompt": "From 1 (low) to 5 (high), how urgent is the message?"
+    "prompt": "From 1 (low) to 5 (high), how urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "I can't log in since yesterday, the password reset email never arrives.",
    "tokens": 44
@@ -264,7 +315,24 @@
    "question": {
     "id": "urgency",
     "type": "score",
-    "prompt": "From 1 (low) to 5 (high), how urgent is the message?"
+    "prompt": "From 1 (low) to 5 (high), how urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Just wanted to say the new update looks great, no action needed.",
    "tokens": 43
@@ -330,7 +398,24 @@
    "question": {
     "id": "urgency",
     "type": "score",
-    "prompt": "From 1 (low) to 5 (high), how urgent is the message?"
+    "prompt": "From 1 (low) to 5 (high), how urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "The blender arrived broken. Please send my money back, I don't want a replacement.",
    "tokens": 47
@@ -396,7 +481,24 @@
    "question": {
     "id": "urgency",
     "type": "score",
-    "prompt": "From 1 (low) to 5 (high), how urgent is the message?"
+    "prompt": "From 1 (low) to 5 (high), how urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Hello, I am writing about an order I placed three weeks ago for a set of kitchen chairs, a dining table and two lamps. At checkout the site showed a delivery estimate of five business days, and I received a confirmation email with a tracking number the next morning. For the first few days the tracking page showed the parcel moving between two distribution centers, which seemed normal. Then it stopped updating. It has now said 'in transit' for twelve days without any new scan. I called the carrier twice. The first agent told me the parcel was probably delayed because of the holiday volume and that I should wait. The second agent said that the tracking number did not match any parcel in their system and that I should contact the seller. I have also noticed that my card statement shows two charges for the same amount on the day I placed the order, one of which was never refunded even though your chat assistant told me it was only a pre-authorization that would disappear in a few days. I have family visiting next weekend and I bought the table specifically for that dinner. At this point I would like to know where the furniture actually is, whether it will arrive before Friday, and why I was charged twice. If the order cannot be delivered by Friday, please cancel it and refund both charges to my card. I have attached screenshots of the tracking page and of my statement. I would appreciate a reply today, because I need to make other arrangements if this is not going to arrive.",
    "tokens": 329
@@ -1581,7 +1683,24 @@
    "question": {
     "id": "rating",
     "type": "score",
-    "prompt": "From 1 to 5 stars, what rating does the reviewer imply?"
+    "prompt": "From 1 to 5 stars, what rating does the reviewer imply?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Great value for the price, works exactly as described. 👍",
    "tokens": 40
@@ -1674,7 +1793,24 @@
    "question": {
     "id": "rating",
     "type": "score",
-    "prompt": "From 1 to 5 stars, what rating does the reviewer imply?"
+    "prompt": "From 1 to 5 stars, what rating does the reviewer imply?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Stopped working after two weeks. Support never answered my emails. 😡",
    "tokens": 41
@@ -1767,7 +1903,24 @@
    "question": {
     "id": "rating",
     "type": "score",
-    "prompt": "From 1 to 5 stars, what rating does the reviewer imply?"
+    "prompt": "From 1 to 5 stars, what rating does the reviewer imply?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "It's fine. Looks a bit cheaper than in the photos.",
    "tokens": 39
@@ -1860,7 +2013,24 @@
    "question": {
     "id": "rating",
     "type": "score",
-    "prompt": "From 1 to 5 stars, what rating does the reviewer imply?"
+    "prompt": "From 1 to 5 stars, what rating does the reviewer imply?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Setup took five minutes and the app is really intuitive.",
    "tokens": 37
@@ -1953,7 +2123,24 @@
    "question": {
     "id": "rating",
     "type": "score",
-    "prompt": "From 1 to 5 stars, what rating does the reviewer imply?"
+    "prompt": "From 1 to 5 stars, what rating does the reviewer imply?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "I have owned this coffee grinder for a little over a year now, and I want to write a review that covers more than the first impressions you usually see. When it arrived, the packaging was excellent: every part was wrapped separately and nothing rattled in the box. The first thing I noticed was the weight; it feels solid, with a metal body and a glass container that does not scratch easily. Setting it up was straightforward, although the manual is short and the diagrams are tiny, so I had to watch a video to understand how to calibrate the burrs. For the first few months it was a joy to use. The grind was consistent for espresso and for a coarse French press, and the timer meant I could start it and walk away. Around the sixth month, the motor started making a high-pitched noise on the finest setting. I contacted support, and to their credit they replied within a day and sent a replacement gear at no cost, but I had to install it myself, which took most of an afternoon. Since then it has worked well, but the noise is back now and then. The price is high compared with similar grinders, and I am not convinced the build justifies it, since the part that failed is made of plastic. Overall I still use it every day and the coffee tastes better than with my old blade grinder, but I would think twice before paying full price again, and I would only recommend it if you find it on sale.",
    "tokens": 329
@@ -2183,7 +2370,24 @@
    "question": {
     "id": "urgencia",
     "type": "score",
-    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?"
+    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Fui cobrado duas vezes e preciso disso resolvido hoje.",
    "tokens": 51
@@ -2245,7 +2449,24 @@
    "question": {
     "id": "urgencia",
     "type": "score",
-    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?"
+    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Meu pedido está parado na transportadora há dez dias. Cadê o rastreio?",
    "tokens": 56
@@ -2307,7 +2528,24 @@
    "question": {
     "id": "urgencia",
     "type": "score",
-    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?"
+    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Quero cancelar a compra e receber meu dinheiro de volta, o produto veio quebrado.",
    "tokens": 58
@@ -2369,7 +2607,24 @@
    "question": {
     "id": "urgencia",
     "type": "score",
-    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?"
+    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Olá! Só queria elogiar o atendimento de ontem, foi ótimo.",
    "tokens": 54
@@ -2431,7 +2686,24 @@
    "question": {
     "id": "urgencia",
     "type": "score",
-    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?"
+    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "A fatura deste mês veio com um valor diferente do contratado. Podem verificar?",
    "tokens": 56
@@ -2493,7 +2765,24 @@
    "question": {
     "id": "urgencia",
     "type": "score",
-    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?"
+    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Boa tarde. Escrevo sobre a compra de uma geladeira duplex que fiz no dia 3, com entrega prometida em sete dias úteis. No dia combinado, ninguém apareceu, e o rastreio mostrava apenas que o produto tinha saído do centro de distribuição. Liguei para a central e me disseram que houve um problema com o caminhão e que a entrega seria remarcada para a semana seguinte. Aceitei, organizei minha agenda e fiquei em casa o dia inteiro, mas de novo ninguém veio. Na terceira tentativa, o entregador chegou à noite, depois das 21h, e disse que não podia subir com a geladeira porque o elevador de serviço do prédio estava fechado naquele horário. Ele foi embora com o produto. Desde então, o rastreio diz que o pedido foi devolvido ao remetente, mas o valor continua cobrado no meu cartão, em dez parcelas, e a primeira já foi paga. Minha geladeira antiga parou de funcionar e estou há quase três semanas sem ter onde guardar comida, comprando tudo no dia. Já abri dois chamados pelo aplicativo e um pelo chat, e todos foram encerrados sem resposta. Quero saber se ainda é possível entregar o produto nesta semana, em horário comercial, ou, se não for, que a compra seja cancelada e o valor integral seja estornado no cartão, incluindo a parcela já paga. Também gostaria de um número de protocolo, porque pretendo registrar uma reclamação se não houver solução até sexta-feira.",
    "tokens": 471
@@ -3601,7 +3890,24 @@
    "question": {
     "id": "nota",
     "type": "score",
-    "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?"
+    "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Chegou antes do prazo e funciona perfeitamente. Recomendo! 😍",
    "tokens": 51
@@ -3694,7 +4000,24 @@
    "question": {
     "id": "nota",
     "type": "score",
-    "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?"
+    "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Parou de funcionar em um mês e a garantia não quis trocar.",
    "tokens": 49
@@ -3787,7 +4110,24 @@
    "question": {
     "id": "nota",
     "type": "score",
-    "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?"
+    "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Bonito, mas o tamanho é bem menor do que parece nas fotos.",
    "tokens": 50
@@ -3880,7 +4220,24 @@
    "question": {
     "id": "nota",
     "type": "score",
-    "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?"
+    "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Caro demais pelo que entrega.",
    "tokens": 40
@@ -3973,7 +4330,24 @@
    "question": {
     "id": "nota",
     "type": "score",
-    "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?"
+    "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Instalei sozinho em dez minutos, o manual é bem claro.",
    "tokens": 50
@@ -4066,7 +4440,24 @@
    "question": {
     "id": "nota",
     "type": "score",
-    "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?"
+    "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Comprei esta cafeteira há pouco mais de um ano e resolvi escrever uma avaliação mais completa, porque as que eu li antes de comprar falavam só da primeira semana de uso. A entrega foi rápida e a embalagem era muito boa, com cada peça protegida separadamente. Logo de cara, gostei do peso e do acabamento: o corpo é de metal e a jarra é de vidro grosso, que não risca com facilidade. A instalação foi simples, mas o manual é curto e as figuras são pequenas, então precisei assistir a um vídeo para entender como regular a moagem. Nos primeiros meses, foi uma maravilha. O café saía sempre no ponto e o temporizador me deixava programar a primeira xícara do dia. Por volta do sexto mês, a máquina começou a fazer um barulho agudo na moagem mais fina. Entrei em contato com o atendimento, que respondeu em um dia e mandou uma peça nova sem custo, mas tive de trocar eu mesmo, e isso levou uma tarde inteira. Desde então ela funciona bem, embora o barulho volte de vez em quando. O preço é alto comparado com modelos parecidos, e não sei se a construção justifica, já que a peça que quebrou é de plástico. No geral, uso todos os dias e o café ficou melhor do que com a minha cafeteira antiga, mas pensaria duas vezes antes de pagar o preço cheio de novo, e só recomendaria se estiver em promoção.",
    "tokens": 451
@@ -8573,7 +8964,24 @@
    "question": {
     "id": "score_default_pt",
     "type": "score",
-    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?"
+    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Fui cobrado duas vezes no cartão pela mesma compra e preciso do estorno ainda hoje.",
    "tokens": 58
@@ -9115,7 +9523,24 @@
    "question": {
     "id": "length_t0024_en",
     "type": "score",
-    "prompt": "How urgent is the message?"
+    "prompt": "How urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "ok ok ok ok ok",
    "tokens": 24
@@ -9132,7 +9557,24 @@
    "question": {
     "id": "length_t0032_pt",
     "type": "score",
-    "prompt": "Qual a urgência da mensagem?"
+    "prompt": "Qual a urgência da mensagem?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "ok ok ok ok ok ok ok ok ok ok",
    "tokens": 32
@@ -9233,7 +9675,24 @@
    "question": {
     "id": "length_t0064_en",
     "type": "score",
-    "prompt": "How urgent is the message?"
+    "prompt": "How urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Do you deliver to rural Montana? I live near Billings. The internet drops every night around ten and only comes back in the morning. I want to cancel my subscription but the app does not show the option. ok ok",
    "tokens": 64
@@ -9250,7 +9709,24 @@
    "question": {
     "id": "length_t0096_pt",
     "type": "score",
-    "prompt": "Qual a urgência da mensagem?"
+    "prompt": "Qual a urgência da mensagem?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "A internet cai toda noite por volta das dez e só volta de manhã. Quero cancelar a assinatura, mas o aplicativo não mostra a opção. O apartamento tem dois quartos, varanda e fica a cinco minutos do metrô. ok ok ok ok ok ok ok",
    "tokens": 96
@@ -9371,7 +9847,24 @@
    "question": {
     "id": "length_t0160_en",
     "type": "score",
-    "prompt": "How urgent is the message?"
+    "prompt": "How urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "The flat has two bedrooms, a balcony and is five minutes from the subway. lol this thing is sooo good, arrived super fast, totally recommend Terrible service, nobody answers the chat and the phone is always busy. I need a copy of the condo fee invoice that is due tomorrow. I took my blood pressure pill at eight and now I feel dizzy. The invoice has the wrong tax number and accounting will not accept it. The teacher wants the essay by Friday but the library is closed. I ordered size 10 shoes and got size 8, I want to swap them without paying shipping again. The construction next door starts at six in the morning and is loud all day. ok ok ok",
    "tokens": 160
@@ -9388,7 +9881,24 @@
    "question": {
     "id": "length_t0192_pt",
     "type": "score",
-    "prompt": "Qual a urgência da mensagem?"
+    "prompt": "Qual a urgência da mensagem?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "kkkk mano esse produto é muito bom, chegou rapidinho, recomendo demais Atendimento péssimo, ninguém responde no chat e o telefone só dá ocupado. Preciso da segunda via do boleto do condomínio que vence amanhã. Tomei o remédio para pressão às oito e agora estou com tontura. A nota fiscal veio com o CNPJ errado e o financeiro não aceita assim. O professor pediu o trabalho para sexta, mas a biblioteca está fechada. Comprei um tênis 42 e veio 40, quero trocar sem pagar o frete de novo. ok ok ok ok ok ok",
    "tokens": 192
@@ -9509,7 +10019,24 @@
    "question": {
     "id": "length_t0320_en",
     "type": "score",
-    "prompt": "How urgent is the message?"
+    "prompt": "How urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "I need a copy of the condo fee invoice that is due tomorrow. I took my blood pressure pill at eight and now I feel dizzy. The invoice has the wrong tax number and accounting will not accept it. The teacher wants the essay by Friday but the library is closed. I ordered size 10 shoes and got size 8, I want to swap them without paying shipping again. The construction next door starts at six in the morning and is loud all day. My account was locked after I switched phones. The driver was very polite and the car was clean. How long does the refund take to reach my account after the return? My blood test showed high cholesterol and the doctor wants to repeat it in three months. I am looking for a house with a yard to rent near good schools. This comment is offensive and should be removed from the page. The fridge makes a strange noise and is not cooling properly. Thanks for the help yesterday, the problem is solved. The flight was four hours late and I missed my connection to Denver. The pharmacy did not have the generic, only the brand name, which costs a lot more. I sent a wire transfer to the wrong person and need to reverse it. The online course froze on lesson seven and I cannot download the certificate. What a beautiful day for a family barbecue this weekend! The building manager never answered about the leak in the garage. I was charged twice for my last order and I need this fixed today. ok ok ok ok ok ok ok",
    "tokens": 320
@@ -9526,7 +10053,24 @@
    "question": {
     "id": "length_t0384_pt",
     "type": "score",
-    "prompt": "Qual a urgência da mensagem?"
+    "prompt": "Qual a urgência da mensagem?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Tomei o remédio para pressão às oito e agora estou com tontura. A nota fiscal veio com o CNPJ errado e o financeiro não aceita assim. O professor pediu o trabalho para sexta, mas a biblioteca está fechada. Comprei um tênis 42 e veio 40, quero trocar sem pagar o frete de novo. A obra do vizinho começa às seis da manhã e faz barulho o dia inteiro. Minha conta foi bloqueada depois que troquei de celular. O motorista do aplicativo foi muito educado e o carro estava limpo. Quanto tempo leva para o reembolso cair na conta depois da devolução? O exame de sangue deu colesterol alto e o médico pediu para repetir em três meses. Estou procurando uma casa com quintal para alugar perto de escolas. Esse comentário é ofensivo e deveria ser removido da página. A geladeira faz um barulho estranho e não está gelando direito. Obrigado pela ajuda de ontem, o problema foi resolvido. O voo atrasou quatro horas e perdi a conexão para Recife. A farmácia não tinha o genérico, só o remédio de marca, bem mais caro. Fiz o Pix errado para outra pessoa e preciso desfazer a transferência. ok ok ok ok ok",
    "tokens": 384
@@ -9647,7 +10191,24 @@
    "question": {
     "id": "length_t0512_en",
     "type": "score",
-    "prompt": "How urgent is the message?"
+    "prompt": "How urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "The teacher wants the essay by Friday but the library is closed. I ordered size 10 shoes and got size 8, I want to swap them without paying shipping again. The construction next door starts at six in the morning and is loud all day. My account was locked after I switched phones. The driver was very polite and the car was clean. How long does the refund take to reach my account after the return? My blood test showed high cholesterol and the doctor wants to repeat it in three months. I am looking for a house with a yard to rent near good schools. This comment is offensive and should be removed from the page. The fridge makes a strange noise and is not cooling properly. Thanks for the help yesterday, the problem is solved. The flight was four hours late and I missed my connection to Denver. The pharmacy did not have the generic, only the brand name, which costs a lot more. I sent a wire transfer to the wrong person and need to reverse it. The online course froze on lesson seven and I cannot download the certificate. What a beautiful day for a family barbecue this weekend! The building manager never answered about the leak in the garage. I was charged twice for my last order and I need this fixed today. The package arrived with a dented box and the blender will not turn on. I would like to move my dermatology appointment to next week. My son has had a fever of 102 since last night and will not eat. Do you deliver to rural Montana? I live near Billings. The internet drops every night around ten and only comes back in the morning. I want to cancel my subscription but the app does not show the option. The flat has two bedrooms, a balcony and is five minutes from the subway. lol this thing is sooo good, arrived super fast, totally recommend Terrible service, nobody answers the chat and the phone is always busy. I need a copy of the condo fee invoice that is due tomorrow. I took my blood pressure pill at eight and now I feel dizzy. The invoice has the wrong tax number and accounting will not accept it. The teacher wants the essay by Friday but the library is closed. I ordered size 10 shoes and got size 8, I want to swap them without paying shipping again. The construction next door starts at six in the morning and is loud all day. My account was locked after I switched phones. ok ok ok ok ok ok ok ok",
    "tokens": 512
@@ -9664,7 +10225,24 @@
    "question": {
     "id": "length_t0640_pt",
     "type": "score",
-    "prompt": "Qual a urgência da mensagem?"
+    "prompt": "Qual a urgência da mensagem?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Comprei um tênis 42 e veio 40, quero trocar sem pagar o frete de novo. A obra do vizinho começa às seis da manhã e faz barulho o dia inteiro. Minha conta foi bloqueada depois que troquei de celular. O motorista do aplicativo foi muito educado e o carro estava limpo. Quanto tempo leva para o reembolso cair na conta depois da devolução? O exame de sangue deu colesterol alto e o médico pediu para repetir em três meses. Estou procurando uma casa com quintal para alugar perto de escolas. Esse comentário é ofensivo e deveria ser removido da página. A geladeira faz um barulho estranho e não está gelando direito. Obrigado pela ajuda de ontem, o problema foi resolvido. O voo atrasou quatro horas e perdi a conexão para Recife. A farmácia não tinha o genérico, só o remédio de marca, bem mais caro. Fiz o Pix errado para outra pessoa e preciso desfazer a transferência. O curso online travou na aula sete e não consigo emitir o certificado. Que dia lindo para um churrasco com a família no fim de semana! O síndico não respondeu sobre o vazamento na garagem. Fui cobrado duas vezes no cartão pela mesma compra e preciso do estorno ainda hoje. O pedido chegou com a caixa amassada e o liquidificador não liga. Gostaria de remarcar a consulta com a dermatologista para a próxima semana. Meu filho está com febre de 39 graus desde ontem à noite e não quer comer. Vocês entregam no interior de Minas Gerais? Moro perto de Montes Claros. A internet cai toda noite por volta das dez e só volta de manhã. Quero cancelar a assinatura, mas o aplicativo não mostra a opção. O apartamento tem dois quartos, varanda e fica a cinco minutos do metrô. kkkk mano esse produto é muito bom, chegou rapidinho, recomendo demais Atendimento péssimo, ninguém responde no chat e o telefone só dá ocupado. Preciso da segunda via do boleto do condomínio que vence amanhã. ok ok ok ok ok ok ok ok",
    "tokens": 640
@@ -9785,7 +10363,24 @@
    "question": {
     "id": "length_t0896_en",
     "type": "score",
-    "prompt": "How urgent is the message?"
+    "prompt": "How urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "My account was locked after I switched phones. The driver was very polite and the car was clean. How long does the refund take to reach my account after the return? My blood test showed high cholesterol and the doctor wants to repeat it in three months. I am looking for a house with a yard to rent near good schools. This comment is offensive and should be removed from the page. The fridge makes a strange noise and is not cooling properly. Thanks for the help yesterday, the problem is solved. The flight was four hours late and I missed my connection to Denver. The pharmacy did not have the generic, only the brand name, which costs a lot more. I sent a wire transfer to the wrong person and need to reverse it. The online course froze on lesson seven and I cannot download the certificate. What a beautiful day for a family barbecue this weekend! The building manager never answered about the leak in the garage. I was charged twice for my last order and I need this fixed today. The package arrived with a dented box and the blender will not turn on. I would like to move my dermatology appointment to next week. My son has had a fever of 102 since last night and will not eat. Do you deliver to rural Montana? I live near Billings. The internet drops every night around ten and only comes back in the morning. I want to cancel my subscription but the app does not show the option. The flat has two bedrooms, a balcony and is five minutes from the subway. lol this thing is sooo good, arrived super fast, totally recommend Terrible service, nobody answers the chat and the phone is always busy. I need a copy of the condo fee invoice that is due tomorrow. I took my blood pressure pill at eight and now I feel dizzy. The invoice has the wrong tax number and accounting will not accept it. The teacher wants the essay by Friday but the library is closed. I ordered size 10 shoes and got size 8, I want to swap them without paying shipping again. The construction next door starts at six in the morning and is loud all day. My account was locked after I switched phones. The driver was very polite and the car was clean. How long does the refund take to reach my account after the return? My blood test showed high cholesterol and the doctor wants to repeat it in three months. I am looking for a house with a yard to rent near good schools. This comment is offensive and should be removed from the page. The fridge makes a strange noise and is not cooling properly. Thanks for the help yesterday, the problem is solved. The flight was four hours late and I missed my connection to Denver. The pharmacy did not have the generic, only the brand name, which costs a lot more. I sent a wire transfer to the wrong person and need to reverse it. The online course froze on lesson seven and I cannot download the certificate. What a beautiful day for a family barbecue this weekend! The building manager never answered about the leak in the garage. I was charged twice for my last order and I need this fixed today. The package arrived with a dented box and the blender will not turn on. I would like to move my dermatology appointment to next week. My son has had a fever of 102 since last night and will not eat. Do you deliver to rural Montana? I live near Billings. The internet drops every night around ten and only comes back in the morning. I want to cancel my subscription but the app does not show the option. The flat has two bedrooms, a balcony and is five minutes from the subway. lol this thing is sooo good, arrived super fast, totally recommend Terrible service, nobody answers the chat and the phone is always busy. I need a copy of the condo fee invoice that is due tomorrow. I took my blood pressure pill at eight and now I feel dizzy. The invoice has the wrong tax number and accounting will not accept it. The teacher wants the essay by Friday but the library is closed. I ordered size 10 shoes and got size 8, I want to swap them without paying shipping again. The construction next door starts at six in the morning and is loud all day. My account was locked after I switched phones. The driver was very polite and the car was clean. ok ok ok",
    "tokens": 896
@@ -9802,7 +10397,24 @@
    "question": {
     "id": "length_t0960_pt",
     "type": "score",
-    "prompt": "Qual a urgência da mensagem?"
+    "prompt": "Qual a urgência da mensagem?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "O motorista do aplicativo foi muito educado e o carro estava limpo. Quanto tempo leva para o reembolso cair na conta depois da devolução? O exame de sangue deu colesterol alto e o médico pediu para repetir em três meses. Estou procurando uma casa com quintal para alugar perto de escolas. Esse comentário é ofensivo e deveria ser removido da página. A geladeira faz um barulho estranho e não está gelando direito. Obrigado pela ajuda de ontem, o problema foi resolvido. O voo atrasou quatro horas e perdi a conexão para Recife. A farmácia não tinha o genérico, só o remédio de marca, bem mais caro. Fiz o Pix errado para outra pessoa e preciso desfazer a transferência. O curso online travou na aula sete e não consigo emitir o certificado. Que dia lindo para um churrasco com a família no fim de semana! O síndico não respondeu sobre o vazamento na garagem. Fui cobrado duas vezes no cartão pela mesma compra e preciso do estorno ainda hoje. O pedido chegou com a caixa amassada e o liquidificador não liga. Gostaria de remarcar a consulta com a dermatologista para a próxima semana. Meu filho está com febre de 39 graus desde ontem à noite e não quer comer. Vocês entregam no interior de Minas Gerais? Moro perto de Montes Claros. A internet cai toda noite por volta das dez e só volta de manhã. Quero cancelar a assinatura, mas o aplicativo não mostra a opção. O apartamento tem dois quartos, varanda e fica a cinco minutos do metrô. kkkk mano esse produto é muito bom, chegou rapidinho, recomendo demais Atendimento péssimo, ninguém responde no chat e o telefone só dá ocupado. Preciso da segunda via do boleto do condomínio que vence amanhã. Tomei o remédio para pressão às oito e agora estou com tontura. A nota fiscal veio com o CNPJ errado e o financeiro não aceita assim. O professor pediu o trabalho para sexta, mas a biblioteca está fechada. Comprei um tênis 42 e veio 40, quero trocar sem pagar o frete de novo. A obra do vizinho começa às seis da manhã e faz barulho o dia inteiro. Minha conta foi bloqueada depois que troquei de celular. O motorista do aplicativo foi muito educado e o carro estava limpo. Quanto tempo leva para o reembolso cair na conta depois da devolução? O exame de sangue deu colesterol alto e o médico pediu para repetir em três meses. Estou procurando uma casa com quintal para alugar perto de escolas. Esse comentário é ofensivo e deveria ser removido da página. A geladeira faz um barulho estranho e não está gelando direito. Obrigado pela ajuda de ontem, o problema foi resolvido. O voo atrasou quatro horas e perdi a conexão para Recife. A farmácia não tinha o genérico, só o remédio de marca, bem mais caro. Fiz o Pix errado para outra pessoa e preciso desfazer a transferência. O curso online travou na aula sete e não consigo emitir o certificado. ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok",
    "tokens": 960
@@ -9923,7 +10535,24 @@
    "question": {
     "id": "length_t1024_en",
     "type": "score",
-    "prompt": "How urgent is the message?"
+    "prompt": "How urgent is the message?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "My blood test showed high cholesterol and the doctor wants to repeat it in three months. I am looking for a house with a yard to rent near good schools. This comment is offensive and should be removed from the page. The fridge makes a strange noise and is not cooling properly. Thanks for the help yesterday, the problem is solved. The flight was four hours late and I missed my connection to Denver. The pharmacy did not have the generic, only the brand name, which costs a lot more. I sent a wire transfer to the wrong person and need to reverse it. The online course froze on lesson seven and I cannot download the certificate. What a beautiful day for a family barbecue this weekend! The building manager never answered about the leak in the garage. I was charged twice for my last order and I need this fixed today. The package arrived with a dented box and the blender will not turn on. I would like to move my dermatology appointment to next week. My son has had a fever of 102 since last night and will not eat. Do you deliver to rural Montana? I live near Billings. The internet drops every night around ten and only comes back in the morning. I want to cancel my subscription but the app does not show the option. The flat has two bedrooms, a balcony and is five minutes from the subway. lol this thing is sooo good, arrived super fast, totally recommend Terrible service, nobody answers the chat and the phone is always busy. I need a copy of the condo fee invoice that is due tomorrow. I took my blood pressure pill at eight and now I feel dizzy. The invoice has the wrong tax number and accounting will not accept it. The teacher wants the essay by Friday but the library is closed. I ordered size 10 shoes and got size 8, I want to swap them without paying shipping again. The construction next door starts at six in the morning and is loud all day. My account was locked after I switched phones. The driver was very polite and the car was clean. How long does the refund take to reach my account after the return? My blood test showed high cholesterol and the doctor wants to repeat it in three months. I am looking for a house with a yard to rent near good schools. This comment is offensive and should be removed from the page. The fridge makes a strange noise and is not cooling properly. Thanks for the help yesterday, the problem is solved. The flight was four hours late and I missed my connection to Denver. The pharmacy did not have the generic, only the brand name, which costs a lot more. I sent a wire transfer to the wrong person and need to reverse it. The online course froze on lesson seven and I cannot download the certificate. What a beautiful day for a family barbecue this weekend! The building manager never answered about the leak in the garage. I was charged twice for my last order and I need this fixed today. The package arrived with a dented box and the blender will not turn on. I would like to move my dermatology appointment to next week. My son has had a fever of 102 since last night and will not eat. Do you deliver to rural Montana? I live near Billings. The internet drops every night around ten and only comes back in the morning. I want to cancel my subscription but the app does not show the option. The flat has two bedrooms, a balcony and is five minutes from the subway. lol this thing is sooo good, arrived super fast, totally recommend Terrible service, nobody answers the chat and the phone is always busy. I need a copy of the condo fee invoice that is due tomorrow. I took my blood pressure pill at eight and now I feel dizzy. The invoice has the wrong tax number and accounting will not accept it. The teacher wants the essay by Friday but the library is closed. I ordered size 10 shoes and got size 8, I want to swap them without paying shipping again. The construction next door starts at six in the morning and is loud all day. My account was locked after I switched phones. The driver was very polite and the car was clean. How long does the refund take to reach my account after the return? My blood test showed high cholesterol and the doctor wants to repeat it in three months. I am looking for a house with a yard to rent near good schools. This comment is offensive and should be removed from the page. The fridge makes a strange noise and is not cooling properly. Thanks for the help yesterday, the problem is solved. The flight was four hours late and I missed my connection to Denver. The pharmacy did not have the generic, only the brand name, which costs a lot more. I sent a wire transfer to the wrong person and need to reverse it. The online course froze on lesson seven and I cannot download the certificate. What a beautiful day for a family barbecue this weekend! ok ok ok ok ok ok ok ok ok ok ok",
    "tokens": 1024
@@ -10061,7 +10690,24 @@
    "question": {
     "id": "unicode_05_en",
     "type": "score",
-    "prompt": "How musical is this text?"
+    "prompt": "How musical is this text?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "𝄞 𝄢 𝅘𝅥𝅮 la la la 𝄆 repeat 𝄇",
    "tokens": 55
@@ -10207,7 +10853,24 @@
    "question": {
     "id": "unicode_11_pt",
     "type": "score",
-    "prompt": "Quão urgente é? 🚨"
+    "prompt": "Quão urgente é? 🚨",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "🚨🚨 vazamento de gás no prédio, evacuem 🚨🚨",
    "tokens": 48
@@ -10257,7 +10920,24 @@
    "question": {
     "id": "structured_pt_urgencia",
     "type": "score",
-    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência deste chamado?"
+    "prompt": "De 1 (baixa) a 5 (alta), qual a urgência deste chamado?",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "{\"chamado\":77,\"idoso_em_casa\":true,\"texto\":\"sem luz desde ontem\"}",
    "tokens": 62
@@ -10403,7 +11083,24 @@
    "question": {
     "id": "model_empty-instructions_score",
     "type": "score",
-    "prompt": ""
+    "prompt": "",
+    "options": [
+     {
+      "label": "1"
+     },
+     {
+      "label": "2"
+     },
+     {
+      "label": "3"
+     },
+     {
+      "label": "4"
+     },
+     {
+      "label": "5"
+     }
+    ]
    },
    "input": "Terrible service, nobody answers the chat and the phone is always busy.",
    "tokens": 28

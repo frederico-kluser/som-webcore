@@ -1,10 +1,10 @@
 """The golden corpus of activity P-04, checked without PyTorch.
 
 It is the corpus every oracle answers (tools/reference/laya.py): >= 300 requests, every question type,
-choice with 2 to 16 options, score with 3 to 10 levels, sequences from 8 to 1,024 tokens as the
-checkpoint it was built on counted them (the tokens of the answers are per model, in
-tests/fixtures/<model>/), Portuguese and English, characters outside the BMP, and the 156 bench
-questions.
+choice with 2 to 16 options, score with 3 to 10 explicit levels (RFC-0003: every score question has its
+2 to 11 options), sequences from 8 to 1,024 tokens as the checkpoint it was built on counted them (the
+tokens of the answers are per model, in tests/fixtures/<model>/), Portuguese and English, characters
+outside the BMP, and the 156 bench questions.
 """
 
 from __future__ import annotations
@@ -37,8 +37,9 @@ class GoldenCorpus(unittest.TestCase):
     def test_option_ranges(self):
         choice = {len(r["question"]["options"]) for r in self.requests if r["question"]["type"] == "choice"}
         self.assertTrue(set(range(2, 17)) <= choice, choice)
-        score = {len(r["question"].get("options") or []) for r in self.requests if r["question"]["type"] == "score"}
+        score = {len(r["question"]["options"]) for r in self.requests if r["question"]["type"] == "score"}
         self.assertTrue(set(range(3, 11)) <= score, score)
+        self.assertTrue(all(2 <= n <= 11 for n in score), score)
 
     def test_token_range(self):
         lengths = [r["tokens"] for r in self.requests]

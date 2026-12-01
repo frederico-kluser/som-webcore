@@ -12,7 +12,13 @@
           { "label": "account", "description": "Login, password, profile or account settings" },
           { "label": "other", "description": "Anything else" }
         ] },
-        { "id": "urgency", "type": "score", "prompt": "From 1 (low) to 5 (high), how urgent is the message?" }
+        { "id": "urgency", "type": "score", "prompt": "From 1 (low) to 5 (high), how urgent is the message?", "options": [
+          { "label": "1" },
+          { "label": "2" },
+          { "label": "3" },
+          { "label": "4" },
+          { "label": "5" }
+        ] }
       ]
     },
     "en-hotel": {
@@ -84,7 +90,13 @@
           { "label": "ease_of_use", "description": "Setup, controls or instructions" },
           { "label": "other", "description": "Anything else" }
         ] },
-        { "id": "rating", "type": "score", "prompt": "From 1 to 5 stars, what rating does the reviewer imply?" }
+        { "id": "rating", "type": "score", "prompt": "From 1 to 5 stars, what rating does the reviewer imply?", "options": [
+          { "label": "1" },
+          { "label": "2" },
+          { "label": "3" },
+          { "label": "4" },
+          { "label": "5" }
+        ] }
       ]
     },
     "en-moderation": {
@@ -105,7 +117,13 @@
           { "label": "entrega", "description": "Prazo, rastreio ou extravio" },
           { "label": "outro", "description": "Qualquer outro assunto" }
         ] },
-        { "id": "urgencia", "type": "score", "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?" }
+        { "id": "urgencia", "type": "score", "prompt": "De 1 (baixa) a 5 (alta), qual a urgência?", "options": [
+          { "label": "1" },
+          { "label": "2" },
+          { "label": "3" },
+          { "label": "4" },
+          { "label": "5" }
+        ] }
       ]
     },
     "pt-imoveis": {
@@ -166,7 +184,13 @@
           { "label": "facilidade_de_uso", "description": "Instalação, comandos ou manual" },
           { "label": "outro", "description": "Qualquer outro aspecto" }
         ] },
-        { "id": "nota", "type": "score", "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?" }
+        { "id": "nota", "type": "score", "prompt": "De 1 a 5 estrelas, que nota a pessoa daria?", "options": [
+          { "label": "1" },
+          { "label": "2" },
+          { "label": "3" },
+          { "label": "4" },
+          { "label": "5" }
+        ] }
       ]
     },
     "pt-formulario": {

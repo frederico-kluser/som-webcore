@@ -1,52 +1,40 @@
-// The schema side of a session (labels and score values) and Chrome's result decoder.
+// The schema side of a session (the result labels) and Chrome's result decoder.
 //
-// One decoder for every model, as in Chrome (I160 DecisionModelSchemaCompiler::DecodeResult and
-// SetScoreValues; docs/spec/decisions-api-surface.md §6): negative and NaN scores become 0, the
-// vector is normalized by its sum, the label is the most probable option (the first on ties),
-// confidence is its probability, and expectedScore (score questions only) is Σ value × p, where
-// value is the numeric label when every label is a finite number, else the 1-based position.
-// Calibration (temperature per question type and option count) belongs to each model, before this.
+// One decoder for every model, as in Chrome (CR DecisionModelSchemaCompiler::DecodeResult;
+// docs/spec/decisions-api-surface.md §6): negative and NaN scores become 0, the vector is normalized
+// by its sum, the label is the most probable option (the first on ties), confidence is its
+// probability, and score (score questions only) is Σ i·pᵢ over the 0-based option positions, 0 … N − 1:
+// the labels are display-only (RFC-0003). Members are created in lexicographic order, as a WebIDL
+// dictionary is converted. Calibration (temperature per question type and option count) belongs to
+// each model, before this.
 
 /** @import { DecisionModelDecision } from '../types/index.js' */
 /** @import { NormalizedQuestion } from './validate.js' */
 
 export const BOOLEAN_LABELS = Object.freeze(['true', 'false']);
-export const DEFAULT_SCORE_LABELS = Object.freeze(['1', '2', '3', '4', '5']);
-
-// Chrome parses score labels with base::StringToDouble, which accepts plain decimal numbers only.
-const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 
 /**
  * @typedef {object} QuestionLayout
  * @property {string} id
  * @property {'boolean' | 'choice' | 'score'} type
  * @property {string[]} labels result labels, in option order
- * @property {number[] | null} values score values (score questions only)
  */
 
 /**
- * The labels and score values of a question, as the result will carry them.
+ * The labels of a question, as the result will carry them.
  * @param {NormalizedQuestion} question
  * @returns {QuestionLayout}
  */
 export function layoutOf(question) {
-  let labels;
-  if (question.type === 'boolean') labels = [...BOOLEAN_LABELS];
-  else if (question.type === 'score' && !(question.options && question.options.length)) labels = [...DEFAULT_SCORE_LABELS];
-  else labels = /** @type {{ label: string }[]} */ (question.options).map((o) => o.label);
-  let values = null;
-  if (question.type === 'score') {
-    const numbers = labels.map((l) => (NUMBER.test(l) ? Number(l) : Number.NaN));
-    const numeric = numbers.every((n) => Number.isFinite(n));
-    values = labels.map((_, i) => (numeric ? numbers[i] : i + 1));
-  }
-  return { id: question.id, type: question.type, labels, values };
+  const labels = question.type === 'boolean'
+    ? [...BOOLEAN_LABELS]
+    : /** @type {{ label: string }[]} */ (question.options).map((o) => o.label);
+  return { id: question.id, type: question.type, labels };
 }
 
 /**
  * Chrome's decoder: scores in option order (any non-negative scale) → a decision.
- * Members are created in lexicographic order, as a WebIDL dictionary is converted, and every
- * number is rounded to float32, as the WebIDL `float` type does.
+ * Every number is rounded to float32, as the WebIDL `float` type does.
  * @param {QuestionLayout} layout
  * @param {ArrayLike<number>} scores one per label
  * @returns {DecisionModelDecision}
@@ -67,12 +55,10 @@ export function decodeDecision(layout, scores) {
   });
   /** @type {DecisionModelDecision} */
   const decision = /** @type {any} */ ({ confidence: Math.fround(p[top]) });
-  if (layout.type === 'score') {
-    const values = /** @type {number[]} */ (layout.values);
-    decision.expectedScore = Math.fround(values.reduce((acc, v, i) => acc + v * p[i], 0));
-  }
   decision.id = layout.id;
   decision.label = layout.labels[top];
   decision.probabilities = probabilities;
+  // RFC-0003: the expected level over the 0-based positions; the labels are display-only.
+  if (layout.type === 'score') decision.score = Math.fround(p.reduce((acc, pi, i) => acc + i * pi, 0));
   return decision;
 }

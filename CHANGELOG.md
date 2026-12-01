@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### ⚠ Breaking Changes
+- **core:** as perguntas `score` passam a exigir de 2 a 11 `options` explícitas e o resultado traz `score` = Σ i·pᵢ, de 0 a N − 1, no lugar de `expectedScore` (RFC-0003, A-12). Migração: renomeie `expectedScore` para `score`, subtraia 1 dos valores que vinham da escala padrão `"1"`–`"5"` e escreva as `options` de toda pergunta `score`.
+
 <!--
   [Unreleased]: https://github.com/frederico-kluser/som-webcore/compare/v0.2.0...HEAD
 -->
@@ -110,4 +113,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **coala:** memória indexa ADRs, relatórios e a bancada (#29) ([e7747b8](https://github.com/frederico-kluser/som-webcore/commit/e7747b8))
 - **repo:** finais de linha LF em todo o repositório (#26) ([bdf6bf2](https://github.com/frederico-kluser/som-webcore/commit/bdf6bf2))
 - **repo:** higiene de linguagens e release desativado (#3) ([78e313e](https://github.com/frederico-kluser/som-webcore/commit/78e313e))
-

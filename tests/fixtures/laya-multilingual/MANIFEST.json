@@ -5,6 +5,7 @@
  "revision": "44240c3b14f06c5559c20adeb61eb6aa89fa2007",
  "weightsSha256": "9d628fd971b700382ac6f65920a86f149777b2e748e0c955fb3b19695aa8f204",
  "tokenizerSha256": "609d8f4c067cd3950f88594c5a802616cea245823836ef5848ee4fc40aab5b6f",
+ "corpus": "tests/fixtures/corpus/corpus.json",
  "command": ".venv/Scripts/python.exe -I tools/reference/laya.py --model laya-multilingual",
  "versions": {
   "python": "3.12.10",
@@ -28,7 +29,7 @@
   }
  },
  "files": {
-  "reference.json": "2238398f16e30997cca184dade246c4c90358ba410d9db40eb58cd64fe073f94",
+  "reference.json": "d879f896061141be69e97569dafad7eeebb1cd3ecf3087a55a0b72932637727d",
   "layers.json": "ef262b0c0505b5281eede9e213390951440464ccedb9833f187a2b34033862fc"
  }
 }

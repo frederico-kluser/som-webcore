@@ -31,9 +31,9 @@ export function agreement(results) {
     }
     maxConfidence = Math.max(maxConfidence, Math.abs(p[best] - q[refBest]));
     if (compiled.type === 'score') {
-      const values = compiled.labels.every((l) => /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(l)) ? compiled.labels.map(Number) : compiled.labels.map((_, i) => i + 1);
-      const mine = values.reduce((acc, v, i) => acc + v * p[i], 0);
-      maxScore = Math.max(maxScore, Math.abs(mine - ref.decision.expectedScore));
+      // RFC-0003: Σ i·pᵢ over the 0-based positions; the labels are display-only.
+      const mine = Array.from(p).reduce((acc, pi, i) => acc + i * pi, 0);
+      maxScore = Math.max(maxScore, Math.abs(mine - ref.decision.score));
     }
   }
   return { n: results.length, maxDp, worst, top1: top1 / results.length, clear, top1Clear, maxScore, maxConfidence };

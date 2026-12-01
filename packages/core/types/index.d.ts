@@ -4,12 +4,14 @@
 // (docs/rfcs/0001-decision-contract.md). Nothing here is a name of our own: the library's own
 // settings live in ./config.d.ts, outside this surface.
 //
-// Sources (checked 2026-11-21):
-//   [I157] Chrome 157.0.8103.79 — third_party/blink/renderer/modules/ai/decision_model.idl at that tag
-//   [I160] Chrome 160.0.8174.2  — the same file at that tag (the reference build)
-//   [RT]   runtime capture in both browsers: bench/results/2026-11-21-surface-chrome-*.json
+// Sources (checked 2026-12-01):
+//   [CR]   Chromium main at 160.0.8195.0 — third_party/blink/renderer/modules/ai/decision_model.idl and
+//          chrome/browser/ai/decision_model_schema_compiler.cc (the reference build of RFC-0003)
+//   [I157] Chrome 157.0.8103.79 — the same file at that tag
+//   [I160] Chrome 160.0.8174.2  — the same files at that tag (the reference build of RFC-0001)
+//   [RT]   runtime capture in both browsers: bench/results/2026-11-21-surface-chrome-*.json (I160)
 //   [EX]   explainer github.com/explainers-by-googlers/decisions-api, commit
-//          5ce6e10a81f766efaec670282696c0c57ba2de50 (2026-11-11), README.md
+//          78816abdc66594a00e4d03ae942a36faa0f24c2a (2026-11-26), README.md
 // Version-specific members left out on purpose (see the specification): `context` (I157 only) and
 // `devTrialBackend` (I160 only, "Dev Trial Only"). The library converts both like Chrome 160 does.
 
@@ -49,7 +51,7 @@ export interface DecisionModelQuestion {
   id: string;
   prompt: string;
   type: DecisionModelQuestionType;
-  /** Required for "choice" (2–26), optional for "score" (2–9 in I157, 2–11 in I160; default "1"–"5"), forbidden for "boolean". */
+  /** Required for "choice" (2–26) and for "score" (2–11; RFC-0003), forbidden for "boolean". */
   options?: DecisionModelOption[];
 }
 
@@ -85,18 +87,18 @@ export interface DecisionModelDecideOptions {
 }
 
 /**
- * [I157][I160] decision_model.idl (`DecisionModelDecision`) · [EX] "Potential Solution".
+ * [CR][I160] decision_model.idl (`DecisionModelDecision`) · [EX] "Potential Solution".
  * The IDL marks every member optional; the implementation always sets id, label, confidence and
- * probabilities, and sets expectedScore only for "score" questions ([I160] DecisionModelSchemaCompiler::DecodeResult, [RT]).
+ * probabilities, and sets score only for "score" questions ([CR] DecisionModelSchemaCompiler::DecodeResult).
  */
 export interface DecisionModelDecision {
   id: string;
   label: string;
-  /** Only for "score": sum of value × probability, value = the numeric label when every label is a finite number, else the 1-based position. */
-  expectedScore?: number;
-  /** Implementation: the probability of the winning label. [EX] says it should not equal the top probability. */
+  /** Only for "score": Σ i·pᵢ over the 0-based option positions (0 … N − 1); the labels are display-only (RFC-0003). */
+  score?: number;
+  /** Implementation: the probability of the winning label. [EX] describes a normalized confidence the implementation does not have. */
   confidence: number;
-  /** Keyed by option label; "true"/"false" for "boolean"; "1"–"5" for "score" without options. */
+  /** Keyed by option label, in option order; "true"/"false" for "boolean". */
   probabilities: Record<string, number>;
 }
 

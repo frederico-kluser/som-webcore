@@ -1,4 +1,4 @@
-// Code from the explainer (commit 5ce6e10a81f766efaec670282696c0c57ba2de50, README.md, use cases 1–4),
+// Code from the explainer (commit 78816abdc66594a00e4d03ae942a36faa0f24c2a, README.md, use cases 1–4),
 // compiled against decision-model.d.ts. DOM-dependent helpers are declared, not implemented.
 export {};
 
@@ -26,12 +26,12 @@ const schema = {
       ],
     },
     {
-      id: "price_tier", type: "score", prompt: "Rate the target price tier from 1 (budget) to 4 (luxury).",
+      id: "price_tier", type: "score", prompt: "Rate the target price tier from 0 (budget) to 3 (luxury).",
       options: [
-        { label: "1", description: "Budget or inexpensive stay" },
-        { label: "2", description: "Moderate or mid-range price" },
-        { label: "3", description: "Upscale or premium property" },
-        { label: "4", description: "Luxury or five-star resort" },
+        { label: "0", description: "Budget or inexpensive stay" },
+        { label: "1", description: "Moderate or mid-range price" },
+        { label: "2", description: "Upscale or premium property" },
+        { label: "3", description: "Luxury or five-star resort" },
       ],
     },
   ],
@@ -43,7 +43,7 @@ if (status === "available" || status === "downloadable") {
   const query = (document.querySelector("#search-input") as HTMLInputElement).value;
   const result = await model.decide(query);
   if (result.pet_friendly.confidence > 0.85) setPetFilter(result.pet_friendly.label === "true");
-  if (result.property_type.confidence > 0.85) setPropertyFilter(result.property_type.label, result.price_tier.expectedScore);
+  if (result.property_type.confidence > 0.85) setPropertyFilter(result.property_type.label, result.price_tier.score);
   else showSuggestedFilterChips(result.property_type.probabilities);
   model.destroy();
 }
@@ -92,7 +92,10 @@ if (field_purpose.label !== "other" && field_purpose.confidence > 0.85) offerAut
 // Members the explainer names in "Core Requirements": signal, monitor, destroy().
 const controller = new AbortController();
 const monitored = await DecisionModel.create({
-  questions: [{ id: "q", type: "score", prompt: "How severe is the incident?" }],
+  questions: [{
+    id: "q", type: "score", prompt: "How severe is the incident?",
+    options: [{ label: "trivial" }, { label: "minor" }, { label: "major" }, { label: "critical" }],
+  }],
   signal: controller.signal,
   monitor(m) { m.addEventListener("downloadprogress", (e) => void e.loaded); },
 });

@@ -33,7 +33,7 @@ O enquadramento (Chrome, `laya_query_adapter.cc` e `ai_laya_decision_model.cc`):
 
     [CLS] <tipo> question: <prompt> [SEP] [MASK] <opção 0> … [MASK] <opção k> [SEP] <entrada> [SEP]
 
-O decodificador é o do Chrome ([RFC-0001, seção 2.2](../../docs/rfcs/0001-decision-contract.md)): `label` é a opção mais provável (a primeira no empate), `confidence` é essa probabilidade e `expectedScore` é a média ponderada da pergunta `score`.
+O decodificador é o do Chrome ([RFC-0003](../../docs/rfcs/0003-score-como-no-chrome-160-8195.md)): `label` é a opção mais provável (a primeira no empate), `confidence` é essa probabilidade e `score` é o nível esperado sobre as posições em base 0 da pergunta `score` (os rótulos servem só para exibir). Toda pergunta `score` do corpus tem as suas opções explícitas, de 2 a 11 níveis.
 
 ## Conferir
 
