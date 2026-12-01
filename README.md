@@ -124,7 +124,7 @@
 > **What remains**, with the technical debt from the tests that did not run, is in the [roadmap](ROADMAP.md#o-que-falta). In short:
 > - **one model only:** the oracle, the fixtures, the demo and the CI on the synthetic Laya, with no product reference to the small model left (`R-01`, [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md));
 > - **which quantized Laya runs on the device:** an analysis (`R-02`), then the implementation (`A-07`);
-> - **two methods beyond Google's API:** one returns how much of the download is done, the other reports the percentage at an interval (RFC and implementation: `R-03`, `R-04`);
+> - **two methods beyond Google's API:** one returns how much of the download is done, the other reports the percentage at an interval ([RFC-0006](docs/rfcs/0006-progresso-do-download.md), accepted; implementation: `R-04`);
 > - **a local demo:** a localhost server with a QR code (`R-05`), React download animations (`R-06`) and a playground (`R-07`);
 > - **quality:** the owner's review of the Portuguese answer key (`C-09`), an English evaluation (`R-08`) and the calibration decision (`R-11`);
 > - **the browser matrix with the multilingual Laya** (`R-09`) and scheduled CI runs with the real weights and fuzzing (`R-10`);

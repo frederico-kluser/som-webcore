@@ -154,3 +154,15 @@ Observed in I160, default backend (RT), for the questions `wants_refund` (boolea
 | Security and privacy self-review, user research, browser and standards feedback | EX TODOs | open |
 
 Anything else — `clone()`, `inputQuota`, `measureInputUsage()`, per-option metadata — is **not defined** by either source.
+
+## 9. Extensões da biblioteca (aceitas por RFC)
+
+Fora da superfície acima, a biblioteca pode expor nomes próprios aprovados por RFC. Eles **não** entram no `DecisionModel` global, na classe exportada, em `DecisionModelCreateOptions` ou em qualquer protótipo: são exportações de módulo, e o código que usa só a Decisions API não os vê.
+
+| Nome | Onde | RFC | Estado |
+|---|---|---|---|
+| `downloadProgress(options?)` | exportação de `@som-web/core` | [RFC-0006](../rfcs/0006-progresso-do-download.md) | aceita em 2026-12-01; implementação na `R-04` |
+| `watchDownloadProgress(callback, options?)` | exportação de `@som-web/core` | [RFC-0006](../rfcs/0006-progresso-do-download.md) | aceita em 2026-12-01; implementação na `R-04` |
+| `observeDownload(monitor)` | exportação de `@som-web/core` | [RFC-0006](../rfcs/0006-progresso-do-download.md) | aceita em 2026-12-01; implementação na `R-04` |
+
+O evento `downloadprogress` do `monitor` do `create()` continua idêntico ao do Chrome; as extensões da RFC-0006 são derivadas da mesma contagem de bytes. A `R-04` entrega os tipos públicos e os testes; o contrato é o da RFC-0006, não esta tabela.

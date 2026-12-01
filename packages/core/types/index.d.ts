@@ -136,6 +136,16 @@ export { configure, getConfig } from './config.js';
 export type { DecisionModelLibraryConfig, LicenseCategory } from './config.js';
 export type { DecisionBackend, LoadedModel, NormalizedQuestion, QuestionLayout } from './backend.js';
 
+// The RFC-0006 extensions: module exports, outside the Decisions API surface (docs/spec, section 9).
+export { DEFAULT_INTERVAL_MS, MIN_INTERVAL_MS, downloadProgress, observeDownload, watchDownloadProgress } from './download-progress.js';
+export type {
+  DownloadBytes,
+  DownloadProgress,
+  DownloadProgressOptions,
+  DownloadState,
+  WatchDownloadProgressOptions,
+} from './download-progress.js';
+
 /** Builds a DecisionModel class over a decision backend (engine bindings; K-05). */
 export declare function createDecisionModelClass(
   backend: import('./backend.js').DecisionBackend,
