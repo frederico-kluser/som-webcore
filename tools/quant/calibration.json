@@ -1,0 +1,234 @@
+{
+ "kind": "quant-calibration-set",
+ "purpose": "Dados de calibração da análise R-02 (quantização do Laya multilíngue). Escritos para esta análise, em português do Brasil e inglês, no enquadramento do backend laya do Chrome.",
+ "license": "Apache-2.0, como o repositório",
+ "separation": {
+  "why": "Os dados de calibração de uma quantização não podem vir do conjunto que a mede: a variante decoraria as respostas do gabarito.",
+  "held_out": [
+   "tests/fixtures/corpus/corpus.json (o corpus dourado de paridade)",
+   "tools/eval-ptbr/decisions/ e tools/eval-ptbr/questions.json (o conjunto da C-09)"
+  ],
+  "check": "tests/tools/test_quant.py confere que nenhuma pergunta nem nenhuma entrada daqui é igual a uma do corpus ou da C-09."
+ },
+ "framing": "Cada requisição tem a forma do corpus (question, input); o script tools/quant/simulate.py a enquadra como tools/reference/laya.py enquadra o corpus, pela [MASK] de cada opção.",
+ "requests": [
+  {
+   "id": "cal/pt-escalar-01",
+   "question": {
+    "id": "cal/pt-escalar-01/q",
+    "type": "boolean",
+    "prompt": "O cliente pede reembolso integral de um pedido entregue há dois meses, mas ameaça processar a empresa."
+   },
+   "input": "Mensagem do cliente: comprei um fone de ouvido em janeiro e ele apresentou um defeito na conexão com o computador depois de seis semanas de uso. Já tentei trocar o cabo, reinstalar o driver e testar em outra máquina, e o problema continua. O prazo de devolução da loja terminou, mas eu acho que o produto veio com defeito de fabricação. Quero o dinheiro de volta e, se isso não acontecer até o fim da semana, vou procurar meus direitos. O atendente anterior disse que poderia trocar por outro modelo, mas não tenho certeza se quero outro igual."
+  },
+  {
+   "id": "cal/pt-urgencia-02",
+   "question": {
+    "id": "cal/pt-urgencia-02/q",
+    "type": "score",
+    "prompt": "Qual é a urgência do atendimento?",
+    "options": [
+     {"label": "1", "description": "pode esperar semanas, sem impacto"},
+     {"label": "2", "description": "pode esperar alguns dias"},
+     {"label": "3", "description": "atenção na semana"},
+     {"label": "4", "description": "precisa de atenção hoje"},
+     {"label": "5", "description": "risco imediato de perda ou dano"}
+    ]
+   },
+   "input": "O sistema de notas fiscais parou de emitir documentos na manhã de hoje. A equipe de vendas tem quatro pedidos para faturar ainda hoje e o prazo de coleta do transportador vence às quinze horas. O serviço de suporte anterior confirmou que a assinatura do certificado digital está válida e que a conexão com a prefeitura funciona para os outros sistemas da empresa. Ninguém consegue gerar a nota, nem em homologação."
+  },
+  {
+   "id": "cal/pt-departamento-03",
+   "question": {
+    "id": "cal/pt-departamento-03/q",
+    "type": "choice",
+    "prompt": "Para qual departamento encaminhar o pedido?",
+    "options": [
+     {"label": "cobranca", "description": "faturas, pagamentos, reembolsos"},
+     {"label": "tecnico", "description": "defeitos, indisponibilidade, erros do sistema"},
+     {"label": "comercial", "description": "preços, contratos novos, descontos"},
+     {"label": "outro", "description": "todo o resto"}
+    ]
+   },
+   "input": "Pela segunda vez neste mês o mesmo valor foi cobrado no meu cartão, e as duas transações aparecem com datas diferentes. O comprovante enviado por e-mail mostra apenas uma nota fiscal. Já abri um chamado no aplicativo, mas recebi uma resposta automática e ninguém mais me escreveu. Não quero cancelar o serviço, quero que a duplicidade seja estornada e que a cobrança automática seja conferida antes da próxima fatura."
+  },
+  {
+   "id": "cal/pt-produto-04",
+   "question": {
+    "id": "cal/pt-produto-04/q",
+    "type": "choice",
+    "prompt": "Qual produto combina melhor com o pedido do cliente?",
+    "options": [
+     {"label": "plano-basico", "description": "até 3 usuários, relatórios semanais"},
+     {"label": "plano-pro", "description": "até 20 usuários, relatórios diários, integrações"},
+     {"label": "plano-empresa", "description": "usuários ilimitados, trilha de auditoria, suporte dedicado"}
+    ]
+   },
+   "input": "Somos uma clínica com dezesseis funcionários entre recepção, enfermagem e faturamento. Hoje usamos uma planilha compartilhada para marcar consultas e conferir convênios, mas os relatórios semanais demoram horas e sempre aparecem divergências de agenda. Precisamos que o sistema se integre ao prontuário eletrônico e ao convênio que já usamos, que guarde o histórico de quem alterou cada agenda e que permita perfis diferentes de acesso."
+  },
+  {
+   "id": "cal/pt-idioma-05",
+   "question": {
+    "id": "cal/pt-idioma-05/q",
+    "type": "score",
+    "prompt": "Qual a qualidade da resposta?",
+    "options": [
+     {"label": "ruim"},
+     {"label": "fraca"},
+     {"label": "razoavel"},
+     {"label": "boa"},
+     {"label": "excelente"}
+    ]
+   },
+   "input": "A resposta chegou rápido e sem erros de português, mas ela apenas repetiu o que eu já tinha escrito e não respondeu à pergunta sobre o prazo. O atendente também não disse o número do protocolo nem mencionou a possibilidade de acompanhar o pedido pelo site. No fim, pediu para eu aguardar sem dizer quanto tempo."
+  },
+  {
+   "id": "cal/en-department-06",
+   "question": {
+    "id": "cal/en-department-06/q",
+    "type": "choice",
+    "prompt": "Which department should handle this request?",
+    "options": [
+     {"label": "billing", "description": "invoices, payments, refunds"},
+     {"label": "technical", "description": "bugs, outages, system errors"},
+     {"label": "sales", "description": "pricing, new contracts"},
+     {"label": "other", "description": "everything else"}
+    ]
+   },
+   "input": "The export job has been stuck at ninety-four percent for almost an hour and the dashboard shows no error message. I tried the same export twice from two different browsers, and both runs stalled at the same row count. The scheduled nightly export did complete around midnight, but the manual one never does. This is blocking the quarterly report our finance team needs tomorrow morning."
+  },
+  {
+   "id": "cal/en-escalate-07",
+   "question": {
+    "id": "cal/en-escalate-07/q",
+    "type": "boolean",
+    "prompt": "The customer explicitly asks for a human supervisor after two failed automated attempts."
+   },
+   "input": "I have explained the issue twice to the chatbot and once to a support agent, and each answer tells me to reset the device and try again. I have already done that four times, and this time the device will not even pair with the app. I have a doctor appointment tomorrow and the device is the monitor I use at home. Please connect me with a supervisor who can authorise a replacement under the warranty I purchased."
+  },
+  {
+   "id": "cal/en-urgency-08",
+   "question": {
+    "id": "cal/en-urgency-08/q",
+    "type": "score",
+    "prompt": "How urgent is the request?",
+    "options": [
+     {"label": "1", "description": "can wait weeks"},
+     {"label": "2", "description": "can wait days"},
+     {"label": "3", "description": "this week"},
+     {"label": "4", "description": "same day"},
+     {"label": "5", "description": "immediate risk"}
+    ]
+   },
+   "input": "Our warehouse barcode scanners stopped syncing with the inventory system about twenty minutes ago. Pickers are still moving stock, but the counts no longer update, so orders may be packed twice or left half empty. Two trucks leave at six o'clock and we have no manual workaround for the scanner app. The network team says the wireless links are up and nothing else in the building lost connectivity."
+  },
+  {
+   "id": "cal/pt-triagem-09",
+   "question": {
+    "id": "cal/pt-triagem-09/q",
+    "type": "choice",
+    "prompt": "Qual encaminhamento clínico é mais adequado para a triagem?",
+    "options": [
+     {"label": "espera", "description": "pode aguardar consulta de rotina"},
+     {"label": "atendimento-24h", "description": "atendimento no mesmo dia, sem urgência"} ,
+     {"label": "pronto-socorro", "description": "avaliação imediata em serviço de urgência"}
+    ]
+   },
+   "input": "Paciente de sessenta e quatro anos relata dor no peito que começou enquanto subia a escada de casa há cerca de quarenta minutos. A dor irradia para o braço esquerdo, vem acompanhada de suor frio e falta de ar, e não melhora ao sentar. Ela tem pressão alta e diabetes, toma os remédios de forma irregular e não tem histórico de infarto na família. A filha liga pedindo orientação sobre onde levar a mãe."
+  },
+  {
+   "id": "cal/pt-avaliacao-10",
+   "question": {
+    "id": "cal/pt-avaliacao-10/q",
+    "type": "score",
+    "prompt": "Qual nota o cliente provavelmente daria ao atendimento, de uma a cinco estrelas?",
+    "options": [
+     {"label": "1", "description": "muito insatisfeito"},
+     {"label": "2", "description": "insatisfeito"},
+     {"label": "3", "description": "neutro"},
+     {"label": "4", "description": "satisfeito"},
+     {"label": "5", "description": "muito satisfeito"}
+    ]
+   },
+   "input": "O técnico chegou dentro da janela combinada, explicou o problema da máquina de lavar em termos simples, limpou o filtro e trocou a mangueira sem cobrar a visita extra. Antes de sair, testou o ciclo de enxágue duas vezes e deixou o chão seco. A única ressalva é que ele não avisou no aplicativo que estava a caminho, então precisei ficar em casa sem saber o horário exato."
+  },
+  {
+   "id": "cal/pt-idioma-11",
+   "question": {
+    "id": "cal/pt-idioma-11/q",
+    "type": "choice",
+    "prompt": "Em que idioma o cliente prefere ser atendido?",
+    "options": [
+     {"label": "pt-BR"},
+     {"label": "en"},
+     {"label": "es"},
+     {"label": "ja"}
+    ]
+   },
+   "input": "こんにちは。先週注文したイヤホンの配送状況を教えてください。追跡番号はメールに書かれていましたが、サイトに反映されていません。日本語での返信を希望します。"
+  },
+  {
+   "id": "cal/en-product-12",
+   "question": {
+    "id": "cal/en-product-12/q",
+    "type": "choice",
+    "prompt": "Which plan fits the customer's usage best?",
+    "options": [
+     {"label": "start", "description": "one project, monthly reports"},
+     {"label": "grow", "description": "ten projects, weekly reports, API access"},
+     {"label": "scale", "description": "unlimited projects, audit trail, dedicated support"}
+    ]
+   },
+   "input": "We are a five-person robotics startup, and we expect around eight active projects next quarter. We need API access from our build scripts, weekly usage reports for the investors, and the ability to let contractors read results without giving them admin rights. Audit logs are nice to have but not required by our customers yet. Our monthly budget for tooling is about two hundred dollars."
+  },
+  {
+   "id": "cal/pt-escalar-13",
+   "question": {
+    "id": "cal/pt-escalar-13/q",
+    "type": "boolean",
+    "prompt": "O chamado deve ser escalado para a engenharia, mesmo sem erro visível no painel?"
+   },
+   "input": "Depois da atualização de ontem, os relatórios que eu agendo para as segundas-feiras passaram a sair com a data do dia anterior. O painel mostra status concluído e não aparece nenhum alerta na tela de integridade. Já recalculei o fuso horário da conta, recriei o agendamento e testei em outra conta da mesma organização, e o problema continua igual. Os relatórios alimentam a folha de pagamento da equipe toda."
+  },
+  {
+   "id": "cal/en-bool-14",
+   "question": {
+    "id": "cal/en-bool-14/q",
+    "type": "boolean",
+    "prompt": "The request is a feature suggestion that should go to product, not support."
+   },
+   "input": "I use the keyboard shortcut for duplicate about fifty times a day, and every time I have to open the menu afterwards to pick the project. It would save a lot of time if duplicating kept the project of the original card, or asked once and remembered the answer. I am not reporting a bug; the feature works exactly as documented. This is a workflow suggestion for the next release."
+  },
+  {
+   "id": "cal/pt-urgencia-15",
+   "question": {
+    "id": "cal/pt-urgencia-15/q",
+    "type": "score",
+    "prompt": "Qual a urgência deste defeito no aplicativo?",
+    "options": [
+     {"label": "1", "description": "cosmético, pode esperar"},
+     {"label": "2", "description": "incômodo pequeno"},
+     {"label": "3", "description": "atrapalha o uso diário"},
+     {"label": "4", "description": "impede parte do trabalho"},
+     {"label": "5", "description": "impede todo o trabalho"}
+    ]
+   },
+   "input": "Na tela de confirmação de pagamento, o botão de concluir some quando o teclado do celular está aberto. Para pagar, é preciso fechar o teclado e rolar a tela até o fim, e em alguns aparelhos o botão volta a ficar escondido embaixo da barra de navegação. O pagamento funciona, mas a equipe de campo perde tempo e alguns motoristas desistem no meio e pedem ajuda pelo telefone."
+  },
+  {
+   "id": "cal/pt-departamento-16",
+   "question": {
+    "id": "cal/pt-departamento-16/q",
+    "type": "choice",
+    "prompt": "Para qual setor enviar a mensagem?",
+    "options": [
+     {"label": "financeiro", "description": "notas, boletos, conciliação"},
+     {"label": "logistica", "description": "entrega, estoque, transportadora"},
+     {"label": "comercial", "description": "orçamento, proposta, novas vendas"},
+     {"label": "suporte", "description": "uso do produto, acesso, defeitos"}
+    ]
+   },
+   "input": "Sexta-feira passada recebi uma proposta para renovar o contrato de manutenção com desconto de dez por cento, mas o e-mail não informava se o novo preço inclui a troca de peças. Preciso de um orçamento formal com a lista do que está coberto e o que é cobrado à parte, para levar à diretoria na reunião de terça. A empresa atual atende bem, então não é uma questão de defeito nem de entrega atrasada."
+  }
+ ]
+}
