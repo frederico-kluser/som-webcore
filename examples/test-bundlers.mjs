@@ -10,10 +10,10 @@
 // No dependencies beyond the examples' own (Node >= 22: fetch, WebSocket).
 //
 //   node examples/test-bundlers.mjs [--browser canary|stable|<path>] [--flags "<chromium flags>"]
-//        [--only vite,webpack,next] [--skip-install] [--timeout 600]
+//        [--only vite,webpack,next] [--skip-install] [--timeout 600] [--result <bench/results name>]
 
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, normalize, sep } from 'node:path';
@@ -166,6 +166,7 @@ async function check(name, root) {
       }
     }
     if (!version) throw new Error('the browser did not open its DevTools port');
+    result.browser = version.Browser;
     const cdp = await connect(version.webSocketDebuggerUrl);
     /** @type {Set<string>} */
     const workers = new Set();
@@ -237,6 +238,7 @@ async function check(name, root) {
   return result;
 }
 
+const startedAt = new Date().toISOString();
 const results = [];
 for (const b of only) {
   const r = await check(b, BUILDS[/** @type {keyof typeof BUILDS} */ (b)].out);
@@ -244,6 +246,12 @@ for (const b of only) {
   results.push(r);
 }
 rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+const resultName = opt('result', '');
+if (resultName) {
+  const file = join(HERE, '..', 'bench', 'results', `${resultName}.json`);
+  writeFileSync(file, `${JSON.stringify({ kind: 'bundlers-run', schemaVersion: 1, startedAt, finishedAt: new Date().toISOString(), flags: extraFlags, budget, results }, null, 1)}\n`);
+  console.log(`result: ${file}`);
+}
 const failed = results.filter((r) => !r.ok);
 if (failed.length) fail(`${failed.map((r) => r.bundler).join(', ')} não passou: ${failed.map((r) => r.error).join(' | ')}`, 'veja a linha JSON de cada um acima');
 console.log(`OK: ${results.map((r) => `${r.bundler} (${r.js.gzipBytes} B gzip, decisão em ${r.decisionMs} ms)`).join(' · ')}`);
