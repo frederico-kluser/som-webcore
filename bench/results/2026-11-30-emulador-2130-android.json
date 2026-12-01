@@ -1,0 +1,157 @@
+{
+  "kind": "device-lab-android",
+  "session": "2026-11-30-emulador-2130",
+  "profile": "harness",
+  "finished": true,
+  "durationS": 120,
+  "device": {
+    "serial": "emulator-5554",
+    "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "androidRelease": "16",
+    "model": "sdk_gphone64_x86_64",
+    "emulatorGpuMode": null,
+    "browserPackage": "org.chromium.chrome",
+    "browserVersion": "160.0.8195.0",
+    "browserFlags": "--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist",
+    "dataCleared": true
+  },
+  "clicks": [
+    {
+      "t": 4631,
+      "step": "harness-core-som",
+      "page": "/harness/?engine=core-som&warm=200&sessions=20&name=2026-11-30-emulador-2130-harness-core-som&trace=1&cache=1&labstep=harness-core-som&labtimeout=900&labattempt=1&epoch=0&epocamotivo=in%C3%ADcio+autom%C3%A1tico+%28processo+n%C3%A3o+verificado%29&antes=sonda%2Cambiente"
+    },
+    {
+      "t": 34670,
+      "step": "harness-ort-wasm-q8emb32-f16-17m",
+      "page": "/harness/?engine=ort-wasm&variant=q8emb32-f16&warm=200&sessions=20&name=2026-11-30-emulador-2130-harness-ort-wasm-q8emb32-f16-17m&trace=1&cache=1&labstep=harness-ort-wasm-q8emb32-f16-17m&labtimeout=900&labattempt=1&epoch=0&epocamotivo=in%C3%ADcio+autom%C3%A1tico+%28processo+n%C3%A3o+verificado%29&antes=sonda%2Cambiente%2Charness-core-som"
+    }
+  ],
+  "androidMemory": {
+    "method": "dumpsys meminfo --package org.chromium.chrome (Total PSS by process), bytes, every 5 s, labelled with the running step",
+    "samples": [
+      {
+        "t": 41,
+        "step": null,
+        "pss": {
+          "org.chromium.chrome:privileged_process0#25707": 68839424,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_0#25683": 59606016,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_1#25763": 28804096,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_2#25775": 35256320,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_3#25824": 44761088,
+          "org.chromium.chrome#25638": 150153216
+        }
+      },
+      {
+        "t": 6665,
+        "step": "harness-core-som",
+        "pss": {
+          "org.chromium.chrome:privileged_process0#25707": 83858432,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_0#25683": 137824256,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_1#25763": 29896704,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_2#25775": 36219904,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_3#25824": 45774848,
+          "org.chromium.chrome#25638": 142551040
+        }
+      },
+      {
+        "t": 13088,
+        "step": "harness-core-som",
+        "pss": {
+          "org.chromium.chrome:privileged_process0#25707": 84583424,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_0#25683": 142735360,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_1#25763": 30529536,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_2#25775": 36843520,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_3#25824": 45727744,
+          "org.chromium.chrome#25638": 140121088
+        }
+      },
+      {
+        "t": 19522,
+        "step": "harness-core-som",
+        "pss": {
+          "org.chromium.chrome:privileged_process0#25707": 89516032,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_0#25683": 191672320,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_1#25763": 30525440,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_2#25775": 36839424,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_3#25824": 45723648,
+          "org.chromium.chrome#25638": 139961344
+        }
+      },
+      {
+        "t": 25923,
+        "step": "harness-core-som",
+        "pss": {
+          "org.chromium.chrome:privileged_process0#25707": 90327040,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_0#25683": 196433920,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_1#25763": 30523392,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_2#25775": 36837376,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_3#25824": 45720576,
+          "org.chromium.chrome#25638": 139966464
+        }
+      },
+      {
+        "t": 32357,
+        "step": "harness-core-som",
+        "pss": {
+          "org.chromium.chrome:privileged_process0#25707": 92222464,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_0#25683": 182980608,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_1#25763": 35265536,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_3#25824": 51639296,
+          "org.chromium.chrome#25638": 143842304
+        }
+      },
+      {
+        "t": 51706,
+        "step": "harness-ort-wasm-q8emb32-f16-17m",
+        "pss": {
+          "org.chromium.chrome:privileged_process0#25707": 83612672,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_0#25683": 351050752,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_1#25763": 34708480,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_3#25824": 51627008,
+          "org.chromium.chrome#25638": 147735552
+        }
+      },
+      {
+        "t": 69008,
+        "step": "harness-ort-wasm-q8emb32-f16-17m",
+        "pss": {
+          "org.chromium.chrome:privileged_process0#25707": 83117056,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_0#25683": 344954880,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_3#25824": 59966464,
+          "org.chromium.chrome#25638": 151111680
+        }
+      },
+      {
+        "t": 86302,
+        "step": "harness-ort-wasm-q8emb32-f16-17m",
+        "pss": {
+          "org.chromium.chrome:privileged_process0#25707": 83117056,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_0#25683": 362977280,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_3#25824": 59972608,
+          "org.chromium.chrome#25638": 161873920
+        }
+      },
+      {
+        "t": 103562,
+        "step": "harness-ort-wasm-q8emb32-f16-17m",
+        "pss": {
+          "org.chromium.chrome:privileged_process0#25707": 83116032,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_0#25683": 384970752,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_3#25824": 59963392,
+          "org.chromium.chrome#25638": 164450304
+        }
+      },
+      {
+        "t": 117996,
+        "step": "harness-ort-wasm-q8emb32-f16-17m",
+        "pss": {
+          "org.chromium.chrome:privileged_process0#25707": 83569664,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_0#25683": 340772864,
+          "org.chromium.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:25638_3#25824": 59970560,
+          "org.chromium.chrome#25638": 169316352
+        }
+      }
+    ]
+  }
+}
