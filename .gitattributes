@@ -6,6 +6,8 @@
 # entrada de teste en-24 (uma chave de API falsa, de propósito) é marcada pelo verificador de
 # segredos quando o arquivo inteiro entra num diff.
 bench/spike-mobile/corpus.json -text
+# Os vetores de conformidade do formato de pesos (A-06) são bytes exatos: nenhuma conversão.
+tests/fixtures/weights-format/** -text
 
 # GitHub linguist: o repositório é documentação nesta fase.
 # A memória CoALA vendorizada e os textos de pesquisa não devem dominar a
