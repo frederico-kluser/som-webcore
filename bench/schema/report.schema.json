@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/frederico-kluser/som-webcore/bench/schema/report.schema.json",
+  "title": "SOM WebCore benchmark report",
+  "description": "One run of the benchmark harness (bench/harness/, P-11), or an older run converted by bench/schema/convert.mjs. Every number is measured in the environment the report declares; latencies in milliseconds, sizes in bytes.",
+  "type": "object",
+  "required": ["kind", "schemaVersion", "page", "config", "status", "failures"],
+  "properties": {
+    "kind": { "const": "som-bench-report" },
+    "schemaVersion": { "const": 1 },
+    "startedAt": { "type": "string" },
+    "finishedAt": { "type": "string" },
+    "page": { "type": "string" },
+    "convertedFrom": { "type": "string", "description": "kind of the original report, when converted" },
+    "config": {
+      "type": "object",
+      "required": ["engine"],
+      "properties": {
+        "engine": { "type": ["string", "null"] },
+        "model": { "type": "string" },
+        "variant": { "type": ["string", "null"] },
+        "warm": { "type": "integer", "minimum": 0 },
+        "sessions": { "type": "integer", "minimum": 0 },
+        "rounds": { "type": "integer", "minimum": 1 },
+        "round": { "type": "integer", "minimum": 1 },
+        "frames": { "type": "boolean", "description": "false: no requestAnimationFrame loop while deciding (frames=0)" }
+      }
+    },
+    "status": { "enum": ["ok", "failed", "running"] },
+    "waiting": { "const": "gesture", "description": "a partial report, posted while the page waits for the click that downloads the model" },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stage", "error"],
+        "properties": {
+          "stage": { "type": "string" },
+          "item": { "type": ["string", "null"] },
+          "error": { "$ref": "#/$defs/error" }
+        }
+      }
+    },
+    "environment": { "type": "object" },
+    "availabilityAtStart": { "enum": ["available", "downloadable", "downloading", "unavailable"] },
+    "profile": {
+      "type": "object",
+      "description": "the emulated device the run was judged against (bench/harness/profiles/, ADR 0007)",
+      "required": ["id", "gpuBudgetBytes"],
+      "properties": {
+        "id": { "type": "string" },
+        "gpuBudgetBytes": { "type": "number", "minimum": 0 },
+        "gpuPeakBytes": { "type": "number", "minimum": 0 },
+        "within": { "type": "boolean" },
+        "source": { "type": "string" }
+      }
+    },
+    "timings": {
+      "type": "object",
+      "properties": {
+        "firstDecisionMs": { "type": "number", "minimum": 0, "description": "navigation to the first decision (cold start)" },
+        "gestureAtMs": { "type": "number", "minimum": 0 },
+        "createMs": {
+          "type": "array",
+          "items": { "type": "object", "required": ["ms"], "properties": { "schema": { "type": "string" }, "ms": { "type": "number", "minimum": 0 } } }
+        }
+      }
+    },
+    "latency": {
+      "type": "object",
+      "properties": {
+        "firstPass": { "$ref": "#/$defs/stats" },
+        "warm": { "$ref": "#/$defs/stats" }
+      }
+    },
+    "frames": {
+      "type": ["object", "null"],
+      "properties": {
+        "worstMs": { "type": "number", "minimum": 0 },
+        "p99": { "type": ["number", "null"] },
+        "longTasks": { "type": ["integer", "null"], "minimum": 0 },
+        "longestTaskMs": { "type": ["number", "null"] }
+      }
+    },
+    "memory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label"],
+        "properties": {
+          "label": { "type": "string" },
+          "t": { "type": "number" },
+          "jsHeapUsed": { "type": ["number", "null"] },
+          "gpuLiveBytes": { "type": ["number", "null"] },
+          "buffersCreated": { "type": ["number", "null"] },
+          "bindGroupsCreated": { "type": ["number", "null"] },
+          "labLedger": { "type": "object", "description": "the device lab's GPU and Wasm ledgers (lab/hook.js)" }
+        }
+      }
+    },
+    "sessions": {
+      "type": ["object", "null"],
+      "required": ["attempted", "completed", "firstFailure"],
+      "properties": {
+        "attempted": { "type": "integer", "minimum": 0 },
+        "completed": { "type": "integer", "minimum": 0 },
+        "firstFailure": { "type": ["object", "null"], "description": "the session, its stage (create, decide, destroy) and the error; a session over sessionTimeout seconds is a TimeoutError" },
+        "msPerSession": { "$ref": "#/$defs/stats" }
+      }
+    },
+    "bytes": {
+      "type": "object",
+      "properties": {
+        "byCategory": { "type": "object" },
+        "bundleEncoded": { "type": "number", "minimum": 0, "description": "runtime and adapter code on the wire" },
+        "firstVisitEncoded": { "type": "number", "minimum": 0 }
+      }
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "status"],
+        "properties": {
+          "item": { "type": "string" },
+          "lang": { "type": "string" },
+          "schema": { "type": "string" },
+          "status": { "enum": ["ok", "failed", "skipped"] },
+          "ms": { "type": "number" },
+          "result": { "type": "object" },
+          "error": { "$ref": "#/$defs/error" }
+        }
+      }
+    },
+    "engineInfo": { "type": ["object", "null"] },
+    "browser": { "type": "object", "description": "added by run-desktop.mjs" },
+    "desktopMemory": { "type": "object", "description": "RSS of the browser's processes, added by run-desktop.mjs" },
+    "device": { "type": "object", "description": "added by run-android.mjs" },
+    "androidMemory": { "type": "object", "description": "PSS of the browser's processes, added by run-android.mjs" }
+  },
+  "$defs": {
+    "error": {
+      "type": "object",
+      "required": ["name", "message"],
+      "properties": { "name": { "type": "string" }, "message": { "type": "string" } }
+    },
+    "stats": {
+      "type": "object",
+      "required": ["n", "p50", "p95"],
+      "properties": {
+        "n": { "type": "integer", "minimum": 0 },
+        "p50": { "type": ["number", "null"] },
+        "p95": { "type": ["number", "null"] },
+        "p99": { "type": ["number", "null"] },
+        "mean": { "type": ["number", "null"] },
+        "min": { "type": ["number", "null"] },
+        "max": { "type": ["number", "null"] },
+        "samplesMs": { "type": "array", "items": { "type": "number" } }
+      }
+    }
+  }
+}

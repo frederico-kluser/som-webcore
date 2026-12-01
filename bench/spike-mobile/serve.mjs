@@ -255,6 +255,10 @@ async function handler(req, res) {
     let file = null;
     if (url.pathname.startsWith("/models/")) {
       file = inside(resolve(modelCache()), decodeURIComponent(url.pathname.slice("/models/".length)));
+    } else if (url.pathname.startsWith("/harness/")) {
+      // The benchmark harness (bench/harness/, P-11): it uses this server's engines and corpus.
+      const rel = decodeURIComponent(url.pathname === "/harness/" ? "index.html" : url.pathname.slice("/harness/".length));
+      file = inside(join(ROOT, "bench", "harness"), rel);
     } else if (url.pathname.startsWith("/packages/")) {
       // The library itself (packages/*/src), so a page can run on @som-web/core (engine core-*).
       const rel = decodeURIComponent(url.pathname.slice("/packages/".length));

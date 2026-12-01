@@ -1,0 +1,89 @@
+{
+  "id": "iphone",
+  "description": "Emulated iPhone (ADR 0007, decision 4): what the owner's iPhone has, measured by the device lab; the engine runs under it in Chromium (desktop and Android emulator). It is not an iPhone measurement.",
+  "sources": [
+    "bench/results/2026-11-23-iphone-2011-sonda.json",
+    "bench/results/2026-11-23-iphone-2011-logs.jsonl",
+    "docs/reports/orcamento-memoria.md"
+  ],
+  "browser": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.7.2 Mobile/15E148 Safari/604.1 Brave",
+  "adapter": {
+    "info": {
+      "vendor": "apple",
+      "architecture": "apple",
+      "device": "apple",
+      "description": "apple",
+      "isFallbackAdapter": false
+    },
+    "features": [
+      "bgra8unorm-storage",
+      "core-features-and-limits",
+      "depth-clip-control",
+      "depth32float-stencil8",
+      "float16-renderable",
+      "float32-blendable",
+      "float32-filterable",
+      "float32-renderable",
+      "indirect-first-instance",
+      "rg11b10ufloat-renderable",
+      "shader-f16",
+      "texture-compression-astc",
+      "texture-compression-astc-sliced-3d",
+      "texture-compression-bc",
+      "texture-compression-bc-sliced-3d",
+      "texture-compression-etc2",
+      "texture-formats-tier1",
+      "timestamp-query"
+    ],
+    "limits": {
+      "maxTextureDimension1D": 16384,
+      "maxTextureDimension2D": 16384,
+      "maxTextureDimension3D": 2048,
+      "maxTextureArrayLayers": 2048,
+      "maxBindGroups": 11,
+      "maxBindGroupsPlusVertexBuffers": 30,
+      "maxBindingsPerBindGroup": 65535,
+      "maxDynamicUniformBuffersPerPipelineLayout": 65535,
+      "maxDynamicStorageBuffersPerPipelineLayout": 65535,
+      "maxSampledTexturesPerShaderStage": 44,
+      "maxSamplersPerShaderStage": 22,
+      "maxStorageBuffersPerShaderStage": 44,
+      "maxStorageTexturesPerShaderStage": 44,
+      "maxUniformBuffersPerShaderStage": 44,
+      "maxUniformBufferBindingSize": 1073741824,
+      "maxStorageBufferBindingSize": 1073741824,
+      "minUniformBufferOffsetAlignment": 32,
+      "minStorageBufferOffsetAlignment": 32,
+      "maxVertexBuffers": 12,
+      "maxBufferSize": 1073741824,
+      "maxVertexAttributes": 30,
+      "maxVertexBufferArrayStride": 65532,
+      "maxInterStageShaderComponents": 124,
+      "maxInterStageShaderVariables": 124,
+      "maxColorAttachments": 8,
+      "maxColorAttachmentBytesPerSample": 64,
+      "maxComputeWorkgroupStorageSize": 32768,
+      "maxComputeInvocationsPerWorkgroup": 1024,
+      "maxComputeWorkgroupSizeX": 1024,
+      "maxComputeWorkgroupSizeY": 1024,
+      "maxComputeWorkgroupSizeZ": 1024,
+      "maxComputeWorkgroupsPerDimension": 65535
+    }
+  },
+  "device": {
+    "requiredFeatures": [],
+    "requiredLimits": {},
+    "note": "the engine asks for the WebGPU defaults only (ROADMAP §6.2, decision 10), all within the adapter limits above"
+  },
+  "memory": {
+    "gpuBudgetBytes": 1744830464,
+    "rampsMiB": [
+      1728,
+      1728,
+      1792,
+      1664
+    ],
+    "note": "the lowest GPU total of 64 MiB STORAGE buffers the iPhone held before the step that killed the tab, over the GPU ramps of the lab (rampsMiB); above it the run fails, as the iPhone kills the tab",
+    "sharedWasmMemoriesPerProcess": 3
+  }
+}

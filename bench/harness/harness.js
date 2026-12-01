@@ -1,0 +1,332 @@
+// The benchmark harness (P-11): one protocol for every engine behind the Decisions API — the
+// library (engine=core-som), the ONNX Runtime baseline (ort-wasm, ort-webgpu), the T-milestone
+// engines and the browser's own DecisionModel (native). The page only calls the Decisions API.
+//
+// It measures, and writes as a report of bench/schema/report.schema.json:
+//   cold start (navigation → first decision, and each create()), first pass over the corpus,
+//   warm latency (p50, p95, p99 over N ≥ 200 decisions, round-robin), the worst frame and the long
+//   tasks while deciding (a requestAnimationFrame loop and a PerformanceObserver), bytes by category
+//   (Resource Timing), memory (JS heap; GPU bytes from the engine's statistics when it has them;
+//   the runners add PSS on Android and RSS on desktop), and the locks: `sessions` consecutive
+//   sessions in the same tab (create → decisions → destroy) until the first failure, and `rounds`
+//   pages in a row in the same tab (one renderer process).
+// Query: ?engine=core-som&warm=200&sessions=20&rounds=1&name=<file>
+
+import { probeEnvironment } from '/env.js';
+import { getDecisionModel } from '/engines/registry.js';
+
+const params = new URLSearchParams(location.search);
+const config = {
+  engine: params.get('engine'),
+  model: params.get('model') ?? 'ts-ettin-17m',
+  variant: params.get('variant'),
+  threads: Number(params.get('threads') ?? 1),
+  warmup: Number(params.get('warmup') ?? 3),
+  warm: Number(params.get('warm') ?? 200),
+  sessions: Number(params.get('sessions') ?? 20),
+  sessionDecisions: Number(params.get('sessionDecisions') ?? 5),
+  rounds: Number(params.get('rounds') ?? 1),
+  round: Number(params.get('round') ?? 1),
+  // frames=0: no requestAnimationFrame loop while deciding (to see what the frames themselves cost).
+  frames: params.get('frames') !== '0',
+  // profile=iphone: the run is judged against bench/harness/profiles/<profile>.json (ADR 0007).
+  profile: params.get('profile'),
+  // A session that takes longer than this is the first failure (a hang must not stop the report).
+  sessionTimeoutMs: Number(params.get('sessionTimeout') ?? 120) * 1000,
+};
+// Where the page is, for whoever looks from outside (the DevTools protocol, the device lab's logs).
+const stage = /** @type {any} */ (window).__harness = { stage: 'start', session: null, since: 0 };
+const setStage = (/** @type {string} */ name, /** @type {number | null} */ session = null) => Object.assign(stage, { stage: name, session, since: Math.round(performance.now()) });
+const out = document.getElementById('out');
+const log = (/** @type {string} */ line) => { out.textContent += `\n${line}`; };
+const started = performance.now();
+
+/** @param {number[]} sorted @param {number} q */
+function quantile(sorted, q) {
+  if (!sorted.length) return null;
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+}
+/** @param {number[]} samples */
+function stats(samples) {
+  const s = [...samples].sort((a, b) => a - b);
+  return { n: s.length, p50: quantile(s, 0.5), p95: quantile(s, 0.95), p99: quantile(s, 0.99), mean: s.reduce((a, b) => a + b, 0) / (s.length || 1), min: s[0] ?? null, max: s[s.length - 1] ?? null };
+}
+const describeError = (/** @type {any} */ e) => ({ name: e?.name ?? typeof e, message: String(e?.message ?? e) });
+
+/**
+ * Back to the event loop between two decisions, as an application deciding on events does: without
+ * it, an engine whose decide() settles in microtasks (ONNX Runtime Wasm on the main thread) would run
+ * the whole loop as one task, and no frame could be drawn whatever the engine did.
+ */
+const yieldToEventLoop = () => {
+  const scheduler = /** @type {any} */ (globalThis).scheduler;
+  return scheduler?.yield ? scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0));
+};
+
+/**
+ * Frames and long tasks while `work` runs. The worst frame is the longest time without a frame:
+ * from the start to the first frame, between frames, and from the last frame to the end.
+ */
+async function watchFrames(work) {
+  if (!config.frames) return { value: await work(), frames: null };
+  const deltas = [];
+  let last = performance.now();
+  let running = true;
+  const tick = (/** @type {number} */ now) => {
+    if (!running) return;
+    deltas.push(Math.max(0, now - last));
+    last = Math.max(last, now);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  let longTasks = 0;
+  let longest = 0;
+  let observer = null;
+  try {
+    observer = new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) {
+        longTasks += 1;
+        longest = Math.max(longest, e.duration);
+      }
+    });
+    observer.observe({ type: 'longtask', buffered: false });
+  } catch {
+    observer = null;
+  }
+  try {
+    const value = await work();
+    deltas.push(Math.max(0, performance.now() - last)); // the tail: the last frame to the end
+    for (const e of observer?.takeRecords() ?? []) {
+      longTasks += 1;
+      longest = Math.max(longest, e.duration);
+    }
+    return { value, frames: { ...stats(deltas), worstMs: deltas.reduce((a, b) => Math.max(a, b), 0), longTasks: observer ? longTasks : null, longestTaskMs: observer ? longest : null, method: 'the longest time without a requestAnimationFrame callback while deciding (start, between frames and end), one decision per task; long tasks from PerformanceObserver("longtask")' } };
+  } finally {
+    running = false;
+    observer?.disconnect();
+  }
+}
+
+function category(/** @type {string} */ url) {
+  const path = new URL(url).pathname;
+  if (path.startsWith('/models/')) return /\/(tokenizer|tokenizer_config)\.json$/.test(path) ? 'tokenizer' : /\/(config|catalog)\.json$/.test(path) ? 'modelConfig' : 'weights';
+  if (path.startsWith('/node_modules/') || path.startsWith('/packages/')) return 'runtime';
+  if (path.startsWith('/engines/') || path.startsWith('/polyfill/')) return 'adapter';
+  if (path.startsWith('/api/')) return 'api';
+  return 'page';
+}
+/** Bytes by category: the page's Resource Timing plus what the engine's worker fetched. @param {any[]} workerEntries */
+function bytes(workerEntries) {
+  /** @type {Record<string, { transferSize: number, encodedBodySize: number, decodedBodySize: number, files: number }>} */
+  const byCategory = {};
+  const page = /** @type {PerformanceResourceTiming[]} */ (performance.getEntriesByType('resource'));
+  for (const e of [...page.map((p) => ({ name: p.name, transferSize: p.transferSize, encodedBodySize: p.encodedBodySize, decodedBodySize: p.decodedBodySize, worker: false })), ...workerEntries.map((w) => ({ ...w, worker: true }))]) {
+    const c = category(e.name);
+    byCategory[c] ??= { transferSize: 0, encodedBodySize: 0, decodedBodySize: 0, files: 0 };
+    byCategory[c].transferSize += e.transferSize;
+    byCategory[c].encodedBodySize += e.encodedBodySize;
+    byCategory[c].decodedBodySize += e.decodedBodySize;
+    byCategory[c].files += 1;
+  }
+  const sum = (/** @type {string[]} */ cats) => cats.reduce((n, c) => n + (byCategory[c]?.encodedBodySize ?? 0), 0);
+  return {
+    method: 'Resource Timing of the page and of the engine\'s worker; encodedBodySize = bytes on the wire (0 for what came from the HTTP cache or Cache Storage)',
+    byCategory,
+    bundleEncoded: sum(['runtime', 'adapter']),
+    firstVisitEncoded: sum(['runtime', 'adapter', 'weights', 'tokenizer', 'modelConfig']),
+    workerEntries: workerEntries.length,
+  };
+}
+
+/** @param {any} report filled as the run goes, so a failure keeps what was measured before it */
+async function main(report) {
+  if (!config.engine) throw new Error('no ?engine= (the harness never picks one by itself)');
+  report.environment = await probeEnvironment();
+  if (config.profile) {
+    const response = await fetch(`/harness/profiles/${encodeURIComponent(config.profile)}.json`);
+    if (!response.ok) throw new Error(`unknown profile ${config.profile}`);
+    const profile = await response.json();
+    report.profile = { id: profile.id, gpuBudgetBytes: profile.memory.gpuBudgetBytes, source: `bench/harness/profiles/${config.profile}.json` };
+  }
+  const binding = await getDecisionModel({ engine: config.engine, model: config.model, variant: config.variant, threads: config.threads });
+  const { DecisionModel } = binding;
+  const engineInfo = async () => (binding.describe ? await binding.describe() : null);
+  // The device lab's ledgers (lab/hook.js), when the page runs in a lab session: GPU bytes of every
+  // device of the page (an engine without statistics, such as ONNX Runtime, too) and Wasm memories.
+  const lab = /** @type {any} */ (window).__somLab ?? null;
+  const snapshot = async (/** @type {string} */ label) => {
+    const info = await engineInfo();
+    const tier = info?.stats ? /** @type {any} */ (Object.values(info.stats)[0] ?? null) : null;
+    report.memory.push({
+      label,
+      t: performance.now() - started,
+      jsHeapUsed: /** @type {any} */ (performance).memory?.usedJSHeapSize ?? null,
+      gpuLiveBytes: info?.gpuLiveBytes ?? null,
+      buffersCreated: tier?.buffersCreated ?? null,
+      bindGroupsCreated: tier?.bindGroupsCreated ?? null,
+      ...(lab ? { labLedger: lab.ledger.summary() } : {}),
+    });
+  };
+  const corpus = await (await fetch('/corpus.json')).json();
+  const items = corpus.items.map((/** @type {any} */ i) => ({ ...i, schema: corpus.schemas[i.schema], schemaId: i.schema }));
+  await snapshot('start');
+
+  // A model still to download needs a user gesture (Chrome's rule): wait for a click on #go, which
+  // the runners give through the DevTools protocol (--click "#go").
+  const firstSchema = /** @type {any} */ (Object.values(corpus.schemas)[0]);
+  report.availabilityAtStart = await DecisionModel.availability(firstSchema);
+  if (report.availabilityAtStart === 'downloadable' || report.availabilityAtStart === 'downloading') {
+    const button = /** @type {HTMLButtonElement} */ (document.getElementById('go'));
+    const clicked = new Promise((resolve) => button.addEventListener('click', resolve, { once: true }));
+    button.hidden = false;
+    log('the model must be downloaded: waiting for a click on the button…');
+    report.waiting = 'gesture';
+    await post(report, false);
+    await clicked;
+    delete report.waiting;
+    button.hidden = true;
+    report.timings.gestureAtMs = performance.now() - started;
+  }
+  /** @type {Map<string, any>} */
+  const sessions = new Map();
+  for (const [id, schema] of Object.entries(corpus.schemas)) {
+    const t0 = performance.now();
+    try {
+      sessions.set(id, await DecisionModel.create(/** @type {any} */ (schema)));
+      report.timings.createMs.push({ schema: id, ms: performance.now() - t0 });
+    } catch (error) {
+      report.failures.push({ stage: 'create', item: id, error: describeError(error) });
+    }
+  }
+  await snapshot('after-create');
+  const decide = async (/** @type {any} */ item) => {
+    const session = sessions.get(item.schemaId);
+    if (!session) throw new Error(`no session for ${item.schemaId}`);
+    const t0 = performance.now();
+    const result = await session.decide(item.input);
+    return { ms: performance.now() - t0, result };
+  };
+
+  // Cold start and the first pass: every item once, the answers kept for compare.py.
+  setStage('first-pass');
+  const first = [];
+  for (const item of items) {
+    try {
+      const { ms, result } = await decide(item);
+      if (report.timings.firstDecisionMs === undefined) report.timings.firstDecisionMs = performance.now() - started;
+      first.push(ms);
+      report.answers.push({ item: item.id, lang: item.lang, schema: item.schemaId, status: 'ok', ms, result });
+    } catch (error) {
+      report.answers.push({ item: item.id, lang: item.lang, schema: item.schemaId, status: 'failed', error: describeError(error) });
+      report.failures.push({ stage: 'first-pass', item: item.id, error: describeError(error) });
+    }
+    await yieldToEventLoop();
+  }
+  report.latency.firstPass = stats(first);
+  log(`first pass: n=${first.length} p50=${report.latency.firstPass.p50?.toFixed(2)} ms`);
+
+  // Warm latency, with the frames watched.
+  const runnable = items.filter((/** @type {any} */ i) => sessions.has(i.schemaId));
+  if (!runnable.length) {
+    report.status = 'failed';
+    report.engineInfo = await engineInfo();
+    return report; // no session could be created: the failures above say why
+  }
+  setStage('warm');
+  for (let i = 0; i < config.warmup; i += 1) {
+    await decide(runnable[i % runnable.length]);
+    await yieldToEventLoop();
+  }
+  await new Promise((resolve) => setTimeout(resolve, 100)); // what ran before ends before the frames are watched
+  const warm = [];
+  const watched = await watchFrames(async () => {
+    for (let i = 0; i < config.warm; i += 1) {
+      warm.push((await decide(runnable[i % runnable.length])).ms);
+      await yieldToEventLoop();
+    }
+  });
+  report.latency.warm = { ...stats(warm), samplesMs: warm };
+  report.frames = watched.frames;
+  await snapshot('after-warm');
+  log(`warm: n=${warm.length} p50=${report.latency.warm.p50?.toFixed(2)} p95=${report.latency.warm.p95?.toFixed(2)} ms${report.frames ? `; worst frame ${report.frames.worstMs.toFixed(1)} ms` : ''}`);
+  for (const s of sessions.values()) s.destroy();
+
+  // Locks: consecutive sessions in this tab until the first failure (an error, or a session that
+  // does not finish in sessionTimeout seconds).
+  const pick = runnable.slice(0, Math.max(1, config.sessionDecisions));
+  const perSession = [];
+  let firstFailure = null;
+  for (let n = 1; n <= config.sessions; n += 1) {
+    const t0 = performance.now();
+    setStage('sessions:create', n);
+    const one = (async () => {
+      const s = await DecisionModel.create(/** @type {any} */ (pick[0].schema));
+      setStage('sessions:decide', n);
+      for (const item of pick.filter((/** @type {any} */ i) => i.schemaId === pick[0].schemaId)) await s.decide(item.input);
+      setStage('sessions:destroy', n);
+      s.destroy();
+    })();
+    try {
+      await Promise.race([one, new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error(`session ${n} did not finish in ${config.sessionTimeoutMs / 1000} s (stage ${stage.stage})`), { name: 'TimeoutError' })), config.sessionTimeoutMs))]);
+      perSession.push(performance.now() - t0);
+      log(`session ${n}: ${(performance.now() - t0).toFixed(0)} ms`);
+    } catch (error) {
+      firstFailure = { session: n, stage: stage.stage, error: describeError(error) };
+      report.failures.push({ stage: 'sessions', item: String(n), error: describeError(error) });
+      log(`session ${n} failed: ${describeError(error).message}`);
+      break;
+    }
+    if (n % 10 === 0) await snapshot(`after-${n}-sessions`);
+  }
+  setStage('end');
+  report.sessions = { attempted: config.sessions, completed: perSession.length, firstFailure, msPerSession: stats(perSession) };
+  await snapshot('end');
+  // The profile's budget: the GPU bytes the run held (the engine's own count, the lab's ledger when
+  // present) against what the emulated device holds before its tab is killed.
+  if (report.profile?.gpuBudgetBytes) {
+    const MiB = 1024 * 1024;
+    const peak = Math.max(0, ...report.memory.map((/** @type {any} */ m) => Math.max(m.gpuLiveBytes ?? 0, (m.labLedger?.gpu?.peakMiB ?? 0) * MiB)));
+    report.profile.gpuPeakBytes = peak;
+    report.profile.within = peak <= report.profile.gpuBudgetBytes;
+    if (!report.profile.within) report.failures.push({ stage: 'profile', item: report.profile.id, error: { name: 'QuotaExceededError', message: `emulated tab kill: ${(peak / MiB).toFixed(1)} MiB of GPU above the ${(report.profile.gpuBudgetBytes / MiB).toFixed(0)} MiB budget` } });
+  }
+  report.engineInfo = await engineInfo();
+  report.bytes = bytes(report.engineInfo?.resources ?? []);
+  if (report.engineInfo) delete report.engineInfo.resources;
+  await binding.dispose?.();
+  report.status = report.failures.length ? 'failed' : 'ok';
+  return report;
+}
+
+/**
+ * Posts the report to serve.mjs (?name=). The final post sets the title the device lab waits for
+ * ("posted"); a partial post (waiting for the gesture) does not.
+ * @param {any} report @param {boolean} final
+ */
+async function post(report, final) {
+  const name = params.get('name');
+  if (!name) return;
+  const file = config.rounds > 1 ? `${name}-pagina-${config.round}` : name;
+  const r = await fetch(`/api/results?name=${encodeURIComponent(file)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
+  if (final) document.title = r.ok ? 'posted' : 'post failed';
+}
+
+const report = /** @type {any} */ ({ kind: 'som-bench-report', schemaVersion: 1, startedAt: new Date().toISOString(), page: location.href, config, status: 'running', failures: [], timings: { createMs: [] }, latency: {}, frames: null, memory: [], sessions: null, answers: [] });
+try {
+  await main(report);
+} catch (error) {
+  report.status = 'failed';
+  report.failures.push({ stage: `setup (${stage.stage})`, item: null, error: describeError(error) });
+}
+report.finishedAt = new Date().toISOString();
+log(JSON.stringify({ status: report.status, failures: report.failures.slice(0, 3) }));
+await post(report, true);
+// Pages in a row in the same tab (one renderer process): for the runners; a lab step is one page.
+if (config.round < config.rounds && !(/** @type {any} */ (window).__somLab?.step)) {
+  const next = new URL(location.href);
+  next.searchParams.set('round', String(config.round + 1));
+  location.href = next.href;
+}

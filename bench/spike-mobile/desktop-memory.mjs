@@ -5,7 +5,10 @@
 //   - RSS (ps) of every process, every 500 ms by default;
 //   - on macOS, phys_footprint and phys_footprint_peak (footprint(1)) of the browser, GPU and renderer
 //     processes, every 2 s: GPU memory owned by a process (IOAccelerator, graphics) counts in its
-//     footprint, not in its RSS.
+//     footprint, not in its RSS;
+//   - on Windows, the working set as RSS, the private bytes and the dedicated and shared GPU memory of
+//     each process (the "GPU Process Memory" counters, through their WMI class, whose name does not
+//     change with the system's language), every second at most: one PowerShell call per sample.
 // A sample can carry a label (the lab step running at that moment), so peaks can be read per step.
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -33,21 +36,51 @@ function kindOf(command, isRoot) {
   return type[1];
 }
 
-// Every process under rootPid (rootPid included), with its kind and RSS in bytes.
+const WINDOWS = process.platform === "win32";
+const WINDOWS_QUERY = "$ErrorActionPreference='SilentlyContinue';"
+  + "$p=@(Get-CimInstance Win32_Process | ForEach-Object { [pscustomobject]@{i=$_.ProcessId;pp=$_.ParentProcessId;ws=$_.WorkingSetSize;pr=$_.PrivatePageCount;c=$_.CommandLine} });"
+  + "$g=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUProcessMemory | ForEach-Object { [pscustomobject]@{n=$_.Name;d=$_.DedicatedUsage;s=$_.SharedUsage} });"
+  + "[pscustomobject]@{p=$p;g=$g} | ConvertTo-Json -Compress -Depth 3";
+
+async function windowsRows() {
+  const out = await run("powershell", ["-NoProfile", "-NonInteractive", "-Command", WINDOWS_QUERY]);
+  let data = {};
+  try { data = JSON.parse(out || "{}"); } catch { return []; }
+  // Instances are pid_<pid>_luid_<adapter>_phys_<n>: one per process and GPU, summed per process.
+  const gpu = {};
+  for (const e of [].concat(data.g || [])) {
+    const m = String(e.n).match(/^pid_(\d+)_/);
+    if (!m) continue;
+    const entry = (gpu[m[1]] ??= { dedicated: 0, shared: 0 });
+    entry.dedicated += Number(e.d) || 0;
+    entry.shared += Number(e.s) || 0;
+  }
+  return [].concat(data.p || []).map((r) => ({ pid: Number(r.i), ppid: Number(r.pp), rss: Number(r.ws) || 0, privateBytes: Number(r.pr) || 0, gpu: gpu[String(r.i)] ?? null, command: r.c || "" }));
+}
+
+// Every process under rootPid (rootPid included), with its kind and RSS in bytes (on Windows, also
+// its private bytes and GPU memory).
 async function tree(rootPid) {
-  // -ww: never truncate the command line (the --type= switch comes after a long path).
-  const out = await run("ps", ["-axww", "-o", "pid=,ppid=,rss=,command="]);
-  const rows = [];
-  for (const line of out.split("\n")) {
-    const m = line.match(/^\s*(\d+)\s+(\d+)\s+(\d+)\s+(.*)$/);
-    if (m) rows.push({ pid: Number(m[1]), ppid: Number(m[2]), rss: Number(m[3]) * 1024, command: m[4] });
+  let rows = [];
+  if (WINDOWS) {
+    rows = await windowsRows();
+  } else {
+    // -ww: never truncate the command line (the --type= switch comes after a long path).
+    const out = await run("ps", ["-axww", "-o", "pid=,ppid=,rss=,command="]);
+    for (const line of out.split("\n")) {
+      const m = line.match(/^\s*(\d+)\s+(\d+)\s+(\d+)\s+(.*)$/);
+      if (m) rows.push({ pid: Number(m[1]), ppid: Number(m[2]), rss: Number(m[3]) * 1024, command: m[4] });
+    }
   }
   const keep = new Set([rootPid]);
   for (let changed = true; changed;) {
     changed = false;
     for (const row of rows) if (!keep.has(row.pid) && keep.has(row.ppid)) { keep.add(row.pid); changed = true; }
   }
-  return rows.filter((row) => keep.has(row.pid)).map((row) => ({ pid: row.pid, kind: kindOf(row.command, row.pid === rootPid), rss: row.rss }));
+  return rows.filter((row) => keep.has(row.pid)).map((row) => ({
+    pid: row.pid, kind: kindOf(row.command, row.pid === rootPid), rss: row.rss,
+    ...(WINDOWS ? { privateBytes: row.privateBytes, gpuDedicated: row.gpu?.dedicated ?? 0, gpuShared: row.gpu?.shared ?? 0 } : {}),
+  }));
 }
 
 const FOOTPRINT = process.platform === "darwin" && existsSync("/usr/bin/footprint");
@@ -65,7 +98,8 @@ async function footprints(pids) {
   return result;
 }
 
-export function startDesktopMemorySampler({ rootPid, everyMs = 500, footprintEveryMs = 2000, label = () => null }) {
+export function startDesktopMemorySampler({ rootPid, everyMs: asked = 500, footprintEveryMs = 2000, label = () => null }) {
+  const everyMs = WINDOWS ? Math.max(asked, 1000) : asked;
   const samples = [];
   const footprintSamples = [];
   const started = Date.now();
@@ -83,7 +117,18 @@ export function startDesktopMemorySampler({ rootPid, everyMs = 500, footprintEve
             rss[`${p.kind}#${p.pid}`] = p.rss;
             byKind[p.kind] = (byKind[p.kind] || 0) + p.rss;
           }
-          samples.push({ t: t0 - started, at: new Date(t0).toISOString(), label: label(), rss, byKind, total: processes.reduce((a, p) => a + p.rss, 0) });
+          const sample = { t: t0 - started, at: new Date(t0).toISOString(), label: label(), rss, byKind, total: processes.reduce((a, p) => a + p.rss, 0) };
+          if (WINDOWS) {
+            const sum = (key) => {
+              const out = {};
+              for (const p of processes) out[p.kind] = (out[p.kind] || 0) + (p[key] || 0);
+              return out;
+            };
+            sample.privateByKind = sum("privateBytes");
+            sample.gpuDedicatedByKind = sum("gpuDedicated");
+            sample.gpuSharedByKind = sum("gpuShared");
+          }
+          samples.push(sample);
           if (FOOTPRINT && t0 - lastFootprint >= footprintEveryMs) {
             lastFootprint = t0;
             const wanted = processes.filter((p) => ["browser", "gpu", "renderer"].includes(p.kind));
@@ -104,7 +149,8 @@ export function startDesktopMemorySampler({ rootPid, everyMs = 500, footprintEve
     result() {
       return {
         method: `RSS (ps) of the browser process started by the runner and of every process under it, every ${everyMs} ms, bytes, keyed <kind>#<pid> (kind from Chrome's --type= switch)`
-          + (FOOTPRINT ? `; phys_footprint and phys_footprint_peak (footprint(1)) of the browser, GPU and renderer processes, every ${footprintEveryMs} ms — GPU memory a process owns counts in its footprint, not in its RSS` : ""),
+          + (FOOTPRINT ? `; phys_footprint and phys_footprint_peak (footprint(1)) of the browser, GPU and renderer processes, every ${footprintEveryMs} ms — GPU memory a process owns counts in its footprint, not in its RSS` : "")
+          + (WINDOWS ? "; on Windows: RSS = working set (Win32_Process.WorkingSetSize), privateByKind = private bytes (PrivatePageCount), gpuDedicatedByKind and gpuSharedByKind = the GPU Process Memory counters (Win32_PerfFormattedData_GPUPerformanceCounters_GPUProcessMemory), summed over the GPUs" : ""),
         rootPid, samples, footprint: FOOTPRINT ? footprintSamples : null,
       };
     },
@@ -118,6 +164,13 @@ export function peaks(result, wanted = null) {
   const pick = (list) => (wanted === null ? list : list.filter((s) => s.label === wanted));
   const rss = {};
   for (const s of pick(result.samples || [])) for (const [kind, bytes] of Object.entries(s.byKind || {})) rss[kind] = Math.max(rss[kind] || 0, bytes);
+  // Windows: private bytes and GPU memory, the same way.
+  const most = (key) => {
+    const out = {};
+    for (const s of pick(result.samples || [])) for (const [kind, bytes] of Object.entries(s[key] || {})) out[kind] = Math.max(out[kind] || 0, bytes);
+    return Object.keys(out).length ? out : undefined;
+  };
+  const windows = { privateBytes: most("privateByKind"), gpuDedicated: most("gpuDedicatedByKind"), gpuShared: most("gpuSharedByKind") };
   const footprint = {};
   const lifetimePeak = {};
   for (const s of pick(result.footprint || [])) {
@@ -127,5 +180,5 @@ export function peaks(result, wanted = null) {
       if (wanted === null) lifetimePeak[kind] = Math.max(lifetimePeak[kind] || 0, value.phys_footprint_peak || 0);
     }
   }
-  return wanted === null ? { rss, footprint, footprintLifetimePeak: lifetimePeak } : { rss, footprint };
+  return wanted === null ? { rss, footprint, footprintLifetimePeak: lifetimePeak, ...windows } : { rss, footprint, ...windows };
 }
