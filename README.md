@@ -14,7 +14,7 @@
 [![Documentação](https://img.shields.io/badge/docs-pt--BR-0ea5e9.svg)](#sumario)
 [![PRs](https://img.shields.io/badge/PRs-bem--vindos-22c55e.svg)](CONTRIBUTING.md)
 
-[Regra máxima](#regra-maxima) · [Um download serve todos](#um-download) · [Manifesto](#manifesto) · [Arquitetura](#arquitetura) · [Especificação](#especificacao) · [Modelos](#modelos) · [Números](#numeros) · [Blueprint](#blueprint) · [Riscos](#riscos) · [Roadmap](#roadmap) · [FAQ](#faq) · [Referências](#referencias)
+[Regra máxima](#regra-maxima) · [Um download serve todos](#um-download) · [A API do Google](#origem) · [Manifesto](#manifesto) · [Arquitetura](#arquitetura) · [Especificação](#especificacao) · [Modelos](#modelos) · [Números](#numeros) · [Blueprint](#blueprint) · [Riscos](#riscos) · [Roadmap](#roadmap) · [FAQ](#faq) · [Referências](#referencias)
 
 </div>
 
@@ -35,6 +35,40 @@
 >
 > - **Como:** antes de baixar, a biblioteca procura cada arquivo pela SHA-256 do catálogo na **Cross-Origin Storage** (`navigator.crossOriginStorage`), a API proposta para compartilhar arquivos grandes entre origens pelo hash; depois de baixar e conferir, grava lá. Os pesos lidos dali passam pela mesma conferência bloco a bloco que os da rede.
 > - **Hoje:** o cache HTTP e o armazenamento comum são particionados por site, para impedir rastreamento, e a Cross-Origin Storage ainda não foi lançada em navegador nenhum (protótipo no Chromium; polyfill em extensão para Chrome, Firefox e Safari; Transformers.js, WebLLM e wllama já a usam como opção) **[REPORTADO]**. Sem ela, a biblioteca segue com o armazenamento da própria origem, sem erro e sem espera. Atividade `A-11` do [roadmap](ROADMAP.md).
+
+<a id="origem"></a>
+
+> ## A Decisions API é do Google; este projeto a replica
+>
+> **A Decisions API é uma proposta do Google.** O time de IA embutida do Google Chrome (Chrome Built-in AI Team) a descreveu num [explainer público](https://github.com/explainers-by-googlers/decisions-api) e a está implementando no Chromium:
+> - no **Chrome Canary**, ela roda atrás da flag `chrome://flags/#decisions-api`, como prévia para desenvolvedores;
+> - o Chromium já liga o Laya como o backend `laya` da API;
+> - o próprio explainer avisa que a proposta ainda não foi aprovada para sair no Chrome.
+>
+> Fontes: o explainer e a revisão de código do Chromium, lidos em 2026-12-01 **[REPORTADO]**.
+>
+> **Quem fez a Decisions API**, segundo o histórico do explainer e os CLs integrados no Chromium até 2026-12-01 **[REPORTADO]**:
+> - **Mike Wasserman**: o explainer e a base da implementação, com a interface no Blink, o compilador do esquema e o backend do EmbeddingGemma;
+> - **Robbie McElrath**: a interface do `DecisionModel` no Chromium e o backend `laya`;
+> - **Jaewon Lee**: o backend do modelo de linguagem (Gemma 4), o gesto do usuário para baixar o modelo e a flag;
+> - **Mathieu Giroux-Huppe**: a ligação com o carregador de modelos;
+> - **Mustapha Jaber**: as métricas de uso;
+> - **Devin Cabillo**: os cenários de desempenho;
+> - **Thomas Steiner**: o explainer, com o nome da API e os links de *polyfill*.
+>
+> Os modelos são de outros autores:
+> - o **Laya**, da ConvAI Innovations ([`NandhaKishorM/laya`](https://github.com/NandhaKishorM/laya)), sobre o mmBERT, do CLSP da Universidade Johns Hopkins;
+> - o **TS-Ettin**, da typestrict.ai, sobre o Ettin, do mesmo CLSP.
+>
+> **Este projeto é de Frederico Kluser** ([LinkedIn](https://www.linkedin.com/in/frederico-kluser)). Ele replica a API do Google em código aberto, para qualquer navegador com WebGPU:
+> - **O objetivo** é incentivar a comunidade a adotar e testar a decisão no próprio aparelho, já na forma que a web deve ter.
+> - **A versão definitiva deve vir dos navegadores.** Onde a API nativa existir, a biblioteca a usa e vira um *polyfill* fino.
+> - **Por que o padrão do Google:** é a proposta mais relevante, e o Chromium deve ditar como essa tecnologia nova da web vai funcionar. Por isso a biblioteca reproduz o comportamento do Chromium, até nas mensagens de erro ([padrão de chamada](ROADMAP.md#padrao-chamada)).
+>
+> **O download compartilhado ainda é experimental**, e isso tira qualidade do que queríamos entregar:
+> - **a ideia** era guardar o modelo num armazenamento do navegador compartilhado entre os sites, para o pacote ser baixado uma vez só ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md));
+> - **o problema:** a Cross-Origin Storage, que permitiria isso, ainda não saiu em navegador nenhum;
+> - **o efeito:** sem ela, cada site baixa a própria cópia do modelo (644 MB do Laya multilíngue), e o projeto não funciona com a qualidade que queríamos.
 
 <a id="status"></a>
 
@@ -2673,11 +2707,11 @@ Os dois PDFs foram produzidos em datas próximas, mas não são idênticos. Esta
   author       = {Kl{\"u}ser, Frederico},
   year         = {2026},
   howpublished = {\url{https://github.com/frederico-kluser/som-webcore}},
-  note         = {v0.1.0, prova de conceito}
+  note         = {v0.2.0, alpha}
 }
 ```
 
-**Agradecimentos.** À pesquisa original compilada nos dois PDFs; às equipes do ModernBERT, Ettin, Laya, Liquid AI e Von por abrirem modelos e documentação; aos projetos wgpu, Dawn, Naga, llama.cpp, ONNX Runtime, Burn, fusor-ai, Pooled.run e ruNNtime pelas técnicas e correções que tornaram este blueprint possível; e a todos que testarem os números em hardware real.
+**Agradecimentos.** Ao time de IA embutida do Google Chrome, pela Decisions API e pelo backend `laya` ([quem fez](#origem)); à pesquisa original compilada nos dois PDFs; às equipes do ModernBERT, Ettin, Laya, Liquid AI e Von por abrirem modelos e documentação; aos projetos wgpu, Dawn, Naga, llama.cpp, ONNX Runtime, Burn, fusor-ai, Pooled.run e ruNNtime pelas técnicas e correções que tornaram este blueprint possível; e a todos que testarem os números em hardware real.
 
 **Disclaimer.** Este projeto não é afiliado à TypeSafe AI, Liquid AI, LightOn, JHU CLSP, ConvAI Innovations, Hugging Face, Google, Apple, Mozilla ou Microsoft. Nomes de produtos pertencem aos seus donos. Nada aqui é aconselhamento jurídico; verifique as licenças dos modelos antes de usar.
 
