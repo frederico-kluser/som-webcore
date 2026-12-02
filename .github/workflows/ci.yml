@@ -181,7 +181,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          fetch-depth: 25
+          fetch-depth: 0
 
       - name: Documentation contract
         run: python3 scripts/check-docs.py
@@ -190,9 +190,12 @@ jobs:
         run: |
           python3 tools/fetch_model.py --check
 
-      - name: Conventional commits (last 25)
+      - name: Conventional commits (the pull request's commits)
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           python3 - <<'PY'
+          import os
           import re
           import subprocess
           import sys
@@ -202,8 +205,15 @@ jobs:
               r"(\([^)]*\))?!?: .+"
           )
           skip = re.compile(r'^(Merge |Revert "|Reapply "|Initial commit$|fixup!|squash!)')
+          base = os.environ.get("BASE_REF", "").strip()
+          if base:
+              # No CI de um PR, valida os commits que o PR introduz (o histórico já integrado em
+              # main não pode ser reescrito; um título antigo longo não deve bloquear PRs novos).
+              args = ["git", "log", "--pretty=tformat:%s", "--no-merges", f"origin/{base}..HEAD"]
+          else:
+              args = ["git", "log", "--pretty=tformat:%s", "-n", "25", "HEAD"]
           out = subprocess.run(
-              ["git", "log", "--pretty=tformat:%s", "-n", "25", "HEAD"],
+              args,
               capture_output=True,
               text=True,
               check=False,
