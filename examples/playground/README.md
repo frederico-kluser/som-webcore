@@ -1,4 +1,4 @@
-# Demo local — `examples/playground/` (`R-05`, `R-06`)
+# Demo local — o playground da Decisions API (`R-05`, `R-06`, `R-07`)
 
 A demo do projeto que sobe com **um comando** e abre no computador e no celular:
 `npm run playground`, na raiz do repositório. Ela mostra o endereço e um **QR code** no
@@ -12,6 +12,13 @@ a sua animação, com a porcentagem, os bytes, a velocidade e o tempo restante v
 `downloadProgress()`/`watchDownloadProgress()` da `R-04` — nada estimado pela página. O
 leitor de tela é avisado por `aria-live` sem inundação, `prefers-reduced-motion` desliga o
 movimento, e recarregar a página no meio do download retoma do que já está guardado.
+
+A `R-07` transforma a página no **playground da Decisions API**: um editor de perguntas
+(`boolean`, `choice` e `score`) com as validações da API na tela e exemplos prontos em pt-BR e em
+inglês, a decisão de um texto com as barras de probabilidade, o `label`, a `confidence`, o
+`score`, o tempo e o diagnóstico do motor, o histórico da sessão, e o exportar/importar e o link
+do esquema — tudo no aparelho, sem servidor de decisão (o servidor da demo só serve o modelo, a
+página e as APIs de sessão).
 
 ```text
 npm ci                      # na raiz (instala também o playground, que é um workspace)
@@ -38,8 +45,9 @@ cada arquivo por SHA-256; o navegador confere de novo, arquivo a arquivo e bloco
 
 A página mostra os dois endereços, o mesmo QR code, o estado do modelo (`availability()`:
 `unavailable`, `downloadable`, `downloading` ou `available`), o botão que pede o gesto do
-download e uma decisão de exemplo, com as probabilidades e o tempo. O código da página usa
-só a Decisions API: onde o navegador tem o `DecisionModel` nativo, é ele que roda.
+download, o **editor de perguntas** e a **decisão** do texto com as probabilidades, a confiança,
+o `score`, o tempo e o diagnóstico. O código de decisão da página usa só a Decisions API: onde
+o navegador tem o `DecisionModel` nativo, é ele que roda.
 
 ## Os estados do download (R-06)
 
@@ -72,6 +80,61 @@ não da thread principal — a página não precisa de biblioteca de animação)
 - **Para ver as animações com calma:** `npm run playground -- --model-seconds 30` serve o
   modelo espalhado por ~30 s (padrão: sem limite, na velocidade do disco/servidor). No modelo de
   produto (678 MB), 30 s dá ~22 MB/s; no sintético, ~65 kB/s.
+
+## O playground (R-07)
+
+O cartão **Perguntas** é um editor do esquema da Decisions API, e o cartão **Texto** decide a
+mensagem com esse esquema. Tudo o que a página mostra vem da API ou do motor; a página só formata.
+
+### O editor de perguntas
+
+- **Os três tipos da API.** `boolean` (sem opções: as respostas são `"true"` e `"false"`, como no
+  Chrome), `choice` (2 a 26 opções) e `score` (2 a 11 níveis **explícitos**; a escala padrão
+  `"1"`–`"5"` saiu com a `A-12`). Cada opção tem `label` e `description` (opcional).
+- **Adicionar, remover e reordenar** perguntas e opções, com botões de verdade (⇅, ×), todos
+  operáveis pelo teclado.
+- **As validações da API na tela, com as mensagens reais.** A linha de validação chama
+  `DecisionModel.availability()` com o esquema sendo editado a cada 250 ms (debounce) — a mesma
+  `ValidateQuestions` do Chrome — e mostra a mensagem tal como a biblioteca a devolve, com o
+  prefixo `Failed to execute 'availability' on 'DecisionModel': …`: até 16 perguntas, `id` e
+  `prompt` não vazios, `id` único, `label` não vazio e único na pergunta, `choice` 2–26, `score`
+  2–11. Nada é reimplementado: a última palavra é da API, e o `create()` valida de novo.
+- **Um limite do modelo, dito na tela.** A API aceita `choice` com até 26 opções, mas o **Laya
+  pontua até 16 opções por pergunta**; acima disso o `create()` recusa com `NotSupportedError`
+  (o erro é da biblioteca, não inventado pela página).
+- **Exemplos prontos em pt-BR e em inglês**, os quatro temas da `C-09` (atendimento, saúde,
+  comércio e mensagens informais) nas duas línguas; cada exemplo preenche o esquema, o texto e
+  os idiomas de `expectedInputs`. O padrão, "Atendimento", traz a pergunta `refund` da `R-05`.
+
+### O resultado e o diagnóstico
+
+- **Por pergunta:** as barras de probabilidade de cada opção, a opção escolhida (`label`) e a
+  `confidence` (a probabilidade dela), com os números que a API devolveu.
+- **O `score`** das perguntas de pontuação: Σ i·pᵢ sobre as posições **em base 0** (RFC-0003), com
+  os rótulos só de exibição — é o que o Chrome 160 devolve.
+- **O tempo da decisão**, medido com `performance.now()` em volta do `decide()`.
+- **O diagnóstico**, fora da Decisions API: `availability()`, o modelo e a variante do catálogo
+  (`laya-multilingual/original`, `laya-synthetic/f16`), o SHA-256 dos pesos, **onde o motor rodou**
+  (`defaultBackend.diagnostics().where`: `worker` do motor ou a `página`), a faixa do aparelho e a
+  regra que a decidiu, os degraus fora do núcleo e o adaptador de GPU quando a página o vê. Num
+  navegador com o `DecisionModel` nativo, a página diz que é a API nativa em vez de inventar.
+
+### Histórico, exportar, importar e o link
+
+- **Histórico da sessão:** cada decisão do playground, com o texto, o tempo e as respostas; só na
+  aba, sem armazenamento nem rede.
+- **Exportar** preenche um JSON com o documento: `schemaVersion`, `name`, `expectedInputs`,
+  `questions`, `input` e as `results` da sessão. Sem chaves internas do editor; descrições vazias
+  ficam de fora.
+- **Importar** lê o JSON do campo, confere a forma e **valida o esquema pela API** antes de aplicar;
+  um esquema inválido é recusado com a mensagem da API (+ a solução, no caso de JSON quebrado).
+  Exportar → importar → exportar dá exatamente o mesmo texto.
+- **Copiar link do esquema** põe o documento (esquema e texto, sem os resultados) no `#` da própria
+  página (`#s=…`) e copia a URL: abrir o link restaura o esquema e o texto e já se pode decidir. O
+  link é local (não há servidor de esquema) e pode ficar longo com muitas perguntas.
+
+O playground também é acessível: os campos têm rótulo, as validações são uma região `role="status"`
+`aria-live="polite"`, os botões são `<button>` de verdade e o foco é visível.
 
 ## O computador
 
@@ -167,13 +230,16 @@ npm run playground -- [opções]
 ## Testes e evidências
 
 - `npm test` na raiz roda também os testes de `examples/playground/`: o QR code (matriz,
-  terminal e SVG) e os números do download (`format.test.js`: bytes, velocidade, tempo restante,
-  porcentagem e os anúncios do `aria-live`, sem inundação).
+  terminal e SVG), os números do download e do resultado (`format.test.js`: bytes, velocidade,
+  tempo restante, porcentagem, anúncios do `aria-live`, probabilidade, `score` e tempo) e o
+  esquema do playground (`schema.test.js`: os 8 exemplos pt-BR/inglês passam na validação da
+  biblioteca, a ida e volta do JSON é fiel, o link volta igual e as mensagens mostradas são
+  exatamente as da API, com o prefixo do Chrome).
 - `npm run test:e2e --workspace som-webcore-playground` (ou
   `node examples/playground/test/local.mjs`) sobe o servidor com a CA e o modelo sintético,
-  abre a página no Chrome pelo protocolo de depuração e confere **71 coisas**: as da `R-05`
+  abre a página no Chrome pelo protocolo de depuração e confere **105 coisas**: as da `R-05`
   (QR no terminal e na página, HTTPS na rede, modelo do cache servido sem rede, motor no worker
-  da biblioteca, CSP sem violação, decisão com rótulos e confiança) e as da `R-06`:
+  da biblioteca, CSP sem violação, decisão com rótulos e confiança), as da `R-06`:
   - o download é servido ao longo de ~4 s (`--seconds`) e passa por `downloadable`,
     `downloading` e `available`, cada estado com o seu componente e a sua animação;
   - a porcentagem, os bytes, a velocidade e o tempo restante na tela são os de
@@ -185,9 +251,21 @@ npm run playground -- [opções]
   - recarregar no meio do download devolve `downloadable` com o aviso de retomada; o clique
     seguinte retoma dos bytes guardados, e os arquivos já guardados não são pedidos de novo;
   - o estado `unavailable` é aberto com a WebGPU escondida da página e dos workers, e mostra o
-    motivo e o que fazer.
+    motivo e o que fazer;
+  e as da `R-07`, na mesma página e sem baixar o modelo de novo:
+  - o editor abre com o exemplo de atendimento (pt-BR, 3 perguntas, os três tipos); os exemplos
+    em inglês e em pt-BR preenchem o editor;
+  - as validações visíveis são as da API, com o prefixo e o texto do Chrome: `id` repetido,
+    `prompt` vazio, `choice` com 1 opção, `score` com 1 nível e o limite de 16 perguntas na
+    importação;
+  - um esquema montado pelo editor (pergunta nova, opção nova com descrição e uma reordenação)
+    decide: uma decisão por pergunta, probabilidades somando 1, `label`/`confidence` coerentes e
+    `score` = Σ i·pᵢ em base 0; as barras, o `score`, o tempo e o diagnóstico (motor, modelo,
+    variante, faixa, GPU) aparecem na tela com os números do resultado;
+  - exportar → importar → exportar dá o mesmo JSON, a importação valida pela API (e recusa JSON
+    inválido com a solução), e abrir o link `#s=…` numa página nova restaura o esquema e decide.
   `--model real` usa o modelo de produto (678 MB; a retomada pula as partes de 128 MB já
-  gravadas — 72 verificações) e `--result <nome>` grava o JSON em `bench/results/`.
+  gravadas — 106 verificações) e `--result <nome>` grava o JSON em `bench/results/`.
 - As evidências da `R-05` estão em
   [`bench/results/2026-12-01-playground-chrome-canary-laya-multilingue.json`](../../bench/results/2026-12-01-playground-chrome-canary-laya-multilingue.json)
   (Chrome 160 no computador, GPU Intel, modelo de produto: download do cache local em
@@ -203,17 +281,29 @@ npm run playground -- [opções]
   a velocidade e o tempo restante legíveis; o download é interrompido a 26% e o clique seguinte
   retoma dos 181 MB já guardados, sem baixar de novo os arquivos pequenos nem a parte de 128 MB
   já gravada).
+- As evidências da `R-07` estão em
+  [`bench/results/2026-12-01-playground-r07-chrome-canary-laya-sintetico.json`](../../bench/results/2026-12-01-playground-r07-chrome-canary-laya-sintetico.json)
+  (o mesmo caminho da CI: as 34 verificações do playground, o esquema montado pelo editor, o
+  `score` calculado a partir das probabilidades, as mensagens reais da API e a ida e volta do
+  JSON) e
+  [`bench/results/2026-12-01-playground-r07-chrome-canary-laya-multilingue.json`](../../bench/results/2026-12-01-playground-r07-chrome-canary-laya-multilingue.json)
+  (modelo de produto: o mesmo roteiro, com o diagnóstico completo, incluindo a GPU do aparelho).
 
-## Estrutura (pronta para a `R-07`)
+## Estrutura
 
 ```text
 examples/playground/
 ├── index.html            a página (Vite + React)
 ├── vite.config.mjs       o build e o transformador; o servidor de dev é o serve.mjs
 ├── src/
-│   ├── App.jsx           o layout: endereços, QR, modelo e a decisão de exemplo
-│   ├── decision.js       o estado de availability()/create()/decide() e o progresso da R-04
+│   ├── App.jsx           o layout: endereços, QR, modelo, o playground e o histórico
+│   ├── decision.js       availability()/create()/decide(), o progresso da R-04
 │   │                     (downloadProgress() ao abrir e watchDownloadProgress() durante)
+│   │                     e o diagnóstico da decisão (R-07)
+│   ├── schema.js         os exemplos pt-BR/inglês, o documento JSON, o link e a validação
+│   │                     feita pela própria API (R-07)
+│   ├── QuestionEditor.jsx o editor de perguntas boolean, choice e score (R-07)
+│   ├── JsonTools.jsx     exportar, importar e o link do esquema (R-07)
 │   ├── download/         um componente por estado de availability() (R-06)
 │   │   ├── DownloadStatus.jsx    escolhe o componente do estado atual
 │   │   ├── UnavailableState.jsx  o motivo e o que fazer
@@ -222,8 +312,9 @@ examples/playground/
 │   │   ├── AvailableState.jsx    o modelo pronto
 │   │   ├── CheckingState.jsx     a página ainda perguntando
 │   │   └── ErrorState.jsx        a falha da própria página
-│   ├── format.js         os números do download em pt-BR e os anúncios do aria-live
-│   ├── Result.jsx        as respostas — a R-07 troca pelo playground (editor de perguntas)
+│   ├── format.js         os números do download e do resultado em pt-BR e os anúncios do aria-live
+│   ├── Result.jsx        as respostas, o score e o diagnóstico (R-07)
+│   ├── History.jsx       as decisões da sessão (R-07)
 │   ├── api.js            /api/session, /api/reload e o diagnóstico do gpu
 │   └── style.css         o visual sóbrio do site de demonstração do projeto
 ├── scripts/
@@ -235,6 +326,7 @@ examples/playground/
 ├── public/favicon.svg
 └── test/
     ├── format.test.js    os números e os anúncios (npm test)
+    ├── schema.test.js    o esquema: exemplos, ida e volta do JSON e as mensagens da API (npm test)
     ├── qr.test.js        o QR code (npm test)
     └── local.mjs         o teste E2E no Chrome (npm run test:e2e)
 ```
@@ -256,5 +348,9 @@ examples/playground/
   sem abrir conexão nenhuma.
 - Nenhum certificado ou chave entra no git: a CA e o certificado do servidor vivem em
   `~/.som-webcore/ca`; o teste E2E usa um diretório temporário.
+- O playground não tem servidor próprio: o esquema, o JSON exportado, o histórico da sessão e o
+  link `#s=…` ficam na aba (o link guarda o documento no `#` da URL e pode ficar longo com muitas
+  perguntas). O servidor da demo só publica a página, o catálogo e o modelo do cache; nenhuma
+  requisição leva o texto ou as perguntas para fora da máquina.
 - O emulador mede o Chrome para Android de verdade, mas **não** a latência de um celular: o
   processador é x86 e a GPU é a do computador (`bench/spike-mobile/EMULADOR.md`).
