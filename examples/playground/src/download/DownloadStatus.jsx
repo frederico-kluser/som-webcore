@@ -16,17 +16,18 @@ import UnavailableState from './UnavailableState.jsx';
  *   progress: any,
  *   resume: boolean,
  *   session: any,
+ *   canDecide: boolean,
  *   onStart: () => void,
  * }} props
  */
-export default function DownloadStatus({ phase, state, reason, progress, resume, session, onStart }) {
+export default function DownloadStatus({ phase, state, reason, progress, resume, session, canDecide, onStart }) {
   const model = session?.model ?? null;
   if (phase === 'checking') return <CheckingState />;
   if (phase === 'unavailable') return <UnavailableState reason={reason} />;
   if (phase === 'downloadable') return <DownloadableState model={model} resume={resume} onStart={onStart} />;
   if (phase === 'downloading') return <DownloadingState progress={progress} />;
   if (phase === 'available' || phase === 'deciding' || phase === 'decided') {
-    return <AvailableState model={model} deciding={phase === 'deciding'} onDecide={onStart} />;
+    return <AvailableState model={model} deciding={phase === 'deciding'} canDecide={canDecide} onDecide={onStart} />;
   }
   return <ErrorState text={state.text || 'Erro desconhecido.'} />;
 }

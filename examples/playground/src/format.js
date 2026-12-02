@@ -87,6 +87,40 @@ export function progressValueText(progress) {
 }
 
 /**
+ * A probability of a decision, as the playground writes it: `51,2%`, `0,2%` (one decimal, pt-BR).
+ * The value is the one the Decisions API returned — nothing here rounds it for a chart.
+ * @param {unknown} probability
+ * @returns {string}
+ */
+export function formatProbability(probability) {
+  const n = Number(probability);
+  if (!Number.isFinite(n)) return '—';
+  return `${decimal(Math.min(1, Math.max(0, n)) * 100, 1)}%`;
+}
+
+/**
+ * The `score` of a score question (RFC-0003): Σ i·pᵢ over the 0-based option positions, `0` to
+ * `N − 1`. Two decimals, pt-BR. @param {unknown} score
+ * @returns {string}
+ */
+export function formatScore(score) {
+  const n = Number(score);
+  if (!Number.isFinite(n)) return '—';
+  return decimal(n, 2);
+}
+
+/**
+ * The decision time, as the result card writes it: `1.321 ms` (integer milliseconds, pt-BR).
+ * @param {unknown} ms
+ * @returns {string}
+ */
+export function formatMs(ms) {
+  const n = Number(ms);
+  if (!Number.isFinite(n) || n < 0) return '—';
+  return `${decimal(Math.round(n), 0)} ms`;
+}
+
+/**
  * The polite announcement for a new snapshot (aria-live), or null when nothing should be said. It
  * speaks on the change of state and once per 10% — a 644 MB download would otherwise flood the
  * screen reader with a message every 250 ms.
