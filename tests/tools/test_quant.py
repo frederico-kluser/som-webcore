@@ -25,6 +25,8 @@ CALIBRATION = ROOT / "tools" / "quant" / "calibration.json"
 CORPUS = ROOT / "tests" / "fixtures" / "corpus" / "corpus.json"
 DECISIONS = ROOT / "tools" / "eval-ptbr" / "decisions"
 QUESTIONS = ROOT / "tools" / "eval-ptbr" / "questions.json"
+EN_DECISIONS = ROOT / "tools" / "eval-en" / "decisions"
+EN_QUESTIONS = ROOT / "tools" / "eval-en" / "questions.json"
 
 
 class CalibrationSeparation(unittest.TestCase):
@@ -34,21 +36,25 @@ class CalibrationSeparation(unittest.TestCase):
         self.calibration = json.loads(CALIBRATION.read_text(encoding="utf-8"))["requests"]
         corpus = json.loads(CORPUS.read_text(encoding="utf-8"))["requests"]
         self.corpus = [r["input"] for r in corpus] + [r["question"]["prompt"] for r in corpus]
-        questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))["questions"]
-        self.c09 = [q["prompt"] for q in questions.values()]
-        for path in sorted(DECISIONS.glob("*.json")):
-            data = json.loads(path.read_text(encoding="utf-8"))
-            self.c09 += [item["input"] for item in data["items"]]
+        self.evaluation = []
+        for questions_path, decisions in ((QUESTIONS, DECISIONS), (EN_QUESTIONS, EN_DECISIONS)):
+            if not questions_path.exists():
+                continue  # o inglês chegou depois (R-08); o teste vale para os conjuntos que existirem
+            questions = json.loads(questions_path.read_text(encoding="utf-8"))["questions"]
+            self.evaluation += [q["prompt"] for q in questions.values()]
+            for path in sorted(decisions.glob("*.json")):
+                data = json.loads(path.read_text(encoding="utf-8"))
+                self.evaluation += [item["input"] for item in data["items"]]
 
     def test_no_calibration_text_is_an_evaluation_text(self):
         corpus = set(self.corpus)
-        c09 = set(self.c09)
+        evaluation = set(self.evaluation)
         for request in self.calibration:
             with self.subTest(request=request["id"]):
                 self.assertNotIn(request["input"], corpus)
-                self.assertNotIn(request["input"], c09)
+                self.assertNotIn(request["input"], evaluation)
                 self.assertNotIn(request["question"]["prompt"], corpus)
-                self.assertNotIn(request["question"]["prompt"], c09)
+                self.assertNotIn(request["question"]["prompt"], evaluation)
 
     def test_the_set_is_big_enough_to_fit_a_hessian(self):
         # A maior matriz do encoder tem 1.152 colunas de entrada; o conjunto tem mais de mil palavras

@@ -3,10 +3,11 @@
 
 Compara, com o MESMO enquadramento do oráculo (`tools/reference/laya.py`), as probabilidades de cada
 candidata contra as do F16 publicado (`tests/fixtures/laya-multilingual/reference.json`), nas 338
-requisições válidas do corpus dourado, e mede acurácia e ECE no conjunto da C-09
-(`tools/eval-ptbr/evaluate.py`). O caminho é o do relatório do Laya, seção 7: carregar o F16, quantizar e
-desarredondar os tensores para F32 e rodar o caminho F16 do modelo. A fidelidade da simulação é provada
-pela candidata (a): a 1 thread, ela reproduz o oráculo bit a bit; a 8 threads, o piso fica em ~1e-6.
+requisições válidas do corpus dourado, e mede acurácia e ECE nos conjuntos de avaliação: a C-09
+(`tools/eval-ptbr/`) e, quando ele existe no ramo, o inglês da R-08 (`tools/eval-en/`). O caminho é o do
+relatório do Laya, seção 7: carregar o F16, quantizar e desarredondar os tensores para F32 e rodar o
+caminho F16 do modelo. A fidelidade da simulação é provada pela candidata (a): a 1 thread, ela reproduz o
+oráculo bit a bit; a 8 threads, o piso de medição fica em ~2e-5.
 
     .venv/Scripts/python.exe -I tools/quant/simulate.py                     # todas as candidatas, corpus inteiro
     .venv/Scripts/python.exe -I tools/quant/simulate.py --limit 12 --candidates a,b   # uma olhada rápida
@@ -55,6 +56,7 @@ FIXTURE = ROOT / "tests" / "fixtures" / "laya-multilingual" / "reference.json"
 CALIBRATION = ROOT / "tools" / "quant" / "calibration.json"
 Q8_PARITY = ROOT / "bench" / "results" / "2026-12-01-laya-multilingue-q8-paridade-dawn-rtx-4070.json"
 C09_RESULTS = ROOT / "tools" / "eval-ptbr" / "results" / "laya-multilingual.json"
+EN_RESULTS = ROOT / "tools" / "eval-en" / "results" / "laya-multilingual.json"
 RESULTS = ROOT / "bench" / "results"
 MODEL = "laya-multilingual"
 BLOCK = 32          # o bloco do formato q8 do motor (e de b, d, e, ep)
@@ -90,6 +92,29 @@ _CKPT = None
 _F16_CATALOG = None
 
 
+def english_evaluation():
+    """O conjunto da R-08 (`tools/eval-en/`), quando ele existe neste ramo; o mesmo `core` do pt-BR."""
+    import importlib.util
+
+    path = ROOT / "tools" / "eval-en" / "evaluate.py"
+    if not path.exists():
+        return None
+    spec = importlib.util.spec_from_file_location("evaluate_en", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["evaluate_en"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def evaluation_sets() -> list[tuple[str, object]]:
+    """Os conjuntos de avaliação medidos: a `C-09` (pt-BR) e, depois da R-08, o inglês."""
+    sets = [("pt-BR", c09)]
+    english = english_evaluation()
+    if english is not None:
+        sets.append(("en", english))
+    return sets
+
+
 # ----------------------------------------------------------------------------- dados do projeto
 def load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
@@ -116,10 +141,10 @@ def corpus_items(tk, max_seq_len: int) -> list[dict]:
     return out
 
 
-def c09_items(tk, max_seq_len: int) -> list[dict]:
-    """Os itens da avaliação em pt-BR (C-09), enquadrados como tools/eval-ptbr/evaluate.py os enquadra."""
+def eval_items(module, tk, max_seq_len: int) -> list[dict]:
+    """Os itens de um conjunto de avaliação (C-09 ou R-08), enquadrados como as ferramentas os enquadram."""
     out = []
-    for item in c09.items():
+    for item in module.items():
         question = item["question"]
         prefix, positions = ref.build_prefix(tk, question, max_seq_len)
         ids, truncated = ref.build_sequence(tk, prefix, item["input"], max_seq_len)
@@ -257,8 +282,8 @@ def corpus_metrics(predictions: list[dict]) -> tuple[dict, list[dict]]:
     return summary, rows
 
 
-def c09_metrics(predictions: list[dict], items: list[dict]) -> dict:
-    """Acurácia e ECE no conjunto da C-09, pela própria avaliação (bootstrap, ECE, validação cruzada)."""
+def eval_metrics(module, predictions: list[dict], items: list[dict]) -> dict:
+    """Acurácia e ECE num conjunto de avaliação, pela própria avaliação (bootstrap, ECE, validação cruzada)."""
     run = {
         "model": MODEL, "revision": ckpt().provenance.get("revision", ""),
         "weightsSha256": ckpt().provenance.get("weightsSha256", ""),
@@ -268,8 +293,9 @@ def c09_metrics(predictions: list[dict], items: list[dict]) -> dict:
                   "truncated": pred["truncated"], "qtype": item["qtype"], "logits": pred["logits"]}
                  for item, pred in zip(items, predictions)],
     }
-    result = c09.evaluate(c09.items(), run)
-    return {"items": len(c09.items()), "reviewed": result["reviewed"], "ambiguous": result["ambiguous"],
+    dataset = module.items()
+    result = module.evaluate(dataset, run)
+    return {"items": len(dataset), "reviewed": result["reviewed"], "ambiguous": result["ambiguous"],
             "truncated": result["truncated"], "published": result["published"],
             "crossValidated": result["crossValidated"], "byType": result["byType"],
             "score": result.get("score")}
@@ -498,13 +524,15 @@ def validation(state, args, candidates: dict) -> dict:
         if "b" in candidates:
             out["q8EngineC04"]["simulatedMaxDp"] = candidates["b"]["corpus"]["dp"]["max"]
             out["q8EngineC04"]["difference"] = abs(record["summary"]["maxDp"] - candidates["b"]["corpus"]["dp"]["max"])
-    if C09_RESULTS.exists() and "a" in candidates:
-        record = load_json(C09_RESULTS)["metrics"]["published"]
-        ours = candidates["a"]["evalPtbr"]["published"]
-        out["c09Baseline"] = {"source": C09_RESULTS.relative_to(ROOT).as_posix(),
-                              "recordedAccuracy": record["accuracy"], "simulatedAccuracy": ours["accuracy"],
-                              "recordedEce": record["ece"], "simulatedEce": ours["ece"],
-                              "note": "o F16 simulado tem de repetir a avaliação gravada da C-09"}
+    for name, source, recorded in (("pt-BR", C09_RESULTS, "C-09"), ("en", EN_RESULTS, "R-08")):
+        if not source.exists() or "a" not in candidates or name not in candidates["a"].get("eval", {}):
+            continue
+        record = load_json(source)["metrics"]["published"]
+        ours = candidates["a"]["eval"][name]["published"]
+        out[f"evalBaseline:{name}"] = {"source": source.relative_to(ROOT).as_posix(),
+                                       "recordedAccuracy": record["accuracy"], "simulatedAccuracy": ours["accuracy"],
+                                       "recordedEce": record["ece"], "simulatedEce": ours["ece"],
+                                       "note": f"o F16 simulado tem de repetir a avaliação gravada ({recorded})"}
     return out
 
 
@@ -517,11 +545,14 @@ def run(args) -> dict:
     tk = tokenizer()
     max_seq_len = ckpt().max_seq_len
     corpus = corpus_items(tk, max_seq_len)
-    evaluation = c09_items(tk, max_seq_len)
+    evaluations = [{"name": name, "module": module, "items": eval_items(module, tk, max_seq_len)}
+                   for name, module in evaluation_sets()]
     calibration = calibration_items(tk, max_seq_len)
     if args.limit:
         corpus = corpus[: args.limit]
-    print(f"corpus: {len(corpus)} requisições · C-09: {len(evaluation)} itens · calibração: {len(calibration)} "
+    print(f"corpus: {len(corpus)} requisições · "
+          + " · ".join(f"{e['name']}: {len(e['items'])} itens" for e in evaluations)
+          + f" · calibração: {len(calibration)} "
           f"requisições ({sum(len(i['ids']) for i in calibration)} tokens)", file=sys.stderr)
 
     state = f16_state()
@@ -546,14 +577,17 @@ def run(args) -> dict:
         loading = time.time() - started
         predictions = predict(modules, corpus, f"{key} corpus")
         summary, rows = corpus_metrics(predictions)
+        evaluation_metrics = {}
+        seconds_eval = 0.0
         if args.limit:
-            evaluation_metrics = {"skipped": "modo rápido (--limit)"}
-            seconds_eval = 0.0
+            evaluation_metrics = {name: {"skipped": "modo rápido (--limit)"} for name, _ in evaluation_sets()}
         else:
-            started_eval = time.time()
-            eval_predictions = predict(modules, evaluation, f"{key} C-09")
-            evaluation_metrics = c09_metrics(eval_predictions, evaluation)
-            seconds_eval = time.time() - started_eval
+            for evaluation in evaluations:
+                started_eval = time.time()
+                eval_predictions = predict(modules, evaluation["items"], f"{key} {evaluation['name']}")
+                evaluation_metrics[evaluation["name"]] = eval_metrics(evaluation["module"], eval_predictions,
+                                                                      evaluation["items"])
+                seconds_eval += time.time() - started_eval
         del modules
         size = sizes[key]
         budget = {"within": summary["dp"]["max"] <= BUDGET["dpMax"]
@@ -568,16 +602,18 @@ def run(args) -> dict:
         results[key] = {"label": CANDIDATES[key]["label"], "about": CANDIDATES[key]["about"],
                         "policy": {group: CANDIDATES[key][group] for group in ("emb", "attn", "mlp")},
                         "artifact": artifact, "gpu": {}, "corpus": summary, "corpusPerRequest": rows,
-                        "evalPtbr": evaluation_metrics, "budget": budget,
+                        "eval": evaluation_metrics, "budget": budget,
                         "seconds": {"load": round(loading, 1), "corpus": round(time.time() - started - loading, 1),
-                                    "evalPtbr": round(seconds_eval, 1),
+                                    "eval": round(seconds_eval, 1),
                                     "total": round(time.time() - started, 1)},
                         "quantization": meta}
+        pt = evaluation_metrics.get("pt-BR", {}).get("published", {})
+        en = evaluation_metrics.get("en", {}).get("published", {})
         print(f"  Δp mediana {summary['dp']['median']:.4g} · p99 {summary['dp']['p99']:.4g} · "
               f"máx {summary['dp']['max']:.4g} · top-1 (margem ≥ 0,01) {summary['top1Clear']}/{summary['clear']} "
               f"({100 * (summary['top1ClearFraction'] or 0):.2f}%) · "
-              f"acurácia {evaluation_metrics.get('published', {}).get('accuracy', float('nan')):.3f} · "
-              f"ECE {evaluation_metrics.get('published', {}).get('ece', float('nan')):.3f} · "
+              f"pt-BR {pt.get('accuracy', float('nan')):.3f}/{pt.get('ece', float('nan')):.3f} · "
+              f"inglês {en.get('accuracy', float('nan')):.3f}/{en.get('ece', float('nan')):.3f} · "
               f"dentro do orçamento: {budget['within']}", file=sys.stderr)
 
     result = {"kind": "laya-quantizacao", "schemaVersion": 1, "date": args.date,
@@ -585,11 +621,17 @@ def run(args) -> dict:
               "weightsSha256": ckpt().provenance.get("weightsSha256", ""),
               "corpus": CORPUS.relative_to(ROOT).as_posix(), "reference": FIXTURE.relative_to(ROOT).as_posix(),
               "corpusRequests": len(corpus), "nearTieMargin": NEAR_TIE, "budget": BUDGET,
+              "evaluations": [{"name": evaluation["name"], "items": len(evaluation["items"]),
+                               "activity": "C-09" if evaluation["name"] == "pt-BR" else "R-08",
+                               "directory": (ROOT / "tools" / ("eval-en" if evaluation["name"] == "en" else "eval-ptbr"))
+                               .relative_to(ROOT).as_posix()} for evaluation in evaluations],
               "calibration": {"file": CALIBRATION.relative_to(ROOT).as_posix(),
                               "requests": len(calibration),
                               "tokens": sum(len(item["ids"]) for item in calibration),
-                              "heldOut": ["tests/fixtures/corpus/corpus.json", "tools/eval-ptbr/decisions/"],
-                              "method": "Gram das ativações de cada matriz do encoder no modelo F16; GPTQ sem realimentação entre camadas"},
+                              "heldOut": ["tests/fixtures/corpus/corpus.json", "tools/eval-ptbr/decisions/",
+                                          "tools/eval-en/decisions/"],
+                              "method": "Gram das ativações de cada matriz do encoder no modelo F16; "
+                                        "GPTQ sem realimentação entre camadas"},
               "candidates": results, "verdict": {key: results[key]["budget"]["within"] for key in args.candidates}}
     if not args.limit:
         result["validation"] = validation(state, args, results)

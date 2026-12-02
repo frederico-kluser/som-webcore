@@ -1,10 +1,11 @@
 # Quantização do Laya — a análise da `R-02`
 
 As ferramentas da análise de qual versão do **Laya multilíngue** o aparelho baixa e roda: a comparação
-de variantes quantizadas contra o oráculo F16, no corpus dourado (338 requisições) e no conjunto da
-`C-09`. O relatório é [`docs/reports/laya-quantizado.md`](../../docs/reports/laya-quantizado.md) e a
-decisão, uma ADR em [`docs/adr/`](../../docs/adr/). Os resultados brutos ficam em
-[`bench/results/`](../../bench/results/), em JSON.
+de variantes quantizadas contra o oráculo F16, no corpus dourado (338 requisições) e nos conjuntos de
+avaliação — a `C-09` em pt-BR (`tools/eval-ptbr/`) e o inglês da `R-08` (`tools/eval-en/`). O relatório
+é [`docs/reports/laya-quantizado.md`](../../docs/reports/laya-quantizado.md) e a decisão, uma ADR em
+[`docs/adr/`](../../docs/adr/). Os resultados brutos ficam em [`bench/results/`](../../bench/results/),
+em JSON.
 
 Aqui não se escreve peso em disco e não se mexe no oráculo (`tools/reference/`): carrega-se o F16 do
 cache, quantiza-se e desarredonda-se cada tensor para F32 e roda-se o mesmo grafo e o mesmo enquadramento
@@ -28,7 +29,8 @@ node tools/quant/residency.mjs --config <cache>/.../multilingual/encoder/config.
 
 O resultado vai para `bench/results/<data>-laya-r02-quantizacao.json`: por candidata, a política de
 quantização, o tamanho do download, o plano de GPU, `Δp` (mediana, p99, máximo), top-1 com a margem da
-referência ≥ 0,01, acurácia e ECE no conjunto da `C-09`, a decisão sobre o orçamento e o pedido a pedido.
+referência ≥ 0,01, acurácia e ECE nos dois conjuntos (pt-BR e inglês), a decisão sobre o orçamento e o
+pedido a pedido.
 O plano de GPU chama `packages/engine/src/residency.js` sobre o cabeçalho do artefato — a mesma conta de
 `models/catalog.json`, que o teste `packages/engine/test/residency.webgpu.js` confere byte a byte contra o
 que o encoder aloca no Dawn.
@@ -48,9 +50,10 @@ que o encoder aloca no Dawn.
 ## A calibração
 
 `calibration.json` é o conjunto de calibração do GPTQ: 16 requisições escritas para esta análise, em
-português e inglês, no próprio enquadramento do backend `laya` do Chrome. Ele é **separado do conjunto de
-avaliação**: nem o corpus dourado (`tests/fixtures/corpus/corpus.json`) nem a `C-09`
-(`tools/eval-ptbr/`) aparecem nele, e `tests/tools/test_quant.py` confere que nenhum texto se repete.
+português e inglês, no próprio enquadramento do backend `laya` do Chrome. Ele é **separado dos conjuntos
+de avaliação**: nem o corpus dourado (`tests/fixtures/corpus/corpus.json`), nem a `C-09`
+(`tools/eval-ptbr/`), nem o inglês (`tools/eval-en/`) aparecem nele, e `tests/tools/test_quant.py` confere
+que nenhum texto se repete.
 `simulate.py` coleta a Gram `Σ x·xᵀ` que cada matriz do encoder recebe, no modelo F16, sobre esse conjunto,
 e o GPTQ a usa para compensar o erro de arredondamento nas colunas seguintes.
 
@@ -69,4 +72,5 @@ python3 -m unittest tests.tools.test_quant -v
 ```
 
 Só numpy: a grade de 8 bits igual à do conversor, a de 4 bits, o GPTQ (identidade e compensação de erro) e
-a separação do conjunto de calibração. O resto da análise precisa dos pesos reais e roda à mão.
+a separação do conjunto de calibração dos dois conjuntos de avaliação. O resto da análise precisa dos
+pesos reais e roda à mão.
