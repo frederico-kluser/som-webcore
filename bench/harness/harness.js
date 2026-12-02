@@ -298,7 +298,8 @@ async function main(report) {
   const firstSchema = /** @type {any} */ (Object.values(corpus.schemas)[0]);
   report.availabilityAtStart = await DecisionModel.availability(withPreference(firstSchema));
   const asksForGesture = config.engine === 'native' || String(config.engine).startsWith('core-');
-  if (asksForGesture && (report.availabilityAtStart === 'downloadable' || report.availabilityAtStart === 'downloading')) {
+  const labNoGesture = new URLSearchParams(location.search).get('lab') === 'no-gesture';
+  if (!labNoGesture && asksForGesture && (report.availabilityAtStart === 'downloadable' || report.availabilityAtStart === 'downloading')) {
     const button = /** @type {HTMLButtonElement} */ (document.getElementById('go'));
     const clicked = new Promise((resolve) => button.addEventListener('click', resolve, { once: true }));
     button.hidden = false;

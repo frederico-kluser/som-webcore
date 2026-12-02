@@ -105,8 +105,11 @@ async function getLibraryDecisionModel(band) {
   // band (MiB): the device's memory band, set by the page (harness ?band=, C-07 and C-08).
   core.configure({ catalog: new URL("/models/catalog.json", location.href).href, ...(band ? { memoryBudgetBytes: Math.round(band * 1024 * 1024) } : {}) });
   const backend = core.createEngineBackend();
+  // Lab-only: the harness on a browser with no remote automation (Safari on the Mac mini)
+  // still needs the download gesture; ?lab=no-gesture skips it for benchmark runs only.
+  const labNoGesture = new URLSearchParams(globalThis.location?.search || "").get("lab") === "no-gesture";
   return {
-    DecisionModel: core.createDecisionModelClass(backend),
+    DecisionModel: core.createDecisionModelClass(backend, labNoGesture ? { hasActivation: () => true } : undefined),
     variant: "q8f16",
     describe: async () => {
       const diagnostics = await backend.diagnostics();
