@@ -132,7 +132,9 @@ const ENGLISH_SCHEMA = {
       { label: "payment", description: "Billing, invoice or chargeback" },
       { label: "delivery", description: "Delivery time, tracking or lost parcel" },
       { label: "other", description: "Anything else" }] },
-    { id: "urgency", type: "score", prompt: "From 1 (low) to 5 (high), how urgent is it?" },
+    // RFC-0003: the levels are explicit (a score question without options is now a TypeError).
+    { id: "urgency", type: "score", prompt: "From 1 (low) to 5 (high), how urgent is it?", options: [
+      { label: "1" }, { label: "2" }, { label: "3" }, { label: "4" }, { label: "5" }] },
   ],
 };
 

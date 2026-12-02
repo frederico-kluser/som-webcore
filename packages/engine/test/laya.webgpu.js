@@ -3,7 +3,7 @@
 // probabilities. The weights are the pinned F16 file as published (644 MB), streamed from the model
 // cache; the head's F16 norms and biases are widened to F32 while loading.
 // Tolerances: the G1 measures of the FP16 artifacts (METHODOLOGY §6) — Δp ≤ 1e-3, top-1 identical
-// whenever the reference margin is ≥ 0.01, expected score within 0.01, confidence within 1e-3.
+// whenever the reference margin is ≥ 0.01, score within 0.01, confidence within 1e-3.
 // SOM_WEBGPU_POWER=high-performance runs it on the discrete GPU where there are two. The CI does not
 // download the 644 MB (it runs the synthetic Laya instead): without the file this test always skips,
 // never fails.
@@ -68,7 +68,7 @@ for (const id of ['laya-multilingual']) test(`Laya (${id}, ${VARIANT}) on WebGPU
   const sorted = times.map((x) => x.ms).sort((x, y) => x - y);
   const pct = (/** @type {number} */ q) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
   t.diagnostic(`${a.n} requests: max Δp ${a.maxDp.toExponential(2)} (${a.worst}), top-1 ${(a.top1 * 100).toFixed(2)}%, ` +
-    `top-1 with margin ≥ 0.01 ${a.top1Clear}/${a.clear}, max Δ expectedScore ${a.maxScore.toExponential(2)}, max Δ confidence ${a.maxConfidence.toExponential(2)}`);
+    `top-1 with margin ≥ 0.01 ${a.top1Clear}/${a.clear}, max Δ score ${a.maxScore.toExponential(2)}, max Δ confidence ${a.maxConfidence.toExponential(2)}`);
   t.diagnostic(`time per question (one sequence, read back included): p50 ${pct(0.5).toFixed(1)} ms, p95 ${pct(0.95).toFixed(1)} ms, max ${sorted[sorted.length - 1].toFixed(1)} ms`);
   if (process.env.SOM_RESULTS) {
     writeFileSync(`${process.env.SOM_RESULTS}-${id}.json`, JSON.stringify({
@@ -83,7 +83,7 @@ for (const id of ['laya-multilingual']) test(`Laya (${id}, ${VARIANT}) on WebGPU
   } else {
     assert.ok(a.maxDp <= LIMITS.dp, `max Δp ${a.maxDp} > ${LIMITS.dp} (${a.worst})`);
     assert.equal(a.top1Clear, a.clear, 'top-1 must match whenever the reference margin is ≥ 0.01');
-    assert.ok(a.maxScore <= LIMITS.score, `expectedScore ${a.maxScore}`);
+    assert.ok(a.maxScore <= LIMITS.score, `score ${a.maxScore}`);
     assert.ok(a.maxConfidence <= LIMITS.confidence, `confidence ${a.maxConfidence}`);
   }
   encoder.destroy();

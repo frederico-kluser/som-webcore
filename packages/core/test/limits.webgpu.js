@@ -77,7 +77,7 @@ test('2 to 16 options and inputs of 1,024 tokens through DecisionModel', { timeo
       { id: 'reason', type: 'choice', prompt: 'Which reason fits the message best?', options: sixteen },
       { id: 'two', type: 'choice', prompt: 'Is the message about delivery or billing?', options: [{ label: 'delivery' }, { label: 'billing' }] },
       { id: 'late', type: 'boolean', prompt: 'Did the order arrive late?' },
-      { id: 'urgency', type: 'score', prompt: 'From 1 (low) to 5 (high), how urgent is the message?' },
+      { id: 'urgency', type: 'score', prompt: 'From 1 (low) to 5 (high), how urgent is the message?', options: Array.from({ length: 5 }, (_, i) => ({ label: String(i + 1) })) },
     ],
   });
   const t0 = performance.now();
@@ -87,8 +87,9 @@ test('2 to 16 options and inputs of 1,024 tokens through DecisionModel', { timeo
   wellFormed(result.two.probabilities, 2);
   wellFormed(result.late.probabilities, 2);
   wellFormed(result.urgency.probabilities, 5);
-  const score = result.urgency.expectedScore ?? Number.NaN;
-  assert.ok(score >= 1 && score <= 5, `expected score ${score}`);
+  // RFC-0003: score = Σ i·pᵢ over the 0-based levels, 0 … 4 for a five-level question.
+  const score = result.urgency.score ?? Number.NaN;
+  assert.ok(score >= 0 && score <= 4, `score ${score}`);
   assert.equal(result.reason.confidence, Math.max(...Object.values(/** @type {Record<string, number>} */ (result.reason.probabilities))));
   // The same input decided twice gives the same answer (no state leaks between decisions).
   const again = await session.decide(input);

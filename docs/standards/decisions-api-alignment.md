@@ -1,6 +1,6 @@
 # Decisions API alignment (`S-02`)
 
-> **Status:** activity `S-02` of the [roadmap](../../ROADMAP.md#trilha-s). The equivalence between this project's contract ([RFC-0001](../rfcs/0001-decision-contract.md), the [surface reference](../spec/decisions-api-surface.md) and `@som-web/core` v0.1.0) and the Decisions API as the explainer and Chromium define it today, with the gaps and the pending changes.
+> **Status:** activity `S-02` of the [roadmap](../../ROADMAP.md#trilha-s). The equivalence between this project's contract ([RFC-0001](../rfcs/0001-decision-contract.md), amended by [RFC-0003](../rfcs/0003-score-como-no-chrome-160-8195.md), the [surface reference](../spec/decisions-api-surface.md) and the `@som-web/core` contract of `v0.3.0`) and the Decisions API as the explainer and Chromium define it today, with the gaps and the pending changes. P1 and P2 landed in the `A-12`, for the next minor (`v0.3.0`).
 > **Checked:** 2026-12-01. Nothing here was sent to third parties: contributions are `S-04`, and the owner sends them.
 > **Labels** as in the [methodology](../METHODOLOGY.md#rotulos): **[MEDIDO]** by this project, **[REPORTADO]** read in a third-party source, with the commit or version.
 
@@ -20,8 +20,8 @@ A runtime capture of 160.0.8195.0 was tried and did not finish: in the Chromium 
 
 | Change | Where | When | Effect on the contract |
 |---|---|---|---|
-| `score` questions **require** explicit options: **2 to 11** levels; the default `"1"`–`"5"` scale is gone. Message: `"Score DecisionModelQuestion requires between 2 and 11 levels."` | CR (`decision_model.cc`: `!has_opts \|\| num_opts < kMinScoreOptions \|\| num_opts > kMaxScoreOptions`); EX (PR #10: "explicit `options` required for `choice` and `score`") | merged in EX on 2026-11-26; in CR by 160.0.8195 | **pending (P1)**: v0.1.0 accepts a `score` question without options and fills `"1"`–`"5"` (I160) |
-| `expectedScore` renamed to **`score`**: the expected **0-based** level, `Σ i·pᵢ`, from 0 to N − 1; labels are display-only | CR (IDL `float score;`; compiler: `score += i * probs[i]`); EX (PR #10; PR #8, closed, said the same) | idem | **pending (P2)**: v0.1.0 returns `expectedScore` = `Σ value·pᵢ`, value = the numeric label or the 1-based position (I160) |
+| `score` questions **require** explicit options: **2 to 11** levels; the default `"1"`–`"5"` scale is gone. Message: `"Score DecisionModelQuestion requires between 2 and 11 levels."` | CR (`decision_model.cc`: `!has_opts \|\| num_opts < kMinScoreOptions \|\| num_opts > kMaxScoreOptions`); EX (PR #10: "explicit `options` required for `choice` and `score`") | merged in EX on 2026-11-26; in CR by 160.0.8195 | **done (P1)** in the `A-12`: v0.2.0 accepted a `score` question without options and filled `"1"`–`"5"` (I160); v0.3.0 rejects it with the CR message |
+| `expectedScore` renamed to **`score`**: the expected **0-based** level, `Σ i·pᵢ`, from 0 to N − 1; labels are display-only | CR (IDL `float score;`; compiler: `score += i * probs[i]`); EX (PR #10; PR #8, closed, said the same) | idem | **done (P2)** in the `A-12`: v0.2.0 returned `expectedScore` = `Σ value·pᵢ`, value = the numeric label or the 1-based position (I160); v0.3.0 returns `score` = `Σ i·pᵢ` |
 | `confidence` described as **normalized** — `0` for uniform chance, `1` for certainty | EX only (PR #10) | 2026-11-26 | **none yet**: CR still sets `confidence = probs[top]` (`decision_model_schema_compiler.cc`), as v0.1.0 does; the project follows the implementation (surface reference, rule of §7) and tracks it (P3) |
 | option maximums are **backend-dependent** (2–16 is guidance for compact models) | EX (PR #10) | 2026-11-26 | none: validation limits stay those of the implementation (choice 2–26, score 2–11) |
 | the `context` option removed | EX0 (`a25ccc9`); CR (CL 8774935, cited in EX issue #9) | 2026-11-10 | none: not in the contract; issue #9 (closed) reports lower accuracy in a third-party demo without it |
@@ -46,11 +46,11 @@ A runtime capture of 160.0.8195.0 was tried and did not finish: in the Chromium 
 | `DecisionModelCreateOptions.signal`, `.monitor` | yes | yes; `downloadprogress` with `loaded` 0 → 1, `total` 1 | the same | = |
 | `DecisionModelDecideOptions.signal` | yes | yes | yes; a cancelled decision never reaches the model if it was still queued ([A-01](../reports/ciclo-de-vida.md)) | = |
 | `DecisionModelQuestion` `id`, `prompt`, `type`, `options` | yes | yes; boolean without options; choice 2–26 | the same messages (I160) | = |
-| `score` question options | **required** | I160: optional, 2–11 when present, default `"1"`–`"5"`; **CR: required, 2–11** | I160 | **P1** |
+| `score` question options | **required** | I160: optional, 2–11 when present, default `"1"`–`"5"`; **CR: required, 2–11** | **required, 2–11** (RFC-0003, `A-12`) | = (CR) |
 | `DecisionModelOption` `label`, `description` | yes | yes; label unique and non-blank | the same | = |
 | `DecisionModelDecision.id`, `.label`, `.probabilities` | yes; probabilities keyed by label | yes; label = top option, first on ties; probabilities normalized to 1 | the same; members in dictionary order | = |
 | `DecisionModelDecision.confidence` | **normalized** (0 = chance, 1 = certain) | top probability (I160 and CR) | top probability | **P3** (EX ≠ implementation) |
-| `DecisionModelDecision.expectedScore` / `.score` | `score`, 0 … N − 1 | I160 `expectedScore`; **CR `score`** | `expectedScore` (I160) | **P2** |
+| `DecisionModelDecision.expectedScore` / `.score` | `score`, 0 … N − 1 | I160 `expectedScore`; **CR `score`** | **`score`, 0 … N − 1** (RFC-0003, `A-12`) | = (CR) |
 | `DecisionModelResult` | record keyed by question `id` | the same | the same, in question order | = |
 | `DecisionModelQuestionType` | `boolean`, `choice`, `score` | the same | the same | = |
 | `Availability` | four values | the same | the same | = |
@@ -61,12 +61,12 @@ A runtime capture of 160.0.8195.0 was tried and did not finish: in the Chromium 
 
 | | Change | Source | What it changes in the contract and the library |
 |---|---|---|---|
-| **P1** | `score` options required, 2–11 | CR, EX | `validate.js`: drop the default scale and the "when specified" wording; the 72-case conformance suite gains the new message; examples and corpora with option-less `score` questions (the demo presets, the T-milestone corpus, the golden corpus) get explicit levels. Breaking for callers that relied on the default. |
-| **P2** | `expectedScore` → `score`, `Σ i·pᵢ` over 0-based positions | CR, EX | `decode.js`: rename the member and change the value (labels no longer parsed as numbers); the oracle and the parity tolerances for score (`Δ score ≤ 0.01`) move to the new definition. Breaking. |
+| **P1** | `score` options required, 2–11 — **done (`A-12`)** | CR, EX | `validate.js`: dropped the default scale and the "when specified" wording; the conformance suite compares the changed cases with the CR source (`[REPORTADO]`); examples and corpora with option-less `score` questions (the demo presets, the T-milestone corpus, the golden corpus) got explicit levels. Breaking for callers that relied on the default. |
+| **P2** | `expectedScore` → `score`, `Σ i·pᵢ` over 0-based positions — **done (`A-12`)** | CR, EX | `decode.js`: renamed the member and changed the value (labels are no longer parsed as numbers); the oracle and the parity tolerances for score (`Δ score ≤ 0.01`) moved to the new definition. Breaking. |
 | **P3** | normalized `confidence` | EX only | nothing until the implementation does it; when it does, `confidence = (p_top − 1/N)/(1 − 1/N)` reproduces every example of EX (`0.98 → 0.96`, `0.94 → 0.92` with four options) **[HIPÓTESE: inferred from the examples, not from a definition]** |
 | **P4** | cancellation of aborted operations in the browser | CL 8605352 (open) | none: the library already drops queued decisions and discards an aborted one's result |
 
-**How the project takes them.** P1 and P2 change the public contract: they go through an amendment of RFC-0001 with the usual comment window, and the library follows the implementation — the rule of the [surface reference](../spec/decisions-api-surface.md#differences) — in its next minor release (`v0.2.0`). Until then, `v0.1.0` reproduces Chrome 160.0.8174.2, and this document says so. The surface reference is updated with the new sources when the amendment lands.
+**How the project takes them.** P1 and P2 change the public contract: they went through the amendment of RFC-0001 ([RFC-0003](../rfcs/0003-score-como-no-chrome-160-8195.md), accepted on 2026-12-01) with the usual comment window, and the library follows the implementation — the rule of the [surface reference](../spec/decisions-api-surface.md#differences) — in its next minor release (`v0.3.0`). The `A-12` implements them: the surface reference is updated with the CR source, and the conformance suite compares the changed cases with that source until a runtime capture of 160.0.8195 exists.
 
 ## 5. Gaps
 

@@ -8,7 +8,7 @@ const schema = {
   expectedInputs: [{ type: 'text', languages: ['en'] }],
   questions: [
     { id: 'wants_refund', type: 'boolean', prompt: 'Does the customer ask for a refund?' },
-    { id: 'urgency', type: 'score', prompt: 'From 1 (low) to 5 (high), how urgent is it?' },
+    { id: 'urgency', type: 'score', prompt: 'From 1 (low) to 5 (high), how urgent is it?', options: [{ label: '1' }, { label: '2' }, { label: '3' }, { label: '4' }, { label: '5' }] },
   ],
   preference: 'speed',
 } satisfies DecisionModelCreateOptions;
@@ -18,7 +18,7 @@ if (status === 'available' || status === 'downloadable') {
   const controller = new AbortController();
   const model = await DecisionModel.create({ ...schema, signal: controller.signal, monitor(m) { m.addEventListener('downloadprogress', (e) => console.log(e.loaded)); } });
   const result = await model.decide('I was charged twice.', { signal: controller.signal });
-  const score: number | undefined = result.urgency.expectedScore;
+  const score: number | undefined = result.urgency.score;
   const preference: 'auto' | 'speed' | 'capability' = model.preference;
   model.destroy();
   void score;
