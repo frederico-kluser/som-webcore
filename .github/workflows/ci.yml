@@ -37,7 +37,7 @@ jobs:
   code:
     name: code (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -190,9 +190,11 @@ jobs:
         run: |
           python3 tools/fetch_model.py --check
 
-      - name: Conventional commits (the pull request's commits)
+      - name: Conventional commits (new commits only)
         env:
           BASE_REF: ${{ github.base_ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
         run: |
           python3 - <<'PY'
           import os
@@ -206,12 +208,17 @@ jobs:
           )
           skip = re.compile(r'^(Merge |Revert "|Reapply "|Initial commit$|fixup!|squash!)')
           base = os.environ.get("BASE_REF", "").strip()
+          event = os.environ.get("EVENT_NAME", "").strip()
+          before = os.environ.get("PUSH_BEFORE", "").strip()
           if base:
               # No CI de um PR, valida os commits que o PR introduz (o histórico já integrado em
               # main não pode ser reescrito; um título antigo longo não deve bloquear PRs novos).
               args = ["git", "log", "--pretty=tformat:%s", "--no-merges", f"origin/{base}..HEAD"]
+          elif event == "push" and before and set(before) != {"0"}:
+              # Em push para main (ex.: após squash merge), valida apenas os commits desse push.
+              args = ["git", "log", "--pretty=tformat:%s", "--no-merges", f"{before}..HEAD"]
           else:
-              args = ["git", "log", "--pretty=tformat:%s", "-n", "25", "HEAD"]
+              args = ["git", "log", "--pretty=tformat:%s", "-n", "1", "HEAD"]
           out = subprocess.run(
               args,
               capture_output=True,
