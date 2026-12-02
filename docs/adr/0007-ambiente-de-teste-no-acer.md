@@ -5,6 +5,7 @@
 - **Gatilho:** instrução do dono em 2026-11-30 — «pra rodar e testar faça nessa máquina com a skill android-agent-skill, onde irá usar ela pra emular o navegador, e faremos todos os testes aqui usando a GPU»; «NÃO USE O MAC MINI — faça tudo aqui, e o que o emulador Android não oferecer, pesquise como emular»; «não me peça nada, tem permissão pra tudo, faça o necessário até terminar o projeto».
 - **Substitui:** a regra comum dos prompts «desenvolver no Acer; rodar e testar no Mac mini» ([roadmap, prompts](../../ROADMAP.md#prompts)) e o laboratório de aparelho como único caminho para os critérios do iPhone.
 - **Complementa:** [ADR 0002](0002-dt-01-seguir-com-o-emulador.md) (o emulador basta para o marco T) e [ADR 0005](0005-replanejamento-capacidade-e-memoria.md) (sem travas de memória).
+- **Substituída parcialmente por:** [ADR 0018](0018-bancada-mac-mini.md) — o Mac mini voltou a ser a bancada do Safari/WebKit em 2026-12-02, por decisão do dono; o resto desta ADR continua em vigor.
 
 ## Contexto
 
