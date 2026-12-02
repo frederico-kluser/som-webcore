@@ -17,6 +17,8 @@
     "lint": "eslint packages scripts examples eslint.config.js && tsc -p tsconfig.json",
     "test": "npm test --workspaces",
     "test:webgpu": "npm run test:webgpu --workspaces --if-present",
+    "test:playground": "node examples/playground/test/local.mjs --model synthetic",
+    "capturas:playground": "node examples/playground/test/local.mjs --model real --iphone --capture bench/resultados-visuais",
     "playground": "node examples/playground/scripts/serve.mjs",
     "test:laya-real": "npm run test:laya-real --workspace packages/engine",
     "validate:wgsl": "node scripts/validate-wgsl.mjs",

@@ -39,7 +39,7 @@
 // No dependencies beyond the workspace (Node >= 22: fetch, WebSocket).
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { request } from 'node:https';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -60,6 +60,10 @@ const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)
 const timeoutMs = Number(opt('timeout', '900')) * 1000;
 const modelKind = opt('model', 'synthetic');
 const resultName = opt('result', '');
+/** Where to write the screenshots of the run (a folder, outside git by choice); empty = no captures. */
+const captureDir = opt('capture', '');
+/** Also open the page as an iPhone (390×844, DPR 3, touch, iPhone Safari user agent) over the LAN HTTPS address. */
+const iphone = argv.includes('--iphone');
 /** How long the model download is spread over (serve.mjs --model-seconds), so the states are visible. */
 const modelSeconds = Number(opt('seconds', '4'));
 const fail = (/** @type {string} */ what, /** @type {string} */ how) => {
@@ -68,6 +72,30 @@ const fail = (/** @type {string} */ what, /** @type {string} */ how) => {
 };
 if (!['synthetic', 'real'].includes(modelKind)) fail(`--model inválido: ${modelKind}`, 'use --model synthetic ou --model real');
 if (!Number.isFinite(modelSeconds) || modelSeconds <= 0) fail(`--seconds inválido: ${opt('seconds')}`, 'passe um número de segundos > 0');
+
+/** The user agent a current iPhone Safari presents; the page does not sniff it, this is for the records. */
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+/** The iPhone viewport: the CSS pixels of a 6.1" phone, DPR 3. */
+const IPHONE_VIEWPORT = { width: 390, height: 844, deviceScaleFactor: 3, mobile: true, screenWidth: 390, screenHeight: 844 };
+/** The same phone turned sideways. */
+const IPHONE_LANDSCAPE = { ...IPHONE_VIEWPORT, width: 844, height: 390, screenWidth: 844, screenHeight: 390 };
+/** @type {{ file: string, label: string }[]} */
+const captures = [];
+let captureSeq = 0;
+/**
+ * Saves a PNG of the page and records it in the result. Without --capture nothing is written (the CI
+ * run does not need the images); with it, every named moment of the run leaves a screenshot.
+ * @param {any} page @param {string} name @param {{ full?: boolean }} [options]
+ */
+async function screenshot(page, name, options = {}) {
+  if (!captureDir) return null;
+  mkdirSync(captureDir, { recursive: true });
+  const shot = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: options.full === true }).then((message) => message.result);
+  const file = join(captureDir, `${String(++captureSeq).padStart(2, '0')}-${name}.png`);
+  writeFileSync(file, Buffer.from(shot.data, 'base64'));
+  captures.push({ file, label: name });
+  return file;
+}
 
 // The browser: the project's test convention (examples/test-bundlers.mjs), with the flags that give
 // the headless browser a WebGPU adapter — the real GPU on Windows, SwiftShader in the CI's Linux.
@@ -227,10 +255,10 @@ async function startServer(temp) {
  * @param {any} cdp
  * @param {string} url
  * @param {string} label
- * @param {{ browserContextId?: string, hideWebgpu?: boolean }} [options]
+ * @param {{ browserContextId?: string, hideWebgpu?: boolean, iphone?: boolean }} [options]
  */
 async function openPage(cdp, url, label, options = {}) {
-  const { browserContextId, hideWebgpu = false } = options;
+  const { browserContextId, hideWebgpu = false, iphone: asIphone = false } = options;
   /** @type {string[]} */
   const logs = [];
   /** @type {string[]} */
@@ -272,6 +300,12 @@ async function openPage(cdp, url, label, options = {}) {
   });
   if (hideWebgpu) await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: HIDE_WEBGPU }, sessionId);
   await cdp.send('Page.enable', {}, sessionId);
+  // The page as the iPhone sees it: CSS viewport, DPR, touch and the Safari user agent, before the load.
+  if (asIphone) {
+    await cdp.send('Emulation.setDeviceMetricsOverride', IPHONE_VIEWPORT, sessionId);
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }, sessionId);
+    await cdp.send('Emulation.setUserAgentOverride', { userAgent: IPHONE_UA, platform: 'iPhone', acceptLanguage: 'pt-BR,pt' }, sessionId);
+  }
   await cdp.send('Page.navigate', { url }, sessionId);
   return {
     label,
@@ -458,6 +492,23 @@ async function click(page, selector) {
 }
 
 /**
+ * Taps the first element that matches `selector` the way a finger does: CDP touch events (a trusted
+ * tap, which counts as activation for create()). @param {any} page @param {string} selector
+ */
+async function tap(page, selector) {
+  const point = await page.evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    return { x: Math.round(rect.x + rect.width / 2), y: Math.round(rect.y + rect.height / 2) };
+  })()`);
+  if (!point) throw new Error(`elemento ausente: ${selector}`);
+  await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: point.x, y: point.y }] });
+  await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  return point;
+}
+
+/**
  * The playground as the R-07 tests see it: the editor's document (what export would write), the
  * validation verdict of the API, the questions drawn as cards, the last decision and its view, the
  * session history, the JSON toolbox and the share link.
@@ -589,6 +640,12 @@ async function main() {
     check('modelo: conferido por SHA-256', session.model.verified?.sha256 === true && session.model.verified.files >= 6, session.model.verified);
     check('modelo: bytes > 0', session.model.bytes > 0, session.model.bytes);
     result.server.model.files = session.model.files;
+    if (captureDir) {
+      mkdirSync(captureDir, { recursive: true });
+      const qrFile = join(captureDir, '00-qr-code.svg');
+      writeFileSync(qrFile, (await httpsText(new URL(session.qr.svg, session.urls.lan).href)).body);
+      captures.push({ file: qrFile, label: 'qr-code' });
+    }
 
     // 2. The terminal: the address of the HTTPS page and a scannable QR code (half blocks, white on black).
     const stdout = server.stdout();
@@ -636,6 +693,7 @@ async function main() {
     check('página: o endereço da rede é o do servidor', initial.lan === session.urls.lan, initial.lan);
     check('página: o estado inicial é "downloadable" (nada guardado)', initial.state === 'downloadable', initial.state);
     result.page = { initial, pageMs: Date.now() - pageStarted };
+    await screenshot(page, 'pagina-inicial-390x844');
     const ui = await page.evaluate(`(() => {
       const node = document.querySelector('[data-download-component]');
       const button = document.querySelector('#download');
@@ -679,10 +737,16 @@ async function main() {
 
     /** @type {any} */
     let reducedMotion = null;
+    let capturedDownloading = false;
     let motionSamples = 0;
     const samples = await sampleUntil(page, session, (sample) => sample.phase === 'decided' || sample.phase === 'error', {
       interval: 120,
       onSample: async (sample) => {
+        // The capture of the download in flight: the first sample with bytes in and bytes still to come.
+        if (!capturedDownloading && sample.component === 'downloading' && sample.loaded !== null && sample.loaded > 0 && sample.loaded < sample.total) {
+          capturedDownloading = true;
+          await screenshot(page, 'download-em-curso');
+        }
         // R-06: with prefers-reduced-motion the movement stops but the progress stays readable.
         if (reducedMotion || sample.component !== 'downloading' || sample.loaded === null || sample.total === null || sample.loaded <= 0 || sample.loaded >= sample.total) return;
         motionSamples += 1;
@@ -733,6 +797,7 @@ async function main() {
     const finalStats = await serverStats(session);
     result.page.download = { samples: samples.length, intermediate: intermediate.length, last: decided, final: finalPage.progress, announcements: finalPage.announcements.length };
     result.page.decision = { state: finalPage.decision?.phase ?? null, out: finalPage.out, elapsedMs: finalPage.decision?.elapsedMs ?? null, downloadMs: finalPage.decision?.downloadMs ?? null };
+    await screenshot(page, 'modelo-disponivel-com-decisao', { full: true });
 
     // The numbers: the page shows the RFC-0006 snapshot, the server's counter says how many bytes it
     // really wrote, and at the end both are the whole model.
@@ -820,6 +885,7 @@ async function main() {
       label: 'Playground da Decisions API: o editor de perguntas, a validação da API, o resultado com o diagnóstico, o export/import e o link',
       initial: { presetId: opening.presetId, questions: opening.cards.length, types: opening.cards.map((card) => card.type) },
     };
+    await screenshot(page, 'playground-editor', { full: true });
 
     // The presets in English and in pt-BR fill the editor (the four themes of C-09, both languages).
     await setField(page, '#preset', 'support');
@@ -929,6 +995,7 @@ async function main() {
     check('R-07: o diagnóstico diz onde o motor rodou', ['worker', 'page'].includes(diagnostic?.where) && afterDecision.diagnosticText.includes(diagnostic.where === 'worker' ? 'worker do motor' : 'página'), { where: diagnostic?.where, text: afterDecision.diagnosticText });
     check('R-07: a faixa do aparelho vem da biblioteca (bytes e regra)', diagnostic?.band?.bytes > 0 && typeof diagnostic.band.rule === 'string' && afterDecision.diagnosticText.includes('Faixa do aparelho'), diagnostic?.band);
     check('R-07: o adaptador de GPU aparece quando a página o vê', diagnostic?.gpu === null || (typeof diagnostic?.gpu === 'object' && afterDecision.diagnosticText.includes('GPU')), diagnostic?.gpu);
+    await screenshot(page, 'playground-resultado', { full: true });
 
     // Export and import: the document of the editor, validated by the API on the way in, faithful on
     // the way back (schema, input and the decisions of the session).
@@ -948,6 +1015,7 @@ async function main() {
     await click(page, '#export');
     const exportedAgain = await untilPlayground(page, (snapshot) => snapshot.json.length > 0, 'o JSON exportado de novo');
     check('R-07: exportar de novo dá exatamente o mesmo JSON (ida e volta fiel)', exportedAgain.json === exported.json, { antes: exported.json.length, depois: exportedAgain.json.length });
+    await screenshot(page, 'playground-export-import', { full: true });
 
     await setField(page, '#json', 'isto não é JSON');
     await click(page, '#import');
@@ -1119,7 +1187,104 @@ async function main() {
     check('HTTPS: a página mostra o QR code', lanInitial.qr > 0, `${lanInitial.qr} px`);
     check('HTTPS: nenhuma violação de CSP', lanPage.logs.filter((line) => /Content Security Policy/i.test(line)).length === 0, lanPage.logs.filter((line) => /Content Security Policy/i.test(line)));
     result.page.lan = lanInitial;
+    await screenshot(lanPage, 'https-na-rede', { full: true });
     await lanPage.close();
+
+    // 13. The page as the iPhone on the network sees it: HTTPS over the LAN with the iPhone's CSS
+    //     viewport (390×844, DPR 3), touch and Safari user agent; the layout, the touch targets, the
+    //     QR, a touch download and decision, the English preset, and the landscape rotation. The
+    //     screenshots are the record of the run for the test on the real phone.
+    if (iphone) {
+      const iphoneContext = await freshContext(cdp);
+      contexts.push(iphoneContext);
+      const iphonePage = await openPage(cdp, session.urls.lan, 'iphone', { browserContextId: iphoneContext, iphone: true });
+      const ready = await iphonePage.waitFor(READY_EXPRESSION, { what: 'a página no iPhone (HTTPS da rede)' });
+      check('iPhone: contexto seguro no HTTPS da rede', ready.secure === true, ready.secure);
+      check('iPhone: WebGPU presente na página', ready.webgpu === 'object', ready.webgpu);
+      check('iPhone: o QR code carregou', ready.qr > 0, `${ready.qr} px`);
+      check('iPhone: o estado inicial é "downloadable"', ready.state === 'downloadable', ready.state);
+      const viewport = await iphonePage.evaluate(`(() => ({
+        width: innerWidth, height: innerHeight, dpr: devicePixelRatio,
+        ua: navigator.userAgent, touch: navigator.maxTouchPoints ?? 0,
+        meta: document.querySelector('meta[name="viewport"]')?.content ?? null,
+        scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth,
+        title: document.title, lang: document.documentElement.lang || null,
+      }))()`);
+      check('iPhone: viewport de 390×844 com DPR 3', viewport.width === 390 && viewport.height === 844 && viewport.dpr === 3, viewport);
+      check('iPhone: meta viewport com width=device-width', /width=device-width/.test(viewport.meta ?? ''), viewport.meta);
+      check('iPhone: user agent de iPhone Safari', /iPhone/.test(viewport.ua) && /Safari/.test(viewport.ua), viewport.ua);
+      check('iPhone: toque emulado (maxTouchPoints > 0)', Number(viewport.touch) > 0, viewport.touch);
+      check('iPhone: nenhuma rolagem horizontal', viewport.scrollWidth <= viewport.clientWidth + 1, { scrollWidth: viewport.scrollWidth, clientWidth: viewport.clientWidth });
+      const layout = await iphonePage.evaluate(`(() => {
+        const rect = (selector) => { const el = document.querySelector(selector); if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height), visible: r.width > 0 && r.height > 0 }; };
+        const buttons = [...document.querySelectorAll('button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).map((b) => { const r = b.getBoundingClientRect(); return { text: b.textContent.trim().slice(0, 40), width: Math.round(r.width), height: Math.round(r.height) }; });
+        const headings = [...document.querySelectorAll('h1, h2')].map((h) => ({ text: h.textContent.trim().slice(0, 60), size: parseFloat(getComputedStyle(h).fontSize) }));
+        return {
+          qr: rect('#qr-img'), lan: rect('#lan-url'), primary: rect('#download'), main: rect('main'),
+          buttons, headings,
+          fontSize: parseFloat(getComputedStyle(document.body).fontSize),
+          overflow: [...document.querySelectorAll('main *')].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).slice(0, 6).map((el) => el.tagName + '.' + String(el.className).slice(0, 40)),
+        };
+      })()`);
+      check('iPhone: o QR code é grande o bastante para ler na tela', layout.qr !== null && layout.qr.width >= 120 && layout.qr.height >= 120, layout.qr);
+      check('iPhone: o endereço da rede aparece na página', layout.lan !== null && layout.lan.visible === true, layout.lan);
+      check('iPhone: o botão principal tem alvo de toque ≥ 44 px', layout.primary !== null && layout.primary.height >= 44 && layout.primary.width >= 44, layout.primary);
+      check('iPhone: todos os botões visíveis têm alvo de toque ≥ 44×44 px', layout.buttons.length > 0 && layout.buttons.every((button) => button.width >= 44 && button.height >= 44), layout.buttons);
+      check('iPhone: o conteúdo central não vaza da tela', layout.main !== null && layout.main.x >= 0 && layout.main.width <= 390, layout.main);
+      check('iPhone: nenhum elemento fora da viewport', layout.overflow.length === 0, layout.overflow);
+      check('iPhone: o texto base tem pelo menos 14 px', layout.fontSize >= 14, layout.fontSize);
+      result.iphone = { viewport, layout };
+      await screenshot(iphonePage, 'iphone-inicial');
+      await tap(iphonePage, '#download');
+      await sleep(800);
+      // A browser that did not take the synthetic touch as activation: the keyboard does it, as in the
+      // main flow, so the download still happens and the rest of the iPhone run is covered.
+      const afterTap = await iphonePage.evaluate(SAMPLE_EXPRESSION).catch(() => null);
+      if (afterTap?.phase === 'downloadable') {
+        await iphonePage.evaluate(`document.querySelector('#download')?.focus()`);
+        await pressEnter(iphonePage);
+      }
+      let iphoneDownloading = false;
+      /** @type {any} */
+      let iphoneLast = null;
+      const iphoneStarted = Date.now();
+      while (Date.now() - iphoneStarted < Math.min(timeoutMs, 180_000)) {
+        iphoneLast = await iphonePage.evaluate(SAMPLE_EXPRESSION).catch(() => null);
+        if (!iphoneDownloading && iphoneLast?.component === 'downloading' && iphoneLast.loaded > 0 && iphoneLast.loaded < iphoneLast.total) {
+          iphoneDownloading = true;
+          await screenshot(iphonePage, 'iphone-download-em-curso');
+        }
+        if (iphoneLast?.phase === 'decided' || iphoneLast?.phase === 'error') break;
+        await sleep(150);
+      }
+      check('iPhone: o toque começa o download, visto em curso', iphoneDownloading, iphoneLast);
+      check('iPhone: a decisão roda no iPhone emulado', iphoneLast?.phase === 'decided', iphoneLast?.phase);
+      check('iPhone: a saída da decisão aparece na tela', /refund: \w+ \(\d\.\d\d\)/.test(iphoneLast?.out ?? ''), iphoneLast?.out);
+      const iphoneFinal = await iphonePage.evaluate(`(() => ({ progress: globalThis.__playground?.progress ?? null, out: (document.querySelector('#out')?.textContent ?? '').trim(), secure: isSecureContext, scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth, elapsedMs: globalThis.__playground?.state?.elapsedMs ?? null }))()`);
+      check('iPhone: o progresso chega a 1 (modelo guardado)', iphoneFinal.progress?.fraction === 1, iphoneFinal.progress?.fraction);
+      check('iPhone: a página continua sem rolagem horizontal depois da decisão', iphoneFinal.scrollWidth <= iphoneFinal.clientWidth + 1, iphoneFinal);
+      result.iphone.decision = { elapsedMs: iphoneFinal.elapsedMs, out: iphoneFinal.out, progress: iphoneFinal.progress };
+      await iphonePage.evaluate(`document.querySelector('#out')?.scrollIntoView({ block: 'center' })`);
+      await sleep(250);
+      await screenshot(iphonePage, 'iphone-decisao');
+      await setField(iphonePage, '#preset', 'support');
+      const iphonePlayground = await untilPlayground(iphonePage, (snapshot) => snapshot.presetId === 'support' && snapshot.valid === true, 'o exemplo em inglês no iPhone');
+      check('iPhone: o exemplo em inglês preenche o editor no iPhone', iphonePlayground.languages.includes('en') && iphonePlayground.cards.length === 3, { languages: iphonePlayground.languages, cards: iphonePlayground.cards.length });
+      await iphonePage.evaluate(`document.querySelector('.editor-toolbar')?.scrollIntoView({ block: 'start' })`);
+      await sleep(250);
+      await screenshot(iphonePage, 'iphone-playground');
+      await iphonePage.send('Emulation.setDeviceMetricsOverride', IPHONE_LANDSCAPE);
+      await sleep(350);
+      const landscape = await iphonePage.evaluate(`(() => ({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio, scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth, qr: (() => { const r = document.querySelector('#qr-img')?.getBoundingClientRect(); return r ? { width: Math.round(r.width), height: Math.round(r.height) } : null; })() }))()`);
+      check('iPhone deitado: viewport de 844×390 com DPR 3', landscape.width === 844 && landscape.height === 390 && landscape.dpr === 3, landscape);
+      check('iPhone deitado: sem rolagem horizontal', landscape.scrollWidth <= landscape.clientWidth + 1, landscape);
+      check('iPhone deitado: o QR continua na tela', landscape.qr !== null && landscape.qr.width > 0, landscape.qr);
+      await screenshot(iphonePage, 'iphone-deitado');
+      await iphonePage.send('Emulation.setDeviceMetricsOverride', IPHONE_VIEWPORT);
+      result.iphone.landscape = landscape;
+      await iphonePage.close();
+      await disposeContext(cdp, iphoneContext);
+    }
 
     result.status = checks.kind;
     result.finishedAt = new Date().toISOString();
@@ -1133,6 +1298,7 @@ async function main() {
     if (error instanceof CheckFailure) console.error(`verificação que falhou: ${error.check}`);
   } finally {
     result.checks = checks.checks;
+    result.captures = captures;
     if (resultName) {
       writeFileSync(join(RESULTS, resultName.endsWith('.json') ? resultName : `${resultName}.json`), `${JSON.stringify(result, null, 1)}\n`);
       console.log(`resultado gravado: ${join(RESULTS, resultName.endsWith('.json') ? resultName : `${resultName}.json`)}`);

@@ -44,3 +44,7 @@ Thumbs.db
 # Saídas locais da skill de pesquisa (a cópia versionada vai para research/NN-*.md)
 /research_notes/
 /reports/
+
+# Capturas de tela locais da demo (evidência do teste no iPhone; os PNGs não entram no git)
+/bench/resultados-visuais/
+/bench/resultados-visuais-live/
