@@ -97,7 +97,7 @@
 >   - one hour of *fuzzing* the reader, with no findings.
 > - **Download progress, two methods beyond Google's API** ([RFC-0006](docs/rfcs/0006-progresso-do-download.md), [section 9 of the surface](docs/spec/decisions-api-surface.md#9-extensões-da-biblioteca-aceitas-por-rfc)): `downloadProgress()` returns the snapshot (state, fraction, bytes, rate, remaining time) and `watchDownloadProgress()` samples it at an interval, with and without the browser's native `DecisionModel` (`observeDownload()`).
 > - **`score` questions as in Chrome 160.0.8195** ([RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), `A-12`): 2 to 11 explicit options and `score` = Σ i·pᵢ replacing `expectedScore`.
-> - **A local playground:** `npm run playground` serves the demo over HTTP on `localhost` and HTTPS on the LAN with a local CA outside the repository, prints a QR code, and runs only the multilingual Laya from the local model cache, verified with SHA-256 ([R-05](examples/playground/README.md)); the download states are animated ([R-06](examples/playground/src/download/)).
+> - **A local playground:** `npm run playground` serves the demo over HTTP on `localhost` and HTTPS on the LAN with a local CA outside the repository, prints a QR code, and runs only the multilingual Laya from the local model cache, verified with SHA-256 ([R-05](examples/playground/README.md)); the download states are animated ([R-06](examples/playground/src/download/)). With `v0.3.0` the page is in English and passed an independent UX audit (score **67 → 91**; [the audit](docs/reports/ux-playground.md)); on the owner's **real iPhone** it served the 678 MB model over Wi-Fi and decided on device ([the iPhone report](docs/reports/iphone-real-2026-12-02.md)).
 > - **Ready to publish:** the alpha npm package, with examples for Vite, webpack, and Next.js ([A-08](docs/reports/sdk-alpha.md)). Publishing to npm is up to the owner.
 >
 > **Measured times for the multilingual Laya** **[MEDIDO]**, 2026-12-01, on a computer with an Intel UHD and an RTX 4070. Latency is measured and published, never a gate ([top rule](#regra-maxima)):
@@ -114,6 +114,15 @@
 > - **Out of core, time goes up:** 1.5× on the Intel UHD and 10.4× on the RTX 4070, measured with the English Laya ([C-07](docs/reports/fora-do-nucleo.md)).
 > - **Quality in Portuguese** **[MEDIDO, provisório]:** 65.3% accuracy on 311 decisions. ECE drops from 0.152 to 0.064 with fitted temperatures ([C-09](docs/reports/avaliacao-ptbr.md)). The answer key awaits the owner's review.
 >
+> **The local demo, in English, and on a real iPhone** **[MEDIDO]**, 2026-12-02:
+>
+> - **On a computer** (headless Chrome against the live local server): the English page has one primary action in step 1, the question editor in step 2 and the answers in step 3 — the full-page screenshot below.
+> - **On a real iPhone** (Safari with WebGPU, same Wi-Fi): the **678.21 MB** model came from the local server in **~4.5 minutes** (**~2.5 MB/s**, **10 requests**, no retries) and the decision ran **on the device**. The device-side timings and versions are in [the iPhone report](docs/reports/iphone-real-2026-12-02.md) (pending the on-screen diagnostic).
+>
+> ![The local demo in English, desktop, full page](docs/figures/demo-desktop-english.png)
+>
+> ![The local demo on a phone: the English interface with one primary action](docs/figures/demo-iphone-english.png)
+>
 > **How we got here (2026-11-18 to 2026-12-01):**
 >
 > | Date | Milestone |
@@ -123,12 +132,13 @@
 > | 11-23 | replanning for larger models without memory caps ([ADR 0005](docs/adr/0005-replanejamento-capacidade-e-memoria.md)), the per-device memory budget (`C-01`), TS-Ettin-17M in the catalog, and code CI |
 > | 11-30 | the decision contract ([RFC-0001](docs/rfcs/0001-decision-contract.md)), the oracle and the golden corpus, the WebGPU decision engine, `DecisionModel` on top of it, and the public demo |
 > | 12-01 | the G1 gate and the top rule, only Laya ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)); Laya in the browser with parity, and `v0.1.0`; local and shared storage, failure recovery, the alpha npm package, the threat model, the v1 weights format, the device band, out-of-core execution, and the Portuguese evaluation; only the multilingual Laya, and `v0.2.0`; the final stretch and `v0.3.0`: one model with the synthetic Laya in every PR (`R-01`), the quantization analysis that kept the F16 ([ADR 0016](docs/adr/0016-manter-f16-na-r-02.md), `R-02`), the download-progress methods ([RFC-0006](docs/rfcs/0006-progresso-do-download.md), `R-03`/`R-04`), the local playground with the QR code and the download animations (`R-05` to `R-07`), the English evaluation (`R-08`), the Laya browser matrix (`R-09`), the scheduled runs with the real weights and fuzzing (`R-10`), and `score` as in Chrome 160.0.8195 ([RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), `A-12`) |
+> | 12-02 | the local demo in English after a `uxui-evaluator` audit (67 → 91; [the audit](docs/reports/ux-playground.md)), and the multilingual Laya served to the owner's **real iPhone** over Wi-Fi: 678.21 MB at ~2.5 MB/s in 10 requests, deciding on device ([the iPhone report](docs/reports/iphone-real-2026-12-02.md)) |
 >
 > **What remains**, with the technical debt from the tests that did not run, is in the [roadmap](ROADMAP.md#o-que-falta). In short:
 > - **the final stretch is almost done:** one model with the synthetic Laya in every PR (`R-01`), the download-progress methods ([RFC-0006](docs/rfcs/0006-progresso-do-download.md), `R-03`/`R-04`), the local demo with the QR code and the download animations (`R-05`, `R-06`), the scheduled runs with the real weights and fuzzing (`R-10`), `score` as in Chrome 160 ([RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), `A-12`) and the Laya browser matrix (`R-09`) are in `main`; the quantization analysis kept the published F16 ([ADR 0016](docs/adr/0016-manter-f16-na-r-02.md), `R-02`; `A-07` discarded);
-> - **the Decisions API playground** (`R-07`);
+> - **the local playground** (`R-07`) is in `main`, now in English with the UX audit (67 → 91);
 > - **quality:** the owner's review of the answer keys (`C-09` and `R-08`, whose numbers are provisional) and the calibration decision (`R-11`);
-> - **real devices:** Laya on a real iPhone and in real Safari, which require Apple hardware (`A-05`, `A-10`, `G2`), and on a physical Android device (`C-10`). The real iPhone has only run the lightweight engine from milestone T;
+> - **real devices:** the local demo now ran end-to-end on the owner's **real iPhone** (Safari, WebGPU): 678.21 MB served from the local cache, decision on device ([the iPhone report](docs/reports/iphone-real-2026-12-02.md)); the device-side timings and versions are pending the on-screen diagnostic. A **real Safari on macOS** and a **physical Android device** still require hardware (`A-05`, `A-10`, `G2`, `C-10`). Before this run, the real iPhone had only run the lightweight engine from milestone T;
 > - **`v0.3.0` and publishing to npm**, which is up to the owner (`R-12`, `R-13`).
 >
 > The architecture sections below describe the **v1.0.0 target**. What already exists is in the [roadmap](ROADMAP.md) and the [reports](docs/reports/).
