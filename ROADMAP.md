@@ -55,7 +55,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | `R-13` · Publicação no npm | a fazer | sim | ✅ [prompt](#p-r-13) |
 | `B-03` · Otimização guiada por medição | a fazer | sim | ✅ [prompt](#p-b-03) |
 | `B-11` · Matriz pública e regressão contínua | a fazer | não: espera `B-03` | ✅ [prompt](#p-b-11) |
-| `S-04` · Contribuição ao explainer e ao WebML Community Group | a fazer | sim | ✅ [prompt](#p-s-04) |
+| `S-04` · Contribuição ao explainer e ao WebML Community Group | em curso | sim | ✅ [prompt](#p-s-04) |
 | `B-08` · API v1 candidata | a fazer | não: espera `S-04` | ✅ [prompt](#p-b-08) |
 | `B-09` · Suíte de conformidade | a fazer | não: espera `B-08` | ✅ [prompt](#p-b-09) |
 | `B-10` · Documentação | a fazer | não: espera `B-08` | ✅ [prompt](#p-b-10) |
@@ -723,7 +723,7 @@ flowchart LR
 | `S-01` | **Prior art e posicionamento** | `G0` | `docs/standards/prior-art.md` | cumprido | M | feito |
 | `S-02` | **Alinhamento com a Decisions API** | `P-02`, `S-01` | `docs/standards/decisions-api-alignment.md` (em inglês) | cumprido | M | feito |
 | `S-03` | **Pacote de evidências** — **feito em 2026-12-02**: o [pacote](docs/standards/evidence.md) reúne as medições em três motores (Chromium, WebKit e Gecko), o iPhone real e o emulador Android, com paridade reproduzível, custo (download, GPU, tempo) e a qualidade provisória da `C-09`/`R-08`; as três integrações do projeto (playground, demo pública e exemplos do SDK) estão descritas e marcadas como do projeto, porque ainda não há integração de terceiros (é o que a `S-04` pede) | `G2`, `S-02` | `docs/standards/evidence.md` | dados reproduzíveis nos três motores de navegador; ≥ 3 integrações reais descritas | M | feito |
-| `S-04` | **Contribuição ao explainer e ao WebML Community Group** — levar evidências e lacunas ao repositório do explainer e ao grupo: celular, memória, modelos por aparelho; o PR #8 e a issue #9 do explainer; a proposta #20 do grupo | `S-03` | contribuições prontas em `docs/standards/`, enviadas pelo dono | cada contribuição com dados reproduzíveis; enviadas pelo dono ao repositório do explainer e ao WebML Community Group; feedback acompanhado em issues públicas | M | a fazer |
+| `S-04` | **Contribuição ao explainer e ao WebML Community Group** — **em curso em 2026-12-02**: as cinco contribuições estão prontas em [`docs/standards/contributions/`](docs/standards/contributions/README.md) (celular, memória/faixa do aparelho, progresso do download, armazenamento compartilhado e modelo por aparelho), em inglês, com a evidência da `S-03`; falta o dono enviar e acompanhar as respostas | `S-03` | contribuições prontas em `docs/standards/`, enviadas pelo dono | cada contribuição com dados reproduzíveis; enviadas pelo dono ao repositório do explainer e ao WebML Community Group; feedback acompanhado em issues públicas | M | em curso |
 | `S-05` | **Polyfill e testes de conformidade** — expor `DecisionModel` onde o nativo não existir, delegar onde existir, e derivar testes no estilo web-platform-tests | `B-08`, `B-09`, `S-04` | ponto de entrada de polyfill no SDK, testes | o mesmo código de aplicação roda sobre o nativo e sobre o polyfill; testes executáveis contra ambos | M | a fazer |
 | `S-06` | **Posições dos motores e revisão do TAG** — apoiar, com dados, os pedidos de posição de WebKit e Mozilla e a revisão de design | `S-05` | pedidos e comentários preparados pelo agente e enviados pelo dono | participação registrada e acompanhada em issue pública | S | a fazer |
 | `S-07` | **Incubação com implementadores** — iterar com quem implementa; apoiar origin trial quando houver | `S-06`, `G4` | iterações e atas públicas | critério de saída definido pelo grupo — fora do controle do projeto | L | a fazer |
@@ -740,7 +740,7 @@ flowchart LR
     S01["S-01 · Prior art e posicionamento"]:::done
     S02["S-02 · Alinhamento com a Decisions API"]:::done
     S03["S-03 · Pacote de evidências"]:::done
-    S04["S-04 · Contribuição ao explainer e ao WebML Community Group"]:::todo
+    S04["S-04 · Contribuição ao explainer e ao WebML Community Group"]:::doing
     S05["S-05 · Polyfill e testes de conformidade"]:::todo
     S06["S-06 · Posições dos motores e revisão do TAG"]:::todo
     S07["S-07 · Incubação com implementadores"]:::todo
