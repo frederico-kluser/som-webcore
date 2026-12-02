@@ -46,6 +46,9 @@ som-webcore/
 │   ├── reference/               ✅ roda a referência upstream (PyTorch) e gera fixtures             P-04
 │   ├── convert/                 ✅ converte o checkpoint fixado nos artefatos de pesos do motor     K-02
 │   ├── quant/                   ✅ quantiza e mede as variantes da análise, contra o oráculo          R-02
+│   ├── eval/                    ✅ núcleo da avaliação (acurácia, ECE, temperaturas) compartilhado    R-08
+│   ├── eval-ptbr/               ✅ conjunto em pt-BR e medidas do Laya (C-09)                         C-09
+│   ├── eval-en/                 ✅ conjunto em inglês e medidas do Laya (R-08)                        R-08
 │   └── synthetic/               ✅ gera o Laya sintético de teste da CI (1,9 MB, semente fixa)          R-01
 │
 ├── tests/
@@ -157,6 +160,8 @@ O workflow `.github/workflows/ci.yml` tem três jobs:
 | `build` | Linux | o check obrigatório do ruleset: contrato de documentação, catálogo de modelos, mensagens de commit, e só passa se `code` e `webgpu` passarem |
 
 Os testes de motor e de biblioteca rodam o **Laya sintético de teste** (`tools/synthetic/`), de 1,9 MB e semente fixa, e nunca um modelo de produto: os 644 MB do Laya multilíngue ficam para a rotina agendada da `R-10` ([ADR 0015](adr/0015-sem-modelos-pequenos.md)).
+
+Os pesos de produto e o *fuzzing* do leitor de pesos não entram na CI de cada PR: rodam no workflow agendado `.github/workflows/agendado.yml` (semanal e manual), com o cache dos pesos conferido por SHA-256 e uma issue aberta quando a rotina falha (`R-10`).
 
 ---
 
