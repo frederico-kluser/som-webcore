@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { formatBytes, formatRate, formatRemaining, percentOf, progressValueText, shouldAnnounce } from '../src/format.js';
+import { formatBytes, formatMs, formatProbability, formatRate, formatRemaining, formatScore, percentOf, progressValueText, shouldAnnounce } from '../src/format.js';
 
 test('bytes: decimal units, as everywhere in the project (1 MB = 10^6 B)', () => {
   assert.equal(formatBytes(0), '0 B');
@@ -69,4 +69,18 @@ test('what the screen reader hears: on the state changes and once per 10%', () =
   const spoken = said.filter(Boolean);
   assert.ok(spoken.length <= 12, `flooded the screen reader: ${spoken.length} messages`);
   assert.deepEqual(new Set(spoken).size, spoken.length, 'no repeated announcement');
+});
+
+test('the result numbers (R-07): the probability, the score of RFC-0003 and the decision time', () => {
+  assert.equal(formatProbability(0.5119), '51,2%');
+  assert.equal(formatProbability(0.0008), '0,1%');
+  assert.equal(formatProbability(1), '100,0%');
+  assert.equal(formatProbability(undefined), '—');
+  // score = Σ i·pᵢ over 0-based positions: 0·0.2351 + 1·0.6892 + 2·0.0454 + 3·0.0114 + 4·0.0189
+  assert.equal(formatScore(0.8898), '0,89');
+  assert.equal(formatScore(0), '0,00');
+  assert.equal(formatScore(Number.NaN), '—');
+  assert.equal(formatMs(1321), '1.321 ms');
+  assert.equal(formatMs(0), '0 ms');
+  assert.equal(formatMs(undefined), '—');
 });

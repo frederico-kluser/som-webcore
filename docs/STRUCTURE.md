@@ -66,7 +66,7 @@ som-webcore/
 │
 ├── examples/
 │   ├── decision-demo/           ✅ demo estática no GitHub Pages, só com a Decisions API          P-13
-│   ├── playground/              ✅ demo local: `npm run playground`, QR code, HTTPS e cache local    R-05
+│   ├── playground/              ✅ demo local e playground da Decisions API: QR code, HTTPS, cache local, editor de perguntas, resultado e JSON    R-05 a R-07
 │   └── vanilla/ · react/        integrações mínimas                                              A-08
 │
 ├── docs/
