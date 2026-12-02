@@ -14,7 +14,9 @@
 // startup. With the cache full nothing goes to the network (least of all to the Hugging Face), and
 // the browser checks the same hashes again, file by file and block by block.
 //
-// Options: --port, --ca-port, --lan-ip, --no-https, --synthetic, --session-file, --help.
+// Options: --port, --ca-port, --lan-ip, --no-https, --synthetic, --model-seconds, --session-file,
+// --help. --model-seconds spreads the model over about N seconds, so the R-06 animations can be seen
+// (and tested) on a fast machine: the CI's synthetic model otherwise arrives before the first frame.
 // README: examples/playground/README.md · CSP: docs/guides/security.md.
 
 import { createReadStream, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -108,9 +110,13 @@ const PORT = Number(opt('port', '5173'));
 const CA_PORT = opt('ca-port', '');
 const HTTPS = !has('no-https');
 const SYNTHETIC = has('synthetic');
+const MODEL_SECONDS = Number(opt('model-seconds', '0'));
 const SESSION_FILE = opt('session-file', '');
 if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) {
   fail(`--port inválido: ${opt('port')}`, 'passe uma porta entre 0 e 65535 (0 = uma livre)');
+}
+if (!Number.isFinite(MODEL_SECONDS) || MODEL_SECONDS < 0) {
+  fail(`--model-seconds inválido: ${opt('model-seconds')}`, 'passe um número de segundos >= 0 (0 = sem limite)');
 }
 
 /** @param {string} what @param {string} how @returns {never} */
@@ -127,6 +133,7 @@ function help() {
   --lan-ip <ip>       endereço da rede local (padrão: o primeiro IPv4 privado desta máquina)
   --no-https          só localhost: sem certificado, sem rede local e sem QR code (CI)
   --synthetic         serve o Laya sintético de teste (R-01) em vez do modelo de produto
+  --model-seconds <s> serve o modelo espalhado por ~s segundos, para ver as animações do download (0 = sem limite)
   --session-file <f>  grava o estado do servidor em JSON quando estiver ouvindo (testes)
   --help              esta ajuda
 
@@ -177,6 +184,9 @@ function sendJson(res, body, headers = {}) {
   send(res, 200, body, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
 }
 
+/** A pause of `ms` milliseconds. @param {number} ms */
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /** @param {object} report */
 function writeSessionFile(report) {
   if (!SESSION_FILE) return;
@@ -196,6 +206,9 @@ async function main() {
   console.log('SOM WebCore · demo local (R-05)\n');
   const model = await prepareModel({ synthetic: SYNTHETIC, catalogFile, log: (line) => console.log(`  ${line}`) });
   if (SYNTHETIC) console.log('  aviso: este é o Laya SINTÉTICO de teste da CI (R-01), não o modelo de produto');
+  /** Bytes per second of a response when --model-seconds is set: the whole model over that time. */
+  const modelRate = MODEL_SECONDS > 0 && model.bytes > 0 ? model.bytes / MODEL_SECONDS : 0;
+  if (modelRate) console.log(`  download  ~${(modelRate / 1e6).toFixed(1)} MB/s (--model-seconds ${MODEL_SECONDS})`);
 
   const candidateLan = opt('lan-ip', '') || lanAddresses()[0] || '';
   const lanIp = HTTPS ? candidateLan : '';
@@ -224,7 +237,7 @@ async function main() {
   /** @type {Set<import('node:http').ServerResponse>} */
   const reloadClients = new Set();
   const token = randomBytes(16).toString('hex');
-  const stats = { startedAt, catalog: 0, modelRequests: 0, modelBytes: 0, session: 0, results: 0 };
+  const stats = { startedAt, catalog: 0, modelRequests: 0, modelBytes: 0, modelBytesSent: 0, session: 0, results: 0 };
   /** @type {Record<string, string>} */
   const urls = { localhost: '', lan: '', ca: '' };
 
@@ -257,6 +270,7 @@ async function main() {
       }
       : null,
     ports: { http: Number(urls.localhost.split(':')[2]?.split('/')[0] ?? 0), https: Number(urls.lan.split(':')[2]?.split('/')[0] ?? 0), ca: Number(urls.ca.split(':')[2]?.split('/')[0] ?? 0) },
+    serve: { modelSeconds: MODEL_SECONDS, bytesPerSecond: Math.round(modelRate) },
     stats,
   });
 
@@ -309,7 +323,51 @@ async function main() {
     });
   }
 
-  /** One model file of the cache, with byte ranges (the model store resumes a download). */
+  /**
+   * Writes a model file (or a byte range of it) at the pace of --model-seconds, in pieces, counting
+   * the bytes that actually went out (stats.modelBytesSent). The browser's store gets the same
+   * download it would get from a static server; only the timing changes.
+   * @param {import('node:http').ServerResponse} res
+   * @param {string} path @param {number} start @param {number} end
+   */
+  async function sendThrottled(res, path, start, end) {
+    const chunk = Math.max(1024, Math.min(4 * 1024 * 1024, Math.round(modelRate / 50)));
+    const stream = createReadStream(path, { start, end, highWaterMark: chunk });
+    // The client went away (a reload in the middle of the download): stop reading the cache file.
+    res.on('close', () => stream.destroy());
+    const began = Date.now();
+    let sent = 0;
+    try {
+      for await (const piece of stream) {
+        if (res.destroyed || res.writableEnded) break;
+        const due = began + ((sent + piece.length) / modelRate) * 1000;
+        const pause = due - Date.now();
+        if (pause > 1) await wait(pause);
+        if (res.destroyed) break;
+        sent += piece.length;
+        stats.modelBytesSent += piece.length;
+        if (!res.write(piece)) {
+          // Wait for the socket to drain (or go away), without leaving a listener behind on every write.
+          await new Promise((resolve) => {
+            const done = () => {
+              res.off('drain', done);
+              res.off('close', done);
+              resolve();
+            };
+            res.on('drain', done);
+            res.on('close', done);
+            const timer = setTimeout(done, 1000);
+            timer.unref?.();
+          });
+        }
+      }
+      if (!res.destroyed && !res.writableEnded) res.end();
+    } catch {
+      res.destroy();
+    }
+  }
+
+  /** One model file of the cache, with byte ranges (the model store resumes a download) and the pace above. */
   function serveModel(req, res, url) {
     const rel = decodeURIComponent(url.pathname.slice('/models/'.length));
     const entry = model.files.get(rel);
@@ -337,7 +395,10 @@ async function main() {
     stats.modelRequests += 1;
     stats.modelBytes += end - start + 1;
     if (req.method === 'HEAD') return res.end();
-    return createReadStream(entry.path, { start, end }).pipe(res);
+    if (modelRate > 0) return void sendThrottled(res, entry.path, start, end);
+    const body = createReadStream(entry.path, { start, end });
+    body.on('data', (/** @type {Buffer} */ piece) => { stats.modelBytesSent += piece.length; });
+    return body.pipe(res);
   }
 
   /** The page reloads when a file of the demo or of the library changes (Vite's watcher, SSE). */
