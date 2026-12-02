@@ -70,6 +70,7 @@ python bench/spike-mobile/reference/check_shape.py bench/results/<execução>.js
 | [`surface.html`](surface.html) | captura da superfície nativa (membros, validação, `availability()`, forma do resultado) |
 | [`probe.html`](probe.html) · [`env.js`](env.js) | sonda do ambiente: WebGPU, WebAssembly, isolamento de origem |
 | [`run-desktop.mjs`](run-desktop.mjs) · [`matrix-desktop.sh`](matrix-desktop.sh) | abre uma página no Chrome de desktop (Windows ou macOS) com perfil próprio (`<tmpdir>/som-decisions-<navegador>`) e espera o resultado |
+| [`matrix-r09.sh`](matrix-r09.sh) | a matriz da `R-09` com o Laya multilíngue: Chrome estável, Edge, Canary, Firefox e o Chromium do emulador, duas execuções por navegador, cada uma com a paridade contra o oráculo; comandos no [relatório](../../docs/reports/compat-matrix.md#6-como-repetir) |
 | [`run-android.mjs`](run-android.mjs) · [`matrix-emulador.sh`](matrix-emulador.sh) · [`EMULADOR.md`](EMULADOR.md) | o mesmo no Chrome do emulador Android, com amostras de memória |
 | [`run-ios.mjs`](run-ios.mjs) · [`matrix-ios.sh`](matrix-ios.sh) · [`ready.html`](ready.html) | o mesmo no Safari do simulador de iOS (macOS), com o aparelho apagado antes de cada execução |
 | [`lab/`](lab/) | laboratório de aparelho real: a página-laboratório (`lab.html`, `lab.js`), o coletor de logs (`hook.js`), o lançador com QR code (`start-lab.sh`, `stop-lab.sh`) e o relatório automático (`analyze.py`); procedimento na skill [`som-webcore-device-lab`](../../.agents/som-webcore-device-lab/SKILL.md) |

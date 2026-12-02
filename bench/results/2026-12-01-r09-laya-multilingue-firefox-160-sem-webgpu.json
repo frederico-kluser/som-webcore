@@ -1,0 +1,1426 @@
+{
+ "kind": "som-bench-report",
+ "schemaVersion": 1,
+ "startedAt": "2026-12-01T23:35:53.535Z",
+ "page": "http://localhost:8392/harness/?engine=core-som&model=laya-multilingual&preference=capability&warm=200&warmup=3&sessions=2&sessionDecisions=3&name=2026-12-01-r09-laya-multilingue-firefox-160-sem-webgpu",
+ "config": {
+  "engine": "core-som",
+  "model": "laya-multilingual",
+  "variant": null,
+  "threads": 1,
+  "optimization": null,
+  "preference": "capability",
+  "languages": null,
+  "schemas": null,
+  "warmup": 3,
+  "warm": 200,
+  "sessions": 2,
+  "sessionDecisions": 3,
+  "rounds": 1,
+  "round": 1,
+  "frames": true,
+  "profile": null,
+  "band": null,
+  "snapshotEvery": 0,
+  "sessionTimeoutMs": 120000
+ },
+ "status": "failed",
+ "failures": [
+  {
+   "stage": "create",
+   "item": "en-support",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "create",
+   "item": "en-hotel",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "create",
+   "item": "en-command",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "create",
+   "item": "en-draft",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "create",
+   "item": "en-field",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "create",
+   "item": "en-review",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "create",
+   "item": "en-moderation",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "create",
+   "item": "pt-atendimento",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "create",
+   "item": "pt-imoveis",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "create",
+   "item": "pt-encaminhamento",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "create",
+   "item": "pt-moderacao",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "create",
+   "item": "pt-avaliacao",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "create",
+   "item": "pt-formulario",
+   "error": {
+    "name": "NotSupportedError",
+    "message": "The model is not available on this device."
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-01",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-support"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-02",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-support"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-03",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-support"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-04",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-support"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-05",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-support"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-06",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-support"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-07",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-hotel"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-08",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-hotel"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-09",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-hotel"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-10",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-hotel"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-11",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-hotel"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-12",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-command"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-13",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-command"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-14",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-command"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-15",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-command"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-16",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-command"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-17",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-draft"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-18",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-draft"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-19",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-draft"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-20",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-draft"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-21",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-draft"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-22",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-field"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-23",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-field"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-24",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-field"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-25",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-field"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-26",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-review"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-27",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-review"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-28",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-review"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-29",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-review"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-30",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-review"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-31",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-moderation"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-32",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-moderation"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-33",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-moderation"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "en-34",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-moderation"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-01",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-atendimento"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-02",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-atendimento"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-03",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-atendimento"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-04",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-atendimento"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-05",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-atendimento"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-06",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-atendimento"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-07",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-imoveis"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-08",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-imoveis"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-09",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-imoveis"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-10",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-imoveis"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-11",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-imoveis"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-12",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-encaminhamento"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-13",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-encaminhamento"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-14",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-encaminhamento"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-15",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-encaminhamento"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-16",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-encaminhamento"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-17",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-moderacao"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-18",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-moderacao"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-19",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-moderacao"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-20",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-moderacao"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-21",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-moderacao"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-22",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-avaliacao"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-23",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-avaliacao"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-24",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-avaliacao"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-25",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-avaliacao"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-26",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-avaliacao"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-27",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-avaliacao"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-28",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-formulario"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-29",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-formulario"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-30",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-formulario"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-31",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-formulario"
+   }
+  },
+  {
+   "stage": "first-pass",
+   "item": "pt-32",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-formulario"
+   }
+  }
+ ],
+ "timings": {
+  "createMs": []
+ },
+ "latency": {
+  "firstPass": {
+   "n": 0,
+   "p50": null,
+   "p95": null,
+   "p99": null,
+   "mean": 0,
+   "min": null,
+   "max": null
+  }
+ },
+ "frames": null,
+ "memory": [
+  {
+   "label": "start",
+   "t": 72,
+   "jsHeapUsed": null,
+   "gpuLiveBytes": null,
+   "buffersCreated": null,
+   "bindGroupsCreated": null
+  },
+  {
+   "label": "after-create",
+   "t": 123,
+   "jsHeapUsed": null,
+   "gpuLiveBytes": null,
+   "buffersCreated": null,
+   "bindGroupsCreated": null
+  }
+ ],
+ "sessions": null,
+ "answers": [
+  {
+   "item": "en-01",
+   "lang": "en",
+   "schema": "en-support",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-support"
+   }
+  },
+  {
+   "item": "en-02",
+   "lang": "en",
+   "schema": "en-support",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-support"
+   }
+  },
+  {
+   "item": "en-03",
+   "lang": "en",
+   "schema": "en-support",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-support"
+   }
+  },
+  {
+   "item": "en-04",
+   "lang": "en",
+   "schema": "en-support",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-support"
+   }
+  },
+  {
+   "item": "en-05",
+   "lang": "en",
+   "schema": "en-support",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-support"
+   }
+  },
+  {
+   "item": "en-06",
+   "lang": "en",
+   "schema": "en-support",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-support"
+   }
+  },
+  {
+   "item": "en-07",
+   "lang": "en",
+   "schema": "en-hotel",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-hotel"
+   }
+  },
+  {
+   "item": "en-08",
+   "lang": "en",
+   "schema": "en-hotel",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-hotel"
+   }
+  },
+  {
+   "item": "en-09",
+   "lang": "en",
+   "schema": "en-hotel",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-hotel"
+   }
+  },
+  {
+   "item": "en-10",
+   "lang": "en",
+   "schema": "en-hotel",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-hotel"
+   }
+  },
+  {
+   "item": "en-11",
+   "lang": "en",
+   "schema": "en-hotel",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-hotel"
+   }
+  },
+  {
+   "item": "en-12",
+   "lang": "en",
+   "schema": "en-command",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-command"
+   }
+  },
+  {
+   "item": "en-13",
+   "lang": "en",
+   "schema": "en-command",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-command"
+   }
+  },
+  {
+   "item": "en-14",
+   "lang": "en",
+   "schema": "en-command",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-command"
+   }
+  },
+  {
+   "item": "en-15",
+   "lang": "en",
+   "schema": "en-command",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-command"
+   }
+  },
+  {
+   "item": "en-16",
+   "lang": "en",
+   "schema": "en-command",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-command"
+   }
+  },
+  {
+   "item": "en-17",
+   "lang": "en",
+   "schema": "en-draft",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-draft"
+   }
+  },
+  {
+   "item": "en-18",
+   "lang": "en",
+   "schema": "en-draft",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-draft"
+   }
+  },
+  {
+   "item": "en-19",
+   "lang": "en",
+   "schema": "en-draft",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-draft"
+   }
+  },
+  {
+   "item": "en-20",
+   "lang": "en",
+   "schema": "en-draft",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-draft"
+   }
+  },
+  {
+   "item": "en-21",
+   "lang": "en",
+   "schema": "en-draft",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-draft"
+   }
+  },
+  {
+   "item": "en-22",
+   "lang": "en",
+   "schema": "en-field",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-field"
+   }
+  },
+  {
+   "item": "en-23",
+   "lang": "en",
+   "schema": "en-field",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-field"
+   }
+  },
+  {
+   "item": "en-24",
+   "lang": "en",
+   "schema": "en-field",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-field"
+   }
+  },
+  {
+   "item": "en-25",
+   "lang": "en",
+   "schema": "en-field",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-field"
+   }
+  },
+  {
+   "item": "en-26",
+   "lang": "en",
+   "schema": "en-review",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-review"
+   }
+  },
+  {
+   "item": "en-27",
+   "lang": "en",
+   "schema": "en-review",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-review"
+   }
+  },
+  {
+   "item": "en-28",
+   "lang": "en",
+   "schema": "en-review",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-review"
+   }
+  },
+  {
+   "item": "en-29",
+   "lang": "en",
+   "schema": "en-review",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-review"
+   }
+  },
+  {
+   "item": "en-30",
+   "lang": "en",
+   "schema": "en-review",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-review"
+   }
+  },
+  {
+   "item": "en-31",
+   "lang": "en",
+   "schema": "en-moderation",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-moderation"
+   }
+  },
+  {
+   "item": "en-32",
+   "lang": "en",
+   "schema": "en-moderation",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-moderation"
+   }
+  },
+  {
+   "item": "en-33",
+   "lang": "en",
+   "schema": "en-moderation",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-moderation"
+   }
+  },
+  {
+   "item": "en-34",
+   "lang": "en",
+   "schema": "en-moderation",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for en-moderation"
+   }
+  },
+  {
+   "item": "pt-01",
+   "lang": "pt",
+   "schema": "pt-atendimento",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-atendimento"
+   }
+  },
+  {
+   "item": "pt-02",
+   "lang": "pt",
+   "schema": "pt-atendimento",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-atendimento"
+   }
+  },
+  {
+   "item": "pt-03",
+   "lang": "pt",
+   "schema": "pt-atendimento",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-atendimento"
+   }
+  },
+  {
+   "item": "pt-04",
+   "lang": "pt",
+   "schema": "pt-atendimento",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-atendimento"
+   }
+  },
+  {
+   "item": "pt-05",
+   "lang": "pt",
+   "schema": "pt-atendimento",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-atendimento"
+   }
+  },
+  {
+   "item": "pt-06",
+   "lang": "pt",
+   "schema": "pt-atendimento",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-atendimento"
+   }
+  },
+  {
+   "item": "pt-07",
+   "lang": "pt",
+   "schema": "pt-imoveis",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-imoveis"
+   }
+  },
+  {
+   "item": "pt-08",
+   "lang": "pt",
+   "schema": "pt-imoveis",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-imoveis"
+   }
+  },
+  {
+   "item": "pt-09",
+   "lang": "pt",
+   "schema": "pt-imoveis",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-imoveis"
+   }
+  },
+  {
+   "item": "pt-10",
+   "lang": "pt",
+   "schema": "pt-imoveis",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-imoveis"
+   }
+  },
+  {
+   "item": "pt-11",
+   "lang": "pt",
+   "schema": "pt-imoveis",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-imoveis"
+   }
+  },
+  {
+   "item": "pt-12",
+   "lang": "pt",
+   "schema": "pt-encaminhamento",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-encaminhamento"
+   }
+  },
+  {
+   "item": "pt-13",
+   "lang": "pt",
+   "schema": "pt-encaminhamento",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-encaminhamento"
+   }
+  },
+  {
+   "item": "pt-14",
+   "lang": "pt",
+   "schema": "pt-encaminhamento",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-encaminhamento"
+   }
+  },
+  {
+   "item": "pt-15",
+   "lang": "pt",
+   "schema": "pt-encaminhamento",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-encaminhamento"
+   }
+  },
+  {
+   "item": "pt-16",
+   "lang": "pt",
+   "schema": "pt-encaminhamento",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-encaminhamento"
+   }
+  },
+  {
+   "item": "pt-17",
+   "lang": "pt",
+   "schema": "pt-moderacao",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-moderacao"
+   }
+  },
+  {
+   "item": "pt-18",
+   "lang": "pt",
+   "schema": "pt-moderacao",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-moderacao"
+   }
+  },
+  {
+   "item": "pt-19",
+   "lang": "pt",
+   "schema": "pt-moderacao",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-moderacao"
+   }
+  },
+  {
+   "item": "pt-20",
+   "lang": "pt",
+   "schema": "pt-moderacao",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-moderacao"
+   }
+  },
+  {
+   "item": "pt-21",
+   "lang": "pt",
+   "schema": "pt-moderacao",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-moderacao"
+   }
+  },
+  {
+   "item": "pt-22",
+   "lang": "pt",
+   "schema": "pt-avaliacao",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-avaliacao"
+   }
+  },
+  {
+   "item": "pt-23",
+   "lang": "pt",
+   "schema": "pt-avaliacao",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-avaliacao"
+   }
+  },
+  {
+   "item": "pt-24",
+   "lang": "pt",
+   "schema": "pt-avaliacao",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-avaliacao"
+   }
+  },
+  {
+   "item": "pt-25",
+   "lang": "pt",
+   "schema": "pt-avaliacao",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-avaliacao"
+   }
+  },
+  {
+   "item": "pt-26",
+   "lang": "pt",
+   "schema": "pt-avaliacao",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-avaliacao"
+   }
+  },
+  {
+   "item": "pt-27",
+   "lang": "pt",
+   "schema": "pt-avaliacao",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-avaliacao"
+   }
+  },
+  {
+   "item": "pt-28",
+   "lang": "pt",
+   "schema": "pt-formulario",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-formulario"
+   }
+  },
+  {
+   "item": "pt-29",
+   "lang": "pt",
+   "schema": "pt-formulario",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-formulario"
+   }
+  },
+  {
+   "item": "pt-30",
+   "lang": "pt",
+   "schema": "pt-formulario",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-formulario"
+   }
+  },
+  {
+   "item": "pt-31",
+   "lang": "pt",
+   "schema": "pt-formulario",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-formulario"
+   }
+  },
+  {
+   "item": "pt-32",
+   "lang": "pt",
+   "schema": "pt-formulario",
+   "status": "failed",
+   "error": {
+    "name": "Error",
+    "message": "no session for pt-formulario"
+   }
+  }
+ ],
+ "environment": {
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
+  "platform": "Win32",
+  "language": "en-US",
+  "hardwareConcurrency": 32,
+  "deviceMemory": null,
+  "isSecureContext": true,
+  "crossOriginIsolated": false,
+  "screen": {
+   "width": 2560,
+   "height": 1600,
+   "devicePixelRatio": 1
+  },
+  "connection": null,
+  "hasDecisionModel": false,
+  "wasm": {
+   "simd": true,
+   "threads": false,
+   "relaxedSimd": true,
+   "jspi": true,
+   "sharedArrayBuffer": false
+  },
+  "float16Array": true,
+  "performanceMemory": null,
+  "measureUserAgentSpecificMemory": false,
+  "webgl": {
+   "vendor": "Google Inc. (Intel)",
+   "renderer": "ANGLE (Intel, Intel(R) HD Graphics Direct3D11 vs_5_0 ps_5_0), or similar"
+  },
+  "webgpu": {
+   "hasNavigatorGpu": false
+  }
+ },
+ "availabilityAtStart": "unavailable",
+ "engineInfo": {
+  "library": "@som-web/core over @som-web/engine",
+  "catalog": "/models/catalog.json",
+  "variant": null,
+  "where": null,
+  "tier": null,
+  "band": {
+   "bytes": 1610612736,
+   "rule": "desktop",
+   "tokens": {},
+   "outOfCore": {}
+  },
+  "stats": {},
+  "gpuLiveBytes": null,
+  "store": null,
+  "counters": {
+   "workerResets": 0
+  },
+  "resources": []
+ },
+ "finishedAt": "2026-12-01T23:35:53.658Z",
+ "browser": {
+  "name": "firefox",
+  "version": "160.0.1",
+  "executable": "C:\\Users\\kluse\\AppData\\Local\\Programs\\Firefox\\firefox.exe",
+  "prefs": {
+   "browser.shell.checkDefaultBrowser": false,
+   "browser.aboutwelcome.enabled": false,
+   "datareporting.policy.dataSubmissionEnabled": false,
+   "app.update.auto": false,
+   "app.update.enabled": false,
+   "dom.webgpu.enabled": false
+  }
+ }
+}
