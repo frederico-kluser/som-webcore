@@ -7,15 +7,16 @@
 export default function UnavailableState({ reason }) {
   return (
     <div className="dl dl--unavailable" data-download-component="unavailable">
-      <p className="dl-kicker">O modelo não roda neste aparelho</p>
-      <p className="dl-reason" id="unavailable-reason">{reason ? reason.title : 'Este aparelho não pode rodar o modelo.'}</p>
-      <p>{reason ? reason.what : 'A Decisions API respondeu "unavailable" para as perguntas e os idiomas da demo.'}</p>
-      <h3 className="dl-sub">O que fazer</h3>
+      <p className="dl-kicker">The model does not run on this device</p>
+      <p className="dl-reason" id="unavailable-reason">{reason ? reason.title : 'This device cannot run the model.'}</p>
+      <p>{reason ? reason.what : 'The Decisions API answered "unavailable" for the demo questions and languages.'}</p>
+      <h3 className="dl-sub">What to do</h3>
       <ul className="dl-steps">
-        {(reason ? reason.steps : ['Abra a demo em outro navegador ou aparelho com WebGPU.']).map((step) => <li key={step}>{step}</li>)}
+        {(reason ? reason.steps : ['Open the demo in another browser or device with WebGPU.']).map((step) => <li key={step}>{step}</li>)}
       </ul>
       <p className="muted small">
-        A página não baixa o modelo nem envia o texto: sem WebGPU a decisão simplesmente não acontece aqui.
+        The page does not download the model and does not send the text: without WebGPU the decision simply
+        does not happen here.
       </p>
     </div>
   );

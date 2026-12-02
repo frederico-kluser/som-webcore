@@ -41,10 +41,10 @@ function* catalogFiles(model) {
   yield ['weights.manifest', model.files.weights.manifest];
 }
 
-/** The label of the demo, by model id. @param {string} id */
+/** The label of the demo, by model id (the page of the demo is in English). @param {string} id */
 function labelOf(id) {
-  if (id === 'laya-synthetic') return 'Laya sintético de teste';
-  if (id === 'laya-multilingual') return 'Laya multilíngue';
+  if (id === 'laya-synthetic') return 'Laya synthetic test model';
+  if (id === 'laya-multilingual') return 'Laya multilingual';
   return id;
 }
 

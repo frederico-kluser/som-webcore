@@ -58,6 +58,8 @@ test('every preset passes the API validation, with the three question types', ()
   const ids = presets.map((preset) => preset.id);
   assert.ok(ids.includes('atendimento') && ids.includes('saude') && ids.includes('comercio') && ids.includes('informal'), 'pt-BR themes');
   assert.ok(ids.includes('support') && ids.includes('healthcare') && ids.includes('commerce') && ids.includes('casual'), 'English themes');
+  // The select of the editor is in English (the interface language); the presets themselves stay data.
+  assert.ok(presets.every((preset) => /\((pt-BR|English)\)$/.test(preset.label)), 'labels in English, marked with the language of the example');
   const pt = documentFromEditor({ ...presetDocument('atendimento'), results: [] });
   assert.deepEqual(pt.expectedInputs, [{ type: 'text', languages: ['pt'] }]);
   assert.ok(pt.questions.some((question) => question.id === 'refund'), 'the default preset carries the refund question of R-05/R-06');
@@ -127,7 +129,7 @@ test('parseDocument rejects what is not a document, and keeps the raw questions 
   assert.equal(ok.ok, true);
   if (!ok.ok) return;
   assert.deepEqual(ok.document.expectedInputs, [{ type: 'text', languages: ['pt'] }], 'the pt-BR default');
-  assert.equal(ok.document.name, 'Importado');
+  assert.equal(ok.document.name, 'Imported');
   assert.deepEqual(ok.document.results, []);
 });
 
@@ -183,9 +185,9 @@ test('type changes and additions keep the schema explicit and the ids unique', (
   assert.equal(asScore.options.length, 2, 'score starts with explicit levels, never the removed default scale');
   assert.equal(changeType(asScore, 'boolean').options.length, 0);
   let questions = addQuestion([], 'choice');
-  assert.equal(questions[0].id, 'escolha');
+  assert.equal(questions[0].id, 'choice');
   questions = addQuestion(questions, 'choice');
-  assert.equal(questions[1].id, 'escolha-2');
+  assert.equal(questions[1].id, 'choice-2');
   assert.notEqual(questions[0].key, questions[1].key);
   assert.equal(canAddOption(changeType(questions[0], 'choice')), true);
   const score = addQuestion([], 'score')[0];
