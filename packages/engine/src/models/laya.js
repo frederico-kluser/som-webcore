@@ -22,7 +22,7 @@
 //   probabilities = softmax(logits / T[qtype]), one temperature per question type.
 //
 // Where Chrome cuts an input that does not fit, the library refuses it (QuotaExceededError), as for
-// every model. The result decoder (label, confidence, expectedScore) is @som-web/core's, Chrome's.
+// every model. The result decoder (label, confidence, score) is @som-web/core's, Chrome's (RFC-0003).
 
 import { MAX_CHUNK } from '../modernbert.js';
 
@@ -39,7 +39,6 @@ const TYPE_NAME = Object.freeze({ choice: 'choice', score: 'score', boolean: 'no
 /** Laya's trained boolean descriptions, which Chrome sends instead of the schema's (ai_laya_decision_model.cc). */
 export const BOOLEAN_DESCRIPTIONS = Object.freeze(['yes, the statement holds', 'no, the statement does not hold']);
 const SPECIAL_STRINGS = ['[CLS]', '<bos>', '[SEP]', '<eos>', '[PAD]', '<pad>', '[MASK]', '<mask>'];
-const DEFAULT_SCORE_LABELS = ['1', '2', '3', '4', '5'];
 // laya_query_adapter.cc
 const FRAMING_TOKENS = 4;
 const MIN_INPUT_TOKENS = 4;
@@ -191,9 +190,8 @@ export class LayaCodec {
     if (kind === 'boolean') {
       options = [{ label: 'true', description: BOOLEAN_DESCRIPTIONS[0] }, { label: 'false', description: BOOLEAN_DESCRIPTIONS[1] }];
     } else {
-      const given = kind === 'score' && !(question.options && question.options.length)
-        ? DEFAULT_SCORE_LABELS.map((label) => ({ label, description: '' }))
-        : /** @type {{ label: string, description?: string }[]} */ (question.options);
+      // RFC-0003: every "score" question has its explicit options (validated by @som-web/core before here).
+      const given = /** @type {{ label: string, description?: string }[]} */ (question.options);
       options = given.map((o) => ({ label: o.label, description: o.description ?? '' }));
     }
     if (options.length > LAYA_MAX_OPTIONS) {

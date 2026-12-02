@@ -64,7 +64,7 @@ test('destroy() during a decision: the decision rejects and the model waits for 
 test('the schema is translated once, at create()', async () => {
   const backend = fakeBackend({ availability: 'available' });
   const DecisionModel = createDecisionModelClass(backend);
-  const model = await DecisionModel.create({ questions: [...schema.questions, { id: 'u', type: 'score', prompt: 'p' }] });
+  const model = await DecisionModel.create({ questions: [...schema.questions, { id: 'u', type: 'score', prompt: 'p', options: [{ label: '1' }, { label: '2' }] }] });
   for (let i = 0; i < 5; i += 1) await model.decide(`x${i}`);
   assert.equal(backend.stats.compiles, 2);
   assert.equal(backend.stats.scores, 5);

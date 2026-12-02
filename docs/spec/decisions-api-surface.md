@@ -2,7 +2,7 @@
 
 > **Status:** reference for the T milestone (activity `T-05` of the [roadmap](../../ROADMAP.md#padrao-chamada)). Normative for this project: the public API is this surface, with no names of our own.
 > **Rule:** where the implementation and the explainer disagree, the implementation wins and the difference is listed in [section 7](#differences).
-> **Checked:** 2026-11-21. TypeScript declarations: [`bench/spike-mobile/decision-model.d.ts`](../../bench/spike-mobile/decision-model.d.ts), type-checked against the roadmap example and every explainer example (`npx tsc -p bench/spike-mobile/tsconfig.json`).
+> **Checked:** 2026-12-01, with the source of **CR** for the `score` questions (RFC-0003). TypeScript declarations: [`bench/spike-mobile/decision-model.d.ts`](../../bench/spike-mobile/decision-model.d.ts), type-checked against the roadmap example and every explainer example (`npx tsc -p bench/spike-mobile/tsconfig.json`).
 
 ## 1. Sources
 
@@ -10,8 +10,9 @@
 |---|---|---|
 | **I157** | Chrome stable **157.0.8103.79**: `third_party/blink/renderer/modules/ai/decision_model.{idl,cc}` and `chrome/browser/ai/{ai_manager.cc,decision_model_schema_compiler.*}` at tag `157.0.8103.79` of the Chromium source | the WebIDL, validation and availability logic of the shipped binary |
 | **I160** | Chrome Canary **160.0.8174.2**: the same files at tag `160.0.8174.2` | idem, newer |
+| **CR** | Chromium `main` at **160.0.8195.0** (`chrome/VERSION`): `third_party/blink/renderer/modules/ai/decision_model.{idl,cc,h}` and `chrome/browser/ai/decision_model_schema_compiler.cc`, read on 2026-12-01 | the `score` rules of RFC-0003: explicit options (2–11) and `score` = Σ i·pᵢ. **[REPORTADO]**: no runtime capture of this build exists yet ([why](../standards/decisions-api-alignment.md#1-sources-read)) |
 | **RT** | Runtime capture with [`bench/spike-mobile/surface.html`](../../bench/spike-mobile/surface.html) in both browsers, own `--user-data-dir`, `--enable-features=AIDecisionModelAPI`: [`2026-11-21-surface-chrome-stable-157.json`](../../bench/results/2026-11-21-surface-chrome-stable-157.json), [`2026-11-21-surface-chrome-canary-160.json`](../../bench/results/2026-11-21-surface-chrome-canary-160.json), [`2026-11-21-surface-chrome-canary-160-apos-download.json`](../../bench/results/2026-11-21-surface-chrome-canary-160-apos-download.json) (Windows, Canary 160.0.8174.2). Repeated on macOS with Canary 160.0.8176.2 (`2026-11-21-surface-macmini-chrome-canary-160*.json`): no difference in the 72 validation outcomes, before or after the model download (T-03) | what the browsers actually expose and return |
-| **EX** | Explainer `github.com/explainers-by-googlers/decisions-api`, commit `5ce6e10a81f766efaec670282696c0c57ba2de50` (2026-11-11, still the latest on 2026-11-21), `README.md` | intent, examples, open questions |
+| **EX** | Explainer `github.com/explainers-by-googlers/decisions-api`, commit `78816abdc66594a00e4d03ae942a36faa0f24c2a` (2026-11-26), `README.md` | intent, examples, open questions |
 
 ## 2. Interface
 
@@ -44,7 +45,7 @@ interface DecisionModel {
 | `DecisionModelDecideOptions` | `signal?: AbortSignal` | I157, I160 |
 | `DecisionModelQuestion` | `required id`, `required prompt`, `required type`, `options?: DecisionModelOption[]` | I157, I160, EX |
 | `DecisionModelOption` | `required label`, `description?` | I157, I160, EX |
-| `DecisionModelDecision` | `id`, `label`, `expectedScore`, `confidence`, `probabilities: record<DOMString, float>` — all optional in the IDL | I157, I160, EX |
+| `DecisionModelDecision` | `id`, `label`, `score`, `confidence`, `probabilities: record<DOMString, float>` — all optional in the IDL | I157, I160, CR, EX |
 | `DecisionModelResult` | `record<DOMString, DecisionModelDecision>`, keyed by question `id` | I157, I160, EX |
 | `DecisionModelQuestionType` | `"boolean"`, `"choice"`, `"score"` | I157, I160, EX |
 | `Availability` | `"unavailable"`, `"downloadable"`, `"downloading"`, `"available"` | I157, I160 (`availability.idl`), EX |
@@ -71,7 +72,7 @@ The renderer validates before calling the browser, in `availability()` and `crea
 | unknown `type` | `TypeError` "… is not a valid enum value of type DecisionModelQuestionType." |
 | `boolean` with options | `TypeError` "Boolean DecisionModelQuestion must not specify options." (an empty array is accepted) |
 | `choice` without options or with fewer than **2** or more than **26** | `TypeError` "Choice DecisionModelQuestion requires between 2 and 26 options." |
-| `score` with options outside **2–9** (I157) / **2–11** (I160); an empty array counts | `TypeError` "Score DecisionModelQuestion options must have between 2 and 9 levels when specified." (I157) / "… between 2 and 11 levels when specified." (I160) |
+| `score` without options, or with fewer than **2** or more than **11** levels (the default `"1"`–`"5"` scale is gone; an empty array counts) | `TypeError` "Score DecisionModelQuestion requires between 2 and 11 levels." (CR; RFC-0003). I157/I160 used the other limit (2–9 in I157) and the "when specified" wording, and accepted the question without options |
 | blank option `label` | `TypeError` "Each DecisionModelOption must have a non-empty label." |
 | repeated option `label` in a question | `TypeError` "Duplicate DecisionModelOption label: 'a'." |
 | invalid BCP 47 tag in `languages` | `RangeError` "Invalid language tag: not a tag!" |
@@ -79,6 +80,8 @@ The renderer validates before calling the browser, in `availability()` and `crea
 | `expectedInputs[].type` other than `"text"` | `availability()` → `"unavailable"`; `create()` → `NotSupportedError` "Only 'text' expectedInputs modality is currently supported." |
 
 An option `description` is optional; without it the label stands for the option (I160 compiler).
+
+The conformance suite ([`packages/core/test/conformance.test.js`](../../packages/core/test/conformance.test.js) and [`schema.test.js`](../../packages/core/test/schema.test.js)) replays these rules against the runtime captures. Until a capture of 160.0.8195 exists, the five `score` cases that changed with RFC-0003 are compared with the **CR** source, labelled **[REPORTADO]** in [`packages/core/test/helpers/chrome-160-8195.js`](../../packages/core/test/helpers/chrome-160-8195.js).
 
 ## 5. Availability
 
@@ -95,26 +98,26 @@ An option `description` is optional; without it the label stands for the option 
 
 ## 6. Results
 
-Observed in I160, default backend (RT), for the questions `wants_refund` (boolean), `topic` (choice, 3 options) and `urgency` (score, no options):
+Observed in I160, default backend (RT), for the questions `wants_refund` (boolean), `topic` (choice, 3 options) and `urgency` (score; the capture predates RFC-0003, which now requires the five explicit levels that the old default scale gave):
 
 ```json
 {
   "wants_refund": { "confidence": 0.5119, "id": "wants_refund", "label": "true", "probabilities": { "true": 0.5119, "false": 0.4881 } },
   "topic": { "confidence": 0.9975, "id": "topic", "label": "payment", "probabilities": { "payment": 0.9975, "delivery": 0.0017, "other": 0.0008 } },
-  "urgency": { "confidence": 0.6892, "expectedScore": 1.8900, "id": "urgency", "label": "2", "probabilities": { "1": 0.2351, "2": 0.6892, "3": 0.0454, "4": 0.0114, "5": 0.0189 } }
+  "urgency": { "confidence": 0.6892, "id": "urgency", "label": "2", "probabilities": { "1": 0.2351, "2": 0.6892, "3": 0.0454, "4": 0.0114, "5": 0.0189 }, "score": 0.8898 }
 }
 ```
 
 | Rule | Source |
 |---|---|
 | One entry per question, keyed by `id`, in question order | I160 (`decide` callback), RT |
-| Member order inside a decision is lexicographic — `confidence`, `expectedScore`, `id`, `label`, `probabilities` — as WebIDL defines for dictionaries | RT |
+| Member order inside a decision is lexicographic — `confidence`, `id`, `label`, `probabilities`, `score` — as WebIDL defines for dictionaries | RT, CR (`score`) |
 | `probabilities` keyed by option `label`, in option order; non-negative, normalized to sum 1 | I160 (`DecodeResult`), RT |
 | `boolean`: labels `"true"` then `"false"` | I160 (compiler), RT |
-| `score` without options: labels `"1"`–`"5"` | I160 (`kDefaultScoreLevels` = 5), RT, EX |
+| `score`: the labels are the explicit option labels (2–11 levels); they are display-only | CR, EX (RFC-0003). I160 had the default `"1"`–`"5"` scale |
 | `label` is the option with the highest probability (first one on ties) | I160 (`DecodeResult`) |
 | `confidence` is the probability of `label` | I160 (`DecodeResult`), RT |
-| `expectedScore` only for `score`: Σ value·probability, value = the numeric label when every label is a finite number, otherwise the 1-based position | I160 (`SetScoreValues`, `DecodeResult`), RT, EX |
+| `score` only for `score`: Σ i·pᵢ over the **0-based** positions, from 0 to N − 1 (`score += i * probs[i]`) | CR (`DecodeResult`), EX (RFC-0003). I160 returned `expectedScore` = Σ value·pᵢ, value = the numeric label or the 1-based position (RFC-0001) |
 
 `decide()` errors (RT, I160): blank input → `TypeError` "DecisionModel.decide() input cannot be empty."; an aborted `signal` → `AbortError` "signal is aborted without reason"; after `destroy()` → `AbortError` with the same message. An input too large for the model rejects with `QuotaExceededError` (I160 error mapping; not triggered in RT).
 
@@ -127,7 +130,8 @@ Observed in I160, default backend (RT), for the questions `wants_refund` (boolea
 | `context` option | removed (`a25ccc9`) | I157 has it; I160 does not | not declared |
 | `devTrialBackend` | absent | I160 only, Dev Trial | not declared |
 | `confidence` | "Do not equate confidence with max option probability" (`c3ffa1d`); calibrated probabilities | equals the top probability (I160 `DecodeResult`) | implementation |
-| options per question | "e.g., 2–16 options in compact models" (practical guidance) | `choice` 2–26; `score` 2–9 (I157) or 2–11 (I160) | implementation; the limit tracks the version |
+| options per question | explicit `options` required for `choice` and `score`; "e.g., 2–16 options in compact models" (practical guidance) | `choice` 2–26; `score` 2–11 and required (CR; I160 had 2–11 when specified and the default `"1"`–`"5"`) | implementation; the limit tracks the version |
+| `score` result member | `score`, from 0 to N − 1 (labels display-only) | I160 `expectedScore`; CR `score` | implementation (CR; RFC-0003) |
 | languages | `expectedInputs` checks language coverage | default backend: English only (RT) | implementation |
 | Android and iOS | not mentioned | always `"unavailable"` on Android (I157, I160) | — |
 | workers | open question | exposed to workers behind `AIDecisionModelAPIForWorkers` | not declared until tested |

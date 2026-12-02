@@ -53,6 +53,8 @@ const PRESETS = [
 ];
 
 const TYPE_NAMES = { boolean: 'sim ou não', choice: 'escolha', score: 'nota de 1 a 5' };
+/** RFC-0003: a score question needs its explicit levels; there is no default "1"–"5" scale. */
+const SCORE_LEVELS = ['1', '2', '3', '4', '5'];
 /** @type {{ type: string, prompt: string, options?: string[][] }[]} */
 let questions = [];
 
@@ -115,7 +117,9 @@ function schema() {
       id: `q${index + 1}`,
       type: q.type,
       prompt: q.prompt,
-      ...(q.type === 'choice' ? { options: (q.options ?? []).map(([label, description]) => (description ? { label, description } : { label })) } : {}),
+      ...(q.type === 'choice'
+        ? { options: (q.options ?? []).map(([label, description]) => (description ? { label, description } : { label })) }
+        : q.type === 'score' ? { options: SCORE_LEVELS.map((label) => ({ label })) } : {}),
     })),
   };
 }
@@ -194,8 +198,9 @@ function showResults(result) {
     const main = document.createElement('p');
     main.className = 'pick';
     const label = q.type === 'boolean' ? (r.label === 'true' ? 'sim' : 'não') : r.label;
-    main.textContent = q.type === 'score' && typeof r.expectedScore === 'number'
-      ? `${label} (esperado ${r.expectedScore.toFixed(2)}) · confiança ${(r.confidence * 100).toFixed(0)}%`
+    // RFC-0003: the API's score is 0-based (0 … 4); the demo shows it on the 1–5 scale of its options.
+    main.textContent = q.type === 'score' && typeof r.score === 'number'
+      ? `${label} (nível esperado ${(r.score + 1).toFixed(2)} de ${SCORE_LEVELS.length}) · confiança ${(r.confidence * 100).toFixed(0)}%`
       : `${label} · confiança ${(r.confidence * 100).toFixed(0)}%`;
     const bars = document.createElement('div');
     bars.className = 'bars';

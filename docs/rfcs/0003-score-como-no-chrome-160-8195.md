@@ -1,7 +1,7 @@
 # RFC-0003 — Emenda à RFC-0001: perguntas `score` como no Chrome 160.0.8195
 
 - **Estado:** aceita em 2026-12-01 pelo dono, único mantenedor, que encerrou antes do prazo o período de comentários aberto no PR #55 (iria até 2026-12-08) para integrar o trabalho pendente. Nenhuma objeção tinha sido registrada. Com um único mantenedor, ele decide e registra o motivo ([governança](../../GOVERNANCE.md)); a decisão pode ser reaberta com evidência nova.
-- **Implementação:** a fazer, na atividade `A-12` do [roadmap](../../ROADMAP.md). Até ela entrar, a biblioteca segue a RFC-0001 (`expectedScore`).
+- **Implementação:** feita na atividade `A-12` do [roadmap](../../ROADMAP.md) (`v0.3.0`, 2026-12-01). A suíte de conformidade compara os casos de `score` com o código do Chromium, rotulados **[REPORTADO]**, até haver uma captura do Chrome 160.0.8195; a migração está no [`CHANGELOG.md`](../../CHANGELOG.md#unreleased).
 - **Emenda:** [RFC-0001](0001-decision-contract.md) (contrato de decisão v0) e a [superfície normativa](../spec/decisions-api-surface.md).
 - **Origem:** o [alinhamento com a Decisions API](../standards/decisions-api-alignment.md) (`S-02`), mudanças pendentes **P1** e **P2**.
 

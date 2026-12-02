@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/frederico-kluser/som-webcore/packages/core/schema/questions.schema.json",
   "title": "DecisionModelCreateCoreOptions",
-  "description": "The question schema passed to DecisionModel.availability() and DecisionModel.create(), with the limits of the reference build (Chrome 160). RFC-0001; docs/spec/decisions-api-surface.md §3–4. JSON-serializable members only: signal and monitor are not JSON.",
+  "description": "The question schema passed to DecisionModel.availability() and DecisionModel.create(), with the limits of the reference build (Chrome 160.0.8195.0, RFC-0003). docs/spec/decisions-api-surface.md §3–4. JSON-serializable members only: signal and monitor are not JSON.",
   "$comment": "Not expressible in JSON Schema and checked by the library with Chrome's errors: unique question ids, unique option labels within a question, valid BCP 47 language tags, and 'questions' being required by create() (availability() accepts it absent). Unknown members are allowed, as a WebIDL dictionary ignores them; the version-specific members 'context' (Chrome 157) and 'devTrialBackend' (Chrome 160, Dev Trial) are therefore not described here.",
   "type": "object",
   "properties": {
@@ -75,7 +75,10 @@
         },
         {
           "if": { "properties": { "type": { "const": "score" } } },
-          "then": { "properties": { "options": { "type": "array", "minItems": 2, "maxItems": 11 } } }
+          "then": {
+            "required": ["options"],
+            "properties": { "options": { "type": "array", "minItems": 2, "maxItems": 11 } }
+          }
         }
       ]
     }

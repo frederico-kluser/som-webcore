@@ -1827,7 +1827,15 @@ const schema = {
         { label: "outro", description: "Qualquer outro assunto" }
       ]
     },
-    { id: "urgencia", type: "score", prompt: "De 1 (baixa) a 5 (alta), qual a urgência?" }
+    {
+      id: "urgencia",
+      type: "score",
+      prompt: "De 1 (baixa) a 5 (alta), qual a urgência?",
+      // RFC-0003: every "score" question needs its explicit levels (2–11); there is no default scale.
+      options: [
+        { label: "1" }, { label: "2" }, { label: "3" }, { label: "4" }, { label: "5" }
+      ]
+    }
   ]
 };
 
@@ -1836,7 +1844,7 @@ if (status === "available" || status === "downloadable") {
   const model = await DecisionModel.create(schema);
   const result = await model.decide("Fui cobrado duas vezes e preciso disso resolvido hoje.");
   // result.assunto  -> { id, label, confidence, probabilities }
-  // result.urgencia -> { id, label, confidence, probabilities, expectedScore }
+  // result.urgencia -> { id, label, confidence, probabilities, score }  // score = Σ i·pᵢ, 0 … 4
   model.destroy();
 }
 ```
