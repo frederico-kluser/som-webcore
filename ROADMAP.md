@@ -54,9 +54,8 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | `C-10` · Relatório de capacidade | em curso | não: espera `C-09`, `R-08` | ✅ [prompt](#p-c-10) |
 | `R-13` · Publicação no npm | a fazer | sim | ✅ [prompt](#p-r-13) |
 | `B-03` · Otimização guiada por medição | a fazer | sim | ✅ [prompt](#p-b-03) |
-| `S-03` · Pacote de evidências | a fazer | sim | ✅ [prompt](#p-s-03) |
 | `B-11` · Matriz pública e regressão contínua | a fazer | não: espera `B-03` | ✅ [prompt](#p-b-11) |
-| `S-04` · Contribuição ao explainer e ao WebML Community Group | a fazer | não: espera `S-03` | ✅ [prompt](#p-s-04) |
+| `S-04` · Contribuição ao explainer e ao WebML Community Group | a fazer | sim | ✅ [prompt](#p-s-04) |
 | `B-08` · API v1 candidata | a fazer | não: espera `S-04` | ✅ [prompt](#p-b-08) |
 | `B-09` · Suíte de conformidade | a fazer | não: espera `B-08` | ✅ [prompt](#p-b-09) |
 | `B-10` · Documentação | a fazer | não: espera `B-08` | ✅ [prompt](#p-b-10) |
@@ -723,7 +722,7 @@ flowchart LR
 |---|---|---|---|---|---|---|
 | `S-01` | **Prior art e posicionamento** | `G0` | `docs/standards/prior-art.md` | cumprido | M | feito |
 | `S-02` | **Alinhamento com a Decisions API** | `P-02`, `S-01` | `docs/standards/decisions-api-alignment.md` (em inglês) | cumprido | M | feito |
-| `S-03` | **Pacote de evidências** — medições em hardware modesto, paridade entre motores e integrações reais | `G2`, `S-02` | `docs/standards/evidence.md` | dados reproduzíveis nos três motores de navegador; ≥ 3 integrações reais descritas | M | a fazer |
+| `S-03` | **Pacote de evidências** — **feito em 2026-12-02**: o [pacote](docs/standards/evidence.md) reúne as medições em três motores (Chromium, WebKit e Gecko), o iPhone real e o emulador Android, com paridade reproduzível, custo (download, GPU, tempo) e a qualidade provisória da `C-09`/`R-08`; as três integrações do projeto (playground, demo pública e exemplos do SDK) estão descritas e marcadas como do projeto, porque ainda não há integração de terceiros (é o que a `S-04` pede) | `G2`, `S-02` | `docs/standards/evidence.md` | dados reproduzíveis nos três motores de navegador; ≥ 3 integrações reais descritas | M | feito |
 | `S-04` | **Contribuição ao explainer e ao WebML Community Group** — levar evidências e lacunas ao repositório do explainer e ao grupo: celular, memória, modelos por aparelho; o PR #8 e a issue #9 do explainer; a proposta #20 do grupo | `S-03` | contribuições prontas em `docs/standards/`, enviadas pelo dono | cada contribuição com dados reproduzíveis; enviadas pelo dono ao repositório do explainer e ao WebML Community Group; feedback acompanhado em issues públicas | M | a fazer |
 | `S-05` | **Polyfill e testes de conformidade** — expor `DecisionModel` onde o nativo não existir, delegar onde existir, e derivar testes no estilo web-platform-tests | `B-08`, `B-09`, `S-04` | ponto de entrada de polyfill no SDK, testes | o mesmo código de aplicação roda sobre o nativo e sobre o polyfill; testes executáveis contra ambos | M | a fazer |
 | `S-06` | **Posições dos motores e revisão do TAG** — apoiar, com dados, os pedidos de posição de WebKit e Mozilla e a revisão de design | `S-05` | pedidos e comentários preparados pelo agente e enviados pelo dono | participação registrada e acompanhada em issue pública | S | a fazer |
@@ -740,7 +739,7 @@ flowchart LR
     G4(["G4"]):::ext
     S01["S-01 · Prior art e posicionamento"]:::done
     S02["S-02 · Alinhamento com a Decisions API"]:::done
-    S03["S-03 · Pacote de evidências"]:::todo
+    S03["S-03 · Pacote de evidências"]:::done
     S04["S-04 · Contribuição ao explainer e ao WebML Community Group"]:::todo
     S05["S-05 · Polyfill e testes de conformidade"]:::todo
     S06["S-06 · Posições dos motores e revisão do TAG"]:::todo
@@ -824,8 +823,8 @@ flowchart LR
 ### 7.8 Os números do grafo
 
 <!-- dag:begin:critical -->
-- **Nós:** 110 (62 feitos, 20 descartados) · **arestas:** 192.
-- **Esforço relativo:** 179/287 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 110 (63 feitos, 20 descartados) · **arestas:** 192.
+- **Esforço relativo:** 182/287 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (102 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `R-01` → `R-07` → `R-12` → `A-10` → `G2` → `S-03` → `S-04` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
