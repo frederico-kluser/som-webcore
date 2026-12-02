@@ -25,7 +25,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 **Onde estamos (`v0.2.0`, 2026-12-01).**
 - **A API:** a biblioteca [`@som-web/core`](packages/core/) dá a qualquer página a Decisions API do Chrome (`DecisionModel`), com a mesma superfície, as mesmas validações e as mesmas mensagens. Onde o navegador tem a API nativa, ela a usa.
 - **O modelo:** o **Laya multilíngue** roda no motor próprio em WebGPU ([`@som-web/engine`](packages/engine/)), com paridade com a referência. Ocupa 269,5 MB de GPU, com a tabela de embeddings fora dela. Acima da faixa do aparelho, roda fora do núcleo.
-- **Os primeiros passos da reta final:** a `R-01` já está na `main` — o produto tem um modelo só, o catálogo, a biblioteca, a demo e a CI rodam o **Laya sintético de teste** (1,9 MB, semente fixa), e o oráculo, as fixtures e as conversões do TS-Ettin saíram; a **RFC-0006** e os **dois métodos de progresso do download** (`R-03` e `R-04`), a **demo local com QR code** (`R-05`) e as **rotinas agendadas com os pesos reais e o *fuzzing*** (`R-10`) também.
+- **A reta final, quase toda na `main`:** a `R-01` (um modelo só, com o **Laya sintético de teste** na CI), a **RFC-0006** e os **dois métodos de progresso do download** (`R-03` e `R-04`), a **demo local com QR code** (`R-05`), as **animações do download** (`R-06`), as **rotinas agendadas com os pesos reais e o *fuzzing*** (`R-10`), o **`score` como no Chrome 160** (`A-12`), a **análise de quantização** (`R-02`, que manteve a F16) e a **matriz de navegadores do Laya** (`R-09`). Falta o playground (`R-07`), a release `v0.3.0` (`R-12`) e a revisão dos gabaritos, que é com o dono.
 - **Os pesos:** ficam no OPFS, são conferidos bloco a bloco por SHA-256 e seguem o formato v1, com especificação e vetores de conformidade. Onde houver a Cross-Origin Storage, um download serve todos os sites.
 - **A robustez:** a decisão sobrevive à perda da GPU e desce de modo na falta de memória. A biblioteca roda sob CSP estrita.
 - **A distribuição:** o pacote npm alpha está pronto, falta publicar. A demo pública está no GitHub Pages.
@@ -33,13 +33,13 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 
 **O que o dono pediu em 2026-12-01** (entra no [marco R](#mr)):
 1. **Só o Laya multilíngue, sem modelos pequenos** ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)): `R-01`, feito.
-2. **Uma análise de qual versão quantizada do Laya usar no aparelho:** `R-02`. A implementação é a `A-07`.
+2. **Uma análise de qual versão quantizada do Laya usar no aparelho:** `R-02`, feito — nenhuma candidata coube no orçamento de variante e a [ADR 0016](docs/adr/0016-manter-f16-na-r-02.md) mantém a F16 publicada; a implementação (`A-07`) fica descartada.
 3. **Dois métodos além da API do Google** (RFC-0006 e implementação: `R-03` e `R-04`, feitos):
    - um que devolve quanto do download já terminou;
    - outro que avisa, a cada intervalo, a porcentagem.
 4. **Uma demo local no projeto:**
    - servidor em localhost com QR code: `R-05`, feito;
-   - animações do download em React: `R-06`;
+   - animações do download em React: `R-06`, feito;
    - um playground para testar: `R-07`.
 
 <a id="indice-dos-prompts"></a>
@@ -49,25 +49,20 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | Atividade | Estado | Pode começar? | Prompt |
 |---|---|---|---|
 | `C-09` · Avaliação em português e calibração | em curso | sim | ✅ [prompt](#p-c-09) |
-| `A-12` · Perguntas `score` como no Chrome 160.0.8195 | a fazer | sim | ✅ [prompt](#p-a-12) |
-| `R-02` · Análise: qual Laya quantizado usar no aparelho | a fazer | sim | ✅ [prompt](#p-r-02) |
-| `R-08` · Avaliação do Laya multilíngue em inglês | a fazer | sim | ✅ [prompt](#p-r-08) |
-| `R-09` · Matriz de navegadores com o Laya multilíngue | a fazer | sim | ✅ [prompt](#p-r-09) |
+| `R-08` · Avaliação do Laya multilíngue em inglês | em curso | sim | ✅ [prompt](#p-r-08) |
 | `A-05` · Matriz de navegadores | em curso | sim | ✅ [prompt](#p-a-05) |
-| `A-07` · Quantização v1 | a fazer | não: espera `R-02` | ✅ [prompt](#p-a-07) |
 | `R-11` · Calibração na biblioteca | a fazer | não: espera `C-09`, `R-08` | ✅ [prompt](#p-r-11) |
-| `C-10` · Relatório de capacidade | a fazer | não: espera `C-09`, `A-07`, `R-08` | ✅ [prompt](#p-c-10) |
-| `R-06` · Animações do download em React | a fazer | sim | ✅ [prompt](#p-r-06) |
+| `C-10` · Relatório de capacidade | a fazer | não: espera `C-09`, `R-08` | ✅ [prompt](#p-c-10) |
 | `R-07` · Playground da Decisions API | a fazer | sim | ✅ [prompt](#p-r-07) |
-| `R-12` · Release `v0.3.0` | a fazer | não: espera `A-07`, `R-06`, `R-07`, `A-12` | ✅ [prompt](#p-r-12) |
+| `R-12` · Release `v0.3.0` | a fazer | não: espera `R-07` | ✅ [prompt](#p-r-12) |
 | `R-13` · Publicação no npm | a fazer | não: espera `R-12` | ✅ [prompt](#p-r-13) |
-| `A-10` · Relatório alpha | a fazer | não: espera `A-05`, `A-07`, `R-09`, `R-12` | ✅ [prompt](#p-a-10) |
+| `A-10` · Relatório alpha | a fazer | não: espera `A-05`, `R-12` | ✅ [prompt](#p-a-10) |
 | `G2` · pronto para crescer | a fazer | não: espera `A-10` | ✅ [prompt](#p-g2) |
 | `B-03` · Otimização guiada por medição | a fazer | não: espera `G2` | ✅ [prompt](#p-b-03) |
 | `S-03` · Pacote de evidências | a fazer | não: espera `G2` | ✅ [prompt](#p-s-03) |
 | `B-11` · Matriz pública e regressão contínua | a fazer | não: espera `B-03` | ✅ [prompt](#p-b-11) |
 | `S-04` · Contribuição ao explainer e ao WebML Community Group | a fazer | não: espera `S-03` | ✅ [prompt](#p-s-04) |
-| `B-08` · API v1 candidata | a fazer | não: espera `G2`, `S-04`, `A-12` | ✅ [prompt](#p-b-08) |
+| `B-08` · API v1 candidata | a fazer | não: espera `G2`, `S-04` | ✅ [prompt](#p-b-08) |
 | `B-09` · Suíte de conformidade | a fazer | não: espera `B-08` | ✅ [prompt](#p-b-09) |
 | `B-10` · Documentação | a fazer | não: espera `B-08` | ✅ [prompt](#p-b-10) |
 | `S-05` · Polyfill e testes de conformidade | a fazer | não: espera `B-08`, `B-09`, `S-04` | ✅ [prompt](#p-s-05) |
@@ -89,10 +84,8 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 <!-- dag:end:prompts -->
 
 **A ordem sugerida:**
-1. **Já podem começar, em paralelo:** `R-02`, `R-08`, `R-09` e `A-12`. A revisão do gabarito da `C-09` é com o dono.
+1. **Já podem começar, em paralelo:** `R-07` (o playground) e a revisão dos gabaritos da `C-09` e da `R-08`, que é com o dono.
 2. **Depois:**
-   - `A-07`, depois da análise da `R-02`;
-   - `R-06` e `R-07`, sobre a `R-04`, a `R-05` e a `R-01`;
    - `R-11`, depois das duas avaliações (`C-09` e `R-08`).
 3. **A `v0.3.0`** (`R-12`) e a publicação no npm (`R-13`, com o dono).
 4. **Com aparelhos reais:**
@@ -109,11 +102,9 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | A revisão do gabarito das 311 decisões em pt-BR | o gabarito só vale depois da revisão do dono | `C-09` |
 | O Laya num iPhone e no Safari ou WebKit de verdade, no macOS e no iOS | não há hardware da Apple, porque o Mac mini não é usado, por ordem do dono. O iPhone real só rodou o motor leve do marco T | `A-05`, `A-10`, `G2` |
 | O Laya num Android físico, com a faixa de memória real, a GPU móvel e a térmica | todo teste de Android rodou no emulador, com a GPU do computador | `C-10` |
-| A matriz de navegadores com o Laya multilíngue | a matriz rodou o TS-Ettin e o Laya em inglês, antes das ADRs 0014 e 0015 | `R-09` |
 | 20 sessões seguidas sem `Out of memory`, por classe de aparelho | foram medidas só no computador e no emulador | `C-10` |
 | Endurecimento: 1 h de decisões, comportamento térmico e tetos de memória em celular | depende de aparelhos reais | `V-01` |
 | A qualidade do Laya multilíngue em inglês, contra um gabarito | o corpus dourado mede a paridade com a referência, não o acerto | `R-08` |
-| As perguntas `score` como no Chrome 160.0.8195 | a [RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md) foi aceita, mas o código ainda usa `expectedScore` | `A-12` |
 
 **Com o dono:**
 - a revisão dos gabaritos (`C-09` e `R-08`);
@@ -308,17 +299,17 @@ O que o dono pediu em 2026-12-01, mais a dívida técnica que dá para pagar sem
 | ID | Atividade | Depende de | Entregável | Critério de aceite | Tam. | Estado |
 |---|---|---|---|---|---|---|
 | `R-01` | **Só o Laya multilíngue: sem modelos pequenos** — **feito em 2026-12-01**: o TS-Ettin-17M saiu do catálogo, da biblioteca, da demo, da CI e do oráculo ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)); a CI roda o **Laya sintético de teste** ([`tools/synthetic/`](tools/synthetic/README.md): 1,9 MB, 2 camadas, H = 128, semente fixa, formato de pesos v1, fora do catálogo), com as fixtures do oráculo em [`tests/fixtures/laya-synthetic/`](tests/fixtures/laya-synthetic/) | `C-04`, `A-08` | `models/catalog.json`, o gerador do modelo sintético em `tools/`, `tests/fixtures/`, CI, demo e documentação | o catálogo tem só o `laya-multilingual`; nenhuma referência de produto ao TS-Ettin; a CI fica verde com o modelo sintético (código, WebGPU por software, bundlers e CSP), com paridade contra o oráculo; `preference` documentada com um modelo só | L | feito |
-| `R-02` | **Análise: qual Laya quantizado usar no aparelho** — comparar as versões do Laya multilíngue: o F16 publicado, o 8 bits por bloco (já medido), o `laya-ml-wint8` que o Chrome usa (LiteRT, como referência), o 8 bits calibrado (GPTQ ou AWQ), a precisão mista e a tabela de embeddings em 4 bits no host | `C-04`, `C-03`, `A-06` | `docs/reports/laya-quantizado.md`, uma ADR com a escolha e `bench/results/` | para cada versão: Δp e top-1 contra o oráculo F16, acurácia e ECE no conjunto da `C-09`, tamanho do download, pico de GPU e p50/p95 nos ambientes de teste; uma ADR escolhe a versão, ou mantém a F16, dentro do orçamento de variante da metodologia | M | a fazer |
+| `R-02` | **Análise: qual Laya quantizado usar no aparelho** — **feito em 2026-12-01**: o [relatório](docs/reports/laya-quantizado.md) e a [ADR 0016](docs/adr/0016-manter-f16-na-r-02.md) compararam F16, q8 por bloco, GPTQ com calibração própria, precisão mista e tabelas de embeddings em 8 e 4 bits contra o oráculo F16 nas 338 requisições e nos dois conjuntos de avaliação; **nenhuma candidata coube no orçamento** (Δp máx ≤ 0,03; a mais próxima, a tabela em 8 bits, ficou em 0,049) e a F16 publicada permanece. As ferramentas e a medição bruta ficam em [`tools/quant/`](tools/quant/) e [`bench/results/`](bench/results/) | `C-04`, `C-03`, `A-06` | `docs/reports/laya-quantizado.md`, uma ADR com a escolha e `bench/results/` | para cada versão: Δp e top-1 contra o oráculo F16, acurácia e ECE no conjunto da `C-09`, tamanho do download, pico de GPU e p50/p95 nos ambientes de teste; uma ADR escolhe a versão, ou mantém a F16, dentro do orçamento de variante da metodologia | M | feito |
 | `R-03` | **RFC-0006: o progresso do download** — **feito em 2026-12-01**: a [RFC-0006](docs/rfcs/0006-progresso-do-download.md) define `downloadProgress()`, `watchDownloadProgress()` e `observeDownload()` como exportações de módulo (fora do `DecisionModel` global), com os tipos, os casos de borda, a privacidade e a convivência com o evento `downloadprogress`; a [superfície normativa](docs/spec/decisions-api-surface.md) ganha a seção das extensões aceitas por RFC; período de comentários encerrado pelo único mantenedor, sem objeção | `S-02`, `A-11` | `docs/rfcs/0006-progresso-do-download.md` e a superfície normativa | a RFC define os nomes, os tipos e onde os métodos vivem com e sem a API nativa, sem colidir com nomes do Chrome; define o que acontece sem download em curso e a privacidade (nenhuma pista do armazenamento de outros sites); o período de comentários está aberto | S | feito |
 | `R-04` | **O progresso do download na biblioteca** — **feito em 2026-12-01**: `downloadProgress()`, `watchDownloadProgress()` e `observeDownload()` em `@som-web/core` ([RFC-0006](docs/rfcs/0006-progresso-do-download.md)), com o registo por página alimentado pelo backend e pelo `monitor` nativo; testes de unidade, de temporizador e no caminho completo com WebGPU, contando os bytes servidos; tipos públicos e README | `R-03`, `A-08` | `packages/core`, tipos, testes e README | os dois métodos funcionam no caminho da biblioteca e sobre a API nativa (pelo `monitor`); testes de unidade e no navegador; o progresso bate com os bytes conferidos; nenhuma rede a mais; tipos e documentação publicados | M | feito |
 | `R-05` | **Demo local: servidor em localhost e QR code** — **feito em 2026-12-01**: `npm run playground` sobe HTTP em `localhost` e HTTPS na rede local, gera a CA/certificado fora do repositório (`~/.som-webcore/ca`), imprime o QR no terminal e o serve na página, e entrega o modelo do cache local conferido por SHA-256; testada no Chrome do computador (31 verificações, decisão em 1,31 s) e no Chromium do emulador Android (486 ms, download de 35 s), com a evidência em [`bench/results/`](bench/results/) | `A-08`, `C-04` | `examples/playground/`, o servidor local e o README | sobe com um comando; o QR aparece no terminal e na página; abre no Android (por `adb reverse` ou HTTPS na rede local) e no iPhone (HTTPS com a CA local instalada), sempre em contexto seguro, com WebGPU; o modelo vem do cache local, conferido por SHA-256 | M | feito |
-| `R-06` | **Animações do download em React** — os estados de `availability()` e o progresso (porcentagem, bytes, velocidade e tempo restante), animados | `R-04`, `R-05` | `examples/playground/` | cada estado tem a sua animação; o progresso vem dos métodos da `R-04`; respeita `prefers-reduced-motion`; o leitor de tela anuncia o progresso (`aria-live`); um teste E2E cobre um download inteiro | M | a fazer |
+| `R-06` | **Animações do download em React** — **feito em 2026-12-01**: um componente e uma animação por estado de `availability()` em [`examples/playground/src/download/`](examples/playground/src/download/), com porcentagem, bytes, velocidade e tempo restante vindos de `downloadProgress()`/`watchDownloadProgress()` (R-04), `prefers-reduced-motion`, `aria-live` sem inundar e retomada depois de recarregar; o E2E serve o modelo aos poucos e cobre os quatro estados (71 verificações no sintético, com as execuções do modelo real em `bench/results/`) | `R-04`, `R-05` | `examples/playground/` | cada estado tem a sua animação; o progresso vem dos métodos da `R-04`; respeita `prefers-reduced-motion`; o leitor de tela anuncia o progresso (`aria-live`); um teste E2E cobre um download inteiro | M | feito |
 | `R-07` | **Playground da Decisions API** — montar perguntas `boolean`, `choice` e `score`, decidir sobre um texto e ver as probabilidades, a confiança, o tempo e o diagnóstico | `R-05`, `R-01` | `examples/playground/` | um editor de perguntas com as validações da API; exemplos em pt-BR e em inglês; o resultado com barras de probabilidade, confiança, tempo e diagnóstico; exportar e importar em JSON; um teste E2E na CI com o modelo sintético | M | a fazer |
-| `R-08` | **Avaliação do Laya multilíngue em inglês** — um conjunto em inglês como o da `C-09`, com gabarito revisto pelo dono | `C-04` | um conjunto em inglês, `tools/` e um relatório | ≥ 300 decisões tipadas em inglês, com licença declarada; acurácia, ECE e temperaturas em validação cruzada, com IC; o gabarito revisto pelo dono | M | a fazer |
-| `R-09` | **Matriz de navegadores com o Laya multilíngue** — repetir a matriz da `A-05` com o Laya multilíngue: Chrome estável, Edge, Canary, Firefox 160 e o Chromium do emulador Android | `C-04`, `A-01` | `docs/reports/compat-matrix.md` e `bench/results/` | paridade com o oráculo e p50/p95 do Laya multilíngue em cada navegador, com os resultados brutos; onde a WebGPU não existir, `"unavailable"` | M | a fazer |
+| `R-08` | **Avaliação do Laya multilíngue em inglês** — **em curso**: o conjunto está na `main` (311 decisões tipadas, Apache-2.0, [`tools/eval-en/`](tools/eval-en/)) com o [relatório](docs/reports/avaliacao-en.md): 64,0% de acurácia (IC 95%: 58,8–69,5%), ECE 0,156 → **0,053** com as temperaturas ajustadas em validação cruzada; **falta a revisão do gabarito pelo dono**, como na `C-09` | `C-04` | um conjunto em inglês, `tools/` e um relatório | ≥ 300 decisões tipadas em inglês, com licença declarada; acurácia, ECE e temperaturas em validação cruzada, com IC; o gabarito revisto pelo dono | M | em curso |
+| `R-09` | **Matriz de navegadores com o Laya multilíngue** — **feito em 2026-12-01**: o Laya multilíngue nos cinco navegadores ([relatório](docs/reports/compat-matrix.md)): paridade de 1,1e-5 a 1,7e-5 e top-1 156/156 em todos; p50/p95 de 38/67 ms a 402/1,41 s, com o controle negativo do Firefox 160 sem WebGPU respondendo `"unavailable"`; resultados brutos em [`bench/results/`](bench/results/) e o script reprodutível na bancada | `C-04`, `A-01` | `docs/reports/compat-matrix.md` e `bench/results/` | paridade com o oráculo e p50/p95 do Laya multilíngue em cada navegador, com os resultados brutos; onde a WebGPU não existir, `"unavailable"` | M | feito |
 | `R-10` | **Rotinas agendadas: os pesos do Laya e o *fuzzing* na CI** — **feito em 2026-12-01**: o workflow [`.github/workflows/agendado.yml`](.github/workflows/agendado.yml) roda semanalmente (e por `workflow_dispatch`) com os pesos reais conferidos por SHA-256, os três testes do motor e 10 min de *fuzzing* com semente fixa; uma falha abre issue sem duplicar. A rodada manual **passou verde** ([run 46769718722](https://github.com/frederico-kluser/som-webcore/actions/runs/46769718722)) e o alerta foi conferido de propósito ([run 46771403237](https://github.com/frederico-kluser/som-webcore/actions/runs/46771403237), issue #89 aberta e fechada) | `A-06`, `C-07` | `.github/workflows/` e o cache dos pesos | uma rodada semanal verde; `laya.webgpu.js`, `stream.webgpu.js` e `residency.webgpu.js` com os pesos conferidos por SHA-256; *fuzzing* com tempo fixo e sem achados; uma falha abre uma issue | M | feito |
 | `R-11` | **Calibração na biblioteca** — decidir, com ADR, se a biblioteca usa as temperaturas medidas na `C-09` e na `R-08` em vez das publicadas | `C-09`, `R-08` | ADR, `packages/core` e catálogo | ADR com a decisão e a comparação com o Chrome, que usa as temperaturas publicadas; se entrar: ECE menor nos dois idiomas, a mesma opção mais provável e a divergência do Chrome documentada | S | a fazer |
-| `R-12` | **Release `v0.3.0`** — o Laya multilíngue no aparelho, com a versão escolhida, o progresso do download e a demo local | `R-01`, `A-07`, `R-04`, `R-06`, `R-07`, `A-12` | tag `v0.3.0`, CHANGELOG e notas em inglês | versão calculada (antes da 1.0, uma mudança incompatível sobe o *minor*, com justificativa); CHANGELOG gerado; demo publicada; CI verde | S | a fazer |
+| `R-12` | **Release `v0.3.0`** — o Laya multilíngue no aparelho, com a F16 mantida ([ADR 0016](docs/adr/0016-manter-f16-na-r-02.md)), o progresso do download e a demo local | `R-01`, `R-04`, `R-06`, `R-07`, `A-12` | tag `v0.3.0`, CHANGELOG e notas em inglês | versão calculada (antes da 1.0, uma mudança incompatível sobe o *minor*, com justificativa); CHANGELOG gerado; demo publicada; CI verde | S | a fazer |
 | `R-13` | **Publicação no npm** — com o dono: o token e a execução do `publish.yml` | `R-12` | `@som-web/core` e `@som-web/engine` no npm | os dois pacotes instaláveis, com proveniência; o início rápido de até 10 linhas funciona a partir do npm | S | a fazer |
 
 <!-- dag:begin:R -->
@@ -333,18 +324,17 @@ flowchart LR
     C07(["C-07"]):::ext
     C09(["C-09"]):::ext
     A08(["A-08"]):::ext
-    A07(["A-07"]):::ext
     A12(["A-12"]):::ext
     R03["R-03 · RFC-0006: o progresso do download"]:::done
-    R02["R-02 · Análise: qual Laya quantizado usar no aparelho"]:::todo
-    R08["R-08 · Avaliação do Laya multilíngue em inglês"]:::todo
-    R09["R-09 · Matriz de navegadores com o Laya multilíngue"]:::todo
+    R02["R-02 · Análise: qual Laya quantizado usar no aparelho"]:::done
+    R08["R-08 · Avaliação do Laya multilíngue em inglês"]:::doing
+    R09["R-09 · Matriz de navegadores com o Laya multilíngue"]:::done
     R10["R-10 · Rotinas agendadas: os pesos do Laya e o *fuzzing* na CI"]:::done
     R11["R-11 · Calibração na biblioteca"]:::todo
     R01["R-01 · Só o Laya multilíngue: sem modelos pequenos"]:::done
     R04["R-04 · O progresso do download na biblioteca"]:::done
     R05["R-05 · Demo local: servidor em localhost e QR code"]:::done
-    R06["R-06 · Animações do download em React"]:::todo
+    R06["R-06 · Animações do download em React"]:::done
     R07["R-07 · Playground da Decisions API"]:::todo
     R12["R-12 · Release `v0.3.0`"]:::todo
     R13["R-13 · Publicação no npm"]:::todo
@@ -371,7 +361,6 @@ flowchart LR
     R05 --> R07
     R01 --> R07
     R01 --> R12
-    A07 -.-> R12
     R04 --> R12
     R06 --> R12
     R07 --> R12
@@ -496,9 +485,9 @@ flowchart LR
 | `A-08` | **SDK npm alpha** — [registro](docs/reports/sdk-alpha.md) | `A-01`, `A-02`, `A-03` | pacote com a tag `alpha`, `examples/` (vanilla e React) | cumprido | M | feito |
 | `A-09` | **Modelo de ameaças** — [registro](docs/guides/security.md) | `A-02`, `A-08` | `docs/guides/security.md` | cumprido | M | feito |
 | `A-11` | **Armazenamento compartilhado entre sites** — [registro](docs/reports/armazenamento-compartilhado.md) | `G1` | busca e gravação na Cross-Origin Storage em `packages/core`; `docs/reports/armazenamento-compartilhado.md` | cumprido | M | feito |
-| `A-05` | **Matriz de navegadores** — em curso ([relatório](docs/reports/compat-matrix.md)): Chrome e Edge estáveis, Canary, Firefox 160 e o Chromium do emulador Android, com paridade (TS-Ettin e Laya em inglês, antes das ADRs 0014 e 0015); falta o Safari e o WebKit, no macOS e no iOS, que pedem hardware da Apple. O Laya multilíngue nos outros navegadores é a `R-09` | `A-01`, `A-03` | `docs/reports/compat-matrix.md` e `bench/results/` | paridade do Laya multilíngue no Safari do macOS e do iOS, em aparelhos reais, com o resultado bruto publicado; onde a WebGPU não existir, `"unavailable"` | L | em curso |
-| `A-07` | **Quantização v1** — implementar a versão do Laya multilíngue escolhida na `R-02`: conversor, motor (`dot4I8Packed` onde houver), catálogo (artefato, hashes e hospedagem) e paridade na CI | `A-06`, `R-02` | `tools/convert/`, `packages/engine`, `models/catalog.json` e um relatório | a versão cumpre o orçamento decidido na ADR da `R-02` contra o oráculo, na CI e no navegador; tamanho do download, pico de GPU e p50/p95 publicados | M | a fazer |
-| `A-12` | **Perguntas `score` como no Chrome 160.0.8195** — implementar a [RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), aceita em 2026-12-01: uma pergunta `score` exige de 2 a 11 opções, e o resultado traz `score` = Σ i·pᵢ, de 0 a N − 1, no lugar de `expectedScore` | `S-02`, `G1` | validação e resultado em `packages/core`; o oráculo (`tools/reference/`), os corpora e as fixtures; a suíte de conformidade | as mensagens e o resultado iguais aos do Chromium 160.0.8195; os corpora com as opções explícitas; o oráculo e as fixtures regenerados, com a paridade de G1 no valor novo; a nota de migração no changelog | M | a fazer |
+| `A-05` | **Matriz de navegadores** — em curso ([relatório](docs/reports/compat-matrix.md)): o Laya multilíngue medido nos cinco navegadores da `R-09` (Chrome e Edge estáveis, Canary, Firefox 160 e o Chromium do emulador Android); falta o Safari e o WebKit, no macOS e no iOS, que pedem hardware da Apple | `A-01`, `A-03` | `docs/reports/compat-matrix.md` e `bench/results/` | paridade do Laya multilíngue no Safari do macOS e do iOS, em aparelhos reais, com o resultado bruto publicado; onde a WebGPU não existir, `"unavailable"` | L | em curso |
+| `A-07` | **Quantização v1** — descartada em 2026-12-01: a [R-02](docs/reports/laya-quantizado.md) mediu as candidatas e nenhuma coube no orçamento de variante; a [ADR 0016](docs/adr/0016-manter-f16-na-r-02.md) mantém a F16 publicada, então não há versão quantizada a implementar | `A-06`, `R-02` | — | — | M | descartada |
+| `A-12` | **Perguntas `score` como no Chrome 160.0.8195** — **feito em 2026-12-01**: a [RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md) implementada — `score` exige de 2 a 11 opções, o resultado traz `score` = Σ i·pᵢ (0 a N−1) no lugar de `expectedScore`, com a ordem lexicográfica dos membros; oráculo, corpora, fixtures (regeneradas com os pesos reais) e a suíte de conformidade acompanham; nota de migração no CHANGELOG | `S-02`, `G1` | validação e resultado em `packages/core`; o oráculo (`tools/reference/`), os corpora e as fixtures; a suíte de conformidade | as mensagens e o resultado iguais aos do Chromium 160.0.8195; os corpora com as opções explícitas; o oráculo e as fixtures regenerados, com a paridade de G1 no valor novo; a nota de migração no changelog | M | feito |
 | `A-10` | **Relatório alpha** — a matriz de compatibilidade e de benchmark do Laya multilíngue na `v0.3.0` | `A-04`, `A-05`, `A-07`, `A-09`, `R-09`, `R-12` | `docs/reports/alpha.md` e `bench/results/` | ≥ 6 combinações de aparelho e navegador com dados brutos, das quais ao menos 2 em celulares reais; nenhum bug P0 aberto | M | a fazer |
 | `G2` | **Portão G2** — pronto para crescer | `A-10` | ADR com a decisão | critérios de [G2](#g2) | — | a fazer |
 
@@ -515,12 +504,12 @@ flowchart LR
     A02["A-02 · Cache OPFS e integridade"]:::done
     A06["A-06 · Formato de pesos v1"]:::done
     A11["A-11 · Armazenamento compartilhado entre sites"]:::done
-    A12["A-12 · Perguntas `score` como no Chrome 160.0.8195"]:::todo
+    A12["A-12 · Perguntas `score` como no Chrome 160.0.8195"]:::done
     A03["A-03 · Caminho sem WebGPU"]:::off
     A04["A-04 · Recuperação de falhas"]:::done
     A08["A-08 · SDK npm alpha"]:::done
     A05["A-05 · Matriz de navegadores"]:::doing
-    A07["A-07 · Quantização v1"]:::todo
+    A07["A-07 · Quantização v1"]:::off
     A09["A-09 · Modelo de ameaças"]:::done
     A10["A-10 · Relatório alpha"]:::todo
     G2{{"G2 · pronto para crescer"}}:::gate
@@ -844,8 +833,8 @@ flowchart LR
 ### 7.8 Os números do grafo
 
 <!-- dag:begin:critical -->
-- **Nós:** 110 (53 feitos, 19 descartados) · **arestas:** 193.
-- **Esforço relativo:** 152/290 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 110 (57 feitos, 20 descartados) · **arestas:** 192.
+- **Esforço relativo:** 164/287 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (102 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `R-01` → `R-07` → `R-12` → `A-10` → `G2` → `S-03` → `S-04` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -896,52 +885,6 @@ A CI confere que nenhuma atividade aberta fica sem prompt (`python3 scripts/road
 
 <a id="prompts-r"></a>
 ### 8.1 Marco R — Reta final (`v0.3.0`)
-
-<a id="p-r-02"></a>
-<!-- prompt:R-02 -->
-#### `R-02` — Análise: qual Laya quantizado usar no aparelho
-
-- **Por quê:** sem modelos pequenos, o tamanho do download e a memória do aparelho passam a depender do próprio Laya. O F16 publicado tem 644 MB. O 8 bits que o conversor já faz ficou fora do orçamento de variante (Δp máximo 0,082 contra 0,03) ([relatório do Laya, seção 7](docs/reports/laya-no-navegador.md)).
-- **Depende de:** `C-04`, `C-03` e `A-06` (todos feitos).
-- **Ler antes:**
-  - a seção 7 do relatório do Laya, com o 8 bits por bloco e a sensibilidade por grupo de tensores;
-  - a [metodologia](docs/METHODOLOGY.md#paridade), com o orçamento de variante;
-  - `tools/convert/convert.py`, a [especificação do formato de pesos](docs/spec/weights-format.md) e `tools/eval-ptbr/`.
-- **Entregáveis:**
-  - `docs/reports/laya-quantizado.md`;
-  - uma ADR com a escolha;
-  - os resultados brutos em `bench/results/`.
-
-```text
-Atividade R-02 do ROADMAP.md: escolher, com medidas, a versão do Laya multilíngue que o aparelho baixa e roda.
-
-Candidatas:
-a) o F16 publicado: a base, com 644 MB;
-b) o 8 bits simétrico por bloco de 32 que o conversor já faz: 356 MB; já medido, com Δp p99 0,060, máximo 0,082 e top-1 98,5%;
-c) o laya-ml-wint8 que o Chrome usa (litert-community/laya-LiteRT), como referência do que o Google aceita. Meça o Δp dele contra o mesmo oráculo F16. O arquivo é dado: rode-o pelo interpretador LiteRT oficial, nunca por código baixado;
-d) 8 bits calibrado, GPTQ ou AWQ, por grupo, com dados de calibração separados do conjunto de avaliação. Use, por exemplo, textos gerados para isso, nunca o conjunto da C-09;
-e) precisão mista: os grupos sensíveis em F16 (a tabela de embeddings e a atenção) e o resto em 8 bits;
-f) a tabela de embeddings em 4 ou 8 bits no host. Ela já fica fora da GPU (C-03), então muda o download, não a memória da GPU.
-
-Para cada candidata, meça:
-1. Δp (mediana, p99, máximo) e top-1 com margem ≥ 0,01, contra o oráculo F16, nas 338 requisições do corpus dourado;
-2. acurácia e ECE no conjunto da C-09 (tools/eval-ptbr/evaluate.py) e, se a R-08 já existir, no inglês;
-3. tamanho do download, pico de GPU e p50/p95 quentes:
-   - na RTX 4070 e na Intel UHD (Chrome);
-   - no emulador Android;
-   - sob o perfil do iPhone.
-
-O orçamento de variante da metodologia é Δp ≤ 0,03 e top-1 ≥ 99% com margem ≥ 0,01. Se nenhuma candidata couber, diga isso com os números. Mudar o orçamento é decisão do dono, numa ADR com a evidência; a correção não se afrouxa sozinha.
-
-Escreva docs/reports/laya-quantizado.md, com a tabela comparativa e a explicação de cada número, e uma ADR com a escolha (ou com a manutenção do F16) e o porquê. A ADR diz também onde o artefato escolhido vai ficar hospedado, sem mudar contas do dono: isso é dele.
-```
-
-**Critérios de aceite:**
-- [ ] As seis candidatas medidas ou, se alguma não puder ser medida, o motivo escrito no relatório.
-- [ ] Uma tabela comparativa com Δp, top-1, acurácia, ECE, download, pico de GPU e p50/p95, com os resultados brutos em `bench/results/`.
-- [ ] Os dados de calibração separados do conjunto de avaliação, e a separação descrita.
-- [ ] Uma ADR com a escolha dentro do orçamento, ou com a decisão do dono registrada.
-- [ ] A hospedagem do artefato decidida na ADR.
 
 <a id="p-r-06"></a>
 <!-- prompt:R-06 -->
@@ -1048,38 +991,6 @@ Atividade R-08 do ROADMAP.md: medir a qualidade do Laya multilíngue em inglês,
 - [ ] Acurácia, ECE e temperaturas publicadas, com IC.
 - [ ] Um teste na CI confere o conjunto e os números gravados.
 - [ ] A folha de revisão está pronta para o dono, e os números estão marcados como provisórios.
-
-<a id="p-r-09"></a>
-<!-- prompt:R-09 -->
-#### `R-09` — Matriz de navegadores com o Laya multilíngue
-
-- **Por quê:** a matriz da `A-05` rodou o TS-Ettin e o Laya em inglês, antes das ADRs 0014 e 0015. O modelo que o produto entrega, o multilíngue, nunca passou pelo Edge nem pelo Firefox.
-- **Depende de:** `C-04` e `A-01` (feitos).
-- **Ler antes:**
-  - a [matriz de navegadores](docs/reports/compat-matrix.md);
-  - `bench/spike-mobile/` (`matrix-desktop.sh`, `matrix-emulador.sh`, `engine.html`) e o harness em `bench/harness/`.
-- **Entregáveis:** o relatório atualizado e os resultados brutos em `bench/results/`.
-
-```text
-Atividade R-09 do ROADMAP.md: repetir a matriz de navegadores (docs/reports/compat-matrix.md) com o Laya multilíngue.
-
-1. Navegadores e GPUs:
-   - Chrome estável (RTX 4070);
-   - Edge estável e Canary (Intel UHD);
-   - Firefox 160 (Naga);
-   - o Chromium 160 do emulador Android (GPU do computador por Vulkan, pela android-agent-skill).
-2. Em cada um, meça:
-   - a paridade com o oráculo do multilíngue, com o Δp máximo e o top-1, nos esquemas em português e em inglês;
-   - os tempos quentes p50 e p95;
-   - o compilador WGSL e a GPU, registrados.
-3. Onde a WebGPU não existir, confira que availability() responde "unavailable".
-4. Grave os resultados brutos em bench/results/ (npm run validate:reports) e atualize o relatório: a tabela do multilíngue entra no topo, e a do TS-Ettin e do Laya em inglês fica como registro.
-```
-
-**Critérios de aceite:**
-- [ ] Paridade e p50/p95 do Laya multilíngue em cada navegador da lista, com o compilador e a GPU registrados.
-- [ ] Os resultados brutos estão em `bench/results/`, validados.
-- [ ] O relatório está atualizado, com a tabela antiga mantida como registro.
 
 <a id="p-r-11"></a>
 <!-- prompt:R-11 -->
@@ -1288,42 +1199,6 @@ Atividade A-05 do ROADMAP.md: o Safari e o WebKit, no macOS e no iOS, com o Laya
 - [ ] `"unavailable"` onde a WebGPU não existir.
 - [ ] O relatório está atualizado.
 
-<a id="p-a-07"></a>
-<!-- prompt:A-07 -->
-#### `A-07` — Quantização v1
-
-- **Por quê:** a `R-02` escolhe a versão do Laya que o aparelho roda; esta atividade a entrega no conversor, no motor, no catálogo e na CI.
-- **Depende de:** `A-06` (feito) e `R-02`.
-- **Ler antes:**
-  - o relatório e a ADR da `R-02`;
-  - `tools/convert/convert.py` e a [especificação do formato de pesos](docs/spec/weights-format.md);
-  - os kernels de 8 bits do motor, em `packages/engine`, e a seção 7 do [relatório do Laya](docs/reports/laya-no-navegador.md).
-- **Entregáveis:**
-  - o artefato;
-  - o conversor e os kernels;
-  - a entrada no catálogo;
-  - os testes e o relatório.
-
-```text
-Atividade A-07 do ROADMAP.md: implementar a versão do Laya multilíngue escolhida na ADR da R-02.
-
-1. Conversor (tools/convert/convert.py): gere o artefato da versão escolhida de forma determinística (a mesma entrada dá o mesmo arquivo), no formato de pesos v1, com o manifesto de blocos (SHA-256 de cada bloco).
-2. Motor (packages/engine):
-   - os kernels da versão, com dot4I8Packed onde o adaptador expuser packed_4x8_integer_dot_product e o caminho de reserva onde não;
-   - sem dimensão fixa nos shaders.
-3. Catálogo: o artefato com a revisão de origem, o tamanho, os hashes e a hospedagem decidida na R-02. Mudança no esquema do catálogo pede RFC.
-4. Paridade:
-   - na CI, com o modelo sintético da R-01 quantizado do mesmo jeito;
-   - na rotina agendada (R-10) e no navegador, com os pesos reais, dentro do orçamento da ADR da R-02.
-5. Meça e publique o tamanho do download, o pico de GPU e p50/p95, nos mesmos ambientes da R-02. Atualize o README (em inglês) e o relatório do Laya.
-```
-
-**Critérios de aceite:**
-- [ ] O artefato é gerado de forma determinística, com o manifesto de blocos e os hashes no catálogo.
-- [ ] A versão cumpre o orçamento da ADR da `R-02` contra o oráculo: na CI (sintético), na rotina agendada e no navegador (pesos reais).
-- [ ] O caminho com `dot4I8Packed` e o de reserva são testados.
-- [ ] Tamanho do download, pico de GPU e p50/p95 publicados.
-
 <a id="p-a-10"></a>
 <!-- prompt:A-10 -->
 #### `A-10` — Relatório alpha
@@ -1355,50 +1230,6 @@ Atividade A-10 do ROADMAP.md: o relatório alpha da v0.3.0.
 - [ ] Paridade, tempos, memória, segunda visita sem rede e recuperação de `device.lost` por combinação.
 - [ ] Os bugs abertos estão listados por severidade, sem nenhum P0.
 - [ ] O relatório está publicado.
-
-<a id="p-a-12"></a>
-<!-- prompt:A-12 -->
-#### `A-12` — Perguntas `score` como no Chrome 160.0.8195
-
-- **Por quê:** a [RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), aceita, alinha o `score` com o Chromium 160.0.8195. Toda pergunta `score` passa a exigir de 2 a 11 opções, e o resultado traz `score` = Σ i·pᵢ (de 0 a N − 1) no lugar de `expectedScore`. Sem isso, o mesmo código de aplicação não roda igual sobre o Chrome atual.
-- **Depende de:** `S-02` e `G1` (feitos).
-- **Ler antes:**
-  - a RFC-0003 e o [alinhamento com a Decisions API](docs/standards/decisions-api-alignment.md);
-  - `packages/core/src/validate.js` e `decode.js`, a [superfície normativa](docs/spec/decisions-api-surface.md) e `tools/reference/common.py`.
-- **Entregáveis:**
-  - a validação e o resultado em `packages/core`;
-  - o oráculo, os corpora e as fixtures;
-  - a suíte de conformidade;
-  - a nota de migração.
-
-```text
-Atividade A-12 do ROADMAP.md: implementar a RFC-0003 (docs/rfcs/0003-score-como-no-chrome-160-8195.md).
-
-1. Confira na fonte o Chromium e o explainer na data do trabalho (decision_model.idl, decision_model.cc, decision_model_schema_compiler.cc). Se mudaram de novo, emende a RFC antes do código.
-2. Validação (packages/core/src/validate.js):
-   - uma pergunta score sem options, ou com menos de 2 ou mais de 11 opções, dá TypeError com a mensagem do Chromium: "Score DecisionModelQuestion requires between 2 and 11 levels.";
-   - vale em availability() e em create(), como as outras regras.
-3. Resultado (packages/core/src/decode.js):
-   - score = Σ i·pᵢ, com i de 0 a N − 1, e os rótulos servem só para exibir;
-   - expectedScore deixa de existir;
-   - os membros do resultado ficam na ordem lexicográfica (confidence, id, label, probabilities, score).
-4. Corpora e oráculo:
-   - opções explícitas ("1" a "5") onde a escala padrão era usada: no corpus dourado da P-04, no corpus do marco T, nos exemplos da demo e do playground, e em tools/eval-ptbr;
-   - o oráculo (tools/reference/common.py) calcula score pela definição nova;
-   - regenere as fixtures e confira a paridade de G1 (Δ ≤ 0,01) no valor novo.
-5. A suíte de conformidade troca as mensagens de score. Até haver uma captura do Chrome com a regra nova, a fonte é o código do Chromium, rotulada [REPORTADO].
-6. Tipos públicos, a superfície normativa e a nota de migração para o CHANGELOG da v0.3.0:
-   - renomear expectedScore para score;
-   - subtrair 1 dos valores que vinham da escala "1"–"5" padrão;
-   - escrever as opções de toda pergunta score.
-   A mudança é incompatível: antes da 1.0, sobe o minor (R-12).
-```
-
-**Critérios de aceite:**
-- [ ] As mensagens e o resultado são iguais aos do Chromium 160.0.8195, conferidos na suíte de conformidade.
-- [ ] Os corpora têm opções explícitas; o oráculo e as fixtures foram regenerados, com a paridade de G1 no valor novo.
-- [ ] Os tipos públicos e a superfície normativa estão atualizados.
-- [ ] A nota de migração está pronta para o CHANGELOG da `v0.3.0`.
 
 <a id="p-g2"></a>
 <!-- prompt:G2 -->

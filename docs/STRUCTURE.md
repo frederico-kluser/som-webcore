@@ -46,6 +46,9 @@ som-webcore/
 │   ├── reference/               ✅ roda a referência upstream (PyTorch) e gera fixtures             P-04
 │   ├── convert/                 ✅ converte o checkpoint fixado nos artefatos de pesos do motor     K-02
 │   ├── quant/                   ✅ quantiza e mede as variantes da análise, contra o oráculo          R-02
+│   ├── eval/                    ✅ núcleo da avaliação (acurácia, ECE, temperaturas) compartilhado    R-08
+│   ├── eval-ptbr/               ✅ conjunto em pt-BR e medidas do Laya (C-09)                         C-09
+│   ├── eval-en/                 ✅ conjunto em inglês e medidas do Laya (R-08)                        R-08
 │   └── synthetic/               ✅ gera o Laya sintético de teste da CI (1,9 MB, semente fixa)          R-01
 │
 ├── tests/
