@@ -1,6 +1,6 @@
 # Roadmap — SOM WebCore
 
-> **Revisão de 2026-12-01, depois da `v0.3.0`: a reta final está entregue.** Este roadmap diz o que falta para fechar o trabalho, em forma de grafo (DAG): agora, só o que depende do dono (a revisão dos gabaritos, o token do npm e o que fala fora do repositório) e de aparelhos reais (Apple e Android físico). O plano completo até a `v0.2.0` está na tag [`v0.2.0`](https://github.com/frederico-kluser/som-webcore/blob/v0.2.0/ROADMAP.md): os marcos, as bifurcações, as correções da pesquisa e os prompts de tudo o que foi feito.
+> **Revisão de 2026-12-02, depois do `G2`.** A `v0.3.0` está entregue e o `G2` foi decidido em 2026-12-02 ([ADR 0017](docs/adr/0017-g2-seguir-com-ressalvas.md)): **seguir com ressalvas**, com o Safari do macOS medido no Mac mini ([ADR 0018](docs/adr/0018-bancada-mac-mini.md)) e com o Android físico e o npm fora deste ciclo por decisão do dono. O que falta agora é a revisão dos gabaritos (`C-09`/`R-08`), a `C-10` (em curso), o npm (`R-13`, adiado) e o M3/M4. O plano completo até a `v0.2.0` está na tag [`v0.2.0`](https://github.com/frederico-kluser/som-webcore/blob/v0.2.0/ROADMAP.md): os marcos, as bifurcações, as correções da pesquisa e os prompts de tudo o que foi feito.
 >
 > **Regra máxima do dono:**
 > - rodar no navegador modelos de decisão **System One**: **só o Laya multilíngue**, sem o Laya em inglês ([ADR 0014](docs/adr/0014-so-o-laya-multilingue.md)) e sem modelos pequenos ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md));
@@ -22,13 +22,13 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 <a id="correcoes"></a>
 ## 1. Onde estamos e o que falta
 
-**Onde estamos (`v0.3.0`, 2026-12-01).** 
+**Onde estamos (`v0.3.0` e `G2`, 2026-12-02).**
 - **A API:** a biblioteca [`@som-web/core`](packages/core/) dá a qualquer página a Decisions API do Chrome (`DecisionModel`), com a mesma superfície, as mesmas validações e as mesmas mensagens. Onde o navegador tem a API nativa, ela a usa.
 - **O modelo:** o **Laya multilíngue** roda no motor próprio em WebGPU ([`@som-web/engine`](packages/engine/)), com paridade com a referência. Ocupa 269,5 MB de GPU, com a tabela de embeddings fora dela. Acima da faixa do aparelho, roda fora do núcleo.
-- **A reta final na `main`, na `v0.3.0`:** a `R-01` (um modelo só, com o **Laya sintético de teste** na CI), a **RFC-0006** e os **dois métodos de progresso do download** (`R-03` e `R-04`), a **demo local com QR code** (`R-05`), as **animações do download** (`R-06`), o **playground da Decisions API** (`R-07`), as **rotinas agendadas com os pesos reais e o *fuzzing*** (`R-10`), o **`score` como no Chrome 160** (`A-12`), a **análise de quantização** (`R-02`, que manteve a F16) e a **matriz de navegadores do Laya** (`R-09`). Falta a revisão dos gabaritos (`C-09` e `R-08`), que é com o dono, e tudo o que depende de aparelhos reais.
+- **A reta final na `main`, na `v0.3.0`:** a `R-01` (um modelo só, com o **Laya sintético de teste** na CI), a **RFC-0006** e os **dois métodos de progresso do download** (`R-03` e `R-04`), a **demo local com QR code** (`R-05`), as **animações do download** (`R-06`), o **playground da Decisions API** (`R-07`), as **rotinas agendadas com os pesos reais e o *fuzzing*** (`R-10`), o **`score` como no Chrome 160** (`A-12`), a **análise de quantização** (`R-02`, que manteve a F16) e a **matriz de navegadores do Laya** (`R-09`, agora com o Safari 27.2 no Mac mini). O `G2` fecha o alpha com o [relatório alpha](docs/reports/alpha.md) e as ressalvas do [ADR 0017](docs/adr/0017-g2-seguir-com-ressalvas.md). Falta a revisão dos gabaritos (`C-09` e `R-08`), que é com o dono, e a `C-10`.
 - **Os pesos:** ficam no OPFS, são conferidos bloco a bloco por SHA-256 e seguem o formato v1, com especificação e vetores de conformidade. Onde houver a Cross-Origin Storage, um download serve todos os sites.
 - **A robustez:** a decisão sobrevive à perda da GPU e desce de modo na falta de memória. A biblioteca roda sob CSP estrita.
-- **A distribuição:** o pacote npm alpha está pronto, falta publicar. A demo pública está no GitHub Pages.
+- **A distribuição:** o pacote npm alpha está pronto; a publicação (`R-13`) foi **adiada por decisão do dono em 2026-12-02**. A demo pública está no GitHub Pages.
 - **Os detalhes:** o estado completo, os tempos medidos e a linha do tempo estão no [README](README.md#status).
 
 **O que o dono pediu em 2026-12-01** (entra no [marco R](#mr)):
@@ -51,15 +51,13 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | `C-09` · Avaliação em português e calibração | em curso | sim | ✅ [prompt](#p-c-09) |
 | `R-08` · Avaliação do Laya multilíngue em inglês | em curso | sim | ✅ [prompt](#p-r-08) |
 | `R-11` · Calibração na biblioteca | a fazer | não: espera `C-09`, `R-08` | ✅ [prompt](#p-r-11) |
-| `C-10` · Relatório de capacidade | a fazer | não: espera `C-09`, `R-08` | ✅ [prompt](#p-c-10) |
+| `C-10` · Relatório de capacidade | em curso | não: espera `C-09`, `R-08` | ✅ [prompt](#p-c-10) |
 | `R-13` · Publicação no npm | a fazer | sim | ✅ [prompt](#p-r-13) |
-| `A-10` · Relatório alpha | a fazer | sim | ✅ [prompt](#p-a-10) |
-| `G2` · pronto para crescer | a fazer | não: espera `A-10` | ✅ [prompt](#p-g2) |
-| `B-03` · Otimização guiada por medição | a fazer | não: espera `G2` | ✅ [prompt](#p-b-03) |
-| `S-03` · Pacote de evidências | a fazer | não: espera `G2` | ✅ [prompt](#p-s-03) |
+| `B-03` · Otimização guiada por medição | a fazer | sim | ✅ [prompt](#p-b-03) |
+| `S-03` · Pacote de evidências | a fazer | sim | ✅ [prompt](#p-s-03) |
 | `B-11` · Matriz pública e regressão contínua | a fazer | não: espera `B-03` | ✅ [prompt](#p-b-11) |
 | `S-04` · Contribuição ao explainer e ao WebML Community Group | a fazer | não: espera `S-03` | ✅ [prompt](#p-s-04) |
-| `B-08` · API v1 candidata | a fazer | não: espera `G2`, `S-04` | ✅ [prompt](#p-b-08) |
+| `B-08` · API v1 candidata | a fazer | não: espera `S-04` | ✅ [prompt](#p-b-08) |
 | `B-09` · Suíte de conformidade | a fazer | não: espera `B-08` | ✅ [prompt](#p-b-09) |
 | `B-10` · Documentação | a fazer | não: espera `B-08` | ✅ [prompt](#p-b-10) |
 | `S-05` · Polyfill e testes de conformidade | a fazer | não: espera `B-08`, `B-09`, `S-04` | ✅ [prompt](#p-s-05) |
@@ -81,13 +79,10 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 <!-- dag:end:prompts -->
 
 **A ordem sugerida:**
-1. **A revisão dos gabaritos da `C-09` e da `R-08`** é com o dono; depois dela vem a `R-11` (a decisão sobre a calibração).
-2. **A publicação no npm** (`R-13`) é com o dono: o token e a execução do `publish.yml`.
-3. **Com aparelhos reais:**
-   - o Safari e o WebKit (`A-05`) pedem hardware da Apple;
-   - o relatório de capacidade (`C-10`) pede celulares reais;
-   - depois vêm o relatório alpha (`A-10`) e o portão `G2`.
-4. **Depois do G2:** o M3, a trilha S, o M4 e o pós-1.0. As fichas deles já estão escritas e devem ser revistas quando desbloquearem.
+1. **A revisão dos gabaritos da `C-09` e da `R-08`** é com o dono; depois dela vêm a `R-11` (a decisão sobre a calibração) e a `C-10` (que depende das duas).
+2. **O npm (`R-13`)** fica adiado por decisão do dono; o `publish.yml` e os `package.json` estão prontos para quando ele quiser retomar.
+3. **O `G2` já foi decidido** em 2026-12-02 ([ADR 0017](docs/adr/0017-g2-seguir-com-ressalvas.md)); as lacunas (Android físico, npm, paridade/tempos no iOS e 20 sessões no iPhone) ficam registadas.
+4. **Agora:** o M3 (beta), a trilha S, o M4 e o pós-1.0. As fichas deles devem ser revistas ao desbloquear; as do M3 já podem começar.
 
 <a id="divida-tecnica"></a>
 **Dívida técnica: os testes que faltam.** Cada linha é um teste que **não rodou**: por que não rodou e qual atividade o faz. Nenhum deles conta como passado.
@@ -95,7 +90,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | Teste que falta | Por que não rodou | Atividade |
 |---|---|---|
 | A revisão do gabarito das 311 decisões em pt-BR | o gabarito só vale depois da revisão do dono | `C-09` |
-| O Laya num iPhone e no Safari ou WebKit de verdade, no macOS e no iOS | não há hardware da Apple, porque o Mac mini não é usado, por ordem do dono. O iPhone real só rodou o motor leve do marco T | `A-05`, `A-10`, `G2` |
+| O Laya no Safari do iOS com paridade e tempos | o iPhone real do dono correu o Laya de ponta a ponta (sem paridade/tempos), e o Mac mini cobre o Safari do macOS; a automação do iPhone não está disponível | `A-05`, `A-10` |
 | O Laya num Android físico, com a faixa de memória real, a GPU móvel e a térmica | todo teste de Android rodou no emulador, com a GPU do computador | `C-10` |
 | 20 sessões seguidas sem `Out of memory`, por classe de aparelho | foram medidas só no computador e no emulador | `C-10` |
 | Endurecimento: 1 h de decisões, comportamento térmico e tetos de memória em celular | depende de aparelhos reais | `V-01` |
@@ -104,7 +99,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 **Com o dono:**
 - a revisão dos gabaritos (`C-09` e `R-08`);
 - o aceite das RFCs seguintes à RFC-0006;
-- o token do npm (`R-13`);
+- o npm (`R-13`), adiado por decisão do dono em 2026-12-02;
 - tudo o que fala fora do repositório (`S-04` e `S-06`).
 
 <a id="fora"></a>
@@ -112,7 +107,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 - LLMs;
 - outros modelos: o Laya em inglês e os modelos pequenos saíram, e as atividades `C-02`, `C-05` e `C-06` foram canceladas;
 - o d1-Omni-2B, que fica para depois ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md));
-- o Mac mini, que não se usa ([ambiente](#ambiente)).
+- o Mac mini fora do Safari/WebKit: ele passou a ser a bancada do Safari ([ADR 0018](docs/adr/0018-bancada-mac-mini.md)), mas não é máquina de desenvolvimento.
 
 ---
 
@@ -278,7 +273,8 @@ A forma idêntica é metade do contrato. A outra metade é o que a implementaç�
 
 - **A máquina:** um Acer Predator com Windows 11, i9-14900HX, RTX 4070 e Intel UHD. Tem Chrome estável e Canary, Edge e Firefox. É nela que tudo roda e se testa ([ADR 0007](docs/adr/0007-ambiente-de-teste-no-acer.md)).
 - **O Android:** o emulador oficial, com o Chromium 160 e a WebGPU pela GPU do computador (Vulkan), operado pela skill `android-agent-skill`. Aparelhos Android físicos ainda não foram usados.
-- **O iPhone:** só o perfil do iPhone emulado no Chrome: identidade e faixa de memória. **O Mac mini não é usado, por ordem do dono**, e o Safari de verdade fica para quando houver hardware da Apple (`A-05`).
+- **O iPhone:** o iPhone real do dono correu o Laya em 2026-12-02 (Safari 26/WebGPU, 678,21 MB, decisão no aparelho) como evidência funcional; o perfil do iPhone emulado continua a cobrir identidade e faixa de memória. Paridade e tempos no iOS ainda não foram medidos.
+- **O Mac mini:** passou a ser a bancada do **Safari e WebKit no macOS** ([ADR 0018](docs/adr/0018-bancada-mac-mini.md)), com o Safari 27.2 e a WebGPU sobre Metal; não é máquina de desenvolvimento.
 - **Na CI:** Ubuntu, Windows e macOS, mais a WebGPU por software (SwiftShader) no Chrome. Os pesos do Laya não entram na CI hoje (`R-10`).
 
 ---
@@ -396,7 +392,7 @@ flowchart LR
 | `C-07` | **Execução fora do núcleo** — [registro](docs/reports/fora-do-nucleo.md) | `C-03`, `A-02` | relatório e ADR; o modo, se compensar | cumprido | M | feito |
 | `C-08` | **Modelos maiores pela API padrão** — [registro](docs/reports/faixa-do-aparelho.md) | `C-03`, `K-05`, `C-01` | seletor de faixa e modelos baixáveis em `packages/core` | cumprido | M | feito |
 | `C-09` | **Avaliação em português e calibração** — em curso ([relatório](docs/reports/avaliacao-ptbr.md)): 311 decisões tipadas em pt-BR, com gabarito; o Laya multilíngue acerta 65,3% (IC 95%: 59,8–70,4%), e as temperaturas por tipo e número de opções baixam o ECE de 0,152 para 0,064 em validação cruzada; **falta a revisão do gabarito pelo dono** | `GT` | `tools/eval-ptbr/` e `docs/reports/avaliacao-ptbr.md` | ≥ 300 decisões em pt-BR com gabarito **revisto pelo dono**; acurácia e ECE do Laya multilíngue com IC; temperaturas publicadas | M | em curso |
-| `C-10` | **Relatório de capacidade** — o Laya multilíngue em cada classe de aparelho: se roda inteiro, quantizado, fora do núcleo, ou se não roda | `C-04`, `C-07`, `C-08`, `C-09`, `A-07`, `R-08` | `docs/reports/capacidade.md` e `bench/results/` | por aparelho medido, ao menos um Android de entrada, um intermediário e um iPhone: como o Laya roda, pico de memória, p50 e p95, 20 sessões seguidas sem `Out of memory`, acurácia e ECE em pt-BR e em inglês; o que não roda e por quê; todo número rotulado | M | a fazer |
+| `C-10` | **Relatório de capacidade** — **em curso em 2026-12-02** ([relatório parcial](docs/reports/capacidade.md)): o Laya roda inteiro no iPhone real (evidência funcional), no emulador Android e no Safari do Mac mini; faltam o Android físico (decisão do dono: só emulador), as 20 sessões no iPhone e a acurácia/ECE (dependentes da `C-09`/`R-08`) | `C-04`, `C-07`, `C-08`, `C-09`, `A-07`, `R-08` | `docs/reports/capacidade.md` e `bench/results/` | por aparelho medido, ao menos um Android de entrada, um intermediário e um iPhone: como o Laya roda, pico de memória, p50 e p95, 20 sessões seguidas sem `Out of memory`, acurácia e ECE em pt-BR e em inglês; o que não roda e por quê; todo número rotulado | M | em curso |
 
 <!-- dag:begin:C -->
 ```mermaid
@@ -419,7 +415,7 @@ flowchart LR
     C05["C-05 · Backend de embeddings como o do Chrome"]:::off
     C06["C-06 · LFM3 e decodificadores de passada única"]:::off
     C07["C-07 · Execução fora do núcleo"]:::done
-    C10["C-10 · Relatório de capacidade"]:::todo
+    C10["C-10 · Relatório de capacidade"]:::doing
     GT -.-> C01
     GT -.-> C09
     K04 -.-> C02
@@ -483,8 +479,8 @@ flowchart LR
 | `A-05` | **Matriz de navegadores** — **feito em 2026-12-02**: o Safari 27.2 do macOS foi medido no **Mac mini M1** ([relatório](docs/reports/compat-matrix.md)), com paridade de 7,22e-6, top-1 156/156 e p50/p95 de 198/757 ms, resultados brutos em [`bench/results/`](bench/results/); no iOS, a evidência é a execução funcional no **iPhone real do dono** (Safari 26/WebGPU, 678,21 MB servidos e decisão no aparelho, sem paridade/tempos) — decisão do dono em 2026-12-02 aceita a evidência funcional, e a lacuna fica registada | `A-01`, `A-03` | `docs/reports/compat-matrix.md` e `bench/results/` | paridade do Laya multilíngue no Safari do macOS, em aparelho real, com o resultado bruto publicado; no iOS, evidência funcional no iPhone real (paridade/tempos pendentes, por decisão do dono); onde a WebGPU não existir, `"unavailable"` | L | feito |
 | `A-07` | **Quantização v1** — descartada em 2026-12-01: a [R-02](docs/reports/laya-quantizado.md) mediu as candidatas e nenhuma coube no orçamento de variante; a [ADR 0016](docs/adr/0016-manter-f16-na-r-02.md) mantém a F16 publicada, então não há versão quantizada a implementar | `A-06`, `R-02` | — | — | M | descartada |
 | `A-12` | **Perguntas `score` como no Chrome 160.0.8195** — **feito em 2026-12-01**: a [RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md) implementada — `score` exige de 2 a 11 opções, o resultado traz `score` = Σ i·pᵢ (0 a N−1) no lugar de `expectedScore`, com a ordem lexicográfica dos membros; oráculo, corpora, fixtures (regeneradas com os pesos reais) e a suíte de conformidade acompanham; nota de migração no CHANGELOG | `S-02`, `G1` | validação e resultado em `packages/core`; o oráculo (`tools/reference/`), os corpora e as fixtures; a suíte de conformidade | as mensagens e o resultado iguais aos do Chromium 160.0.8195; os corpora com as opções explícitas; o oráculo e as fixtures regenerados, com a paridade de G1 no valor novo; a nota de migração no changelog | M | feito |
-| `A-10` | **Relatório alpha** — a matriz de compatibilidade e de benchmark do Laya multilíngue na `v0.3.0` | `A-04`, `A-05`, `A-07`, `A-09`, `R-09`, `R-12` | `docs/reports/alpha.md` e `bench/results/` | ≥ 6 combinações de aparelho e navegador com dados brutos, das quais ao menos 2 em celulares reais; nenhum bug P0 aberto | M | a fazer |
-| `G2` | **Portão G2** — pronto para crescer | `A-10` | ADR com a decisão | critérios de [G2](#g2) | — | a fazer |
+| `A-10` | **Relatório alpha** — **feito em 2026-12-02** ([relatório](docs/reports/alpha.md)): seis combinações com dados brutos (Chrome, Edge, Canary, Firefox, emulador Android e Safari 27.2 no Mac mini), paridade de 7,22e-6 a 1,73e-5 e top-1 156/156; o celular real é o iPhone do dono (evidência funcional); o Android físico não existe por decisão do dono, e o npm está adiado — as duas lacunas ficam registadas no [ADR 0017](docs/adr/0017-g2-seguir-com-ressalvas.md); nenhum bug P0 aberto | `A-04`, `A-05`, `A-07`, `A-09`, `R-09`, `R-12` | `docs/reports/alpha.md` e `bench/results/` | ≥ 6 combinações de aparelho e navegador com dados brutos, das quais ao menos 2 em celulares reais; nenhum bug P0 aberto | M | feito |
+| `G2` | **Portão G2** — **feito em 2026-12-02, com ressalvas**: o [ADR 0017](docs/adr/0017-g2-seguir-com-ressalvas.md) decide **seguir** com as lacunas aceites pelo dono (Android físico ausente, npm adiado, iOS sem paridade/tempos e 20 sessões no iPhone não medidas) | `A-10` | ADR com a decisão | critérios de [G2](#g2) | — | feito |
 
 <!-- dag:begin:M2 -->
 ```mermaid
@@ -506,8 +502,8 @@ flowchart LR
     A05["A-05 · Matriz de navegadores"]:::done
     A07["A-07 · Quantização v1"]:::off
     A09["A-09 · Modelo de ameaças"]:::done
-    A10["A-10 · Relatório alpha"]:::todo
-    G2{{"G2 · pronto para crescer"}}:::gate
+    A10["A-10 · Relatório alpha"]:::done
+    G2{{"G2 · **feito em 2026-12-02, com ressalvas**: o [ADR 0017](docs/adr/0017-g2-seguir-com-ressalvas.md) decide **seguir** com as lacunas aceites pelo dono (Android físico ausente, npm adiado, iOS sem paridade/tempos e 20 sessões no iPhone não medidas)"}}:::gate
     G1 -.-> DA01
     G1 -.-> A01
     G1 -.-> A02
@@ -828,8 +824,8 @@ flowchart LR
 ### 7.8 Os números do grafo
 
 <!-- dag:begin:critical -->
-- **Nós:** 110 (60 feitos, 20 descartados) · **arestas:** 192.
-- **Esforço relativo:** 176/287 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 110 (62 feitos, 20 descartados) · **arestas:** 192.
+- **Esforço relativo:** 179/287 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (102 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `R-01` → `R-07` → `R-12` → `A-10` → `G2` → `S-03` → `S-04` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
