@@ -1,6 +1,6 @@
 # Roadmap — SOM WebCore
 
-> **Revisão de 2026-12-01, depois da `v0.2.0`: a reta final.** Este roadmap diz o que falta para fechar o trabalho, em forma de grafo (DAG). O plano completo até a `v0.2.0` está na tag [`v0.2.0`](https://github.com/frederico-kluser/som-webcore/blob/v0.2.0/ROADMAP.md): os marcos, as bifurcações, as correções da pesquisa e os prompts de tudo o que foi feito.
+> **Revisão de 2026-12-01, depois da `v0.3.0`: a reta final está entregue.** Este roadmap diz o que falta para fechar o trabalho, em forma de grafo (DAG): agora, só o que depende do dono (a revisão dos gabaritos, o token do npm e o que fala fora do repositório) e de aparelhos reais (Apple e Android físico). O plano completo até a `v0.2.0` está na tag [`v0.2.0`](https://github.com/frederico-kluser/som-webcore/blob/v0.2.0/ROADMAP.md): os marcos, as bifurcações, as correções da pesquisa e os prompts de tudo o que foi feito.
 >
 > **Regra máxima do dono:**
 > - rodar no navegador modelos de decisão **System One**: **só o Laya multilíngue**, sem o Laya em inglês ([ADR 0014](docs/adr/0014-so-o-laya-multilingue.md)) e sem modelos pequenos ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md));
@@ -22,10 +22,10 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 <a id="correcoes"></a>
 ## 1. Onde estamos e o que falta
 
-**Onde estamos (`v0.2.0`, 2026-12-01).**
+**Onde estamos (`v0.3.0`, 2026-12-01).** 
 - **A API:** a biblioteca [`@som-web/core`](packages/core/) dá a qualquer página a Decisions API do Chrome (`DecisionModel`), com a mesma superfície, as mesmas validações e as mesmas mensagens. Onde o navegador tem a API nativa, ela a usa.
 - **O modelo:** o **Laya multilíngue** roda no motor próprio em WebGPU ([`@som-web/engine`](packages/engine/)), com paridade com a referência. Ocupa 269,5 MB de GPU, com a tabela de embeddings fora dela. Acima da faixa do aparelho, roda fora do núcleo.
-- **A reta final, quase toda na `main`:** a `R-01` (um modelo só, com o **Laya sintético de teste** na CI), a **RFC-0006** e os **dois métodos de progresso do download** (`R-03` e `R-04`), a **demo local com QR code** (`R-05`), as **animações do download** (`R-06`), as **rotinas agendadas com os pesos reais e o *fuzzing*** (`R-10`), o **`score` como no Chrome 160** (`A-12`), a **análise de quantização** (`R-02`, que manteve a F16) e a **matriz de navegadores do Laya** (`R-09`). Falta o playground (`R-07`), a release `v0.3.0` (`R-12`) e a revisão dos gabaritos, que é com o dono.
+- **A reta final na `main`, na `v0.3.0`:** a `R-01` (um modelo só, com o **Laya sintético de teste** na CI), a **RFC-0006** e os **dois métodos de progresso do download** (`R-03` e `R-04`), a **demo local com QR code** (`R-05`), as **animações do download** (`R-06`), o **playground da Decisions API** (`R-07`), as **rotinas agendadas com os pesos reais e o *fuzzing*** (`R-10`), o **`score` como no Chrome 160** (`A-12`), a **análise de quantização** (`R-02`, que manteve a F16) e a **matriz de navegadores do Laya** (`R-09`). Falta a revisão dos gabaritos (`C-09` e `R-08`), que é com o dono, e tudo o que depende de aparelhos reais.
 - **Os pesos:** ficam no OPFS, são conferidos bloco a bloco por SHA-256 e seguem o formato v1, com especificação e vetores de conformidade. Onde houver a Cross-Origin Storage, um download serve todos os sites.
 - **A robustez:** a decisão sobrevive à perda da GPU e desce de modo na falta de memória. A biblioteca roda sob CSP estrita.
 - **A distribuição:** o pacote npm alpha está pronto, falta publicar. A demo pública está no GitHub Pages.
@@ -40,7 +40,7 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 4. **Uma demo local no projeto:**
    - servidor em localhost com QR code: `R-05`, feito;
    - animações do download em React: `R-06`, feito;
-   - um playground para testar: `R-07`.
+   - um playground para testar: `R-07`, feito.
 
 <a id="indice-dos-prompts"></a>
 **O índice do que falta.** Esta tabela é gerada: cada atividade aberta, se já pode começar e se já tem prompt. Regra: **toda atividade aberta tem a sua ficha, com o prompt e os critérios de aceite** ([seção 8](#prompts)), e a CI confere. Quando uma atividade desbloquear, a ficha é revista com o que se aprendeu.
@@ -53,10 +53,8 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 | `A-05` · Matriz de navegadores | em curso | sim | ✅ [prompt](#p-a-05) |
 | `R-11` · Calibração na biblioteca | a fazer | não: espera `C-09`, `R-08` | ✅ [prompt](#p-r-11) |
 | `C-10` · Relatório de capacidade | a fazer | não: espera `C-09`, `R-08` | ✅ [prompt](#p-c-10) |
-| `R-07` · Playground da Decisions API | a fazer | sim | ✅ [prompt](#p-r-07) |
-| `R-12` · Release `v0.3.0` | a fazer | não: espera `R-07` | ✅ [prompt](#p-r-12) |
-| `R-13` · Publicação no npm | a fazer | não: espera `R-12` | ✅ [prompt](#p-r-13) |
-| `A-10` · Relatório alpha | a fazer | não: espera `A-05`, `R-12` | ✅ [prompt](#p-a-10) |
+| `R-13` · Publicação no npm | a fazer | sim | ✅ [prompt](#p-r-13) |
+| `A-10` · Relatório alpha | a fazer | não: espera `A-05` | ✅ [prompt](#p-a-10) |
 | `G2` · pronto para crescer | a fazer | não: espera `A-10` | ✅ [prompt](#p-g2) |
 | `B-03` · Otimização guiada por medição | a fazer | não: espera `G2` | ✅ [prompt](#p-b-03) |
 | `S-03` · Pacote de evidências | a fazer | não: espera `G2` | ✅ [prompt](#p-s-03) |
@@ -84,15 +82,13 @@ Documentos irmãos: [README](README.md) (em inglês) · [metodologia](docs/METHO
 <!-- dag:end:prompts -->
 
 **A ordem sugerida:**
-1. **Já podem começar, em paralelo:** `R-07` (o playground) e a revisão dos gabaritos da `C-09` e da `R-08`, que é com o dono.
-2. **Depois:**
-   - `R-11`, depois das duas avaliações (`C-09` e `R-08`).
-3. **A `v0.3.0`** (`R-12`) e a publicação no npm (`R-13`, com o dono).
-4. **Com aparelhos reais:**
+1. **A revisão dos gabaritos da `C-09` e da `R-08`** é com o dono; depois dela vem a `R-11` (a decisão sobre a calibração).
+2. **A publicação no npm** (`R-13`) é com o dono: o token e a execução do `publish.yml`.
+3. **Com aparelhos reais:**
    - o Safari e o WebKit (`A-05`) pedem hardware da Apple;
    - o relatório de capacidade (`C-10`) pede celulares reais;
    - depois vêm o relatório alpha (`A-10`) e o portão `G2`.
-5. **Depois do G2:** o M3, a trilha S, o M4 e o pós-1.0. As fichas deles já estão escritas e devem ser revistas quando desbloquearem.
+4. **Depois do G2:** o M3, a trilha S, o M4 e o pós-1.0. As fichas deles já estão escritas e devem ser revistas quando desbloquearem.
 
 <a id="divida-tecnica"></a>
 **Dívida técnica: os testes que faltam.** Cada linha é um teste que **não rodou**: por que não rodou e qual atividade o faz. Nenhum deles conta como passado.
@@ -195,7 +191,7 @@ Portanto não vamos propor um padrão concorrente — nem fingir que somos os ú
 | [M1](#m1) — Prova de conceito (`v0.1.0`) | feito | o motor de decisão, o `DecisionModel` sobre ele, a demo pública e o portão G1 | `G1` |
 | [Trilha C](#trilha-c) — Capacidade | quase toda feita | o Laya no navegador, a tabela fora da GPU, a faixa do aparelho e a execução fora do núcleo; faltam a revisão da `C-09` e a `C-10` | — |
 | [M2](#m2) — Alpha | em curso | armazenamento, recuperação de falhas, formato de pesos, pacote npm e modelo de ameaças; faltam o Safari, a quantização, o `score` novo e o relatório alpha | `G2` |
-| [R](#mr) — Reta final (`v0.3.0`) | a fazer | só o Laya multilíngue, a versão quantizada, o progresso do download, a demo local, as avaliações e as rotinas de CI | — |
+| [R](#mr) — Reta final (`v0.3.0`) | feito | só o Laya multilíngue, a análise de quantização (F16 mantida), o progresso do download, a demo local e o playground, as avaliações e as rotinas de CI | — |
 | [M3](#m3) — Beta | a fazer | otimização, API v1, conformidade, documentação e matriz pública | `G3` |
 | [M4](#m4) — `v1.0.0` | a fazer | endurecimento, licenças, segurança, API congelada e a `v1.0.0` | `G4` |
 | [Trilha S](#trilha-s) — Padronização | a fazer | evidências e contribuição ao explainer e ao WebML Community Group | — |
@@ -304,12 +300,12 @@ O que o dono pediu em 2026-12-01, mais a dívida técnica que dá para pagar sem
 | `R-04` | **O progresso do download na biblioteca** — **feito em 2026-12-01**: `downloadProgress()`, `watchDownloadProgress()` e `observeDownload()` em `@som-web/core` ([RFC-0006](docs/rfcs/0006-progresso-do-download.md)), com o registo por página alimentado pelo backend e pelo `monitor` nativo; testes de unidade, de temporizador e no caminho completo com WebGPU, contando os bytes servidos; tipos públicos e README | `R-03`, `A-08` | `packages/core`, tipos, testes e README | os dois métodos funcionam no caminho da biblioteca e sobre a API nativa (pelo `monitor`); testes de unidade e no navegador; o progresso bate com os bytes conferidos; nenhuma rede a mais; tipos e documentação publicados | M | feito |
 | `R-05` | **Demo local: servidor em localhost e QR code** — **feito em 2026-12-01**: `npm run playground` sobe HTTP em `localhost` e HTTPS na rede local, gera a CA/certificado fora do repositório (`~/.som-webcore/ca`), imprime o QR no terminal e o serve na página, e entrega o modelo do cache local conferido por SHA-256; testada no Chrome do computador (31 verificações, decisão em 1,31 s) e no Chromium do emulador Android (486 ms, download de 35 s), com a evidência em [`bench/results/`](bench/results/) | `A-08`, `C-04` | `examples/playground/`, o servidor local e o README | sobe com um comando; o QR aparece no terminal e na página; abre no Android (por `adb reverse` ou HTTPS na rede local) e no iPhone (HTTPS com a CA local instalada), sempre em contexto seguro, com WebGPU; o modelo vem do cache local, conferido por SHA-256 | M | feito |
 | `R-06` | **Animações do download em React** — **feito em 2026-12-01**: um componente e uma animação por estado de `availability()` em [`examples/playground/src/download/`](examples/playground/src/download/), com porcentagem, bytes, velocidade e tempo restante vindos de `downloadProgress()`/`watchDownloadProgress()` (R-04), `prefers-reduced-motion`, `aria-live` sem inundar e retomada depois de recarregar; o E2E serve o modelo aos poucos e cobre os quatro estados (71 verificações no sintético, com as execuções do modelo real em `bench/results/`) | `R-04`, `R-05` | `examples/playground/` | cada estado tem a sua animação; o progresso vem dos métodos da `R-04`; respeita `prefers-reduced-motion`; o leitor de tela anuncia o progresso (`aria-live`); um teste E2E cobre um download inteiro | M | feito |
-| `R-07` | **Playground da Decisions API** — montar perguntas `boolean`, `choice` e `score`, decidir sobre um texto e ver as probabilidades, a confiança, o tempo e o diagnóstico | `R-05`, `R-01` | `examples/playground/` | um editor de perguntas com as validações da API; exemplos em pt-BR e em inglês; o resultado com barras de probabilidade, confiança, tempo e diagnóstico; exportar e importar em JSON; um teste E2E na CI com o modelo sintético | M | a fazer |
+| `R-07` | **Playground da Decisions API** — **feito em 2026-12-01**: o playground em [`examples/playground/`](examples/playground/) monta perguntas `boolean`, `choice` e `score` com as validações reais da API (chamando `availability()`), com oito exemplos em pt-BR e inglês; decide e mostra probabilidades, confiança, `score`, tempo e diagnóstico (worker/página, faixa, adaptador de GPU); exporta/importa/linka o documento em JSON; o E2E da CI cobre editor, mensagens, resultado e ida e volta (105 verificações no sintético) | `R-05`, `R-01` | `examples/playground/` | um editor de perguntas com as validações da API; exemplos em pt-BR e em inglês; o resultado com barras de probabilidade, confiança, tempo e diagnóstico; exportar e importar em JSON; um teste E2E na CI com o modelo sintético | M | feito |
 | `R-08` | **Avaliação do Laya multilíngue em inglês** — **em curso**: o conjunto está na `main` (311 decisões tipadas, Apache-2.0, [`tools/eval-en/`](tools/eval-en/)) com o [relatório](docs/reports/avaliacao-en.md): 64,0% de acurácia (IC 95%: 58,8–69,5%), ECE 0,156 → **0,053** com as temperaturas ajustadas em validação cruzada; **falta a revisão do gabarito pelo dono**, como na `C-09` | `C-04` | um conjunto em inglês, `tools/` e um relatório | ≥ 300 decisões tipadas em inglês, com licença declarada; acurácia, ECE e temperaturas em validação cruzada, com IC; o gabarito revisto pelo dono | M | em curso |
 | `R-09` | **Matriz de navegadores com o Laya multilíngue** — **feito em 2026-12-01**: o Laya multilíngue nos cinco navegadores ([relatório](docs/reports/compat-matrix.md)): paridade de 1,1e-5 a 1,7e-5 e top-1 156/156 em todos; p50/p95 de 38/67 ms a 402/1,41 s, com o controle negativo do Firefox 160 sem WebGPU respondendo `"unavailable"`; resultados brutos em [`bench/results/`](bench/results/) e o script reprodutível na bancada | `C-04`, `A-01` | `docs/reports/compat-matrix.md` e `bench/results/` | paridade com o oráculo e p50/p95 do Laya multilíngue em cada navegador, com os resultados brutos; onde a WebGPU não existir, `"unavailable"` | M | feito |
 | `R-10` | **Rotinas agendadas: os pesos do Laya e o *fuzzing* na CI** — **feito em 2026-12-01**: o workflow [`.github/workflows/agendado.yml`](.github/workflows/agendado.yml) roda semanalmente (e por `workflow_dispatch`) com os pesos reais conferidos por SHA-256, os três testes do motor e 10 min de *fuzzing* com semente fixa; uma falha abre issue sem duplicar. A rodada manual **passou verde** ([run 46769718722](https://github.com/frederico-kluser/som-webcore/actions/runs/46769718722)) e o alerta foi conferido de propósito ([run 46771403237](https://github.com/frederico-kluser/som-webcore/actions/runs/46771403237), issue #89 aberta e fechada) | `A-06`, `C-07` | `.github/workflows/` e o cache dos pesos | uma rodada semanal verde; `laya.webgpu.js`, `stream.webgpu.js` e `residency.webgpu.js` com os pesos conferidos por SHA-256; *fuzzing* com tempo fixo e sem achados; uma falha abre uma issue | M | feito |
 | `R-11` | **Calibração na biblioteca** — decidir, com ADR, se a biblioteca usa as temperaturas medidas na `C-09` e na `R-08` em vez das publicadas | `C-09`, `R-08` | ADR, `packages/core` e catálogo | ADR com a decisão e a comparação com o Chrome, que usa as temperaturas publicadas; se entrar: ECE menor nos dois idiomas, a mesma opção mais provável e a divergência do Chrome documentada | S | a fazer |
-| `R-12` | **Release `v0.3.0`** — o Laya multilíngue no aparelho, com a F16 mantida ([ADR 0016](docs/adr/0016-manter-f16-na-r-02.md)), o progresso do download e a demo local | `R-01`, `R-04`, `R-06`, `R-07`, `A-12` | tag `v0.3.0`, CHANGELOG e notas em inglês | versão calculada (antes da 1.0, uma mudança incompatível sobe o *minor*, com justificativa); CHANGELOG gerado; demo publicada; CI verde | S | a fazer |
+| `R-12` | **Release `v0.3.0`** — **feito em 2026-12-01**: a `v0.3.0` publicada com a F16 mantida ([ADR 0016](docs/adr/0016-manter-f16-na-r-02.md)), o progresso do download e a demo local; versão calculada a partir dos commits (o `score` incompatível sobe o *minor* antes da 1.0, como o roadmap manda, com a nota de migração); CHANGELOG gerado; demo publicada no GitHub Pages; release com notas em inglês | `R-01`, `R-04`, `R-06`, `R-07`, `A-12` | tag `v0.3.0`, CHANGELOG e notas em inglês | versão calculada (antes da 1.0, uma mudança incompatível sobe o *minor*, com justificativa); CHANGELOG gerado; demo publicada; CI verde | S | feito |
 | `R-13` | **Publicação no npm** — com o dono: o token e a execução do `publish.yml` | `R-12` | `@som-web/core` e `@som-web/engine` no npm | os dois pacotes instaláveis, com proveniência; o início rápido de até 10 linhas funciona a partir do npm | S | a fazer |
 
 <!-- dag:begin:R -->
@@ -335,8 +331,8 @@ flowchart LR
     R04["R-04 · O progresso do download na biblioteca"]:::done
     R05["R-05 · Demo local: servidor em localhost e QR code"]:::done
     R06["R-06 · Animações do download em React"]:::done
-    R07["R-07 · Playground da Decisions API"]:::todo
-    R12["R-12 · Release `v0.3.0`"]:::todo
+    R07["R-07 · Playground da Decisions API"]:::done
+    R12["R-12 · Release `v0.3.0`"]:::done
     R13["R-13 · Publicação no npm"]:::todo
     S02 -.-> R03
     A11 -.-> R03
@@ -833,8 +829,8 @@ flowchart LR
 ### 7.8 Os números do grafo
 
 <!-- dag:begin:critical -->
-- **Nós:** 110 (57 feitos, 20 descartados) · **arestas:** 192.
-- **Esforço relativo:** 164/287 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
+- **Nós:** 110 (59 feitos, 20 descartados) · **arestas:** 192.
+- **Esforço relativo:** 168/287 pontos concluídos, sem contar as descartadas (S=1, M=3, L=8, XL=13; portões=0).
 - **Caminho mais longo até o último portão**, sem as atividades descartadas e com o ramo mais caro em cada bifurcação aberta (102 pontos): `F-01` → `F-02` → `F-03` → `G0` → `T-05` → `T-01` → `T-03` → `DT-02` → `T-10` → `T-04` → `GT` → `P-02` → `P-04` → `K-02` → `K-04` → `K-05` → `P-13` → `P-14` → `G1` → `A-02` → `A-08` → `R-01` → `R-07` → `R-12` → `A-10` → `G2` → `S-03` → `S-04` → `B-08` → `B-09` → `G3` → `V-01` → `V-05` → `G4`.
 <!-- dag:end:critical -->
 
@@ -919,41 +915,6 @@ Atividade R-06 do ROADMAP.md: as animações do download na demo local (examples
 - [ ] Recarregar no meio do download continua de onde parou.
 - [ ] Um teste E2E cobre um download inteiro, verde na CI.
 
-<a id="p-r-07"></a>
-<!-- prompt:R-07 -->
-#### `R-07` — Playground da Decisions API
-
-- **Por quê:** o dono quer um lugar para testar a funcionalidade: montar perguntas, decidir sobre um texto e ver o que o modelo respondeu, com as probabilidades.
-- **Depende de:** `R-05` e `R-01` (o modelo sintético, para o teste na CI).
-- **Ler antes:**
-  - a [superfície normativa](docs/spec/decisions-api-surface.md), com os limites e as mensagens de validação;
-  - os exemplos de perguntas em `tools/eval-ptbr/questions.json`.
-- **Entregáveis:** o playground em `examples/playground/`, com o teste E2E na CI.
-
-```text
-Atividade R-07 do ROADMAP.md: o playground da demo local, para testar a Decisions API.
-
-1. Um editor de esquema:
-   - perguntas boolean, choice e score, com id, prompt e opções (label e description);
-   - adicionar, remover e reordenar perguntas e opções;
-   - as validações da API (os limites e as mensagens do Chrome) aparecem enquanto se edita, antes do create().
-2. Exemplos prontos em pt-BR e em inglês: atendimento, saúde, comércio e mensagens informais, como na C-09.
-3. A entrada de texto e o decide(), mostrando:
-   - por pergunta: barras de probabilidade, a opção escolhida e a confiança (e, em score, o valor da RFC-0003 quando a A-12 entrar);
-   - o tempo da decisão;
-   - o diagnóstico do modelo: a faixa do aparelho, se roda fora do núcleo e a versão quantizada.
-4. Um histórico das decisões da sessão.
-5. Exportar e importar o esquema e os resultados em JSON, e compartilhar o esquema pela URL. Nada vai a servidor.
-6. Um teste E2E na CI com o modelo sintético da R-01: monta um esquema, decide e confere a forma do resultado e as mensagens de validação.
-```
-
-**Critérios de aceite:**
-- [ ] O editor cobre os três tipos de pergunta, com as validações e as mensagens da API.
-- [ ] Há exemplos prontos em pt-BR e em inglês.
-- [ ] O resultado mostra probabilidades, opção, confiança, tempo e diagnóstico.
-- [ ] Exportar, importar e compartilhar pela URL funcionam, sem servidor.
-- [ ] O teste E2E com o modelo sintético está verde na CI.
-
 <a id="p-r-08"></a>
 <!-- prompt:R-08 -->
 #### `R-08` — Avaliação do Laya multilíngue em inglês
@@ -1025,41 +986,6 @@ Atividade R-11 do ROADMAP.md: decidir se a biblioteca troca as temperaturas publ
 - [ ] Uma ADR com a decisão, os números das três escolhas e a comparação com o Chrome.
 - [ ] Se a calibração entrar: ECE menor nos dois idiomas e a mesma opção mais provável, conferidos em teste.
 - [ ] Se a calibração entrar: a divergência do Chrome documentada.
-
-<a id="p-r-12"></a>
-<!-- prompt:R-12 -->
-#### `R-12` — Release `v0.3.0`
-
-- **Por quê:** a `v0.3.0` fecha a reta final. Ela traz o Laya multilíngue como único modelo, na versão escolhida, com o progresso do download, a demo local e o `score` como no Chrome.
-- **Depende de:** `R-01`, `A-07`, `R-04`, `R-06`, `R-07` e `A-12`.
-- **Ler antes:**
-  - a skill `opensource-project` e o [CLAUDE.md](CLAUDE.md), com os gates de versão e de release;
-  - o PR da `v0.2.0` (#79), como modelo.
-- **Entregáveis:**
-  - o PR `chore(release): v0.3.0`;
-  - a tag `v0.3.0`;
-  - a release no GitHub, com as notas em inglês.
-
-```text
-Atividade R-12 do ROADMAP.md: a release v0.3.0, pelo fluxo da skill opensource-project.
-
-1. Confira que R-01, A-07, R-04, R-06, R-07 e A-12 estão na main, com a CI verde, e rode bash C:/Users/kluse/.dsh/skills/opensource-project/scripts/oss-enforce.sh.
-2. Calcule a versão com oss-version.py next. A A-12 é incompatível (o score da RFC-0003). Antes da 1.0, uma mudança incompatível sobe o minor: use --bump minor, com a justificativa no commit.
-3. Gere o CHANGELOG com oss-changelog.py --write. Ele traz a nota de migração do score: renomear expectedScore para score, subtrair 1 dos valores da escala padrão e escrever as opções de toda pergunta score.
-4. Atualize as versões (raiz, @som-web/core, @som-web/engine e o lockfile) e o README, em inglês: o estado, os tempos e o que falta.
-5. Abra o PR chore(release): v0.3.0, na ramificação build/release-v0-3-0, com a CI verde e o squash. Depois:
-   - oss-gate.sh release --version 0.3.0 na main;
-   - git tag -a v0.3.0 e git push origin v0.3.0;
-   - gh release create v0.3.0 --verify-tag, com as notas em inglês;
-   - conferir que a demo publicada (GitHub Pages) está atualizada.
-```
-
-**Critérios de aceite:**
-- [ ] A versão foi calculada, com a justificativa do `--bump minor`.
-- [ ] O CHANGELOG foi gerado, com a nota de migração do `score`.
-- [ ] O PR de release foi integrado com a CI verde, e o gate de release passou.
-- [ ] A tag `v0.3.0` e a release estão publicadas, com as notas em inglês.
-- [ ] A demo publicada está atualizada.
 
 <a id="p-r-13"></a>
 <!-- prompt:R-13 -->

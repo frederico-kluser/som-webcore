@@ -7,7 +7,7 @@
 **Intelligent Web and the Era of Abstract Conditionals (JEV)**  
 *An open-source single-pass inference infrastructure to democratize decision-making in the browser.*
 
-[![Status](https://img.shields.io/badge/status-v0.2.0%20alpha-22d3ee.svg)](#status)
+[![Status](https://img.shields.io/badge/status-v0.3.0%20alpha-22d3ee.svg)](#status)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-WebGPU%20%2B%20Wasm32-7c3aed.svg)](#arquitetura)
 [![Language](https://img.shields.io/badge/core-Rust%20%2B%20WGSL-b7410e.svg)](#blueprint)
@@ -72,7 +72,7 @@
 
 <a id="status"></a>
 
-> ### Project status: `v0.2.0` (2026-12-01)
+> ### Project status: `v0.3.0` (2026-12-01)
 >
 > **In one sentence:** the [`@som-web/core`](packages/core/) library gives any page Chrome's Decisions API (`DecisionModel`) and runs the **multilingual Laya** on its own WebGPU engine ([`@som-web/engine`](packages/engine/)). Answers to typed questions (`boolean`, `choice`, `score`) come with probabilities, in a single pass, with no network during `decide()`, and at parity with the model's reference.
 >
@@ -122,7 +122,7 @@
 > | 11-21 and 11-22 | the research audit and the roadmap as a DAG; milestone T: the Decisions API surface, tests on the Android emulator, on the iOS simulator, and on a real iPhone, and the choice of our own WebGPU engine, starting from a fork of the lightweight engine ([ADR 0003](docs/adr/0003-gt-motor-nosso-em-webgpu.md), [ADR 0004](docs/adr/0004-dp-01-fork-do-motor-leve.md)) |
 > | 11-23 | replanning for larger models without memory caps ([ADR 0005](docs/adr/0005-replanejamento-capacidade-e-memoria.md)), the per-device memory budget (`C-01`), TS-Ettin-17M in the catalog, and code CI |
 > | 11-30 | the decision contract ([RFC-0001](docs/rfcs/0001-decision-contract.md)), the oracle and the golden corpus, the WebGPU decision engine, `DecisionModel` on top of it, and the public demo |
-> | 12-01 | the G1 gate and the top rule, only Laya ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)); Laya in the browser with parity, and `v0.1.0`; local and shared storage, failure recovery, the alpha npm package, the threat model, the v1 weights format, the device band, out-of-core execution, and the Portuguese evaluation; only the multilingual Laya, and `v0.2.0` |
+> | 12-01 | the G1 gate and the top rule, only Laya ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)); Laya in the browser with parity, and `v0.1.0`; local and shared storage, failure recovery, the alpha npm package, the threat model, the v1 weights format, the device band, out-of-core execution, and the Portuguese evaluation; only the multilingual Laya, and `v0.2.0`; the final stretch and `v0.3.0`: one model with the synthetic Laya in every PR (`R-01`), the quantization analysis that kept the F16 ([ADR 0016](docs/adr/0016-manter-f16-na-r-02.md), `R-02`), the download-progress methods ([RFC-0006](docs/rfcs/0006-progresso-do-download.md), `R-03`/`R-04`), the local playground with the QR code and the download animations (`R-05` to `R-07`), the English evaluation (`R-08`), the Laya browser matrix (`R-09`), the scheduled runs with the real weights and fuzzing (`R-10`), and `score` as in Chrome 160.0.8195 ([RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), `A-12`) |
 >
 > **What remains**, with the technical debt from the tests that did not run, is in the [roadmap](ROADMAP.md#o-que-falta). In short:
 > - **the final stretch is almost done:** one model with the synthetic Laya in every PR (`R-01`), the download-progress methods ([RFC-0006](docs/rfcs/0006-progresso-do-download.md), `R-03`/`R-04`), the local demo with the QR code and the download animations (`R-05`, `R-06`), the scheduled runs with the real weights and fuzzing (`R-10`), `score` as in Chrome 160 ([RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), `A-12`) and the Laya browser matrix (`R-09`) are in `main`; the quantization analysis kept the published F16 ([ADR 0016](docs/adr/0016-manter-f16-na-r-02.md), `R-02`; `A-07` discarded);
@@ -201,7 +201,7 @@
 | **Why now?** | WebGPU has reached ~89% coverage; 150M–600M SOM models fit in 80–400 MB; the bottleneck has shifted from memory to **compute and driver stability**. |
 | **What is the latency target?** | **[ALVO, ainda não medido]** **< 50 ms** per decision on mobile for 150M models on sequences of up to ~240 tokens; 15–40 ms on desktop; 380–395M models are limited to 80–88 tokens under the same p95 target. |
 | **How?** | Direct OPFS → VRAM streaming, embeddings off the GPU, Q8_0/Q4_0 quantization, 6 WGSL shaders, in-shader calibration, and a **micro-readback of 64–256 bytes**. |
-| **Status?** | **`v0.2.0`, alpha.** `DecisionModel` runs in the browser on our own WebGPU engine, with the multilingual Laya, at parity with the reference ([status](#status)). |
+| **Status?** | **`v0.3.0`, alpha.** `DecisionModel` runs in the browser on our own WebGPU engine, with the multilingual Laya, at parity with the reference ([status](#status)). |
 | **Where does it start?** | With **milestone T of the [roadmap](ROADMAP.md#mt)**: lock down an API identical to Chrome's Decisions API and test the existing lightweight engine on Android — with the 17M checkpoint used at the time, the TS-Ettin that left the project with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md) — before deciding whether a WebGPU engine of our own was worth it. **Mobile is the priority.** |
 | **And v1.0.0?** | The SDK **analyzes the device** and runs the one model, the multilingual Laya: whole when it fits the device's memory band, out of core when only that fits, and `"unavailable"` where it does not fit at all ([section 4.5](#analise-dispositivo)). |
 | **License?** | **Apache-2.0** for the code/documentation. Model weights have their own licenses. |
@@ -2697,7 +2697,7 @@ The two PDFs were produced around the same time, but they are not identical. Thi
   author       = {Kl{\"u}ser, Frederico},
   year         = {2026},
   howpublished = {\url{https://github.com/frederico-kluser/som-webcore}},
-  note         = {v0.2.0, alpha}
+  note         = {v0.3.0, alpha}
 }
 ```
 
