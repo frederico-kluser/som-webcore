@@ -57,7 +57,7 @@ test('the synthetic Laya on WebGPU agrees with the oracle', { timeout: 600_000 }
   assert.ok(results.length > 0, 'no request fitted SOM_PARITY_MAX_TOKENS');
   const a = agreement(results);
   t.diagnostic(`${a.n} requests: max Δp ${a.maxDp.toExponential(2)} (${a.worst}), top-1 ${(a.top1 * 100).toFixed(2)}%, ` +
-    `top-1 with margin ≥ 0.01 ${a.top1Clear}/${a.clear}, max Δ expectedScore ${a.maxScore.toExponential(2)}, max Δ confidence ${a.maxConfidence.toExponential(2)}`);
+    `top-1 with margin ≥ 0.01 ${a.top1Clear}/${a.clear}, max Δ score ${a.maxScore.toExponential(2)}, max Δ confidence ${a.maxConfidence.toExponential(2)}`);
   // SOM_RESULTS=<file prefix>: the raw per-request numbers, for the report (bench/results/).
   if (process.env.SOM_RESULTS) {
     writeFileSync(`${process.env.SOM_RESULTS}-laya-synthetic.json`, JSON.stringify({

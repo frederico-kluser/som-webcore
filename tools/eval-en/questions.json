@@ -1,0 +1,70 @@
+{
+  "language": "en",
+  "license": "Apache-2.0",
+  "origin": "Written for the SOM WebCore project for the English evaluation of activity R-08 (2026-12-01). Every text is original: no third-party text, no copyright corpus, no translation of the pt-BR set. The questions mirror the four themes of the pt-BR set (C-09) so the two languages can be compared item by item in design; the texts are written directly in English.",
+  "description": "The questions of the English evaluation set (R-08), in the format of the Decisions API (RFC-0001). Each item of decisions/*.json points at one of them by key.",
+  "questions": {
+    "support-refund": { "id": "refund", "type": "boolean", "prompt": "Is the customer asking for their money back?" },
+    "support-topic": {
+      "id": "topic", "type": "choice", "prompt": "What is the message mainly about?",
+      "options": [{ "label": "billing" }, { "label": "delivery" }, { "label": "product defect" }, { "label": "cancellation" }, { "label": "exchange" }, { "label": "other" }]
+    },
+    "support-urgency": {
+      "id": "urgency", "type": "score", "prompt": "How urgent is the message?",
+      "options": [
+        { "label": "1", "description": "it can wait, it is just a question or a compliment" },
+        { "label": "2", "description": "low urgency" },
+        { "label": "3", "description": "needs an answer within the next few days" },
+        { "label": "4", "description": "urgent, the customer is being harmed" },
+        { "label": "5", "description": "needs an immediate answer, there is serious harm or risk" }
+      ]
+    },
+    "health-emergency": { "id": "emergency", "type": "boolean", "prompt": "Is the person describing a medical emergency?" },
+    "health-request": {
+      "id": "request", "type": "choice", "prompt": "What is the person asking for?",
+      "options": [{ "label": "book an appointment" }, { "label": "test results" }, { "label": "reschedule or cancel" }, { "label": "test preparation" }, { "label": "prescription or medication" }]
+    },
+    "health-specialty": {
+      "id": "specialty", "type": "choice", "prompt": "Which medical specialty does the message ask for?",
+      "options": [{ "label": "cardiology" }, { "label": "dermatology" }, { "label": "orthopedics" }, { "label": "pediatrics" }, { "label": "gynecology" }, { "label": "ophthalmology" }, { "label": "general practice" }]
+    },
+    "health-pain": {
+      "id": "pain", "type": "score", "prompt": "How intense is the pain or discomfort described?",
+      "options": [
+        { "label": "1", "description": "no pain, or a mild discomfort" },
+        { "label": "2", "description": "discomfort that does not get in the way of the day" },
+        { "label": "3", "description": "moderate pain, it gets in the way of some activities" },
+        { "label": "4", "description": "strong pain, hard to bear" },
+        { "label": "5", "description": "unbearable pain" }
+      ]
+    },
+    "commerce-positive": { "id": "positive", "type": "boolean", "prompt": "Is the product review positive?" },
+    "commerce-aspect": {
+      "id": "aspect", "type": "choice", "prompt": "Which aspect does the review criticise?",
+      "options": [{ "label": "price" }, { "label": "quality" }, { "label": "delivery" }, { "label": "customer service" }, { "label": "none, the review criticises nothing" }]
+    },
+    "commerce-rating": {
+      "id": "rating", "type": "score", "prompt": "How many stars, from 1 to 5, would the buyer give?",
+      "options": [{ "label": "1" }, { "label": "2" }, { "label": "3" }, { "label": "4" }, { "label": "5" }]
+    },
+    "informal-invite": { "id": "invite", "type": "boolean", "prompt": "Is the message an invitation to do something together?" },
+    "informal-tone": {
+      "id": "tone", "type": "choice", "prompt": "What is the tone of the message?",
+      "options": [{ "label": "happy" }, { "label": "sad" }, { "label": "angry" }, { "label": "neutral" }]
+    },
+    "informal-topic": {
+      "id": "topic", "type": "choice", "prompt": "What is the message about?",
+      "options": [{ "label": "football" }, { "label": "work" }, { "label": "family" }, { "label": "food" }, { "label": "travel" }, { "label": "studies" }, { "label": "health" }, { "label": "other" }]
+    },
+    "informal-positivity": {
+      "id": "positivity", "type": "score", "prompt": "How positive is the message?",
+      "options": [
+        { "label": "1", "description": "very negative" },
+        { "label": "2", "description": "negative" },
+        { "label": "3", "description": "neutral" },
+        { "label": "4", "description": "positive" },
+        { "label": "5", "description": "very positive" }
+      ]
+    }
+  }
+}

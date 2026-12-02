@@ -56,12 +56,15 @@ test('boolean: "noul", options [true, false] with Laya trained descriptions', ()
   assert.deepEqual(c.prefix, [1, ...words(tok, 'noul question: Refund?'), 2, 3, ...words(tok, ` true: ${BOOLEAN_DESCRIPTIONS[0]}`), 3, ...words(tok, ` false: ${BOOLEAN_DESCRIPTIONS[1]}`), 2]);
 });
 
-test('score: "level i: description", the label when it is blank, and the default levels', () => {
+test('score: "level i: description", the label when it is blank', () => {
   const tok = wordTokenizer();
   const codec = new LayaCodec(AGENT, tok, { maxSeqLen: 8192 });
-  const c = codec.compile({ id: 'u', type: 'score', prompt: 'How urgent?', options: [{ label: 'low', description: 'can wait' }, { label: 'high' }, { label: 'odd', description: ' ' }] });
-  assert.deepEqual(c.prefix, [1, ...words(tok, 'score question: How urgent?'), 2, 3, ...words(tok, ' level 0: can wait'), 3, ...words(tok, ' level 1: high'), 3, ...words(tok, ' level 2:  '), 2]);
-  const d = codec.compile({ id: 'v', type: 'score', prompt: 'Rate' });
+  // The description of the third option is a non-breaking space: not ASCII-blank, so it is the text
+  // rendered after the label, and the word tokenizer drops it as whitespace.
+  const c = codec.compile({ id: 'u', type: 'score', prompt: 'How urgent?', options: [{ label: 'low', description: 'can wait' }, { label: 'high' }, { label: 'odd', description: '\u00a0' }] });
+  assert.deepEqual(c.prefix, [1, ...words(tok, 'score question: How urgent?'), 2, 3, ...words(tok, ' level 0: can wait'), 3, ...words(tok, ' level 1: high'), 3, ...words(tok, ' level 2: \u00a0'), 2]);
+  // RFC-0003: the levels are explicit; there is no default "1"-"5" scale.
+  const d = codec.compile({ id: 'v', type: 'score', prompt: 'Rate', options: ['1', '2', '3', '4', '5'].map((label) => ({ label })) });
   assert.deepEqual(d.labels, ['1', '2', '3', '4', '5']);
   assert.deepEqual(d.prefix.slice(-5), [3, ...words(tok, ' level 4: 5'), 2]);
 });

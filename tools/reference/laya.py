@@ -34,10 +34,10 @@ same network, with two encoder layers and H = 128, random weights of a fixed see
 tokenizer — the CI compares the engine against it without downloading the 644 MB file. Its folder is
 the generator's output (`<cache>/synthetic/laya-synthetic/<revision>`), never the product catalog.
 
-The decision follows the project's contract (RFC-0001, Chrome 160.0.8174): `label` is the most likely
-option (the first one on ties), `confidence` its probability, `expectedScore` the weighted value of a
-score question. Chrome cuts an input that does not fit in max_seq_len; the library refuses it, so such a
-request is marked `truncated`.
+The decision follows the project's contract (RFC-0003, Chrome 160.0.8195): `label` is the most likely
+option (the first one on ties), `confidence` its probability, `score` the expected level over the
+0-based option positions of a score question (the labels are display-only). Chrome cuts an input that
+does not fit in max_seq_len; the library refuses it, so such a request is marked `truncated`.
 """
 from __future__ import annotations
 
@@ -50,8 +50,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import (DEFAULT_SCORE_LABELS, FIXTURES, OracleError, catalog_entry, compile_question, decide,  # noqa: E402
-                    dumps, margin, model_dir, sha256_bytes, sha256_file)
+from common import (FIXTURES, OracleError, catalog_entry, compile_question, decide, dumps, margin,  # noqa: E402
+                    model_dir, sha256_bytes, sha256_file)
 
 CORPUS = FIXTURES / "corpus" / "corpus.json"
 MODELS = ("laya-multilingual", "laya-synthetic")  # the catalog's one Laya (ADR 0014) and the CI's test model (R-01)
@@ -161,10 +161,8 @@ def options_of(question: dict) -> list[tuple[str, str]]:
     """(label, description) in the Decisions API order, as Chrome hands them to the laya backend."""
     if question["type"] == "boolean":
         return [("true", BOOLEAN_DESCRIPTIONS[0]), ("false", BOOLEAN_DESCRIPTIONS[1])]
-    options = question.get("options") or []
-    if question["type"] == "score" and not options:
-        options = [{"label": label} for label in DEFAULT_SCORE_LABELS]
-    return [(o["label"], o.get("description") or "") for o in options]
+    # RFC-0003: every "score" question carries its explicit options; there is no default scale.
+    return [(o["label"], o.get("description") or "") for o in (question.get("options") or [])]
 
 
 def render_option(label: str, description: str, index: int, kind: str) -> str:

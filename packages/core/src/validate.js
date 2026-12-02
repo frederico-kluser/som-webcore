@@ -1,7 +1,7 @@
 // Option conversion and schema validation, with Chrome's errors and messages.
 //
-// Reference build: Chrome 160 (docs/spec/decisions-api-surface.md, sources I160 and RT). Two steps,
-// in Chrome's order:
+// Reference build: Chrome 160.0.8195.0 (docs/spec/decisions-api-surface.md, sources CR and RT; RFC-0003
+// for "score"). Two steps, in Chrome's order:
 //   1. WebIDL dictionary conversion: members in lexicographic order, inherited dictionaries first;
 //      a missing required member or an unknown enum value is a TypeError that names the path.
 //   2. Blink's ValidateQuestions: counts, blanks, duplicates and per-type option limits.
@@ -176,8 +176,10 @@ export function validateQuestions(questions, required, method) {
     if (q.type === 'choice' && (n < LIMITS.choiceMin || n > LIMITS.choiceMax)) {
       fail(`Choice DecisionModelQuestion requires between ${LIMITS.choiceMin} and ${LIMITS.choiceMax} options.`);
     }
-    if (q.type === 'score' && q.options && (n < LIMITS.scoreMin || n > LIMITS.scoreMax)) {
-      fail(`Score DecisionModelQuestion options must have between ${LIMITS.scoreMin} and ${LIMITS.scoreMax} levels when specified.`);
+    // RFC-0003 (CR): the default "1"-"5" scale is gone, and every "score" question needs its explicit
+    // options: no options, one level and more than eleven levels all give the same TypeError.
+    if (q.type === 'score' && (n < LIMITS.scoreMin || n > LIMITS.scoreMax)) {
+      fail(`Score DecisionModelQuestion requires between ${LIMITS.scoreMin} and ${LIMITS.scoreMax} levels.`);
     }
     if (n > 0) {
       const labels = new Set();

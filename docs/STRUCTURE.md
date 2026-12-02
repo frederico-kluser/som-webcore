@@ -45,6 +45,7 @@ som-webcore/
 │   ├── fetch_model.py           ✅ baixa um modelo fixado e confere os hashes                     P-01
 │   ├── reference/               ✅ roda a referência upstream (PyTorch) e gera fixtures             P-04
 │   ├── convert/                 ✅ converte o checkpoint fixado nos artefatos de pesos do motor     K-02
+│   ├── quant/                   ✅ quantiza e mede as variantes da análise, contra o oráculo          R-02
 │   └── synthetic/               ✅ gera o Laya sintético de teste da CI (1,9 MB, semente fixa)          R-01
 │
 ├── tests/
