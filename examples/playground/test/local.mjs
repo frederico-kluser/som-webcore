@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// End-to-end test of the local demo (R-05, extended by R-06): starts `npm run playground` with the
-// synthetic Laya of R-01 (or, with --model real, the product model of the cache), opens the page in
-// headless Chrome through the DevTools protocol, downloads the model from the local server and makes
-// one decision — checking the QR code, the HTTPS address, the model requests all same-origin, the
-// engine in the library's worker and no CSP violation (R-05).
+// End-to-end test of the local demo (R-05, extended by R-06 and R-07): starts `npm run playground`
+// with the synthetic Laya of R-01 (or, with --model real, the product model of the cache), opens the
+// page in headless Chrome through the DevTools protocol, downloads the model from the local server
+// and makes one decision — checking the QR code, the HTTPS address, the model requests all
+// same-origin, the engine in the library's worker and no CSP violation (R-05).
 //
 // R-06 adds the download itself, served slowly (--seconds) so the four states of availability() can
 // be observed and measured:
@@ -15,6 +15,19 @@
 //   - a reload in the middle of the download keeps what was already stored: the page says it will
 //     resume, the small files are not requested again, and the progress starts from the stored bytes;
 //   - the "unavailable" state has its component and its reason (the page is opened with WebGPU hidden).
+//
+// R-07 adds the playground itself, on the same page and the same model (no second download):
+//   - the editor opens with the pt-BR preset and carries the three question types; the English and
+//     the pt-BR presets fill it;
+//   - the validation messages on screen are the API's own (duplicate id, blank prompt, choice and
+//     score bounds, the 16-question limit through an import), with Chrome's prefix and wording;
+//   - a schema built through the editor (new question, new option and a reorder) decides the text:
+//     one decision per question, probabilities summing 1, label = top probability and confidence =
+//     its probability, and score = Σ i·pᵢ over the 0-based positions (RFC-0003);
+//   - the time and the diagnostic are on screen (availability(), the model and its variant, where
+//     the engine ran, the device band, the GPU adapter when the page sees one);
+//   - export, import and the share link round-trip the schema and the input exactly, validated by
+//     the API on the way in, and a fresh page of the same browser context decides from the link.
 //
 //   node examples/playground/test/local.mjs [--model synthetic|real] [--browser canary|stable|<path>]
 //        [--flags "<chrome flags>"] [--seconds 4] [--timeout 900] [--result <bench/results name>]
@@ -32,7 +45,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { formatBytes } from '../src/format.js';
+import { formatBytes, formatMs } from '../src/format.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const EXAMPLE = resolve(HERE, '..');
@@ -413,6 +426,109 @@ async function pressEnter(page) {
   await page.send('Input.dispatchKeyEvent', { ...base, type: 'keyUp' });
 }
 
+/**
+ * Writes into an input, textarea or select the way a user would: the native value setter plus the
+ * input/change events React listens to. Returns the value the field ended up with.
+ * @param {any} page @param {string} selector @param {string} value
+ */
+async function setField(page, selector, value) {
+  const result = await page.evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) throw new Error('campo ausente: ' + ${JSON.stringify(selector)});
+    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype
+      : el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(value)});
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    return el.value;
+  })()`);
+  if (result !== value) throw new Error(`não consegui escrever em ${selector}: ${JSON.stringify(result)}`);
+  return result;
+}
+
+/** Clicks the first element that matches `selector`, the way a user would. @param {any} page @param {string} selector */
+async function click(page, selector) {
+  return page.evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) throw new Error('elemento ausente: ' + ${JSON.stringify(selector)});
+    if (el.disabled) throw new Error('elemento desabilitado: ' + ${JSON.stringify(selector)});
+    el.click();
+    return true;
+  })()`);
+}
+
+/**
+ * The playground as the R-07 tests see it: the editor's document (what export would write), the
+ * validation verdict of the API, the questions drawn as cards, the last decision and its view, the
+ * session history, the JSON toolbox and the share link.
+ */
+const PLAYGROUND_EXPRESSION = `(() => {
+  const playground = globalThis.__playground ?? null;
+  const editor = playground?.editor ?? null;
+  const validation = playground?.validation ?? null;
+  const diagnostic = playground?.diagnostic ?? null;
+  const text = (selector) => document.querySelector(selector)?.textContent?.trim() ?? '';
+  return {
+    presetId: editor?.presetId ?? null,
+    source: editor?.source ?? null,
+    name: editor?.name ?? null,
+    input: editor?.input ?? null,
+    expectedInputs: editor?.expectedInputs ?? [],
+    languages: (editor?.expectedInputs ?? []).flatMap((expected) => expected.languages ?? []),
+    questions: editor?.questions ?? [],
+    pending: validation?.pending ?? null,
+    valid: validation ? validation.pending === false && validation.ok !== false : null,
+    message: validation?.message ?? '',
+    availability: validation?.availability ?? null,
+    phase: playground?.state?.phase ?? null,
+    decisions: (playground?.decisions ?? []).length,
+    diagnostic,
+    hash: location.hash,
+    cards: [...document.querySelectorAll('[data-question-index]')].map((card) => ({
+      index: Number(card.dataset.questionIndex),
+      type: card.dataset.type,
+      id: card.querySelector('[data-field="id"]')?.value ?? null,
+      prompt: card.querySelector('[data-field="prompt"]')?.value ?? null,
+      options: [...card.querySelectorAll('[data-option-index]')].map((row) => ({
+        label: row.querySelector('[data-field="label"]')?.value ?? null,
+        description: row.querySelector('[data-field="description"]')?.value ?? null,
+      })),
+    })),
+    validationNode: (() => {
+      const node = document.querySelector('#validation');
+      return node ? { text: node.textContent?.trim() ?? '', valid: node.dataset.valid ?? null } : null;
+    })(),
+    jsonStatus: text('#json-status'),
+    json: document.querySelector('#json')?.value ?? '',
+    out: text('#out'),
+    timing: text('#timing'),
+    diagnosticText: text('#diagnostic'),
+    answers: [...document.querySelectorAll('[data-answer]')].map((article) => ({
+      id: article.dataset.answer,
+      type: article.dataset.type,
+      label: article.querySelector('[data-role="label"]')?.textContent?.trim() ?? '',
+      confidence: article.querySelector('[data-role="confidence"]')?.textContent?.trim() ?? '',
+      score: article.querySelector('[data-role="score"]')?.textContent?.trim() ?? null,
+      bars: article.querySelectorAll('.bar').length,
+    })),
+  };
+})()`;
+
+/**
+ * Polls the playground until `done(snapshot)` says so; every `snapshot` is the PLAYGROUND_EXPRESSION
+ * of the page. @param {any} page @param {(snapshot: any) => boolean} done @param {string} what
+ */
+async function untilPlayground(page, done, what) {
+  const started = Date.now();
+  let snapshot = null;
+  while (Date.now() - started < timeoutMs) {
+    snapshot = await page.evaluate(PLAYGROUND_EXPRESSION).catch(() => null);
+    if (snapshot && done(snapshot)) return snapshot;
+    await sleep(120);
+  }
+  throw new Error(`tempo esgotado esperando por ${what} (último estado: ${JSON.stringify(snapshot)?.slice(0, 1200)})`);
+}
+
 async function main() {
   const startedAt = new Date().toISOString();
   const temp = mkdtempSync(join(tmpdir(), 'som-playground-e2e-'));
@@ -688,6 +804,196 @@ async function main() {
     check('CSP: nenhuma violação na página', cspViolations.length === 0, cspViolations);
     check('página: nenhuma exceção', page.exceptions.length === 0, page.exceptions);
     result.page.workers = workerList;
+
+    // 9b. R-07, the playground of the Decisions API: the editor (boolean, choice and score, in pt-BR
+    //     and in English), the API's own validation messages, a schema built through the page, the
+    //     decision's shape (probabilities summing 1, score = Σ i·pᵢ), the diagnostic, the
+    //     export/import and the share link — on the model already downloaded, without a new one.
+    const opening = await untilPlayground(page, (snapshot) => snapshot.valid === true && snapshot.cards.length === 3, 'o playground pronto (editor e modelo)');
+    /** The decisions already in the history before R-07 (R-06 made one on this page). */
+    const decisionsBefore = opening.decisions;
+    check('R-07: a página abre com o exemplo de atendimento (pt-BR)', opening.presetId === 'atendimento' && opening.languages.includes('pt') && opening.cards.length === 3, { presetId: opening.presetId, languages: opening.languages, questions: opening.cards.length });
+    check('R-07: o exemplo tem os três tipos de pergunta', ['boolean', 'choice', 'score'].every((type) => opening.cards.some((card) => card.type === type)), opening.cards.map((card) => card.type));
+    check('R-07: o esquema do exemplo é válido na API', opening.valid === true && opening.message === '', { valid: opening.valid, message: opening.message });
+    result.r07 = {
+      activity: 'R-07',
+      label: 'Playground da Decisions API: o editor de perguntas, a validação da API, o resultado com o diagnóstico, o export/import e o link',
+      initial: { presetId: opening.presetId, questions: opening.cards.length, types: opening.cards.map((card) => card.type) },
+    };
+
+    // The presets in English and in pt-BR fill the editor (the four themes of C-09, both languages).
+    await setField(page, '#preset', 'support');
+    const english = await untilPlayground(page, (snapshot) => snapshot.presetId === 'support' && snapshot.valid === true, 'o exemplo em inglês');
+    check('R-07: os exemplos em inglês preenchem o editor', english.languages.includes('en') && english.cards.length === 3 && /refund/i.test(english.cards.map((card) => card.prompt).join(' ')), { languages: english.languages, prompts: english.cards.map((card) => card.prompt) });
+    await setField(page, '#preset', 'saude');
+    const health = await untilPlayground(page, (snapshot) => snapshot.presetId === 'saude' && snapshot.valid === true, 'o exemplo de saúde em pt-BR');
+    check('R-07: os exemplos em pt-BR preenchem o editor', health.languages.includes('pt') && health.cards.length === 4 && health.cards.some((card) => card.type === 'score'), { languages: health.languages, questions: health.cards.length });
+    await setField(page, '#preset', 'atendimento');
+    await untilPlayground(page, (snapshot) => snapshot.presetId === 'atendimento' && snapshot.valid === true, 'o exemplo de atendimento de volta');
+
+    // The validation messages are the API's: the same text, Chrome's prefix and all.
+    await setField(page, '[data-question-index="1"] [data-field="id"]', 'refund');
+    const duplicate = await untilPlayground(page, (snapshot) => snapshot.valid === false && snapshot.validationNode?.valid === 'false', 'a recusa de id repetido');
+    check('R-07: id repetido — a mensagem real da API na tela', duplicate.validationNode.text.includes("Failed to execute 'availability' on 'DecisionModel': Duplicate DecisionModelQuestion id: 'refund'."), duplicate.validationNode);
+    await setField(page, '[data-question-index="1"] [data-field="id"]', 'topic');
+    await untilPlayground(page, (snapshot) => snapshot.valid === true, 'o esquema válido de novo');
+
+    await setField(page, '[data-question-index="0"] [data-field="prompt"]', '');
+    const blankPrompt = await untilPlayground(page, (snapshot) => snapshot.valid === false, 'a recusa de prompt vazio');
+    check('R-07: prompt vazio — a mensagem real da API na tela', blankPrompt.validationNode.text.includes("Failed to execute 'availability' on 'DecisionModel': Each DecisionModelQuestion must have a non-empty prompt."), blankPrompt.validationNode);
+    await setField(page, '[data-question-index="0"] [data-field="prompt"]', 'O cliente está pedindo reembolso?');
+    await untilPlayground(page, (snapshot) => snapshot.valid === true, 'o esquema válido de novo');
+
+    // Removing options below the API's minimum is refused with the message of each type.
+    let cards = (await page.evaluate(PLAYGROUND_EXPRESSION)).cards;
+    while ((cards.find((card) => card.index === 1)?.options.length ?? 0) > 1) {
+      await click(page, '[data-question-index="1"] [data-action="remove-option"]');
+      cards = (await page.evaluate(PLAYGROUND_EXPRESSION)).cards;
+    }
+    const fewChoice = await untilPlayground(page, (snapshot) => snapshot.valid === false, 'a recusa de choice com 1 opção');
+    check('R-07: choice exige 2 a 26 opções — a mensagem real da API', fewChoice.validationNode.text.includes('Choice DecisionModelQuestion requires between 2 and 26 options.'), fewChoice.validationNode);
+    await setField(page, '#preset', 'atendimento');
+    await untilPlayground(page, (snapshot) => snapshot.presetId === 'atendimento' && snapshot.valid === true, 'o exemplo de volta');
+
+    cards = (await page.evaluate(PLAYGROUND_EXPRESSION)).cards;
+    while ((cards.find((card) => card.index === 2)?.options.length ?? 0) > 1) {
+      await click(page, '[data-question-index="2"] [data-action="remove-option"]');
+      cards = (await page.evaluate(PLAYGROUND_EXPRESSION)).cards;
+    }
+    const fewLevels = await untilPlayground(page, (snapshot) => snapshot.valid === false, 'a recusa de score com 1 nível');
+    check('R-07: score exige 2 a 11 níveis explícitos — a mensagem real da API', fewLevels.validationNode.text.includes('Score DecisionModelQuestion requires between 2 and 11 levels.'), fewLevels.validationNode);
+    await setField(page, '#preset', 'atendimento');
+    await untilPlayground(page, (snapshot) => snapshot.presetId === 'atendimento' && snapshot.valid === true, 'o exemplo de volta');
+
+    // The API's limit on the number of questions, through an imported JSON.
+    const seventeen = JSON.stringify({
+      schemaVersion: 1,
+      expectedInputs: [{ type: 'text', languages: ['pt'] }],
+      questions: Array.from({ length: 17 }, (_, index) => ({ id: `q${index}`, type: 'boolean', prompt: `Pergunta ${index}` })),
+      input: 'texto',
+    });
+    await setField(page, '#json', seventeen);
+    await click(page, '#import');
+    const tooMany = await untilPlayground(page, (snapshot) => snapshot.jsonStatus.includes('at most 16 questions per schema'), 'a recusa de 17 perguntas');
+    check('R-07: importar valida com a API (17 perguntas recusadas)', tooMany.jsonStatus.includes('DecisionModel supports at most 16 questions per schema.') && tooMany.cards.length === 3, { status: tooMany.jsonStatus, questions: tooMany.cards.length });
+
+    // The editor builds the schema of the test: a new boolean question, a new option in the choice
+    // question and a reorder — all through the page's own controls.
+    await setField(page, '#new-question-type', 'boolean');
+    await click(page, '#add-question');
+    const added = await untilPlayground(page, (snapshot) => snapshot.cards.length === 4, 'a pergunta nova no editor');
+    await setField(page, '[data-question-index="3"] [data-field="id"]', 'urgente');
+    await setField(page, '[data-question-index="3"] [data-field="prompt"]', 'A mensagem pede resposta imediata?');
+    const beforeOptions = added.cards.find((card) => card.index === 1)?.options.length ?? 0;
+    await click(page, '[data-question-index="1"] [data-action="add-option"]');
+    await setField(page, `[data-question-index="1"] [data-option-index="${beforeOptions}"] [data-field="label"]`, 'assinatura');
+    await setField(page, `[data-question-index="1"] [data-option-index="${beforeOptions}"] [data-field="description"]`, 'cobrança da assinatura');
+    await click(page, '[data-question-index="3"] [data-action="move-question-up"]');
+    const built = await untilPlayground(page, (snapshot) => snapshot.valid === true && snapshot.cards.length === 4, 'o esquema montado válido');
+    check('R-07: o editor monta o esquema (pergunta nova, opção nova e reordenação)', built.cards.length === 4 && built.cards[2].id === 'urgente' && built.cards[1].options.some((option) => option.label === 'assinatura') && built.cards[2].type === 'boolean', { cards: built.cards.map((card) => ({ id: card.id, type: card.type, options: card.options.length })) });
+
+    // Decide the text with the schema just built: the result shape is the contract of RFC-0001/0003.
+    const decisionText = 'Fui cobrado duas vezes e a assinatura continua sendo cobrada; preciso de resposta hoje.';
+    await setField(page, '#input', decisionText);
+    await click(page, '#decide');
+    const afterDecision = await untilPlayground(page, (snapshot) => snapshot.decisions > decisionsBefore, 'a decisão do esquema montado');
+    const entry = await page.evaluate('globalThis.__playground.decisions.at(-1)');
+    const resultQuestions = entry.questions;
+    check('R-07: o resultado tem uma decisão por pergunta', Array.isArray(resultQuestions) && resultQuestions.length === 4 && resultQuestions.every((question) => entry.result[question.id]), Object.keys(entry.result));
+    const sums = resultQuestions.map((question) => Object.values(entry.result[question.id].probabilities).reduce((total, probability) => total + probability, 0));
+    check('R-07: as probabilidades de cada pergunta somam 1', sums.length === 4 && sums.every((sum) => Math.abs(sum - 1) <= 1e-4), sums);
+    const shape = resultQuestions.every((question) => {
+      const decision = entry.result[question.id];
+      const probabilities = decision.probabilities;
+      const labels = Object.keys(probabilities);
+      const optionCount = question.type === 'boolean' ? 2 : (question.options ?? []).length;
+      const top = labels.reduce((best, label) => (probabilities[label] > probabilities[best] ? label : best), labels[0]);
+      return labels.length === optionCount && Math.abs(decision.confidence - probabilities[decision.label]) <= 1e-6 && probabilities[decision.label] >= probabilities[top] - 1e-9 && (question.type !== 'boolean' || (labels.includes('true') && labels.includes('false')));
+    });
+    check('R-07: label é a opção mais provável e confidence é a probabilidade dela', shape, entry.result);
+    const scoreQuestion = resultQuestions.find((question) => question.type === 'score');
+    const scoreDecision = entry.result[scoreQuestion.id];
+    const expectedScore = Object.entries(scoreDecision.probabilities).reduce((total, [, probability], index) => total + index * probability, 0);
+    check('R-07: o score é Σ i·pᵢ nas posições 0-based (RFC-0003)', typeof scoreDecision.score === 'number' && Math.abs(scoreDecision.score - expectedScore) <= 1e-4, { score: scoreDecision.score, expected: expectedScore });
+    check('R-07: o score tem 2 a 11 níveis explícitos no esquema', scoreQuestion.options.length >= 2 && scoreQuestion.options.length <= 11, scoreQuestion.options.length);
+
+    // What the page shows: the bars, the label, the confidence, the score, the time and the diagnostic.
+    check('R-07: a tela mostra as barras, o rótulo e a confiança', afterDecision.answers.length === 4 && afterDecision.answers.every((answer) => answer.bars >= 2 && answer.label !== '' && /%$/.test(answer.confidence)), afterDecision.answers);
+    const scoreAnswer = afterDecision.answers.find((answer) => answer.type === 'score');
+    check('R-07: a tela mostra o score da pergunta de pontuação', scoreAnswer !== undefined && scoreAnswer.score !== '—' && Math.abs(Number(String(scoreAnswer.score).replace(',', '.')) - scoreDecision.score) < 0.01, scoreAnswer);
+    check('R-07: o tempo da decisão é medido e mostrado', entry.elapsedMs > 0 && afterDecision.timing.includes(`Decisão em ${formatMs(entry.elapsedMs)}`), { elapsedMs: entry.elapsedMs, timing: afterDecision.timing });
+    check('R-07: a saída da página tem os ids do esquema montado', afterDecision.out.includes('urgente:') && afterDecision.out.includes('refund:'), afterDecision.out);
+    const diagnostic = afterDecision.diagnostic;
+    const model = session.model.models[0];
+    check('R-07: o diagnóstico traz availability(), o modelo e a variante', diagnostic?.availability === 'available' && diagnostic.model?.id === model.id && diagnostic.model?.tier === model.tier, diagnostic);
+    check('R-07: o diagnóstico diz onde o motor rodou', ['worker', 'page'].includes(diagnostic?.where) && afterDecision.diagnosticText.includes(diagnostic.where === 'worker' ? 'worker do motor' : 'página'), { where: diagnostic?.where, text: afterDecision.diagnosticText });
+    check('R-07: a faixa do aparelho vem da biblioteca (bytes e regra)', diagnostic?.band?.bytes > 0 && typeof diagnostic.band.rule === 'string' && afterDecision.diagnosticText.includes('Faixa do aparelho'), diagnostic?.band);
+    check('R-07: o adaptador de GPU aparece quando a página o vê', diagnostic?.gpu === null || (typeof diagnostic?.gpu === 'object' && afterDecision.diagnosticText.includes('GPU')), diagnostic?.gpu);
+
+    // Export and import: the document of the editor, validated by the API on the way in, faithful on
+    // the way back (schema, input and the decisions of the session).
+    const editorBefore = await page.evaluate(PLAYGROUND_EXPRESSION);
+    await click(page, '#export');
+    const exported = await untilPlayground(page, (snapshot) => snapshot.json.length > 0, 'o JSON exportado');
+    const exportedDoc = JSON.parse(exported.json);
+    check('R-07: exportar traz o esquema, a entrada e as decisões', exportedDoc.schemaVersion === 1 && JSON.stringify(exportedDoc.questions) === JSON.stringify(editorBefore.questions) && exportedDoc.input === editorBefore.input && exportedDoc.results.length === decisionsBefore + 1, { questions: exportedDoc.questions?.length, input: exportedDoc.input, results: exportedDoc.results?.length });
+    check('R-07: o JSON do esquema não tem as chaves internas do editor', exportedDoc.questions.every((question) => !('key' in question) && (question.type === 'boolean' || (question.options ?? []).every((option) => !('key' in option)))), exportedDoc.questions.map((question) => Object.keys(question)));
+
+    await click(page, '#add-question');
+    const mutated = await untilPlayground(page, (snapshot) => snapshot.cards.length === 5, 'a pergunta extra antes de importar');
+    check('R-07: o editor continua editável depois de exportar', mutated.cards.length === 5, mutated.cards.length);
+    await click(page, '#import');
+    const imported = await untilPlayground(page, (snapshot) => snapshot.source === 'import' && snapshot.cards.length === 4 && snapshot.valid === true, 'o JSON importado');
+    check('R-07: importar restaura o esquema, a entrada e as decisões', JSON.stringify(imported.questions) === JSON.stringify(exportedDoc.questions) && imported.input === exportedDoc.input && imported.decisions === decisionsBefore + 1, { questions: imported.questions?.length, input: imported.input, decisions: imported.decisions });
+    await click(page, '#export');
+    const exportedAgain = await untilPlayground(page, (snapshot) => snapshot.json.length > 0, 'o JSON exportado de novo');
+    check('R-07: exportar de novo dá exatamente o mesmo JSON (ida e volta fiel)', exportedAgain.json === exported.json, { antes: exported.json.length, depois: exportedAgain.json.length });
+
+    await setField(page, '#json', 'isto não é JSON');
+    await click(page, '#import');
+    const brokenJson = await untilPlayground(page, (snapshot) => snapshot.jsonStatus.startsWith('Erro:'), 'a recusa de JSON inválido');
+    check('R-07: importar recusa JSON inválido com a solução', brokenJson.jsonStatus.includes('JSON inválido') && brokenJson.cards.length === 4, brokenJson.jsonStatus);
+
+    // The share link: the schema and the input in the hash of the page — no server, and a fresh page
+    // of the same browser context (the model is already in the local storage) restores and decides.
+    await click(page, '#share');
+    const sharedLink = await untilPlayground(page, (snapshot) => snapshot.hash.startsWith('#s='), 'o link do esquema no #');
+    check('R-07: o link do esquema vai no # da página (nada a servidor)', sharedLink.hash.length > 40 && !sharedLink.hash.includes('http'), sharedLink.hash.slice(0, 120));
+    const sharedPage = await openPage(cdp, `${session.urls.localhost}${sharedLink.hash}`, 'share', { browserContextId: downloadContext });
+    const sharedView = await untilPlayground(sharedPage, (snapshot) => snapshot.source === 'url' && snapshot.cards.length === 4 && snapshot.valid === true, 'o esquema restaurado do link');
+    check('R-07: abrir o link restaura o esquema e o texto', JSON.stringify(sharedView.questions) === JSON.stringify(exportedDoc.questions) && sharedView.input === exportedDoc.input, { questions: sharedView.questions?.length, input: sharedView.input });
+    await sharedPage.waitFor(`(() => {
+      const phase = globalThis.__playground?.state?.phase;
+      return phase === 'available' || phase === 'downloadable' ? phase : null;
+    })()`, { what: 'a página do link pronta para decidir' });
+    await sharedPage.evaluate(`(() => {
+      const button = document.querySelector('#decide') ?? document.querySelector('#download');
+      if (!button) throw new Error('sem botão para decidir');
+      button.click();
+      return button.id;
+    })()`);
+    const sharedDecided = await untilPlayground(sharedPage, (snapshot) => snapshot.decisions >= 1, 'a decisão na página do link');
+    check('R-07: a página do link decide o texto com o mesmo esquema', sharedDecided.answers.length === 4 && sharedDecided.out.includes('urgente:'), { out: sharedDecided.out });
+    check('R-07: a página do link não tem exceção nem violação de CSP', sharedPage.exceptions.length === 0 && sharedPage.logs.filter((line) => /Content Security Policy/i.test(line)).length === 0, { exceptions: sharedPage.exceptions, logs: sharedPage.logs.slice(-5) });
+    await sharedPage.close();
+
+    result.r07 = {
+      ...result.r07,
+      schema: { questions: entry.questions, input: entry.input },
+      decision: { elapsedMs: entry.elapsedMs, downloadMs: entry.downloadMs, result: entry.result },
+      diagnostic,
+      validation: {
+        duplicateId: duplicate.validationNode.text,
+        blankPrompt: blankPrompt.validationNode.text,
+        choiceOptions: fewChoice.validationNode.text,
+        scoreLevels: fewLevels.validationNode.text,
+        tooManyQuestions: tooMany.jsonStatus,
+      },
+      exportImport: { exportedBytes: exported.json.length, results: exportedDoc.results.length, roundTripEqual: exportedAgain.json === exported.json },
+      share: { hashLength: sharedLink.hash.length, restored: sharedView.source === 'url', decidedAnswers: sharedDecided.answers.length, out: sharedDecided.out },
+      checks: checks.checks.filter((item) => item.name.startsWith('R-07')).length,
+    };
+
     await page.close();
     await disposeContext(cdp, downloadContext);
     result.download.firstRun = { served: finalStats.stats.modelBytesSent, requests: finalStats.stats.modelRequests };
@@ -838,7 +1144,7 @@ async function main() {
     rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
   if (result.status !== 'ok') process.exit(1);
-  console.log(`OK: demo local (${modelKind}) — estados do download, animações, acessibilidade, retomada e CI verde`);
+  console.log(`OK: demo local (${modelKind}) — estados do download, animações, acessibilidade, retomada e o playground (R-07) verdes`);
 }
 
 // The synthetic model comes from the cache of R-01: run the generator when it is missing (the CI does

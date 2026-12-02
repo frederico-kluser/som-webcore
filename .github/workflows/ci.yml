@@ -152,15 +152,18 @@ jobs:
           node examples/test-bundlers.mjs --browser stable --timeout 300
           --flags "--headless=new --no-sandbox --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-features=Vulkan --use-angle=swiftshader"
 
-      # A demo local (R-05 e R-06): `npm run playground` com o Laya sintético, no Chrome do runner em
-      # SwiftShader. O teste sobe o servidor (localhost em HTTP, rede em HTTPS com a CA local), confere
-      # o QR code no terminal e na página e baixa o modelo do cache local sem nenhuma requisição
-      # externa. O download é servido ao longo de ~4 s para passar pelos quatro estados de
-      # availability(): a porcentagem/snapshot da R-04 bate com os bytes servidos, cada estado tem o seu
-      # componente e a sua animação, prefers-reduced-motion é respeitado, o aria-live não inunda, um
-      # reload no meio retoma do que está guardado e o estado "unavailable" aparece com a WebGPU
-      # escondida. O modelo de produto (644 MB) fica para os testes locais.
-      - name: Playground local (Chrome, Laya sintético)
+      # A demo local com o playground (R-05, R-06 e R-07): `npm run playground` com o Laya sintético,
+      # no Chrome do runner em SwiftShader. O teste sobe o servidor (localhost em HTTP, rede em HTTPS
+      # com a CA local), confere o QR code no terminal e na página e baixa o modelo do cache local sem
+      # nenhuma requisição externa. O download é servido ao longo de ~4 s para passar pelos quatro
+      # estados de availability(): a porcentagem/snapshot da R-04 bate com os bytes servidos, cada
+      # estado tem o seu componente e a sua animação, prefers-reduced-motion é respeitado, o aria-live
+      # não inunda, um reload no meio retoma do que está guardado e o estado "unavailable" aparece com
+      # a WebGPU escondida. Na mesma página e no mesmo modelo, a R-07 monta um esquema pelo editor
+      # (boolean, choice e score), confere as mensagens reais da API, decide e confere a forma do
+      # resultado (probabilidades somando 1, label/confiança e score = Σ i·pᵢ), o diagnóstico, e o
+      # exportar/importar e o link do esquema. O modelo de produto (644 MB) fica para os testes locais.
+      - name: Playground local (R-05, R-06 e R-07; Chrome, Laya sintético)
         env:
           NEXT_TELEMETRY_DISABLED: "1"
         run: >-
