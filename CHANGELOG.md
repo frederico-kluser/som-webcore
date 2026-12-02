@@ -12,12 +12,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### ⚠ Breaking Changes
-- **core:** as perguntas `score` passam a exigir de 2 a 11 `options` explícitas e o resultado traz `score` = Σ i·pᵢ, de 0 a N − 1, no lugar de `expectedScore` (RFC-0003, A-12). Migração: renomeie `expectedScore` para `score`, subtraia 1 dos valores que vinham da escala padrão `"1"`–`"5"` e escreva as `options` de toda pergunta `score`.
-
 <!--
   [Unreleased]: https://github.com/frederico-kluser/som-webcore/compare/v0.2.0...HEAD
 -->
+
+## [0.3.0] - 2026-12-01
+
+### ⚠ Breaking Changes
+- **core:** perguntas `score` como no Chrome 160.0.8195 (A-12) (#88) ([a562d43](https://github.com/frederico-kluser/som-webcore/commit/a562d43)): uma pergunta `score` passa a exigir de 2 a 11 `options` explícitas e o resultado traz `score` = Σ i·pᵢ, de 0 a N − 1, no lugar de `expectedScore` ([RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md)). Migração: renomeie `expectedScore` para `score`, subtraia 1 dos valores que vinham da escala padrão `"1"`–`"5"` e escreva as `options` de toda pergunta `score`.
+
+### Features
+- **playground:** o playground da Decisions API (R-07) (#94) ([d05bef1](https://github.com/frederico-kluser/som-webcore/commit/d05bef1))
+- **playground:** as animações do download em React (R-06) (#93) ([1b0ee8d](https://github.com/frederico-kluser/som-webcore/commit/1b0ee8d))
+- **quant:** a análise de quantização do Laya (R-02) (#90) ([0d2187e](https://github.com/frederico-kluser/som-webcore/commit/0d2187e))
+- **eval:** avaliação do Laya multilíngue em inglês (R-08) (#87) ([744e9d8](https://github.com/frederico-kluser/som-webcore/commit/744e9d8))
+- **playground:** demo local com servidor, QR code e cache local (#86) ([ff7e33d](https://github.com/frederico-kluser/som-webcore/commit/ff7e33d))
+- **core:** o progresso do download na biblioteca (R-04) (#84) ([30162e2](https://github.com/frederico-kluser/som-webcore/commit/30162e2))
+- **models:** um modelo só e o Laya sintético na CI (R-01) (#82) ([b22c539](https://github.com/frederico-kluser/som-webcore/commit/b22c539))
+
+### Documentation
+- **roadmap:** a reta final quase toda na main (#92) ([d755bf5](https://github.com/frederico-kluser/som-webcore/commit/d755bf5))
+- **bench:** matriz de navegadores com o Laya multilíngue (R-09) (#91) ([657d742](https://github.com/frederico-kluser/som-webcore/commit/657d742))
+- **rfcs:** RFC-0006, o progresso do download (R-03) (#83) ([a745271](https://github.com/frederico-kluser/som-webcore/commit/a745271))
+- **roadmap:** ficha completa para toda atividade aberta (#81) ([4cf88cc](https://github.com/frederico-kluser/som-webcore/commit/4cf88cc))
+- **roadmap:** a reta final em DAG, com prompts e critérios (#80) ([df11d5e](https://github.com/frederico-kluser/som-webcore/commit/df11d5e))
+
+### Build & CI
+- pesos do Laya e fuzzing agendados (R-10) (#85) ([a89d567](https://github.com/frederico-kluser/som-webcore/commit/a89d567))
 
 ## [0.2.0] - 2026-12-01
 
