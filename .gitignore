@@ -46,5 +46,4 @@ Thumbs.db
 /reports/
 
 # Capturas de tela locais da demo (evidência do teste no iPhone; os PNGs não entram no git)
-/bench/resultados-visuais/
-/bench/resultados-visuais-live/
+/bench/resultados-visuais*/

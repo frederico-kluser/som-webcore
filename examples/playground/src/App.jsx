@@ -1,13 +1,19 @@
-// The page of the local demo (R-05, R-06, R-07): the addresses of the server (computer and phone, with
-// the QR code), the model of the local cache with one component per state of availability() (R-06),
-// and the playground of the Decisions API (R-07) — the question editor, the text input, the result
-// with the probability bars, the confidence, the score and the diagnostic, the session history and the
-// export/import/share of the document as JSON.
+// The page of the local demo (R-05, R-06, R-07): the playground of the Decisions API — the question
+// editor, the message, the result with the probability bars, the confidence, the score and the
+// diagnostic, the session history and the export/import/share of the document as JSON — plus the
+// model of the local cache, with one component per state of availability() (R-06), and the addresses
+// of the server (computer and phone, with the QR code).
+//
+// The hierarchy is the order of the task: (1) decide a message — the model state, the primary action
+// and the message field in one card, right under the title — (2) the questions, (3) the answers. The
+// QR code and the network addresses are secondary, so they sit at the bottom; the advanced surfaces
+// (JSON toolbox, technical diagnostics, API limits) are disclosures. The interface is in English.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { getSession, gpuInfo, postResult, reloadOnChange } from './api.js';
 import { useDecisionModel } from './decision.js';
 import DownloadStatus from './download/DownloadStatus.jsx';
+import { formatLabel } from './format.js';
 import History from './History.jsx';
 import JsonTools from './JsonTools.jsx';
 import QuestionEditor from './QuestionEditor.jsx';
@@ -33,7 +39,7 @@ function summaryOf(result, questions) {
   if (!result) return '';
   return (questions ?? [])
     .filter((question) => result[question.id])
-    .map((question) => `${question.id}: ${result[question.id].label} (${Number(result[question.id].confidence).toFixed(2)})`)
+    .map((question) => `${question.id}: ${formatLabel(result[question.id].label)} (${Number(result[question.id].confidence).toFixed(2)})`)
     .join(' · ');
 }
 
@@ -86,13 +92,13 @@ export default function App() {
     if (!shared) return;
     let alive = true;
     if (!shared.ok) {
-      setJsonStatus(`O link não traz um esquema legível: ${shared.error}`);
+      setJsonStatus(`The link does not carry a readable schema: ${shared.error}`);
       return;
     }
     validateDocument(shared.document).then((verdict) => {
       if (!alive) return;
       if (!verdict.ok) {
-        setJsonStatus(`O esquema do link não passa na API: ${verdict.message}`);
+        setJsonStatus(`The schema of the link does not pass the API: ${verdict.message}`);
         return;
       }
       setDoc({
@@ -107,7 +113,7 @@ export default function App() {
       setInput(shared.document.input);
       setValidation({ pending: false, ...verdict });
       if (shared.document.results.length > 0) restoreDecisions(shared.document.results);
-      setJsonStatus('Esquema restaurado do link; o texto também veio nele.');
+      setJsonStatus('Schema restored from the link; the message came in it too.');
     });
     return () => { alive = false; };
   }, [restoreDecisions]);
@@ -212,7 +218,7 @@ export default function App() {
     setSource('preset');
     setInput(next.input);
     setJsonText('');
-    setJsonStatus(`Exemplo "${next.name}" carregado: ${next.questions.length} pergunta(s).`);
+    setJsonStatus(`Example "${next.name}" loaded: ${next.questions.length} question(s).`);
   };
 
   /** @param {any[]} questions */
@@ -231,18 +237,18 @@ export default function App() {
       results: decisions,
     });
     setJsonText(serializeDocument(document));
-    setJsonStatus(`JSON exportado: ${doc.questions.length} pergunta(s) e ${decisions.length} decisão(ões).`);
+    setJsonStatus(`JSON exported: ${doc.questions.length} question(s) and ${decisions.length} decision(s).`);
   };
 
   const importJson = async () => {
     const parsed = parseDocument(jsonText);
     if (!parsed.ok) {
-      setJsonStatus(`Erro: ${parsed.error} — Solução: cole o JSON exportado pelo próprio playground.`);
+      setJsonStatus(`Error: ${parsed.error} — Solution: paste the JSON exported by the playground itself.`);
       return;
     }
     const verdict = await validateDocument(parsed.document);
     if (!verdict.ok) {
-      setJsonStatus(`O JSON não passa na API: ${verdict.message}`);
+      setJsonStatus(`The JSON does not pass the API: ${verdict.message}`);
       return;
     }
     setDoc({
@@ -256,7 +262,7 @@ export default function App() {
     setInput(parsed.document.input);
     restoreDecisions(parsed.document.results);
     setValidation({ pending: false, ...verdict });
-    setJsonStatus(`JSON importado e validado pela API: ${parsed.document.questions.length} pergunta(s), ${parsed.document.results.length} decisão(ões).`);
+    setJsonStatus(`JSON imported and validated by the API: ${parsed.document.questions.length} question(s), ${parsed.document.results.length} decision(s).`);
   };
 
   const share = () => {
@@ -276,11 +282,11 @@ export default function App() {
     const copied = navigator.clipboard?.writeText?.(url);
     if (copied) {
       copied.then(
-        () => setJsonStatus('Link copiado: o esquema e o texto vão no # da própria página.'),
-        () => setJsonStatus('Link na barra de endereço: o esquema e o texto vão no # da própria página.'),
+        () => setJsonStatus('Link copied: the schema and the message go in the # of the page itself.'),
+        () => setJsonStatus('Link in the address bar: the schema and the message go in the # of the page itself.'),
       );
     } else {
-      setJsonStatus('Link na barra de endereço: o esquema e o texto vão no # da própria página.');
+      setJsonStatus('Link in the address bar: the schema and the message go in the # of the page itself.');
     }
   };
 
@@ -289,64 +295,21 @@ export default function App() {
 
   return (
     <main data-state={state.phase} aria-busy={busy}>
+      <a className="skip-link" href="#input">Skip to the message</a>
       <p id="download-announcer" className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
       <header>
-        <h1>Decisões no navegador — <span className="nowrap">demo local</span></h1>
+        <h1>Decisions in the browser — <span className="nowrap">local demo</span></h1>
         <p className="lede">
-          O <strong>Laya</strong>, do cache local de modelos, decide <strong>neste aparelho</strong> pela
-          GPU, com a <a href="https://github.com/webmachinelearning/decisions-api">Decisions API</a> — sem
-          servidor de decisão. Use o computador ou o celular: os dois endereços estão abaixo, com QR code.
-          Monte as perguntas, decida um texto e veja as probabilidades.
+          The <strong>Laya</strong> model decides <strong>on this device</strong>, on the GPU, through the{' '}
+          <a href="https://github.com/webmachinelearning/decisions-api">Decisions API</a> — no decision server.
+          Type a message, ask your questions below and see the probabilities. The message and the questions
+          stay on this device.
         </p>
         <p id="status" className="status" role="status" aria-live="polite">{state.text}</p>
       </header>
 
-      <section className="card" aria-labelledby="h-addresses">
-        <h2 id="h-addresses">Abrir a demo</h2>
-        {sessionError ? <p className="error">O servidor local não respondeu: {sessionError}</p> : null}
-        {!session && !sessionError ? <p className="muted">Conectando ao servidor local…</p> : null}
-        {session ? (
-          <>
-            <p>
-              <strong>Neste computador:</strong>{' '}
-              <a id="localhost-url" href={session.urls.localhost}>{session.urls.localhost}</a>{' '}
-              <span className="muted">(http://localhost já é contexto seguro)</span>
-            </p>
-            {session.urls.lan ? (
-              <div className="network">
-                <img id="qr-img" src="/api/qr.svg" alt={`QR code de ${session.urls.lan}`} width="168" height="168" />
-                <div>
-                  <p>
-                    <strong>No celular, pela rede:</strong> leia o QR code ou abra{' '}
-                    <a id="lan-url" href={session.urls.lan}>{session.urls.lan}</a>.
-                  </p>
-                  <p className="muted">
-                    Antes, instale e confie na CA local:{' '}
-                    <a id="ca-url" href={session.urls.ca}>{session.urls.ca}</a> (Android e iPhone; os passos
-                    e a remoção estão no README da demo).
-                  </p>
-                  {session.ca ? (
-                    <p className="muted small">
-                      Impressão digital SHA-256 da CA: <code>{session.ca.fingerprint}</code>
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-            ) : (
-              <p className="muted">Sem HTTPS na rede local: só este computador. Suba com <code>--lan-ip &lt;ip&gt;</code> para o celular.</p>
-            )}
-            <p className="muted small">
-              <strong>Android por USB:</strong>{' '}
-              <code>adb reverse tcp:{session.ports.http} tcp:{session.ports.http}</code> e abra{' '}
-              <code>http://localhost:{session.ports.http}</code> no aparelho — localhost também é contexto
-              seguro, sem certificado.
-            </p>
-          </>
-        ) : null}
-      </section>
-
-      <section className="card" aria-labelledby="h-model">
-        <h2 id="h-model">Modelo</h2>
+      <section className="card card--primary" aria-labelledby="h-decide" id="decide-card">
+        <h2 id="h-decide"><span className="step" aria-hidden="true">1</span> Decide a message</h2>
         <DownloadStatus
           phase={state.phase}
           state={state}
@@ -357,13 +320,33 @@ export default function App() {
           canDecide={canDecide}
           onStart={start}
         />
+        <label htmlFor="input">The message to decide</label>
+        <textarea id="input" rows="4" value={input} onChange={(event) => setInput(event.target.value)} spellCheck="false" aria-describedby="input-hint" />
+        <p className="muted small" id="input-hint">
+          {validation.ok === false
+            ? 'The schema is not valid yet: fix the questions to be able to decide.'
+            : 'The Decide button above uses this message and the questions below.'}
+        </p>
+        <ul className="trust" data-role="trust" aria-label="What happens to your data">
+          <li>Runs on this device: the message and the questions never leave it.</li>
+          <li>One-time model download from the local cache; no network request per decision.</li>
+          <li>Model weights checked by SHA-256 before they reach the GPU.</li>
+        </ul>
+        <details className="advanced explainer">
+          <summary>How does Laya decide?</summary>
+          <p>
+            Laya is a System One decision model: it reads the message once and returns, for each question,
+            the probability of every option — it does not write text and it does not call a server. The{' '}
+            <em>confidence</em> of an answer is the probability of the chosen label.
+          </p>
+        </details>
       </section>
 
       <section className="card" aria-labelledby="h-schema">
-        <h2 id="h-schema">Perguntas — o esquema da decisão</h2>
+        <h2 id="h-schema"><span className="step" aria-hidden="true">2</span> Questions</h2>
         <p className="muted small">
-          O esquema é validado pela própria Decisions API antes de decidir; o botão
-          {' '}<strong>Decidir de novo</strong>, no cartão do modelo, usa este texto e este esquema.
+          The questions are the schema of the decision: they are validated by the Decisions API itself
+          before deciding, and the model can only answer what is asked here.
         </p>
         <QuestionEditor
           presetId={presetId}
@@ -382,17 +365,12 @@ export default function App() {
         />
       </section>
 
-      <section className="card" aria-labelledby="h-decision">
-        <h2 id="h-decision">Texto</h2>
-        <label htmlFor="input">A mensagem a decidir</label>
-        <textarea id="input" rows="4" value={input} onChange={(event) => setInput(event.target.value)} spellCheck="false" />
+      <section className="card" aria-labelledby="h-answers">
+        <h2 id="h-answers"><span className="step" aria-hidden="true">3</span> Answers</h2>
         <p className="muted small">
-          {validation.ok === false
-            ? 'O esquema ainda não é válido: corrija as perguntas para poder decidir.'
-            : 'O botão do cartão do modelo decide com este texto e o esquema acima.'}
+          One answer per question: the chosen label and the probability of every option. The model never
+          writes text and nothing is sent to a server.
         </p>
-
-        <h2 id="h-results">Respostas</h2>
         <output id="out" aria-live="polite">{summaryOf(state.result, state.questions)}</output>
         {state.result ? (
           <Result
@@ -403,35 +381,79 @@ export default function App() {
             diagnostic={diagnostic}
             session={session}
           />
-        ) : <p className="muted">As respostas aparecem aqui, depois do primeiro clique.</p>}
-        {busy ? <p className="muted small">Ocupado: {state.text}</p> : null}
+        ) : <p className="muted">The answers appear here after the first decision.</p>}
+        {busy ? <p className="muted small" role="status">Working: {state.text}</p> : null}
 
-        <h2 id="h-history">Histórico desta sessão</h2>
+        <h3 id="h-history">History of this session</h3>
         <History decisions={decisions} />
       </section>
 
+      <section className="card" aria-labelledby="h-addresses" id="addresses">
+        <h2 id="h-addresses">Open on another device</h2>
+        {sessionError ? <p className="error" role="alert">The local server did not answer: {sessionError}</p> : null}
+        {!session && !sessionError ? <p className="muted">Connecting to the local server…</p> : null}
+        {session ? (
+          <>
+            <p>
+              <strong>On this computer:</strong>{' '}
+              <a id="localhost-url" href={session.urls.localhost}>{session.urls.localhost}</a>{' '}
+              <span className="muted">(http://localhost is already a secure context)</span>
+            </p>
+            {session.urls.lan ? (
+              <div className="network">
+                <img id="qr-img" src="/api/qr.svg" alt={`QR code for ${session.urls.lan}`} width="168" height="168" />
+                <div>
+                  <p>
+                    <strong>On the phone, over the network:</strong> scan the QR code or open{' '}
+                    <a id="lan-url" href={session.urls.lan}>{session.urls.lan}</a>.
+                  </p>
+                  <p className="muted">
+                    First, install and trust the local CA:{' '}
+                    <a id="ca-url" href={session.urls.ca}>{session.urls.ca}</a> (Android and iPhone; the steps
+                    and the removal are in the demo README).
+                  </p>
+                  {session.ca ? (
+                    <p className="muted small">
+                      CA SHA-256 fingerprint: <code>{session.ca.fingerprint}</code>
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <p className="muted">No HTTPS on the local network: this computer only. Start with <code>--lan-ip &lt;ip&gt;</code> for the phone.</p>
+            )}
+            <p className="muted small">
+              <strong>Android over USB:</strong>{' '}
+              <code>adb reverse tcp:{session.ports.http} tcp:{session.ports.http}</code> and open{' '}
+              <code>http://localhost:{session.ports.http}</code> on the device — localhost is also a secure
+              context, no certificate.
+            </p>
+          </>
+        ) : null}
+      </section>
+
       <footer>
-        <h2>Privacidade</h2>
+        <h2>Privacy</h2>
         <p>
-          O texto e as perguntas não saem deste aparelho: a decisão roda no navegador, na GPU. O modelo
-          vem uma vez do <strong>cache local de modelos</strong> — o servidor da demo nunca vai ao Hugging
-          Face — e o navegador o guarda; depois, nenhuma requisição de rede por decisão.
+          The message and the questions never leave this device: the decision runs in the browser, on the
+          GPU. The model comes once from the <strong>local model cache</strong> — the demo server never
+          goes to Hugging Face — and the browser stores it; after that, no network request per decision.
         </p>
-        <h2>Modelo e licença</h2>
+        <h2>Model and license</h2>
         <p>
-          Modelo <a href="https://huggingface.co/convaiinnovations/laya">Laya multilíngue</a>, de ConvAI
-          Innovations, sob a licença Apache-2.0 — o único modelo do projeto (ADR 0014). Os pesos são
-          conferidos por SHA-256, bloco a bloco, antes de chegar à GPU.
+          Model <a href="https://huggingface.co/convaiinnovations/laya">Laya multilingual</a>, by ConvAI
+          Innovations, under the Apache-2.0 license — the project&apos;s only model (ADR 0014). The weights
+          are checked by SHA-256, block by block, before they reach the GPU.
         </p>
-        <h2>Requisitos</h2>
+        <h2>Requirements</h2>
         <p>
-          Um navegador com WebGPU: Chrome ou Edge recentes no computador e no Android; Safari 26 no iPhone
-          e no Mac. Sem WebGPU, a página diz que o modelo não é possível neste aparelho.
-          Contexto seguro: <strong>{String(isSecureContext)}</strong> · WebGPU:{' '}
-          <strong>{typeof navigator.gpu === 'undefined' ? 'ausente' : 'presente'}</strong>.
+          A browser with WebGPU: recent Chrome or Edge on the computer and on Android; Safari 26 on the
+          iPhone and on the Mac. Without WebGPU, the page says the model is not possible on this device.
+          Secure context: <strong>{String(isSecureContext)}</strong> · WebGPU:{' '}
+          <strong>{typeof navigator.gpu === 'undefined' ? 'absent' : 'present'}</strong>.
         </p>
         <p className="muted small">
-          Código: <a href="https://github.com/frederico-kluser/som-webcore">github.com/frederico-kluser/som-webcore</a> · Apache-2.0
+          Code: <a href="https://github.com/frederico-kluser/som-webcore">github.com/frederico-kluser/som-webcore</a> · Apache-2.0
         </p>
       </footer>
     </main>

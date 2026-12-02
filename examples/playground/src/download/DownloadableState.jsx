@@ -8,32 +8,32 @@ import { formatBytes } from '../format.js';
  */
 export default function DownloadableState({ model, resume, onStart }) {
   const bytes = model?.bytes ? formatBytes(model.bytes) : null;
-  const label = model?.models?.[0]?.label ?? 'Laya multilíngue';
+  const label = model?.models?.[0]?.label ?? 'Laya multilingual';
   return (
     <div className="dl dl--downloadable" data-download-component="downloadable">
       <p className="dl-kicker">
         <span className="dl-dot" aria-hidden="true" />
-        O modelo ainda não está neste aparelho
+        The model is not on this device yet
       </p>
       <p>
-        O <strong>{label}</strong> baixa uma vez{bytes ? ` (${bytes})` : ''} do servidor local e fica
-        guardado no navegador. Depois disso, nenhuma requisição de rede por decisão.
+        <strong>{label}</strong> downloads once{bytes ? ` (${bytes})` : ''} from the local server and stays
+        stored in the browser. After that, no network request per decision.
       </p>
       {resume ? (
         <p className="dl-resume" data-resume-hint="true">
-          O download anterior não terminou. O que já foi guardado continua guardado: o próximo clique
-          retoma de onde parou, sem baixar de novo.
+          The previous download did not finish. What was already stored stays stored: the next click
+          resumes where it stopped, without downloading it again.
         </p>
       ) : null}
       <div className="dl-actions">
         <button id="download" type="button" className="primary" onClick={onStart}>
-          <span>Baixar o modelo e decidir</span>
+          <span>Download the model and decide</span>
           <span className="dl-arrow" aria-hidden="true">↓</span>
         </button>
       </div>
       <p className="muted small">
-        O Chrome exige um gesto do usuário para começar o download: este botão é esse gesto. Dá para
-        chegar nele pelo teclado (Tab) e acioná-lo com Enter ou Espaço.
+        Chrome requires a user gesture to start the download: this button is that gesture. You can reach
+        it with the keyboard (Tab) and activate it with Enter or Space.
       </p>
     </div>
   );

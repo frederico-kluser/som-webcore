@@ -20,13 +20,13 @@ export default function DownloadingState({ progress }) {
     <div className="dl dl--downloading" data-download-component="downloading">
       <p className="dl-kicker">
         <span className="dl-dot" aria-hidden="true" />
-        {doneDownloading ? 'Download concluído, carregando o modelo na GPU…' : 'Baixando o modelo do cache local…'}
+        {doneDownloading ? 'Download complete, loading the model into the GPU…' : 'Downloading the model from the local cache…'}
       </p>
       <div
         id="progress"
         className="dl-progress"
         role="progressbar"
-        aria-label="download do modelo"
+        aria-label="model download"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
@@ -40,25 +40,25 @@ export default function DownloadingState({ progress }) {
       </div>
       <p className="dl-percent">
         <span id="progress-pct" data-percent={percent}>{percent}%</span>
-        <span className="muted small">{doneDownloading ? ' bytes guardados' : ' do modelo'}</span>
+        <span className="muted small">{doneDownloading ? ' bytes stored' : ' of the model'}</span>
       </p>
       <dl className="dl-facts dl-facts--download">
         <div>
           <dt>Bytes</dt>
-          <dd id="progress-bytes">{bytes ? `${loaded} de ${total}` : 'o navegador informa só a porcentagem'}</dd>
+          <dd id="progress-bytes">{bytes ? `${loaded} of ${total}` : 'the browser only reports the percentage'}</dd>
         </div>
         <div>
-          <dt>Velocidade</dt>
+          <dt>Speed</dt>
           <dd id="progress-rate">{rate}</dd>
         </div>
         <div>
-          <dt>Tempo restante</dt>
-          <dd id="progress-remaining">{remaining ?? 'calculando…'}</dd>
+          <dt>Time left</dt>
+          <dd id="progress-remaining">{remaining ?? 'calculating…'}</dd>
         </div>
       </dl>
       <p className="muted small">
-        Porcentagem, bytes, velocidade e tempo restante vêm de <code>watchDownloadProgress()</code> da
-        biblioteca (RFC-0006), amostrados a cada 150 ms. Nada aqui é estimado pela página.
+        Percentage, bytes, speed and time left come from <code>watchDownloadProgress()</code> of the
+        library (RFC-0006), sampled every 150 ms. Nothing here is estimated by the page.
       </p>
     </div>
   );

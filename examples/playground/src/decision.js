@@ -14,15 +14,17 @@
 // result carries the schema used and, outside the Decisions API, the library's diagnostics — where
 // the engine ran, the device band and the out-of-core tiers (`defaultBackend.diagnostics()`), never a
 // number the page made up.
+//
+// The interface of the demo is in English: every message this module puts on screen is English too.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { configure, DecisionModel, defaultBackend, downloadProgress, getNativeDecisionModel, observeDownload, watchDownloadProgress } from '@som-web/core';
 
 import { gpuInfo } from './api.js';
-import { shouldAnnounce } from './format.js';
+import { formatMs, shouldAnnounce } from './format.js';
 
 /** Where the page remembers that a download was running when it went away (sessionStorage, same tab). */
-const DOWNLOAD_MARKER = 'som-webcore:baixando';
+const DOWNLOAD_MARKER = 'som-webcore:downloading';
 
 /** The interval of `watchDownloadProgress()`; the RFC-0006 minimum is 100 ms. */
 const WATCH_INTERVAL_MS = 150;
@@ -40,9 +42,9 @@ const DEFAULT_INPUTS = [{ type: 'text', languages: ['pt'] }];
 
 /** The line of each state of `availability()` (the four states, plus the moment of the decision). @param {string} availability */
 function stateOf(availability) {
-  if (availability === 'available') return { phase: /** @type {Phase} */ ('available'), text: 'O modelo já está neste aparelho. Escreva o texto e decida.' };
-  if (availability === 'downloadable') return { phase: /** @type {Phase} */ ('downloadable'), text: 'O modelo baixa no primeiro clique, como o Chrome exige.' };
-  return { phase: /** @type {Phase} */ ('unavailable'), text: 'Este aparelho não pode rodar o modelo: a demo não decide aqui.' };
+  if (availability === 'available') return { phase: /** @type {Phase} */ ('available'), text: 'The model is already on this device. Write the message and decide.' };
+  if (availability === 'downloadable') return { phase: /** @type {Phase} */ ('downloadable'), text: 'The model downloads on the first click, as Chrome requires.' };
+  return { phase: /** @type {Phase} */ ('unavailable'), text: 'This device cannot run the model: the demo does not decide here.' };
 }
 
 /**
@@ -54,41 +56,41 @@ function stateOf(availability) {
 function reasonOf(gpu) {
   if (!isSecureContext) {
     return {
-      id: 'contexto',
-      title: 'A página não está num contexto seguro',
-      what: 'A WebGPU (e o download do modelo) só funcionam em contexto seguro: http://localhost ou https://.',
-      steps: ['Abra a demo em http://localhost:5173/ neste computador, ou no endereço HTTPS do QR code no celular.'],
+      id: 'context',
+      title: 'The page is not in a secure context',
+      what: 'WebGPU (and the model download) only work in a secure context: http://localhost or https://.',
+      steps: ['Open the demo at http://localhost:5173/ on this computer, or at the HTTPS address of the QR code on the phone.'],
     };
   }
   if (typeof navigator.gpu === 'undefined') {
     return {
       id: 'webgpu',
-      title: 'Este navegador não tem WebGPU',
-      what: 'O Laya roda na GPU através da WebGPU; sem ela, a Decisions API não pode decidir neste aparelho.',
+      title: 'This browser has no WebGPU',
+      what: 'Laya runs on the GPU through WebGPU; without it, the Decisions API cannot decide on this device.',
       steps: [
-        'Use um Chrome ou Edge recente no computador ou no Android, ou o Safari 26 no iPhone.',
-        'Confirme em chrome://gpu se a WebGPU está disponível neste aparelho.',
+        'Use a recent Chrome or Edge on the computer or on Android, or Safari 26 on the iPhone.',
+        'Check chrome://gpu to see whether WebGPU is available on this device.',
       ],
     };
   }
   if (!gpu) {
     return {
-      id: 'adaptador',
-      title: 'Sem adaptador WebGPU neste aparelho',
-      what: 'O navegador tem a WebGPU, mas não entregou um adaptador para a página — pode faltar driver, ou a GPU estar reservada por outra aba.',
+      id: 'adapter',
+      title: 'No WebGPU adapter on this device',
+      what: 'The browser has WebGPU, but did not hand an adapter to the page — a driver may be missing, or the GPU may be reserved by another tab.',
       steps: [
-        'Feche as abas que usam a GPU e recarregue a página.',
-        'Atualize o driver da GPU, ou tente outro navegador/aparelho com WebGPU.',
+        'Close the tabs that use the GPU and reload the page.',
+        'Update the GPU driver, or try another browser/device with WebGPU.',
       ],
     };
   }
   return {
-    id: 'modelo',
-    title: 'A Decisions API não oferece o modelo neste aparelho',
-    what: 'A biblioteca respondeu "unavailable" para as perguntas e os idiomas da demo, com WebGPU disponível.',
+    id: 'model',
+    title: 'The Decisions API does not offer the model on this device',
+    what: 'The library answered "unavailable" for the demo questions and languages, with WebGPU available.',
     steps: [
-      'Confirme que o servidor da demo subiu com o modelo do cache local (npm run playground) e recarregue a página.',
-      'Se o cache local estiver incompleto, rode python3 tools/fetch_model.py (uma vez) e recarregue.',
+      'Check that the demo server started with the model from the local cache (npm run playground) and reload the page.',
+      'If the local cache is incomplete, run python3 tools/fetch_model.py (once) and reload.',
     ],
   };
 }
@@ -106,7 +108,7 @@ export function useDecisionModel(initialOptions = {}) {
     questions: initialOptions.questions ?? [],
   });
   /** @type {[DecisionState, (state: DecisionState) => void]} */
-  const [state, setState] = useState({ phase: 'checking', text: 'Verificando este aparelho…' });
+  const [state, setState] = useState({ phase: 'checking', text: 'Checking this device…' });
   /** @type {[DownloadSnapshot | null, (snapshot: DownloadSnapshot | null) => void]} */
   const [progress, setProgress] = useState(null);
   /** @type {[UnavailableReason | null, (reason: UnavailableReason | null) => void]} */
@@ -285,9 +287,9 @@ export function useDecisionModel(initialOptions = {}) {
           } catch {
             /* no sessionStorage */
           }
-          setState({ phase: 'downloading', text: 'Baixando o modelo do cache local…' });
+          setState({ phase: 'downloading', text: 'Downloading the model from the local cache…' });
         } else {
-          setState({ phase: 'available', text: 'Preparando o modelo neste aparelho…' });
+          setState({ phase: 'available', text: 'Preparing the model on this device…' });
         }
         const startedDownload = performance.now();
         // On a page with the browser's own DecisionModel, the monitor feeds the RFC-0006 exports
@@ -316,10 +318,10 @@ export function useDecisionModel(initialOptions = {}) {
           /* no sessionStorage */
         }
         availability.current = 'available';
-        if (needsDownload) setState({ phase: 'available', text: 'O modelo está neste aparelho. Pode decidir.' });
+        if (needsDownload) setState({ phase: 'available', text: 'The model is on this device. You can decide.' });
       }
 
-      setState({ phase: 'deciding', text: 'Decidindo no aparelho…' });
+      setState({ phase: 'deciding', text: 'Deciding on the device…' });
       const started = performance.now();
       const result = await model.current.decide(input);
       const elapsedMs = performance.now() - started;
@@ -331,7 +333,7 @@ export function useDecisionModel(initialOptions = {}) {
       setDiagnostic(info);
       setState({
         phase: 'decided',
-        text: `Decidido em ${elapsedMs.toFixed(0)} ms, sem nenhuma requisição de rede.`,
+        text: `Decided in ${formatMs(elapsedMs)}, with no network request.`,
         result,
         elapsedMs,
         downloadMs,

@@ -3,12 +3,15 @@
 // screen. The validation line is the Decisions API's own verdict — `DecisionModel.availability()`
 // over the schema being edited — so the message is exactly the library's, prefix included. Nothing
 // here decides whether a schema is valid by itself; it only offers the fields.
+//
+// The interface of the demo is in English, so the editor's own labels are English; the API's messages
+// (and the ready-made examples, which are data) stay exactly as the library and the data have them.
 import { useState } from 'react';
 
 import { addQuestion, canAddOption, changeType, LIMITS, LAYA_MAX_OPTIONS, presetList, TYPES } from './schema.js';
 
-/** The line of a question, in pt-BR, as the demo speaks. */
-const TYPE_LABELS = Object.freeze({ boolean: 'boolean', choice: 'escolha', score: 'pontuação' });
+/** The line of a question, in English. */
+const TYPE_LABELS = Object.freeze({ boolean: 'boolean', choice: 'choice', score: 'score' });
 
 /** @param {string} text */
 function slug(text) {
@@ -62,14 +65,14 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
     <div className="editor">
       <div className="editor-toolbar">
         <div>
-          <label htmlFor="preset">Exemplos prontos (pt-BR e inglês)</label>
+          <label htmlFor="preset">Ready-made examples (pt-BR and English)</label>
           <select id="preset" value={presetId} onChange={(event) => onPreset(event.target.value)}>
-            {presetId === '' ? <option value="" disabled>Personalizado</option> : null}
+            {presetId === '' ? <option value="" disabled>Custom</option> : null}
             {presetList().map((preset) => <option key={preset.id} value={preset.id}>{preset.label}</option>)}
           </select>
         </div>
         <div>
-          <label htmlFor="new-question-type">Nova pergunta</label>
+          <label htmlFor="new-question-type">New question</label>
           <span className="inline">
             <select id="new-question-type" value={newType} onChange={(event) => setNewType(event.target.value)}>
               {TYPES.map((type) => <option key={type} value={type}>{TYPE_LABELS[type]}</option>)}
@@ -80,18 +83,22 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
               disabled={questionLimitReached}
               onClick={() => onQuestions(addQuestion(questions, newType))}
             >
-              Adicionar pergunta
+              Add question
             </button>
           </span>
         </div>
       </div>
 
-      <p className="limits muted small">
-        Limites da API: até {LIMITS.questions} perguntas · <code>choice</code> com {LIMITS.choiceMin}–{LIMITS.choiceMax} opções ·
-        {' '}<code>score</code> com {LIMITS.scoreMin}–{LIMITS.scoreMax} níveis explícitos (não há escala padrão) · ids únicos ·
-        {' '}rótulos únicos em cada pergunta · prompts e rótulos não vazios. O Laya pontua até {LAYA_MAX_OPTIONS} opções por
-        {' '}pergunta; acima disso o <code>create()</code> recusa, mesmo que a API aceite o esquema.
-      </p>
+      <details className="limits advanced">
+        <summary>API limits the editor enforces</summary>
+        <p className="muted small">
+          Up to {LIMITS.questions} questions · <code>choice</code> with {LIMITS.choiceMin}–{LIMITS.choiceMax} options ·
+          {' '}<code>score</code> with {LIMITS.scoreMin}–{LIMITS.scoreMax} explicit levels (there is no default scale) ·
+          unique ids · unique labels in each question · prompts and labels not empty. Laya scores at most
+          {' '}{LAYA_MAX_OPTIONS} options per question; above that <code>create()</code> refuses, even if the API accepts
+          {' '}the schema.
+        </p>
+      </details>
 
       <p
         id="validation"
@@ -100,17 +107,17 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
         role="status"
         aria-live="polite"
       >
-        {validation.pending ? 'Conferindo o esquema com a API…' : validation.ok
-          ? `Esquema válido: ${questions.length} pergunta(s). A API respondeu "${validation.availability ?? '—'}".`
-          : <><strong>O esquema não passa na API:</strong> <code id="validation-message">{validation.message}</code></>}
+        {validation.pending ? 'Checking the schema with the API…' : validation.ok
+          ? `Schema valid: ${questions.length} question(s). The API answered "${validation.availability ?? '—'}".`
+          : <><strong>The schema does not pass the API:</strong> <code id="validation-message">{validation.message}</code></>}
       </p>
 
       <p className="muted small" id="question-count">
-        Perguntas: {questions.length} de {LIMITS.questions} · o esquema é validado por <code>DecisionModel.availability()</code> antes
-        de qualquer decisão.
+        Questions: {questions.length} of {LIMITS.questions} · the schema is validated by <code>DecisionModel.availability()</code> before
+        any decision.
       </p>
 
-      {questions.length === 0 ? <p className="muted">Nenhuma pergunta: adicione a primeira acima, ou escolha um exemplo pronto.</p> : null}
+      {questions.length === 0 ? <p className="muted">No questions: add the first one above, or pick a ready-made example.</p> : null}
 
       <ol className="questions" id="questions">
         {questions.map((question, index) => {
@@ -120,11 +127,11 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
           return (
             <li className="question" key={question.key} data-question-index={index} data-question-key={question.key} data-type={question.type}>
               <div className="question-head">
-                <span className="badge">{`Pergunta ${index + 1} · ${TYPE_LABELS[question.type] ?? question.type}`}</span>
+                <span className="badge">{`Question ${index + 1} · ${TYPE_LABELS[question.type] ?? question.type}`}</span>
                 <span className="question-actions">
-                  <button type="button" data-action="move-question-up" disabled={index === 0} aria-label={`Mover a pergunta ${index + 1} para cima`} onClick={() => moveQuestion(index, -1)}>↑</button>
-                  <button type="button" data-action="move-question-down" disabled={index === questions.length - 1} aria-label={`Mover a pergunta ${index + 1} para baixo`} onClick={() => moveQuestion(index, 1)}>↓</button>
-                  <button type="button" data-action="remove-question" aria-label={`Remover a pergunta ${index + 1}`} onClick={() => onQuestions(questions.filter((_, i) => i !== index))}>Remover</button>
+                  <button type="button" data-action="move-question-up" disabled={index === 0} aria-label={`Move question ${index + 1} up`} onClick={() => moveQuestion(index, -1)}>↑</button>
+                  <button type="button" data-action="move-question-down" disabled={index === questions.length - 1} aria-label={`Move question ${index + 1} down`} onClick={() => moveQuestion(index, 1)}>↓</button>
+                  <button type="button" data-action="remove-question" aria-label={`Remove question ${index + 1}`} onClick={() => onQuestions(questions.filter((_, i) => i !== index))}>Remove</button>
                 </span>
               </div>
 
@@ -140,7 +147,7 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
                   />
                 </div>
                 <div>
-                  <label htmlFor={`${base}-type`}>tipo</label>
+                  <label htmlFor={`${base}-type`}>type</label>
                   <select
                     id={`${base}-type`}
                     data-field="type"
@@ -152,7 +159,7 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
                 </div>
               </div>
 
-              <label htmlFor={`${base}-prompt`}>Prompt (a pergunta)</label>
+              <label htmlFor={`${base}-prompt`}>Prompt (the question)</label>
               <input
                 id={`${base}-prompt`}
                 data-field="prompt"
@@ -161,15 +168,15 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
               />
 
               {question.type === 'boolean' ? (
-                <p className="muted small">Pergunta <code>boolean</code>: as respostas são <code>"true"</code> e <code>"false"</code>, como no Chrome —
-                  ela não tem opções.</p>
+                <p className="muted small"><code>boolean</code> question: the answers are <code>&quot;true&quot;</code> and <code>&quot;false&quot;</code>, as in Chrome —
+                  it has no options.</p>
               ) : (
                 <fieldset className="options">
-                  <legend>Opções ({question.options.length} de {min}–{max})</legend>
+                  <legend>Options ({question.options.length} of {min}–{max})</legend>
                   {question.options.map((candidate, optionIndex) => (
                     <div className="option-row" key={candidate.key} data-option-index={optionIndex}>
                       <div>
-                        <label htmlFor={`${base}-option-${optionIndex}-label`}>rótulo</label>
+                        <label htmlFor={`${base}-option-${optionIndex}-label`}>label</label>
                         <input
                           id={`${base}-option-${optionIndex}-label`}
                           data-field="label"
@@ -178,7 +185,7 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
                         />
                       </div>
                       <div>
-                        <label htmlFor={`${base}-option-${optionIndex}-description`}>descrição (opcional)</label>
+                        <label htmlFor={`${base}-option-${optionIndex}-description`}>description (optional)</label>
                         <input
                           id={`${base}-option-${optionIndex}-description`}
                           data-field="description"
@@ -187,9 +194,9 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
                         />
                       </div>
                       <span className="option-actions">
-                        <button type="button" data-action="move-option-up" disabled={optionIndex === 0} aria-label={`Mover a opção ${optionIndex + 1} para cima`} onClick={() => moveOption(index, optionIndex, -1)}>↑</button>
-                        <button type="button" data-action="move-option-down" disabled={optionIndex === question.options.length - 1} aria-label={`Mover a opção ${optionIndex + 1} para baixo`} onClick={() => moveOption(index, optionIndex, 1)}>↓</button>
-                        <button type="button" data-action="remove-option" aria-label={`Remover a opção ${optionIndex + 1}`} onClick={() => patchQuestion(index, { options: question.options.filter((_, j) => j !== optionIndex) })}>×</button>
+                        <button type="button" data-action="move-option-up" disabled={optionIndex === 0} aria-label={`Move option ${optionIndex + 1} up`} onClick={() => moveOption(index, optionIndex, -1)}>↑</button>
+                        <button type="button" data-action="move-option-down" disabled={optionIndex === question.options.length - 1} aria-label={`Move option ${optionIndex + 1} down`} onClick={() => moveOption(index, optionIndex, 1)}>↓</button>
+                        <button type="button" data-action="remove-option" aria-label={`Remove option ${optionIndex + 1}`} onClick={() => patchQuestion(index, { options: question.options.filter((_, j) => j !== optionIndex) })}>×</button>
                       </span>
                     </div>
                   ))}
@@ -200,12 +207,12 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
                     onClick={() => patchQuestion(index, {
                       options: [...question.options, {
                         key: `${question.key}-option-${question.options.length + 1}`,
-                        label: question.type === 'score' ? String(question.options.length + 1) : `opção ${question.options.length + 1}`,
+                        label: question.type === 'score' ? String(question.options.length + 1) : `option ${question.options.length + 1}`,
                         description: '',
                       }],
                     })}
                   >
-                    Adicionar opção
+                    Add option
                   </button>
                 </fieldset>
               )}

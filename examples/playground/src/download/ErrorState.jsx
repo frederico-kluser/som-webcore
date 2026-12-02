@@ -7,12 +7,12 @@
 export default function ErrorState({ text }) {
   return (
     <div className="dl dl--error" data-download-component="error">
-      <p className="dl-kicker">Não foi possível preparar o modelo</p>
-      <p className="error">{text}</p>
-      <h3 className="dl-sub">O que fazer</h3>
+      <p className="dl-kicker">Could not prepare the model</p>
+      <p className="error" role="alert">{text}</p>
+      <h3 className="dl-sub">What to do</h3>
       <ul className="dl-steps">
-        <li>Recarregue a página; o servidor da demo precisa estar no ar (npm run playground).</li>
-        <li>Confira o terminal da demo: o cache local de modelos precisa estar completo e conferido por SHA-256.</li>
+        <li>Reload the page; the demo server has to be running (npm run playground).</li>
+        <li>Check the demo terminal: the local model cache must be complete and verified by SHA-256.</li>
       </ul>
     </div>
   );

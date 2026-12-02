@@ -28,7 +28,7 @@ export const DEFAULT_INPUTS = Object.freeze([Object.freeze({ type: 'text', langu
 /** The preset the demo opens with; it carries the `refund` question of R-05/R-06. */
 export const DEFAULT_PRESET = 'atendimento';
 
-/** The document format written by "Exportar" and accepted by "Importar". */
+/** The document format written by "Export" and accepted by "Import". */
 export const SCHEMA_VERSION = 1;
 
 let counter = 0;
@@ -47,7 +47,7 @@ function option(label) {
 
 /** The initial options of a question type: choice starts with 2 labels, score with 2 explicit levels. @param {'boolean'|'choice'|'score'} type */
 function initialOptions(type) {
-  if (type === 'choice') return [option('opção 1'), option('opção 2')];
+  if (type === 'choice') return [option('option 1'), option('option 2')];
   if (type === 'score') return [option('1'), option('2')];
   return [];
 }
@@ -64,7 +64,7 @@ function uniqueId(questions, base) {
 
 /** A new question of the given type, with a unique id. @param {any[]} questions @param {'boolean'|'choice'|'score'} type */
 export function addQuestion(questions, type) {
-  const base = type === 'boolean' ? 'pergunta' : type === 'choice' ? 'escolha' : 'nota';
+  const base = type === 'boolean' ? 'question' : type === 'choice' ? 'choice' : 'score';
   return [...questions, { key: nextKey('q'), id: uniqueId(questions, base), type, prompt: '', options: initialOptions(type) }];
 }
 
@@ -149,7 +149,7 @@ export function documentFromEditor({ name, expectedInputs, questions, input, res
   return document;
 }
 
-/** The text "Exportar" fills the textarea with. @param {any} document */
+/** The text "Export" fills the textarea with. @param {any} document */
 export function serializeDocument(document) {
   return `${JSON.stringify(document, null, 2)}\n`;
 }
@@ -166,24 +166,24 @@ export function parseDocument(text) {
   try {
     value = JSON.parse(String(text));
   } catch (error) {
-    return { ok: /** @type {const} */ (false), error: `JSON inválido: ${/** @type {Error} */ (error).message}` };
+    return { ok: /** @type {const} */ (false), error: `Invalid JSON: ${/** @type {Error} */ (error).message}` };
   }
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    return { ok: /** @type {const} */ (false), error: 'O JSON precisa ser um objeto com "questions" e "input".' };
+    return { ok: /** @type {const} */ (false), error: 'The JSON must be an object with "questions" and "input".' };
   }
   if (!Array.isArray(value.questions)) {
-    return { ok: /** @type {const} */ (false), error: 'O JSON precisa de um array "questions" com o esquema.' };
+    return { ok: /** @type {const} */ (false), error: 'The JSON needs a "questions" array with the schema.' };
   }
   const badQuestion = value.questions.findIndex((/** @type {unknown} */ question) => question === null || typeof question !== 'object' || Array.isArray(question));
   if (badQuestion >= 0) {
-    return { ok: /** @type {const} */ (false), error: `A pergunta ${badQuestion + 1} do JSON não é um objeto.` };
+    return { ok: /** @type {const} */ (false), error: `Question ${badQuestion + 1} of the JSON is not an object.` };
   }
   const expectedInputs = value.expectedInputs === undefined ? clone(DEFAULT_INPUTS) : value.expectedInputs;
   if (!Array.isArray(expectedInputs)) {
-    return { ok: /** @type {const} */ (false), error: 'O "expectedInputs" do JSON precisa ser um array.' };
+    return { ok: /** @type {const} */ (false), error: 'The "expectedInputs" of the JSON must be an array.' };
   }
   if (value.input !== undefined && typeof value.input !== 'string') {
-    return { ok: /** @type {const} */ (false), error: 'O "input" do JSON precisa ser um texto.' };
+    return { ok: /** @type {const} */ (false), error: 'The "input" of the JSON must be a string.' };
   }
   const results = Array.isArray(value.results)
     ? value.results.filter((/** @type {any} */ entry) => entry !== null && typeof entry === 'object' && entry.result !== null && typeof entry.result === 'object')
@@ -192,7 +192,7 @@ export function parseDocument(text) {
     ok: /** @type {const} */ (true),
     document: {
       schemaVersion: SCHEMA_VERSION,
-      name: typeof value.name === 'string' && value.name.trim() !== '' ? value.name : 'Importado',
+      name: typeof value.name === 'string' && value.name.trim() !== '' ? value.name : 'Imported',
       expectedInputs,
       questions: value.questions,
       input: value.input ?? '',
@@ -242,7 +242,7 @@ export function readShare(hash) {
   try {
     return parseDocument(decodeURIComponent(value.slice(prefix.length)));
   } catch {
-    return { ok: /** @type {const} */ (false), error: 'O link não traz um esquema legível.' };
+    return { ok: /** @type {const} */ (false), error: 'The link does not carry a readable schema.' };
   }
 }
 
@@ -255,7 +255,7 @@ export function readShare(hash) {
 const PRESETS = [
   {
     id: 'atendimento',
-    label: 'Atendimento (pt-BR)',
+    label: 'Customer support (pt-BR)',
     document: {
       name: 'Atendimento',
       expectedInputs: [{ type: 'text', languages: ['pt'] }],
@@ -292,7 +292,7 @@ const PRESETS = [
   },
   {
     id: 'saude',
-    label: 'Saúde — triagem (pt-BR)',
+    label: 'Healthcare — triage (pt-BR)',
     document: {
       name: 'Saúde — triagem',
       expectedInputs: [{ type: 'text', languages: ['pt'] }],
@@ -342,7 +342,7 @@ const PRESETS = [
   },
   {
     id: 'comercio',
-    label: 'Comércio (pt-BR)',
+    label: 'Commerce (pt-BR)',
     document: {
       name: 'Comércio',
       expectedInputs: [{ type: 'text', languages: ['pt'] }],
@@ -378,7 +378,7 @@ const PRESETS = [
   },
   {
     id: 'informal',
-    label: 'Mensagens informais (pt-BR)',
+    label: 'Casual messages (pt-BR)',
     document: {
       name: 'Mensagens informais',
       expectedInputs: [{ type: 'text', languages: ['pt'] }],

@@ -29,5 +29,5 @@ export default function DownloadStatus({ phase, state, reason, progress, resume,
   if (phase === 'available' || phase === 'deciding' || phase === 'decided') {
     return <AvailableState model={model} deciding={phase === 'deciding'} canDecide={canDecide} onDecide={onStart} />;
   }
-  return <ErrorState text={state.text || 'Erro desconhecido.'} />;
+  return <ErrorState text={state.text || 'Unknown error.'} />;
 }

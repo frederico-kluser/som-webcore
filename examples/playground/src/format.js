@@ -2,17 +2,19 @@
 // sample of the progress that goes to the screen reader. The values always come from a
 // DownloadProgress snapshot of RFC-0006 (packages/core/src/progress.js) — nothing here invents a
 // number, it only formats one. Decimal units, as everywhere in the project: 1 MB = 10^6 bytes.
+// The interface of the demo is in English, so the numbers are formatted for English (dot decimals,
+// comma thousands) — `en`, not `pt-BR`.
 
 /** Decimal units, biggest first: the project reports sizes in MB (10^6 bytes), as the roadmap does. */
 const UNITS = ['MB', 'GB', 'TB'];
 
-/** A number in pt-BR: comma for the decimals. @param {number} value @param {number} digits */
+/** A number in English: dot for the decimals. @param {number} value @param {number} digits */
 function decimal(value, digits) {
-  return new Intl.NumberFormat('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+  return new Intl.NumberFormat('en', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 }
 
 /**
- * Bytes as the demo writes them: `958 B`, `29,9 kB`, `1,9 MB`, `678 MB`.
+ * Bytes as the demo writes them: `958 B`, `29.9 kB`, `1.9 MB`, `678 MB`.
  * @param {unknown} bytes
  * @returns {string}
  */
@@ -28,23 +30,23 @@ export function formatBytes(bytes) {
     unit += 1;
   }
   const name = unit === 0 ? 'kB' : UNITS[unit - 1];
-  // 29,9 kB / 1,9 MB, but the 678 MB of the product model without a decimal: the third digit would lie.
+  // 29.9 kB / 1.9 MB, but the 678 MB of the product model without a decimal: the third digit would lie.
   return `${decimal(value, value >= 100 ? 0 : 1)} ${name}`;
 }
 
 /**
- * The rate of the snapshot: `31,5 MB/s`; `calculando…` while RFC-0006 has no sample yet.
+ * The rate of the snapshot: `31.5 MB/s`; `calculating…` while RFC-0006 has no sample yet.
  * @param {unknown} bytesPerSecond
  * @returns {string}
  */
 export function formatRate(bytesPerSecond) {
   const n = Number(bytesPerSecond);
-  if (!Number.isFinite(n) || n <= 0) return 'calculando…';
+  if (!Number.isFinite(n) || n <= 0) return 'calculating…';
   return `${formatBytes(n)}/s`;
 }
 
 /**
- * The remaining time of the snapshot: `faltam 12 s`, `faltam 1 min 30 s`; null when unknown.
+ * The remaining time of the snapshot: `12 s left`, `1 min 30 s left`; null when unknown.
  * @param {unknown} remainingMs
  * @returns {string | null}
  */
@@ -52,9 +54,9 @@ export function formatRemaining(remainingMs) {
   const n = Number(remainingMs);
   if (!Number.isFinite(n) || n < 0) return null;
   const seconds = Math.round(n / 1000);
-  if (seconds < 1) return 'falta menos de 1 s';
-  if (seconds < 60) return `faltam ${seconds} s`;
-  return `faltam ${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+  if (seconds < 1) return 'less than 1 s left';
+  if (seconds < 60) return `${seconds} s left`;
+  return `${Math.floor(seconds / 60)} min ${seconds % 60} s left`;
 }
 
 /**
@@ -76,18 +78,18 @@ export function percentOf(fraction) {
  * @returns {string}
  */
 export function progressValueText(progress) {
-  if (!progress) return 'preparando o download';
+  if (!progress) return 'preparing the download';
   const parts = [`${percentOf(progress.fraction)}%`];
-  if (progress.bytes) parts.push(`${formatBytes(progress.bytes.loaded)} de ${formatBytes(progress.bytes.total)}`);
+  if (progress.bytes) parts.push(`${formatBytes(progress.bytes.loaded)} of ${formatBytes(progress.bytes.total)}`);
   const rate = formatRate(progress.bytesPerSecond);
-  if (rate !== 'calculando…') parts.push(rate);
+  if (rate !== 'calculating…') parts.push(rate);
   const remaining = formatRemaining(progress.remainingMs);
   if (remaining) parts.push(remaining);
   return parts.join(' · ');
 }
 
 /**
- * A probability of a decision, as the playground writes it: `51,2%`, `0,2%` (one decimal, pt-BR).
+ * A probability of a decision, as the playground writes it: `51.2%`, `0.2%` (one decimal, English).
  * The value is the one the Decisions API returned — nothing here rounds it for a chart.
  * @param {unknown} probability
  * @returns {string}
@@ -100,7 +102,7 @@ export function formatProbability(probability) {
 
 /**
  * The `score` of a score question (RFC-0003): Σ i·pᵢ over the 0-based option positions, `0` to
- * `N − 1`. Two decimals, pt-BR. @param {unknown} score
+ * `N − 1`. Two decimals, English. @param {unknown} score
  * @returns {string}
  */
 export function formatScore(score) {
@@ -110,7 +112,7 @@ export function formatScore(score) {
 }
 
 /**
- * The decision time, as the result card writes it: `1.321 ms` (integer milliseconds, pt-BR).
+ * The decision time, as the result card writes it: `1,321 ms` (integer milliseconds, English).
  * @param {unknown} ms
  * @returns {string}
  */
@@ -118,6 +120,18 @@ export function formatMs(ms) {
   const n = Number(ms);
   if (!Number.isFinite(n) || n < 0) return '—';
   return `${decimal(Math.round(n), 0)} ms`;
+}
+
+/**
+ * The label of an option, as the page shows it: the API's boolean labels are "true"/"false" (as in
+ * Chrome), and the interface of the demo is in English — `yes`/`no`; every other label is the API's.
+ * @param {unknown} label
+ * @returns {string}
+ */
+export function formatLabel(label) {
+  if (label === 'true') return 'yes';
+  if (label === 'false') return 'no';
+  return String(label);
 }
 
 /**
@@ -130,16 +144,16 @@ export function formatMs(ms) {
  */
 export function shouldAnnounce(previous, next) {
   if (!next) return null;
-  if (!previous) return next.state === 'downloading' ? 'Download do modelo iniciado.' : null;
+  if (!previous) return next.state === 'downloading' ? 'Model download started.' : null;
   if (next.state !== previous.state) {
-    if (next.state === 'complete') return 'Download do modelo concluído.';
-    if (next.state === 'error') return 'O download do modelo falhou.';
-    if (next.state === 'downloading') return 'Download do modelo iniciado.';
+    if (next.state === 'complete') return 'Model download complete.';
+    if (next.state === 'error') return 'Model download failed.';
+    if (next.state === 'downloading') return 'Model download started.';
     return null;
   }
   if (next.state !== 'downloading') return null;
   const before = Math.floor(percentOf(previous.fraction) / 10);
   const now = Math.floor(percentOf(next.fraction) / 10);
-  if (now > before && now > 0) return `Download do modelo: ${now * 10}% concluído.`;
+  if (now > before && now > 0) return `Model download: ${now * 10}% complete.`;
   return null;
 }

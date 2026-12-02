@@ -394,7 +394,7 @@ const READY_EXPRESSION = `(() => {
   const lan = document.querySelector('#lan-url')?.href;
   const status = document.querySelector('#status')?.textContent;
   if (!state || !['downloadable', 'available', 'unavailable', 'error'].includes(state) || !qr || !lan || !status) return null;
-  return { state, status, secure: isSecureContext, webgpu: typeof navigator.gpu, qr, lan };
+  return { state, status, secure: isSecureContext, webgpu: typeof navigator.gpu, qr, lan, lang: document.documentElement.lang || null };
 })()`;
 
 /** The small files of the model, already stored once the big weights file starts: the resume boundary. */
@@ -661,7 +661,7 @@ async function main() {
     const httpsSession = await httpsJson(`${session.urls.lan}api/session`);
     check('HTTPS: /api/session responde', httpsSession.status === 200 && httpsSession.body.kind === 'playground-session', httpsSession.status);
     const httpsPage = await httpsText(session.urls.lan);
-    check('HTTPS: a página responde', httpsPage.status === 200 && httpsPage.body.includes('demo local'), httpsPage.status);
+    check('HTTPS: a página responde', httpsPage.status === 200 && httpsPage.body.includes('local demo'), httpsPage.status);
 
     // 5. The browser: the page on localhost, the same code over Chrome's own WebGPU.
     const profile = join(temp, 'chrome-profile');
@@ -692,6 +692,7 @@ async function main() {
     check('página: o QR code carregou na página', initial.qr > 0, `${initial.qr} px`);
     check('página: o endereço da rede é o do servidor', initial.lan === session.urls.lan, initial.lan);
     check('página: o estado inicial é "downloadable" (nada guardado)', initial.state === 'downloadable', initial.state);
+    check('página: o idioma declarado é inglês (lang="en")', initial.lang === 'en', initial.lang);
     result.page = { initial, pageMs: Date.now() - pageStarted };
     await screenshot(page, 'pagina-inicial-390x844');
     const ui = await page.evaluate(`(() => {
@@ -704,6 +705,11 @@ async function main() {
       const style = getComputedStyle(button);
       const focus = { tag: button.tagName, disabled: button.disabled, tabIndex: button.tabIndex, focused: document.activeElement === button, outlineWidth: style.outlineWidth, outlineStyle: style.outlineStyle };
       button.blur();
+      const rect = button.getBoundingClientRect();
+      const input = document.querySelector('#input');
+      const trust = document.querySelector('[data-role="trust"]');
+      const steps = [...document.querySelectorAll('.step')].map((step) => step.textContent.trim());
+      const headingOrder = [...document.querySelectorAll('h1, h2')].map((heading) => heading.textContent.trim());
       return {
         component: node.dataset.downloadComponent,
         animation: getComputedStyle(node).animationName,
@@ -711,6 +717,13 @@ async function main() {
         announcer: announcer ? { role: announcer.getAttribute('role'), live: announcer.getAttribute('aria-live'), atomic: announcer.getAttribute('aria-atomic') } : null,
         statusLive: status ? status.getAttribute('aria-live') : null,
         body: document.body.textContent,
+        primaryBeforeInput: Boolean(input && (button.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        primaryAboveFold: rect.top + rect.height <= innerHeight,
+        decideCardHasModel: Boolean(document.querySelector('#decide-card [data-download-component]') && document.querySelector('#decide-card #input')),
+        steps,
+        trust: trust ? trust.textContent : '',
+        jsonDisclosure: Boolean(document.querySelector('#json')?.closest('details')),
+        headingOrder,
       };
     })()`);
     check('R-06: o estado "downloadable" tem o seu componente', ui?.component === 'downloadable', ui?.component);
@@ -719,7 +732,19 @@ async function main() {
     check('R-06: o foco é visível (contorno de 3 px)', ui?.focus?.focused === true && ui.focus.outlineStyle !== 'none' && parseFloat(ui.focus.outlineWidth) > 0, ui?.focus);
     check('R-06: o progresso tem uma região aria-live dedicada', ui?.announcer?.role === 'status' && ui.announcer.live === 'polite' && ui.announcer.atomic === 'true', ui?.announcer);
     check('R-06: a mensagem de estado da página também é anunciada', ui?.statusLive === 'polite', ui?.statusLive);
-    result.page.ui = { component: ui?.component, animation: ui?.animation, focus: ui?.focus, announcer: ui?.announcer };
+    // The UX pass: the primary action is the first thing after the title, with the message field it
+    // acts on; the page is in English; the advanced JSON is behind a disclosure; the trust panel says
+    // where the data stays; the numbered order is 1 decide, 2 questions, 3 answers.
+    const leftoverPt = ['Baixar o modelo', 'Decidir de novo', 'Copiar link do esquema', 'Exportar', 'Importar', 'Adicionar pergunta', 'Adicionar opção', 'Conferindo o esquema', 'Histórico desta sessão', 'Nenhuma pergunta', 'O modelo', 'Perguntas —'];
+    const foundPt = leftoverPt.filter((text) => (ui?.body ?? '').includes(text));
+    check('UX: a interface visível está em inglês (sem texto de interface em pt-BR)', foundPt.length === 0, foundPt);
+    check('UX: o botão principal vem antes do campo de texto e na primeira tela', ui?.primaryBeforeInput === true && ui?.primaryAboveFold === true, { before: ui?.primaryBeforeInput, aboveFold: ui?.primaryAboveFold });
+    check('UX: o cartão principal junta o estado do modelo e a mensagem', ui?.decideCardHasModel === true, ui?.decideCardHasModel);
+    check('UX: a página numera os passos (decidir, perguntas, respostas)', Array.isArray(ui?.steps) && ui.steps.join(',') === '1,2,3', ui?.steps);
+    check('UX: o painel de confiança diz o que não sai do aparelho', /never leave/.test(ui?.trust ?? ''), ui?.trust);
+    check('UX: o JSON avançado está atrás de uma divulgação', ui?.jsonDisclosure === true, ui?.jsonDisclosure);
+    check('UX: a ordem dos títulos é a da tarefa (decidir → perguntas → respostas)', Array.isArray(ui?.headingOrder) && ui.headingOrder[1] === '1 Decide a message' && ui.headingOrder[2] === '2 Questions' && ui.headingOrder[3] === '3 Answers', ui?.headingOrder);
+    result.page.ui = { component: ui?.component, animation: ui?.animation, focus: ui?.focus, announcer: ui?.announcer, hierarchy: { primaryBeforeInput: ui?.primaryBeforeInput, primaryAboveFold: ui?.primaryAboveFold, steps: ui?.steps } };
 
     // The gesture: focus the button and press Enter, the way a keyboard user starts the download.
     await page.evaluate(`document.querySelector('#download')?.focus()`);
@@ -807,10 +832,10 @@ async function main() {
     const wrongText = shown.filter((sample) => sample.pctText !== `${sample.pct}%`);
     check('R-06: a porcentagem mostrada é a fração de downloadProgress() (nada estimado)', wrongPercent.length === 0 && notFromSnapshot.length === 0 && wrongText.length === 0, { wrongPercent: wrongPercent.slice(0, 3), notFromSnapshot: notFromSnapshot.slice(0, 3), wrongText: wrongText.slice(0, 3) });
     const withBytes = samples.filter((sample) => sample.component === 'downloading' && sample.loaded !== null && sample.total !== null);
-    const wrongBytes = withBytes.filter((sample) => sample.bytesText !== `${formatBytes(sample.loaded)} de ${formatBytes(sample.total)}`);
+    const wrongBytes = withBytes.filter((sample) => sample.bytesText !== `${formatBytes(sample.loaded)} of ${formatBytes(sample.total)}`);
     check('R-06: os bytes na tela são os bytes do snapshot', withBytes.length > 0 && wrongBytes.length === 0, wrongBytes.slice(0, 3));
     const withRate = samples.filter((sample) => sample.component === 'downloading' && sample.rate !== null && sample.remainingMs !== null);
-    const wrongRate = withRate.filter((sample) => sample.rateText === null || sample.rateText === 'calculando…' || sample.remainingText === null || sample.remainingText === 'calculando…' || !/\/s/.test(sample.valueText ?? '') || !/falta/.test(sample.valueText ?? ''));
+    const wrongRate = withRate.filter((sample) => sample.rateText === null || sample.rateText === 'calculating…' || sample.remainingText === null || sample.remainingText === 'calculating…' || !/\/s/.test(sample.valueText ?? '') || !/left/.test(sample.valueText ?? ''));
     check('R-06: a velocidade e o tempo restante são os da R-04 (e aparecem)', withRate.length > 0 && wrongRate.length === 0, { samples: withRate.length, wrong: wrongRate.slice(0, 3) });
     const ahead = shown.filter((sample) => sample.loaded !== null && sample.sent !== null && sample.loaded > sample.sent);
     check('R-06: a página nunca mostra mais bytes do que o servidor enviou', ahead.length === 0, ahead.slice(0, 3));
@@ -825,7 +850,7 @@ async function main() {
     const announcements = finalPage.announcements;
     check('R-06: o leitor de tela é avisado sem inundação', announcements.length >= 2 && announcements.length <= 12, announcements);
     check('R-06: os anúncios não se repetem', new Set(announcements).size === announcements.length, announcements);
-    check('R-06: o último anúncio é a conclusão do download', announcements.at(-1) === 'Download do modelo concluído.', announcements.at(-1));
+    check('R-06: o último anúncio é a conclusão do download', announcements.at(-1) === 'Model download complete.', announcements.at(-1));
     check('R-06: a região aria-live da página é a mesma que anunciou', finalPage.announceNode.live === 'polite', finalPage.announceNode);
 
     // R-06: the animation of the available state, and the reduced-motion reading gathered mid-download.
@@ -987,14 +1012,16 @@ async function main() {
     check('R-07: a tela mostra as barras, o rótulo e a confiança', afterDecision.answers.length === 4 && afterDecision.answers.every((answer) => answer.bars >= 2 && answer.label !== '' && /%$/.test(answer.confidence)), afterDecision.answers);
     const scoreAnswer = afterDecision.answers.find((answer) => answer.type === 'score');
     check('R-07: a tela mostra o score da pergunta de pontuação', scoreAnswer !== undefined && scoreAnswer.score !== '—' && Math.abs(Number(String(scoreAnswer.score).replace(',', '.')) - scoreDecision.score) < 0.01, scoreAnswer);
-    check('R-07: o tempo da decisão é medido e mostrado', entry.elapsedMs > 0 && afterDecision.timing.includes(`Decisão em ${formatMs(entry.elapsedMs)}`), { elapsedMs: entry.elapsedMs, timing: afterDecision.timing });
+    check('R-07: o tempo da decisão é medido e mostrado', entry.elapsedMs > 0 && afterDecision.timing.includes(`Decision in ${formatMs(entry.elapsedMs)}`), { elapsedMs: entry.elapsedMs, timing: afterDecision.timing });
     check('R-07: a saída da página tem os ids do esquema montado', afterDecision.out.includes('urgente:') && afterDecision.out.includes('refund:'), afterDecision.out);
     const diagnostic = afterDecision.diagnostic;
     const model = session.model.models[0];
     check('R-07: o diagnóstico traz availability(), o modelo e a variante', diagnostic?.availability === 'available' && diagnostic.model?.id === model.id && diagnostic.model?.tier === model.tier, diagnostic);
-    check('R-07: o diagnóstico diz onde o motor rodou', ['worker', 'page'].includes(diagnostic?.where) && afterDecision.diagnosticText.includes(diagnostic.where === 'worker' ? 'worker do motor' : 'página'), { where: diagnostic?.where, text: afterDecision.diagnosticText });
-    check('R-07: a faixa do aparelho vem da biblioteca (bytes e regra)', diagnostic?.band?.bytes > 0 && typeof diagnostic.band.rule === 'string' && afterDecision.diagnosticText.includes('Faixa do aparelho'), diagnostic?.band);
+    check('R-07: o diagnóstico diz onde o motor rodou', ['worker', 'page'].includes(diagnostic?.where) && afterDecision.diagnosticText.includes(diagnostic.where === 'worker' ? 'engine worker' : 'the page'), { where: diagnostic?.where, text: afterDecision.diagnosticText });
+    check('R-07: a faixa do aparelho vem da biblioteca (bytes e regra)', diagnostic?.band?.bytes > 0 && typeof diagnostic.band.rule === 'string' && afterDecision.diagnosticText.includes('Device band'), diagnostic?.band);
     check('R-07: o adaptador de GPU aparece quando a página o vê', diagnostic?.gpu === null || (typeof diagnostic?.gpu === 'object' && afterDecision.diagnosticText.includes('GPU')), diagnostic?.gpu);
+    const diagnosticDisclosure = await page.evaluate(`Boolean(document.querySelector('#diagnostic')?.closest('details'))`);
+    check('UX: o diagnóstico técnico está atrás de uma divulgação', diagnosticDisclosure === true, diagnosticDisclosure);
     await screenshot(page, 'playground-resultado', { full: true });
 
     // Export and import: the document of the editor, validated by the API on the way in, faithful on
@@ -1019,8 +1046,8 @@ async function main() {
 
     await setField(page, '#json', 'isto não é JSON');
     await click(page, '#import');
-    const brokenJson = await untilPlayground(page, (snapshot) => snapshot.jsonStatus.startsWith('Erro:'), 'a recusa de JSON inválido');
-    check('R-07: importar recusa JSON inválido com a solução', brokenJson.jsonStatus.includes('JSON inválido') && brokenJson.cards.length === 4, brokenJson.jsonStatus);
+    const brokenJson = await untilPlayground(page, (snapshot) => snapshot.jsonStatus.startsWith('Error:'), 'a recusa de JSON inválido');
+    check('R-07: importar recusa JSON inválido com a solução', brokenJson.jsonStatus.includes('Invalid JSON') && brokenJson.cards.length === 4, brokenJson.jsonStatus);
 
     // The share link: the schema and the input in the hash of the page — no server, and a fresh page
     // of the same browser context (the model is already in the local storage) restores and decides.
@@ -1211,6 +1238,7 @@ async function main() {
         title: document.title, lang: document.documentElement.lang || null,
       }))()`);
       check('iPhone: viewport de 390×844 com DPR 3', viewport.width === 390 && viewport.height === 844 && viewport.dpr === 3, viewport);
+      check('iPhone: a página declara inglês (lang="en")', viewport.lang === 'en', viewport.lang);
       check('iPhone: meta viewport com width=device-width', /width=device-width/.test(viewport.meta ?? ''), viewport.meta);
       check('iPhone: user agent de iPhone Safari', /iPhone/.test(viewport.ua) && /Safari/.test(viewport.ua), viewport.ua);
       check('iPhone: toque emulado (maxTouchPoints > 0)', Number(viewport.touch) > 0, viewport.touch);
@@ -1229,6 +1257,7 @@ async function main() {
       check('iPhone: o QR code é grande o bastante para ler na tela', layout.qr !== null && layout.qr.width >= 120 && layout.qr.height >= 120, layout.qr);
       check('iPhone: o endereço da rede aparece na página', layout.lan !== null && layout.lan.visible === true, layout.lan);
       check('iPhone: o botão principal tem alvo de toque ≥ 44 px', layout.primary !== null && layout.primary.height >= 44 && layout.primary.width >= 44, layout.primary);
+      check('iPhone: o botão principal está na primeira tela', layout.primary !== null && layout.primary.y + layout.primary.height <= 844, layout.primary);
       check('iPhone: todos os botões visíveis têm alvo de toque ≥ 44×44 px', layout.buttons.length > 0 && layout.buttons.every((button) => button.width >= 44 && button.height >= 44), layout.buttons);
       check('iPhone: o conteúdo central não vaza da tela', layout.main !== null && layout.main.x >= 0 && layout.main.width <= 390, layout.main);
       check('iPhone: nenhum elemento fora da viewport', layout.overflow.length === 0, layout.overflow);
