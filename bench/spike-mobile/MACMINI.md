@@ -170,3 +170,29 @@ bash bench/spike-mobile/lab/stop-lab.sh <SESSION>
   O [`lab/run-lab.mjs`](lab/run-lab.mjs) confia só na chave do servidor do laboratório (`--ignore-certificate-errors-spki-list`, aceito só com `--user-data-dir`), põe o cookie pelo DevTools (o token não aparece em URL, histórico nem saída), reabre o navegador quando o laboratório pede um processo novo e amostra a memória dos processos do Chrome (RSS a cada 500 ms e `phys_footprint`, que inclui a memória de GPU, a cada segundo) em `bench/results/<SESSION>-desktop.json`. No desktop, as rampas param num teto (3 GiB de GPU, 2 GiB de host) para o Mac continuar saudável.
 - **Logs do aparelho por cabo:** com a libimobiledevice no Mac e o iPhone no cabo, o `start-lab.sh` grava o `idevicesyslog` filtrado na pasta da sessão e o `stop-lab.sh` copia os relatórios `JetsamEvent` e de queda da janela da sessão. Em 2026-11-23 ela **não está instalada** aqui; os scripts dizem isso numa linha e seguem.
 - **Armadilhas:** pelo túnel, o `cloudflared` pede gzip ao servidor e o Cloudflare descomprimia o brotli para quem só aceitava brotli (as respostas levam `no-transform`); o serviço do simulador não lê o HD externo (`simctl keychain … add-root-cert` travou com o certificado em `/Volumes/Ext2TB`; copiar para `/tmp`); o atualizador do Chrome trocou a versão entre duas aberturas da mesma sessão (157 antes do primeiro reinício e 158 depois, em 2026-11-23): o `run-lab.mjs` grava a versão de cada abertura.
+
+## 10. Safari 27.2 do macOS com o Laya (`A-05`) — 2026-12-02
+
+O Safari do macOS passou a ser medido nesta máquina, por autorização do dono em 2026-12-02. A regra anterior («não usar o Mac mini») fica substituída pela decisão registada em `reports/plano-fechamento-2026-12-02.md`; a matriz atualizada está em `docs/reports/compat-matrix.md`.
+
+**Ambiente [MEDIDO]:** `Macmini9,1` (Apple M1, 16 GB), macOS **27.2** (26B123), Safari **27.2** (22625.2.8.11.9), WebGPU sobre Metal. A sonda [`../results/2026-12-02-a05-sonda-safari-macmini.json`](../results/2026-12-02-a05-sonda-safari-macmini.json) confirma `navigator.gpu` e `requestAdapter()` (limites de 2 GB por buffer, `shader-f16`, `timestamp-query`, `texture-compression-*`).
+
+**Preparação, no HD externo:**
+
+```bash
+cd /Volumes/Ext2TB/Projects/som-webcore
+export SOM_MODEL_CACHE=/Volumes/Ext2TB/Caches/som-webcore/models
+python3 tools/fetch_model.py laya-multilingual
+python3 tools/convert/manifest.py --model laya-multilingual
+node scripts/runtime-catalog.mjs --out "$SOM_MODEL_CACHE/catalog.json"
+cd bench/spike-mobile
+SOM_MODEL_CACHE=$SOM_MODEL_CACHE TMPDIR=/Volumes/Ext2TB/tmp/som-webcore   nohup node serve.mjs --port 8392 --no-compress > /Volumes/Ext2TB/tmp/som-serve.log 2>&1 &
+```
+
+**Execução.** Sem a permissão «Allow Remote Automation» do Safari, o `safaridriver` não cria sessão e o harness não recebe o clique do gesto. O modo de bancada `?lab=no-gesture` — só no harness, ver `bench/harness/harness.js` e `bench/spike-mobile/engines/registry.js` — dispensa esse clique; a URL fica gravada no resultado, e o caminho de produção (com gesto) não foi alterado.
+
+```bash
+open -a Safari "http://localhost:8392/harness/?engine=core-som&model=laya-multilingual&preference=capability&warm=200&warmup=3&sessions=2&sessionDecisions=3&name=<nome>&lab=no-gesture"
+```
+
+**Resultado [MEDIDO]:** duas execuções, paridade de **7,22e-6** e top-1 **156/156** (153/153 com margem ≥ 0,01); `decide()` quente **198/200 ms** (p50) e **757/769 ms** (p95); **269,5 MB** de GPU viva; duas sessões seguidas terminadas, sem falhas; primeira decisão em 1,38–1,41 s. Resultados brutos: [`2026-12-02-r09-laya-multilingue-safari-27.2-r1.json`](../results/2026-12-02-r09-laya-multilingue-safari-27.2-r1.json) e [`-r2`](../results/2026-12-02-r09-laya-multilingue-safari-27.2-r2.json).
