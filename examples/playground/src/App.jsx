@@ -1,15 +1,13 @@
-// The page of the local demo (R-05): the addresses of the server (computer and phone, with the QR
-// code), the model of the local cache, and one decision to prove it runs indeed. R-06 brings the
-// animations of the download; R-07 the playground of the Decisions API — the sessions, the editor of
+// The page of the local demo: the addresses of the server (computer and phone, with the QR code), the
+// model of the local cache with one component per state of availability() (R-06), and one decision to
+// prove it runs indeed. R-07 brings the playground of the Decisions API — the sessions, the editor of
 // questions and the diagnostic — over this same page.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { getSession, gpuInfo, postResult, reloadOnChange } from './api.js';
 import { QUESTIONS, SAMPLE, useDecisionModel } from './decision.js';
+import DownloadStatus from './download/DownloadStatus.jsx';
 import Result from './Result.jsx';
-
-/** The states in which a decision can be asked for. */
-const READY = new Set(['downloadable', 'available', 'decided']);
 
 /** One line with the answer of every question, for the automated tests (the `#out` of the page). */
 function summaryOf(result) {
@@ -24,7 +22,7 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [sessionError, setSessionError] = useState('');
   const [input, setInput] = useState(SAMPLE);
-  const { state, progress, decide } = useDecisionModel();
+  const { state, progress, reason, resume, announcement, history, announcements, run } = useDecisionModel();
 
   useEffect(() => {
     let alive = true;
@@ -36,11 +34,23 @@ export default function App() {
     return () => { alive = false; close(); };
   }, []);
 
-  // For the tests: the session and the state of the decision on the window (read through the
-  // DevTools protocol, bench/spike-mobile/run-android.mjs).
-  useEffect(() => {
-    /** @type {any} */ (globalThis).__playground = { session, state };
-  }, [session, state]);
+  // For the tests: the session, the state of the model and the whole history of the download on the
+  // window, read through the DevTools protocol (test/local.mjs, bench/spike-mobile/run-android.mjs).
+  // A layout effect, so the DOM and this snapshot are updated in the same task: a sample read by the
+  // test never sees the percentage of one render and the fraction of the one before.
+  useLayoutEffect(() => {
+    /** @type {any} */ (globalThis).__playground = {
+      session,
+      state,
+      availability: state.phase,
+      progress,
+      reason,
+      resume,
+      announcement,
+      history,
+      announcements,
+    };
+  }, [session, state, progress, reason, resume, announcement, history, announcements]);
 
   // The automated run (`?autotest=<name>`): the page posts its states to the server, which writes
   // bench/results/<name>.json — the evidence of the test in the emulator (R-05).
@@ -62,6 +72,11 @@ export default function App() {
       model: session.model?.models ?? null,
       ca: session.ca?.fingerprint ?? null,
       gpu: await gpuInfo(),
+      download: {
+        snapshot: progress ?? null,
+        history: history.slice(-40),
+        announcements,
+      },
       resources: performance.getEntriesByType('resource')
         .filter((entry) => entry.name.includes('/models/'))
         .map((entry) => ({ path: entry.name.replace(location.origin, ''), transferSize: /** @type {any} */ (entry).transferSize })),
@@ -83,13 +98,13 @@ export default function App() {
       .catch((error) => console.error('autotest:', error));
   });
 
-  const run = () => { decide(input).catch((error) => console.error(error)); };
-  const canDecide = READY.has(state.phase) && input.trim().length > 0;
-  const downloading = state.phase === 'downloading';
-  const busy = state.phase === 'checking' || downloading || state.phase === 'deciding';
+  const start = () => { run(input).catch((error) => console.error(error)); };
+  const canDecide = ['available', 'deciding', 'decided'].includes(state.phase) && input.trim().length > 0;
+  const busy = state.phase === 'downloading' || state.phase === 'deciding';
 
   return (
-    <main data-state={state.phase}>
+    <main data-state={state.phase} aria-busy={busy}>
+      <p id="download-announcer" className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
       <header>
         <h1>Decisões no navegador — <span className="nowrap">demo local</span></h1>
         <p className="lede">
@@ -146,33 +161,15 @@ export default function App() {
 
       <section className="card" aria-labelledby="h-model">
         <h2 id="h-model">Modelo</h2>
-        {session?.model ? (
-          <dl className="facts">
-            <div><dt>Modelo</dt><dd>{session.model.models.map((model) => `${model.label} (${model.id})`).join(', ')}</dd></div>
-            <div><dt>Download</dt><dd>{(session.model.bytes / 1e6).toFixed(1)} MB, uma vez, do servidor local</dd></div>
-            <div><dt>Origem</dt><dd>{session.model.source}</dd></div>
-            <div>
-              <dt>Integridade</dt>
-              <dd>SHA-256 conferido ({session.model.verified.files} arquivos); o navegador confere de novo, bloco a bloco</dd>
-            </div>
-            <div><dt>Cache</dt><dd><code>{session.model.cache}</code></dd></div>
-          </dl>
-        ) : null}
-        {downloading ? (
-          <div className="progress">
-            <progress id="progress" max="1" value={progress} aria-label="download do modelo" />
-            <span>{`${Math.round(progress * 100)}%`}</span>
-          </div>
-        ) : null}
-        <div className="row">
-          <button id="download" type="button" onClick={run} disabled={!canDecide || state.phase !== 'downloadable'}>
-            Baixar o modelo e decidir
-          </button>
-          <button id="decide" type="button" onClick={run} disabled={!canDecide || state.phase === 'downloadable'}>
-            Decidir de novo
-          </button>
-        </div>
-        <p className="muted small">O primeiro clique é o gesto que o Chrome exige para baixar o modelo.</p>
+        <DownloadStatus
+          phase={state.phase}
+          state={state}
+          reason={reason}
+          progress={progress}
+          resume={resume}
+          session={session}
+          onStart={start}
+        />
       </section>
 
       <section className="card" aria-labelledby="h-decision">
@@ -187,6 +184,9 @@ export default function App() {
           {state.result ? <Result result={state.result} elapsedMs={state.elapsedMs ?? 0} /> : <p className="muted">As respostas aparecem aqui, depois do primeiro clique.</p>}
         </div>
         {busy ? <p className="muted small">Ocupado: {state.text}</p> : null}
+        {canDecide && state.phase !== 'downloading' ? (
+          <p className="muted small">O botão do modelo, acima, decide com o texto deste campo.</p>
+        ) : null}
       </section>
 
       <footer>
@@ -207,7 +207,7 @@ export default function App() {
           Um navegador com WebGPU: Chrome ou Edge recentes no computador e no Android; Safari 26 no iPhone
           e no Mac. Sem WebGPU, a página diz que o modelo não é possível neste aparelho.
           Contexto seguro: <strong>{String(isSecureContext)}</strong> · WebGPU:{' '}
-          <strong>{'gpu' in navigator ? 'presente' : 'ausente'}</strong>.
+          <strong>{typeof navigator.gpu === 'undefined' ? 'ausente' : 'presente'}</strong>.
         </p>
         <p className="muted small">
           Código: <a href="https://github.com/frederico-kluser/som-webcore">github.com/frederico-kluser/som-webcore</a> · Apache-2.0

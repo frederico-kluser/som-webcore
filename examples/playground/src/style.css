@@ -1,5 +1,9 @@
 /* The demo local (R-05): the sober palette of the project's demo site (examples/decision-demo), with
-   the same conventions — system font stack, light and dark schemes, cards on the page background. */
+   the same conventions — system font stack, light and dark schemes, cards on the page background.
+   R-06 adds the four states of availability(), each with its own light animation: entry transforms,
+   a pulsing dot, a sheen on the progress bar and a pop on the ready check. Every animation is CSS on
+   transform/opacity (compositor work, not the main thread) and the whole page stands still under
+   prefers-reduced-motion: the progress keeps its position and its numbers, only the movement stops. */
 :root {
   color-scheme: light dark;
   --fg: #1b1d21;
@@ -9,7 +13,9 @@
   --line: #e3e4e8;
   --accent: #2f5bd3;
   --accent-fg: #ffffff;
+  --accent-soft: #e7edfb;
   --ok: #1d7a46;
+  --ok-soft: #e4f3ea;
   --bad: #b3261e;
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -22,7 +28,9 @@
     --line: #2e323a;
     --accent: #7d9cff;
     --accent-fg: #0f1115;
+    --accent-soft: #232b40;
     --ok: #6fd39a;
+    --ok-soft: #1d3327;
     --bad: #ff9a94;
   }
 }
@@ -47,6 +55,9 @@ button {
   border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg);
 }
 button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible, a:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px;
+}
 label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
 textarea {
   width: 100%; font: inherit; color: inherit; background: var(--bg);
@@ -56,9 +67,6 @@ textarea {
 .network img { flex: 0 0 auto; width: 168px; height: 168px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 6px; }
 .network > div { flex: 1 1 220px; min-width: 0; }
 .network p { margin: 0 0 8px; }
-.progress { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
-.progress progress { flex: 1; height: 10px; }
-.progress span { font-variant-numeric: tabular-nums; color: var(--muted); }
 .facts { display: grid; gap: 4px; margin: 0 0 12px; }
 .facts > div { display: grid; grid-template-columns: minmax(90px, 130px) 1fr; gap: 8px; font-size: 0.9rem; }
 .facts dt { color: var(--muted); }
@@ -77,6 +85,73 @@ textarea {
 .nowrap { white-space: nowrap; }
 footer { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 0.9rem; color: var(--muted); }
 footer h2 { font-size: 0.95rem; color: var(--fg); margin-top: 18px; }
+
+/* The four states of availability() (R-06). */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.dl { animation: state-in 320ms ease-out both; }
+.dl-kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-weight: 600; }
+.dl-sub { margin: 14px 0 6px; }
+.dl-reason { font-size: 1.05rem; font-weight: 600; margin: 0 0 6px; }
+.dl-steps { margin: 0 0 10px; padding-left: 20px; }
+.dl-steps li { margin: 2px 0; }
+.dl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; }
+.dl-actions button { display: inline-flex; align-items: center; gap: 8px; }
+.dl-arrow { display: inline-block; animation: nudge 1.6s ease-in-out infinite; }
+.dl-dot {
+  flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); animation: dot-pulse 1.4s ease-in-out infinite;
+}
+.dl-check {
+  flex: 0 0 auto; display: inline-grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--ok-soft); color: var(--ok); font-size: 0.95rem;
+  animation: check-pop 420ms ease-out both;
+}
+.dl--available .dl-kicker { color: var(--ok); }
+.dl-resume {
+  margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--accent);
+  background: var(--accent-soft); border-radius: 0 8px 8px 0; font-size: 0.92rem;
+}
+.dl-facts { display: grid; gap: 4px; margin: 12px 0; }
+.dl-facts > div { display: grid; grid-template-columns: minmax(90px, 130px) 1fr; gap: 8px; font-size: 0.9rem; }
+.dl-facts dt { color: var(--muted); }
+.dl-facts dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dl-progress { margin: 4px 0 10px; }
+.dl-track {
+  position: relative; height: 12px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+}
+.dl-fill {
+  position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 65%, var(--ok)));
+  transform: scaleX(var(--fraction, 0)); transform-origin: left;
+  transition: transform 300ms ease-out;
+}
+.dl-sheen {
+  position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, #ffffff 45%, transparent), transparent);
+  opacity: 0.6; animation: sheen 1.8s linear infinite;
+}
+.dl-percent { margin: 0 0 6px; font-size: 2rem; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dl-percent .muted { font-size: 0.9rem; font-weight: 400; margin-left: 6px; }
+.dl-skeleton { display: grid; gap: 8px; margin: 12px 0; }
+.dl-skeleton span {
+  display: block; height: 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 80%, transparent);
+  animation: skeleton 1.2s ease-in-out infinite;
+}
+.dl-skeleton span:nth-child(2) { width: 70%; animation-delay: 120ms; }
+.dl-skeleton span:nth-child(3) { width: 45%; animation-delay: 240ms; }
+
+@keyframes state-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@keyframes dot-pulse { 0%, 100% { opacity: 0.35; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes sheen { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+@keyframes check-pop { 0% { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes skeleton { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
