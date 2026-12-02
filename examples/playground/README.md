@@ -229,6 +229,33 @@ npm run playground -- [opções]
 
 ## Testes e evidências
 
+### iPhone: viewport, toque e capturas
+
+O teste E2E tem um modo **iPhone** (`--iphone`) que abre a mesma página no endereço HTTPS da rede
+como o Safari do celular a vê: viewport de **390×844** CSS px, **DPR 3**, toque emulado e o *user
+agent* do iPhone. Ele confere o layout (sem rolagem horizontal, QR legível, texto base ≥ 14 px),
+os **alvos de toque de pelo menos 44×44 px** (a página ganhou uma regra `@media (pointer: coarse)`
+para os botões pequenos do editor), o download iniciado por um **toque** de verdade (eventos
+`Input.dispatchTouchEvent`), a decisão na tela, o editor no iPhone e a rotação para **844×390**.
+
+```bash
+# 26 verificações novas (131 no total com o modelo de produto) e 13 capturas de tela
+npm run capturas:playground
+
+# ou à mão, com qualquer combinação:
+node examples/playground/test/local.mjs --model real --iphone --seconds 6 \
+     --capture bench/resultados-visuais --result 2026-12-02-playground-iphone
+```
+
+As capturas vão para `bench/resultados-visuais/` (PNGs e o QR em SVG; fora do git) e o JSON fica em
+[`bench/results/`](../../bench/results/). O resultado no iPhone emulado: 131 verificações, 0 falha,
+decisão em ~2,5 s e o diagnóstico com a faixa de aparelho `ios` (419 MB).
+
+**No iPhone de verdade** (o teste que só o dono pode fazer): mesmo Wi-Fi do computador, instalar e
+confiar na CA local (passos abaixo), abrir `https://<ip>:5173/` ou ler o QR da página, e conferir no
+diagnóstico a faixa do aparelho, a GPU e o tempo. A WebGPU no Safari exige **iOS/Safari 26 ou mais
+novo**; sem ela, a página mostra o estado `unavailable` com o motivo, sem travar.
+
 - `npm test` na raiz roda também os testes de `examples/playground/`: o QR code (matriz,
   terminal e SVG), os números do download e do resultado (`format.test.js`: bytes, velocidade,
   tempo restante, porcentagem, anúncios do `aria-live`, probabilidade, `score` e tempo) e o
@@ -288,6 +315,10 @@ npm run playground -- [opções]
   JSON) e
   [`bench/results/2026-12-01-playground-r07-chrome-canary-laya-multilingue.json`](../../bench/results/2026-12-01-playground-r07-chrome-canary-laya-multilingue.json)
   (modelo de produto: o mesmo roteiro, com o diagnóstico completo, incluindo a GPU do aparelho).
+- A evidência do **iPhone emulado** está em
+  [`bench/results/2026-12-02-playground-iphone.json`](../../bench/results/2026-12-02-playground-iphone.json)
+  (modelo de produto, HTTPS da rede, viewport 390×844/DPR 3 com toque: 131 verificações, 0 falha,
+  a decisão em ~2,5 s e as 13 capturas em `bench/resultados-visuais/`).
 
 ## Estrutura
 

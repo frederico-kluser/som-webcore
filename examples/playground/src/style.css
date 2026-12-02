@@ -172,6 +172,20 @@ select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .question-actions button, .option-actions button {
   padding: 4px 8px; font-size: 0.85rem; background: var(--card); color: var(--fg); border: 1px solid var(--line);
 }
+
+/* No iPhone (e em qualquer aparelho de toque), todo controle tem alvo de pelo menos 44×44 px: as
+   setas e o × do editor são botões pequenos no desktop, mas no dedo precisam da área mínima. */
+@media (pointer: coarse) {
+  button { min-height: 44px; }
+  .question-actions button, .option-actions button, .option-row button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
 .question > label { margin-top: 8px; }
 .options { border: 1px dashed var(--line); border-radius: 8px; padding: 10px; margin: 10px 0 0; }
