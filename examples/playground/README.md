@@ -275,7 +275,7 @@ events), the decision on screen, the editor on the iPhone and the rotation to **
 
 ```bash
 # 142 checks with the product model (141 with the synthetic one) and 13 screenshots
-npm run capturas:playground
+npm run captures:playground
 
 # or by hand, with any combination:
 node examples/playground/test/local.mjs --model real --iphone --seconds 6 \

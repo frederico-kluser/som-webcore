@@ -1,0 +1,517 @@
+{
+  "kind": "spike-mobile-run",
+  "schemaVersion": 1,
+  "status": "failed",
+  "writtenBy": "run-ios.mjs",
+  "page": "http://localhost:8481/kit/index.html?delegate=CPU&limit=2&warm=1&warmup=0&name=2026-12-03-kit-ios-sim",
+  "config": {
+    "delegate": "CPU",
+    "limit": "2",
+    "warm": "1",
+    "warmup": "0",
+    "name": "2026-12-03-kit-ios-sim"
+  },
+  "fatal": {
+    "name": "Timeout",
+    "message": "the page did not post a result within 300 s; last stage: create-done"
+  },
+  "failures": [
+    {
+      "stage": "create-done",
+      "item": null,
+      "error": {
+        "name": "Timeout",
+        "message": "the page did not post a result within 300 s; last stage: create-done"
+      }
+    }
+  ],
+  "lastProgress": {
+    "stage": "create-done",
+    "t": 5293,
+    "delegate": "CPU",
+    "createMs": 5207,
+    "receivedAt": "2026-12-03T06:39:27.083Z"
+  },
+  "answers": [],
+  "finishedAt": "2026-12-03T06:44:22.307Z",
+  "device": {
+    "simulator": {
+      "name": "som-webcore iPhone 18 Pro",
+      "udid": "4890F8D2-CE61-44D4-8758-F50E213389B3",
+      "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-0",
+      "runtimeVersion": "27.0",
+      "runtimeBuild": "24A434"
+    },
+    "mobileSafari": {
+      "version": "27.0",
+      "build": "8625.1.29.10.29"
+    },
+    "xcode": "Xcode 27.1 Build version 27A9269",
+    "macOS": "27.2",
+    "hostModel": "Macmini9,1",
+    "dataErased": true,
+    "attempts": [
+      {
+        "attempt": 1,
+        "readyPageOpens": 4,
+        "pageStarted": true
+      }
+    ]
+  },
+  "iosMemory": {
+    "method": "RSS on the Mac of the device's com.apple.WebKit WebContent, GPU and Networking processes (ps; matched by SIMULATOR_UDID in their environment), bytes",
+    "samples": [
+      {
+        "t": 0,
+        "rss": {
+          "Networking#56278": 121634816,
+          "WebContent#56807": 172343296,
+          "GPU#56972": 116588544,
+          "WebContent#56984": 187940864,
+          "WebContent#57105": 318521344,
+          "WebContent#57181": 92192768
+        }
+      },
+      {
+        "t": 5355,
+        "rss": {
+          "Networking#56278": 152846336,
+          "WebContent#56807": 104103936,
+          "GPU#56972": 72056832,
+          "WebContent#56984": 119898112,
+          "WebContent#57105": 1803042816,
+          "WebContent#57181": 100220928
+        }
+      },
+      {
+        "t": 10351,
+        "rss": {
+          "Networking#56278": 98533376,
+          "WebContent#56807": 102563840,
+          "GPU#56972": 66289664,
+          "WebContent#56984": 92160000,
+          "WebContent#57105": 1639071744,
+          "WebContent#57181": 74547200
+        }
+      },
+      {
+        "t": 15100,
+        "rss": {
+          "Networking#56278": 57556992,
+          "WebContent#56807": 95191040,
+          "GPU#56972": 58605568,
+          "WebContent#56984": 86048768,
+          "WebContent#57105": 1387069440,
+          "WebContent#57181": 169836544,
+          "WebContent#57467": 93782016
+        }
+      },
+      {
+        "t": 20223,
+        "rss": {
+          "Networking#56278": 53248000,
+          "WebContent#56807": 85983232,
+          "GPU#56972": 49971200,
+          "WebContent#56984": 76775424,
+          "WebContent#57105": 788905984,
+          "WebContent#57181": 161005568,
+          "WebContent#57467": 87687168
+        }
+      },
+      {
+        "t": 25473,
+        "rss": {}
+      },
+      {
+        "t": 30180,
+        "rss": {}
+      },
+      {
+        "t": 35277,
+        "rss": {}
+      },
+      {
+        "t": 40404,
+        "rss": {}
+      },
+      {
+        "t": 45016,
+        "rss": {}
+      },
+      {
+        "t": 50103,
+        "rss": {}
+      },
+      {
+        "t": 55211,
+        "rss": {}
+      },
+      {
+        "t": 60298,
+        "rss": {}
+      },
+      {
+        "t": 65428,
+        "rss": {}
+      },
+      {
+        "t": 70049,
+        "rss": {}
+      },
+      {
+        "t": 75146,
+        "rss": {}
+      },
+      {
+        "t": 80074,
+        "rss": {}
+      },
+      {
+        "t": 85098,
+        "rss": {}
+      },
+      {
+        "t": 90449,
+        "rss": {
+          "WebContent#58768": 98811904,
+          "Networking#58770": 98844672,
+          "GPU#58771": 99188736
+        }
+      },
+      {
+        "t": 95113,
+        "rss": {
+          "WebContent#58768": 213647360,
+          "Networking#58770": 137314304,
+          "GPU#58771": 150683648,
+          "WebContent#58872": 120111104
+        }
+      },
+      {
+        "t": 100325,
+        "rss": {
+          "WebContent#58768": 211124224,
+          "Networking#58770": 135299072,
+          "GPU#58771": 148602880,
+          "WebContent#58872": 125468672
+        }
+      },
+      {
+        "t": 105029,
+        "rss": {
+          "WebContent#58768": 184418304,
+          "Networking#58770": 107184128,
+          "GPU#58771": 119226368,
+          "WebContent#58872": 118423552
+        }
+      },
+      {
+        "t": 110213,
+        "rss": {
+          "WebContent#58768": 182337536,
+          "Networking#58770": 108855296,
+          "GPU#58771": 114311168,
+          "WebContent#58872": 197951488,
+          "WebContent#59203": 86949888
+        }
+      },
+      {
+        "t": 115490,
+        "rss": {
+          "WebContent#58768": 181223424,
+          "Networking#58770": 107003904,
+          "GPU#58771": 113754112,
+          "WebContent#58872": 177618944,
+          "WebContent#59203": 102268928
+        }
+      },
+      {
+        "t": 120260,
+        "rss": {
+          "WebContent#58768": 178405376,
+          "Networking#58770": 106577920,
+          "GPU#58771": 112721920,
+          "WebContent#58872": 175144960,
+          "WebContent#59203": 101941248
+        }
+      },
+      {
+        "t": 125006,
+        "rss": {
+          "WebContent#58768": 178257920,
+          "Networking#58770": 106889216,
+          "GPU#58771": 113934336,
+          "WebContent#58872": 173948928,
+          "WebContent#59203": 100909056
+        }
+      },
+      {
+        "t": 130235,
+        "rss": {
+          "WebContent#58768": 177160192,
+          "Networking#58770": 106037248,
+          "GPU#58771": 113491968,
+          "WebContent#58872": 172900352,
+          "WebContent#59203": 100286464
+        }
+      },
+      {
+        "t": 135440,
+        "rss": {
+          "WebContent#58768": 168656896,
+          "Networking#58770": 101466112,
+          "GPU#58771": 106790912,
+          "WebContent#58872": 163790848,
+          "WebContent#59203": 96862208
+        }
+      },
+      {
+        "t": 140249,
+        "rss": {
+          "WebContent#58768": 168656896,
+          "Networking#58770": 101105664,
+          "GPU#58771": 105398272,
+          "WebContent#58872": 164167680,
+          "WebContent#59203": 93519872
+        }
+      },
+      {
+        "t": 145474,
+        "rss": {
+          "WebContent#58768": 163086336,
+          "Networking#58770": 79249408,
+          "GPU#58771": 84344832,
+          "WebContent#58872": 161349632,
+          "WebContent#59203": 92913664
+        }
+      },
+      {
+        "t": 150201,
+        "rss": {
+          "WebContent#58768": 143360000,
+          "Networking#58770": 76021760,
+          "GPU#58771": 78856192,
+          "WebContent#58872": 157155328,
+          "WebContent#59203": 92143616
+        }
+      },
+      {
+        "t": 155430,
+        "rss": {
+          "WebContent#58768": 138428416,
+          "Networking#58770": 73121792,
+          "GPU#58771": 75890688,
+          "WebContent#58872": 149749760,
+          "WebContent#59203": 89260032
+        }
+      },
+      {
+        "t": 160241,
+        "rss": {
+          "WebContent#58768": 122601472,
+          "Networking#58770": 68845568,
+          "GPU#58771": 66879488,
+          "WebContent#58872": 115376128,
+          "WebContent#59203": 57393152
+        }
+      },
+      {
+        "t": 165478,
+        "rss": {
+          "WebContent#58768": 117587968,
+          "Networking#58770": 66600960,
+          "GPU#58771": 63717376,
+          "WebContent#58872": 111214592,
+          "WebContent#59203": 55656448
+        }
+      },
+      {
+        "t": 170173,
+        "rss": {
+          "WebContent#58768": 118030336,
+          "Networking#58770": 66945024,
+          "GPU#58771": 64454656,
+          "WebContent#58872": 111214592,
+          "WebContent#59203": 58523648
+        }
+      },
+      {
+        "t": 175322,
+        "rss": {
+          "WebContent#58768": 123338752,
+          "Networking#58770": 68354048,
+          "GPU#58771": 66912256,
+          "WebContent#58872": 113819648,
+          "WebContent#59203": 58523648
+        }
+      },
+      {
+        "t": 180477,
+        "rss": {
+          "WebContent#58768": 117112832,
+          "Networking#58770": 66600960,
+          "GPU#58771": 65404928,
+          "WebContent#58872": 108724224,
+          "WebContent#59203": 59457536
+        }
+      },
+      {
+        "t": 185190,
+        "rss": {
+          "WebContent#58768": 113377280,
+          "Networking#58770": 63373312,
+          "GPU#58771": 66519040,
+          "WebContent#58872": 105496576,
+          "WebContent#59203": 58949632
+        }
+      },
+      {
+        "t": 190320,
+        "rss": {
+          "WebContent#58768": 113262592,
+          "Networking#58770": 59179008,
+          "GPU#58771": 60096512,
+          "WebContent#58872": 102973440,
+          "WebContent#59203": 53821440
+        }
+      },
+      {
+        "t": 195468,
+        "rss": {
+          "WebContent#58768": 113344512,
+          "Networking#58770": 59080704,
+          "GPU#58771": 59588608,
+          "WebContent#58872": 102776832,
+          "WebContent#59203": 53788672
+        }
+      },
+      {
+        "t": 200166,
+        "rss": {
+          "WebContent#58768": 113147904,
+          "Networking#58770": 58949632,
+          "GPU#58771": 59490304,
+          "WebContent#58872": 102645760,
+          "WebContent#59203": 53641216
+        }
+      },
+      {
+        "t": 205288,
+        "rss": {}
+      },
+      {
+        "t": 210362,
+        "rss": {}
+      },
+      {
+        "t": 215469,
+        "rss": {}
+      },
+      {
+        "t": 220069,
+        "rss": {}
+      },
+      {
+        "t": 225163,
+        "rss": {}
+      },
+      {
+        "t": 230255,
+        "rss": {}
+      },
+      {
+        "t": 235351,
+        "rss": {}
+      },
+      {
+        "t": 240474,
+        "rss": {}
+      },
+      {
+        "t": 245102,
+        "rss": {}
+      },
+      {
+        "t": 250227,
+        "rss": {}
+      },
+      {
+        "t": 255202,
+        "rss": {}
+      },
+      {
+        "t": 260494,
+        "rss": {}
+      },
+      {
+        "t": 265155,
+        "rss": {
+          "Networking#62122": 134479872,
+          "WebContent#62125": 124502016,
+          "GPU#62128": 121012224
+        }
+      },
+      {
+        "t": 270053,
+        "rss": {
+          "Networking#62122": 137936896,
+          "WebContent#62125": 215564288,
+          "GPU#62128": 152567808,
+          "WebContent#62233": 199720960,
+          "WebContent#62261": 96075776
+        }
+      },
+      {
+        "t": 275276,
+        "rss": {
+          "Networking#62122": 116604928,
+          "WebContent#62125": 199999488,
+          "GPU#62128": 132448256,
+          "WebContent#62233": 199573504,
+          "WebContent#62261": 127500288
+        }
+      },
+      {
+        "t": 280453,
+        "rss": {
+          "Networking#62122": 116244480,
+          "WebContent#62125": 198246400,
+          "GPU#62128": 127909888,
+          "WebContent#62233": 175046656,
+          "WebContent#62261": 102449152
+        }
+      },
+      {
+        "t": 285113,
+        "rss": {
+          "Networking#62122": 116883456,
+          "WebContent#62125": 200163328,
+          "GPU#62128": 128221184,
+          "WebContent#62233": 178864128,
+          "WebContent#62261": 102416384
+        }
+      },
+      {
+        "t": 290381,
+        "rss": {
+          "Networking#62122": 116047872,
+          "WebContent#62125": 198705152,
+          "GPU#62128": 127270912,
+          "WebContent#62233": 176668672,
+          "WebContent#62261": 102137856
+        }
+      },
+      {
+        "t": 295106,
+        "rss": {
+          "Networking#62122": 113786880,
+          "WebContent#62125": 195166208,
+          "GPU#62128": 124502016,
+          "WebContent#62233": 173211648,
+          "WebContent#62261": 100466688
+        }
+      }
+    ]
+  }
+}

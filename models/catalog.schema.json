@@ -60,12 +60,12 @@
                 "additionalProperties": false,
                 "properties": {
             "weights": { "type": "integer", "minimum": 0, "description": "matrices, norms and decision head, without the embedding table" },
-                  "table": { "type": "integer", "minimum": 0, "description": "a tabela de embeddings (e as suas escalas), na GPU a menos que fique fora dela (C-03)" },
+                  "table": { "type": "integer", "minimum": 0, "description": "the embedding table (and its scales), on the GPU unless it is out of core (C-03)" },
             "token": { "type": "integer", "minimum": 1, "description": "the per-sequence-token arena, with the table on the GPU" },
             "row": { "type": "integer", "minimum": 0, "description": "per extra token, with the table off the GPU (the sequence's rows)" },
             "fixed": { "type": "integer", "minimum": 0, "description": "the buffers created once (parameters, positions, head rows, readback)" },
             "layer": { "type": "integer", "minimum": 1, "description": "the matrices of one layer, as one slot of the out-of-core window holds them (C-07); weights contains layers of them" },
-                  "layers": { "type": "integer", "minimum": 1, "description": "quantas camadas" }
+                  "layers": { "type": "integer", "minimum": 1, "description": "how many layers" }
                 }
               }
             },

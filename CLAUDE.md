@@ -32,6 +32,10 @@
 
 The operational rules below (merge, branch names, commits, gates) still apply: the top rule says **what** to build; they say **how**.
 
+## Comparison with the MediaPipe Decision Maker (2026-12-03)
+
+The full report, with methodology, raw data, limitations and the collaboration decision, is in [`docs/reports/kit-google-vs-som-2026-12-03.md`](docs/reports/kit-google-vs-som-2026-12-03.md); the study of the causes of the discrepancy in the iOS simulator is in [`docs/reports/ios-simulator-webgpu-2026-12-03.md`](docs/reports/ios-simulator-webgpu-2026-12-03.md). The values are **[MEASURED, PRELIMINARY]**, self-measured and from one run per environment; they are not independent replication and do not replace the top rule (Laya/System One only, no LLM; latency measured and published, never a gate). The README presents the values as marketing and cites the report; **the source is the report**.
+
 <!-- oss:merge-policy:begin -->
 ## Integration policy: merge, never rebase
 
@@ -128,7 +132,7 @@ Conventional Commits on this machine — any project, any remote.
   acceptable; missing items are not — fix them before submitting).
 - Conventional Commits; version and changelog consistent with what changed.
 - Report to the user: what changed, gates met and URLs created (PR/release).
-- Any error in the format `Erro: <o quê> — Solução: <o que fazer>`.
+- Any error in the format `Error: <what happened> — Fix: <what to do next>`.
 
 ## This version's vault
 
@@ -143,7 +147,7 @@ requires a new MAJOR.
 
 ## Error semantics
 
-Mandatory format: `Erro: <o quê aconteceu> — Solução: <o que fazer a seguir>`.
+Mandatory format: `Error: <what happened> — Fix: <what to do next>`.
 Gate exit codes: `0` pass · `1` blocked (fix the cause) · `2` invalid usage ·
 `3` missing tool · `4` not a git repository.
 

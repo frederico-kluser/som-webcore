@@ -1,0 +1,431 @@
+{
+ "summary": {
+  "Acer Windows / Chrome 158 (RTX 4070)": {
+   "som": {
+    "p50": 38.44999998807907,
+    "p95": 67.22500004470348,
+    "mean": 33.33700000226498,
+    "first_p50": 38.5,
+    "first_p95": 69.34999996423721,
+    "create": [
+     {
+      "schema": "en-support",
+      "ms": 6041
+     },
+     {
+      "schema": "en-hotel",
+      "ms": 11
+     },
+     {
+      "schema": "en-command",
+      "ms": 7.5
+     },
+     {
+      "schema": "en-draft",
+      "ms": 7.600000023841858
+     },
+     {
+      "schema": "en-field",
+      "ms": 11.300000011920929
+     },
+     {
+      "schema": "en-review",
+      "ms": 11
+     },
+     {
+      "schema": "en-moderation",
+      "ms": 9.399999976158142
+     },
+     {
+      "schema": "pt-atendimento",
+      "ms": 8.800000011920929
+     },
+     {
+      "schema": "pt-imoveis",
+      "ms": 7.899999976158142
+     },
+     {
+      "schema": "pt-encaminhamento",
+      "ms": 8.100000023841858
+     },
+     {
+      "schema": "pt-moderacao",
+      "ms": 7.099999964237213
+     },
+     {
+      "schema": "pt-avaliacao",
+      "ms": 10.600000023841858
+     },
+     {
+      "schema": "pt-formulario",
+      "ms": 8.399999976158142
+     }
+    ],
+    "first": 9046.300000011921,
+    "n": 100
+   },
+   "kit": {
+    "p50": 80.91500002145767,
+    "p95": 86.53050004839898,
+    "mean": 65.64330000460149,
+    "first_p50": 79.34249997138977,
+    "first_p95": 84.98000000417233,
+    "create": 6288.290000021458,
+    "first": 21706.444999992847,
+    "n": 100
+   }
+  },
+  "Mac mini / Chrome 158 (M1, Metal)": {
+   "som": {
+    "p50": 118,
+    "p95": 438.8199999332428,
+    "mean": 119.90100000023841,
+    "first_p50": 114.60000002384186,
+    "first_p95": 366.7000000178814,
+    "create": [
+     {
+      "schema": "en-support",
+      "ms": 6226.600000023842
+     },
+     {
+      "schema": "en-hotel",
+      "ms": 4.5
+     },
+     {
+      "schema": "en-command",
+      "ms": 2.899999976158142
+     },
+     {
+      "schema": "en-draft",
+      "ms": 2.399999976158142
+     },
+     {
+      "schema": "en-field",
+      "ms": 4.299999952316284
+     },
+     {
+      "schema": "en-review",
+      "ms": 5.400000095367432
+     },
+     {
+      "schema": "en-moderation",
+      "ms": 2.5
+     },
+     {
+      "schema": "pt-atendimento",
+      "ms": 2.399999976158142
+     },
+     {
+      "schema": "pt-imoveis",
+      "ms": 4.399999976158142
+     },
+     {
+      "schema": "pt-encaminhamento",
+      "ms": 5.700000047683716
+     },
+     {
+      "schema": "pt-moderacao",
+      "ms": 2.5
+     },
+     {
+      "schema": "pt-avaliacao",
+      "ms": 3
+     },
+     {
+      "schema": "pt-formulario",
+      "ms": 2.6999999284744263
+     }
+    ],
+    "first": 8159.399999976158,
+    "n": 100
+   },
+   "kit": {
+    "p50": 789.7075000405312,
+    "p95": 797.7550000011921,
+    "mean": 623.4975500059128,
+    "first_p50": 786.5224999785423,
+    "first_p95": 796.7175000011921,
+    "create": 5308.384999990463,
+    "first": 25163.09000003338,
+    "n": 100
+   }
+  },
+  "Mac mini / Safari 27.2 (M1, WebGPU)": {
+   "som": {
+    "p50": 199,
+    "p95": 757,
+    "mean": 207.22,
+    "first_p50": 198.5,
+    "first_p95": 636.25,
+    "create": [
+     {
+      "schema": "en-support",
+      "ms": 3388
+     },
+     {
+      "schema": "en-hotel",
+      "ms": 7
+     },
+     {
+      "schema": "en-command",
+      "ms": 6
+     },
+     {
+      "schema": "en-draft",
+      "ms": 6
+     },
+     {
+      "schema": "en-field",
+      "ms": 6
+     },
+     {
+      "schema": "en-review",
+      "ms": 6
+     },
+     {
+      "schema": "en-moderation",
+      "ms": 5
+     },
+     {
+      "schema": "pt-atendimento",
+      "ms": 6
+     },
+     {
+      "schema": "pt-imoveis",
+      "ms": 6
+     },
+     {
+      "schema": "pt-encaminhamento",
+      "ms": 6
+     },
+     {
+      "schema": "pt-moderacao",
+      "ms": 6
+     },
+     {
+      "schema": "pt-avaliacao",
+      "ms": 7
+     },
+     {
+      "schema": "pt-formulario",
+      "ms": 5
+     }
+    ],
+    "first": 3858,
+    "n": 100
+   },
+   "kit": {
+    "p50": 387,
+    "p95": 392.05,
+    "mean": 306.39,
+    "first_p50": 387,
+    "first_p95": 438.75,
+    "create": 4398,
+    "first": 6479,
+    "n": 100
+   }
+  },
+  "Acer / Android emulator Chromium 160 (host RTX 4070, Vulkan)": {
+   "som": {
+    "p50": 45.39999999990687,
+    "p95": 91.33000000003958,
+    "mean": 42.11999999999069,
+    "first_p50": 45.5,
+    "first_p95": 93.29999999993015,
+    "create": [
+     {
+      "schema": "en-support",
+      "ms": 23528.300000000047
+     },
+     {
+      "schema": "en-hotel",
+      "ms": 1039.6999999999534
+     },
+     {
+      "schema": "en-command",
+      "ms": 175.4000000001397
+     },
+     {
+      "schema": "en-draft",
+      "ms": 153.80000000004657
+     },
+     {
+      "schema": "en-field",
+      "ms": 119.89999999990687
+     },
+     {
+      "schema": "en-review",
+      "ms": 21.800000000046566
+     },
+     {
+      "schema": "en-moderation",
+      "ms": 32.300000000046566
+     },
+     {
+      "schema": "pt-atendimento",
+      "ms": 36.299999999813735
+     },
+     {
+      "schema": "pt-imoveis",
+      "ms": 56.60000000009313
+     },
+     {
+      "schema": "pt-encaminhamento",
+      "ms": 44
+     },
+     {
+      "schema": "pt-moderacao",
+      "ms": 58.39999999990687
+     },
+     {
+      "schema": "pt-avaliacao",
+      "ms": 49.200000000186265
+     },
+     {
+      "schema": "pt-formulario",
+      "ms": 41.0999999998603
+     }
+    ],
+    "first": 26975.5,
+    "n": 100
+   },
+   "kit": {
+    "p50": 93.33750000002328,
+    "p95": 140.032500000007,
+    "mean": 85.19369999999414,
+    "first_p50": 93.81750000000466,
+    "first_p95": 135.3612500000745,
+    "create": 32503.14500000002,
+    "first": 57479.89999999991,
+    "n": 100
+   }
+  }
+ },
+ "quality": {
+  "Acer Windows / Chrome 158 (RTX 4070)": {
+   "n": 156,
+   "label_agreement": 0.9872,
+   "prob_mae": 0.0739
+  },
+  "Mac mini / Chrome 158 (M1, Metal)": {
+   "n": 156,
+   "label_agreement": 0.9872,
+   "prob_mae": 0.0739
+  },
+  "Mac mini / Safari 27.2 (M1, WebGPU)": {
+   "n": 156,
+   "label_agreement": 0.9872,
+   "prob_mae": 0.0739
+  },
+  "Acer / Android emulator Chromium 160 (host RTX 4070, Vulkan)": {
+   "n": 156,
+   "label_agreement": 0.9872,
+   "prob_mae": 0.0739
+  }
+ },
+ "memory": {
+  "acer": {
+   "gpuLiveBytesMax": 269533056,
+   "rssPeaks": {
+    "browser": 180809728,
+    "crashpad-handler": 10166272,
+    "gpu": 333725696,
+    "utility:NetworkService": 43249664,
+    "utility:StorageService": 18268160,
+    "renderer": 826134528,
+    "other:other": 63115264,
+    "other:\"C:\\Program-Files-(x86)\\Google\\GoogleUpd": 34377728,
+    "crashpad": 31244288
+   },
+   "footprintPeaks": {},
+   "gpuDedicated": {
+    "browser": 0,
+    "crashpad-handler": 0,
+    "gpu": 631222272,
+    "utility:NetworkService": 0,
+    "utility:StorageService": 0,
+    "renderer": 0,
+    "other:other": 0,
+    "other:\"C:\\Program-Files-(x86)\\Google\\GoogleUpd": 0,
+    "crashpad": 0
+   }
+  },
+  "acer_kit": {
+   "gpuLiveBytesMax": 0,
+   "rssPeaks": {
+    "browser": 169205760,
+    "crashpad-handler": 10170368,
+    "gpu": 1061134336,
+    "utility:NetworkService": 42749952,
+    "utility:StorageService": 17965056,
+    "renderer": 1767108608,
+    "other:other": 47828992,
+    "other:\"C:\\Program-Files-(x86)\\Google\\GoogleUpd": 35426304,
+    "crashpad": 31281152
+   },
+   "footprintPeaks": {},
+   "gpuDedicated": {
+    "browser": 0,
+    "crashpad-handler": 0,
+    "gpu": 696901632,
+    "utility:NetworkService": 0,
+    "utility:StorageService": 0,
+    "renderer": 0,
+    "other:other": 0,
+    "other:\"C:\\Program-Files-(x86)\\Google\\GoogleUpd": 0,
+    "crashpad": 0
+   }
+  },
+  "mac": {
+   "gpuLiveBytesMax": 269533056,
+   "rssPeaks": {
+    "browser": 265650176,
+    "gpu": 156286976,
+    "utility:NetworkService": 72826880,
+    "utility:StorageService": 39944192,
+    "utility:MacNotificationProvider": 52166656,
+    "renderer": 1238990848,
+    "other:(Google-Chrome-He)": 81510400,
+    "utility:Unzipper": 36716544,
+    "other:GoogleUpdater": 25739264,
+    "other:(GoogleUpdater)": 12615680,
+    "other:<defunct>": 0
+   },
+   "footprintPeaks": {
+    "browser": 94734304,
+    "gpu": 352830688,
+    "renderer": 357763160
+   },
+   "gpuDedicated": null
+  },
+  "mac_kit": {
+   "gpuLiveBytesMax": 0,
+   "rssPeaks": {
+    "browser": 280313856,
+    "gpu": 548962304,
+    "utility:NetworkService": 74465280,
+    "utility:StorageService": 40796160,
+    "renderer": 2793029632,
+    "other:(Google-Chrome-He)": 39911424,
+    "utility:Unzipper": 38666240,
+    "other:GoogleUpdater": 25739264,
+    "other:<defunct>": 0,
+    "utility:OnDeviceModelService": 99041280
+   },
+   "footprintPeaks": {
+    "browser": 100959984,
+    "gpu": 1003308640,
+    "renderer": 1644465080
+   },
+   "gpuDedicated": null
+  },
+  "android": {
+   "pssPeakMiB": 698.5,
+   "pssMedianMiB": 614.6
+  },
+  "android_kit": {
+   "pssPeakMiB": 1614.9,
+   "pssMedianMiB": 1465.6
+  }
+ }
+}

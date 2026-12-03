@@ -136,8 +136,8 @@ The prompt script was run with `python3` (in a temporary file, because there was
 heredoc), over the revised data. Output:
 
 ```text
-ptbr 311 itens, todos os gold válidos
-en 311 itens, todos os gold válidos
+ptbr 311 items, all golds valid
+en 311 items, all golds valid
 ```
 
 ### Tests
@@ -160,9 +160,9 @@ language, and the changed-text test discounts the already existing ambiguous one
 `tools/eval-*/results/` from the answers already recorded, without running the model:
 
 ```text
-laya-multilingual (inglês): 310 decisões medidas de 311 (311 com gabarito revisto, 1 ambíguas)
-laya-multilingual (pt-BR): 310 decisões medidas de 311 (311 com gabarito revisto, 1 ambíguas)
-laya-en (pt-BR): 310 decisões medidas de 311 (311 com gabarito revisto, 1 ambíguas)
+laya-multilingual (English): 310 decisions measured out of 311 (311 with a reviewed ground truth, 1 ambiguous)
+laya-multilingual (pt-BR): 310 decisions measured out of 311 (311 with a reviewed ground truth, 1 ambiguous)
+laya-en (pt-BR): 310 decisions measured out of 311 (311 with a reviewed ground truth, 1 ambiguous)
 ```
 
 `python3 tools/eval/review_check.py --metrics` confirms the same numbers and the validity of the golds.

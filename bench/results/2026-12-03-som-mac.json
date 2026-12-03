@@ -1,0 +1,6307 @@
+{
+  "kind": "som-bench-report",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-03T06:27:16.085Z",
+  "page": "http://localhost:8481/harness/?engine=core-som&model=laya-multilingual&preference=capability&languages=pt,en&warm=100&warmup=3&sessions=5&sessionDecisions=2&frames=0&name=2026-12-03-som-mac",
+  "config": {
+    "engine": "core-som",
+    "model": "laya-multilingual",
+    "variant": null,
+    "threads": 1,
+    "optimization": null,
+    "preference": "capability",
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "schemas": null,
+    "warmup": 3,
+    "warm": 100,
+    "sessions": 5,
+    "sessionDecisions": 2,
+    "rounds": 1,
+    "round": 1,
+    "frames": false,
+    "profile": null,
+    "band": null,
+    "snapshotEvery": 0,
+    "sessionTimeoutMs": 120000
+  },
+  "status": "ok",
+  "failures": [],
+  "timings": {
+    "createMs": [
+      {
+        "schema": "en-support",
+        "ms": 6226.600000023842
+      },
+      {
+        "schema": "en-hotel",
+        "ms": 4.5
+      },
+      {
+        "schema": "en-command",
+        "ms": 2.899999976158142
+      },
+      {
+        "schema": "en-draft",
+        "ms": 2.399999976158142
+      },
+      {
+        "schema": "en-field",
+        "ms": 4.299999952316284
+      },
+      {
+        "schema": "en-review",
+        "ms": 5.400000095367432
+      },
+      {
+        "schema": "en-moderation",
+        "ms": 2.5
+      },
+      {
+        "schema": "pt-atendimento",
+        "ms": 2.399999976158142
+      },
+      {
+        "schema": "pt-imoveis",
+        "ms": 4.399999976158142
+      },
+      {
+        "schema": "pt-encaminhamento",
+        "ms": 5.700000047683716
+      },
+      {
+        "schema": "pt-moderacao",
+        "ms": 2.5
+      },
+      {
+        "schema": "pt-avaliacao",
+        "ms": 3
+      },
+      {
+        "schema": "pt-formulario",
+        "ms": 2.6999999284744263
+      }
+    ],
+    "gestureAtMs": 1732.6000000238419,
+    "firstDecisionMs": 8159.399999976158
+  },
+  "latency": {
+    "firstPass": {
+      "n": 66,
+      "p50": 114.60000002384186,
+      "p95": 366.7000000178814,
+      "p99": 467.4099999845027,
+      "mean": 120.14393939213319,
+      "min": 48.799999952316284,
+      "max": 479.5
+    },
+    "warm": {
+      "n": 100,
+      "p50": 118,
+      "p95": 438.8199999332428,
+      "p99": 459.92600004792223,
+      "mean": 119.90100000023841,
+      "min": 48.39999997615814,
+      "max": 482.3000000715256,
+      "samplesMs": [
+        134.10000002384186,
+        129,
+        129.20000004768372,
+        128.29999995231628,
+        130.30000007152557,
+        456.59999990463257,
+        128.30000007152557,
+        128.39999997615814,
+        129,
+        130.5,
+        128.79999995231628,
+        49.700000047683716,
+        50,
+        50.299999952316284,
+        49.700000047683716,
+        50.39999997615814,
+        96.89999997615814,
+        147.60000002384186,
+        144.79999995231628,
+        144,
+        99.40000009536743,
+        50.59999990463257,
+        51,
+        52.60000002384186,
+        52.39999997615814,
+        132.20000004768372,
+        132.80000007152557,
+        135.19999992847443,
+        134.30000007152557,
+        438.6999999284744,
+        66.20000004768372,
+        65.69999992847443,
+        66.60000002384186,
+        67.39999997615814,
+        118.60000002384186,
+        117.39999997615814,
+        115,
+        113.5,
+        114,
+        452.5,
+        129,
+        129.09999990463257,
+        129.80000007152557,
+        130.19999992847443,
+        128.89999997615814,
+        50.60000002384186,
+        50.800000071525574,
+        51.299999952316284,
+        50.60000002384186,
+        50.39999997615814,
+        97.10000002384186,
+        98,
+        96.59999990463257,
+        97.70000004768372,
+        97.20000004768372,
+        130.39999997615814,
+        130.60000002384186,
+        133,
+        116.59999990463257,
+        135,
+        482.3000000715256,
+        49.699999928474426,
+        48.39999997615814,
+        49.40000009536743,
+        48.5,
+        49.60000002384186,
+        129.5,
+        133.10000002384186,
+        132.20000004768372,
+        133.5,
+        130.29999995231628,
+        459.7000000476837,
+        130.19999992847443,
+        131.70000004768372,
+        131.79999995231628,
+        130,
+        129.29999995231628,
+        49.800000071525574,
+        49.699999928474426,
+        49.800000071525574,
+        50,
+        52.60000002384186,
+        97.20000004768372,
+        149.59999990463257,
+        149.60000002384186,
+        146.89999997615814,
+        100.89999997615814,
+        53.800000071525574,
+        52.299999952316284,
+        52.200000047683716,
+        52.200000047683716,
+        133.79999995231628,
+        130.70000004768372,
+        134.5,
+        134.89999997615814,
+        441.10000002384186,
+        65.19999992847443,
+        65.80000007152557,
+        68.89999997615814,
+        64.5
+      ]
+    }
+  },
+  "frames": null,
+  "memory": [
+    {
+      "label": "start",
+      "t": 131.30000007152557,
+      "jsHeapUsed": 1586179,
+      "gpuLiveBytes": 0,
+      "buffersCreated": null,
+      "bindGroupsCreated": null
+    },
+    {
+      "label": "after-create",
+      "t": 8002.300000071526,
+      "jsHeapUsed": 1657494,
+      "gpuLiveBytes": 269533056,
+      "buffersCreated": 21,
+      "bindGroupsCreated": 217
+    },
+    {
+      "label": "after-warm",
+      "t": 28427.899999976158,
+      "jsHeapUsed": 2286863,
+      "gpuLiveBytes": 269533056,
+      "buffersCreated": 21,
+      "bindGroupsCreated": 217
+    },
+    {
+      "label": "end",
+      "t": 35758.60000002384,
+      "jsHeapUsed": 2373732,
+      "gpuLiveBytes": 0,
+      "buffersCreated": null,
+      "bindGroupsCreated": null
+    }
+  ],
+  "sessions": {
+    "attempted": 5,
+    "completed": 5,
+    "firstFailure": null,
+    "msPerSession": {
+      "n": 5,
+      "p50": 1423.7999999523163,
+      "p95": 1571.2400000572204,
+      "p99": 1589.6880000686645,
+      "mean": 1465.7000000238418,
+      "min": 1413.3000000715256,
+      "max": 1594.3000000715256
+    }
+  },
+  "answers": [
+    {
+      "item": "en-01",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 157,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.9333462715148926,
+          "id": "wants_refund",
+          "label": "true",
+          "probabilities": {
+            "true": 0.9333462715148926,
+            "false": 0.06665375828742981
+          }
+        },
+        "topic": {
+          "confidence": 0.9999992251396179,
+          "id": "topic",
+          "label": "billing",
+          "probabilities": {
+            "billing": 0.9999992251396179,
+            "delivery": 7.58235216835601e-7,
+            "account": 9.861125249699398e-9,
+            "other": 3.1343322604016066e-8
+          }
+        },
+        "urgency": {
+          "confidence": 0.258145809173584,
+          "id": "urgency",
+          "label": "2",
+          "probabilities": {
+            "1": 0.1911194622516632,
+            "2": 0.258145809173584,
+            "3": 0.17199578881263733,
+            "4": 0.16851843893527985,
+            "5": 0.21022050082683563
+          },
+          "score": 1.9485746622085571
+        }
+      }
+    },
+    {
+      "item": "en-02",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 130.10000002384186,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.999634325504303,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.00036568212090060115,
+            "false": 0.999634325504303
+          }
+        },
+        "topic": {
+          "confidence": 0.9999957084655762,
+          "id": "topic",
+          "label": "delivery",
+          "probabilities": {
+            "billing": 0.000001369997107758536,
+            "delivery": 0.9999957084655762,
+            "account": 0.000001455869096389506,
+            "other": 0.000001454175503567967
+          }
+        },
+        "urgency": {
+          "confidence": 0.22092166543006897,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.22092166543006897,
+            "2": 0.19752542674541473,
+            "3": 0.19307805597782135,
+            "4": 0.19957028329372406,
+            "5": 0.18890458345413208
+          },
+          "score": 1.9380106925964355
+        }
+      }
+    },
+    {
+      "item": "en-03",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 129.29999995231628,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.9999527931213379,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.000047230347263393924,
+            "false": 0.9999527931213379
+          }
+        },
+        "topic": {
+          "confidence": 0.5412858724594116,
+          "id": "topic",
+          "label": "account",
+          "probabilities": {
+            "billing": 0.0004625616129487753,
+            "delivery": 0.4544743299484253,
+            "account": 0.5412858724594116,
+            "other": 0.0037772429641336203
+          }
+        },
+        "urgency": {
+          "confidence": 0.24949781596660614,
+          "id": "urgency",
+          "label": "2",
+          "probabilities": {
+            "1": 0.19173285365104675,
+            "2": 0.24949781596660614,
+            "3": 0.18667268753051758,
+            "4": 0.1862563043832779,
+            "5": 0.18584032356739044
+          },
+          "score": 1.9249733686447144
+        }
+      }
+    },
+    {
+      "item": "en-04",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 129.10000002384186,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.999759316444397,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.00024066120386123657,
+            "false": 0.999759316444397
+          }
+        },
+        "topic": {
+          "confidence": 0.7142006158828735,
+          "id": "topic",
+          "label": "other",
+          "probabilities": {
+            "billing": 0.017885569483041763,
+            "delivery": 0.24927069246768951,
+            "account": 0.018643146380782127,
+            "other": 0.7142006158828735
+          }
+        },
+        "urgency": {
+          "confidence": 0.5128246545791626,
+          "id": "urgency",
+          "label": "1",
+          "probabilities": {
+            "1": 0.5128246545791626,
+            "2": 0.2920067608356476,
+            "3": 0.05011492222547531,
+            "4": 0.049369826912879944,
+            "5": 0.09568384289741516
+          },
+          "score": 0.9230814576148987
+        }
+      }
+    },
+    {
+      "item": "en-05",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 132.89999997615814,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.982377827167511,
+          "id": "wants_refund",
+          "label": "true",
+          "probabilities": {
+            "true": 0.982377827167511,
+            "false": 0.017622174695134163
+          }
+        },
+        "topic": {
+          "confidence": 0.9421711564064026,
+          "id": "topic",
+          "label": "delivery",
+          "probabilities": {
+            "billing": 0.04784150421619415,
+            "delivery": 0.9421711564064026,
+            "account": 0.00135840626899153,
+            "other": 0.00862894393503666
+          }
+        },
+        "urgency": {
+          "confidence": 0.31446027755737305,
+          "id": "urgency",
+          "label": "2",
+          "probabilities": {
+            "1": 0.22037000954151154,
+            "2": 0.31446027755737305,
+            "3": 0.15462100505828857,
+            "4": 0.15597376227378845,
+            "5": 0.1545749306678772
+          },
+          "score": 1.709923267364502
+        }
+      }
+    },
+    {
+      "item": "en-06",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 460.89999997615814,
+      "result": {
+        "wants_refund": {
+          "confidence": 0.7038741111755371,
+          "id": "wants_refund",
+          "label": "false",
+          "probabilities": {
+            "true": 0.2961259186267853,
+            "false": 0.7038741111755371
+          }
+        },
+        "topic": {
+          "confidence": 0.9995297193527222,
+          "id": "topic",
+          "label": "delivery",
+          "probabilities": {
+            "billing": 0.00037712822086177766,
+            "delivery": 0.9995297193527222,
+            "account": 0.000022084823285695165,
+            "other": 0.00007103989628376439
+          }
+        },
+        "urgency": {
+          "confidence": 0.21012014150619507,
+          "id": "urgency",
+          "label": "4",
+          "probabilities": {
+            "1": 0.19549885392189026,
+            "2": 0.19377584755420685,
+            "3": 0.1955823004245758,
+            "4": 0.21012014150619507,
+            "5": 0.20502284169197083
+          },
+          "score": 2.0353922843933105
+        }
+      }
+    },
+    {
+      "item": "en-07",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 134.69999992847443,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.9017720818519592,
+          "id": "pet_friendly",
+          "label": "true",
+          "probabilities": {
+            "true": 0.9017720818519592,
+            "false": 0.09822791814804077
+          }
+        },
+        "property_type": {
+          "confidence": 0.9343988299369812,
+          "id": "property_type",
+          "label": "hotel",
+          "probabilities": {
+            "hotel": 0.9343988299369812,
+            "rental": 0.006788852624595165,
+            "hostel": 0.012847155332565308,
+            "any": 0.04596514254808426
+          }
+        },
+        "price_tier": {
+          "confidence": 0.7506413459777832,
+          "id": "price_tier",
+          "label": "2",
+          "probabilities": {
+            "1": 0.044711437076330185,
+            "2": 0.7506413459777832,
+            "3": 0.16002146899700165,
+            "4": 0.04462574049830437
+          },
+          "score": 1.204561471939087
+        }
+      }
+    },
+    {
+      "item": "en-08",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 129,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.9616182446479797,
+          "id": "pet_friendly",
+          "label": "false",
+          "probabilities": {
+            "true": 0.038381729274988174,
+            "false": 0.9616182446479797
+          }
+        },
+        "property_type": {
+          "confidence": 0.9198991060256958,
+          "id": "property_type",
+          "label": "hotel",
+          "probabilities": {
+            "hotel": 0.9198991060256958,
+            "rental": 0.010408582165837288,
+            "hostel": 0.015257027931511402,
+            "any": 0.054435279220342636
+          }
+        },
+        "price_tier": {
+          "confidence": 0.4408183991909027,
+          "id": "price_tier",
+          "label": "2",
+          "probabilities": {
+            "1": 0.0145042072981596,
+            "2": 0.4408183991909027,
+            "3": 0.2621053159236908,
+            "4": 0.28257206082344055
+          },
+          "score": 1.812745213508606
+        }
+      }
+    },
+    {
+      "item": "en-09",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 133.40000009536743,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.9965811967849731,
+          "id": "pet_friendly",
+          "label": "false",
+          "probabilities": {
+            "true": 0.0034188302233815193,
+            "false": 0.9965811967849731
+          }
+        },
+        "property_type": {
+          "confidence": 0.5949179530143738,
+          "id": "property_type",
+          "label": "rental",
+          "probabilities": {
+            "hotel": 0.01985263265669346,
+            "rental": 0.5949179530143738,
+            "hostel": 0.33018800616264343,
+            "any": 0.05504140257835388
+          }
+        },
+        "price_tier": {
+          "confidence": 0.6040167808532715,
+          "id": "price_tier",
+          "label": "2",
+          "probabilities": {
+            "1": 0.3184245228767395,
+            "2": 0.6040167808532715,
+            "3": 0.07201556861400604,
+            "4": 0.005543146748095751
+          },
+          "score": 0.7646773457527161
+        }
+      }
+    },
+    {
+      "item": "en-10",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 135.5,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.6156758666038513,
+          "id": "pet_friendly",
+          "label": "false",
+          "probabilities": {
+            "true": 0.38432416319847107,
+            "false": 0.6156758666038513
+          }
+        },
+        "property_type": {
+          "confidence": 0.6510990858078003,
+          "id": "property_type",
+          "label": "rental",
+          "probabilities": {
+            "hotel": 0.037353526800870895,
+            "rental": 0.6510990858078003,
+            "hostel": 0.04580550268292427,
+            "any": 0.26574188470840454
+          }
+        },
+        "price_tier": {
+          "confidence": 0.7980046272277832,
+          "id": "price_tier",
+          "label": "2",
+          "probabilities": {
+            "1": 0.07416576892137527,
+            "2": 0.7980046272277832,
+            "3": 0.09888748824596405,
+            "4": 0.028942149132490158
+          },
+          "score": 1.0826060771942139
+        }
+      }
+    },
+    {
+      "item": "en-11",
+      "lang": "en",
+      "schema": "en-hotel",
+      "status": "ok",
+      "ms": 131.20000004768372,
+      "result": {
+        "pet_friendly": {
+          "confidence": 0.9982308149337769,
+          "id": "pet_friendly",
+          "label": "false",
+          "probabilities": {
+            "true": 0.0017692034598439932,
+            "false": 0.9982308149337769
+          }
+        },
+        "property_type": {
+          "confidence": 0.9811720252037048,
+          "id": "property_type",
+          "label": "hotel",
+          "probabilities": {
+            "hotel": 0.9811720252037048,
+            "rental": 0.002349523128941655,
+            "hostel": 0.00838860310614109,
+            "any": 0.00808985810726881
+          }
+        },
+        "price_tier": {
+          "confidence": 0.8547895550727844,
+          "id": "price_tier",
+          "label": "2",
+          "probabilities": {
+            "1": 0.07828526943922043,
+            "2": 0.8547895550727844,
+            "3": 0.053391970694065094,
+            "4": 0.013533229939639568
+          },
+          "score": 1.0021731853485107
+        }
+      }
+    },
+    {
+      "item": "en-12",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 50.60000002384186,
+      "result": {
+        "command": {
+          "confidence": 0.6298266053199768,
+          "id": "command",
+          "label": "share_link",
+          "probabilities": {
+            "export_pdf": 0.03988208994269371,
+            "share_link": 0.6298266053199768,
+            "archive_doc": 0.10090325772762299,
+            "rename_doc": 0.014334054663777351,
+            "print_doc": 0.17137207090854645,
+            "undo_change": 0.04368194565176964
+          }
+        }
+      }
+    },
+    {
+      "item": "en-13",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 50.299999952316284,
+      "result": {
+        "command": {
+          "confidence": 0.9920147061347961,
+          "id": "command",
+          "label": "export_pdf",
+          "probabilities": {
+            "export_pdf": 0.9920147061347961,
+            "share_link": 0.0007821795879863203,
+            "archive_doc": 0.0032137343659996986,
+            "rename_doc": 0.0006342812557704747,
+            "print_doc": 0.002586010145023465,
+            "undo_change": 0.0007690988713875413
+          }
+        }
+      }
+    },
+    {
+      "item": "en-14",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 50.200000047683716,
+      "result": {
+        "command": {
+          "confidence": 0.9894556999206543,
+          "id": "command",
+          "label": "undo_change",
+          "probabilities": {
+            "export_pdf": 0.0017115105874836445,
+            "share_link": 0.0009057461284101009,
+            "archive_doc": 0.004689158871769905,
+            "rename_doc": 0.0009228954440914094,
+            "print_doc": 0.0023149875923991203,
+            "undo_change": 0.9894556999206543
+          }
+        }
+      }
+    },
+    {
+      "item": "en-15",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 50.59999990463257,
+      "result": {
+        "command": {
+          "confidence": 0.4533211588859558,
+          "id": "command",
+          "label": "archive_doc",
+          "probabilities": {
+            "export_pdf": 0.026948895305395126,
+            "share_link": 0.016494696959853172,
+            "archive_doc": 0.4533211588859558,
+            "rename_doc": 0.05348091572523117,
+            "print_doc": 0.36477231979370117,
+            "undo_change": 0.0849820151925087
+          }
+        }
+      }
+    },
+    {
+      "item": "en-16",
+      "lang": "en",
+      "schema": "en-command",
+      "status": "ok",
+      "ms": 51,
+      "result": {
+        "command": {
+          "confidence": 0.8978222012519836,
+          "id": "command",
+          "label": "undo_change",
+          "probabilities": {
+            "export_pdf": 0.007316506002098322,
+            "share_link": 0.004022024106234312,
+            "archive_doc": 0.07226627320051193,
+            "rename_doc": 0.0057526989839971066,
+            "print_doc": 0.012820317409932613,
+            "undo_change": 0.8978222012519836
+          }
+        }
+      }
+    },
+    {
+      "item": "en-17",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 97.10000002384186,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.9998675584793091,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.00013242309796623886,
+            "false": 0.9998675584793091
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.9999303221702576,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.00006968369416426867,
+            "false": 0.9999303221702576
+          }
+        },
+        "clarity": {
+          "confidence": 0.4269522428512573,
+          "id": "clarity",
+          "label": "fair",
+          "probabilities": {
+            "poor": 0.39146798849105835,
+            "fair": 0.4269522428512573,
+            "good": 0.15273024141788483,
+            "excellent": 0.028849514201283455
+          },
+          "score": 0.8189612627029419
+        }
+      }
+    },
+    {
+      "item": "en-18",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 148.80000007152557,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.9975727200508118,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.002427303232252598,
+            "false": 0.9975727200508118
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.9997062087059021,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.0002937760727945715,
+            "false": 0.9997062087059021
+          }
+        },
+        "clarity": {
+          "confidence": 0.5047290921211243,
+          "id": "clarity",
+          "label": "fair",
+          "probabilities": {
+            "poor": 0.3585370182991028,
+            "fair": 0.5047290921211243,
+            "good": 0.09047837555408478,
+            "excellent": 0.046255506575107574
+          },
+          "score": 0.8244524002075195
+        }
+      }
+    },
+    {
+      "item": "en-19",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 147.39999997615814,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.9999864101409912,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.000013598366422229446,
+            "false": 0.9999864101409912
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.9558255076408386,
+          "id": "contains_pii",
+          "label": "true",
+          "probabilities": {
+            "true": 0.9558255076408386,
+            "false": 0.044174522161483765
+          }
+        },
+        "clarity": {
+          "confidence": 0.37516576051712036,
+          "id": "clarity",
+          "label": "fair",
+          "probabilities": {
+            "poor": 0.19169268012046814,
+            "fair": 0.37516576051712036,
+            "good": 0.28790542483329773,
+            "excellent": 0.14523614943027496
+          },
+          "score": 1.3866850137710571
+        }
+      }
+    },
+    {
+      "item": "en-20",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 149.39999997615814,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.9957042336463928,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.004295783583074808,
+            "false": 0.9957042336463928
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.9954196214675903,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.004580390173941851,
+            "false": 0.9954196214675903
+          }
+        },
+        "clarity": {
+          "confidence": 0.7384338974952698,
+          "id": "clarity",
+          "label": "poor",
+          "probabilities": {
+            "poor": 0.7384338974952698,
+            "fair": 0.18242670595645905,
+            "good": 0.06333354860544205,
+            "excellent": 0.015805846080183983
+          },
+          "score": 0.35651132464408875
+        }
+      }
+    },
+    {
+      "item": "en-21",
+      "lang": "en",
+      "schema": "en-draft",
+      "status": "ok",
+      "ms": 102.60000002384186,
+      "result": {
+        "has_repro_steps": {
+          "confidence": 0.9994160532951355,
+          "id": "has_repro_steps",
+          "label": "false",
+          "probabilities": {
+            "true": 0.000583958812057972,
+            "false": 0.9994160532951355
+          }
+        },
+        "contains_pii": {
+          "confidence": 0.999193549156189,
+          "id": "contains_pii",
+          "label": "false",
+          "probabilities": {
+            "true": 0.0008064627763815224,
+            "false": 0.999193549156189
+          }
+        },
+        "clarity": {
+          "confidence": 0.43520236015319824,
+          "id": "clarity",
+          "label": "fair",
+          "probabilities": {
+            "poor": 0.051765717566013336,
+            "fair": 0.43520236015319824,
+            "good": 0.40626052021980286,
+            "excellent": 0.10677140206098557
+          },
+          "score": 1.5680376291275024
+        }
+      }
+    },
+    {
+      "item": "en-22",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 53.299999952316284,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.934901773929596,
+          "id": "field_purpose",
+          "label": "one_time_code",
+          "probabilities": {
+            "account": 0.0011166388867422938,
+            "sign_in": 0.0021240010391920805,
+            "sign_up": 0.0010885460069403052,
+            "one_time_code": 0.934901773929596,
+            "other": 0.06076905131340027
+          }
+        }
+      }
+    },
+    {
+      "item": "en-23",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 50.200000047683716,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.9951282739639282,
+          "id": "field_purpose",
+          "label": "account",
+          "probabilities": {
+            "account": 0.9951282739639282,
+            "sign_in": 0.00010315136751160026,
+            "sign_up": 0.00010466740786796436,
+            "one_time_code": 0.00010390726674813777,
+            "other": 0.004560012836009264
+          }
+        }
+      }
+    },
+    {
+      "item": "en-24",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 49.90000009536743,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.7323522567749023,
+          "id": "field_purpose",
+          "label": "other",
+          "probabilities": {
+            "account": 0.004060402978211641,
+            "sign_in": 0.16058315336704254,
+            "sign_up": 0.09801159054040909,
+            "one_time_code": 0.004992580972611904,
+            "other": 0.7323522567749023
+          }
+        }
+      }
+    },
+    {
+      "item": "en-25",
+      "lang": "en",
+      "schema": "en-field",
+      "status": "ok",
+      "ms": 50.39999997615814,
+      "result": {
+        "field_purpose": {
+          "confidence": 0.9854450821876526,
+          "id": "field_purpose",
+          "label": "other",
+          "probabilities": {
+            "account": 0.005758412182331085,
+            "sign_in": 0.003439015708863735,
+            "sign_up": 0.0028860217425972223,
+            "one_time_code": 0.002471497980877757,
+            "other": 0.9854450821876526
+          }
+        }
+      }
+    },
+    {
+      "item": "en-26",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 133.59999990463257,
+      "result": {
+        "sentiment": {
+          "confidence": 0.9321489930152893,
+          "id": "sentiment",
+          "label": "positive",
+          "probabilities": {
+            "negative": 0.00010167151049245149,
+            "neutral": 0.06774931401014328,
+            "positive": 0.9321489930152893
+          }
+        },
+        "aspect": {
+          "confidence": 0.7066025137901306,
+          "id": "aspect",
+          "label": "durability",
+          "probabilities": {
+            "price": 0.12893715500831604,
+            "quality": 0.04036872461438179,
+            "delivery": 0.09361792355775833,
+            "support": 0.016884364187717438,
+            "design": 0.003653142135590315,
+            "durability": 0.7066025137901306,
+            "ease_of_use": 0.006966635584831238,
+            "other": 0.0029695231933146715
+          }
+        },
+        "rating": {
+          "confidence": 0.3452163338661194,
+          "id": "rating",
+          "label": "2",
+          "probabilities": {
+            "1": 0.2691611349582672,
+            "2": 0.3452163338661194,
+            "3": 0.1386742889881134,
+            "4": 0.10851021856069565,
+            "5": 0.13843803107738495
+          },
+          "score": 1.5018476247787476
+        }
+      }
+    },
+    {
+      "item": "en-27",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 130.60000002384186,
+      "result": {
+        "sentiment": {
+          "confidence": 0.9999387264251709,
+          "id": "sentiment",
+          "label": "negative",
+          "probabilities": {
+            "negative": 0.9999387264251709,
+            "neutral": 0.000030869086913298815,
+            "positive": 0.00003041996569663752
+          }
+        },
+        "aspect": {
+          "confidence": 0.6430201530456543,
+          "id": "aspect",
+          "label": "durability",
+          "probabilities": {
+            "price": 0.008306239731609821,
+            "quality": 0.005589470732957125,
+            "delivery": 0.09209821373224258,
+            "support": 0.19644354283809662,
+            "design": 0.0030705134849995375,
+            "durability": 0.6430201530456543,
+            "ease_of_use": 0.018386002629995346,
+            "other": 0.03308586776256561
+          }
+        },
+        "rating": {
+          "confidence": 0.22428670525550842,
+          "id": "rating",
+          "label": "1",
+          "probabilities": {
+            "1": 0.22428670525550842,
+            "2": 0.19190479815006256,
+            "3": 0.1926814317703247,
+            "4": 0.19819004833698273,
+            "5": 0.19293701648712158
+          },
+          "score": 1.9435858726501465
+        }
+      }
+    },
+    {
+      "item": "en-28",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 134,
+      "result": {
+        "sentiment": {
+          "confidence": 0.970384418964386,
+          "id": "sentiment",
+          "label": "neutral",
+          "probabilities": {
+            "negative": 0.0014418256469070911,
+            "neutral": 0.970384418964386,
+            "positive": 0.02817377634346485
+          }
+        },
+        "aspect": {
+          "confidence": 0.4582747519016266,
+          "id": "aspect",
+          "label": "durability",
+          "probabilities": {
+            "price": 0.16714651882648468,
+            "quality": 0.024644717574119568,
+            "delivery": 0.2865970730781555,
+            "support": 0.021713823080062866,
+            "design": 0.01913532055914402,
+            "durability": 0.4582747519016266,
+            "ease_of_use": 0.009712859988212585,
+            "other": 0.012774951756000519
+          }
+        },
+        "rating": {
+          "confidence": 0.5694266557693481,
+          "id": "rating",
+          "label": "1",
+          "probabilities": {
+            "1": 0.5694266557693481,
+            "2": 0.3529508411884308,
+            "3": 0.0206901915371418,
+            "4": 0.01978498511016369,
+            "5": 0.03714730590581894
+          },
+          "score": 0.6022754311561584
+        }
+      }
+    },
+    {
+      "item": "en-29",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 130.5,
+      "result": {
+        "sentiment": {
+          "confidence": 0.9356337189674377,
+          "id": "sentiment",
+          "label": "positive",
+          "probabilities": {
+            "negative": 0.0002460962859913707,
+            "neutral": 0.06412015855312347,
+            "positive": 0.9356337189674377
+          }
+        },
+        "aspect": {
+          "confidence": 0.9998317360877991,
+          "id": "aspect",
+          "label": "ease_of_use",
+          "probabilities": {
+            "price": 0.000011204424481547903,
+            "quality": 0.000016319008864229545,
+            "delivery": 0.000013099411262373906,
+            "support": 0.000043026291677961126,
+            "design": 0.000012015269021503627,
+            "durability": 0.00005204862100072205,
+            "ease_of_use": 0.9998317360877991,
+            "other": 0.000020571183995343745
+          }
+        },
+        "rating": {
+          "confidence": 0.3861111104488373,
+          "id": "rating",
+          "label": "1",
+          "probabilities": {
+            "1": 0.3861111104488373,
+            "2": 0.29608723521232605,
+            "3": 0.11993223428726196,
+            "4": 0.10770022869110107,
+            "5": 0.09016919881105423
+          },
+          "score": 1.2197291851043701
+        }
+      }
+    },
+    {
+      "item": "en-30",
+      "lang": "en",
+      "schema": "en-review",
+      "status": "ok",
+      "ms": 436.60000002384186,
+      "result": {
+        "sentiment": {
+          "confidence": 0.9914453029632568,
+          "id": "sentiment",
+          "label": "negative",
+          "probabilities": {
+            "negative": 0.9914453029632568,
+            "neutral": 0.008329374715685844,
+            "positive": 0.00022535100288223475
+          }
+        },
+        "aspect": {
+          "confidence": 0.7017025947570801,
+          "id": "aspect",
+          "label": "delivery",
+          "probabilities": {
+            "price": 0.07184599339962006,
+            "quality": 0.029392482712864876,
+            "delivery": 0.7017025947570801,
+            "support": 0.006723031867295504,
+            "design": 0.007238542661070824,
+            "durability": 0.14741723239421844,
+            "ease_of_use": 0.02933395467698574,
+            "other": 0.006346153561025858
+          }
+        },
+        "rating": {
+          "confidence": 0.37626785039901733,
+          "id": "rating",
+          "label": "2",
+          "probabilities": {
+            "1": 0.19499318301677704,
+            "2": 0.37626785039901733,
+            "3": 0.16118749976158142,
+            "4": 0.1355331838130951,
+            "5": 0.1320182830095291
+          },
+          "score": 1.6333155632019043
+        }
+      }
+    },
+    {
+      "item": "en-31",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 65.79999995231628,
+      "result": {
+        "action": {
+          "confidence": 0.8295894265174866,
+          "id": "action",
+          "label": "allow",
+          "probabilities": {
+            "allow": 0.8295894265174866,
+            "review": 0.17041057348251343
+          }
+        },
+        "is_spam": {
+          "confidence": 0.9997591376304626,
+          "id": "is_spam",
+          "label": "false",
+          "probabilities": {
+            "true": 0.00024085298355203122,
+            "false": 0.9997591376304626
+          }
+        }
+      }
+    },
+    {
+      "item": "en-32",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 66.5,
+      "result": {
+        "action": {
+          "confidence": 0.9932531118392944,
+          "id": "action",
+          "label": "allow",
+          "probabilities": {
+            "allow": 0.9932531118392944,
+            "review": 0.006746912375092506
+          }
+        },
+        "is_spam": {
+          "confidence": 1,
+          "id": "is_spam",
+          "label": "true",
+          "probabilities": {
+            "true": 1,
+            "false": 8.760515641907662e-13
+          }
+        }
+      }
+    },
+    {
+      "item": "en-33",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 67,
+      "result": {
+        "action": {
+          "confidence": 0.7144519090652466,
+          "id": "action",
+          "label": "allow",
+          "probabilities": {
+            "allow": 0.7144519090652466,
+            "review": 0.2855480909347534
+          }
+        },
+        "is_spam": {
+          "confidence": 0.5024829506874084,
+          "id": "is_spam",
+          "label": "false",
+          "probabilities": {
+            "true": 0.49751701951026917,
+            "false": 0.5024829506874084
+          }
+        }
+      }
+    },
+    {
+      "item": "en-34",
+      "lang": "en",
+      "schema": "en-moderation",
+      "status": "ok",
+      "ms": 64.60000002384186,
+      "result": {
+        "action": {
+          "confidence": 0.5833585262298584,
+          "id": "action",
+          "label": "allow",
+          "probabilities": {
+            "allow": 0.5833585262298584,
+            "review": 0.4166414439678192
+          }
+        },
+        "is_spam": {
+          "confidence": 0.916141152381897,
+          "id": "is_spam",
+          "label": "false",
+          "probabilities": {
+            "true": 0.08385885506868362,
+            "false": 0.916141152381897
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-01",
+      "lang": "pt",
+      "schema": "pt-atendimento",
+      "status": "ok",
+      "ms": 113.69999992847443,
+      "result": {
+        "quer_reembolso": {
+          "confidence": 0.9858694672584534,
+          "id": "quer_reembolso",
+          "label": "true",
+          "probabilities": {
+            "true": 0.9858694672584534,
+            "false": 0.014130562543869019
+          }
+        },
+        "assunto": {
+          "confidence": 0.9999999403953552,
+          "id": "assunto",
+          "label": "pagamento",
+          "probabilities": {
+            "pagamento": 0.9999999403953552,
+            "entrega": 5.40774003354727e-9,
+            "outro": 5.7007827791721866e-8
+          }
+        },
+        "urgencia": {
+          "confidence": 0.3246893882751465,
+          "id": "urgencia",
+          "label": "2",
+          "probabilities": {
+            "1": 0.22816278040409088,
+            "2": 0.3246893882751465,
+            "3": 0.14036205410957336,
+            "4": 0.139600932598114,
+            "5": 0.16718482971191406
+          },
+          "score": 1.6929556131362915
+        }
+      }
+    },
+    {
+      "item": "pt-02",
+      "lang": "pt",
+      "schema": "pt-atendimento",
+      "status": "ok",
+      "ms": 114.70000004768372,
+      "result": {
+        "quer_reembolso": {
+          "confidence": 0.999869167804718,
+          "id": "quer_reembolso",
+          "label": "false",
+          "probabilities": {
+            "true": 0.0001308362407144159,
+            "false": 0.999869167804718
+          }
+        },
+        "assunto": {
+          "confidence": 0.9986043572425842,
+          "id": "assunto",
+          "label": "entrega",
+          "probabilities": {
+            "pagamento": 0.00013767776545137167,
+            "entrega": 0.9986043572425842,
+            "outro": 0.001257964875549078
+          }
+        },
+        "urgencia": {
+          "confidence": 0.339140385389328,
+          "id": "urgencia",
+          "label": "2",
+          "probabilities": {
+            "1": 0.2052876055240631,
+            "2": 0.339140385389328,
+            "3": 0.15318243205547333,
+            "4": 0.15128566324710846,
+            "5": 0.1511039137840271
+          },
+          "score": 1.7037779092788696
+        }
+      }
+    },
+    {
+      "item": "pt-03",
+      "lang": "pt",
+      "schema": "pt-atendimento",
+      "status": "ok",
+      "ms": 114.80000007152557,
+      "result": {
+        "quer_reembolso": {
+          "confidence": 0.9973352551460266,
+          "id": "quer_reembolso",
+          "label": "true",
+          "probabilities": {
+            "true": 0.9973352551460266,
+            "false": 0.0026647690683603287
+          }
+        },
+        "assunto": {
+          "confidence": 0.8502967357635498,
+          "id": "assunto",
+          "label": "pagamento",
+          "probabilities": {
+            "pagamento": 0.8502967357635498,
+            "entrega": 0.12491503357887268,
+            "outro": 0.024788234382867813
+          }
+        },
+        "urgencia": {
+          "confidence": 0.4752485156059265,
+          "id": "urgencia",
+          "label": "2",
+          "probabilities": {
+            "1": 0.3470204770565033,
+            "2": 0.4752485156059265,
+            "3": 0.058784544467926025,
+            "4": 0.059629175812006,
+            "5": 0.05931728333234787
+          },
+          "score": 1.008974313735962
+        }
+      }
+    },
+    {
+      "item": "pt-04",
+      "lang": "pt",
+      "schema": "pt-atendimento",
+      "status": "ok",
+      "ms": 114.19999992847443,
+      "result": {
+        "quer_reembolso": {
+          "confidence": 1,
+          "id": "quer_reembolso",
+          "label": "false",
+          "probabilities": {
+            "true": 1.1081686679403902e-8,
+            "false": 1
+          }
+        },
+        "assunto": {
+          "confidence": 0.6887761354446411,
+          "id": "assunto",
+          "label": "entrega",
+          "probabilities": {
+            "pagamento": 0.02969353087246418,
+            "entrega": 0.6887761354446411,
+            "outro": 0.28153035044670105
+          }
+        },
+        "urgencia": {
+          "confidence": 0.2559235692024231,
+          "id": "urgencia",
+          "label": "2",
+          "probabilities": {
+            "1": 0.20403070747852325,
+            "2": 0.2559235692024231,
+            "3": 0.19048292934894562,
+            "4": 0.17194189131259918,
+            "5": 0.17762091755867004
+          },
+          "score": 1.8631987571716309
+        }
+      }
+    },
+    {
+      "item": "pt-05",
+      "lang": "pt",
+      "schema": "pt-atendimento",
+      "status": "ok",
+      "ms": 114.5,
+      "result": {
+        "quer_reembolso": {
+          "confidence": 0.9999850988388062,
+          "id": "quer_reembolso",
+          "label": "false",
+          "probabilities": {
+            "true": 0.000014884913980495185,
+            "false": 0.9999850988388062
+          }
+        },
+        "assunto": {
+          "confidence": 0.9367114901542664,
+          "id": "assunto",
+          "label": "pagamento",
+          "probabilities": {
+            "pagamento": 0.9367114901542664,
+            "entrega": 0.04194492846727371,
+            "outro": 0.02134355530142784
+          }
+        },
+        "urgencia": {
+          "confidence": 0.4683770537376404,
+          "id": "urgencia",
+          "label": "2",
+          "probabilities": {
+            "1": 0.20469699800014496,
+            "2": 0.4683770537376404,
+            "3": 0.10989086329936981,
+            "4": 0.10837040096521378,
+            "5": 0.10866467654705048
+          },
+          "score": 1.4479286670684814
+        }
+      }
+    },
+    {
+      "item": "pt-06",
+      "lang": "pt",
+      "schema": "pt-atendimento",
+      "status": "ok",
+      "ms": 457.39999997615814,
+      "result": {
+        "quer_reembolso": {
+          "confidence": 0.9929636120796204,
+          "id": "quer_reembolso",
+          "label": "true",
+          "probabilities": {
+            "true": 0.9929636120796204,
+            "false": 0.007036374416202307
+          }
+        },
+        "assunto": {
+          "confidence": 0.9998435378074646,
+          "id": "assunto",
+          "label": "entrega",
+          "probabilities": {
+            "pagamento": 0.0000679129152558744,
+            "entrega": 0.9998435378074646,
+            "outro": 0.00008852661994751543
+          }
+        },
+        "urgencia": {
+          "confidence": 0.20170952379703522,
+          "id": "urgencia",
+          "label": "1",
+          "probabilities": {
+            "1": 0.20170952379703522,
+            "2": 0.19992996752262115,
+            "3": 0.1993872970342636,
+            "4": 0.19941021502017975,
+            "5": 0.19956298172473907
+          },
+          "score": 1.9951871633529663
+        }
+      }
+    },
+    {
+      "item": "pt-07",
+      "lang": "pt",
+      "schema": "pt-imoveis",
+      "status": "ok",
+      "ms": 131.89999997615814,
+      "result": {
+        "aceita_pet": {
+          "confidence": 0.9879119992256165,
+          "id": "aceita_pet",
+          "label": "true",
+          "probabilities": {
+            "true": 0.9879119992256165,
+            "false": 0.012088026851415634
+          }
+        },
+        "tipo": {
+          "confidence": 0.731540858745575,
+          "id": "tipo",
+          "label": "apartamento",
+          "probabilities": {
+            "apartamento": 0.731540858745575,
+            "casa": 0.1949623078107834,
+            "kitnet": 0.004206520970910788,
+            "cobertura": 0.006595622282475233,
+            "qualquer": 0.06269470602273941
+          }
+        },
+        "faixa_preco": {
+          "confidence": 0.7493139505386353,
+          "id": "faixa_preco",
+          "label": "2",
+          "probabilities": {
+            "1": 0.08500736206769943,
+            "2": 0.7493139505386353,
+            "3": 0.1060827448964119,
+            "4": 0.05959594249725342
+          },
+          "score": 1.140267252922058
+        }
+      }
+    },
+    {
+      "item": "pt-08",
+      "lang": "pt",
+      "schema": "pt-imoveis",
+      "status": "ok",
+      "ms": 129.40000009536743,
+      "result": {
+        "aceita_pet": {
+          "confidence": 0.613131046295166,
+          "id": "aceita_pet",
+          "label": "true",
+          "probabilities": {
+            "true": 0.613131046295166,
+            "false": 0.38686898350715637
+          }
+        },
+        "tipo": {
+          "confidence": 0.9977273344993591,
+          "id": "tipo",
+          "label": "cobertura",
+          "probabilities": {
+            "apartamento": 0.00021496952103916556,
+            "casa": 0.0007236890378408134,
+            "kitnet": 0.00004788544538314454,
+            "cobertura": 0.9977273344993591,
+            "qualquer": 0.0012861454160884023
+          }
+        },
+        "faixa_preco": {
+          "confidence": 0.7218011021614075,
+          "id": "faixa_preco",
+          "label": "2",
+          "probabilities": {
+            "1": 0.10738158971071243,
+            "2": 0.7218011021614075,
+            "3": 0.13419733941555023,
+            "4": 0.036619942635297775
+          },
+          "score": 1.1000555753707886
+        }
+      }
+    },
+    {
+      "item": "pt-09",
+      "lang": "pt",
+      "schema": "pt-imoveis",
+      "status": "ok",
+      "ms": 128.89999997615814,
+      "result": {
+        "aceita_pet": {
+          "confidence": 0.9659826159477234,
+          "id": "aceita_pet",
+          "label": "false",
+          "probabilities": {
+            "true": 0.034017398953437805,
+            "false": 0.9659826159477234
+          }
+        },
+        "tipo": {
+          "confidence": 0.999972939491272,
+          "id": "tipo",
+          "label": "kitnet",
+          "probabilities": {
+            "apartamento": 4.759672549425886e-7,
+            "casa": 0.0000041454263737250585,
+            "kitnet": 0.999972939491272,
+            "cobertura": 2.7217703291171347e-7,
+            "qualquer": 0.000022196138161234558
+          }
+        },
+        "faixa_preco": {
+          "confidence": 0.7668192982673645,
+          "id": "faixa_preco",
+          "label": "2",
+          "probabilities": {
+            "1": 0.09830226004123688,
+            "2": 0.7668192982673645,
+            "3": 0.10786205530166626,
+            "4": 0.02701639011502266
+          },
+          "score": 1.063592553138733
+        }
+      }
+    },
+    {
+      "item": "pt-10",
+      "lang": "pt",
+      "schema": "pt-imoveis",
+      "status": "ok",
+      "ms": 128.89999997615814,
+      "result": {
+        "aceita_pet": {
+          "confidence": 0.5061357617378235,
+          "id": "aceita_pet",
+          "label": "false",
+          "probabilities": {
+            "true": 0.4938642382621765,
+            "false": 0.5061357617378235
+          }
+        },
+        "tipo": {
+          "confidence": 0.9995614886283875,
+          "id": "tipo",
+          "label": "casa",
+          "probabilities": {
+            "apartamento": 0.00006346791633404791,
+            "casa": 0.9995614886283875,
+            "kitnet": 0.00020739251340273768,
+            "cobertura": 0.00003057084177271463,
+            "qualquer": 0.00013707697507925332
+          }
+        },
+        "faixa_preco": {
+          "confidence": 0.5703803896903992,
+          "id": "faixa_preco",
+          "label": "2",
+          "probabilities": {
+            "1": 0.025599295273423195,
+            "2": 0.5703803896903992,
+            "3": 0.23534145951271057,
+            "4": 0.168678879737854
+          },
+          "score": 1.5470999479293823
+        }
+      }
+    },
+    {
+      "item": "pt-11",
+      "lang": "pt",
+      "schema": "pt-imoveis",
+      "status": "ok",
+      "ms": 129.10000002384186,
+      "result": {
+        "aceita_pet": {
+          "confidence": 0.9747451543807983,
+          "id": "aceita_pet",
+          "label": "false",
+          "probabilities": {
+            "true": 0.025254828855395317,
+            "false": 0.9747451543807983
+          }
+        },
+        "tipo": {
+          "confidence": 0.5149755477905273,
+          "id": "tipo",
+          "label": "apartamento",
+          "probabilities": {
+            "apartamento": 0.5149755477905273,
+            "casa": 0.39655831456184387,
+            "kitnet": 0.006292144302278757,
+            "cobertura": 0.03466973826289177,
+            "qualquer": 0.047504257410764694
+          }
+        },
+        "faixa_preco": {
+          "confidence": 0.7987993955612183,
+          "id": "faixa_preco",
+          "label": "2",
+          "probabilities": {
+            "1": 0.060638271272182465,
+            "2": 0.7987993955612183,
+            "3": 0.12079024314880371,
+            "4": 0.0197721179574728
+          },
+          "score": 1.099696159362793
+        }
+      }
+    },
+    {
+      "item": "pt-12",
+      "lang": "pt",
+      "schema": "pt-encaminhamento",
+      "status": "ok",
+      "ms": 51.5,
+      "result": {
+        "departamento": {
+          "confidence": 0.9830508232116699,
+          "id": "departamento",
+          "label": "ti",
+          "probabilities": {
+            "financeiro": 0.002124716527760029,
+            "juridico": 0.00045386183774098754,
+            "rh": 0.00018292041204404086,
+            "ti": 0.9830508232116699,
+            "vendas": 0.003398929489776492,
+            "logistica": 0.008142467588186264,
+            "outro": 0.002646251581609249
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-13",
+      "lang": "pt",
+      "schema": "pt-encaminhamento",
+      "status": "ok",
+      "ms": 51.39999997615814,
+      "result": {
+        "departamento": {
+          "confidence": 0.9984991550445557,
+          "id": "departamento",
+          "label": "rh",
+          "probabilities": {
+            "financeiro": 0.0009717188659124076,
+            "juridico": 0.000028460599423851818,
+            "rh": 0.9984991550445557,
+            "ti": 0.00014025220298208296,
+            "vendas": 0.00004447637911653146,
+            "logistica": 0.00019433812121860683,
+            "outro": 0.00012159260222688317
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-14",
+      "lang": "pt",
+      "schema": "pt-encaminhamento",
+      "status": "ok",
+      "ms": 51.39999997615814,
+      "result": {
+        "departamento": {
+          "confidence": 0.9205533266067505,
+          "id": "departamento",
+          "label": "juridico",
+          "probabilities": {
+            "financeiro": 0.007787769660353661,
+            "juridico": 0.9205533266067505,
+            "rh": 0.019972756505012512,
+            "ti": 0.0044157602824270725,
+            "vendas": 0.023558039218187332,
+            "logistica": 0.002367921406403184,
+            "outro": 0.021344419568777084
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-15",
+      "lang": "pt",
+      "schema": "pt-encaminhamento",
+      "status": "ok",
+      "ms": 51.799999952316284,
+      "result": {
+        "departamento": {
+          "confidence": 0.9918100237846375,
+          "id": "departamento",
+          "label": "vendas",
+          "probabilities": {
+            "financeiro": 0.005662935320287943,
+            "juridico": 0.00028439410380087793,
+            "rh": 0.00007266911416081712,
+            "ti": 0.0002788203419186175,
+            "vendas": 0.9918100237846375,
+            "logistica": 0.0011074934154748917,
+            "outro": 0.0007836457225494087
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-16",
+      "lang": "pt",
+      "schema": "pt-encaminhamento",
+      "status": "ok",
+      "ms": 51.300000071525574,
+      "result": {
+        "departamento": {
+          "confidence": 0.9650142788887024,
+          "id": "departamento",
+          "label": "logistica",
+          "probabilities": {
+            "financeiro": 0.00708709517493844,
+            "juridico": 0.005995012354105711,
+            "rh": 0.0013395989080891013,
+            "ti": 0.0013585862470790744,
+            "vendas": 0.002396521158516407,
+            "logistica": 0.9650142788887024,
+            "outro": 0.016808923333883286
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-17",
+      "lang": "pt",
+      "schema": "pt-moderacao",
+      "status": "ok",
+      "ms": 97.29999995231628,
+      "result": {
+        "contem_ofensa": {
+          "confidence": 0.9999281167984009,
+          "id": "contem_ofensa",
+          "label": "false",
+          "probabilities": {
+            "true": 0.00007189389725681394,
+            "false": 0.9999281167984009
+          }
+        },
+        "acao": {
+          "confidence": 0.8024365305900574,
+          "id": "acao",
+          "label": "publicar",
+          "probabilities": {
+            "publicar": 0.8024365305900574,
+            "revisar": 0.19756346940994263
+          }
+        },
+        "gravidade": {
+          "confidence": 0.7684556841850281,
+          "id": "gravidade",
+          "label": "moderada",
+          "probabilities": {
+            "leve": 0.12616676092147827,
+            "moderada": 0.7684556841850281,
+            "grave": 0.10537755489349365
+          },
+          "score": 0.9792107939720154
+        }
+      }
+    },
+    {
+      "item": "pt-18",
+      "lang": "pt",
+      "schema": "pt-moderacao",
+      "status": "ok",
+      "ms": 98.70000004768372,
+      "result": {
+        "contem_ofensa": {
+          "confidence": 0.5713011026382446,
+          "id": "contem_ofensa",
+          "label": "false",
+          "probabilities": {
+            "true": 0.42869889736175537,
+            "false": 0.5713011026382446
+          }
+        },
+        "acao": {
+          "confidence": 0.7117355465888977,
+          "id": "acao",
+          "label": "publicar",
+          "probabilities": {
+            "publicar": 0.7117355465888977,
+            "revisar": 0.2882644832134247
+          }
+        },
+        "gravidade": {
+          "confidence": 0.4642048478126526,
+          "id": "gravidade",
+          "label": "grave",
+          "probabilities": {
+            "leve": 0.09551624953746796,
+            "moderada": 0.44027891755104065,
+            "grave": 0.4642048478126526
+          },
+          "score": 1.3686885833740234
+        }
+      }
+    },
+    {
+      "item": "pt-19",
+      "lang": "pt",
+      "schema": "pt-moderacao",
+      "status": "ok",
+      "ms": 98.09999990463257,
+      "result": {
+        "contem_ofensa": {
+          "confidence": 0.9995761513710022,
+          "id": "contem_ofensa",
+          "label": "false",
+          "probabilities": {
+            "true": 0.0004238364635966718,
+            "false": 0.9995761513710022
+          }
+        },
+        "acao": {
+          "confidence": 0.5481323003768921,
+          "id": "acao",
+          "label": "publicar",
+          "probabilities": {
+            "publicar": 0.5481323003768921,
+            "revisar": 0.4518677294254303
+          }
+        },
+        "gravidade": {
+          "confidence": 0.7054387927055359,
+          "id": "gravidade",
+          "label": "moderada",
+          "probabilities": {
+            "leve": 0.09514739364385605,
+            "moderada": 0.7054387927055359,
+            "grave": 0.19941382110118866
+          },
+          "score": 1.1042664051055908
+        }
+      }
+    },
+    {
+      "item": "pt-20",
+      "lang": "pt",
+      "schema": "pt-moderacao",
+      "status": "ok",
+      "ms": 97.70000004768372,
+      "result": {
+        "contem_ofensa": {
+          "confidence": 0.946418046951294,
+          "id": "contem_ofensa",
+          "label": "true",
+          "probabilities": {
+            "true": 0.946418046951294,
+            "false": 0.05358196049928665
+          }
+        },
+        "acao": {
+          "confidence": 0.814906895160675,
+          "id": "acao",
+          "label": "publicar",
+          "probabilities": {
+            "publicar": 0.814906895160675,
+            "revisar": 0.18509311974048615
+          }
+        },
+        "gravidade": {
+          "confidence": 0.46448877453804016,
+          "id": "gravidade",
+          "label": "moderada",
+          "probabilities": {
+            "leve": 0.1181088462471962,
+            "moderada": 0.46448877453804016,
+            "grave": 0.41740238666534424
+          },
+          "score": 1.2992935180664062
+        }
+      }
+    },
+    {
+      "item": "pt-21",
+      "lang": "pt",
+      "schema": "pt-moderacao",
+      "status": "ok",
+      "ms": 98.10000002384186,
+      "result": {
+        "contem_ofensa": {
+          "confidence": 0.9551417231559753,
+          "id": "contem_ofensa",
+          "label": "false",
+          "probabilities": {
+            "true": 0.04485829547047615,
+            "false": 0.9551417231559753
+          }
+        },
+        "acao": {
+          "confidence": 0.9304388165473938,
+          "id": "acao",
+          "label": "publicar",
+          "probabilities": {
+            "publicar": 0.9304388165473938,
+            "revisar": 0.0695611983537674
+          }
+        },
+        "gravidade": {
+          "confidence": 0.5062786340713501,
+          "id": "gravidade",
+          "label": "moderada",
+          "probabilities": {
+            "leve": 0.10727330297231674,
+            "moderada": 0.5062786340713501,
+            "grave": 0.38644808530807495
+          },
+          "score": 1.2791748046875
+        }
+      }
+    },
+    {
+      "item": "pt-22",
+      "lang": "pt",
+      "schema": "pt-avaliacao",
+      "status": "ok",
+      "ms": 131.29999995231628,
+      "result": {
+        "sentimento": {
+          "confidence": 0.9441907405853271,
+          "id": "sentimento",
+          "label": "positivo",
+          "probabilities": {
+            "negativo": 0.000057643144828034565,
+            "neutro": 0.05575164407491684,
+            "positivo": 0.9441907405853271
+          }
+        },
+        "aspecto": {
+          "confidence": 0.8573063611984253,
+          "id": "aspecto",
+          "label": "entrega",
+          "probabilities": {
+            "preco": 0.0006228770362213254,
+            "qualidade": 0.04275914654135704,
+            "entrega": 0.8573063611984253,
+            "atendimento": 0.017445875331759453,
+            "design": 0.0015630779089406133,
+            "durabilidade": 0.07794758677482605,
+            "facilidade_de_uso": 0.0015397273236885667,
+            "outro": 0.0008153377566486597
+          }
+        },
+        "nota": {
+          "confidence": 0.37445124983787537,
+          "id": "nota",
+          "label": "5",
+          "probabilities": {
+            "1": 0.2632472515106201,
+            "2": 0.1324642151594162,
+            "3": 0.1147209033370018,
+            "4": 0.11511638015508652,
+            "5": 0.37445124983787537
+          },
+          "score": 2.2050602436065674
+        }
+      }
+    },
+    {
+      "item": "pt-23",
+      "lang": "pt",
+      "schema": "pt-avaliacao",
+      "status": "ok",
+      "ms": 132.60000002384186,
+      "result": {
+        "sentimento": {
+          "confidence": 0.9942564964294434,
+          "id": "sentimento",
+          "label": "negativo",
+          "probabilities": {
+            "negativo": 0.9942564964294434,
+            "neutro": 0.0055975401774048805,
+            "positivo": 0.00014594176900573075
+          }
+        },
+        "aspecto": {
+          "confidence": 0.6508278250694275,
+          "id": "aspecto",
+          "label": "entrega",
+          "probabilities": {
+            "preco": 0.0039032315835356712,
+            "qualidade": 0.04822346940636635,
+            "entrega": 0.6508278250694275,
+            "atendimento": 0.04186161234974861,
+            "design": 0.004512454848736525,
+            "durabilidade": 0.23309755325317383,
+            "facilidade_de_uso": 0.007865344174206257,
+            "outro": 0.00970851257443428
+          }
+        },
+        "nota": {
+          "confidence": 0.25320661067962646,
+          "id": "nota",
+          "label": "1",
+          "probabilities": {
+            "1": 0.25320661067962646,
+            "2": 0.18298755586147308,
+            "3": 0.18493138253688812,
+            "4": 0.19024229049682617,
+            "5": 0.18863216042518616
+          },
+          "score": 1.878105878829956
+        }
+      }
+    },
+    {
+      "item": "pt-24",
+      "lang": "pt",
+      "schema": "pt-avaliacao",
+      "status": "ok",
+      "ms": 130.79999995231628,
+      "result": {
+        "sentimento": {
+          "confidence": 0.9272234439849854,
+          "id": "sentimento",
+          "label": "neutro",
+          "probabilities": {
+            "negativo": 0.039719246327877045,
+            "neutro": 0.9272234439849854,
+            "positivo": 0.033057309687137604
+          }
+        },
+        "aspecto": {
+          "confidence": 0.4875442683696747,
+          "id": "aspecto",
+          "label": "preco",
+          "probabilities": {
+            "preco": 0.4875442683696747,
+            "qualidade": 0.1202002689242363,
+            "entrega": 0.054195962846279144,
+            "atendimento": 0.007251884322613478,
+            "design": 0.24539783596992493,
+            "durabilidade": 0.047460153698921204,
+            "facilidade_de_uso": 0.008519884198904037,
+            "outro": 0.029429741203784943
+          }
+        },
+        "nota": {
+          "confidence": 0.363480806350708,
+          "id": "nota",
+          "label": "1",
+          "probabilities": {
+            "1": 0.363480806350708,
+            "2": 0.33709943294525146,
+            "3": 0.18698018789291382,
+            "4": 0.057173170149326324,
+            "5": 0.05526641383767128
+          },
+          "score": 1.1036449670791626
+        }
+      }
+    },
+    {
+      "item": "pt-25",
+      "lang": "pt",
+      "schema": "pt-avaliacao",
+      "status": "ok",
+      "ms": 115,
+      "result": {
+        "sentimento": {
+          "confidence": 0.944089949131012,
+          "id": "sentimento",
+          "label": "neutro",
+          "probabilities": {
+            "negativo": 0.018323631957173347,
+            "neutro": 0.944089949131012,
+            "positivo": 0.037586409598588943
+          }
+        },
+        "aspecto": {
+          "confidence": 0.9999998211860657,
+          "id": "aspecto",
+          "label": "entrega",
+          "probabilities": {
+            "preco": 1.785346981364455e-8,
+            "qualidade": 6.844554434337624e-8,
+            "entrega": 0.9999998211860657,
+            "atendimento": 2.0851571136404345e-8,
+            "design": 1.4248599633504e-8,
+            "durabilidade": 2.4533719056307746e-8,
+            "facilidade_de_uso": 1.3719998470662631e-8,
+            "outro": 4.235317518919146e-8
+          }
+        },
+        "nota": {
+          "confidence": 0.4981117844581604,
+          "id": "nota",
+          "label": "5",
+          "probabilities": {
+            "1": 0.3791779577732086,
+            "2": 0.06210771203041077,
+            "3": 0.029998060315847397,
+            "4": 0.030604485422372818,
+            "5": 0.4981117844581604
+          },
+          "score": 2.206364393234253
+        }
+      }
+    },
+    {
+      "item": "pt-26",
+      "lang": "pt",
+      "schema": "pt-avaliacao",
+      "status": "ok",
+      "ms": 131.79999995231628,
+      "result": {
+        "sentimento": {
+          "confidence": 0.9847362637519836,
+          "id": "sentimento",
+          "label": "positivo",
+          "probabilities": {
+            "negativo": 0.00015915138646960258,
+            "neutro": 0.015104562975466251,
+            "positivo": 0.9847362637519836
+          }
+        },
+        "aspecto": {
+          "confidence": 0.6712696552276611,
+          "id": "aspecto",
+          "label": "facilidade_de_uso",
+          "probabilities": {
+            "preco": 0.00719089899212122,
+            "qualidade": 0.061117686331272125,
+            "entrega": 0.013751338236033916,
+            "atendimento": 0.057427648454904556,
+            "design": 0.015792418271303177,
+            "durabilidade": 0.11524897813796997,
+            "facilidade_de_uso": 0.6712696552276611,
+            "outro": 0.05820140242576599
+          }
+        },
+        "nota": {
+          "confidence": 0.461373895406723,
+          "id": "nota",
+          "label": "1",
+          "probabilities": {
+            "1": 0.461373895406723,
+            "2": 0.22082674503326416,
+            "3": 0.19366899132728577,
+            "4": 0.0854068472981453,
+            "5": 0.03872350975871086
+          },
+          "score": 1.0192793607711792
+        }
+      }
+    },
+    {
+      "item": "pt-27",
+      "lang": "pt",
+      "schema": "pt-avaliacao",
+      "status": "ok",
+      "ms": 479.5,
+      "result": {
+        "sentimento": {
+          "confidence": 0.8351125121116638,
+          "id": "sentimento",
+          "label": "positivo",
+          "probabilities": {
+            "negativo": 0.0015633939765393734,
+            "neutro": 0.16332410275936127,
+            "positivo": 0.8351125121116638
+          }
+        },
+        "aspecto": {
+          "confidence": 0.9999992251396179,
+          "id": "aspecto",
+          "label": "entrega",
+          "probabilities": {
+            "preco": 4.006839748882385e-9,
+            "qualidade": 1.7476564551088813e-7,
+            "entrega": 0.9999992251396179,
+            "atendimento": 2.8392195261517372e-8,
+            "design": 6.596578394635344e-9,
+            "durabilidade": 4.1766062963688455e-7,
+            "facilidade_de_uso": 1.1180045333958333e-7,
+            "outro": 6.155259413276326e-9
+          }
+        },
+        "nota": {
+          "confidence": 0.5934149026870728,
+          "id": "nota",
+          "label": "2",
+          "probabilities": {
+            "1": 0.12734907865524292,
+            "2": 0.5934149026870728,
+            "3": 0.09648558497428894,
+            "4": 0.09765798598527908,
+            "5": 0.0850924625992775
+          },
+          "score": 1.4197298288345337
+        }
+      }
+    },
+    {
+      "item": "pt-28",
+      "lang": "pt",
+      "schema": "pt-formulario",
+      "status": "ok",
+      "ms": 52.39999997615814,
+      "result": {
+        "campo": {
+          "confidence": 0.9999935030937195,
+          "id": "campo",
+          "label": "cpf",
+          "probabilities": {
+            "cpf": 0.9999935030937195,
+            "email": 5.594977778855537e-7,
+            "telefone": 0.0000013155785154594923,
+            "cep": 5.402482656791108e-7,
+            "outro": 0.000004095910753676435
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-29",
+      "lang": "pt",
+      "schema": "pt-formulario",
+      "status": "ok",
+      "ms": 49.200000047683716,
+      "result": {
+        "campo": {
+          "confidence": 0.9993734359741211,
+          "id": "campo",
+          "label": "email",
+          "probabilities": {
+            "cpf": 0.000017228210708708502,
+            "email": 0.9993734359741211,
+            "telefone": 0.0001879991905298084,
+            "cep": 0.00001671421341598034,
+            "outro": 0.00040464152698405087
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-30",
+      "lang": "pt",
+      "schema": "pt-formulario",
+      "status": "ok",
+      "ms": 50.200000047683716,
+      "result": {
+        "campo": {
+          "confidence": 0.999987006187439,
+          "id": "campo",
+          "label": "telefone",
+          "probabilities": {
+            "cpf": 0.0000014797519725107122,
+            "email": 0.0000014829807923888438,
+            "telefone": 0.999987006187439,
+            "cep": 0.0000014973262523199082,
+            "outro": 0.000008514962246408686
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-31",
+      "lang": "pt",
+      "schema": "pt-formulario",
+      "status": "ok",
+      "ms": 49,
+      "result": {
+        "campo": {
+          "confidence": 0.9998912215232849,
+          "id": "campo",
+          "label": "cep",
+          "probabilities": {
+            "cpf": 0.000010309975550626405,
+            "email": 0.000009252010386262555,
+            "telefone": 0.000010327516974939499,
+            "cep": 0.9998912215232849,
+            "outro": 0.0000789128098404035
+          }
+        }
+      }
+    },
+    {
+      "item": "pt-32",
+      "lang": "pt",
+      "schema": "pt-formulario",
+      "status": "ok",
+      "ms": 48.799999952316284,
+      "result": {
+        "campo": {
+          "confidence": 0.9626978039741516,
+          "id": "campo",
+          "label": "outro",
+          "probabilities": {
+            "cpf": 0.005575505085289478,
+            "email": 0.0011407430283725262,
+            "telefone": 0.029756315052509308,
+            "cep": 0.0008296209271065891,
+            "outro": 0.9626978039741516
+          }
+        }
+      }
+    }
+  ],
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "platform": "MacIntel",
+    "language": "en-US",
+    "hardwareConcurrency": 8,
+    "deviceMemory": 16,
+    "isSecureContext": true,
+    "crossOriginIsolated": false,
+    "screen": {
+      "width": 1920,
+      "height": 1080,
+      "devicePixelRatio": 1
+    },
+    "connection": {
+      "effectiveType": "4g",
+      "saveData": false
+    },
+    "hasDecisionModel": false,
+    "wasm": {
+      "simd": true,
+      "threads": false,
+      "relaxedSimd": true,
+      "jspi": true,
+      "sharedArrayBuffer": false
+    },
+    "float16Array": true,
+    "performanceMemory": {
+      "jsHeapSizeLimit": 4395630592
+    },
+    "measureUserAgentSpecificMemory": false,
+    "userAgentData": {
+      "architecture": "arm",
+      "brands": [
+        {
+          "brand": "Chromium",
+          "version": "158"
+        },
+        {
+          "brand": "Not.A/Brand",
+          "version": "24"
+        },
+        {
+          "brand": "Google Chrome",
+          "version": "158"
+        }
+      ],
+      "fullVersionList": [
+        {
+          "brand": "Chromium",
+          "version": "158.0.8127.107"
+        },
+        {
+          "brand": "Not.A/Brand",
+          "version": "24.0.0.0"
+        },
+        {
+          "brand": "Google Chrome",
+          "version": "158.0.8127.107"
+        }
+      ],
+      "mobile": false,
+      "model": "",
+      "platform": "macOS",
+      "platformVersion": "27.2.0"
+    },
+    "webgl": {
+      "vendor": "Google Inc. (Apple)",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)"
+    },
+    "webgpu": {
+      "hasNavigatorGpu": true,
+      "preferredCanvasFormat": "bgra8unorm",
+      "wgslLanguageFeatures": [
+        "buffer_view",
+        "immediate_address_space",
+        "linear_indexing",
+        "packed_4x8_integer_dot_product",
+        "pointer_composite_access",
+        "readonly_and_readwrite_storage_textures",
+        "subgroup_id",
+        "subgroup_uniformity",
+        "swizzle_assignment",
+        "texture_and_sampler_let",
+        "texture_formats_tier1",
+        "uniform_buffer_standard_layout",
+        "unrestricted_pointer_parameters"
+      ],
+      "high-performance": {
+        "adapter": true,
+        "info": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false,
+          "subgroupMinSize": 32,
+          "subgroupMaxSize": 32
+        },
+        "features": [
+          "bgra8unorm-storage",
+          "clip-distances",
+          "core-features-and-limits",
+          "depth-clip-control",
+          "depth32float-stencil8",
+          "dual-source-blending",
+          "float32-blendable",
+          "float32-filterable",
+          "indirect-first-instance",
+          "primitive-index",
+          "rg11b10ufloat-renderable",
+          "shader-f16",
+          "subgroup-size-control",
+          "subgroups",
+          "texture-component-swizzle",
+          "texture-compression-astc",
+          "texture-compression-astc-sliced-3d",
+          "texture-compression-bc",
+          "texture-compression-bc-sliced-3d",
+          "texture-compression-etc2",
+          "texture-compression-unaligned",
+          "texture-formats-tier1",
+          "texture-formats-tier2",
+          "timestamp-query"
+        ],
+        "limits": {
+          "maxTextureDimension1D": 16384,
+          "maxTextureDimension2D": 16384,
+          "maxTextureDimension3D": 2048,
+          "maxTextureArrayLayers": 2048,
+          "maxBindGroups": 4,
+          "maxBindGroupsPlusVertexBuffers": 24,
+          "maxBindingsPerBindGroup": 1000,
+          "maxDynamicUniformBuffersPerPipelineLayout": 10,
+          "maxDynamicStorageBuffersPerPipelineLayout": 8,
+          "maxSampledTexturesPerShaderStage": 48,
+          "maxSamplersPerShaderStage": 16,
+          "maxStorageBuffersPerShaderStage": 10,
+          "maxStorageTexturesPerShaderStage": 8,
+          "maxUniformBuffersPerShaderStage": 12,
+          "maxUniformBufferBindingSize": 65536,
+          "maxStorageBufferBindingSize": 4294967292,
+          "minUniformBufferOffsetAlignment": 256,
+          "minStorageBufferOffsetAlignment": 256,
+          "maxVertexBuffers": 8,
+          "maxBufferSize": 4294967292,
+          "maxVertexAttributes": 30,
+          "maxVertexBufferArrayStride": 2048,
+          "maxInterStageShaderVariables": 28,
+          "maxColorAttachments": 8,
+          "maxColorAttachmentBytesPerSample": 128,
+          "maxComputeWorkgroupStorageSize": 32768,
+          "maxComputeInvocationsPerWorkgroup": 1024,
+          "maxComputeWorkgroupSizeX": 1024,
+          "maxComputeWorkgroupSizeY": 1024,
+          "maxComputeWorkgroupSizeZ": 64,
+          "maxComputeWorkgroupsPerDimension": 65535,
+          "maxImmediateSize": 64,
+          "maxStorageBuffersInFragmentStage": 10,
+          "maxStorageTexturesInFragmentStage": 8,
+          "maxStorageBuffersInVertexStage": 10,
+          "maxStorageTexturesInVertexStage": 8
+        },
+        "device": true
+      },
+      "low-power": {
+        "adapter": true,
+        "info": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false,
+          "subgroupMinSize": 32,
+          "subgroupMaxSize": 32
+        },
+        "features": [
+          "bgra8unorm-storage",
+          "clip-distances",
+          "core-features-and-limits",
+          "depth-clip-control",
+          "depth32float-stencil8",
+          "dual-source-blending",
+          "float32-blendable",
+          "float32-filterable",
+          "indirect-first-instance",
+          "primitive-index",
+          "rg11b10ufloat-renderable",
+          "shader-f16",
+          "subgroup-size-control",
+          "subgroups",
+          "texture-component-swizzle",
+          "texture-compression-astc",
+          "texture-compression-astc-sliced-3d",
+          "texture-compression-bc",
+          "texture-compression-bc-sliced-3d",
+          "texture-compression-etc2",
+          "texture-compression-unaligned",
+          "texture-formats-tier1",
+          "texture-formats-tier2",
+          "timestamp-query"
+        ],
+        "limits": {
+          "maxTextureDimension1D": 16384,
+          "maxTextureDimension2D": 16384,
+          "maxTextureDimension3D": 2048,
+          "maxTextureArrayLayers": 2048,
+          "maxBindGroups": 4,
+          "maxBindGroupsPlusVertexBuffers": 24,
+          "maxBindingsPerBindGroup": 1000,
+          "maxDynamicUniformBuffersPerPipelineLayout": 10,
+          "maxDynamicStorageBuffersPerPipelineLayout": 8,
+          "maxSampledTexturesPerShaderStage": 48,
+          "maxSamplersPerShaderStage": 16,
+          "maxStorageBuffersPerShaderStage": 10,
+          "maxStorageTexturesPerShaderStage": 8,
+          "maxUniformBuffersPerShaderStage": 12,
+          "maxUniformBufferBindingSize": 65536,
+          "maxStorageBufferBindingSize": 4294967292,
+          "minUniformBufferOffsetAlignment": 256,
+          "minStorageBufferOffsetAlignment": 256,
+          "maxVertexBuffers": 8,
+          "maxBufferSize": 4294967292,
+          "maxVertexAttributes": 30,
+          "maxVertexBufferArrayStride": 2048,
+          "maxInterStageShaderVariables": 28,
+          "maxColorAttachments": 8,
+          "maxColorAttachmentBytesPerSample": 128,
+          "maxComputeWorkgroupStorageSize": 32768,
+          "maxComputeInvocationsPerWorkgroup": 1024,
+          "maxComputeWorkgroupSizeX": 1024,
+          "maxComputeWorkgroupSizeY": 1024,
+          "maxComputeWorkgroupSizeZ": 64,
+          "maxComputeWorkgroupsPerDimension": 65535,
+          "maxImmediateSize": 64,
+          "maxStorageBuffersInFragmentStage": 10,
+          "maxStorageTexturesInFragmentStage": 8,
+          "maxStorageBuffersInVertexStage": 10,
+          "maxStorageTexturesInVertexStage": 8
+        },
+        "device": true
+      }
+    }
+  },
+  "availabilityAtStart": "downloadable",
+  "visibility": {
+    "atStart": "visible",
+    "changes": [],
+    "warmHidden": null,
+    "warmVisible": 100
+  },
+  "engineInfo": {
+    "library": "@som-web/core over @som-web/engine",
+    "catalog": "/models/catalog.json",
+    "variant": "original",
+    "where": "worker",
+    "tier": "laya-multilingual/original",
+    "band": {
+      "bytes": 8589934592,
+      "rule": "desktop-device-memory",
+      "tokens": {
+        "laya-multilingual/original": 8192
+      },
+      "outOfCore": {}
+    },
+    "stats": {},
+    "gpuLiveBytes": 0,
+    "store": {
+      "stalls": 0,
+      "ranges": 5,
+      "opfs": true,
+      "blocksVerified": 154,
+      "migrated": 0,
+      "shared": {
+        "hits": 0,
+        "misses": 0,
+        "written": 0,
+        "writeErrors": 0
+      }
+    },
+    "counters": {
+      "loads": 6,
+      "deviceLosses": 0,
+      "workerResets": 0
+    }
+  },
+  "bytes": {
+    "method": "Resource Timing of the page and of the engine's worker; encodedBodySize = bytes on the wire (0 for what came from the HTTP cache or Cache Storage)",
+    "byCategory": {
+      "page": {
+        "transferSize": 58460,
+        "encodedBodySize": 57260,
+        "decodedBodySize": 57260,
+        "files": 4,
+        "paths": [
+          {
+            "path": "/harness/harness.js",
+            "encodedBodySize": 25737,
+            "decodedBodySize": 25737,
+            "worker": false
+          },
+          {
+            "path": "/env.js",
+            "encodedBodySize": 4624,
+            "decodedBodySize": 4624,
+            "worker": false
+          },
+          {
+            "path": "/favicon.ico",
+            "encodedBodySize": 32,
+            "decodedBodySize": 32,
+            "worker": false
+          },
+          {
+            "path": "/corpus.json",
+            "encodedBodySize": 26867,
+            "decodedBodySize": 26867,
+            "worker": false
+          }
+        ]
+      },
+      "adapter": {
+        "transferSize": 29500,
+        "encodedBodySize": 28300,
+        "decodedBodySize": 28300,
+        "files": 4,
+        "paths": [
+          {
+            "path": "/engines/registry.js",
+            "encodedBodySize": 9188,
+            "decodedBodySize": 9188,
+            "worker": false
+          },
+          {
+            "path": "/polyfill/decision-model.js",
+            "encodedBodySize": 10644,
+            "decodedBodySize": 10644,
+            "worker": false
+          },
+          {
+            "path": "/engines/fetch.js",
+            "encodedBodySize": 1572,
+            "decodedBodySize": 1572,
+            "worker": false
+          },
+          {
+            "path": "/engines/ts-ettin.js",
+            "encodedBodySize": 6896,
+            "decodedBodySize": 6896,
+            "worker": false
+          }
+        ]
+      },
+      "runtime": {
+        "transferSize": 393293,
+        "encodedBodySize": 384293,
+        "decodedBodySize": 384293,
+        "files": 30,
+        "paths": [
+          {
+            "path": "/node_modules/@huggingface/tokenizers/dist/tokenizers.min.mjs",
+            "encodedBodySize": 36601,
+            "decodedBodySize": 36601,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/index.js",
+            "encodedBodySize": 2753,
+            "decodedBodySize": 2753,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/decision-model.js",
+            "encodedBodySize": 19175,
+            "decodedBodySize": 19175,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/engine-backend.js",
+            "encodedBodySize": 17148,
+            "decodedBodySize": 17148,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/progress.js",
+            "encodedBodySize": 14641,
+            "decodedBodySize": 14641,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/catalog.js",
+            "encodedBodySize": 11487,
+            "decodedBodySize": 11487,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/config.js",
+            "encodedBodySize": 3605,
+            "decodedBodySize": 3605,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/decode.js",
+            "encodedBodySize": 2986,
+            "decodedBodySize": 2986,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/fallback.js",
+            "encodedBodySize": 11302,
+            "decodedBodySize": 11302,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/gpu-errors.js",
+            "encodedBodySize": 681,
+            "decodedBodySize": 681,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/validate.js",
+            "encodedBodySize": 11275,
+            "decodedBodySize": 11275,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/band.js",
+            "encodedBodySize": 2222,
+            "decodedBodySize": 2222,
+            "worker": false
+          },
+          {
+            "path": "/packages/core/src/worker.js",
+            "encodedBodySize": 3104,
+            "decodedBodySize": 3104,
+            "worker": false
+          },
+          {
+            "path": "/packages/engine/src/index.js",
+            "encodedBodySize": 1105,
+            "decodedBodySize": 1105,
+            "worker": true
+          },
+          {
+            "path": "/node_modules/@huggingface/tokenizers/dist/tokenizers.min.mjs",
+            "encodedBodySize": 36601,
+            "decodedBodySize": 36601,
+            "worker": true
+          },
+          {
+            "path": "/packages/core/src/engine-host.js",
+            "encodedBodySize": 13782,
+            "decodedBodySize": 13782,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/cpu.js",
+            "encodedBodySize": 10714,
+            "decodedBodySize": 10714,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/half.js",
+            "encodedBodySize": 2289,
+            "decodedBodySize": 2289,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/integrity.js",
+            "encodedBodySize": 3485,
+            "decodedBodySize": 3485,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/math.js",
+            "encodedBodySize": 3399,
+            "decodedBodySize": 3399,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/modernbert.js",
+            "encodedBodySize": 10956,
+            "decodedBodySize": 10956,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/models/laya.js",
+            "encodedBodySize": 15678,
+            "decodedBodySize": 15678,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/safetensors.js",
+            "encodedBodySize": 8119,
+            "decodedBodySize": 8119,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/residency.js",
+            "encodedBodySize": 3667,
+            "decodedBodySize": 3667,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/webgpu/encoder.js",
+            "encodedBodySize": 48588,
+            "decodedBodySize": 48588,
+            "worker": true
+          },
+          {
+            "path": "/packages/core/src/catalog.js",
+            "encodedBodySize": 11487,
+            "decodedBodySize": 11487,
+            "worker": true
+          },
+          {
+            "path": "/packages/core/src/opfs-store.js",
+            "encodedBodySize": 24219,
+            "decodedBodySize": 24219,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/blocks.js",
+            "encodedBodySize": 4326,
+            "decodedBodySize": 4326,
+            "worker": true
+          },
+          {
+            "path": "/packages/engine/src/webgpu/kernels.js",
+            "encodedBodySize": 24677,
+            "decodedBodySize": 24677,
+            "worker": true
+          },
+          {
+            "path": "/packages/core/src/store.js",
+            "encodedBodySize": 24221,
+            "decodedBodySize": 24221,
+            "worker": true
+          }
+        ]
+      },
+      "modelConfig": {
+        "transferSize": 4547,
+        "encodedBodySize": 3947,
+        "decodedBodySize": 3947,
+        "files": 2,
+        "paths": [
+          {
+            "path": "/models/catalog.json",
+            "encodedBodySize": 2009,
+            "decodedBodySize": 2009,
+            "worker": false
+          },
+          {
+            "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/encoder/config.json",
+            "encodedBodySize": 1938,
+            "decodedBodySize": 1938,
+            "worker": true
+          }
+        ]
+      },
+      "weights": {
+        "transferSize": 643849386,
+        "encodedBodySize": 643847286,
+        "decodedBodySize": 643847286,
+        "files": 7,
+        "paths": [
+          {
+            "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/rl_agent_config.json",
+            "encodedBodySize": 472,
+            "decodedBodySize": 472,
+            "worker": true
+          },
+          {
+            "path": "/models/derived/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/som/laya-multilingual/original.manifest.json",
+            "encodedBodySize": 11300,
+            "decodedBodySize": 11300,
+            "worker": true
+          },
+          {
+            "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+            "encodedBodySize": 134217728,
+            "decodedBodySize": 134217728,
+            "worker": true
+          },
+          {
+            "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+            "encodedBodySize": 134217728,
+            "decodedBodySize": 134217728,
+            "worker": true
+          },
+          {
+            "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+            "encodedBodySize": 134217728,
+            "decodedBodySize": 134217728,
+            "worker": true
+          },
+          {
+            "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+            "encodedBodySize": 134217728,
+            "decodedBodySize": 134217728,
+            "worker": true
+          },
+          {
+            "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+            "encodedBodySize": 106964602,
+            "decodedBodySize": 106964602,
+            "worker": true
+          }
+        ]
+      },
+      "tokenizer": {
+        "transferSize": 34364312,
+        "encodedBodySize": 34363712,
+        "decodedBodySize": 34363712,
+        "files": 2,
+        "paths": [
+          {
+            "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/tokenizer/tokenizer.json",
+            "encodedBodySize": 34363188,
+            "decodedBodySize": 34363188,
+            "worker": true
+          },
+          {
+            "path": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/tokenizer/tokenizer_config.json",
+            "encodedBodySize": 524,
+            "decodedBodySize": 524,
+            "worker": true
+          }
+        ]
+      }
+    },
+    "bundleEncoded": 412593,
+    "firstVisitEncoded": 678627538,
+    "workerEntries": 27
+  },
+  "finishedAt": "2026-12-03T06:27:51.847Z",
+  "browser": {
+    "name": "stable",
+    "executable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "flags": [
+      "--remote-debugging-port=9333",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--mute-audio",
+      "--use-mock-keychain"
+    ],
+    "headless": false
+  },
+  "desktopMemory": {
+    "method": "RSS (ps) of the browser process started by the runner and of every process under it, every 500 ms, bytes, keyed <kind>#<pid> (kind from Chrome's --type= switch); phys_footprint and phys_footprint_peak (footprint(1)) of the browser, GPU and renderer processes, every 2000 ms — GPU memory a process owns counts in its footprint, not in its RSS",
+    "rootPid": 43720,
+    "samples": [
+      {
+        "t": 0,
+        "at": "2026-12-03T06:27:13.768Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 180224
+        },
+        "byKind": {
+          "browser": 180224
+        },
+        "total": 180224
+      },
+      {
+        "t": 502,
+        "at": "2026-12-03T06:27:14.270Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 64651264
+        },
+        "byKind": {
+          "browser": 64651264
+        },
+        "total": 64651264
+      },
+      {
+        "t": 1004,
+        "at": "2026-12-03T06:27:14.772Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 120094720,
+          "gpu#43751": 61128704,
+          "utility:NetworkService#43752": 41566208,
+          "utility:StorageService#43756": 36388864,
+          "utility:MacNotificationProvider#43757": 52166656
+        },
+        "byKind": {
+          "browser": 120094720,
+          "gpu": 61128704,
+          "utility:NetworkService": 41566208,
+          "utility:StorageService": 36388864,
+          "utility:MacNotificationProvider": 52166656
+        },
+        "total": 311345152
+      },
+      {
+        "t": 1507,
+        "at": "2026-12-03T06:27:15.275Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 193445888,
+          "gpu#43751": 74022912,
+          "utility:NetworkService#43752": 55066624,
+          "utility:StorageService#43756": 37060608,
+          "renderer#43774": 24559616,
+          "renderer#43776": 24526848,
+          "renderer#43777": 24543232
+        },
+        "byKind": {
+          "browser": 193445888,
+          "gpu": 74022912,
+          "utility:NetworkService": 55066624,
+          "utility:StorageService": 37060608,
+          "renderer": 73629696
+        },
+        "total": 433225728
+      },
+      {
+        "t": 2008,
+        "at": "2026-12-03T06:27:15.776Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 200785920,
+          "gpu#43751": 93978624,
+          "utility:NetworkService#43752": 63029248,
+          "utility:StorageService#43756": 38109184,
+          "renderer#43774": 115064832,
+          "renderer#43776": 64339968,
+          "renderer#43777": 76627968
+        },
+        "byKind": {
+          "browser": 200785920,
+          "gpu": 93978624,
+          "utility:NetworkService": 63029248,
+          "utility:StorageService": 38109184,
+          "renderer": 256032768
+        },
+        "total": 651935744
+      },
+      {
+        "t": 2510,
+        "at": "2026-12-03T06:27:16.278Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 212189184,
+          "gpu#43751": 101548032,
+          "utility:NetworkService#43752": 68304896,
+          "utility:StorageService#43756": 38977536,
+          "renderer#43774": 138543104,
+          "renderer#43776": 64389120,
+          "renderer#43777": 117178368,
+          "renderer#43809": 78397440,
+          "renderer#43811": 77725696
+        },
+        "byKind": {
+          "browser": 212189184,
+          "gpu": 101548032,
+          "utility:NetworkService": 68304896,
+          "utility:StorageService": 38977536,
+          "renderer": 476233728
+        },
+        "total": 897253376
+      },
+      {
+        "t": 3012,
+        "at": "2026-12-03T06:27:16.780Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 214892544,
+          "gpu#43751": 101744640,
+          "utility:NetworkService#43752": 69042176,
+          "utility:StorageService#43756": 38977536,
+          "renderer#43774": 138559488,
+          "renderer#43776": 64389120,
+          "renderer#43777": 120307712,
+          "renderer#43809": 78397440,
+          "renderer#43811": 77873152,
+          "renderer#43820": 81494016
+        },
+        "byKind": {
+          "browser": 214892544,
+          "gpu": 101744640,
+          "utility:NetworkService": 69042176,
+          "utility:StorageService": 38977536,
+          "renderer": 561020928
+        },
+        "total": 985677824
+      },
+      {
+        "t": 3515,
+        "at": "2026-12-03T06:27:17.283Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 215040000,
+          "gpu#43751": 101728256,
+          "utility:NetworkService#43752": 69058560,
+          "utility:StorageService#43756": 38977536,
+          "renderer#43774": 138559488,
+          "renderer#43776": 64389120,
+          "renderer#43777": 120848384,
+          "renderer#43809": 78397440,
+          "renderer#43811": 77873152,
+          "renderer#43820": 81494016
+        },
+        "byKind": {
+          "browser": 215040000,
+          "gpu": 101728256,
+          "utility:NetworkService": 69058560,
+          "utility:StorageService": 38977536,
+          "renderer": 561561600
+        },
+        "total": 986365952
+      },
+      {
+        "t": 4017,
+        "at": "2026-12-03T06:27:17.785Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 215040000,
+          "gpu#43751": 101728256,
+          "utility:NetworkService#43752": 69058560,
+          "utility:StorageService#43756": 38977536,
+          "renderer#43774": 138559488,
+          "renderer#43776": 64389120,
+          "renderer#43777": 120848384,
+          "renderer#43809": 78397440,
+          "renderer#43811": 77873152,
+          "renderer#43820": 81494016
+        },
+        "byKind": {
+          "browser": 215040000,
+          "gpu": 101728256,
+          "utility:NetworkService": 69058560,
+          "utility:StorageService": 38977536,
+          "renderer": 561561600
+        },
+        "total": 986365952
+      },
+      {
+        "t": 4519,
+        "at": "2026-12-03T06:27:18.287Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 218677248,
+          "gpu#43751": 101728256,
+          "utility:NetworkService#43752": 71548928,
+          "utility:StorageService#43756": 39387136,
+          "renderer#43774": 138625024,
+          "renderer#43776": 64503808,
+          "renderer#43777": 199049216,
+          "renderer#43809": 78479360,
+          "renderer#43811": 77971456,
+          "renderer#43820": 81575936
+        },
+        "byKind": {
+          "browser": 218677248,
+          "gpu": 101728256,
+          "utility:NetworkService": 71548928,
+          "utility:StorageService": 39387136,
+          "renderer": 640204800
+        },
+        "total": 1071546368
+      },
+      {
+        "t": 5021,
+        "at": "2026-12-03T06:27:18.789Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 220708864,
+          "gpu#43751": 101728256,
+          "utility:NetworkService#43752": 71548928,
+          "utility:StorageService#43756": 39387136,
+          "renderer#43774": 138625024,
+          "renderer#43776": 64503808,
+          "renderer#43777": 258523136,
+          "renderer#43809": 78479360,
+          "renderer#43811": 77971456,
+          "renderer#43820": 81575936
+        },
+        "byKind": {
+          "browser": 220708864,
+          "gpu": 101728256,
+          "utility:NetworkService": 71548928,
+          "utility:StorageService": 39387136,
+          "renderer": 699678720
+        },
+        "total": 1133051904
+      },
+      {
+        "t": 5523,
+        "at": "2026-12-03T06:27:19.291Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 222380032,
+          "gpu#43751": 101744640,
+          "utility:NetworkService#43752": 71581696,
+          "utility:StorageService#43756": 39387136,
+          "renderer#43774": 138625024,
+          "renderer#43776": 64503808,
+          "renderer#43777": 253820928,
+          "renderer#43809": 78479360,
+          "renderer#43811": 77971456,
+          "renderer#43820": 81575936
+        },
+        "byKind": {
+          "browser": 222380032,
+          "gpu": 101744640,
+          "utility:NetworkService": 71581696,
+          "utility:StorageService": 39387136,
+          "renderer": 694976512
+        },
+        "total": 1130070016
+      },
+      {
+        "t": 6025,
+        "at": "2026-12-03T06:27:19.793Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 224346112,
+          "gpu#43751": 97386496,
+          "utility:NetworkService#43752": 71630848,
+          "utility:StorageService#43756": 39387136,
+          "renderer#43774": 138625024,
+          "renderer#43776": 64503808,
+          "renderer#43777": 230211584,
+          "renderer#43809": 78479360,
+          "renderer#43811": 77971456,
+          "renderer#43820": 81575936
+        },
+        "byKind": {
+          "browser": 224346112,
+          "gpu": 97386496,
+          "utility:NetworkService": 71630848,
+          "utility:StorageService": 39387136,
+          "renderer": 671367168
+        },
+        "total": 1104117760
+      },
+      {
+        "t": 6528,
+        "at": "2026-12-03T06:27:20.296Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 236421120,
+          "gpu#43751": 99287040,
+          "utility:NetworkService#43752": 71860224,
+          "utility:StorageService#43756": 39452672,
+          "renderer#43774": 138625024,
+          "renderer#43776": 64602112,
+          "renderer#43777": 272072704,
+          "renderer#43809": 78479360,
+          "renderer#43811": 77971456,
+          "renderer#43820": 81575936,
+          "other:(Google-Chrome-He)#43938": 81510400,
+          "renderer#43939": 50200576
+        },
+        "byKind": {
+          "browser": 236421120,
+          "gpu": 99287040,
+          "utility:NetworkService": 71860224,
+          "utility:StorageService": 39452672,
+          "renderer": 763527168,
+          "other:(Google-Chrome-He)": 81510400
+        },
+        "total": 1292058624
+      },
+      {
+        "t": 7029,
+        "at": "2026-12-03T06:27:20.797Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 239681536,
+          "gpu#43751": 99008512,
+          "utility:NetworkService#43752": 71761920,
+          "utility:StorageService#43756": 39485440,
+          "renderer#43774": 138575872,
+          "renderer#43777": 266993664,
+          "renderer#43809": 78479360,
+          "renderer#43811": 77971456,
+          "renderer#43820": 81575936,
+          "renderer#43951": 64208896
+        },
+        "byKind": {
+          "browser": 239681536,
+          "gpu": 99008512,
+          "utility:NetworkService": 71761920,
+          "utility:StorageService": 39485440,
+          "renderer": 707805184
+        },
+        "total": 1157742592
+      },
+      {
+        "t": 7532,
+        "at": "2026-12-03T06:27:21.300Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 239009792,
+          "gpu#43751": 99008512,
+          "utility:NetworkService#43752": 71663616,
+          "utility:StorageService#43756": 39485440,
+          "renderer#43774": 138575872,
+          "renderer#43777": 258080768,
+          "renderer#43809": 78430208,
+          "renderer#43811": 77971456,
+          "renderer#43820": 81575936,
+          "renderer#43951": 64208896
+        },
+        "byKind": {
+          "browser": 239009792,
+          "gpu": 99008512,
+          "utility:NetworkService": 71663616,
+          "utility:StorageService": 39485440,
+          "renderer": 698843136
+        },
+        "total": 1148010496
+      },
+      {
+        "t": 8034,
+        "at": "2026-12-03T06:27:21.802Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 244498432,
+          "gpu#43751": 99139584,
+          "utility:NetworkService#43752": 71974912,
+          "utility:StorageService#43756": 39501824,
+          "renderer#43774": 138985472,
+          "renderer#43777": 241942528,
+          "renderer#43809": 78839808,
+          "renderer#43811": 78381056,
+          "renderer#43820": 81920000,
+          "renderer#43980": 64897024,
+          "renderer#43981": 98435072
+        },
+        "byKind": {
+          "browser": 244498432,
+          "gpu": 99139584,
+          "utility:NetworkService": 71974912,
+          "utility:StorageService": 39501824,
+          "renderer": 783400960
+        },
+        "total": 1238515712
+      },
+      {
+        "t": 8535,
+        "at": "2026-12-03T06:27:22.303Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 248348672,
+          "gpu#43751": 99221504,
+          "utility:NetworkService#43752": 72318976,
+          "utility:StorageService#43756": 39518208,
+          "renderer#43774": 139149312,
+          "renderer#43777": 255868928,
+          "renderer#43809": 79069184,
+          "renderer#43811": 78561280,
+          "renderer#43820": 82182144,
+          "renderer#43980": 65175552,
+          "renderer#43981": 98631680,
+          "renderer#43991": 89391104
+        },
+        "byKind": {
+          "browser": 248348672,
+          "gpu": 99221504,
+          "utility:NetworkService": 72318976,
+          "utility:StorageService": 39518208,
+          "renderer": 888029184
+        },
+        "total": 1347436544
+      },
+      {
+        "t": 9037,
+        "at": "2026-12-03T06:27:22.805Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 250494976,
+          "gpu#43751": 99221504,
+          "utility:NetworkService#43752": 70221824,
+          "utility:StorageService#43756": 39518208,
+          "renderer#43774": 139149312,
+          "renderer#43777": 281722880,
+          "renderer#43809": 79069184,
+          "renderer#43811": 78561280,
+          "renderer#43820": 82182144,
+          "renderer#43980": 65175552,
+          "renderer#43981": 98631680,
+          "renderer#43991": 90652672
+        },
+        "byKind": {
+          "browser": 250494976,
+          "gpu": 99221504,
+          "utility:NetworkService": 70221824,
+          "utility:StorageService": 39518208,
+          "renderer": 915144704
+        },
+        "total": 1374601216
+      },
+      {
+        "t": 9539,
+        "at": "2026-12-03T06:27:23.307Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 250527744,
+          "gpu#43751": 141279232,
+          "utility:NetworkService#43752": 70221824,
+          "utility:StorageService#43756": 39862272,
+          "renderer#43774": 139149312,
+          "renderer#43777": 328744960,
+          "renderer#43809": 79069184,
+          "renderer#43811": 78561280,
+          "renderer#43820": 82182144,
+          "renderer#43980": 65175552,
+          "renderer#43981": 98631680,
+          "renderer#43991": 90652672
+        },
+        "byKind": {
+          "browser": 250527744,
+          "gpu": 141279232,
+          "utility:NetworkService": 70221824,
+          "utility:StorageService": 39862272,
+          "renderer": 962166784
+        },
+        "total": 1464057856
+      },
+      {
+        "t": 10041,
+        "at": "2026-12-03T06:27:23.809Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 248578048,
+          "gpu#43751": 142458880,
+          "utility:NetworkService#43752": 70221824,
+          "utility:StorageService#43756": 39862272,
+          "renderer#43774": 139149312,
+          "renderer#43777": 508100608,
+          "renderer#43809": 79069184,
+          "renderer#43811": 78561280,
+          "renderer#43820": 82182144,
+          "renderer#43980": 65175552,
+          "renderer#43981": 98664448,
+          "renderer#43991": 90652672
+        },
+        "byKind": {
+          "browser": 248578048,
+          "gpu": 142458880,
+          "utility:NetworkService": 70221824,
+          "utility:StorageService": 39862272,
+          "renderer": 1141555200
+        },
+        "total": 1642676224
+      },
+      {
+        "t": 10543,
+        "at": "2026-12-03T06:27:24.311Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 249921536,
+          "gpu#43751": 121061376,
+          "utility:NetworkService#43752": 70221824,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139149312,
+          "renderer#43777": 594886656,
+          "renderer#43809": 79069184,
+          "renderer#43811": 78561280,
+          "renderer#43820": 82182144,
+          "renderer#43980": 65175552,
+          "renderer#43981": 98664448,
+          "renderer#43991": 90652672
+        },
+        "byKind": {
+          "browser": 249921536,
+          "gpu": 121061376,
+          "utility:NetworkService": 70221824,
+          "utility:StorageService": 39911424,
+          "renderer": 1228341248
+        },
+        "total": 1709457408
+      },
+      {
+        "t": 11045,
+        "at": "2026-12-03T06:27:24.813Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 250134528,
+          "gpu#43751": 121077760,
+          "utility:NetworkService#43752": 70238208,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139149312,
+          "renderer#43777": 597852160,
+          "renderer#43809": 79069184,
+          "renderer#43811": 78561280,
+          "renderer#43820": 82182144,
+          "renderer#43980": 65175552,
+          "renderer#43981": 98664448,
+          "renderer#43991": 90652672
+        },
+        "byKind": {
+          "browser": 250134528,
+          "gpu": 121077760,
+          "utility:NetworkService": 70238208,
+          "utility:StorageService": 39911424,
+          "renderer": 1231306752
+        },
+        "total": 1712668672
+      },
+      {
+        "t": 11547,
+        "at": "2026-12-03T06:27:25.315Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 250249216,
+          "gpu#43751": 121094144,
+          "utility:NetworkService#43752": 70287360,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139149312,
+          "renderer#43777": 598720512,
+          "renderer#43809": 79069184,
+          "renderer#43811": 78561280,
+          "renderer#43820": 82182144,
+          "renderer#43980": 65175552,
+          "renderer#43981": 98664448,
+          "renderer#43991": 90652672
+        },
+        "byKind": {
+          "browser": 250249216,
+          "gpu": 121094144,
+          "utility:NetworkService": 70287360,
+          "utility:StorageService": 39911424,
+          "renderer": 1232175104
+        },
+        "total": 1713717248
+      },
+      {
+        "t": 12049,
+        "at": "2026-12-03T06:27:25.817Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 250183680,
+          "gpu#43751": 121126912,
+          "utility:NetworkService#43752": 70287360,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139198464,
+          "renderer#43777": 598917120,
+          "renderer#43809": 79069184,
+          "renderer#43811": 78561280,
+          "renderer#43820": 82182144,
+          "renderer#43980": 65175552,
+          "renderer#43981": 98680832,
+          "renderer#43991": 90652672
+        },
+        "byKind": {
+          "browser": 250183680,
+          "gpu": 121126912,
+          "utility:NetworkService": 70287360,
+          "utility:StorageService": 39911424,
+          "renderer": 1232437248
+        },
+        "total": 1713946624
+      },
+      {
+        "t": 12552,
+        "at": "2026-12-03T06:27:26.320Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 250200064,
+          "gpu#43751": 121126912,
+          "utility:NetworkService#43752": 70287360,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139198464,
+          "renderer#43777": 599179264,
+          "renderer#43809": 79101952,
+          "renderer#43811": 78626816,
+          "renderer#43820": 82214912,
+          "renderer#43980": 65175552,
+          "renderer#43981": 98680832,
+          "renderer#43991": 90652672
+        },
+        "byKind": {
+          "browser": 250200064,
+          "gpu": 121126912,
+          "utility:NetworkService": 70287360,
+          "utility:StorageService": 39911424,
+          "renderer": 1232830464
+        },
+        "total": 1714356224
+      },
+      {
+        "t": 13054,
+        "at": "2026-12-03T06:27:26.822Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 250429440,
+          "gpu#43751": 121159680,
+          "utility:NetworkService#43752": 70369280,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139198464,
+          "renderer#43777": 599343104,
+          "renderer#43809": 79101952,
+          "renderer#43811": 78626816,
+          "renderer#43820": 82214912,
+          "renderer#43980": 65175552,
+          "renderer#43981": 98697216,
+          "renderer#43991": 90652672
+        },
+        "byKind": {
+          "browser": 250429440,
+          "gpu": 121159680,
+          "utility:NetworkService": 70369280,
+          "utility:StorageService": 39911424,
+          "renderer": 1233010688
+        },
+        "total": 1714880512
+      },
+      {
+        "t": 13556,
+        "at": "2026-12-03T06:27:27.324Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 250904576,
+          "gpu#43751": 121176064,
+          "utility:NetworkService#43752": 70369280,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139198464,
+          "renderer#43777": 599687168,
+          "renderer#43809": 79101952,
+          "renderer#43811": 78626816,
+          "renderer#43820": 82214912,
+          "renderer#43980": 65159168,
+          "renderer#43981": 98648064,
+          "renderer#43991": 90652672
+        },
+        "byKind": {
+          "browser": 250904576,
+          "gpu": 121176064,
+          "utility:NetworkService": 70369280,
+          "utility:StorageService": 39911424,
+          "renderer": 1233289216
+        },
+        "total": 1715650560
+      },
+      {
+        "t": 14058,
+        "at": "2026-12-03T06:27:27.826Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 251920384,
+          "gpu#43751": 121176064,
+          "utility:NetworkService#43752": 70533120,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139198464,
+          "renderer#43777": 599932928,
+          "renderer#43809": 79101952,
+          "renderer#43811": 78626816,
+          "renderer#43820": 82214912,
+          "renderer#43980": 65159168,
+          "renderer#43981": 100171776,
+          "renderer#43991": 90636288
+        },
+        "byKind": {
+          "browser": 251920384,
+          "gpu": 121176064,
+          "utility:NetworkService": 70533120,
+          "utility:StorageService": 39911424,
+          "renderer": 1235042304
+        },
+        "total": 1718583296
+      },
+      {
+        "t": 14560,
+        "at": "2026-12-03T06:27:28.328Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 253050880,
+          "gpu#43751": 121159680,
+          "utility:NetworkService#43752": 72564736,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139198464,
+          "renderer#43777": 600195072,
+          "renderer#43809": 79101952,
+          "renderer#43811": 78626816,
+          "renderer#43820": 82214912,
+          "renderer#43980": 65159168,
+          "renderer#43981": 100171776,
+          "renderer#43991": 90636288
+        },
+        "byKind": {
+          "browser": 253050880,
+          "gpu": 121159680,
+          "utility:NetworkService": 72564736,
+          "utility:StorageService": 39911424,
+          "renderer": 1235304448
+        },
+        "total": 1721991168
+      },
+      {
+        "t": 15062,
+        "at": "2026-12-03T06:27:28.830Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 252264448,
+          "gpu#43751": 121192448,
+          "utility:NetworkService#43752": 70533120,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139198464,
+          "renderer#43777": 600686592,
+          "renderer#43809": 79101952,
+          "renderer#43811": 78626816,
+          "renderer#43820": 82214912,
+          "renderer#43980": 65159168,
+          "renderer#43981": 100171776,
+          "renderer#43991": 90636288,
+          "utility:Unzipper#44144": 21495808,
+          "other:(Google-Chrome-He)#44145": 20398080
+        },
+        "byKind": {
+          "browser": 252264448,
+          "gpu": 121192448,
+          "utility:NetworkService": 70533120,
+          "utility:StorageService": 39911424,
+          "renderer": 1235795968,
+          "utility:Unzipper": 21495808,
+          "other:(Google-Chrome-He)": 20398080
+        },
+        "total": 1761591296
+      },
+      {
+        "t": 15564,
+        "at": "2026-12-03T06:27:29.332Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 261799936,
+          "gpu#43751": 121192448,
+          "utility:NetworkService#43752": 71565312,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139198464,
+          "renderer#43777": 600784896,
+          "renderer#43809": 79101952,
+          "renderer#43811": 78626816,
+          "renderer#43820": 82214912,
+          "renderer#43980": 65159168,
+          "renderer#43981": 100171776,
+          "renderer#43991": 90636288
+        },
+        "byKind": {
+          "browser": 261799936,
+          "gpu": 121192448,
+          "utility:NetworkService": 71565312,
+          "utility:StorageService": 39911424,
+          "renderer": 1235894272
+        },
+        "total": 1730363392
+      },
+      {
+        "t": 16066,
+        "at": "2026-12-03T06:27:29.834Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 264306688,
+          "gpu#43751": 121192448,
+          "utility:NetworkService#43752": 70762496,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139198464,
+          "renderer#43777": 600899584,
+          "renderer#43809": 79101952,
+          "renderer#43811": 78626816,
+          "renderer#43820": 82214912,
+          "renderer#43980": 65159168,
+          "renderer#43981": 100171776,
+          "renderer#43991": 90636288
+        },
+        "byKind": {
+          "browser": 264306688,
+          "gpu": 121192448,
+          "utility:NetworkService": 70762496,
+          "utility:StorageService": 39911424,
+          "renderer": 1236008960
+        },
+        "total": 1732182016
+      },
+      {
+        "t": 16566,
+        "at": "2026-12-03T06:27:30.334Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 264257536,
+          "gpu#43751": 121208832,
+          "utility:NetworkService#43752": 72826880,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139198464,
+          "renderer#43777": 601227264,
+          "renderer#43809": 79101952,
+          "renderer#43811": 78626816,
+          "renderer#43820": 82214912,
+          "renderer#43980": 65159168,
+          "renderer#43981": 100171776,
+          "renderer#43991": 90636288
+        },
+        "byKind": {
+          "browser": 264257536,
+          "gpu": 121208832,
+          "utility:NetworkService": 72826880,
+          "utility:StorageService": 39911424,
+          "renderer": 1236336640
+        },
+        "total": 1734541312
+      },
+      {
+        "t": 17069,
+        "at": "2026-12-03T06:27:30.837Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 264962048,
+          "gpu#43751": 121225216,
+          "utility:NetworkService#43752": 72810496,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 601620480,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78774272,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65421312,
+          "renderer#43981": 100319232,
+          "renderer#43991": 90800128
+        },
+        "byKind": {
+          "browser": 264962048,
+          "gpu": 121225216,
+          "utility:NetworkService": 72810496,
+          "utility:StorageService": 39911424,
+          "renderer": 1237860352
+        },
+        "total": 1736769536
+      },
+      {
+        "t": 17570,
+        "at": "2026-12-03T06:27:31.338Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 265043968,
+          "gpu#43751": 121225216,
+          "utility:NetworkService#43752": 72810496,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 601931776,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78774272,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65421312,
+          "renderer#43981": 100319232,
+          "renderer#43991": 90800128
+        },
+        "byKind": {
+          "browser": 265043968,
+          "gpu": 121225216,
+          "utility:NetworkService": 72810496,
+          "utility:StorageService": 39911424,
+          "renderer": 1238171648
+        },
+        "total": 1737162752
+      },
+      {
+        "t": 18072,
+        "at": "2026-12-03T06:27:31.840Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 265076736,
+          "gpu#43751": 121241600,
+          "utility:NetworkService#43752": 72810496,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 602275840,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78774272,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43981": 100352000,
+          "renderer#43991": 90800128
+        },
+        "byKind": {
+          "browser": 265076736,
+          "gpu": 121241600,
+          "utility:NetworkService": 72810496,
+          "utility:StorageService": 39911424,
+          "renderer": 1238581248
+        },
+        "total": 1737621504
+      },
+      {
+        "t": 18574,
+        "at": "2026-12-03T06:27:32.342Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 265109504,
+          "gpu#43751": 125616128,
+          "utility:NetworkService#43752": 72810496,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 602472448,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78774272,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43981": 100352000,
+          "renderer#43991": 90832896
+        },
+        "byKind": {
+          "browser": 265109504,
+          "gpu": 125616128,
+          "utility:NetworkService": 72810496,
+          "utility:StorageService": 39911424,
+          "renderer": 1238810624
+        },
+        "total": 1742258176
+      },
+      {
+        "t": 19076,
+        "at": "2026-12-03T06:27:32.844Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 265142272,
+          "gpu#43751": 125616128,
+          "utility:NetworkService#43752": 72810496,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 602537984,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78774272,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43981": 100352000,
+          "renderer#43991": 90832896
+        },
+        "byKind": {
+          "browser": 265142272,
+          "gpu": 125616128,
+          "utility:NetworkService": 72810496,
+          "utility:StorageService": 39911424,
+          "renderer": 1238876160
+        },
+        "total": 1742356480
+      },
+      {
+        "t": 19579,
+        "at": "2026-12-03T06:27:33.347Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 265355264,
+          "gpu#43751": 121323520,
+          "utility:NetworkService#43752": 72810496,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 602587136,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78774272,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43981": 100352000,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 11321344
+        },
+        "byKind": {
+          "browser": 265355264,
+          "gpu": 121323520,
+          "utility:NetworkService": 72810496,
+          "utility:StorageService": 39911424,
+          "renderer": 1238925312,
+          "other:GoogleUpdater": 11321344
+        },
+        "total": 1749647360
+      },
+      {
+        "t": 20081,
+        "at": "2026-12-03T06:27:33.849Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 265371648,
+          "gpu#43751": 121339904,
+          "utility:NetworkService#43752": 70713344,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 602652672,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78774272,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43981": 100352000,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12632064,
+          "other:GoogleUpdater#44271": 12861440
+        },
+        "byKind": {
+          "browser": 265371648,
+          "gpu": 121339904,
+          "utility:NetworkService": 70713344,
+          "utility:StorageService": 39911424,
+          "renderer": 1238990848,
+          "other:GoogleUpdater": 25493504
+        },
+        "total": 1761820672
+      },
+      {
+        "t": 20584,
+        "at": "2026-12-03T06:27:34.352Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263421952,
+          "gpu#43751": 121339904,
+          "utility:NetworkService#43752": 70713344,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 588529664,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78774272,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43981": 100352000,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12632064,
+          "other:GoogleUpdater#44271": 12861440,
+          "utility:Unzipper#44291": 36716544
+        },
+        "byKind": {
+          "browser": 263421952,
+          "gpu": 121339904,
+          "utility:NetworkService": 70713344,
+          "utility:StorageService": 39911424,
+          "renderer": 1224867840,
+          "other:GoogleUpdater": 25493504,
+          "utility:Unzipper": 36716544
+        },
+        "total": 1782464512
+      },
+      {
+        "t": 21086,
+        "at": "2026-12-03T06:27:34.854Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263421952,
+          "gpu#43751": 121372672,
+          "utility:NetworkService#43752": 70713344,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 588562432,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78774272,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43981": 100352000,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12632064,
+          "other:GoogleUpdater#44271": 12861440,
+          "utility:Unzipper#44291": 36716544
+        },
+        "byKind": {
+          "browser": 263421952,
+          "gpu": 121372672,
+          "utility:NetworkService": 70713344,
+          "utility:StorageService": 39911424,
+          "renderer": 1224900608,
+          "other:GoogleUpdater": 25493504,
+          "utility:Unzipper": 36716544
+        },
+        "total": 1782530048
+      },
+      {
+        "t": 21588,
+        "at": "2026-12-03T06:27:35.356Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263274496,
+          "gpu#43751": 121389056,
+          "utility:NetworkService#43752": 70713344,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 588677120,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78774272,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43981": 100352000,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12632064,
+          "other:GoogleUpdater#44271": 12861440
+        },
+        "byKind": {
+          "browser": 263274496,
+          "gpu": 121389056,
+          "utility:NetworkService": 70713344,
+          "utility:StorageService": 39911424,
+          "renderer": 1225015296,
+          "other:GoogleUpdater": 25493504
+        },
+        "total": 1745797120
+      },
+      {
+        "t": 22090,
+        "at": "2026-12-03T06:27:35.858Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263536640,
+          "gpu#43751": 126173184,
+          "utility:NetworkService#43752": 70713344,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 588726272,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78774272,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43981": 100352000,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12632064,
+          "other:GoogleUpdater#44271": 12861440
+        },
+        "byKind": {
+          "browser": 263536640,
+          "gpu": 126173184,
+          "utility:NetworkService": 70713344,
+          "utility:StorageService": 39911424,
+          "renderer": 1225064448,
+          "other:GoogleUpdater": 25493504
+        },
+        "total": 1750892544
+      },
+      {
+        "t": 22592,
+        "at": "2026-12-03T06:27:36.360Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263831552,
+          "gpu#43751": 126664704,
+          "utility:NetworkService#43752": 70713344,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 588759040,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43981": 100352000,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12632064,
+          "other:GoogleUpdater#44271": 12861440
+        },
+        "byKind": {
+          "browser": 263831552,
+          "gpu": 126664704,
+          "utility:NetworkService": 70713344,
+          "utility:StorageService": 39911424,
+          "renderer": 1225113600,
+          "other:GoogleUpdater": 25493504
+        },
+        "total": 1751728128
+      },
+      {
+        "t": 23094,
+        "at": "2026-12-03T06:27:36.862Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263536640,
+          "gpu#43751": 126631936,
+          "utility:NetworkService#43752": 70664192,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 588873728,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12632064,
+          "other:GoogleUpdater#44271": 12861440
+        },
+        "byKind": {
+          "browser": 263536640,
+          "gpu": 126631936,
+          "utility:NetworkService": 70664192,
+          "utility:StorageService": 39911424,
+          "renderer": 1124876288,
+          "other:GoogleUpdater": 25493504
+        },
+        "total": 1651113984
+      },
+      {
+        "t": 23596,
+        "at": "2026-12-03T06:27:37.364Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263536640,
+          "gpu#43751": 126648320,
+          "utility:NetworkService#43752": 70680576,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 588890112,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12632064,
+          "other:GoogleUpdater#44271": 12861440
+        },
+        "byKind": {
+          "browser": 263536640,
+          "gpu": 126648320,
+          "utility:NetworkService": 70680576,
+          "utility:StorageService": 39911424,
+          "renderer": 1124892672,
+          "other:GoogleUpdater": 25493504
+        },
+        "total": 1651163136
+      },
+      {
+        "t": 24098,
+        "at": "2026-12-03T06:27:37.866Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263471104,
+          "gpu#43751": 122306560,
+          "utility:NetworkService#43752": 70696960,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 589037568,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12632064,
+          "other:GoogleUpdater#44271": 12861440
+        },
+        "byKind": {
+          "browser": 263471104,
+          "gpu": 122306560,
+          "utility:NetworkService": 70696960,
+          "utility:StorageService": 39911424,
+          "renderer": 1125040128,
+          "other:GoogleUpdater": 25493504
+        },
+        "total": 1646919680
+      },
+      {
+        "t": 24600,
+        "at": "2026-12-03T06:27:38.368Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263471104,
+          "gpu#43751": 122306560,
+          "utility:NetworkService#43752": 70696960,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 589070336,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12632064,
+          "other:GoogleUpdater#44271": 12861440
+        },
+        "byKind": {
+          "browser": 263471104,
+          "gpu": 122306560,
+          "utility:NetworkService": 70696960,
+          "utility:StorageService": 39911424,
+          "renderer": 1125072896,
+          "other:GoogleUpdater": 25493504
+        },
+        "total": 1646952448
+      },
+      {
+        "t": 25102,
+        "at": "2026-12-03T06:27:38.870Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263471104,
+          "gpu#43751": 122322944,
+          "utility:NetworkService#43752": 70696960,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 589103104,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263471104,
+          "gpu": 122322944,
+          "utility:NetworkService": 70696960,
+          "utility:StorageService": 39911424,
+          "renderer": 1125105664,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1646968832
+      },
+      {
+        "t": 25603,
+        "at": "2026-12-03T06:27:39.371Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263421952,
+          "gpu#43751": 122355712,
+          "utility:NetworkService#43752": 70696960,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 589152256,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263421952,
+          "gpu": 122355712,
+          "utility:NetworkService": 70696960,
+          "utility:StorageService": 39911424,
+          "renderer": 1125154816,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1647001600
+      },
+      {
+        "t": 26106,
+        "at": "2026-12-03T06:27:39.874Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263421952,
+          "gpu#43751": 122388480,
+          "utility:NetworkService#43752": 70713344,
+          "utility:StorageService#43756": 39911424,
+          "renderer#43774": 139362304,
+          "renderer#43777": 589152256,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263421952,
+          "gpu": 122388480,
+          "utility:NetworkService": 70713344,
+          "utility:StorageService": 39911424,
+          "renderer": 1125154816,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1647050752
+      },
+      {
+        "t": 26608,
+        "at": "2026-12-03T06:27:40.376Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263421952,
+          "gpu#43751": 122388480,
+          "utility:NetworkService#43752": 70713344,
+          "utility:StorageService#43756": 39927808,
+          "renderer#43774": 139362304,
+          "renderer#43777": 589168640,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263421952,
+          "gpu": 122388480,
+          "utility:NetworkService": 70713344,
+          "utility:StorageService": 39927808,
+          "renderer": 1125171200,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1647083520
+      },
+      {
+        "t": 27110,
+        "at": "2026-12-03T06:27:40.878Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263421952,
+          "gpu#43751": 122388480,
+          "utility:NetworkService#43752": 70713344,
+          "utility:StorageService#43756": 39927808,
+          "renderer#43774": 139362304,
+          "renderer#43777": 589561856,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263421952,
+          "gpu": 122388480,
+          "utility:NetworkService": 70713344,
+          "utility:StorageService": 39927808,
+          "renderer": 1125564416,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1647476736
+      },
+      {
+        "t": 27612,
+        "at": "2026-12-03T06:27:41.380Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263421952,
+          "gpu#43751": 122388480,
+          "utility:NetworkService#43752": 70713344,
+          "utility:StorageService#43756": 39927808,
+          "renderer#43774": 139362304,
+          "renderer#43777": 590413824,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263421952,
+          "gpu": 122388480,
+          "utility:NetworkService": 70713344,
+          "utility:StorageService": 39927808,
+          "renderer": 1126416384,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1648328704
+      },
+      {
+        "t": 28114,
+        "at": "2026-12-03T06:27:41.882Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263372800,
+          "gpu#43751": 122388480,
+          "utility:NetworkService#43752": 70713344,
+          "utility:StorageService#43756": 39927808,
+          "renderer#43774": 139362304,
+          "renderer#43777": 590725120,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263372800,
+          "gpu": 122388480,
+          "utility:NetworkService": 70713344,
+          "utility:StorageService": 39927808,
+          "renderer": 1126727680,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1648590848
+      },
+      {
+        "t": 28616,
+        "at": "2026-12-03T06:27:42.384Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263372800,
+          "gpu#43751": 122421248,
+          "utility:NetworkService#43752": 70729728,
+          "utility:StorageService#43756": 39927808,
+          "renderer#43774": 139362304,
+          "renderer#43777": 591085568,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263372800,
+          "gpu": 122421248,
+          "utility:NetworkService": 70729728,
+          "utility:StorageService": 39927808,
+          "renderer": 1127088128,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1649000448
+      },
+      {
+        "t": 29118,
+        "at": "2026-12-03T06:27:42.886Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263372800,
+          "gpu#43751": 122421248,
+          "utility:NetworkService#43752": 70729728,
+          "utility:StorageService#43756": 39927808,
+          "renderer#43774": 139362304,
+          "renderer#43777": 591544320,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263372800,
+          "gpu": 122421248,
+          "utility:NetworkService": 70729728,
+          "utility:StorageService": 39927808,
+          "renderer": 1127546880,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1649459200
+      },
+      {
+        "t": 29620,
+        "at": "2026-12-03T06:27:43.388Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263307264,
+          "gpu#43751": 118243328,
+          "utility:NetworkService#43752": 70729728,
+          "utility:StorageService#43756": 39927808,
+          "renderer#43774": 139362304,
+          "renderer#43777": 591986688,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263307264,
+          "gpu": 118243328,
+          "utility:NetworkService": 70729728,
+          "utility:StorageService": 39927808,
+          "renderer": 1127989248,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1645658112
+      },
+      {
+        "t": 30122,
+        "at": "2026-12-03T06:27:43.890Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263307264,
+          "gpu#43751": 118243328,
+          "utility:NetworkService#43752": 70729728,
+          "utility:StorageService#43756": 39927808,
+          "renderer#43774": 139362304,
+          "renderer#43777": 593068032,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263307264,
+          "gpu": 118243328,
+          "utility:NetworkService": 70729728,
+          "utility:StorageService": 39927808,
+          "renderer": 1129070592,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1646739456
+      },
+      {
+        "t": 30624,
+        "at": "2026-12-03T06:27:44.392Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263307264,
+          "gpu#43751": 118259712,
+          "utility:NetworkService#43752": 70729728,
+          "utility:StorageService#43756": 39927808,
+          "renderer#43774": 139362304,
+          "renderer#43777": 593313792,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263307264,
+          "gpu": 118259712,
+          "utility:NetworkService": 70729728,
+          "utility:StorageService": 39927808,
+          "renderer": 1129316352,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1647001600
+      },
+      {
+        "t": 31126,
+        "at": "2026-12-03T06:27:44.894Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 265650176,
+          "gpu#43751": 130973696,
+          "utility:NetworkService#43752": 70729728,
+          "utility:StorageService#43756": 39927808,
+          "renderer#43774": 139362304,
+          "renderer#43777": 493436928,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 265650176,
+          "gpu": 130973696,
+          "utility:NetworkService": 70729728,
+          "utility:StorageService": 39927808,
+          "renderer": 1029439488,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1562181632
+      },
+      {
+        "t": 31627,
+        "at": "2026-12-03T06:27:45.395Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263716864,
+          "gpu#43751": 156286976,
+          "utility:NetworkService#43752": 70942720,
+          "utility:StorageService#43756": 39927808,
+          "renderer#43774": 139362304,
+          "renderer#43777": 578961408,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 12845056
+        },
+        "byKind": {
+          "browser": 263716864,
+          "gpu": 156286976,
+          "utility:NetworkService": 70942720,
+          "utility:StorageService": 39927808,
+          "renderer": 1114963968,
+          "other:GoogleUpdater": 25460736
+        },
+        "total": 1671299072
+      },
+      {
+        "t": 32130,
+        "at": "2026-12-03T06:27:45.898Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263733248,
+          "gpu#43751": 152043520,
+          "utility:NetworkService#43752": 70942720,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 139804672,
+          "renderer#43777": 550469632,
+          "renderer#43809": 79249408,
+          "renderer#43811": 78790656,
+          "renderer#43820": 82313216,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 13123584
+        },
+        "byKind": {
+          "browser": 263733248,
+          "gpu": 152043520,
+          "utility:NetworkService": 70942720,
+          "utility:StorageService": 39944192,
+          "renderer": 1086914560,
+          "other:GoogleUpdater": 25739264
+        },
+        "total": 1639317504
+      },
+      {
+        "t": 32632,
+        "at": "2026-12-03T06:27:46.400Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 265633792,
+          "gpu#43751": 126648320,
+          "utility:NetworkService#43752": 70860800,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 138805248,
+          "renderer#43777": 579878912,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 13123584
+        },
+        "byKind": {
+          "browser": 265633792,
+          "gpu": 126648320,
+          "utility:NetworkService": 70860800,
+          "utility:StorageService": 39944192,
+          "renderer": 874971136,
+          "other:GoogleUpdater": 25739264
+        },
+        "total": 1403797504
+      },
+      {
+        "t": 33134,
+        "at": "2026-12-03T06:27:46.902Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263553024,
+          "gpu#43751": 156024832,
+          "utility:NetworkService#43752": 70860800,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 138805248,
+          "renderer#43777": 625803264,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 13123584
+        },
+        "byKind": {
+          "browser": 263553024,
+          "gpu": 156024832,
+          "utility:NetworkService": 70860800,
+          "utility:StorageService": 39944192,
+          "renderer": 920895488,
+          "other:GoogleUpdater": 25739264
+        },
+        "total": 1477017600
+      },
+      {
+        "t": 33636,
+        "at": "2026-12-03T06:27:47.404Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263553024,
+          "gpu#43751": 126615552,
+          "utility:NetworkService#43752": 70860800,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 138805248,
+          "renderer#43777": 576913408,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 13123584
+        },
+        "byKind": {
+          "browser": 263553024,
+          "gpu": 126615552,
+          "utility:NetworkService": 70860800,
+          "utility:StorageService": 39944192,
+          "renderer": 872005632,
+          "other:GoogleUpdater": 25739264
+        },
+        "total": 1398718464
+      },
+      {
+        "t": 34138,
+        "at": "2026-12-03T06:27:47.906Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263553024,
+          "gpu#43751": 126648320,
+          "utility:NetworkService#43752": 70860800,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 138805248,
+          "renderer#43777": 579289088,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 13123584
+        },
+        "byKind": {
+          "browser": 263553024,
+          "gpu": 126648320,
+          "utility:NetworkService": 70860800,
+          "utility:StorageService": 39944192,
+          "renderer": 874381312,
+          "other:GoogleUpdater": 25739264
+        },
+        "total": 1401126912
+      },
+      {
+        "t": 34639,
+        "at": "2026-12-03T06:27:48.407Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263553024,
+          "gpu#43751": 156024832,
+          "utility:NetworkService#43752": 70860800,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 138805248,
+          "renderer#43777": 646709248,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 13123584
+        },
+        "byKind": {
+          "browser": 263553024,
+          "gpu": 156024832,
+          "utility:NetworkService": 70860800,
+          "utility:StorageService": 39944192,
+          "renderer": 941801472,
+          "other:GoogleUpdater": 25739264
+        },
+        "total": 1497923584
+      },
+      {
+        "t": 35142,
+        "at": "2026-12-03T06:27:48.910Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263553024,
+          "gpu#43751": 122388480,
+          "utility:NetworkService#43752": 70860800,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 138805248,
+          "renderer#43777": 606552064,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 13123584
+        },
+        "byKind": {
+          "browser": 263553024,
+          "gpu": 122388480,
+          "utility:NetworkService": 70860800,
+          "utility:StorageService": 39944192,
+          "renderer": 901644288,
+          "other:GoogleUpdater": 25739264
+        },
+        "total": 1424130048
+      },
+      {
+        "t": 35644,
+        "at": "2026-12-03T06:27:49.412Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 265650176,
+          "gpu#43751": 147636224,
+          "utility:NetworkService#43752": 70860800,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 138805248,
+          "renderer#43777": 608550912,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 13123584
+        },
+        "byKind": {
+          "browser": 265650176,
+          "gpu": 147636224,
+          "utility:NetworkService": 70860800,
+          "utility:StorageService": 39944192,
+          "renderer": 903643136,
+          "other:GoogleUpdater": 25739264
+        },
+        "total": 1453473792
+      },
+      {
+        "t": 36146,
+        "at": "2026-12-03T06:27:49.914Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263553024,
+          "gpu#43751": 156041216,
+          "utility:NetworkService#43752": 70860800,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 138805248,
+          "renderer#43777": 623411200,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:GoogleUpdater#44262": 12615680,
+          "other:GoogleUpdater#44271": 13123584
+        },
+        "byKind": {
+          "browser": 263553024,
+          "gpu": 156041216,
+          "utility:NetworkService": 70860800,
+          "utility:StorageService": 39944192,
+          "renderer": 918503424,
+          "other:GoogleUpdater": 25739264
+        },
+        "total": 1474641920
+      },
+      {
+        "t": 36646,
+        "at": "2026-12-03T06:27:50.414Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263536640,
+          "gpu#43751": 122421248,
+          "utility:NetworkService#43752": 70860800,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 138805248,
+          "renderer#43777": 595607552,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:(GoogleUpdater)#44262": 12615680,
+          "other:<defunct>#44271": 0
+        },
+        "byKind": {
+          "browser": 263536640,
+          "gpu": 122421248,
+          "utility:NetworkService": 70860800,
+          "utility:StorageService": 39944192,
+          "renderer": 890699776,
+          "other:(GoogleUpdater)": 12615680,
+          "other:<defunct>": 0
+        },
+        "total": 1400078336
+      },
+      {
+        "t": 37148,
+        "at": "2026-12-03T06:27:50.916Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 265633792,
+          "gpu#43751": 156057600,
+          "utility:NetworkService#43752": 70860800,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 138805248,
+          "renderer#43777": 595542016,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:<defunct>#44262": 0
+        },
+        "byKind": {
+          "browser": 265633792,
+          "gpu": 156057600,
+          "utility:NetworkService": 70860800,
+          "utility:StorageService": 39944192,
+          "renderer": 890634240,
+          "other:<defunct>": 0
+        },
+        "total": 1423130624
+      },
+      {
+        "t": 37650,
+        "at": "2026-12-03T06:27:51.418Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263503872,
+          "gpu#43751": 156090368,
+          "utility:NetworkService#43752": 70860800,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 138805248,
+          "renderer#43777": 603602944,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:<defunct>#44262": 0
+        },
+        "byKind": {
+          "browser": 263503872,
+          "gpu": 156090368,
+          "utility:NetworkService": 70860800,
+          "utility:StorageService": 39944192,
+          "renderer": 898695168,
+          "other:<defunct>": 0
+        },
+        "total": 1429094400
+      },
+      {
+        "t": 38152,
+        "at": "2026-12-03T06:27:51.920Z",
+        "label": null,
+        "rss": {
+          "browser#43720": 263569408,
+          "gpu#43751": 126926848,
+          "utility:NetworkService#43752": 71057408,
+          "utility:StorageService#43756": 39944192,
+          "renderer#43774": 138969088,
+          "renderer#43777": 612139008,
+          "renderer#43980": 65454080,
+          "renderer#43991": 90832896,
+          "other:<defunct>#44262": 0
+        },
+        "byKind": {
+          "browser": 263569408,
+          "gpu": 126926848,
+          "utility:NetworkService": 71057408,
+          "utility:StorageService": 39944192,
+          "renderer": 907395072,
+          "other:<defunct>": 0
+        },
+        "total": 1408892928
+      }
+    ],
+    "footprint": [
+      {
+        "t": 0,
+        "at": "2026-12-03T06:27:13.768Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 4506488,
+            "phys_footprint": 4506488,
+            "phys_footprint_peak": 4506488
+          }
+        }
+      },
+      {
+        "t": 2008,
+        "at": "2026-12-03T06:27:15.776Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 58836864,
+            "phys_footprint": 58820480,
+            "phys_footprint_peak": 59475816
+          },
+          "gpu#43751": {
+            "footprint": 46367800,
+            "phys_footprint": 46351416,
+            "phys_footprint_peak": 46351416
+          },
+          "renderer#43774": {
+            "footprint": 29443416,
+            "phys_footprint": 29443416,
+            "phys_footprint_peak": 29459800
+          },
+          "renderer#43776": {
+            "footprint": 12633144,
+            "phys_footprint": 12633144,
+            "phys_footprint_peak": 12633144
+          },
+          "renderer#43777": {
+            "footprint": 13894784,
+            "phys_footprint": 13894784,
+            "phys_footprint_peak": 13911168
+          }
+        }
+      },
+      {
+        "t": 4017,
+        "at": "2026-12-03T06:27:17.785Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 63588248,
+            "phys_footprint": 63588248,
+            "phys_footprint_peak": 63686552
+          },
+          "gpu#43751": {
+            "footprint": 52348056,
+            "phys_footprint": 52348056,
+            "phys_footprint_peak": 59737240
+          },
+          "renderer#43774": {
+            "footprint": 46040480,
+            "phys_footprint": 46040480,
+            "phys_footprint_peak": 46040480
+          },
+          "renderer#43776": {
+            "footprint": 12633144,
+            "phys_footprint": 12633144,
+            "phys_footprint_peak": 12633144
+          },
+          "renderer#43777": {
+            "footprint": 55559680,
+            "phys_footprint": 42583552,
+            "phys_footprint_peak": 42583552
+          },
+          "renderer#43809": {
+            "footprint": 16221456,
+            "phys_footprint": 16221456,
+            "phys_footprint_peak": 16221456
+          },
+          "renderer#43811": {
+            "footprint": 15959264,
+            "phys_footprint": 15959264,
+            "phys_footprint_peak": 15959264
+          },
+          "renderer#43820": {
+            "footprint": 16745720,
+            "phys_footprint": 16745720,
+            "phys_footprint_peak": 16745720
+          }
+        }
+      },
+      {
+        "t": 6025,
+        "at": "2026-12-03T06:27:19.793Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 71042968,
+            "phys_footprint": 70895512,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 39830680,
+            "phys_footprint": 39830680,
+            "phys_footprint_peak": 59737240
+          },
+          "renderer#43774": {
+            "footprint": 46040480,
+            "phys_footprint": 46040480,
+            "phys_footprint_peak": 46040480
+          },
+          "renderer#43776": {
+            "footprint": 12633144,
+            "phys_footprint": 12633144,
+            "phys_footprint_peak": 12633144
+          },
+          "renderer#43777": {
+            "footprint": 103089904,
+            "phys_footprint": 79087344,
+            "phys_footprint_peak": 126076656
+          },
+          "renderer#43809": {
+            "footprint": 16221456,
+            "phys_footprint": 16221456,
+            "phys_footprint_peak": 16221456
+          },
+          "renderer#43811": {
+            "footprint": 15959264,
+            "phys_footprint": 15959264,
+            "phys_footprint_peak": 15959264
+          },
+          "renderer#43820": {
+            "footprint": 16745720,
+            "phys_footprint": 16745720,
+            "phys_footprint_peak": 16745720
+          }
+        }
+      },
+      {
+        "t": 8034,
+        "at": "2026-12-03T06:27:21.802Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 83511240,
+            "phys_footprint": 83232712,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 35259544,
+            "phys_footprint": 35259544,
+            "phys_footprint_peak": 59737240
+          },
+          "renderer#43774": {
+            "footprint": 46056864,
+            "phys_footprint": 46056864,
+            "phys_footprint_peak": 46056864
+          },
+          "renderer#43777": {
+            "footprint": 84952840,
+            "phys_footprint": 84952840,
+            "phys_footprint_peak": 126076656
+          },
+          "renderer#43809": {
+            "footprint": 16254224,
+            "phys_footprint": 16254224,
+            "phys_footprint_peak": 16254224
+          },
+          "renderer#43811": {
+            "footprint": 16041184,
+            "phys_footprint": 16041184,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16827640,
+            "phys_footprint": 16827640,
+            "phys_footprint_peak": 16827640
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12797032
+          },
+          "renderer#43981": {
+            "footprint": 19006688,
+            "phys_footprint": 19006688,
+            "phys_footprint_peak": 22250696
+          }
+        }
+      },
+      {
+        "t": 10041,
+        "at": "2026-12-03T06:27:23.809Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 86411208,
+            "phys_footprint": 86411208,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 327435488,
+            "phys_footprint": 337216736,
+            "phys_footprint_peak": 337216736
+          },
+          "renderer#43774": {
+            "footprint": 46056864,
+            "phys_footprint": 46056864,
+            "phys_footprint_peak": 46056864
+          },
+          "renderer#43777": {
+            "footprint": 347555904,
+            "phys_footprint": 328828992,
+            "phys_footprint_peak": 328828992
+          },
+          "renderer#43809": {
+            "footprint": 16254224,
+            "phys_footprint": 16254224,
+            "phys_footprint_peak": 16254224
+          },
+          "renderer#43811": {
+            "footprint": 15992032,
+            "phys_footprint": 15992032,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16827640,
+            "phys_footprint": 16827640,
+            "phys_footprint_peak": 16827640
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12797032
+          },
+          "renderer#43981": {
+            "footprint": 19006688,
+            "phys_footprint": 19006688,
+            "phys_footprint_peak": 22250696
+          },
+          "renderer#43991": {
+            "footprint": 19285264,
+            "phys_footprint": 19285264,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 12049,
+        "at": "2026-12-03T06:27:25.817Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 86575048,
+            "phys_footprint": 86575048,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 317605088,
+            "phys_footprint": 317605088,
+            "phys_footprint_peak": 338527456
+          },
+          "renderer#43774": {
+            "footprint": 46073248,
+            "phys_footprint": 46073248,
+            "phys_footprint_peak": 46073248
+          },
+          "renderer#43777": {
+            "footprint": 354519128,
+            "phys_footprint": 354502744,
+            "phys_footprint_peak": 354502744
+          },
+          "renderer#43809": {
+            "footprint": 16254224,
+            "phys_footprint": 16254224,
+            "phys_footprint_peak": 16254224
+          },
+          "renderer#43811": {
+            "footprint": 15992032,
+            "phys_footprint": 15992032,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16827640,
+            "phys_footprint": 16827640,
+            "phys_footprint_peak": 16827640
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12797032
+          },
+          "renderer#43981": {
+            "footprint": 19006688,
+            "phys_footprint": 19006688,
+            "phys_footprint_peak": 22250696
+          },
+          "renderer#43991": {
+            "footprint": 19285264,
+            "phys_footprint": 19285264,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 14058,
+        "at": "2026-12-03T06:27:27.826Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 88295392,
+            "phys_footprint": 88295392,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 317719776,
+            "phys_footprint": 317719776,
+            "phys_footprint_peak": 338527456
+          },
+          "renderer#43774": {
+            "footprint": 46073248,
+            "phys_footprint": 46073248,
+            "phys_footprint_peak": 46073248
+          },
+          "renderer#43777": {
+            "footprint": 355436632,
+            "phys_footprint": 355403864,
+            "phys_footprint_peak": 355403864
+          },
+          "renderer#43809": {
+            "footprint": 16270608,
+            "phys_footprint": 16270608,
+            "phys_footprint_peak": 16270608
+          },
+          "renderer#43811": {
+            "footprint": 16008416,
+            "phys_footprint": 16008416,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16844024,
+            "phys_footprint": 16844024,
+            "phys_footprint_peak": 16844024
+          },
+          "renderer#43980": {
+            "footprint": 12780648,
+            "phys_footprint": 12780648,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43981": {
+            "footprint": 19186936,
+            "phys_footprint": 19186936,
+            "phys_footprint_peak": 22250696
+          },
+          "renderer#43991": {
+            "footprint": 19268880,
+            "phys_footprint": 19268880,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 16066,
+        "at": "2026-12-03T06:27:29.834Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 93898720,
+            "phys_footprint": 93882336,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 317670624,
+            "phys_footprint": 317670624,
+            "phys_footprint_peak": 338527456
+          },
+          "renderer#43774": {
+            "footprint": 46073248,
+            "phys_footprint": 46073248,
+            "phys_footprint_peak": 46073248
+          },
+          "renderer#43777": {
+            "footprint": 356501592,
+            "phys_footprint": 356485208,
+            "phys_footprint_peak": 356485208
+          },
+          "renderer#43809": {
+            "footprint": 16270608,
+            "phys_footprint": 16270608,
+            "phys_footprint_peak": 16270608
+          },
+          "renderer#43811": {
+            "footprint": 16008416,
+            "phys_footprint": 16008416,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16844024,
+            "phys_footprint": 16844024,
+            "phys_footprint_peak": 16844024
+          },
+          "renderer#43980": {
+            "footprint": 12780648,
+            "phys_footprint": 12780648,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43981": {
+            "footprint": 19186936,
+            "phys_footprint": 19186936,
+            "phys_footprint_peak": 22250696
+          },
+          "renderer#43991": {
+            "footprint": 19268880,
+            "phys_footprint": 19268880,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 18072,
+        "at": "2026-12-03T06:27:31.840Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 94636000,
+            "phys_footprint": 94636000,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 331498720,
+            "phys_footprint": 331498720,
+            "phys_footprint_peak": 338527456
+          },
+          "renderer#43774": {
+            "footprint": 46073248,
+            "phys_footprint": 46073248,
+            "phys_footprint_peak": 46073248
+          },
+          "renderer#43777": {
+            "footprint": 357468248,
+            "phys_footprint": 357451864,
+            "phys_footprint_peak": 357451864
+          },
+          "renderer#43809": {
+            "footprint": 16270608,
+            "phys_footprint": 16270608,
+            "phys_footprint_peak": 16270608
+          },
+          "renderer#43811": {
+            "footprint": 16008416,
+            "phys_footprint": 16008416,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16844024,
+            "phys_footprint": 16844024,
+            "phys_footprint_peak": 16844024
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43981": {
+            "footprint": 19203320,
+            "phys_footprint": 19203320,
+            "phys_footprint_peak": 22250696
+          },
+          "renderer#43991": {
+            "footprint": 19268880,
+            "phys_footprint": 19268880,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 20081,
+        "at": "2026-12-03T06:27:33.849Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 92686304,
+            "phys_footprint": 92686304,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 318293216,
+            "phys_footprint": 318293216,
+            "phys_footprint_peak": 338527456
+          },
+          "renderer#43774": {
+            "footprint": 46073248,
+            "phys_footprint": 46073248,
+            "phys_footprint_peak": 46073248
+          },
+          "renderer#43777": {
+            "footprint": 357763160,
+            "phys_footprint": 357763160,
+            "phys_footprint_peak": 357763160
+          },
+          "renderer#43809": {
+            "footprint": 16270608,
+            "phys_footprint": 16270608,
+            "phys_footprint_peak": 16270608
+          },
+          "renderer#43811": {
+            "footprint": 16008416,
+            "phys_footprint": 16008416,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16844024,
+            "phys_footprint": 16844024,
+            "phys_footprint_peak": 16844024
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43981": {
+            "footprint": 19203320,
+            "phys_footprint": 19203320,
+            "phys_footprint_peak": 22250696
+          },
+          "renderer#43991": {
+            "footprint": 19285264,
+            "phys_footprint": 19285264,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 22090,
+        "at": "2026-12-03T06:27:35.858Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 93177824,
+            "phys_footprint": 93177824,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 341853408,
+            "phys_footprint": 341853408,
+            "phys_footprint_peak": 341853408
+          },
+          "renderer#43774": {
+            "footprint": 46073248,
+            "phys_footprint": 46073248,
+            "phys_footprint_peak": 46073248
+          },
+          "renderer#43777": {
+            "footprint": 343853144,
+            "phys_footprint": 343853144,
+            "phys_footprint_peak": 358156376
+          },
+          "renderer#43809": {
+            "footprint": 16270608,
+            "phys_footprint": 16270608,
+            "phys_footprint_peak": 16270608
+          },
+          "renderer#43811": {
+            "footprint": 16008416,
+            "phys_footprint": 16008416,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16844024,
+            "phys_footprint": 16844024,
+            "phys_footprint_peak": 16844024
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43981": {
+            "footprint": 19203320,
+            "phys_footprint": 19203320,
+            "phys_footprint_peak": 22250696
+          },
+          "renderer#43991": {
+            "footprint": 19285264,
+            "phys_footprint": 19285264,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 24098,
+        "at": "2026-12-03T06:27:37.866Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 92850144,
+            "phys_footprint": 92850144,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 322946272,
+            "phys_footprint": 322946272,
+            "phys_footprint_peak": 343196896
+          },
+          "renderer#43774": {
+            "footprint": 46073248,
+            "phys_footprint": 46073248,
+            "phys_footprint_peak": 46073248
+          },
+          "renderer#43777": {
+            "footprint": 344229976,
+            "phys_footprint": 344229976,
+            "phys_footprint_peak": 358156376
+          },
+          "renderer#43809": {
+            "footprint": 16270608,
+            "phys_footprint": 16270608,
+            "phys_footprint_peak": 16270608
+          },
+          "renderer#43811": {
+            "footprint": 16008416,
+            "phys_footprint": 16008416,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16844024,
+            "phys_footprint": 16844024,
+            "phys_footprint_peak": 16844024
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43991": {
+            "footprint": 19285264,
+            "phys_footprint": 19285264,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 26106,
+        "at": "2026-12-03T06:27:39.874Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 92833760,
+            "phys_footprint": 92833760,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 323011808,
+            "phys_footprint": 323011808,
+            "phys_footprint_peak": 343196896
+          },
+          "renderer#43774": {
+            "footprint": 46073248,
+            "phys_footprint": 46073248,
+            "phys_footprint_peak": 46073248
+          },
+          "renderer#43777": {
+            "footprint": 344328280,
+            "phys_footprint": 344328280,
+            "phys_footprint_peak": 358156376
+          },
+          "renderer#43809": {
+            "footprint": 16270608,
+            "phys_footprint": 16270608,
+            "phys_footprint_peak": 16270608
+          },
+          "renderer#43811": {
+            "footprint": 16008416,
+            "phys_footprint": 16008416,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16844024,
+            "phys_footprint": 16844024,
+            "phys_footprint_peak": 16844024
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43991": {
+            "footprint": 19285264,
+            "phys_footprint": 19285264,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 28114,
+        "at": "2026-12-03T06:27:41.882Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 92817376,
+            "phys_footprint": 92817376,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 317703392,
+            "phys_footprint": 317703392,
+            "phys_footprint_peak": 343196896
+          },
+          "renderer#43774": {
+            "footprint": 46073248,
+            "phys_footprint": 46073248,
+            "phys_footprint_peak": 46073248
+          },
+          "renderer#43777": {
+            "footprint": 345999448,
+            "phys_footprint": 345999448,
+            "phys_footprint_peak": 358156376
+          },
+          "renderer#43809": {
+            "footprint": 16270608,
+            "phys_footprint": 16270608,
+            "phys_footprint_peak": 16270608
+          },
+          "renderer#43811": {
+            "footprint": 16008416,
+            "phys_footprint": 16008416,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16844024,
+            "phys_footprint": 16844024,
+            "phys_footprint_peak": 16844024
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43991": {
+            "footprint": 19285264,
+            "phys_footprint": 19285264,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 30122,
+        "at": "2026-12-03T06:27:43.890Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 92751840,
+            "phys_footprint": 92751840,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 313541856,
+            "phys_footprint": 313541856,
+            "phys_footprint_peak": 343196896
+          },
+          "renderer#43774": {
+            "footprint": 46073248,
+            "phys_footprint": 46073248,
+            "phys_footprint_peak": 46073248
+          },
+          "renderer#43777": {
+            "footprint": 348244056,
+            "phys_footprint": 348244056,
+            "phys_footprint_peak": 358156376
+          },
+          "renderer#43809": {
+            "footprint": 16270608,
+            "phys_footprint": 16270608,
+            "phys_footprint_peak": 16270608
+          },
+          "renderer#43811": {
+            "footprint": 16008416,
+            "phys_footprint": 16008416,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16844024,
+            "phys_footprint": 16844024,
+            "phys_footprint_peak": 16844024
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43991": {
+            "footprint": 19285264,
+            "phys_footprint": 19285264,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 32130,
+        "at": "2026-12-03T06:27:45.898Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 93308896,
+            "phys_footprint": 93308896,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 352830688,
+            "phys_footprint": 352830688,
+            "phys_footprint_peak": 354927840
+          },
+          "renderer#43774": {
+            "footprint": 37864864,
+            "phys_footprint": 37864864,
+            "phys_footprint_peak": 46794144
+          },
+          "renderer#43777": {
+            "footprint": 301877240,
+            "phys_footprint": 301877240,
+            "phys_footprint_peak": 417958072
+          },
+          "renderer#43809": {
+            "footprint": 16270608,
+            "phys_footprint": 16270608,
+            "phys_footprint_peak": 16270608
+          },
+          "renderer#43811": {
+            "footprint": 16008416,
+            "phys_footprint": 16008416,
+            "phys_footprint_peak": 16041184
+          },
+          "renderer#43820": {
+            "footprint": 16844024,
+            "phys_footprint": 16844024,
+            "phys_footprint_peak": 16844024
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43991": {
+            "footprint": 19285264,
+            "phys_footprint": 19285264,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 34138,
+        "at": "2026-12-03T06:27:47.906Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 94734304,
+            "phys_footprint": 94734304,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 306840800,
+            "phys_footprint": 306840800,
+            "phys_footprint_peak": 354927840
+          },
+          "renderer#43774": {
+            "footprint": 36193696,
+            "phys_footprint": 36193696,
+            "phys_footprint_peak": 46794144
+          },
+          "renderer#43777": {
+            "footprint": 319326320,
+            "phys_footprint": 310675568,
+            "phys_footprint_peak": 464013520
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43991": {
+            "footprint": 19285264,
+            "phys_footprint": 19285264,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 36146,
+        "at": "2026-12-03T06:27:49.914Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 92637152,
+            "phys_footprint": 92637152,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 340493560,
+            "phys_footprint": 340493560,
+            "phys_footprint_peak": 354927840
+          },
+          "renderer#43774": {
+            "footprint": 36193696,
+            "phys_footprint": 36193696,
+            "phys_footprint_peak": 46794144
+          },
+          "renderer#43777": {
+            "footprint": 286918696,
+            "phys_footprint": 279562280,
+            "phys_footprint_peak": 464013520
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43991": {
+            "footprint": 19285264,
+            "phys_footprint": 19285264,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      },
+      {
+        "t": 38152,
+        "at": "2026-12-03T06:27:51.920Z",
+        "label": null,
+        "processes": {
+          "browser#43720": {
+            "footprint": 92686304,
+            "phys_footprint": 92686304,
+            "phys_footprint_peak": 108627912
+          },
+          "gpu#43751": {
+            "footprint": 340559072,
+            "phys_footprint": 340559072,
+            "phys_footprint_peak": 360023264
+          },
+          "renderer#43774": {
+            "footprint": 36373920,
+            "phys_footprint": 36373920,
+            "phys_footprint_peak": 46794144
+          },
+          "renderer#43777": {
+            "footprint": 320702504,
+            "phys_footprint": 320702504,
+            "phys_footprint_peak": 464505064
+          },
+          "renderer#43980": {
+            "footprint": 12797032,
+            "phys_footprint": 12797032,
+            "phys_footprint_peak": 12813416
+          },
+          "renderer#43991": {
+            "footprint": 19285264,
+            "phys_footprint": 19285264,
+            "phys_footprint_peak": 20382992
+          }
+        }
+      }
+    ],
+    "peaks": {
+      "rss": {
+        "browser": 265650176,
+        "gpu": 156286976,
+        "utility:NetworkService": 72826880,
+        "utility:StorageService": 39944192,
+        "utility:MacNotificationProvider": 52166656,
+        "renderer": 1238990848,
+        "other:(Google-Chrome-He)": 81510400,
+        "utility:Unzipper": 36716544,
+        "other:GoogleUpdater": 25739264,
+        "other:(GoogleUpdater)": 12615680,
+        "other:<defunct>": 0
+      },
+      "footprint": {
+        "browser": 94734304,
+        "gpu": 352830688,
+        "renderer": 357763160
+      },
+      "footprintLifetimePeak": {
+        "browser": 108627912,
+        "gpu": 360023264,
+        "renderer": 464505064
+      }
+    }
+  }
+}

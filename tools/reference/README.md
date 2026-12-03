@@ -31,7 +31,7 @@ The golden corpus is a single one, in [`tests/fixtures/corpus/corpus.json`](../.
 
 The framing (Chrome, `laya_query_adapter.cc` and `ai_laya_decision_model.cc`):
 
-    [CLS] <type> question: <prompt> [SEP] [MASK] <option 0> … [MASK] <opção k> [SEP] <input> [SEP]
+    [CLS] <type> question: <prompt> [SEP] [MASK] <option 0> … [MASK] <option k> [SEP] <input> [SEP]
 
 The decoder is Chrome's ([RFC-0003](../../docs/rfcs/0003-score-como-no-chrome-160-8195.md)): `label` is the most probable option (the first on a tie), `confidence` is that probability and `score` is the expected level over the 0-based positions of the `score` question (the labels serve only for display). Every `score` question in the corpus has its explicit options, from 2 to 11 levels.
 
