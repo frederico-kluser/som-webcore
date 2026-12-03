@@ -109,7 +109,7 @@ TMPDIR=/Volumes/Ext2TB/tmp/som-webcore nohup emulator -avd som-webcore-android36
   -accel on -netfast -no-metrics -no-audio -no-window -gpu swiftshader_indirect > /Volumes/Ext2TB/tmp/som-webcore/emulator.log 2>&1 &
 adb -s emulator-5580 wait-for-device   # and wait for sys.boot_completed=1
 node bench/spike-mobile/run-android.mjs --serial emulator-5580 --result <name> --path "/probe.html?name=<name>"
-SERIAL=emulator-5580 PREFIX=emulador-macmini bash bench/spike-mobile/matrix-emulador.sh "1 2" [configurações...]
+SERIAL=emulator-5580 PREFIX=emulador-macmini bash bench/spike-mobile/matrix-emulador.sh "1 2" [configurations...]
 ```
 
 Port 5580 stays outside the default (5554), which an emulator from another project would use; `run-android.mjs` and the matrix receive the device through `--serial`/`SERIAL`, and `PREFIX` marks the files as `emulador-macmini`.
@@ -134,7 +134,7 @@ The Mac's Chrome 157.0.8103.79 (`/Applications`), with its own profile on the ex
 cd /Volumes/Ext2TB/Projects/som-webcore
 TMPDIR=/Volumes/Ext2TB/tmp/som-webcore node bench/spike-mobile/run-desktop.mjs --browser stable --no-api --fresh \
   --result <name> --url "http://localhost:8377/probe.html?name=<name>"
-PREFIX=desktop-macmini TMPDIR=/Volumes/Ext2TB/tmp/som-webcore bash bench/spike-mobile/matrix-desktop.sh [configurações...]
+PREFIX=desktop-macmini TMPDIR=/Volumes/Ext2TB/tmp/som-webcore bash bench/spike-mobile/matrix-desktop.sh [configurations...]
 ```
 
 **Pitfalls** (the `run-desktop.mjs` already handles the first two):

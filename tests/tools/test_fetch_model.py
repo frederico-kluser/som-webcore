@@ -2,7 +2,7 @@
 
     python -m unittest discover -s tests/tools -v
 
-Sem rede: um "hub" falso em file:// serve os arquivos.
+No network: a fake "hub" on file:// serves the files.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ sys.modules["fetch_model"] = fm
 spec.loader.exec_module(fm)
 
 REVISION = "0" * 39 + "1"
-GOOD = b"pesos de teste\n"
+GOOD = b"test weights\n"
 TOKENIZER = b'{"vocab": {}}\n'
 
 
@@ -69,13 +69,13 @@ class FetchModelTest(unittest.TestCase):
         schema = json.loads(fm.SCHEMA.read_text(encoding="utf-8"))
         catalog = json.loads(fm.CATALOG.read_text(encoding="utf-8"))
         for mutate in (
-            lambda m: m["license"].update(category="livre"),
+            lambda m: m["license"].update(category="free"),
             lambda m: m.update(revision="main"),
             lambda m: m["files"][next(k for k in m["files"] if k.endswith("model.safetensors"))].update(sha256="xyz"),
             lambda m: m.pop("calibration"),
             lambda m: m["languages"].update(declared=[]),
-            lambda m: m["quality"][0].update(label="ALVO"),
-            lambda m: m["files"].update({"../fora": pin(GOOD, "weights")}),
+            lambda m: m["quality"][0].update(label="TARGET"),
+            lambda m: m["files"].update({"../outside": pin(GOOD, "weights")}),
         ):
             bad = copy.deepcopy(catalog)
             mutate(bad["models"][0])

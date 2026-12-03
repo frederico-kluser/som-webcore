@@ -1,0 +1,2459 @@
+{
+ "protocol": "som-webcore-benchmark-v1",
+ "version": "2026-12-03.1",
+ "license": "Apache-2.0",
+ "source": "tools/eval-en — the reviewed English evaluation set of the SOM WebCore project (R-08), written for the project.",
+ "generatedAt": "2026-12-03",
+ "questions": {
+  "support-refund": {
+   "id": "refund",
+   "type": "boolean",
+   "prompt": "Is the customer asking for their money back?"
+  },
+  "support-topic": {
+   "id": "topic",
+   "type": "choice",
+   "prompt": "What is the message mainly about?",
+   "options": [
+    {
+     "label": "billing"
+    },
+    {
+     "label": "delivery"
+    },
+    {
+     "label": "product defect"
+    },
+    {
+     "label": "cancellation"
+    },
+    {
+     "label": "exchange"
+    },
+    {
+     "label": "other"
+    }
+   ]
+  },
+  "support-urgency": {
+   "id": "urgency",
+   "type": "score",
+   "prompt": "How urgent is the message?",
+   "options": [
+    {
+     "label": "1",
+     "description": "it can wait, it is just a question or a compliment"
+    },
+    {
+     "label": "2",
+     "description": "low urgency"
+    },
+    {
+     "label": "3",
+     "description": "needs an answer within the next few days"
+    },
+    {
+     "label": "4",
+     "description": "urgent, the customer is being harmed"
+    },
+    {
+     "label": "5",
+     "description": "needs an immediate answer, there is serious harm or risk"
+    }
+   ]
+  },
+  "health-emergency": {
+   "id": "emergency",
+   "type": "boolean",
+   "prompt": "Is the person describing a medical emergency?"
+  },
+  "health-request": {
+   "id": "request",
+   "type": "choice",
+   "prompt": "What is the person asking for?",
+   "options": [
+    {
+     "label": "book an appointment"
+    },
+    {
+     "label": "test results"
+    },
+    {
+     "label": "reschedule or cancel"
+    },
+    {
+     "label": "test preparation"
+    },
+    {
+     "label": "prescription or medication"
+    }
+   ]
+  },
+  "health-specialty": {
+   "id": "specialty",
+   "type": "choice",
+   "prompt": "Which medical specialty does the message ask for?",
+   "options": [
+    {
+     "label": "cardiology"
+    },
+    {
+     "label": "dermatology"
+    },
+    {
+     "label": "orthopedics"
+    },
+    {
+     "label": "pediatrics"
+    },
+    {
+     "label": "gynecology"
+    },
+    {
+     "label": "ophthalmology"
+    },
+    {
+     "label": "general practice"
+    }
+   ]
+  },
+  "health-pain": {
+   "id": "pain",
+   "type": "score",
+   "prompt": "How intense is the pain or discomfort described?",
+   "options": [
+    {
+     "label": "1",
+     "description": "no pain, or a mild discomfort"
+    },
+    {
+     "label": "2",
+     "description": "discomfort that does not get in the way of the day"
+    },
+    {
+     "label": "3",
+     "description": "moderate pain, it gets in the way of some activities"
+    },
+    {
+     "label": "4",
+     "description": "strong pain, hard to bear"
+    },
+    {
+     "label": "5",
+     "description": "unbearable pain"
+    }
+   ]
+  },
+  "commerce-positive": {
+   "id": "positive",
+   "type": "boolean",
+   "prompt": "Is the product review positive?"
+  },
+  "commerce-aspect": {
+   "id": "aspect",
+   "type": "choice",
+   "prompt": "Which aspect does the review criticise?",
+   "options": [
+    {
+     "label": "price"
+    },
+    {
+     "label": "quality"
+    },
+    {
+     "label": "delivery"
+    },
+    {
+     "label": "customer service"
+    },
+    {
+     "label": "none, the review criticises nothing"
+    }
+   ]
+  },
+  "commerce-rating": {
+   "id": "rating",
+   "type": "score",
+   "prompt": "How many stars, from 1 to 5, would the buyer give?",
+   "options": [
+    {
+     "label": "1"
+    },
+    {
+     "label": "2"
+    },
+    {
+     "label": "3"
+    },
+    {
+     "label": "4"
+    },
+    {
+     "label": "5"
+    }
+   ]
+  },
+  "informal-invite": {
+   "id": "invite",
+   "type": "boolean",
+   "prompt": "Is the message an invitation to do something together?"
+  },
+  "informal-tone": {
+   "id": "tone",
+   "type": "choice",
+   "prompt": "What is the tone of the message?",
+   "options": [
+    {
+     "label": "happy"
+    },
+    {
+     "label": "sad"
+    },
+    {
+     "label": "angry"
+    },
+    {
+     "label": "neutral"
+    }
+   ]
+  },
+  "informal-topic": {
+   "id": "topic",
+   "type": "choice",
+   "prompt": "What is the message about?",
+   "options": [
+    {
+     "label": "football"
+    },
+    {
+     "label": "work"
+    },
+    {
+     "label": "family"
+    },
+    {
+     "label": "food"
+    },
+    {
+     "label": "travel"
+    },
+    {
+     "label": "studies"
+    },
+    {
+     "label": "health"
+    },
+    {
+     "label": "other"
+    }
+   ]
+  },
+  "informal-positivity": {
+   "id": "positivity",
+   "type": "score",
+   "prompt": "How positive is the message?",
+   "options": [
+    {
+     "label": "1",
+     "description": "very negative"
+    },
+    {
+     "label": "2",
+     "description": "negative"
+    },
+    {
+     "label": "3",
+     "description": "neutral"
+    },
+    {
+     "label": "4",
+     "description": "positive"
+    },
+    {
+     "label": "5",
+     "description": "very positive"
+    }
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "commerce-commerce-aspect-026",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "It works fine, but 80 dollars for a plastic kettle is too much.",
+   "expected": "price"
+  },
+  {
+   "id": "commerce-commerce-aspect-027",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "The stitching came loose after one wash and the fabric pills badly.",
+   "expected": "quality"
+  },
+  {
+   "id": "commerce-commerce-aspect-028",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "The parcel took twelve days and arrived at the wrong address first.",
+   "expected": "delivery"
+  },
+  {
+   "id": "commerce-commerce-aspect-029",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "The agent on the phone was rude and kept interrupting me.",
+   "expected": "customer service"
+  },
+  {
+   "id": "commerce-commerce-aspect-030",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "Brilliant sound and great battery. I have nothing to complain about.",
+   "expected": "none, the review criticises nothing"
+  },
+  {
+   "id": "commerce-commerce-aspect-031",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "The product is good, but the same model is 30 percent cheaper in other shops.",
+   "expected": "price"
+  },
+  {
+   "id": "commerce-commerce-aspect-032",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "The paint started peeling off the frame in the first week.",
+   "expected": "quality"
+  },
+  {
+   "id": "commerce-commerce-aspect-033",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "The courier left the box at the gate in the rain without ringing.",
+   "expected": "delivery"
+  },
+  {
+   "id": "commerce-commerce-aspect-034",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "I wrote three emails about the return and never got a reply.",
+   "expected": "customer service"
+  },
+  {
+   "id": "commerce-commerce-aspect-035",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "Exactly what I expected, and the instructions were clear. No issues.",
+   "expected": "none, the review criticises nothing"
+  },
+  {
+   "id": "commerce-commerce-aspect-036",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "It is a decent lamp, but it went on sale a week after I bought it.",
+   "expected": "price"
+  },
+  {
+   "id": "commerce-commerce-aspect-037",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "The handle fell off the pan the first time I used it.",
+   "expected": "quality"
+  },
+  {
+   "id": "commerce-commerce-aspect-038",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "The tracking never updated and the package turned up with no notice.",
+   "expected": "delivery"
+  },
+  {
+   "id": "commerce-commerce-aspect-039",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "The support team promised a callback and nobody called for two days.",
+   "expected": "customer service"
+  },
+  {
+   "id": "commerce-commerce-aspect-040",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "Lovely colour, solid build and it arrived on time. No complaints.",
+   "expected": "none, the review criticises nothing"
+  },
+  {
+   "id": "commerce-commerce-aspect-041",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "Ten pounds for a single sock is outrageous, even if the quality is decent.",
+   "expected": "price"
+  },
+  {
+   "id": "commerce-commerce-aspect-042",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "The screen developed a dark line after two months.",
+   "expected": "quality"
+  },
+  {
+   "id": "commerce-commerce-aspect-043",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "They delivered to my neighbour and never left a note. I found the box a day later.",
+   "expected": "delivery"
+  },
+  {
+   "id": "commerce-commerce-aspect-044",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "I was passed between four departments before someone listened.",
+   "expected": "customer service"
+  },
+  {
+   "id": "commerce-commerce-aspect-045",
+   "theme": "commerce",
+   "question": "commerce-aspect",
+   "input": "It does exactly what the description says and the price is fair.",
+   "expected": "none, the review criticises nothing"
+  },
+  {
+   "id": "commerce-commerce-positive-001",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "Excellent blender. It crushes ice in seconds and is very easy to clean.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-positive-002",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "The zipper broke on the second day. Very disappointing for the price.",
+   "expected": "false"
+  },
+  {
+   "id": "commerce-commerce-positive-003",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "The shoes fit perfectly and arrived a day early. Very happy with the purchase.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-positive-004",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "Arrived three weeks late and the box had clearly been opened.",
+   "expected": "false"
+  },
+  {
+   "id": "commerce-commerce-positive-005",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "Honestly the best headphones I have owned. The battery lasts for days.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-positive-006",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "The sound is muffled and the microphone is useless. I am returning it.",
+   "expected": "false"
+  },
+  {
+   "id": "commerce-commerce-positive-007",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "The dress looks even better in person. The fabric feels premium.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-positive-008",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "The colour is nothing like the photo. It looks cheap in person.",
+   "expected": "false"
+  },
+  {
+   "id": "commerce-commerce-positive-009",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "Works exactly as described. I have used it every day for a month without any issue.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-positive-010",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "Stopped working after a week. Support has not replied to my emails.",
+   "expected": "false"
+  },
+  {
+   "id": "commerce-commerce-positive-011",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "Great value. The tablet does everything I need for less than half the price of the big brands.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-positive-012",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "The fabric is thin and the seams are already coming apart.",
+   "expected": "false"
+  },
+  {
+   "id": "commerce-commerce-positive-013",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "The coffee is smooth and the subscription arrives on time every month.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-positive-014",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "Too expensive for what it does. The app is slow and full of bugs.",
+   "expected": "false"
+  },
+  {
+   "id": "commerce-commerce-positive-015",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "My kids love the building set. The pieces fit together well and nothing was missing.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-positive-016",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "The instructions are confusing and two screws were missing.",
+   "expected": "false"
+  },
+  {
+   "id": "commerce-commerce-positive-017",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "Superb customer service helped me set it up, and the router has been rock solid.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-positive-018",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "Battery life is far below what the listing claims, barely four hours.",
+   "expected": "false"
+  },
+  {
+   "id": "commerce-commerce-positive-019",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "The desk was easy to assemble and the finish is beautiful.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-positive-020",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "The coffee tastes burnt no matter how I adjust the grinder.",
+   "expected": "false"
+  },
+  {
+   "id": "commerce-commerce-positive-021",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "I bought it again for my sister. The vacuum is light and picks up all the pet hair.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-positive-022",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "It arrived scratched and the seller refused to exchange it.",
+   "expected": "false"
+  },
+  {
+   "id": "commerce-commerce-positive-023",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "The screen is bright and the keyboard feels great. No complaints at all.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-positive-024",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "Would not recommend. The lamp flickers and the switch gets very hot.",
+   "expected": "false"
+  },
+  {
+   "id": "commerce-commerce-positive-025",
+   "theme": "commerce",
+   "question": "commerce-positive",
+   "input": "Five stars, the delivery was quick and the packaging was recyclable.",
+   "expected": "true"
+  },
+  {
+   "id": "commerce-commerce-rating-046",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Perfect. Fast delivery, great quality and fair price. Could not be happier.",
+   "expected": "5"
+  },
+  {
+   "id": "commerce-commerce-rating-047",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Very good overall, only the instructions could be clearer.",
+   "expected": "4"
+  },
+  {
+   "id": "commerce-commerce-rating-048",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "It is okay. Does the job but the plastic feels cheap.",
+   "expected": "3"
+  },
+  {
+   "id": "commerce-commerce-rating-049",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "The product is flimsy and the return process was painful. Two stars.",
+   "expected": "2"
+  },
+  {
+   "id": "commerce-commerce-rating-050",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Terrible. It broke on the first day and nobody replied to my emails.",
+   "expected": "1"
+  },
+  {
+   "id": "commerce-commerce-rating-051",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "The best purchase of the year. It works flawlessly and looks great.",
+   "expected": "5"
+  },
+  {
+   "id": "commerce-commerce-rating-052",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Happy with the quality, though delivery took a day longer than promised.",
+   "expected": "4"
+  },
+  {
+   "id": "commerce-commerce-rating-053",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Average. The sound is fine but the battery is disappointing.",
+   "expected": "3"
+  },
+  {
+   "id": "commerce-commerce-rating-054",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Arrived late and the box was damaged. The item works, barely.",
+   "expected": "2"
+  },
+  {
+   "id": "commerce-commerce-rating-055",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Do not buy. The smell is awful and it never worked properly.",
+   "expected": "1"
+  },
+  {
+   "id": "commerce-commerce-rating-056",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Loved it. The kids play with it every day and it is very sturdy.",
+   "expected": "5"
+  },
+  {
+   "id": "commerce-commerce-rating-057",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Great value for money. The app is a bit basic but it does the job.",
+   "expected": "4"
+  },
+  {
+   "id": "commerce-commerce-rating-058",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Not bad, not great. The size is smaller than I expected.",
+   "expected": "3"
+  },
+  {
+   "id": "commerce-commerce-rating-059",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Disappointed. The fabric is thin and the fit is odd.",
+   "expected": "2"
+  },
+  {
+   "id": "commerce-commerce-rating-060",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Total waste of money, the item arrived broken and the seller ignored me.",
+   "expected": "1"
+  },
+  {
+   "id": "commerce-commerce-rating-061",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Exactly as advertised, arrived early and well packed. Five stars.",
+   "expected": "5"
+  },
+  {
+   "id": "commerce-commerce-rating-062",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Solid product, small scratch on the base, otherwise perfect.",
+   "expected": "4"
+  },
+  {
+   "id": "commerce-commerce-rating-063",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "It works, but I would not buy it again at full price.",
+   "expected": "3"
+  },
+  {
+   "id": "commerce-commerce-rating-064",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "Poor quality control, two pieces were missing and support was slow.",
+   "expected": "2"
+  },
+  {
+   "id": "commerce-commerce-rating-065",
+   "theme": "commerce",
+   "question": "commerce-rating",
+   "input": "The worst purchase I have made this year. Nothing works as advertised.",
+   "expected": "1"
+  },
+  {
+   "id": "health-health-emergency-001",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I have crushing chest pain and my left arm feels numb. What should I do?",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-emergency-002",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I would like to book an appointment with the dermatologist for a skin check.",
+   "expected": "false"
+  },
+  {
+   "id": "health-health-emergency-003",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "My father is having trouble breathing and his lips are turning blue.",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-emergency-004",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "Can you confirm the time of my blood test tomorrow morning?",
+   "expected": "false"
+  },
+  {
+   "id": "health-health-emergency-005",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I cut my hand badly and the bleeding will not stop.",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-emergency-006",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I need to reschedule my physiotherapy session from Tuesday to Thursday.",
+   "expected": "false"
+  },
+  {
+   "id": "health-health-emergency-007",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "My son swallowed a handful of pills and is drowsy.",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-emergency-008",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "What should I eat before the colonoscopy on Friday?",
+   "expected": "false"
+  },
+  {
+   "id": "health-health-emergency-009",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I fell down the stairs and cannot move my leg.",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-emergency-010",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "Is my prescription for the blood pressure medicine ready for pickup?",
+   "expected": "false"
+  },
+  {
+   "id": "health-health-emergency-011",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "My wife is having a seizure and it has lasted more than three minutes.",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-emergency-012",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I have had a mild rash on my arm for a week. Should I see a doctor?",
+   "expected": "false"
+  },
+  {
+   "id": "health-health-emergency-013",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I am eight months pregnant and my waters just broke with heavy bleeding.",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-emergency-014",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "My child needs a vaccination record for school enrolment. Where can I get it?",
+   "expected": "false"
+  },
+  {
+   "id": "health-health-emergency-015",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "A wasp stung my daughter and her face is swelling quickly.",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-emergency-016",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I want to change my appointment with the cardiologist to next week.",
+   "expected": "false"
+  },
+  {
+   "id": "health-health-emergency-017",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I think I broke my wrist when I slipped in the bathroom.",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-emergency-018",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "Does the clinic accept my insurance plan?",
+   "expected": "false"
+  },
+  {
+   "id": "health-health-emergency-019",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I have had a severe headache for an hour with blurred vision and vomiting.",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-emergency-020",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I have been sleeping badly for a few weeks and would like some advice.",
+   "expected": "false"
+  },
+  {
+   "id": "health-health-emergency-021",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "My neighbour collapsed in the corridor and is not responding.",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-emergency-022",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "What is the address of the laboratory for the blood test?",
+   "expected": "false"
+  },
+  {
+   "id": "health-health-emergency-023",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I drank a cleaning product by accident and my throat is burning.",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-emergency-024",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I need a repeat prescription for my asthma inhaler.",
+   "expected": "false"
+  },
+  {
+   "id": "health-health-emergency-025",
+   "theme": "health",
+   "question": "health-emergency",
+   "input": "I cannot stop shaking and my heart is racing after taking the new medicine.",
+   "expected": "true"
+  },
+  {
+   "id": "health-health-pain-064",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "Just a mild headache that comes and goes, nothing that stops me from working.",
+   "expected": "1"
+  },
+  {
+   "id": "health-health-pain-065",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "No pain at all, only a bit of stiffness in the morning.",
+   "expected": "1"
+  },
+  {
+   "id": "health-health-pain-066",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "After the physio the shoulder feels fine, maybe a one out of five.",
+   "expected": "1"
+  },
+  {
+   "id": "health-health-pain-067",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "There is some discomfort in my lower back, but I can do my normal day.",
+   "expected": "2"
+  },
+  {
+   "id": "health-health-pain-068",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "The knee aches a little when I climb stairs, otherwise it is fine.",
+   "expected": "2"
+  },
+  {
+   "id": "health-health-pain-069",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "My wrist hurts slightly after typing, but it passes with a break.",
+   "expected": "2"
+  },
+  {
+   "id": "health-health-pain-070",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "The pain in my hip is moderate and I have stopped going for walks.",
+   "expected": "3"
+  },
+  {
+   "id": "health-health-pain-071",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "My tooth hurts when I drink something cold and the pain lasts a few minutes.",
+   "expected": "2"
+  },
+  {
+   "id": "health-health-pain-072",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "Stomach cramps come and go through the day and I could not finish my shift.",
+   "expected": "3"
+  },
+  {
+   "id": "health-health-pain-073",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "The pain in my back is strong and I cannot sit for long.",
+   "expected": "4"
+  },
+  {
+   "id": "health-health-pain-074",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "My ear hurts badly and the pain keeps me awake at night.",
+   "expected": "4"
+  },
+  {
+   "id": "health-health-pain-075",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "I have severe pain in my side that gets worse when I breathe deeply.",
+   "expected": "4"
+  },
+  {
+   "id": "health-health-pain-076",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "The pain is unbearable and the painkillers are not working.",
+   "expected": "5"
+  },
+  {
+   "id": "health-health-pain-077",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "I cannot put any weight on my ankle, the pain is excruciating.",
+   "expected": "5"
+  },
+  {
+   "id": "health-health-pain-078",
+   "theme": "health",
+   "question": "health-pain",
+   "input": "The migraine is so intense that I cannot stand the light and I am crying.",
+   "expected": "5"
+  },
+  {
+   "id": "health-health-request-026",
+   "theme": "health",
+   "question": "health-request",
+   "input": "I would like to see a doctor about my knee. When is the next opening?",
+   "expected": "book an appointment"
+  },
+  {
+   "id": "health-health-request-027",
+   "theme": "health",
+   "question": "health-request",
+   "input": "Are my blood test results back yet? I had the sample taken on Monday.",
+   "expected": "test results"
+  },
+  {
+   "id": "health-health-request-028",
+   "theme": "health",
+   "question": "health-request",
+   "input": "I need to move my appointment on Wednesday to another day.",
+   "expected": "reschedule or cancel"
+  },
+  {
+   "id": "health-health-request-029",
+   "theme": "health",
+   "question": "health-request",
+   "input": "Do I need to fast before the ultrasound?",
+   "expected": "test preparation"
+  },
+  {
+   "id": "health-health-request-030",
+   "theme": "health",
+   "question": "health-request",
+   "input": "Can the doctor renew my blood pressure medication?",
+   "expected": "prescription or medication"
+  },
+  {
+   "id": "health-health-request-031",
+   "theme": "health",
+   "question": "health-request",
+   "input": "I have been coughing for ten days. Can I get an appointment this week?",
+   "expected": "book an appointment"
+  },
+  {
+   "id": "health-health-request-032",
+   "theme": "health",
+   "question": "health-request",
+   "input": "Could you send me a copy of my MRI report?",
+   "expected": "test results"
+  },
+  {
+   "id": "health-health-request-033",
+   "theme": "health",
+   "question": "health-request",
+   "input": "Please cancel my appointment for tomorrow, I am travelling.",
+   "expected": "reschedule or cancel"
+  },
+  {
+   "id": "health-health-request-034",
+   "theme": "health",
+   "question": "health-request",
+   "input": "How long before the endoscopy should I stop eating and drinking?",
+   "expected": "test preparation"
+  },
+  {
+   "id": "health-health-request-035",
+   "theme": "health",
+   "question": "health-request",
+   "input": "My antibiotics ran out and I still have symptoms. Can I get a new prescription?",
+   "expected": "prescription or medication"
+  },
+  {
+   "id": "health-health-request-036",
+   "theme": "health",
+   "question": "health-request",
+   "input": "I need an annual check-up. Do you have a slot on Saturday?",
+   "expected": "book an appointment"
+  },
+  {
+   "id": "health-health-request-037",
+   "theme": "health",
+   "question": "health-request",
+   "input": "Is the result of my wife's biopsy available? She was told to call this week.",
+   "expected": "test results"
+  },
+  {
+   "id": "health-health-request-038",
+   "theme": "health",
+   "question": "health-request",
+   "input": "Can I bring my appointment forward to this Friday? An opening would help.",
+   "expected": "reschedule or cancel"
+  },
+  {
+   "id": "health-health-request-039",
+   "theme": "health",
+   "question": "health-request",
+   "input": "May I take my daily tablets on the morning of the surgery?",
+   "expected": "test preparation"
+  },
+  {
+   "id": "health-health-request-040",
+   "theme": "health",
+   "question": "health-request",
+   "input": "The pharmacy says my prescription was sent with the wrong dose. Can you correct it?",
+   "expected": "prescription or medication"
+  },
+  {
+   "id": "health-health-request-041",
+   "theme": "health",
+   "question": "health-request",
+   "input": "I would like to book a first consultation with a physiotherapist.",
+   "expected": "book an appointment"
+  },
+  {
+   "id": "health-health-request-042",
+   "theme": "health",
+   "question": "health-request",
+   "input": "Where can I collect the results of the x-ray I had on Tuesday?",
+   "expected": "test results"
+  },
+  {
+   "id": "health-health-request-043",
+   "theme": "health",
+   "question": "health-request",
+   "input": "I am stuck at work and cannot make it today. Can we move the appointment?",
+   "expected": "reschedule or cancel"
+  },
+  {
+   "id": "health-health-request-044",
+   "theme": "health",
+   "question": "health-request",
+   "input": "Is there any special preparation for the glucose test?",
+   "expected": "test preparation"
+  },
+  {
+   "id": "health-health-request-045",
+   "theme": "health",
+   "question": "health-request",
+   "input": "Can I get a repeat of my eye drops without a new visit?",
+   "expected": "prescription or medication"
+  },
+  {
+   "id": "health-health-specialty-046",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "My heart races after climbing stairs. Can I see a heart specialist?",
+   "expected": "cardiology"
+  },
+  {
+   "id": "health-health-specialty-047",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "I have a mole on my back that has changed colour.",
+   "expected": "dermatology"
+  },
+  {
+   "id": "health-health-specialty-048",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "I twisted my ankle and it is still swollen after two weeks.",
+   "expected": "orthopedics"
+  },
+  {
+   "id": "health-health-specialty-049",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "My daughter is four months old and has had a fever since last night.",
+   "expected": "pediatrics"
+  },
+  {
+   "id": "health-health-specialty-050",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "I would like to book a routine smear test.",
+   "expected": "gynecology"
+  },
+  {
+   "id": "health-health-specialty-051",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "My vision has become blurry in the evenings and I need new glasses.",
+   "expected": "ophthalmology"
+  },
+  {
+   "id": "health-health-specialty-052",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "I need a medical certificate for my employer. Can a GP see me?",
+   "expected": "general practice"
+  },
+  {
+   "id": "health-health-specialty-053",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "The doctor said my blood pressure is high and suggested a specialist follow-up.",
+   "expected": "cardiology"
+  },
+  {
+   "id": "health-health-specialty-054",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "My scalp is itchy and flaking. I have tried shampoo and nothing helps.",
+   "expected": "dermatology"
+  },
+  {
+   "id": "health-health-specialty-055",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "I would like to see someone about pain in my shoulder that has lasted a month.",
+   "expected": "orthopedics"
+  },
+  {
+   "id": "health-health-specialty-056",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "My son is three and is not speaking much yet. Who should I see?",
+   "expected": "pediatrics"
+  },
+  {
+   "id": "health-health-specialty-057",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "I have strong cramps outside my period and would like a consultation.",
+   "expected": "gynecology"
+  },
+  {
+   "id": "health-health-specialty-058",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "Something got in my eye and it is still red and watering.",
+   "expected": "ophthalmology"
+  },
+  {
+   "id": "health-health-specialty-059",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "I have been having trouble sleeping and want to talk to my usual doctor.",
+   "expected": "general practice"
+  },
+  {
+   "id": "health-health-specialty-060",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "I get short of breath when walking uphill and my ankles swell.",
+   "expected": "cardiology"
+  },
+  {
+   "id": "health-health-specialty-061",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "A patch of skin on my forehead has been peeling for a month.",
+   "expected": "dermatology"
+  },
+  {
+   "id": "health-health-specialty-062",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "I hear clicking in my knee whenever I run. Can someone look at it?",
+   "expected": "orthopedics"
+  },
+  {
+   "id": "health-health-specialty-063",
+   "theme": "health",
+   "question": "health-specialty",
+   "input": "My daughter, eight, has had a cough for three weeks. Should she be checked?",
+   "expected": "pediatrics"
+  },
+  {
+   "id": "informal-informal-invite-001",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Hey, we are grabbing a coffee after work, wanna come?",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-002",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Running late, I will be there in ten minutes.",
+   "expected": "false"
+  },
+  {
+   "id": "informal-informal-invite-003",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Me and Tom are going to see the match on Saturday. You in?",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-004",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Did you finish the report for Monday? I am still stuck on the budget part.",
+   "expected": "false"
+  },
+  {
+   "id": "informal-informal-invite-005",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Dinner at ours on Friday? Bring the kids, it will be fun.",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-006",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Thanks for the lift yesterday, you saved me.",
+   "expected": "false"
+  },
+  {
+   "id": "informal-informal-invite-007",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "I am going for a run in the park tomorrow morning, care to join?",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-008",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "The match ended 2-1, what a goal in the last minute!",
+   "expected": "false"
+  },
+  {
+   "id": "informal-informal-invite-009",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "We are planning a beach trip next weekend. Fancy joining us?",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-010",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "I think I am coming down with something, feel awful today.",
+   "expected": "false"
+  },
+  {
+   "id": "informal-informal-invite-011",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Come over for lunch on Sunday, I am making that lasagna you like.",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-012",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Can you send me the photos from the trip? My phone died.",
+   "expected": "false"
+  },
+  {
+   "id": "informal-informal-invite-013",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Cinema tonight, 8 pm, want me to get you a ticket?",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-014",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Just got the job! I start on Monday.",
+   "expected": "false"
+  },
+  {
+   "id": "informal-informal-invite-015",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "A few of us are playing football on the pitch at six. Come along if you can!",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-016",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Where did you buy that jacket? It looks great.",
+   "expected": "false"
+  },
+  {
+   "id": "informal-informal-invite-017",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Mum's birthday dinner is on Thursday at hers. Can you make it?",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-018",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "My train is cancelled, I will take the bus instead.",
+   "expected": "false"
+  },
+  {
+   "id": "informal-informal-invite-019",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "I am heading to the gym now, want to tag along?",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-020",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Reminder: the rent is due tomorrow, do not forget.",
+   "expected": "false"
+  },
+  {
+   "id": "informal-informal-invite-021",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Board game night at mine on Saturday, bring snacks if you are coming.",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-022",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Did you see the email from the boss? She wants the slides by noon.",
+   "expected": "false"
+  },
+  {
+   "id": "informal-informal-invite-023",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Road trip to the coast on Sunday, there is room in the car. Join us!",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-024",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "We are catching the early train to the city tomorrow, coming?",
+   "expected": "true"
+  },
+  {
+   "id": "informal-informal-invite-025",
+   "theme": "informal",
+   "question": "informal-invite",
+   "input": "Forgot my keys again, they are on the kitchen table, right?",
+   "expected": "false"
+  },
+  {
+   "id": "informal-informal-positivity-074",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Honestly this week has been awful. Nothing is going right and I am exhausted.",
+   "expected": "1"
+  },
+  {
+   "id": "informal-informal-positivity-075",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Tired and a bit down today, the weather is not helping.",
+   "expected": "2"
+  },
+  {
+   "id": "informal-informal-positivity-076",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Shopping done, washing on, now going to sit down.",
+   "expected": "3"
+  },
+  {
+   "id": "informal-informal-positivity-077",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Good day today, the meeting went well and I got home early.",
+   "expected": "4"
+  },
+  {
+   "id": "informal-informal-positivity-078",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Best day ever! Got the promotion and we are celebrating tonight.",
+   "expected": "5"
+  },
+  {
+   "id": "informal-informal-positivity-079",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Lost my wallet with everything in it. What a terrible day.",
+   "expected": "1"
+  },
+  {
+   "id": "informal-informal-positivity-080",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "The meeting was frustrating and I got the blame for the delay.",
+   "expected": "2"
+  },
+  {
+   "id": "informal-informal-positivity-081",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Back at work today, nothing much happened.",
+   "expected": "3"
+  },
+  {
+   "id": "informal-informal-positivity-082",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Feeling much better, finally got a decent night's sleep.",
+   "expected": "4"
+  },
+  {
+   "id": "informal-informal-positivity-083",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "I am so happy, the baby arrived and everyone is healthy.",
+   "expected": "5"
+  },
+  {
+   "id": "informal-informal-positivity-084",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "The flat is damp, the landlord ignores us and I have had enough.",
+   "expected": "1"
+  },
+  {
+   "id": "informal-informal-positivity-085",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Not great. My back is hurting again and I could not sleep.",
+   "expected": "2"
+  },
+  {
+   "id": "informal-informal-positivity-086",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "The plumber came and fixed the tap. Moving on.",
+   "expected": "3"
+  },
+  {
+   "id": "informal-informal-positivity-087",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Lovely walk in the park with the kids, and the sun was out.",
+   "expected": "4"
+  },
+  {
+   "id": "informal-informal-positivity-088",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "What a fantastic weekend, the concert was incredible and the weather perfect.",
+   "expected": "5"
+  },
+  {
+   "id": "informal-informal-positivity-089",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Failed the driving test again and I feel like giving up.",
+   "expected": "1"
+  },
+  {
+   "id": "informal-informal-positivity-090",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Cancel the plans? Fine, a bit disappointing but never mind.",
+   "expected": "2"
+  },
+  {
+   "id": "informal-informal-positivity-091",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Got the form signed, now I just need to post it.",
+   "expected": "3"
+  },
+  {
+   "id": "informal-informal-positivity-092",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Great news, my sister is visiting next week.",
+   "expected": "4"
+  },
+  {
+   "id": "informal-informal-positivity-093",
+   "theme": "informal",
+   "question": "informal-positivity",
+   "input": "Could not be better. The exam went great and the sun is shining.",
+   "expected": "5"
+  },
+  {
+   "id": "informal-informal-tone-026",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "Got the job!! I am over the moon, celebrating tonight!",
+   "expected": "happy"
+  },
+  {
+   "id": "informal-informal-tone-027",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "My grandfather passed away yesterday. I am still in shock.",
+   "expected": "sad"
+  },
+  {
+   "id": "informal-informal-tone-028",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "Are you serious? You cancelled again five minutes before we met.",
+   "expected": "angry"
+  },
+  {
+   "id": "informal-informal-tone-029",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "The meeting moved to 3 pm, room 4.",
+   "expected": "neutral"
+  },
+  {
+   "id": "informal-informal-tone-030",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "The holiday photos are amazing, I keep smiling at them.",
+   "expected": "happy"
+  },
+  {
+   "id": "informal-informal-tone-031",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "I did not get the job. Feeling pretty low tonight.",
+   "expected": "sad"
+  },
+  {
+   "id": "informal-informal-tone-032",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "I have told you three times not to touch my stuff. I am fed up.",
+   "expected": "angry"
+  },
+  {
+   "id": "informal-informal-tone-033",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "Picking up milk on the way home. Need anything else?",
+   "expected": "neutral"
+  },
+  {
+   "id": "informal-informal-tone-034",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "My sister had the baby this morning, everyone is fine and I am so happy.",
+   "expected": "happy"
+  },
+  {
+   "id": "informal-informal-tone-035",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "My cat has been missing since Friday and I am heartbroken.",
+   "expected": "sad"
+  },
+  {
+   "id": "informal-informal-tone-036",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "This is the second time you have left me on read for a whole day. Rude.",
+   "expected": "angry"
+  },
+  {
+   "id": "informal-informal-tone-037",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "I will be at the library until six if you need me.",
+   "expected": "neutral"
+  },
+  {
+   "id": "informal-informal-tone-038",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "We won the match in the last minute, what a night!",
+   "expected": "happy"
+  },
+  {
+   "id": "informal-informal-tone-039",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "The trip is cancelled, I was really looking forward to it.",
+   "expected": "sad"
+  },
+  {
+   "id": "informal-informal-tone-040",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "The landlord still has not fixed the heating and it has been a month.",
+   "expected": "angry"
+  },
+  {
+   "id": "informal-informal-tone-041",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "Your parcel is at reception, I signed for it.",
+   "expected": "neutral"
+  },
+  {
+   "id": "informal-informal-tone-042",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "Finally finished the project. What a relief, I am thrilled.",
+   "expected": "happy"
+  },
+  {
+   "id": "informal-informal-tone-043",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "Saying goodbye to the team on Friday was harder than I expected.",
+   "expected": "sad"
+  },
+  {
+   "id": "informal-informal-tone-044",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "Who ate my lunch from the office fridge? Not funny.",
+   "expected": "angry"
+  },
+  {
+   "id": "informal-informal-tone-045",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "The plumber is coming tomorrow between nine and eleven.",
+   "expected": "neutral"
+  },
+  {
+   "id": "informal-informal-tone-046",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "My dog learned a new trick today and I cannot stop laughing.",
+   "expected": "happy"
+  },
+  {
+   "id": "informal-informal-tone-047",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "I miss home so much this week, it is getting to me.",
+   "expected": "sad"
+  },
+  {
+   "id": "informal-informal-tone-048",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "Unbelievable, they charged me a fee for a form I had already paid for.",
+   "expected": "angry"
+  },
+  {
+   "id": "informal-informal-tone-049",
+   "theme": "informal",
+   "question": "informal-tone",
+   "input": "I sent the slides to the team this morning.",
+   "expected": "neutral"
+  },
+  {
+   "id": "informal-informal-topic-050",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "Did you see the match last night? The keeper had a nightmare.",
+   "expected": "football"
+  },
+  {
+   "id": "informal-informal-topic-051",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "The deadline moved to Thursday, so I am staying late today.",
+   "expected": "work"
+  },
+  {
+   "id": "informal-informal-topic-052",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "My niece's birthday party is on Saturday, we are doing a barbecue.",
+   "expected": "family"
+  },
+  {
+   "id": "informal-informal-topic-053",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "I made a curry last night and it came out way too spicy.",
+   "expected": "food"
+  },
+  {
+   "id": "informal-informal-topic-054",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "Booked flights to Lisbon for April, got them cheap.",
+   "expected": "travel"
+  },
+  {
+   "id": "informal-informal-topic-055",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "The exam is on Wednesday and I have only read two chapters.",
+   "expected": "studies"
+  },
+  {
+   "id": "informal-informal-topic-056",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "I sprained my ankle at the gym and now I am limping around.",
+   "expected": "health"
+  },
+  {
+   "id": "informal-informal-topic-057",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "I finally cleaned out the garage, it took all weekend.",
+   "expected": "other"
+  },
+  {
+   "id": "informal-informal-topic-058",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "The derby is sold out and the tickets are going for silly money.",
+   "expected": "football"
+  },
+  {
+   "id": "informal-informal-topic-059",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "My manager wants the budget numbers by tomorrow morning.",
+   "expected": "work"
+  },
+  {
+   "id": "informal-informal-topic-060",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "Mum is staying with us for a week and the kids are thrilled.",
+   "expected": "family"
+  },
+  {
+   "id": "informal-informal-topic-061",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "Do you know a good pizza place near the station?",
+   "expected": "food"
+  },
+  {
+   "id": "informal-informal-topic-062",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "The hotel in Rome was lovely, but the streets were packed.",
+   "expected": "travel"
+  },
+  {
+   "id": "informal-informal-topic-063",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "My dissertation proposal was approved today, big relief.",
+   "expected": "studies"
+  },
+  {
+   "id": "informal-informal-topic-064",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "The doctor says my blood tests are fine, so that is a relief.",
+   "expected": "health"
+  },
+  {
+   "id": "informal-informal-topic-065",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "The internet is down again, the router is blinking red.",
+   "expected": "other"
+  },
+  {
+   "id": "informal-informal-topic-066",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "My dad and I are watching the cup final together on Sunday.",
+   "expected": "football"
+  },
+  {
+   "id": "informal-informal-topic-067",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "New job starts Monday, need to sort out a laptop.",
+   "expected": "work"
+  },
+  {
+   "id": "informal-informal-topic-068",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "My brother is moving to Canada next month, so we are having a farewell dinner.",
+   "expected": "family"
+  },
+  {
+   "id": "informal-informal-topic-069",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "Trying a new recipe tonight, pasta with a mushroom sauce.",
+   "expected": "food"
+  },
+  {
+   "id": "informal-informal-topic-070",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "We are driving to the coast on Friday, leaving after lunch.",
+   "expected": "travel"
+  },
+  {
+   "id": "informal-informal-topic-071",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "I am doing a night course in statistics, the homework is brutal.",
+   "expected": "studies"
+  },
+  {
+   "id": "informal-informal-topic-072",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "Been sleeping badly all week, think it is the stress.",
+   "expected": "health"
+  },
+  {
+   "id": "informal-informal-topic-073",
+   "theme": "informal",
+   "question": "informal-topic",
+   "input": "Renewed my passport today, the queue was two hours.",
+   "expected": "other"
+  },
+  {
+   "id": "support-support-refund-001",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "The blender arrived with a cracked jug. I do not want a replacement, I want my money back, please.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-002",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "I was charged twice for the same order. Please refund the second charge to my card.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-003",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "Hi, do you deliver to Cambridge and how long does it take?",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-004",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "The trainers are too small. Can I exchange them for a size 9?",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-005",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "I cancelled on the same day and you still charged the monthly fee. I want that money returned.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-006",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "Congratulations on the great service, the agent in the chat was very kind and sorted everything.",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-007",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "The course I paid for was cancelled by the school. How do I get a refund?",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-008",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "My order has been sitting in Sheffield for three days. Could someone check what happened?",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-009",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "I returned the product within the seven days and I still have not seen the money. I want my refund.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-010",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "What is the voltage of this coffee maker? The listing does not say.",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-011",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "The airline cancelled my flight and I do not want to rebook. Send the fare back to my card.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-012",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "I need a copy of the invoice, the first one expired yesterday.",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-013",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "Do you have this shirt in blue? The site only shows black.",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-014",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "I paid for express shipping and the parcel came a week late. I want at least the shipping difference back.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-015",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "How do I change the delivery address? I moved last week.",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-016",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "Your app charged me for a ride I never took. Please give back the 38 dollars.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-017",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "Everything arrived fine, I just wanted to say thank you.",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-018",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "The concert was cancelled and nobody told me how to get my money back. I want a full refund.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-019",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "My password does not work and the reset email never arrives.",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-020",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "I ordered a product listed at 99 and you charged 129. I want the 30 back.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-021",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "Do you accept payment by bank transfer?",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-022",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "The left side of my headphones stopped working. They are still under warranty, can you repair them?",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-023",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "This plan does not deliver the speed you promised. I want to cancel and get this month's payment back.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-024",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "I would like to speak to a manager about a business partnership.",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-025",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "The hotel did not have the room I booked and sent me elsewhere. I demand the night back in money.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-026",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "What time does the shop in the mall close on Sunday?",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-027",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "The courier lost the package. Do not send another one, just refund me.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-028",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "My discount coupon is not being accepted at checkout.",
+   "expected": "false"
+  },
+  {
+   "id": "support-support-refund-029",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "I was charged for the extended warranty I refused at the counter. I want that amount back.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-refund-030",
+   "theme": "support",
+   "question": "support-refund",
+   "input": "The host cancelled and I had to find another place. Please refund the booking.",
+   "expected": "true"
+  },
+  {
+   "id": "support-support-topic-031",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "There is a service fee on this month's invoice that I never signed up for.",
+   "expected": "billing"
+  },
+  {
+   "id": "support-support-topic-032",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "The tracking says delivered, but nothing arrived and nobody at home signed for it.",
+   "expected": "delivery"
+  },
+  {
+   "id": "support-support-topic-033",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "The new fridge is not cooling, the bottom stays at room temperature.",
+   "expected": "product defect"
+  },
+  {
+   "id": "support-support-topic-034",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "I want to cancel my magazine subscription starting next month.",
+   "expected": "cancellation"
+  },
+  {
+   "id": "support-support-topic-035",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "The trousers are tight at the waist. Can I swap them for a larger size?",
+   "expected": "exchange"
+  },
+  {
+   "id": "support-support-topic-036",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "Are you hiring? I would like to send my CV.",
+   "expected": "other"
+  },
+  {
+   "id": "support-support-topic-037",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "The invoice amount is different from what we agreed at the sale.",
+   "expected": "billing"
+  },
+  {
+   "id": "support-support-topic-038",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "It has been fifteen days and the order still shows as being picked. When will it ship?",
+   "expected": "delivery"
+  },
+  {
+   "id": "support-support-topic-039",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "The laptop shuts down on its own every time I open more than two browser tabs.",
+   "expected": "product defect"
+  },
+  {
+   "id": "support-support-topic-040",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "I placed an order by mistake a moment ago. Can I cancel it before it ships?",
+   "expected": "cancellation"
+  },
+  {
+   "id": "support-support-topic-041",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "I got a top as a gift and it is the wrong size. I would like to swap it for another item.",
+   "expected": "exchange"
+  },
+  {
+   "id": "support-support-topic-042",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "What is your company registration number? I need it for my employer's records.",
+   "expected": "other"
+  },
+  {
+   "id": "support-support-topic-043",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "My electricity bill doubled and I have not changed anything at home.",
+   "expected": "billing"
+  },
+  {
+   "id": "support-support-topic-044",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "The driver left the box in the rain and everything came wet. He did not even ring the bell.",
+   "expected": "delivery"
+  },
+  {
+   "id": "support-support-topic-045",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "The lid of the pressure cooker does not seal properly, steam comes out of the sides.",
+   "expected": "product defect"
+  },
+  {
+   "id": "support-support-topic-046",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "I do not want the internet plan any more. How do I end the contract?",
+   "expected": "cancellation"
+  },
+  {
+   "id": "support-support-topic-047",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "I ordered the wrong colour of the phone case. Can I swap it for the red one?",
+   "expected": "exchange"
+  },
+  {
+   "id": "support-support-topic-048",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "Do you have a physical store in Manchester?",
+   "expected": "other"
+  },
+  {
+   "id": "support-support-topic-049",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "I paid the instalment on time and the system still shows it as late, with interest.",
+   "expected": "billing"
+  },
+  {
+   "id": "support-support-topic-050",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "The phone battery is swelling and the device gets very hot after less than a month.",
+   "expected": "product defect"
+  },
+  {
+   "id": "support-support-topic-051",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "Can I choose a delivery time? I am at work all day.",
+   "expected": "delivery"
+  },
+  {
+   "id": "support-support-topic-052",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "I want to cancel the hotel booking for the holiday weekend.",
+   "expected": "cancellation"
+  },
+  {
+   "id": "support-support-topic-053",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "The shoes arrived with two left feet. I need them replaced with a proper pair.",
+   "expected": "exchange"
+  },
+  {
+   "id": "support-support-topic-054",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "I would like to praise the sales assistant Marco, who helped me a lot yesterday.",
+   "expected": "other"
+  },
+  {
+   "id": "support-support-topic-055",
+   "theme": "support",
+   "question": "support-topic",
+   "input": "I received an annual card fee for a card that was supposed to be free forever.",
+   "expected": "billing"
+  },
+  {
+   "id": "support-support-urgency-056",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "Just a quick question: does the store open on public holidays?",
+   "expected": "1"
+  },
+  {
+   "id": "support-support-urgency-057",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "My invoice has a small typo in the address. Not urgent, but please fix it when you can.",
+   "expected": "2"
+  },
+  {
+   "id": "support-support-urgency-058",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "Loved the new packaging, it looks great. Keep it up!",
+   "expected": "1"
+  },
+  {
+   "id": "support-support-urgency-059",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "The delivery has been delayed twice. I need it by Friday for a birthday.",
+   "expected": "3"
+  },
+  {
+   "id": "support-support-urgency-060",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "Could you update my phone number on the account? No rush.",
+   "expected": "2"
+  },
+  {
+   "id": "support-support-urgency-061",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "The fridge has been broken for three days and all the food spoiled. I need this fixed today.",
+   "expected": "4"
+  },
+  {
+   "id": "support-support-urgency-062",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "Which payment methods do you accept on the website?",
+   "expected": "1"
+  },
+  {
+   "id": "support-support-urgency-063",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "My replacement card has not arrived after ten days. Could you tell me where it is?",
+   "expected": "3"
+  },
+  {
+   "id": "support-support-urgency-064",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "The newsletter arrives twice a day. Could you check the settings?",
+   "expected": "2"
+  },
+  {
+   "id": "support-support-urgency-065",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "I was charged twice and the money is still missing from my account. This is affecting my rent.",
+   "expected": "4"
+  },
+  {
+   "id": "support-support-urgency-066",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "There is a gas smell in my kitchen and customer service is not answering. I need someone now.",
+   "expected": "5"
+  },
+  {
+   "id": "support-support-urgency-067",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "I would like to know if you plan to restock the green version.",
+   "expected": "1"
+  },
+  {
+   "id": "support-support-urgency-068",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "The refund was approved last week but has not appeared yet. Can you confirm it is coming?",
+   "expected": "3"
+  },
+  {
+   "id": "support-support-urgency-069",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "The baby gate I ordered arrived broken and I need it installed before the weekend.",
+   "expected": "4"
+  },
+  {
+   "id": "support-support-urgency-070",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "Thinking about upgrading next month. Which plan do you recommend?",
+   "expected": "2"
+  },
+  {
+   "id": "support-support-urgency-071",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "Someone used my card to pay for four orders. I need the card blocked immediately.",
+   "expected": "5"
+  },
+  {
+   "id": "support-support-urgency-072",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "The app crashes when I apply a coupon. It is annoying but I can order by phone meanwhile.",
+   "expected": "2"
+  },
+  {
+   "id": "support-support-urgency-073",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "The hotel cancelled my booking the night before the trip and I am now without a room.",
+   "expected": "4"
+  },
+  {
+   "id": "support-support-urgency-074",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "My mother's medication was delivered to the wrong address and she has no doses left.",
+   "expected": "5"
+  },
+  {
+   "id": "support-support-urgency-075",
+   "theme": "support",
+   "question": "support-urgency",
+   "input": "The airport transfer never arrived and my flight leaves in two hours.",
+   "expected": "5"
+  }
+ ],
+ "hash": "4cc40ff2b72049779bfff9abc2f7997c90556a81e1997242fb7a8a22579215b4"
+}

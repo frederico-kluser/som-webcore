@@ -5,7 +5,7 @@
 # the `webgpu` job runs the synthetic test Laya (R-01). What is left out runs here, once a
 # week and by manual dispatch:
 #
-#   pesos     the engine's three tests with the published checkpoint — laya.webgpu.js,
+#   weights   the engine's three tests with the published checkpoint — laya.webgpu.js,
 #             stream.webgpu.js and residency.webgpu.js — with SOM_REQUIRE_WEBGPU=1 on the
 #             software WebGPU adapter (lavapipe). The SOM_PARITY_MAX_TOKENS=64 limit is the
 #             slow adapter's: parity runs 155 of the corpus's 338 requests, with both
@@ -18,13 +18,13 @@
 #   fuzzing   the weights format v1 reader (packages/engine/scripts/fuzz-weights.mjs)
 #             for a fixed time (10 min) and a fixed seed (20261201); the findings, if any,
 #             become an artifact of the run next to the summary.
-#   alerta    if `pesos` or `fuzzing` fail, opens an issue with the summary and the link to
+#   alert     if `weights` or `fuzzing` fail, opens an issue with the summary and the link to
 #             the run; if there is already an open issue with the same title, comments on it
 #             instead of duplicating. The token with `issues: write` exists only in this job.
 #
 # After the merge, to trigger by hand:
 #   gh workflow run agendado.yml
-#   gh workflow run agendado.yml -f simular_falha=true   # checks the alert; close the issue
+#   gh workflow run agendado.yml -f simulate_failure=true   # checks the alert; close the issue
 #
 # The same three tests, by hand and with the model cache: npm run test:laya-real
 #
@@ -40,22 +40,22 @@ on:
     - cron: "15 6 * * 1"
   workflow_dispatch:
     inputs:
-      simular_falha:
+      simulate_failure:
         description: "Failure on purpose, once, to check the issue alert"
         type: boolean
         default: false
 
-# Global least privilege; writing to issues lives only in the `alerta` job.
+# Global least privilege; writing to issues lives only in the `alert` job.
 permissions:
   contents: read
 
 # One run at a time; the scheduled run does not cancel what is already running.
 concurrency:
-  group: agendado
+  group: scheduled
   cancel-in-progress: false
 
 jobs:
-  pesos:
+  weights:
     name: Laya weights (WebGPU on software)
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -67,9 +67,9 @@ jobs:
       SOM_PARITY_MAX_TOKENS: "64"
     steps:
       - name: Simulated failure (workflow_dispatch only)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.simular_falha == true }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.simulate_failure == true }}
         run: |
-          echo "Error: simulated failure, on purpose (R-10) — Solution: this is the issue-alert test; close the issue it opens"
+          echo "Error: simulated failure, on purpose (R-10) — Fix: this is the issue-alert test; close the issue it opens"
           exit 1
 
       - name: Checkout
@@ -88,7 +88,7 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/som-webcore/models
-          key: pesos-laya-${{ runner.os }}-${{ hashFiles('models/catalog.json', 'tools/fetch_model.py') }}
+          key: weights-laya-${{ runner.os }}-${{ hashFiles('models/catalog.json', 'tools/fetch_model.py') }}
 
       - name: Vulkan on the CPU (lavapipe)
         run: |
@@ -125,7 +125,7 @@ jobs:
                   print(f"{'ok ' if ok else 'DIFFERENT'} {name} {size} B sha256={digest}")
                   failures += 0 if ok else 1
           if failures:
-              print(f"Error: {failures} file(s) outside the catalog — Solution: rebuild the cache with python3 tools/fetch_model.py laya-multilingual", file=sys.stderr)
+              print(f"Error: {failures} file(s) outside the catalog — Fix: rebuild the cache with python3 tools/fetch_model.py laya-multilingual", file=sys.stderr)
               sys.exit(1)
           print(f"OK: {len(catalog['models'])} model(s), every file with the catalog's SHA-256")
           PY
@@ -144,11 +144,11 @@ jobs:
           # The count is the contract with these three files: a new test family with the
           # real model updates this check along with it (and the filter name above).
           if ! grep -Eq '^# tests 3$' "$tap" || ! grep -Eq '^# pass 3$' "$tap" || ! grep -Eq '^# fail 0$' "$tap"; then
-            echo "Error: the three tests did not run and pass — Solution: see the TAP above (model outside the cache? WebGPU adapter?)"
+            echo "Error: the three tests did not run and pass — Fix: see the TAP above (model outside the cache? WebGPU adapter?)"
             exit 1
           fi
           if grep -q '# SKIP' "$tap"; then
-            echo "Error: a test was skipped — Solution: the Laya weights are not in the cache or the WebGPU adapter is missing"
+            echo "Error: a test was skipped — Fix: the Laya weights are not in the cache or the WebGPU adapter is missing"
             exit 1
           fi
 
@@ -165,7 +165,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The simulated failure serves the alert, not the fuzzing: skip the 10 minutes.
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.simular_falha != true }}
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.simulate_failure != true }}
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -211,10 +211,10 @@ jobs:
             ${{ runner.temp }}/fuzz-findings/**
           if-no-files-found: ignore
 
-  alerta:
+  alert:
     name: issue alert
-    needs: [pesos, fuzzing]
-    if: ${{ always() && (needs.pesos.result == 'failure' || needs.fuzzing.result == 'failure') }}
+    needs: [weights, fuzzing]
+    if: ${{ always() && (needs.weights.result == 'failure' || needs.fuzzing.result == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # The only job with write access: open or comment on the issue of the run that failed.
@@ -224,12 +224,12 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TITULO: "R-10: the scheduled routine failed (Laya weights or fuzzing)"
+      TITLE: "R-10: the scheduled routine failed (Laya weights or fuzzing)"
     steps:
       - name: Open the issue, or comment on the open one (no duplicates)
         run: |
           RUN="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          PESOS="${{ needs.pesos.result }}"
+          WEIGHTS="${{ needs.weights.result }}"
           FUZZING="${{ needs.fuzzing.result }}"
           BODY="$RUNNER_TEMP/issue.md"
           cat > "$BODY" <<EOF
@@ -238,10 +238,10 @@ jobs:
           | | |
           |---|---|
           | Run | $RUN |
-          | Laya weights | $PESOS |
+          | Laya weights | $WEIGHTS |
           | Weights reader fuzzing | $FUZZING |
           | Ref | \`${GITHUB_REF}\` (${GITHUB_EVENT_NAME}) |
-          | Simulated failure | ${{ github.event_name == 'workflow_dispatch' && inputs.simular_falha == true }} |
+          | Simulated failure | ${{ github.event_name == 'workflow_dispatch' && inputs.simulate_failure == true }} |
 
           What the routine covers, on the software WebGPU adapter (lavapipe):
 
@@ -264,12 +264,12 @@ jobs:
           was opened automatically by \`.github/workflows/agendado.yml\`; close it when the
           routine is green again.
           EOF
-          EXISTENTE="$(gh issue list --state open --limit 100 --json number,title \
+          EXISTING="$(gh issue list --state open --limit 100 --json number,title \
             --jq '.[] | "\(.number)\t\(.title)"' \
-            | awk -F'\t' -v t="$TITULO" '$2 == t {print $1; exit}')"
-          if [ -n "$EXISTENTE" ]; then
-            gh issue comment "$EXISTENTE" --body-file "$BODY"
-            echo "commented on the open issue #$EXISTENTE (same title)"
+            | awk -F'\t' -v t="$TITLE" '$2 == t {print $1; exit}')"
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body-file "$BODY"
+            echo "commented on the open issue #$EXISTING (same title)"
           else
-            gh issue create --title "$TITULO" --body-file "$BODY"
+            gh issue create --title "$TITLE" --body-file "$BODY"
           fi

@@ -109,7 +109,7 @@ run_android() {
 if [ "$DRY" = "1" ]; then
   echo "# dry run: no page is opened and no result is written"
   echo "# server expected at http://localhost:$PORT (node bench/spike-mobile/serve.mjs --port $PORT --no-compress)"
-  echo "# parity: $PYTHON -I bench/harness/parity.py <resultado> laya-multilingual"
+  echo "# parity: $PYTHON -I bench/harness/parity.py <result> laya-multilingual"
 fi
 IFS=',' read -r -a LIST <<< "$BROWSERS"
 for browser in "${LIST[@]}"; do

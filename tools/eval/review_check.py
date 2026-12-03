@@ -67,7 +67,7 @@ def summary(ev, lang: str) -> list[str]:
     ambiguous_count = len(dataset) - measured
     print(f"   {len(dataset)} items · {revisited} reviewed · {ambiguous_count} "
           f"ambiguous{'s' if ambiguous_count != 1 else ''} (measured: {measured})")
-    print("   by type: " + ", ".join(f"{tipo} {n}" for tipo, n in sorted(by_type.items())))
+    print("   by type: " + ", ".join(f"{kind} {n}" for kind, n in sorted(by_type.items())))
     ambiguous = [it["id"] for it in dataset if it["ambiguo"]]
     if ambiguous:
         print("   ambiguous (out of the measure): " + ", ".join(ambiguous))
