@@ -80,7 +80,8 @@ class DatasetTest(unittest.TestCase):
         with self.assertRaises(ev.EvalError):
             ev.evaluate(changed, committed["run"])
         changed[0]["ambiguo"] = True  # an ambiguous item leaves the measure, and needs no answer
-        self.assertEqual(ev.evaluate(changed, committed["run"])["published"]["n"], len(self.dataset) - 1)
+        measured = sum(1 for it in self.dataset if not it["ambiguo"])
+        self.assertEqual(ev.evaluate(changed, committed["run"])["published"]["n"], measured - 1)
 
 
     def test_a_model_against_itself(self):

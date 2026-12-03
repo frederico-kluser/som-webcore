@@ -96,8 +96,8 @@ class DatasetTest(unittest.TestCase):
         for block in ("published", "crossValidated", "byType", "byTema", "score", "temperatures"):
             self.assert_metrics(result[block], stored[block], block)
         self.assertEqual(result["truncated"], 0)
-        self.assertEqual(result["reviewed"], 0)  # the owner review is pending, by design
-        self.assertEqual(result["ambiguous"], 0)
+        self.assertEqual(result["reviewed"], len(self.dataset))  # the owner review is done (2026-12-02)
+        self.assertEqual(result["ambiguous"], 1)  # one item is out of the measure, by design
 
     def assert_metrics(self, got, want, where: str) -> None:
         """Compara números com 9 casas e o resto exatamente, descendo em dicionários e listas."""
@@ -121,7 +121,8 @@ class DatasetTest(unittest.TestCase):
         with self.assertRaises(ev.EvalError):
             ev.evaluate(changed, committed["run"])
         changed[0]["ambiguo"] = True  # an ambiguous item leaves the measure, and needs no answer
-        self.assertEqual(ev.evaluate(changed, committed["run"])["published"]["n"], len(self.dataset) - 1)
+        measured = sum(1 for it in self.dataset if not it["ambiguo"])
+        self.assertEqual(ev.evaluate(changed, committed["run"])["published"]["n"], measured - 1)
 
     def test_review_sheet_carries_every_item_and_no_answer(self):
         sheet = ev.review(self.dataset)

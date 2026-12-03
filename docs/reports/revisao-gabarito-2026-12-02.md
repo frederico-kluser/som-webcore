@@ -9,10 +9,10 @@ olhando só para o texto do `input`.
 
 Método: leitura item a item dos oito arquivos; uma segunda revisão independente e cega por idioma
 (dois revisores separados, só leitura) foi conciliada com a primeira; discordâncias de fronteira
-estão registradas abaixo. Só os oito arquivos `decisions/*.json` foram alterados (e apenas as linhas
-de itens; as demais linhas ficaram byte a byte como estavam). Nenhum `questions.json`, `results/`,
-`bench/results/`, teste ou folha de revisão foi tocado; além deste relatório, criado como entrega,
-nada de novo foi gravado.
+estão registradas abaixo. A revisão em si só alterou os oito arquivos `decisions/*.json` (e apenas
+as linhas de itens; as demais linhas ficaram byte a byte como estavam): não tocou em
+`questions.json`, `results/`, `bench/results/`, testes nem na folha de revisão. A re-medição oficial
+e o ajuste das asserções vieram depois, em commit separado (ver [Validação](#validação)).
 
 ## Resultado por idioma
 
@@ -108,17 +108,10 @@ inglês:
    versão verde") está em `1`, enquanto o equivalente pt-BR `atendimento-058` está em `2`. Não
    alinhei os dois porque os conjuntos são independentes e os textos diferem (o inglês não tem o
    marcador "sem pressa"); fica registrado para o dono decidir se quer simetria entre idiomas.
-5. **CI vermelha até re-medição.** Os testes comparam os números gravados em `results/` e o estado
-   "revisão pendente" (0 revisados, 0 ambíguos). Com a revisão feita, eles ficam vermelhos até
-   rodar `evaluate.py --reuse` (que reescreve `results/`, motivo pelo qual **não** rodei — a tarefa
-   proíbe editar `results/`) e atualizar as asserções de `tests/tools/test_eval_en.py` que fixam
-   `reviewed == 0` e `ambiguous == 0`. É o passo 3–4 do `C-09`/`R-08` no roadmap, não parte desta
-   revisão. Detalhe na seção de validação.
+## Efeito nos números (gabarito revisado, re-medição oficial)
 
-## Efeito nos números (gabarito revisado, medido sem regravar `results/`)
-
-Medido em 2026-12-02 com `tools/eval/core.py` sobre as respostas já gravadas (nada foi escrito em
-`tools/eval-*/results/`; re-medição oficial fica para `evaluate.py --reuse`):
+Medido em 2026-12-02 com `tools/eval/core.py` sobre as respostas já gravadas e regravado em
+2026-12-03 com `evaluate.py --reuse` em `tools/eval-*/results/`, sem rodar o modelo:
 
 | Conjunto / modelo | n medido | Acurácia (antes → depois) | ECE publicado (antes → depois) | ECE em validação cruzada (antes → depois) |
 |---|---:|---|---|---|
@@ -149,39 +142,27 @@ en 311 itens, todos os gold válidos
 
 ### Testes
 
-`python3 -m unittest discover -s tests/tools` — saída relevante (o ruído de download do modelo
-sintético de teste foi omitido):
+`python3 -m unittest discover -s tests/tools` — 58 testes, todos verdes (o ruído de download do
+modelo sintético de teste foi omitido):
 
 ```text
-FAIL: test_a_changed_text_needs_the_model (test_eval_en.DatasetTest.test_a_changed_text_needs_the_model)
-AssertionError: 309 != 310
-FAIL: test_committed_results_match_the_data (test_eval_en.DatasetTest.test_committed_results_match_the_data)
-AssertionError: 310 != 311 : published.n
-FAIL: test_a_changed_text_needs_the_model (test_eval_ptbr.DatasetTest.test_a_changed_text_needs_the_model)
-AssertionError: 309 != 310
-FAIL: test_committed_results_match_the_data (test_eval_ptbr.DatasetTest.test_committed_results_match_the_data) (model='laya-multilingual')
-AssertionError: 310 != 311 within 9 places (1 difference) : published.n: rode evaluate.py --model laya-multilingual --reuse
-FAIL: test_committed_results_match_the_data (test_eval_ptbr.DatasetTest.test_committed_results_match_the_data) (model='laya-en')
-AssertionError: 310 != 311 within 9 places (1 difference) : published.n: rode evaluate.py --model laya-en --reuse
+Ran 58 tests in 24.394s
 
-Ran 58 tests in 23.354s
-
-FAILED (failures=5)
+OK
 ```
 
-As cinco falhas são esperadas e vêm do estado pós-revisão, não de erro nos dados:
+As asserções acompanham o estado revisto: `reviewed` é 311 (todos os itens), `ambiguous` é 1 por
+idioma, e o teste do texto mudado desconta os ambíguos já existentes (`measured - 1`).
 
-- `test_committed_results_match_the_data` (pt-BR, dois modelos, e inglês): os números gravados em
-  `tools/eval-*/results/*.json` foram medidos antes da revisão; agora há 1 item ambíguo por idioma
-  (fora da medida) e golds corrigidos. O próprio erro manda rodar
-  `evaluate.py --model <modelo> --reuse`.
-- `test_a_changed_text_needs_the_model` (pt-BR e inglês): o teste supõe o conjunto sem itens
-  ambíguos (`n = len(dataset) - 1`) e agora existem 1 item ambíguo em cada idioma, então o valor
-  correto é `len(dataset) - 2`.
-- `test_eval_en.py` também fixa `reviewed == 0` e `ambiguous == 0` ("the owner review is pending, by
-  design"); após a revisão os valores são 311 e 1. A asserção só não aparece na lista acima porque a
-  comparação de métricas falha antes; ela precisará ser atualizada junto com a re-medição.
+### Re-medição oficial
 
-Não rodei `python3 tools/eval-ptbr/evaluate.py --reuse` nem o equivalente em inglês: os dois
-reescrevem `tools/eval-*/results/*.json`, que a tarefa marca como somente leitura. Feita a
-re-medição oficial, `results/` e os relatórios de avaliação passam a refletir o gabarito revisto.
+`python3 tools/eval-<idioma>/evaluate.py --model <modelo> --reuse` regravou as métricas em
+`tools/eval-*/results/` a partir das respostas já gravadas, sem rodar o modelo:
+
+```text
+laya-multilingual (inglês): 310 decisões medidas de 311 (311 com gabarito revisto, 1 ambíguas)
+laya-multilingual (pt-BR): 310 decisões medidas de 311 (311 com gabarito revisto, 1 ambíguas)
+laya-en (pt-BR): 310 decisões medidas de 311 (311 com gabarito revisto, 1 ambíguas)
+```
+
+`python3 tools/eval/review_check.py --metrics` confirma os mesmos números e a validade dos golds.
