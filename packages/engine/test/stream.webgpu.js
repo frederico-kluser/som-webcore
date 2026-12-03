@@ -1,7 +1,7 @@
 // Out of core (C-07): the layer matrices read from the weights file at every pass, into a window of 1 or
 // 2 slots, give the same outputs as the encoder with every layer resident — bit for bit, since the
 // kernels and the weights are the same and only the submits differ. In Node with Dawn: the synthetic
-// Laya (R-01, F16 weights and its manifest) in the CI; the real Laya multilíngue where its 644 MB are in
+// Laya (R-01, F16 weights and its manifest) in the CI; the real multilingual Laya where its 644 MB are in
 // the model cache.
 
 import assert from 'node:assert/strict';

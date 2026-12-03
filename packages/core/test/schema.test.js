@@ -2,7 +2,7 @@
 // "valid by the schema" must equal "accepted by Chrome's availability()", except where JSON Schema
 // cannot say what Chrome checks (listed in the schema's $comment).
 // The capture is Chrome 160.0.8174.2; the "score" cases that changed in 160.0.8195.0 (RFC-0003) are
-// compared with the Chromium source instead, labelled [REPORTADO] (helpers/chrome-160-8195.js).
+// compared with the Chromium source instead, labelled [REPORTED] (helpers/chrome-160-8195.js).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,7 +24,7 @@ test('the schema accepts what Chrome accepts and rejects what Chrome rejects', (
   let compared = 0;
   for (const c of native.cases) {
     const value = c.schema ?? {};
-    // [REPORTADO] Chrome 160.0.8195.0: these two cases are now rejected (RFC-0003), where the capture accepted them.
+    // [REPORTED] Chrome 160.0.8195.0: these two cases are now rejected (RFC-0003), where the capture accepted them.
     const chromeAccepts = REPORTED_REJECTS.has(c.name) ? false : c.availability.ok;
     const schemaAccepts = validate(value);
     if (BEYOND_JSON_SCHEMA.has(c.name)) {

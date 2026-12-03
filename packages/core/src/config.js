@@ -17,7 +17,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   memoryBudgetBytes: undefined,
   // Only models whose licence allows commercial use and redistribution, unless the application widens it.
   licenses: Object.freeze(/** @type {LicenseCategory[]} */ (['permissive'])),
-  // Chrome unloads an idle model after 60 s ("O padrão na prática", ROADMAP); the same here.
+  // Chrome unloads an idle model after 60 s ("The pattern in practice", ROADMAP); the same here.
   idleUnloadMs: 60_000,
 });
 

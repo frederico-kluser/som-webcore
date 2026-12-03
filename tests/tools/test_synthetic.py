@@ -1,9 +1,9 @@
-"""O Laya sintético de teste (atividade R-01), conferido sem PyTorch e sem o arquivo de 644 MB.
+"""The synthetic test Laya (activity R-01), checked without PyTorch and without the 644 MB file.
 
-O que ele promete: a arquitetura do Laya multilíngue (encoder mmBERT, cabeça de decisão tipada, as
-temperaturas por tipo de pergunta) com pesos aleatórios de semente fixa, no formato de pesos v1 do motor
-com o manifesto de blocos; a mesma semente dá os mesmos bytes, em qualquer máquina (os hashes de
-tools/synthetic/expected.json); e o modelo nunca entra no catálogo de produto (models/catalog.json).
+What it promises: the multilingual Laya architecture (mmBERT encoder, typed decision head, the
+temperatures per question type) with random weights from a fixed seed, in the engine's weights format v1
+with the block manifest; the same seed gives the same bytes, on any machine (the hashes in
+tools/synthetic/expected.json); and the model never enters the product catalog (models/catalog.json).
 """
 
 from __future__ import annotations

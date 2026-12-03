@@ -113,31 +113,31 @@ const SYNTHETIC = has('synthetic');
 const MODEL_SECONDS = Number(opt('model-seconds', '0'));
 const SESSION_FILE = opt('session-file', '');
 if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) {
-  fail(`--port inválido: ${opt('port')}`, 'passe uma porta entre 0 e 65535 (0 = uma livre)');
+  fail(`invalid --port: ${opt('port')}`, 'pass a port between 0 and 65535 (0 = a free one)');
 }
 if (!Number.isFinite(MODEL_SECONDS) || MODEL_SECONDS < 0) {
-  fail(`--model-seconds inválido: ${opt('model-seconds')}`, 'passe um número de segundos >= 0 (0 = sem limite)');
+  fail(`invalid --model-seconds: ${opt('model-seconds')}`, 'pass a number of seconds >= 0 (0 = no limit)');
 }
 
 /** @param {string} what @param {string} how @returns {never} */
 function fail(what, how) {
-  console.error(`Erro: ${what} — Solução: ${how}`);
+  console.error(`Error: ${what} — Solution: ${how}`);
   process.exit(1);
 }
 
 function help() {
-  return `SOM WebCore · demo local (R-05) — npm run playground
+  return `SOM WebCore · local demo (R-05) — npm run playground
 
-  --port <n>          porta do computador (HTTP) e da rede (HTTPS); 0 = livre (padrão 5173)
-  --ca-port <n>       porta HTTP que serve a CA local (padrão: a porta da demo + 1)
-  --lan-ip <ip>       endereço da rede local (padrão: o primeiro IPv4 privado desta máquina)
-  --no-https          só localhost: sem certificado, sem rede local e sem QR code (CI)
-  --synthetic         serve o Laya sintético de teste (R-01) em vez do modelo de produto
-  --model-seconds <s> serve o modelo espalhado por ~s segundos, para ver as animações do download (0 = sem limite)
-  --session-file <f>  grava o estado do servidor em JSON quando estiver ouvindo (testes)
-  --help              esta ajuda
+  --port <n>          port of the computer (HTTP) and of the network (HTTPS); 0 = free (default 5173)
+  --ca-port <n>       HTTP port that serves the local CA (default: the demo port + 1)
+  --lan-ip <ip>       local network address (default: the first private IPv4 of this machine)
+  --no-https          localhost only: no certificate, no local network and no QR code (CI)
+  --synthetic         serves the synthetic test Laya (R-01) instead of the product model
+  --model-seconds <s> serves the model spread over ~s seconds, to see the download animations (0 = no limit)
+  --session-file <f>  writes the server state to JSON when it is listening (tests)
+  --help              this help
 
-  Exemplo: npm run playground -- --port 8080 --lan-ip 192.168.0.10`;
+  Example: npm run playground -- --port 8080 --lan-ip 192.168.0.10`;
 }
 
 /**
@@ -203,9 +203,9 @@ async function main() {
   const temp = mkdtempSync(join(tmpdir(), 'som-playground-'));
   const catalogFile = join(temp, 'catalog.json');
 
-  console.log('SOM WebCore · demo local (R-05)\n');
+  console.log('SOM WebCore · local demo (R-05)\n');
   const model = await prepareModel({ synthetic: SYNTHETIC, catalogFile, log: (line) => console.log(`  ${line}`) });
-  if (SYNTHETIC) console.log('  aviso: este é o Laya SINTÉTICO de teste da CI (R-01), não o modelo de produto');
+  if (SYNTHETIC) console.log('  warning: this is the CI SYNTHETIC test Laya (R-01), not the product model');
   /** Bytes per second of a response when --model-seconds is set: the whole model over that time. */
   const modelRate = MODEL_SECONDS > 0 && model.bytes > 0 ? model.bytes / MODEL_SECONDS : 0;
   if (modelRate) console.log(`  download  ~${(modelRate / 1e6).toFixed(1)} MB/s (--model-seconds ${MODEL_SECONDS})`);
@@ -215,7 +215,7 @@ async function main() {
   /** @type {Awaited<ReturnType<typeof ensureCertificates>> | null} */
   let certificates = null;
   if (HTTPS && !lanIp) {
-    fail('nenhum endereço IPv4 de rede local encontrado', 'passe --lan-ip <ip>, ou use --no-https para só localhost');
+    fail('no local network IPv4 address found', 'pass --lan-ip <ip>, or use --no-https for localhost only');
   }
   if (HTTPS) {
     certificates = ensureCertificates({ lanIp, log: (line) => console.log(`  ${line}`) });
@@ -252,7 +252,7 @@ async function main() {
     model: {
       models: model.models,
       bytes: model.bytes,
-      source: model.models[0]?.source ?? 'cache local',
+      source: model.models[0]?.source ?? 'local cache',
       cache: model.cacheDisplay,
       catalog: '/models/catalog.json',
       verified: { sha256: true, bytes: model.bytes, files: model.files.size },
@@ -289,7 +289,7 @@ async function main() {
     }
     if (req.method === 'GET' && url.pathname === '/api/qr.svg') {
       const target = urls.lan || urls.localhost;
-      return send(res, 200, qrSvg(target, { label: `QR code de ${target}` }), { 'Content-Type': TYPES['.svg'], 'Cache-Control': 'no-store' });
+      return send(res, 200, qrSvg(target, { label: `QR code for ${target}` }), { 'Content-Type': TYPES['.svg'], 'Cache-Control': 'no-store' });
     }
     if (req.method === 'GET' && url.pathname === '/api/reload') return reloadStream(req, res);
     if (req.method === 'POST' && url.pathname === '/api/results') return await results(req, res, url);
@@ -309,7 +309,7 @@ async function main() {
     try {
       html = await vite.transformIndexHtml('/', readFileSync(join(EXAMPLE, 'index.html'), 'utf8'));
     } catch (error) {
-      return send(res, 500, `Erro no índice da demo: ${/** @type {Error} */ (error).message}`, { 'Content-Type': TYPES['.txt'] });
+      return send(res, 500, `Error in the demo index: ${/** @type {Error} */ (error).message}`, { 'Content-Type': TYPES['.txt'] });
     }
     const body = html.replace(/<script type="module" src="\/@vite\/client"><\/script>\s*/g, '');
     send(res, 200, req.method === 'HEAD' ? '' : body, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -317,7 +317,7 @@ async function main() {
 
   function handler(req, res) {
     Promise.resolve(route(req, res)).catch((error) => {
-      console.error(`Erro: ${req.method} ${req.url}: ${/** @type {Error} */ (error)?.message ?? error}`);
+      console.error(`Error: ${req.method} ${req.url}: ${/** @type {Error} */ (error)?.message ?? error}`);
       if (!res.headersSent) send(res, 500, { ok: false, error: String(/** @type {Error} */ (error)?.message ?? error) }, { 'Content-Type': TYPES['.json'] });
       else res.destroy();
     });
@@ -421,21 +421,21 @@ async function main() {
 
   /** The evidence of a page (bench/results/): the automated tests post their results here. */
   async function results(req, res, url) {
-    if (req.headers['x-playground-token'] !== token) return send(res, 403, { ok: false, error: 'token da página inválido' }, { 'Content-Type': TYPES['.json'] });
+    if (req.headers['x-playground-token'] !== token) return send(res, 403, { ok: false, error: 'invalid page token' }, { 'Content-Type': TYPES['.json'] });
     const name = String(url.searchParams.get('name') ?? '').replace(/[^A-Za-z0-9._-]/g, '');
-    if (!name) return send(res, 400, { ok: false, error: 'falta ?name' }, { 'Content-Type': TYPES['.json'] });
+    if (!name) return send(res, 400, { ok: false, error: 'missing ?name' }, { 'Content-Type': TYPES['.json'] });
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     const body = Buffer.concat(chunks);
     try {
       JSON.parse(body.toString('utf8'));
     } catch {
-      return send(res, 400, { ok: false, error: 'o corpo não é JSON' }, { 'Content-Type': TYPES['.json'] });
+      return send(res, 400, { ok: false, error: 'the body is not JSON' }, { 'Content-Type': TYPES['.json'] });
     }
     const target = join(RESULTS, name.endsWith('.json') ? name : `${name}.json`);
     writeFileSync(target, body);
     stats.results += 1;
-    console.log(`  resultado gravado: ${target}`);
+    console.log(`  result saved: ${target}`);
     return sendJson(res, { ok: true, path: target });
   }
 
@@ -446,7 +446,7 @@ async function main() {
   try {
     await listen(httpServer, PORT, '127.0.0.1');
   } catch (error) {
-    fail(`não consegui abrir http://localhost:${PORT} (${/** @type {Error} */ (error).message})`, 'feche o programa que usa a porta ou passe --port <outra>');
+    fail(`could not open http://localhost:${PORT} (${/** @type {Error} */ (error).message})`, 'close the program using the port or pass --port <another>');
   }
   const httpPort = /** @type {import('node:net').AddressInfo} */ (httpServer.address()).port;
   urls.localhost = `http://localhost:${httpPort}/`;
@@ -469,7 +469,7 @@ async function main() {
         lastError = error;
       }
     }
-    if (lastError) fail(`não consegui abrir https://${lanIp}:${PORT} (${/** @type {Error} */ (lastError).message})`, 'passe --port <outra> ou --lan-ip <outro endereço>');
+    if (lastError) fail(`could not open https://${lanIp}:${PORT} (${/** @type {Error} */ (lastError).message})`, 'pass --port <another> or --lan-ip <another address>');
     urls.lan = `https://${lanIp}:${httpsPort}/`;
   }
 
@@ -481,7 +481,7 @@ async function main() {
       const url = new URL(req.url ?? '/', 'http://localhost');
       if (req.method === 'GET' && url.pathname === '/ca.crt') {
         const body = readFileSync(certificates.caFile);
-        console.log(`  CA local baixada: ${String(req.headers['user-agent'] ?? '').slice(0, 120)}`);
+        console.log(`  local CA downloaded: ${String(req.headers['user-agent'] ?? '').slice(0, 120)}`);
         return send(res, 200, body, { 'Content-Type': TYPES['.crt'], 'Content-Length': body.length, 'Cache-Control': 'no-store' });
       }
       if (req.method === 'GET' && url.pathname === '/') {
@@ -494,44 +494,44 @@ async function main() {
       const caPort = /** @type {import('node:net').AddressInfo} */ (caServer.address()).port;
       urls.ca = `http://${lanIp}:${caPort}/ca.crt`;
     } catch (error) {
-      console.error(`  aviso: a CA local não pôde subir na porta ${requested} (${/** @type {Error} */ (error).message}); copie o arquivo ${certificates.caFile} para o celular`);
+      console.error(`  warning: the local CA could not start on port ${requested} (${/** @type {Error} */ (error).message}); copy the file ${certificates.caFile} to the phone`);
       caServer = null;
     }
   }
 
   function caPage() {
     return `<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CA local do SOM WebCore</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOM WebCore local CA</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:38rem;margin:2rem auto;padding:0 1rem;color:#1b1d21;background:#fbfbfa}a{color:#2f5bd3}code{background:#eee;padding:.1rem .3rem;border-radius:.2rem}</style>
 </head><body>
-<h1>CA local do SOM WebCore</h1>
-<p>Esta é a autoridade certificadora que assina o certificado do servidor da demo local. Instale e confie
-nela <strong>só neste aparelho</strong>, para abrir a página em HTTPS — a WebGPU exige um contexto seguro.</p>
-<p><a href="/ca.crt">Baixar o certificado da CA (ca.crt)</a></p>
-<p>Impressão digital SHA-256: <code>${certificates?.caFingerprint ?? ''}</code></p>
-<p>Como instalar e como remover: <code>examples/playground/README.md</code> no repositório do projeto.</p>
+<h1>SOM WebCore local CA</h1>
+<p>This is the certificate authority that signs the local demo server certificate. Install and trust it
+<strong>on this device only</strong>, to open the page over HTTPS — WebGPU requires a secure context.</p>
+<p><a href="/ca.crt">Download the CA certificate (ca.crt)</a></p>
+<p>SHA-256 fingerprint: <code>${certificates?.caFingerprint ?? ''}</code></p>
+<p>How to install and how to remove it: <code>examples/playground/README.md</code> in the project repository.</p>
 </body></html>`;
   }
 
   // 3. What to open: the addresses, the model, the CA and the QR code of the HTTPS address.
   const report = session();
   console.log('');
-  console.log(`  computador      ${urls.localhost}          (contexto seguro)`);
-  if (urls.lan) console.log(`  celular (rede)  ${urls.lan}          ← QR code`);
-  if (urls.ca) console.log(`  CA local        ${urls.ca}`);
-  console.log(`  modelo          ${model.models.map((m) => `${m.label} (${m.id})`).join(', ')}, ${(model.bytes / 1e6).toFixed(1)} MB — cache local, SHA-256 conferido`);
-  if (certificates) console.log(`  certificados    ${displayPath(caDirectory())} (fora do repositório)`);
+  console.log(`  computer        ${urls.localhost}          (secure context)`);
+  if (urls.lan) console.log(`  phone (network) ${urls.lan}          ← QR code`);
+  if (urls.ca) console.log(`  local CA        ${urls.ca}`);
+  console.log(`  model           ${model.models.map((m) => `${m.label} (${m.id})`).join(', ')}, ${(model.bytes / 1e6).toFixed(1)} MB — local cache, SHA-256 verified`);
+  if (certificates) console.log(`  certificates    ${displayPath(caDirectory())} (outside the repository)`);
   console.log('');
   if (urls.lan) {
     console.log(qrTerminal(urls.lan));
     console.log('');
-    console.log('  celular: instale a CA local (endereço acima) e leia o QR code — ou, por USB,');
-    console.log(`           adb reverse tcp:${httpPort} tcp:${httpPort} e http://localhost:${httpPort} no aparelho`);
+    console.log('  phone: install the local CA (address above) and read the QR code — or, over USB,');
+    console.log(`           adb reverse tcp:${httpPort} tcp:${httpPort} and http://localhost:${httpPort} on the device`);
   } else {
-    console.log('  sem rede local: só este computador (use --lan-ip e sem --no-https para o celular)');
+    console.log('  no local network: this computer only (use --lan-ip and no --no-https for the phone)');
   }
-  console.log('  parar: Ctrl+C');
+  console.log('  stop: Ctrl+C');
   console.log('');
 
   writeSessionFile({ ...report, sessionFile: SESSION_FILE });
@@ -541,7 +541,7 @@ nela <strong>só neste aparelho</strong>, para abrir a página em HTTPS — a We
   const close = async () => {
     if (closing) return;
     closing = true;
-    console.log('\n  parando…');
+    console.log('\n  stopping…');
     for (const client of reloadClients) client.end();
     await vite.close().catch(() => {});
     for (const server of [httpServer, httpsServer, caServer]) if (server) await new Promise((ok) => server.close(ok));
@@ -553,6 +553,6 @@ nela <strong>só neste aparelho</strong>, para abrir a página em HTTPS — a We
 }
 
 main().catch((error) => {
-  console.error(`Erro: ${/** @type {Error} */ (error)?.message ?? error} — Solução: veja examples/playground/README.md`);
+  console.error(`Error: ${/** @type {Error} */ (error)?.message ?? error} — Solution: see examples/playground/README.md`);
   process.exit(1);
 });

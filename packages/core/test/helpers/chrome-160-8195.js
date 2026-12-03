@@ -1,4 +1,4 @@
-// [REPORTADO] Chrome 160.0.8195.0 (RFC-0003): the two "score" changes of the alignment P1 and P2,
+// [REPORTED] Chrome 160.0.8195.0 (RFC-0003): the two "score" changes of the alignment P1 and P2,
 // read in the Chromium source on 2026-12-01 — third_party/blink/renderer/modules/ai/decision_model.cc
 // (ValidateQuestions: one condition for no options, fewer than 2 or more than 11, and one message) and
 // chrome/browser/ai/decision_model_schema_compiler.cc (DecodeResult: `score += i * probs[i]`, over the

@@ -1,143 +1,143 @@
-# Recuperação de falhas (`A-04`)
+# Failure recovery (`A-04`)
 
-Atividade `A-04` do [roadmap](../../ROADMAP.md): a biblioteca se recupera das falhas do navegador sem a aplicação perceber, como o Chrome. **Feita.** Quatro falhas são cobertas, cada uma com testes de injeção na CI e uma medida em navegador de verdade:
+Activity `A-04` of the [roadmap](../../ROADMAP.md): the library recovers from browser failures without the application noticing, like Chrome. **Done.** Four failures are covered, each with injection tests in CI and a measurement in a real browser:
 
-- a GPU perdida;
-- a carga sem memória;
-- a aba morta durante a carga;
-- a aba em segundo plano.
+- the lost GPU;
+- the out-of-memory load;
+- the tab that dies during the load;
+- the background tab.
 
-Medido em 2026-12-01 nesta máquina, no Chrome Canary 160 e no Chromium 160 do emulador Android ([ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md)). Rótulos como na [metodologia](../METHODOLOGY.md#rotulos).
+Measured on 2026-12-01 on this machine, in Chrome Canary 160 and in the Chromium 160 of the Android emulator ([ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md)). Labels as in the [methodology](../METHODOLOGY.md#rotulos).
 
-## 1. A perda da GPU
+## 1. The loss of the GPU
 
-- **O sinal.** O motor marca o modelo como perdido quando o `GPUDevice` some (`device.lost`); a decisão seguinte falha com “the GPU device was lost”. O navegador também pode falhar a chamada com “Device is lost” ou, no Chrome, com “A valid external Instance reference no longer exists”, quando o contexto sobreviveu ao seu processo de GPU. As três mensagens são reconhecidas por [`gpu-errors.js`](../../packages/core/src/gpu-errors.js). Um erro de outro tipo segue para a aplicação, sem nova tentativa.
-- **A recuperação** é feita em três pontos:
-  - o modelo compartilhado das sessões ([`decision-model.js`](../../packages/core/src/decision-model.js)) solta o modelo perdido, carrega-o de novo e repete a decisão uma vez;
-  - o host ([`engine-host.js`](../../packages/core/src/engine-host.js)) guarda o dispositivo de cada modelo e trata um modelo de dispositivo perdido como ausente. Um dispositivo perdido no meio da carga também conta: a carga falha como perdida, em vez de entregar um modelo sem buffers;
-  - se o WebGPU do worker morreu junto (o erro de instância), o backend ([`engine-backend.js`](../../packages/core/src/engine-backend.js)) troca o worker por um novo, com uma instância nova, e carrega ali.
+- **The signal.** The engine marks the model as lost when the `GPUDevice` goes away (`device.lost`); the next decision fails with “the GPU device was lost”. The browser may also fail the call with “Device is lost” or, in Chrome, with “A valid external Instance reference no longer exists”, when the context outlived its GPU process. All three messages are recognized by [`gpu-errors.js`](../../packages/core/src/gpu-errors.js). An error of another type goes to the application, without a retry.
+- **The recovery** is done at three points:
+  - the sessions' shared model ([`decision-model.js`](../../packages/core/src/decision-model.js)) releases the lost model, loads it again and repeats the decision once;
+  - the host ([`engine-host.js`](../../packages/core/src/engine-host.js)) keeps each model's device and treats a model whose device was lost as absent. A device lost in the middle of the load also counts: the load fails as lost, instead of delivering a model without buffers;
+  - if the worker's WebGPU died along with it (the instance error), the backend ([`engine-backend.js`](../../packages/core/src/engine-backend.js)) replaces the worker with a new one, with a new instance, and loads there.
 
-  O modelo volta do armazenamento local (OPFS, [`A-02`](armazenamento-local.md)), sem rede. As perguntas compiladas são dados e valem no modelo recarregado.
-- **Uma corrida evitada:** o modelo perdido é liberado na hora, e não numa tarefa seguinte. Assim o pedido de liberação chega ao worker antes do pedido de carga que o substitui (as mensagens do worker vão em ordem), e nunca depois dele, quando liberaria o modelo novo.
-- **Diagnóstico:** `counters` (`loads`, `deviceLosses`, `workerResets`) aparece nos diagnósticos do motor.
+  The model comes back from local storage (OPFS, [`A-02`](armazenamento-local.md)), without the network. The compiled questions are data and hold in the reloaded model.
+- **A race avoided:** the lost model is released right away, and not in a following task. That way the release request reaches the worker before the load request that replaces it (the worker messages go in order), and never after it, when it would release the new model.
+- **Diagnostics:** `counters` (`loads`, `deviceLosses`, `workerResets`) appears in the engine diagnostics.
 
-**No Canary** **[MEDIDO]**: Intel UHD, o Laya multilíngue com a tabela de embeddings fora da GPU, 150 decisões quentes. O processo de GPU do Chrome desse perfil foi morto (`Stop-Process`) no meio delas.
+**In Canary** **[MEASURED]**: Intel UHD, the multilingual Laya with the embeddings table out of the GPU, 150 warm decisions. The Chrome GPU process of that profile was killed (`Stop-Process`) in the middle of them.
 
-| | Resultado |
+| | Result |
 |---|---|
-| perdas de dispositivo | 1 (`deviceLosses`); um dispositivo novo bastou, sem trocar o worker |
-| decisões | 150 de 150 responderam, nenhuma falha; a que encontrou a perda levou **5,9 s** (o modelo de 644 MB recarregado do OPFS); a mediana ficou em 270 ms |
-| rede | nenhum arquivo de modelo; só a página e o catálogo da partida |
-| paridade | 76 perguntas, Δp ≤ 1,1e-5, top-1 76/76 |
-| resultado | [`…-a04-perda-de-dispositivo-canary`](../../bench/results/2026-12-01-a04-perda-de-dispositivo-canary.json) |
+| device losses | 1 (`deviceLosses`); one new device was enough, without replacing the worker |
+| decisions | 150 out of 150 answered, no failure; the one that hit the loss took **5.9 s** (the 644 MB model reloaded from OPFS); the median stayed at 270 ms |
+| network | no model file; only the page and the startup catalog |
+| parity | 76 questions, Δp ≤ 1.1e-5, top-1 76/76 |
+| result | [`…-a04-perda-de-dispositivo-canary`](../../bench/results/2026-12-01-a04-perda-de-dispositivo-canary.json) |
 
-**Antes da correção**, a mesma morte do processo de GPU derrubava a execução com `OperationError: A valid external Instance reference no longer exists.`: a mensagem não era reconhecida, e o host devolvia o modelo perdido. Abrir `chrome://gpucrash` pelo protocolo de depuração não derruba o processo de GPU (nenhuma perda registrada). Por isso a medida mata o processo diretamente.
+**Before the fix**, the same GPU process death brought the run down with `OperationError: A valid external Instance reference no longer exists.`: the message was not recognized, and the host returned the lost model. Opening `chrome://gpucrash` through the debug protocol does not bring the GPU process down (no loss recorded). That is why the measurement kills the process directly.
 
-**O alvo de ≤ 1 s** para a decisão seguinte **[ALVO]** vale para um modelo pequeno. Com o Laya, a recarga de 644 MB leva ~6 s numa GPU integrada. Pela regra máxima, isso é medida, não portão ([ADR 0011](../adr/0011-regra-maxima-laya-e-lfm3.md)).
+**The ≤ 1 s target** for the following decision **[TARGET]** holds for a small model. With Laya, the 644 MB reload takes ~6 s on an integrated GPU. By the top rule, that is a measurement, not a gate ([ADR 0011](../adr/0011-regra-maxima-laya-e-lfm3.md)).
 
-## 2. Um degrau abaixo: a carga sem memória e a aba morta
+## 2. One step down: the out-of-memory load and the dead tab
 
-Quando um modelo não cabe, a sessão desce um degrau: o próximo modelo que cobre os idiomas, na ordem do catálogo (do maior para o menor, com `"capability"`). O modelo que não coube fica fora da escolha por uma semana, nesta página e nas seguintes ([`fallback.js`](../../packages/core/src/fallback.js)). Com o Laya, o degrau abaixo do inglês (ModernBERT-large) é o multilíngue (mmBERT-base). Sem degrau abaixo, o `create()` falha com `NotSupportedError`, como um modelo indisponível.
+When a model does not fit, the session goes one step down: the next model that covers the languages, in catalog order (from largest to smallest, with `"capability"`). The model that did not fit is out of the choice for a week, on this page and the following ones ([`fallback.js`](../../packages/core/src/fallback.js)). With Laya, the step below English (ModernBERT-large) is the multilingual one (mmBERT-base). With no step below, `create()` fails with `NotSupportedError`, like an unavailable model.
 
-- **A carga sem memória.** O motor captura o escopo `out-of-memory` da carga dos pesos e devolve um erro com o nome `GPUOutOfMemoryError`. Uma carga que perde a GPU duas vezes também desce: no Android, o sistema mata o processo de GPU por memória. Uma perda só é tentada de novo, num dispositivo novo.
-- **A aba morta durante a carga.** No iPhone, a aba que pede memória demais morre sem evento nenhum, e o Safari a recarrega. Sem uma marca, a recarga carregaria o mesmo modelo e morreria de novo. Por isso, antes de cada carga, um marcador vai para o `localStorage`, e a página seguinte desce um degrau sozinha. Quatro cuidados evitam falsos alarmes:
-  - **o marcador é apagado** no fim da carga, bem ou mal, e num `pagehide` normal: fechar a aba ou navegar não é morrer. O `localStorage` é o lugar do marcador porque só as suas gravações síncronas chegam com certeza a partir do `pagehide` e do `visibilitychange`;
-  - **cada carga segura uma Web Lock** com o nome do marcador, e o navegador a solta quando a página morre. Um marcador sem a sua trava é de uma página morta; um marcador com a trava presa é de outra aba, ainda carregando. O marcador só é gravado depois que a trava está presa;
-  - **o marcador diz se a página estava oculta.** Uma página morta em segundo plano não rebaixa nada: o sistema também mata abas esquecidas para recuperar memória, e isso não diz nada sobre o modelo;
-  - **o fim de cada carga vai também para um diário no IndexedDB**, que está no disco quando a transação termina. O Chrome grava o `localStorage` no disco mais tarde, em lotes e com limite de frequência. Se o navegador inteiro morre logo depois de uma carga que terminou bem, o marcador pode voltar do disco sem a sua remoção. Isso aconteceu num teste: o navegador morto ~25 s depois da carga deixou o marcador para trás. O diário diz que aquela carga terminou, e o marcador é só apagado, sem rebaixar nada.
+- **The out-of-memory load.** The engine catches the `out-of-memory` scope of the weights load and returns an error with the name `GPUOutOfMemoryError`. A load that loses the GPU twice also steps down: on Android, the system kills the GPU process for memory. A single loss is retried, on a new device.
+- **The tab that dies during the load.** On the iPhone, a tab that asks for too much memory dies without any event, and Safari reloads it. Without a mark, the reload would load the same model and die again. So, before each load, a marker goes to `localStorage`, and the next page steps down on its own. Four precautions avoid false alarms:
+  - **the marker is erased** at the end of the load, good or bad, and on a normal `pagehide`: closing the tab or navigating is not dying. `localStorage` is the marker's place because only its synchronous writes reliably arrive from `pagehide` and from `visibilitychange`;
+  - **each load holds a Web Lock** with the marker's name, and the browser releases it when the page dies. A marker without its lock is from a dead page; a marker with the lock still held is from another tab, still loading. The marker is only written after the lock is held;
+  - **the marker says whether the page was hidden.** A page that dies in the background demotes nothing: the system also kills forgotten tabs to recover memory, and that says nothing about the model;
+  - **the end of each load also goes to a journal in IndexedDB**, which is on disk when the transaction ends. Chrome writes `localStorage` to disk later, in batches and rate-limited. If the whole browser dies right after a load that ended well, the marker may come back from disk without its erasure. That happened in a test: the browser killed ~25 s after the load left the marker behind. The journal says that load ended, and the marker is just erased, without demoting anything.
 
-  Sem `localStorage` ou sem Web Locks (um worker, um iframe isolado), não há marcador, e valem só as faltas de memória desta página. Sem IndexedDB, o diário fica vazio. Os navegadores-alvo têm os três.
-- **O que fica de fora:** o marcador cobre o download e a carga. Uma página que morre visível durante o download também desce um degrau. É raro: fechar a aba e navegar apagam o marcador, e uma aba em segundo plano não conta.
+  Without `localStorage` or without Web Locks (a worker, an isolated iframe), there is no marker, and only this page's out-of-memory events count. Without IndexedDB, the journal stays empty. The target browsers have all three.
+- **What stays out:** the marker covers the download and the load. A page that dies while visible during the download also steps down. It is rare: closing the tab and navigating erase the marker, and a background tab does not count.
 
-**Testes** **[MEDIDO]**:
-- doze testes com um backend falso ([`fallback.test.js`](../../packages/core/test/fallback.test.js)). Cobrem:
-  - a falta de memória, com e sem degrau abaixo;
-  - a perda na carga, uma e duas vezes;
-  - o marcador gravado sob a trava antes da carga;
-  - a página morta, a outra aba ainda carregando e a página morta oculta;
-  - o marcador de uma carga que terminou (no diário);
-  - o navegador sem Web Locks;
-  - o prazo de uma semana;
-  - um backend que ignora as exclusões, que devolve o erro em vez de repetir para sempre;
-- um teste com o motor de verdade, no Dawn ([`library.webgpu.js`](../../packages/core/test/library.webgpu.js)). O escopo `out-of-memory` da primeira carga devolve um erro, e o modelo menor responde, dentro do orçamento da variante (Δp 4,3e-3).
+**Tests** **[MEASURED]**:
+- twelve tests with a fake backend ([`fallback.test.js`](../../packages/core/test/fallback.test.js)). They cover:
+  - the out-of-memory event, with and without a step down;
+  - the loss in the load, once and twice;
+  - the marker written under the lock before the load;
+  - the dead page, the other tab still loading and the hidden dead page;
+  - the marker of a load that ended (in the journal);
+  - the browser without Web Locks;
+  - the one-week deadline;
+  - a backend that ignores the exclusions, which returns the error instead of retrying forever;
+- a test with the real engine, on Dawn ([`library.webgpu.js`](../../packages/core/test/library.webgpu.js)). The `out-of-memory` scope of the first load returns an error, and the smaller model answers, within the variant's budget (Δp 4.3e-3).
 
-**No navegador** **[MEDIDO]**, com os dois Laya guardados no OPFS. A aba carregava o Laya em inglês e teve o processo derrubado assim que o marcador apareceu (`Page.crash` pelo protocolo de depuração, sem `pagehide`, como o iPhone faz):
+**In the browser** **[MEASURED]**, with both Laya models stored in OPFS. The tab was loading the English Laya and had its process brought down as soon as the marker appeared (`Page.crash` through the debug protocol, without `pagehide`, as the iPhone does):
 
-| | Chrome Canary 160 | Chromium 160, emulador Android |
+| | Chrome Canary 160 | Chromium 160, Android emulator |
 |---|---|---|
-| depois da queda | o marcador ficou (`laya-en/original`, visível), sem a trava e sem fim no diário | o mesmo |
-| a página seguinte | rebaixou o `laya-en` sozinha e respondeu com o Laya multilíngue; paridade 80/80, Δp ≤ 7,1e-6 | o mesmo; paridade 80/80, Δp ≤ 1,2e-5 |
-| resultado | [`…-a04-aba-morta-visita2-canary`](../../bench/results/2026-12-01-a04-aba-morta-visita2-canary.json) | [`…-a04-aba-morta-visita2-emulador-chromium160`](../../bench/results/2026-12-01-a04-aba-morta-visita2-emulador-chromium160.json) |
+| after the crash | the marker stayed (`laya-en/original`, visible), without the lock and without an end in the journal | the same |
+| the next page | demoted `laya-en` on its own and answered with the multilingual Laya; parity 80/80, Δp ≤ 7.1e-6 | the same; parity 80/80, Δp ≤ 1.2e-5 |
+| result | [`…-a04-aba-morta-visita2-canary`](../../bench/results/2026-12-01-a04-aba-morta-visita2-canary.json) | [`…-a04-aba-morta-visita2-emulador-chromium160`](../../bench/results/2026-12-01-a04-aba-morta-visita2-emulador-chromium160.json) |
 
-**O marcador de uma carga que terminou** **[MEDIDO]**, no Canary. Um marcador do `laya-en` foi deixado sem trava, com o fim da carga no diário do IndexedDB: o que o navegador morto logo depois de uma carga deixa. A página seguinte respondeu com o `laya-en`, sem rebaixar nada, e apagou o marcador e a entrada do diário. Paridade 80/80, Δp ≤ 2,7e-6. Resultado: [`…-a04-marcador-de-carga-terminada-canary`](../../bench/results/2026-12-01-a04-marcador-de-carga-terminada-canary.json).
+**The marker of a load that ended** **[MEASURED]**, in Canary. A marker of `laya-en` was left without a lock, with the load's end in the IndexedDB journal: what a browser killed right after a load leaves behind. The next page answered with `laya-en`, without demoting anything, and erased the marker and the journal entry. Parity 80/80, Δp ≤ 2.7e-6. Result: [`…-a04-marcador-de-carga-terminada-canary`](../../bench/results/2026-12-01-a04-marcador-de-carga-terminada-canary.json).
 
-## 3. A aba em segundo plano
+## 3. The background tab
 
-Uma aba oculta continua a decidir. O motor roda num worker, e nenhuma decisão depende de `requestAnimationFrame` nem dos timers que o navegador estrangula numa aba oculta. O harness agora registra a visibilidade da página: quando ela mudou, e as decisões quentes feitas com a página oculta do começo ao fim (`visibility` no relatório).
+A hidden tab keeps deciding. The engine runs in a worker, and no decision depends on `requestAnimationFrame` or on the timers the browser throttles in a hidden tab. The harness now records the page's visibility: when it changed, and the warm decisions made with the page hidden from start to finish (`visibility` in the report).
 
-**No Canary** **[MEDIDO]**: o Laya multilíngue, com o estrangulamento normal do Chrome (sem `--disable-renderer-backgrounding`). Outra aba foi para a frente 1,4 s depois de a página abrir, antes da carga. A carga, as 32 respostas, as 200 decisões quentes e 3 sessões rodaram com a aba oculta.
+**In Canary** **[MEASURED]**: the multilingual Laya, with Chrome's normal throttling (without `--disable-renderer-backgrounding`). Another tab came to the front 1.4 s after the page opened, before the load. The load, the 32 answers, the 200 warm decisions and 3 sessions ran with the tab hidden.
 
-| | Aba oculta | Aba visível, mesmos parâmetros |
+| | Hidden tab | Visible tab, same parameters |
 |---|---|---|
-| decisões quentes | 200 de 200, todas com a aba oculta; p50 **287 ms**, p95 1.242 ms | 200; p50 287 ms, p95 1.239 ms |
-| memória da GPU | 269,5 MB em cada uma das 6 fotos, da criação ao fim das 200; **0** depois do último `destroy()` | 269,5 MB; 0 no fim |
-| falhas | nenhuma; sessões 3 de 3; paridade 76/76, Δp ≤ 1,1e-5 | nenhuma; paridade 76/76 |
-| resultado | [`…-a04-aba-em-segundo-plano-canary`](../../bench/results/2026-12-01-a04-aba-em-segundo-plano-canary.json) | [`…-a04-visivel-canary`](../../bench/results/2026-12-01-a04-visivel-canary.json) |
+| warm decisions | 200 out of 200, all with the tab hidden; p50 **287 ms**, p95 1,242 ms | 200; p50 287 ms, p95 1,239 ms |
+| GPU memory | 269.5 MB in each of the 6 snapshots, from creation to the end of the 200; **0** after the last `destroy()` | 269.5 MB; 0 at the end |
+| failures | none; sessions 3 out of 3; parity 76/76, Δp ≤ 1.1e-5 | none; parity 76/76 |
+| result | [`…-a04-aba-em-segundo-plano-canary`](../../bench/results/2026-12-01-a04-aba-em-segundo-plano-canary.json) | [`…-a04-visivel-canary`](../../bench/results/2026-12-01-a04-visivel-canary.json) |
 
-**No emulador Android** **[MEDIDO]**: o Chromium 160 com o Laya multilíngue guardado no OPFS (GPU do computador, `-gpu host`, Vulkan). Durante as respostas da primeira passada, a tecla HOME mandou o navegador para o segundo plano, por 60 s. Como no celular, o app inteiro saiu da tela, não só a aba.
+**In the Android emulator** **[MEASURED]**: the Chromium 160 with the multilingual Laya stored in OPFS (computer GPU, `-gpu host`, Vulkan). During the answers of the first pass, the HOME key sent the browser to the background, for 60 s. As on a phone, the whole app left the screen, not just the tab.
 
-| | App em segundo plano | Visível, mesmos parâmetros |
+| | App in the background | Visible, same parameters |
 |---|---|---|
-| decisões quentes | **600 de 600 com a página oculta**; p50 46 ms, p95 92 ms, máximo 207 ms | 600; p50 46 ms, p95 88 ms, máximo 189 ms |
-| sessões | 2 de 2, também ocultas: cada uma recarregou o modelo do OPFS e decidiu | 2 de 2 |
-| memória da GPU | 269,5 MB nas 8 fotos, da criação ao fim das 600; 0 no fim | o mesmo |
-| falhas | nenhuma; paridade 76/76, Δp ≤ 1,2e-5 | nenhuma; paridade 76/76 |
-| resultado | [`…-a04-segundo-plano-emulador-chromium160`](../../bench/results/2026-12-01-a04-segundo-plano-emulador-chromium160.json) | [`…-a04-visivel-emulador-chromium160`](../../bench/results/2026-12-01-a04-visivel-emulador-chromium160.json) |
+| warm decisions | **600 out of 600 with the page hidden**; p50 46 ms, p95 92 ms, maximum 207 ms | 600; p50 46 ms, p95 88 ms, maximum 189 ms |
+| sessions | 2 out of 2, also hidden: each reloaded the model from OPFS and decided | 2 out of 2 |
+| GPU memory | 269.5 MB in the 8 snapshots, from creation to the end of the 600; 0 at the end | the same |
+| failures | none; parity 76/76, Δp ≤ 1.2e-5 | none; parity 76/76 |
+| result | [`…-a04-segundo-plano-emulador-chromium160`](../../bench/results/2026-12-01-a04-segundo-plano-emulador-chromium160.json) | [`…-a04-visivel-emulador-chromium160`](../../bench/results/2026-12-01-a04-visivel-emulador-chromium160.json) |
 
-Nos ~45 s que o app passou no segundo plano, o Android não congelou o processo da página. Num aparelho de verdade, o sistema pode congelar ou matar o app mais cedo. Se congelar, a decisão em curso espera a volta; se matar, vale a seção 2 (a página morta oculta não rebaixa nada).
+In the ~45 s the app spent in the background, Android did not freeze the page process. On a real device, the system may freeze or kill the app earlier. If it freezes, the decision in progress waits for the return; if it kills, section 2 applies (the hidden dead page demotes nothing).
 
-**Uma armadilha da medida:** o Chromium do Android restaura as abas da sessão anterior quando reinicia. Numa primeira referência visível, a aba derrubada no teste da seção 2 voltou e rodou o harness ao mesmo tempo, e o máximo subiu para 1.050 ms. A referência da tabela foi refeita com todas as abas fechadas antes, pelo protocolo de depuração.
+**A pitfall of the measurement:** the Android Chromium restores the previous session's tabs when it restarts. In a first visible reference, the tab brought down in the section 2 test came back and ran the harness at the same time, and the maximum rose to 1,050 ms. The table's reference was redone with all tabs closed beforehand, through the debug protocol.
 
-## 4. Testes de injeção de falha na CI
+## 4. Failure injection tests in CI
 
-O job `webgpu` da CI (Dawn sobre o lavapipe, com o modelo de 17M) roda dois testes de injeção com o motor de verdade:
-- um `GPUDevice.destroy()` no meio das decisões: a decisão seguinte recarrega o modelo num dispositivo novo e responde o mesmo;
-- o escopo `out-of-memory` simulado na carga: a sessão desce para o modelo menor.
+The CI `webgpu` job (Dawn over lavapipe, with the 17M model) runs two injection tests with the real engine:
+- a `GPUDevice.destroy()` in the middle of the decisions: the next decision reloads the model on a new device and answers the same;
+- the `out-of-memory` scope simulated in the load: the session steps down to the smaller model.
 
-O job `code` roda os testes com o backend falso: a perda da GPU numa decisão, os degraus e o marcador.
+The `code` job runs the tests with the fake backend: the GPU loss in a decision, the steps and the marker.
 
-## 5. Como repetir
+## 5. How to repeat
 
-Os scripts estão em [`bench/spike-mobile/falhas/`](../../bench/spike-mobile/falhas/). Todos falam com o navegador pelo protocolo de depuração e recebem o resultado do harness pelo servidor da bancada:
+The scripts are in [`bench/spike-mobile/falhas/`](../../bench/spike-mobile/falhas/). All of them talk to the browser through the debug protocol and receive the harness result from the bench server:
 
 ```bash
-node bench/spike-mobile/serve.mjs --port 8392 --no-compress     # deixe rodando
+node bench/spike-mobile/serve.mjs --port 8392 --no-compress     # leave it running
 Q="engine=core-som&preference=capability&languages=en&schemas=en-&warmup=3&warm=30&sessions=1&sessionDecisions=3&frames=0"
 CANARY="$LOCALAPPDATA/Google/Chrome SxS/Application/chrome.exe"
-# a aba morta (seção 2), num perfil com os dois Laya no OPFS
+# the dead tab (section 2), in a profile with both Laya models in OPFS
 node bench/spike-mobile/falhas/canary.mjs "$CANARY" <perfil> dead-tab \
   "http://localhost:8392/harness/?$Q&name=<visita1>" "http://localhost:8392/harness/?$Q&name=<visita2>" bench/results/<visita2>.json
-# o marcador de uma carga que terminou (seção 2)
-node bench/spike-mobile/falhas/canary.mjs "$CANARY" <perfil> ended "http://localhost:8392/harness/?$Q&name=<nome>" bench/results/<nome>.json
-# a aba oculta (seção 3): outra aba vai para a frente 1,5 s depois de a página abrir
-node bench/spike-mobile/falhas/aba-oculta.mjs "$CANARY" <perfil> "<url do harness com frames=0>" bench/results/<nome>.json 1500
-# no emulador: segundo plano durante a primeira passada, por 60 s; e a aba morta
-MSYS_NO_PATHCONV=1 node bench/spike-mobile/falhas/android.mjs background "<url>" bench/results/<nome>.json 60 first-pass
+# the marker of a load that ended (section 2)
+node bench/spike-mobile/falhas/canary.mjs "$CANARY" <perfil> ended "http://localhost:8392/harness/?$Q&name=<name>" bench/results/<name>.json
+# the hidden tab (section 3): another tab comes to the front 1.5 s after the page opens
+node bench/spike-mobile/falhas/aba-oculta.mjs "$CANARY" <perfil> "<url do harness com frames=0>" bench/results/<name>.json 1500
+# in the emulator: background during the first pass, for 60 s; and the dead tab
+MSYS_NO_PATHCONV=1 node bench/spike-mobile/falhas/android.mjs background "<url>" bench/results/<name>.json 60 first-pass
 MSYS_NO_PATHCONV=1 node bench/spike-mobile/falhas/android.mjs dead-tab "<url1>" "<url2>" bench/results/<visita2>.json
-# depois: os rebaixamentos de teste saem dos perfis, para o Laya em inglês voltar nas medidas seguintes
+# afterwards: the test demotions leave the profiles, so the English Laya comes back in the following measurements
 node bench/spike-mobile/falhas/limpar.mjs canary "$CANARY" <perfil>
 MSYS_NO_PATHCONV=1 node bench/spike-mobile/falhas/limpar.mjs android
 ```
 
-**A GPU perdida** (seção 1): o harness roda pelo `run-desktop.mjs`, e o processo de GPU daquele perfil é morto no meio das decisões:
+**The lost GPU** (section 1): the harness runs through `run-desktop.mjs`, and that profile's GPU process is killed in the middle of the decisions:
 
 ```powershell
 Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" |
-  Where-Object { $_.CommandLine -match 'type=gpu-process' -and $_.CommandLine -match '<pasta do perfil>' } |
+  Where-Object { $_.CommandLine -match 'type=gpu-process' -and $_.CommandLine -match '<profile folder>' } |
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 ```
 
-## 6. O que fica para depois
+## 6. What is left for later
 
-- **O iPhone de verdade.** A aba morta foi simulada no Canary e no emulador (`Page.crash`). O teste no iPhone espera o aparelho; o Mac mini não é usado agora.
-- **Um teto de memória medido por aparelho** (`C-08`, `B-07`) escolheria o degrau antes da carga, em vez de depois da falha.
+- **The real iPhone.** The dead tab was simulated in Canary and in the emulator (`Page.crash`). The test on the iPhone waits for the device; the Mac mini is not used now.
+- **A memory cap measured per device** (`C-08`, `B-07`) would choose the step before the load, instead of after the failure.

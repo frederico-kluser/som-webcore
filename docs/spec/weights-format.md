@@ -1,132 +1,132 @@
-# Formato de pesos v1
+# Weights format v1
 
-- **Estado:** proposta da [RFC-0002](../rfcs/0002-formato-de-pesos-v1.md), em comentários.
-- **Atividade:** `A-06` do [roadmap](../../ROADMAP.md).
-- **O que descreve:** o que o motor já lê, sem nada novo. É um perfil do [safetensors](https://github.com/huggingface/safetensors) mais um manifesto com o hash de cada bloco. Os arquivos que o motor lê hoje seguem este formato: os artefatos do conversor e o arquivo publicado do Laya, que o motor lê sem conversão.
+- **Status:** proposal of [RFC-0002](../rfcs/0002-formato-de-pesos-v1.md), in comments.
+- **Activity:** `A-06` of the [roadmap](../../ROADMAP.md).
+- **What it describes:** what the engine already reads, with nothing new. It is a profile of [safetensors](https://github.com/huggingface/safetensors) plus a manifest with the hash of each block. The files the engine reads today follow this format: the converter artifacts and the published Laya file, which the engine reads without conversion.
 
-As palavras **deve**, **não deve** e **pode** têm o sentido do [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) (*MUST*, *MUST NOT*, *MAY*).
+The words **must**, **must not** and **may** have the meaning of [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) (*MUST*, *MUST NOT*, *MAY*).
 
-## 1. Visão geral
+## 1. Overview
 
-Os pesos de um modelo são dois arquivos:
-1. **o arquivo de pesos** (seção 2): os tensores e um cabeçalho que diz onde cada um está;
-2. **o manifesto** (seção 3): o tamanho do arquivo de pesos, a SHA-256 dele e a de cada bloco de tamanho fixo.
+The weights of a model are two files:
+1. **the weights file** (section 2): the tensors and a header that says where each one is;
+2. **the manifest** (section 3): the size of the weights file, its SHA-256 and that of each fixed-size block.
 
-O catálogo de modelos fixa o tamanho e a SHA-256 dos dois. Um leitor confere cada bloco antes de usar os bytes dele (seção 5). Assim, os pesos podem passar por uma rede ou por um armazenamento sem confiança e chegar à GPU sem que o arquivo inteiro fique na memória.
+The model catalog fixes the size and the SHA-256 of both. A reader verifies each block before using its bytes (section 5). Thus the weights can go through a network or untrusted storage and reach the GPU without the whole file staying in memory.
 
-## 2. O arquivo de pesos
+## 2. The weights file
 
-### 2.1 Estrutura
+### 2.1 Structure
 
-| Bytes | Conteúdo |
+| Bytes | Content |
 |---|---|
-| 0 a 7 | `N`, o tamanho do cabeçalho em bytes, inteiro sem sinal de 64 bits, *little-endian* |
-| 8 a 8 + N − 1 | o cabeçalho: um objeto JSON em UTF-8 |
-| 8 + N até o fim | os dados: os tensores, um depois do outro |
+| 0 to 7 | `N`, the header size in bytes, unsigned 64-bit integer, *little-endian* |
+| 8 to 8 + N − 1 | the header: a JSON object in UTF-8 |
+| 8 + N to the end | the data: the tensors, one after the other |
 
-- `N` **deve** estar entre 2 e 1.048.576 (1 MiB): o menor objeto JSON, `{}`, tem 2 bytes.
-- O arquivo **deve** ter pelo menos 8 + N bytes.
-- O cabeçalho **pode** terminar com espaços (0x20) depois do objeto. Os escritores os usam para alinhar os dados.
-- Um escritor **deve** completar o cabeçalho para que 8 + N seja múltiplo de 8. Um leitor **não deve** exigir isso.
+- `N` **must** be between 2 and 1,048,576 (1 MiB): the smallest JSON object, `{}`, has 2 bytes.
+- The file **must** have at least 8 + N bytes.
+- The header **may** end with spaces (0x20) after the object. Writers use them to align the data.
+- A writer **must** pad the header so that 8 + N is a multiple of 8. A reader **must not** require this.
 
-### 2.2 O cabeçalho
+### 2.2 The header
 
-- **Deve** ser JSON válido (RFC 8259) em UTF-8 válido, e o valor de topo **deve** ser um objeto.
-- **Não deve** ter `NaN` nem `Infinity`: eles não são JSON.
-- **Os nomes são únicos.** Um escritor **não deve** repetir um nome. Um leitor **deve** recusar um nome repetido quando o seu analisador JSON consegue vê-lo. A seção 2.4 garante que uma repetição com outros *offsets* sempre é recusada.
-- A chave opcional `__metadata__` **deve** ser um objeto cujos valores são textos.
-- Toda outra chave é o nome de um tensor. O valor **deve** ser um objeto com três campos:
-  - `dtype`: um dos tipos da seção 2.3;
-  - `shape`: uma lista de inteiros ≥ 0 (a lista vazia é um escalar, de um elemento);
-  - `data_offsets`: `[begin, end]`, inteiros com 0 ≤ `begin` ≤ `end`, em bytes, contados do início dos dados.
-- Todo inteiro **deve** caber em 2⁵³ − 1: os leitores em JavaScript não representam mais que isso com exatidão.
-- **Um inteiro é um número JSON de valor inteiro.** Um escritor **deve** escrevê-lo sem fração nem expoente (`2`). Um leitor **deve** aceitar também `2.0` e `2e0`, que o JSON não distingue de `2`, e **deve** recusar `1.5`.
+- It **must** be valid JSON (RFC 8259) in valid UTF-8, and the top-level value **must** be an object.
+- It **must not** have `NaN` or `Infinity`: they are not JSON.
+- **Names are unique.** A writer **must not** repeat a name. A reader **must** reject a repeated name when its JSON parser can see it. Section 2.4 guarantees that a repetition with different *offsets* is always rejected.
+- The optional key `__metadata__` **must** be an object whose values are strings.
+- Every other key is the name of a tensor. The value **must** be an object with three fields:
+  - `dtype`: one of the types of section 2.3;
+  - `shape`: a list of integers ≥ 0 (the empty list is a scalar, of one element);
+  - `data_offsets`: `[begin, end]`, integers with 0 ≤ `begin` ≤ `end`, in bytes, counted from the beginning of the data.
+- Every integer **must** fit in 2⁵³ − 1: JavaScript readers do not represent more than that exactly.
+- **An integer is a JSON number with an integer value.** A writer **must** write it without a fraction or an exponent (`2`). A reader **must** also accept `2.0` and `2e0`, which JSON does not distinguish from `2`, and **must** reject `1.5`.
 
-### 2.3 Os tipos
+### 2.3 The types
 
-| `dtype` | Bytes por elemento | O que é |
+| `dtype` | Bytes per element | What it is |
 |---|---|---|
-| `F32` | 4 | ponto flutuante IEEE 754 de 32 bits |
-| `F16` | 2 | ponto flutuante IEEE 754 de 16 bits |
+| `F32` | 4 | IEEE 754 32-bit floating point |
+| `F16` | 2 | IEEE 754 16-bit floating point |
 | `BF16` | 2 | *bfloat16* |
-| `I8` | 1 | inteiro com sinal de 8 bits |
-| `U8` | 1 | inteiro sem sinal de 8 bits |
-| `I32` | 4 | inteiro com sinal de 32 bits |
+| `I8` | 1 | 8-bit signed integer |
+| `U8` | 1 | 8-bit unsigned integer |
+| `I32` | 4 | 32-bit signed integer |
 
-Todo valor de mais de um byte é *little-endian*. Um tipo fora desta tabela torna o arquivo inválido.
+Every value of more than one byte is *little-endian*. A type outside this table makes the file invalid.
 
-### 2.4 Os dados
+### 2.4 The data
 
-- Para cada tensor, `end − begin` **deve** ser igual ao produto do `shape` vezes os bytes por elemento do tipo.
-- **Encostados, sem lacuna nem sobreposição.** Postos em ordem de `begin`, o primeiro tensor **deve** começar em 0, e cada um **deve** começar onde o anterior termina. A ordem das chaves no cabeçalho não importa.
-- O arquivo **deve** terminar exatamente no fim do último tensor: tamanho = 8 + N + o `end` do último tensor.
-- Um tensor de zero elementos ocupa zero bytes.
+- For each tensor, `end − begin` **must** equal the product of the `shape` times the bytes per element of the type.
+- **Adjacent, with no gap or overlap.** Put in `begin` order, the first tensor **must** start at 0, and each one **must** start where the previous one ends. The order of the keys in the header does not matter.
+- The file **must** end exactly at the end of the last tensor: size = 8 + N + the `end` of the last tensor.
+- A tensor with zero elements occupies zero bytes.
 
-### 2.5 Alinhamento
+### 2.5 Alignment
 
-- Um escritor **deve** pôr cada tensor grande num *offset* de arquivo múltiplo de 4 (`8 + N + begin`). É o que deixa o leitor mandá-lo à GPU sem cópia.
-- Um tensor fora dessa grade é válido, mas um leitor **pode** recusar um grande demais para copiar na memória. O motor aceita até 64 KiB: o arquivo do Laya publicado tem um viés de 2 bytes que desloca os dois tensores seguintes.
+- A writer **must** put each large tensor at a file *offset* that is a multiple of 4 (`8 + N + begin`). That is what lets the reader send it to the GPU without a copy.
+- A tensor outside that grid is valid, but a reader **may** reject one too large to copy into memory. The engine accepts up to 64 KiB: the published Laya file has a 2-byte bias that shifts the two following tensors.
 
-### 2.6 Os metadados que o motor usa
+### 2.6 The metadata the engine uses
 
-| Chave | Valor |
+| Key | Value |
 |---|---|
-| `q8Block` | quantos elementos uma escala cobre nas matrizes `I8` (padrão: `32`). Uma matriz `I8` chamada `x` traz as escalas em `x_scale`, `F16` de forma `[linhas, colunas / q8Block]` |
+| `q8Block` | how many elements a scale covers in `I8` matrices (default: `32`). An `I8` matrix named `x` carries the scales in `x_scale`, `F16` with shape `[rows, columns / q8Block]` |
 
-Os nomes dos tensores de cada família de modelo (ModernBERT, a cabeça do Laya) estão no motor ([`modernbert.js`](../../packages/engine/src/modernbert.js), [`laya.js`](../../packages/engine/src/models/laya.js)). Eles não fazem parte do formato.
+The tensor names of each model family (ModernBERT, the Laya head) are in the engine ([`modernbert.js`](../../packages/engine/src/modernbert.js), [`laya.js`](../../packages/engine/src/models/laya.js)). They are not part of the format.
 
-## 3. O manifesto
+## 3. The manifest
 
-Um objeto JSON:
+A JSON object:
 
-| Campo | Valor |
+| Field | Value |
 |---|---|
 | `format` | `"som-weights"` |
-| `formatVersion` | `0`: a revisão do manifesto que esta especificação descreve |
-| `file` | o nome do arquivo de pesos |
-| `size` | o tamanho do arquivo de pesos, em bytes |
-| `sha256` | a SHA-256 do arquivo inteiro, em hexadecimal minúsculo |
-| `blockSize` | o tamanho dos blocos, em bytes (o motor usa 4 MiB) |
-| `blocks` | a SHA-256 de cada bloco, em ordem; o bloco `i` são os bytes `[i × blockSize, min((i + 1) × blockSize, size))` |
-| `variant`, `model` | informativos: a variante e o modelo de origem |
+| `formatVersion` | `0`: the revision of the manifest that this specification describes |
+| `file` | the name of the weights file |
+| `size` | the size of the weights file, in bytes |
+| `sha256` | the SHA-256 of the whole file, in lowercase hexadecimal |
+| `blockSize` | the block size, in bytes (the engine uses 4 MiB) |
+| `blocks` | the SHA-256 of each block, in order; block `i` is the bytes `[i × blockSize, min((i + 1) × blockSize, size))` |
+| `variant`, `model` | informational: the variant and the source model |
 
-- `blockSize` **deve** ser um múltiplo de 4, de 4 bytes a 64 MiB: um bloco fica inteiro na memória enquanto o seu hash é conferido, e sobe direto à GPU.
-- `blocks` **deve** ter ⌈`size` ÷ `blockSize`⌉ entradas.
-- Um arquivo cujos bytes não dão esses hashes, ou esse tamanho, é recusado com erro de integridade. Um manifesto que não descreve um arquivo (os casos acima) também.
-- **O hash do arquivo inteiro** (`sha256`) é o que o catálogo fixa para o arquivo de pesos. A biblioteca confere o manifesto contra o catálogo antes de ler, e então os blocos provam os bytes. Um leitor em streaming **pode** não recalcular a SHA-256 do arquivo inteiro: seria ler tudo de novo.
+- `blockSize` **must** be a multiple of 4, from 4 bytes to 64 MiB: a block fits entirely in memory while its hash is verified, and goes straight up to the GPU.
+- `blocks` **must** have ⌈`size` ÷ `blockSize`⌉ entries.
+- A file whose bytes do not produce these hashes, or that size, is rejected with an integrity error. The same goes for a manifest that does not describe a file (the cases above).
+- **The whole-file hash** (`sha256`) is what the catalog fixes for the weights file. The library verifies the manifest against the catalog before reading, and then the blocks prove the bytes. A streaming reader **may** not recompute the SHA-256 of the whole file: that would mean reading everything again.
 
-## 4. Seções
+## 4. Sections
 
-Os *offsets* explícitos fazem de cada tensor uma seção. Um leitor **pode** buscar ou ler um tensor sozinho, por faixa de bytes (`Range` no HTTP, ou uma posição no armazenamento), sem o resto do arquivo. A biblioteca faz isso:
-- com a tabela de embeddings fora da GPU (`C-03`);
-- com as camadas fora do núcleo (`C-07`);
-- com o arquivo guardado em partes de 128 MiB (`A-02`).
+The explicit *offsets* make each tensor a section. A reader **may** fetch or read a tensor on its own, by byte range (`Range` in HTTP, or a position in storage), without the rest of the file. The library does this:
+- with the embedding table outside the GPU (`C-03`);
+- with the layers out of core (`C-07`);
+- with the file stored in 128 MiB parts (`A-02`).
 
-Os bytes lidos assim já foram conferidos bloco a bloco quando o arquivo chegou.
+The bytes read this way were already verified block by block when the file arrived.
 
-## 5. Leitura em streaming
+## 5. Streaming reads
 
-O leitor de referência ([`safetensors.js`](../../packages/engine/src/safetensors.js) e [`integrity.js`](../../packages/engine/src/integrity.js)):
-- reagrupa a entrada nos blocos do manifesto;
-- confere a SHA-256 de cada bloco antes de entregar os bytes dele;
-- entrega cada pedaço de tensor ao seu destino assim que chega.
+The reference reader ([`safetensors.js`](../../packages/engine/src/safetensors.js) and [`integrity.js`](../../packages/engine/src/integrity.js)):
+- regroups the input into the blocks of the manifest;
+- verifies the SHA-256 of each block before delivering its bytes;
+- delivers each tensor chunk to its destination as soon as it arrives.
 
-Na memória ficam no máximo dois blocos, nunca o arquivo inteiro (`K-03`).
+At most two blocks stay in memory, never the whole file (`K-03`).
 
-## 6. Erros
+## 6. Errors
 
-Um leitor **deve** recusar o arquivo, e **não deve** entregar nenhum tensor como válido, nos casos abaixo:
+A reader **must** reject the file, and **must not** deliver any tensor as valid, in the cases below:
 
-| Classe | Casos |
+| Class | Cases |
 |---|---|
-| **formato** | arquivo menor que 8 bytes; `N` fora de 2 a 1 MiB; arquivo mais curto que o cabeçalho; cabeçalho que não é UTF-8, não é JSON ou não é um objeto; `__metadata__` com valor que não é texto; tipo desconhecido; `shape` ou `data_offsets` inválidos; tamanho que não bate com tipo × `shape`; lacuna ou sobreposição; bytes depois do último tensor; dados que acabam antes |
-| **integridade** | um bloco com outra SHA-256; o arquivo com outro tamanho; um manifesto que não descreve um arquivo (`blockSize` que não é múltiplo de 4, número de blocos errado, campos inválidos); o arquivo inteiro com outra SHA-256, para quem a recalcula |
+| **format** | file smaller than 8 bytes; `N` outside 2 to 1 MiB; file shorter than the header; header that is not UTF-8, not JSON or not an object; `__metadata__` with a value that is not a string; unknown type; invalid `shape` or `data_offsets`; size that does not match type × `shape`; gap or overlap; bytes after the last tensor; data that ends early |
+| **integrity** | a block with a different SHA-256; the file with a different size; a manifest that does not describe a file (`blockSize` that is not a multiple of 4, wrong number of blocks, invalid fields); the whole file with a different SHA-256, for those who recompute it |
 
-O leitor de referência dá `TypeError` ou `RangeError` aos de formato e `IntegrityError` aos de integridade. Nenhuma outra exceção é aceita (seção 7).
+The reference reader gives `TypeError` or `RangeError` to the format ones and `IntegrityError` to the integrity ones. No other exception is accepted (section 7).
 
-## 7. Conformidade
+## 7. Conformance
 
-- **Os vetores** ([`tests/fixtures/weights-format/`](../../tests/fixtures/weights-format/)): arquivos pequenos, válidos e inválidos, cada um com o resultado esperado em `vectors.json`. Eles são gerados por [`tools/weights-format/vectors.py`](../../tools/weights-format/vectors.py).
-- **Um leitor independente**, [`tools/weights-format/reader.py`](../../tools/weights-format/reader.py), escrito só a partir desta especificação, aprova os vetores.
-- **O leitor do motor** aprova os mesmos vetores ([`weights-format.test.js`](../../packages/engine/test/weights-format.test.js)).
-- **Fuzzing:** uma hora de entradas mutadas dos vetores contra o leitor do motor. Ele só pode dar os erros da seção 6, nunca outra exceção nem um travamento ([`fuzz-weights.mjs`](../../packages/engine/scripts/fuzz-weights.mjs)). Na hora medida em 2026-12-01, 60.169.970 entradas deram 604.544 leituras aceitas e só os erros da seção 6 (`TypeError`, `RangeError` e `IntegrityError`), sem nenhum achado **[MEDIDO]** ([resultado](../../bench/results/2026-12-01-a06-fuzzing.json)).
+- **The vectors** ([`tests/fixtures/weights-format/`](../../tests/fixtures/weights-format/)): small files, valid and invalid, each with the expected result in `vectors.json`. They are generated by [`tools/weights-format/vectors.py`](../../tools/weights-format/vectors.py).
+- **An independent reader**, [`tools/weights-format/reader.py`](../../tools/weights-format/reader.py), written only from this specification, approves the vectors.
+- **The engine's reader** approves the same vectors ([`weights-format.test.js`](../../packages/engine/test/weights-format.test.js)).
+- **Fuzzing:** one hour of mutated inputs from the vectors against the engine's reader. It may only give the errors of section 6, never another exception nor a hang ([`fuzz-weights.mjs`](../../packages/engine/scripts/fuzz-weights.mjs)). In the hour measured on 2026-12-01, 60,169,970 inputs gave 604,544 accepted reads and only the errors of section 6 (`TypeError`, `RangeError` and `IntegrityError`), with no findings **[MEASURED]** ([result](../../bench/results/2026-12-01-a06-fuzzing.json)).

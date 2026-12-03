@@ -23,7 +23,7 @@ import { parseHeader } from '../../packages/engine/src/safetensors.js';
 const argv = process.argv.slice(2);
 const configAt = argv.indexOf('--config');
 if (configAt < 0 || configAt + 1 >= argv.length) {
-  console.error('Erro: falta --config <encoder/config.json> — Solução: node tools/quant/residency.mjs --config <config> name=<header>');
+  console.error('Error: missing --config <encoder/config.json> — Fix: node tools/quant/residency.mjs --config <config> name=<header>');
   process.exit(2);
 }
 const config = JSON.parse(readFileSync(argv[configAt + 1], 'utf8'));
@@ -42,7 +42,7 @@ const out = {};
 for (const argument of argv.slice(0, configAt).concat(argv.slice(configAt + 2))) {
   const at = argument.indexOf('=');
   if (at <= 0) {
-    console.error(`Erro: argumento ${argument} fora de nome=arquivo — Solução: passe name=<header>`);
+    console.error(`Error: argument ${argument} outside name=file — Fix: pass name=<header>`);
     process.exit(2);
   }
   const name = argument.slice(0, at);

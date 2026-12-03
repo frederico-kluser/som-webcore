@@ -1,35 +1,35 @@
-# Segurança: o modelo de ameaças e o que a aplicação configura (`A-09`)
+# Security: the threat model and what the application configures (`A-09`)
 
-O `@som-web/core` roda um modelo de decisão no navegador de quem usa a aplicação. O texto e as perguntas não saem do aparelho, e a única requisição é o download do modelo, uma vez. Este guia tem três partes:
-- o que pode dar errado, a defesa de cada caso e o teste ou o relatório que a prova;
-- o que a aplicação configura: CSP, COOP e COEP;
-- como relatar uma falha.
+`@som-web/core` runs a decision model in the browser of whoever uses the application. The text and the questions do not leave the device, and the only request is the model download, once. This guide has three parts:
+- what can go wrong, the defense for each case and the test or report that proves it;
+- what the application configures: CSP, COOP and COEP;
+- how to report a flaw.
 
-Rótulos como na [metodologia](../METHODOLOGY.md#rotulos). Medido em 2026-12-01.
+Labels as in the [methodology](../METHODOLOGY.md#rotulos). Measured on 2026-12-01.
 
-## 1. Ameaças e defesas
+## 1. Threats and defenses
 
-| Ameaça | Defesa | A prova |
+| Threat | Defense | The proof |
 |---|---|---|
-| **Pesos adulterados** no caminho, no CDN ou no armazenamento local | Cada arquivo do modelo é conferido pela SHA-256 do catálogo. Os pesos são conferidos bloco a bloco (4 MiB) contra o manifesto, já no download e de novo antes da GPU. Um bloco errado para a carga com `IntegrityError`, e o arquivo é baixado de novo | [`opfs-store.test.js`](../../packages/core/test/opfs-store.test.js) e [`integrity.test.js`](../../packages/engine/test/integrity.test.js); [armazenamento local](../reports/armazenamento-local.md) |
-| **Catálogo trocado** | O catálogo padrão vem por HTTPS do site do projeto, e cada arquivo dele traz tamanho e SHA-256. Um catálogo da própria aplicação (`configure({ catalog })`) é responsabilidade dela | [`catalog.js`](../../packages/core/src/catalog.js) (`loadCatalog` recusa arquivo sem SHA-256) |
-| **Pesos vindos de outro site** pelo armazenamento compartilhado (`A-11`) | A biblioteca só consulta e oferece o hash público dos pesos de um modelo do catálogo: nenhum identificador novo passa entre sites. Os pesos que vêm de lá passam pela mesma conferência bloco a bloco, e um arquivo estragado é recusado | [`store.test.js`](../../packages/core/test/store.test.js); [armazenamento compartilhado](../reports/armazenamento-compartilhado.md) |
-| **Entrada maliciosa** (*prompt injection* no texto decidido) | O modelo só devolve probabilidades para as opções que a aplicação perguntou. Ele não gera texto, e nada do que ele devolve é executado. A aplicação decide o que fazer com a decisão | o contrato ([RFC-0001](../rfcs/0001-decision-contract.md)): `decide()` devolve rótulos e números das opções |
-| **O texto vazando pela rede** | Nenhuma requisição durante `decide()`: o modelo já está no aparelho | [`no-network.mjs`](../../examples/decision-demo/test/no-network.mjs) |
-| **Os marcadores de queda** (`A-04`) | Guardam só o nome do modelo, a hora e se a página estava oculta, no armazenamento do próprio site. Nenhum texto | [`fallback.test.js`](../../packages/core/test/fallback.test.js) |
-| **Código de terceiros** que a biblioteca carrega | A biblioteca não usa `eval`, `new Function` nem WebAssembly, e roda sob a CSP estrita da seção 2 sem violação nenhuma **[MEDIDO]** | [`test-bundlers.mjs`](../../examples/test-bundlers.mjs); [resultado](../../bench/results/2026-12-01-a09-csp-estrita-canary.json) |
-| **A cadeia de suprimentos** | As dependências ficam fixadas na versão exata, com lockfile. As ações da CI ficam fixadas por SHA. A CI roda `npm audit` e `npm audit signatures` (as assinaturas do registro e as atestações de proveniência), e o pacote é publicado com proveniência (`npm publish --provenance`) | [`ci.yml`](../../.github/workflows/ci.yml), [`publish.yml`](../../.github/workflows/publish.yml) |
+| **Tampered weights** on the path, in the CDN or in local storage | Each model file is checked by the catalog's SHA-256. The weights are checked block by block (4 MiB) against the manifest, already at download and again before the GPU. A wrong block stops the load with `IntegrityError`, and the file is downloaded again | [`opfs-store.test.js`](../../packages/core/test/opfs-store.test.js) and [`integrity.test.js`](../../packages/engine/test/integrity.test.js); [local storage](../reports/armazenamento-local.md) |
+| **Swapped catalog** | The default catalog comes over HTTPS from the project site, and each file in it carries size and SHA-256. A catalog of the application's own (`configure({ catalog })`) is its responsibility | [`catalog.js`](../../packages/core/src/catalog.js) (`loadCatalog` refuses a file without SHA-256) |
+| **Weights coming from another site** through shared storage (`A-11`) | The library only queries and offers the public hash of a catalog model's weights: no new identifier passes between sites. The weights that come from there go through the same block-by-block check, and a damaged file is refused | [`store.test.js`](../../packages/core/test/store.test.js); [shared storage](../reports/armazenamento-compartilhado.md) |
+| **Malicious input** (*prompt injection* in the decided text) | The model only returns probabilities for the options the application asked about. It does not generate text, and nothing it returns is executed. The application decides what to do with the decision | the contract ([RFC-0001](../rfcs/0001-decision-contract.md)): `decide()` returns labels and numbers of the options |
+| **The text leaking through the network** | No request during `decide()`: the model is already on the device | [`no-network.mjs`](../../examples/decision-demo/test/no-network.mjs) |
+| **The fallback markers** (`A-04`) | They keep only the model name, the time and whether the page was hidden, in the site's own storage. No text | [`fallback.test.js`](../../packages/core/test/fallback.test.js) |
+| **Third-party code** that the library loads | The library uses neither `eval`, `new Function` nor WebAssembly, and runs under the strict CSP of section 2 with no violation at all **[MEASURED]** | [`test-bundlers.mjs`](../../examples/test-bundlers.mjs); [result](../../bench/results/2026-12-01-a09-csp-estrita-canary.json) |
+| **The supply chain** | Dependencies are pinned to the exact version, with a lockfile. CI actions are pinned by SHA. CI runs `npm audit` and `npm audit signatures` (registry signatures and provenance attestations), and the package is published with provenance (`npm publish --provenance`) | [`ci.yml`](../../.github/workflows/ci.yml), [`publish.yml`](../../.github/workflows/publish.yml) |
 
-**A auditoria das dependências**, em 2026-12-01:
-- **As dependências de execução** (o que a aplicação recebe) não tinham nenhuma vulnerabilidade (`npm audit --omit=dev`).
-- **Nas de desenvolvimento**, havia uma crítica: o `cross-spawn` 7.0.6, que o `eslint` trazia ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), injeção de comando no Windows). Foi atualizado para o 7.1.2.
-- **As assinaturas:** 91 pacotes tinham assinatura do registro verificada, e 21 tinham atestação de proveniência.
+**The dependency audit**, on 2026-12-01:
+- **The runtime dependencies** (what the application receives) had no vulnerability at all (`npm audit --omit=dev`).
+- **Among the development ones**, there was one critical: `cross-spawn` 7.0.6, which `eslint` brought in ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), command injection on Windows). It was updated to 7.1.2.
+- **The signatures:** 91 packages had a verified registry signature, and 21 had a provenance attestation.
 
-## 2. O que a aplicação configura
+## 2. What the application configures
 
 ### Content Security Policy
 
-A biblioteca roda sob esta política, sem nada *inline*, sem `eval` e sem WebAssembly **[MEDIDO]**. O exemplo vanilla, construído pelo Vite e pelo webpack, decidiu no worker com ela, sem violação nenhuma ([resultado](../../bench/results/2026-12-01-a09-csp-estrita-canary.json)):
+The library runs under this policy, with nothing *inline*, without `eval` and without WebAssembly **[MEASURED]**. The vanilla example, built by Vite and by webpack, decided in the worker with it, with no violation at all ([result](../../bench/results/2026-12-01-a09-csp-estrita-canary.json)):
 
 ```http
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self';
@@ -37,28 +37,28 @@ Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
   base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 ```
 
-O que cada diretiva libera:
+What each directive allows:
 
-| Diretiva | Por quê |
+| Directive | Why |
 |---|---|
-| `worker-src 'self'` | o motor roda num *module worker*, servido junto com a página. Sem ela, a biblioteca ainda decide, mas na página, e a CSP registra o worker bloqueado **[MEDIDO]** |
-| `connect-src` | a origem do catálogo e dos arquivos que ele aponta. Com o catálogo padrão, o site do projeto (`https://frederico-kluser.github.io`). Os modelos do Laya vêm do Hugging Face: acrescente `https://huggingface.co` e os CDNs para onde ele redireciona. Com um catálogo próprio, a origem dele. Sem a origem, `availability()` responde `"unavailable"`, e a CSP registra o pedido bloqueado **[MEDIDO]** |
-| `script-src 'self'` | os pedaços da biblioteca são módulos do mesmo site; nada de `'unsafe-eval'` nem `'wasm-unsafe-eval'` |
+| `worker-src 'self'` | the engine runs in a *module worker*, served together with the page. Without it, the library still decides, but on the page, and the CSP records the blocked worker **[MEASURED]** |
+| `connect-src` | the origin of the catalog and of the files it points to. With the default catalog, the project site (`https://frederico-kluser.github.io`). The Laya models come from Hugging Face: add `https://huggingface.co` and the CDNs it redirects to. With a catalog of your own, its origin. Without the origin, `availability()` answers `"unavailable"`, and the CSP records the blocked request **[MEASURED]** |
+| `script-src 'self'` | the library chunks are modules of the same site; no `'unsafe-eval'` nor `'wasm-unsafe-eval'` |
 
-**Next e outros frameworks com scripts *inline*:** sigam o guia do framework para CSP com *nonce*. A biblioteca não acrescenta nada *inline*. O exemplo React (Next) roda sem CSP no teste.
+**Next and other frameworks with *inline* scripts:** follow the framework's guide for CSP with *nonce*. The library adds nothing *inline*. The React (Next) example runs without CSP in the test.
 
-**Sem bundler** (um *import map*): o *import map* é um script *inline*. Use um *hash* ou um *nonce* para ele em `script-src`.
+**Without a bundler** (an *import map*): the *import map* is an *inline* script. Use a *hash* or a *nonce* for it in `script-src`.
 
-### COOP e COEP
+### COOP and COEP
 
-Não são precisos: o motor não usa `SharedArrayBuffer`. Onde a aplicação já usa isolamento de origem (`Cross-Origin-Embedder-Policy: require-corp`), o catálogo e os arquivos precisam responder com CORS. O site do projeto e o Hugging Face respondem.
+They are not needed: the engine does not use `SharedArrayBuffer`. Where the application already uses origin isolation (`Cross-Origin-Embedder-Policy: require-corp`), the catalog and the files need to answer with CORS. The project site and Hugging Face do.
 
-### Permissões e armazenamento
+### Permissions and storage
 
-- **O primeiro download pede um gesto do usuário**, como no Chrome: `create()` sem ativação transitória rejeita com `NotAllowedError`.
-- **O modelo fica no armazenamento do site** (OPFS). Limpar os dados do site apaga o modelo, que é baixado de novo na próxima vez, sem erro.
-- **O armazenamento compartilhado entre sites**, onde o navegador o oferece, guarda só arquivos endereçados pela SHA-256 dos pesos ([ADR 0012](../adr/0012-modelo-compartilhado-entre-sites.md)).
+- **The first download asks for a user gesture**, as in Chrome: `create()` without transient activation rejects with `NotAllowedError`.
+- **The model stays in the site's storage** (OPFS). Clearing the site data erases the model, which is downloaded again next time, without error.
+- **Cross-site shared storage**, where the browser offers it, keeps only files addressed by the weights' SHA-256 ([ADR 0012](../adr/0012-modelo-compartilhado-entre-sites.md)).
 
-## 3. Como relatar uma falha
+## 3. How to report a flaw
 
-Pelo [relato privado de vulnerabilidades](https://github.com/frederico-kluser/som-webcore/security/advisories/new) do GitHub, como diz o [`SECURITY.md`](../../SECURITY.md). Nunca por *issue* pública.
+Through GitHub's [private vulnerability report](https://github.com/frederico-kluser/som-webcore/security/advisories/new), as [`SECURITY.md`](../../SECURITY.md) says. Never through a public *issue*.

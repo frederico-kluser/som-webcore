@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""A avaliação em inglês (R-08): o Laya multilíngue sobre as decisões de tools/eval-en/decisions/.
+"""The English evaluation (R-08): the multilingual Laya over the decisions of tools/eval-en/decisions/.
 
-A implementação é a mesma do pt-BR — `tools/eval/core.py` —, extraída na R-08 para os dois idiomas
-compartilharem um só código. Este arquivo declara o conjunto em inglês e delega. As medidas, o
-enquadramento do Chrome e as regras são as do módulo comum:
+The implementation is the same as pt-BR's — `tools/eval/core.py` —, extracted in R-08 so that both languages
+share a single code. This file declares the English set and delegates. The measurements, Chrome's
+framing and the rules are those of the common module:
 
-- acurácia (o rótulo mais provável contra o gabarito), no total, por tipo e por tema, com intervalo
-  de confiança de 95% por *bootstrap*;
-- calibração com as temperaturas publicadas (rl_agent_config.json): ECE em 10 faixas de confiança,
-  log-verossimilhança negativa (NLL) e Brier;
-- temperaturas ajustadas por (tipo, número de opções), medidas em validação cruzada de 5 partes, para
-  não medir no que se ajustou; e as temperaturas ajustadas no conjunto inteiro, para publicar;
-- nas perguntas `score`, também o acerto com tolerância de um nível e o erro médio do nível esperado.
+- accuracy (the most likely label against the ground truth), overall, by type and by theme, with a 95%
+  confidence interval by *bootstrap*;
+- calibration with the published temperatures (rl_agent_config.json): ECE in 10 confidence bands,
+  negative log-likelihood (NLL) and Brier;
+- temperatures fitted per (type, number of options), measured in 5-fold cross-validation, so as
+  not to measure on what was fitted; and the temperatures fitted on the whole set, to publish;
+- in `score` questions, also the hit with one-level tolerance and the mean error of the expected level.
 
-O gabarito só vale depois da revisão do dono (campo `revisado` dos itens; `ambiguo` tira um item da
-medida). Até lá, os números são provisórios. As respostas gravadas valem pelo texto: cada uma leva a
-chave do par (pergunta, texto), e um texto mudado pede rodar o modelo de novo.
+The ground truth is only valid after the owner's review (`revisado` field of the items; `ambiguo` removes an item from the
+measure). Until then, the numbers are provisional. The recorded answers are worth by the text: each one carries the
+key of the pair (question, text), and a changed text requires running the model again.
 
-    .venv/Scripts/python.exe -I tools/eval-en/evaluate.py            # roda o Laya multilíngue e mede
-    python3 tools/eval-en/evaluate.py --reuse                        # mede de novo sobre as respostas gravadas
-    python3 tools/eval-en/evaluate.py --review > revisao-en.md       # o conjunto para revisar, sem as respostas
+    .venv/Scripts/python.exe -I tools/eval-en/evaluate.py            # runs the multilingual Laya and measures
+    python3 tools/eval-en/evaluate.py --reuse                        # measures again over the recorded answers
+    python3 tools/eval-en/evaluate.py --review > revisao-en.md       # the set to review, without the answers
 """
 from __future__ import annotations
 
@@ -31,8 +31,8 @@ sys.path.insert(0, str(HERE.parent / "eval"))
 
 import core  # noqa: E402
 
-# O multilíngue é o único Laya do catálogo (ADR 0014); não há um segundo modelo para comparar aqui.
-LANG = core.Language(code="en", name="inglês", activity="R-08", kind="eval-en", directory=HERE,
+# The multilingual is the only Laya in the catalog (ADR 0014); there is no second model to compare here.
+LANG = core.Language(code="en", name="English", activity="R-08", kind="eval-en", directory=HERE,
                      models=("laya-multilingual",), bench="avaliacao-en")
 MODELS = LANG.models
 FROZEN = LANG.frozen

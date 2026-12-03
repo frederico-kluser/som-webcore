@@ -1,523 +1,454 @@
-[ERRATA — auditoria de 2026-11-21] Este relatório foi produzido com assistência de IA e contém
-afirmações incorretas ou não verificáveis. As correções, com fonte primária, estão em
-research/ERRATA.md; os trechos afetados estão marcados abaixo com [ERRATA E-nn]. O texto original
-foi preservado: leia as marcações antes de usar qualquer número ou estrutura deste documento.
+[ERRATA — audit of 2026-11-21] This report was produced with AI assistance and contains
+incorrect or unverifiable claims. The corrections, with primary sources, are in
+research/ERRATA.md; the affected passages are marked below with [ERRATA E-nn]. The original text
+was preserved: read the markings before using any number or structure of this document.
 
 
 ===== PAGE 1 =====
-Validação Arquitetural e Blueprint de
-Engenharia para Motor de Inferência
-WebGPU de Modelos System One (SOM)
-A arquitetura proposta para o vosso motor de inferência e SDK open-source em Rust
-(wasm32-unknown-unknown) + WebGPU (wgpu + WGSL) posiciona-se na fronteira do
-estado da arte de 2026 para inteligência artificial executada diretamente no dispositivo1. A
-decisão de abandonar o paradigma auto-regressivo (geração sequencial token a token e
-gestão de KV-Cache) em favor de System One Models (SOMs) de passada única com
-In-Shader Calibration e Micro-Readback (64 a 256 bytes) elimina o principal gargalo de
-sincronização CPU↔GPU que penaliza motores generativos no navegador4. Adicionalmente, a
-escolha do OPFS (Origin Private File System) com streaming em blocos de 8 MiB contorna o
-limite silencioso de ~200 MB da Cache API do Chromium [ERRATA E-25: não confirmado em fonte primária] e a barreira estrutural de 2 GB do
-formato Protobuf/ONNX3.
-Contudo, a validação cruzada da vossa arquitetura contra a física de execução em GPUs
-móveis e as implementações reais dos motores WebGPU dos navegadores em novembro de
-2026 (Dawn no Chromium, WebGPU.framework/Metal no Safari 26 e wgpu-core/Naga no
-Firefox) revela quatro premissas de alto risco que, se não forem corrigidas, impedirão o
-cumprimento do SLA sub-50ms ou causarão falhas críticas (device.lost, resets de driver e
-OOM kills) em produção6:
-  1.  Inversão do Regime Físico (De Memory-Bound para Compute-Bound): A inferência
-      SOM de passada única sobre uma sequência de S = 128 a 1.024 tokens (estado +
-      perguntas + opções) não é uma operação vetor-matriz (GEMV, batch=1) limitada por
-      banda de memória como o decode de LLMs; trata-se de uma operação matriz-matriz
-      densa (Prefill / GEMM) com intensidade aritmética estimada entre 192 e 1.581
-      FLOPs/byte11. Em SoCs móveis (onde o ponto de inflexão roofline ronda ~35
-      FLOPs/byte), a execução é estritamente limitada por computação (ALU/FMA)11. Como
-      consequência, a desquantização complexa de super-blocos Q4_K em tempo de
-      execução degrada a performance de prefill (com quedas reportadas de 21% a 51% em
-      motores WebGPU baseados em llama.cpp) devido à sobrecarga de instruções bit-a-bit
-      na ALU13, além de aumentar o risco de degradação do Expected Calibration Error (ECE)
-      nas cabeças de decisão5.
-  2.  Perigos do ComputePass e queue.submit() Monolíticos: Submeter todas as 20 a 28
-      camadas de um modelo (~150 a 250 dispatches) num único queue.submit() provoca três
-      falhas documentadas em 2025/2026: perda de dispositivo (device.lost) no backend Metal
-      da Apple e em arquiteturas de memória unificada (UMA) durante passes de prefill
-      largos6; travamento de driver (DXGI_ERROR_DEVICE_HUNG) no backend D3D12 em
-      GPUs NVIDIA Lovelace (RTX 4050/4070) quando kernels com arrays privados/locais
-      acima do limiar por thread precedem outro dispatch no mesmo submit9; e inanição do
+Architectural Validation and Engineering Blueprint for the
+WebGPU Inference Engine of System One Models (SOM)
+The proposed architecture for your open-source inference engine and SDK in Rust
+(wasm32-unknown-unknown) + WebGPU (wgpu + WGSL) positions itself at the frontier of the 2026 state
+of the art for artificial intelligence executed directly on the device1. The decision to abandon
+the auto-regressive paradigm (sequential token-by-token generation and KV-Cache management) in
+favor of single-pass System One Models (SOMs) with In-Shader Calibration and Micro-Readback (64 to
+256 bytes) eliminates the main CPU↔GPU synchronization bottleneck that penalizes generative
+engines in the browser4. Additionally, the choice of OPFS (Origin Private File System) with
+streaming in blocks of 8 MiB circumvents the silent limit of ~200 MB of Chromium's Cache API
+[ERRATA E-25: not confirmed in a primary source] and the structural 2 GB barrier of the
+Protobuf/ONNX3 format.
+However, the cross-validation of your architecture against the physics of execution on mobile GPUs
+and the real implementations of the browsers' WebGPU engines in November 2026 (Dawn in Chromium,
+WebGPU.framework/Metal in Safari 26 and wgpu-core/Naga in Firefox) reveals four high-risk premises
+that, if not corrected, will prevent compliance with the sub-50 ms SLA or cause critical failures
+(device.lost, driver resets and OOM kills) in production6:
+  1.  Inversion of the Physical Regime (From Memory-Bound to Compute-Bound): Single-pass SOM
+      inference over a sequence of S = 128 to 1,024 tokens (state + questions + options) is not a
+      matrix-vector operation (GEMV, batch=1) limited by memory bandwidth like the decode of LLMs;
+      it is a dense matrix-matrix operation (Prefill / GEMM) with arithmetic intensity estimated
+      between 192 and 1,581 FLOPs/byte11. On mobile SoCs (where the roofline inflection point is
+      around ~35 FLOPs/byte), execution is strictly limited by computation (ALU/FMA)11. As a
+      consequence, the complex dequantization of Q4_K super-blocks at run time degrades prefill
+      performance (with reported drops of 21% to 51% in WebGPU engines based on llama.cpp) due to
+      the bit-by-bit instruction overhead in the ALU13, in addition to increasing the risk of
+      Expected Calibration Error (ECE) degradation in the decision heads5.
+  2.  Perils of Monolithic ComputePass and queue.submit(): Submitting all 20 to 28 layers of a
+      model (~150 to 250 dispatches) in a single queue.submit() causes three documented failures
+      in 2025/2026: device loss (device.lost) in Apple's Metal backend and in unified memory (UMA)
+      architectures during wide prefill passes6; driver hang (DXGI_ERROR_DEVICE_HUNG) in the D3D12
+      backend on NVIDIA Lovelace GPUs (RTX 4050/4070) when kernels with private/local arrays above
+      the per-thread threshold precede another dispatch in the same submit9; and starvation of the
 
 ===== PAGE 2 =====
-       compositor gráfico do navegador (compositor starvation), elevando o pior tempo de
-       frame da página hospedeira de 9,40 ms para 166,60 ms mesmo quando a submissão
-       ocorre fora da thread principal8.
-  3.   Heterogeneidade Arquitetural Oculta nos Modelos-Alvo: Os quatro modelos
-       elencados não partilham uma topologia uniforme de atenção densa bidirecional. O
-       ModernBERT-base / Ettin-150M e o Von-1.3 utilizam um padrão alternado
-       Global-Local-Local (G-L-L) onde dois terços das camadas operam com janela
-       deslizante restrita (W = 128)17. O Laya-Multilingual (322M) utiliza o codificador
-       mmBERT-base com um vocabulário de 256.000 tokens (Gemma 2) cuja tabela de
-       embeddings consome 61,1% de todos os parâmetros do modelo (196,61M vs. 125,39M
-       no backbone e cabeça de decisão)11. Mais importante, o tronco do LiquidAI
-       d1-omni-600M (380,73M) não é um Transformer puro, mas uma arquitetura híbrida
-       (LFM2Bidirectional) onde a maioria dos blocos não são camadas de atenção padrão,
-       intercalando camadas de convolução 1D curta bidirecional (LFM2BiShortConv) com
-       camadas de Grouped-Query Attention (GQA, 8 cabeças KV) no tronco e 2 blocos de
-       decisão11. Por fim, o projeto Von-1.3 foi oficialmente descontinuado pelo seu autor em
-       favor do d1-omni-600M22.
-  4.   Duplicação de Memória na Ponte Wasm32 (OOM no iOS Safari): Se os blocos de 8
-       MiB do ficheiro .sombin passarem pela memória linear do WebAssembly (wasm32) antes
-       do queue.writeBuffer(), o heap do Wasm (que não devolve páginas alocadas ao sistema
-       operativo) soma-se aos buffers de staging e aos buffers Metal/Vulkan, acionando o
-       daemon Jetsam no iOS Safari ao cruzar o limiar real de ~1,0 GB a 2,0 GB por aba3.
-1. Diagnóstico Crítico da Arquitetura Atual
-1.1. Pontos Fortes Validados
-A conceção base do vosso motor acerta nos pilares essenciais da engenharia de sistemas para
-WebGPU. Em primeiro lugar, a combinação de execução em passada única com In-Shader
-Calibration e Micro-Readback ataca diretamente a maior fonte de latência oculta na web. Em
-motores de inferência no navegador, a leitura de dados da GPU para a CPU via
-GPUBuffer.mapAsync(GPUMapMode.READ) exige uma transição de estado assíncrona através
-da fronteira de processos IPC do navegador (Renderer Process ↔ GPU Process), impondo uma
-latência de sincronização de cerca de 2 ms por leitura no Chrome (e até ~11 ms de sobrecarga
-de sincronização por passo em pipelines não otimizados)10. Ao executar a pontuação dos
-marcadores de opção ([MASK] ou pointer readouts), o escalonamento de temperatura e o
-Softmax/Argmax diretamente em WGSL, transferindo para a CPU apenas 64 a 256 bytes uma
-única vez no final do passe, o vosso motor elimina mais de 99,9% do tráfego de leitura face à
-transferência de tensores de logits completos (que exigiriam cerca de 1 MB por passo, como
-observado na engenharia do motor WebGPU Pooled.run, que reduziu o readback para 16
-bytes)6.
-Em segundo lugar, a adoção do OPFS (Origin Private File System) via
-navigator.storage.getDirectory() em vez da Cache API ou do IndexedDB é decisiva para a
-fiabilidade em produção7. Relatos de implementação de 2026 com transformers.js e ONNX
+      browser's graphical compositor (compositor starvation), raising the worst frame time of the
+      host page from 9.40 ms to 166.60 ms even when the submission occurs off the main thread8.
+  3.   Hidden Architectural Heterogeneity in the Target Models: The four listed models do not
+       share a uniform topology of dense bidirectional attention. ModernBERT-base / Ettin-150M and
+       Von-1.3 use an alternating Global-Local-Local (G-L-L) pattern where two-thirds of the
+       layers operate with a restricted sliding window (W = 128)17. Laya-Multilingual (322M) uses
+       the mmBERT-base encoder with a vocabulary of 256,000 tokens (Gemma 2) whose embedding table
+       consumes 61.1% of all model parameters (196.61M vs. 125.39M in the backbone and decision
+       head)11. More importantly, the LiquidAI d1-omni-600M trunk (380.73M) is not a pure
+       Transformer but a hybrid architecture (LFM2Bidirectional) where most blocks are not
+       standard attention layers, interleaving short bidirectional 1D convolution layers
+       (LFM2BiShortConv) with Grouped-Query Attention (GQA, 8 KV heads) layers in the trunk, plus
+       2 decision blocks11. Finally, the Von-1.3 project was officially discontinued by its author
+       in favor of d1-omni-600M22.
+  4.   Memory Duplication in the Wasm32 Bridge (OOM in iOS Safari): If the 8 MiB blocks of the
+       .sombin file pass through WebAssembly linear memory (wasm32) before queue.writeBuffer(), the
+       Wasm heap (which does not return pages allocated to the operating system) is added to the
+       staging buffers and to the Metal/Vulkan buffers, triggering the Jetsam daemon in iOS Safari
+       when crossing the real threshold of ~1.0 GB to 2.0 GB per tab3.
+1. Critical Diagnosis of the Current Architecture
+1.1. Validated Strengths
+The base design of your engine hits the essential pillars of systems engineering for WebGPU.
+First, the combination of single-pass execution with In-Shader Calibration and Micro-Readback
+directly attacks the largest source of hidden latency on the web. In browser inference engines,
+reading data from the GPU to the CPU via GPUBuffer.mapAsync(GPUMapMode.READ) requires an
+asynchronous state transition across the browser's IPC process boundary (Renderer Process ↔ GPU
+Process), imposing a synchronization latency of about 2 ms per read in Chrome (and up to ~11 ms of
+synchronization overhead per step in non-optimized pipelines)10. By executing the scoring of
+option markers ([MASK] or pointer readouts), the temperature scaling and the Softmax/Argmax
+directly in WGSL, transferring to the CPU only 64 to 256 bytes once at the end of the pass, your
+engine eliminates more than 99.9% of the read traffic compared with the transfer of full logit
+tensors (which would require about 1 MB per step, as observed in the engineering of the WebGPU
+Pooled.run engine, which reduced readback to 16 bytes)6.
+Second, adopting OPFS (Origin Private File System) via navigator.storage.getDirectory() instead of
+the Cache API or IndexedDB is decisive for production reliability7. Implementation reports from
+2026 with transformers.js and ONNX
 
 ===== PAGE 3 =====
-demonstram que a Cache API integrada do Chrome aplica um limite silencioso de
-aproximadamente 200 MB, fazendo com que pesos em cache sejam reportados como vazios
-durante arranques a frio7. O OPFS escreve fluxos binários sem limite por entrada (restrito
-apenas à quota global da origem, tipicamente ≥1 GB em discos saudáveis), sobrevive a reinícios
-do navegador sem depender de cabeçalhos HTTP Cache-Control e disponibiliza acesso
-síncrono de baixa latência dentro de Web Workers através de FileSystemSyncAccessHandle7.
-Em terceiro lugar, o desenho de um formato binário .sombin zero-parse com alinhamento
-estático evita os gargalos dos formatos legados da indústria. Especificamente, o formato .onnx
-serializa modelos em Protobuf usando offsets int32 com sinal, o que impõe um teto rígido na
-especificação de 2.147.483.647 bytes (2 GB) por ModelProto3. Ao alinhar diretamente os
-tensores em múltiplos de 256 bytes no .sombin, o vosso motor cumpre nativamente os
-requisitos minUniformBufferOffsetAlignment = 256 bytes e minStorageBufferOffsetAlignment
-= 256 bytes da especificação W3C WebGPU28, viabilizando o carregamento por streaming
-direto para GPUBuffer sem sobrecarga de deserialização na CPU3.
-1.2. Radiografia Arquitetural dos Modelos-Alvo e a Armadilha dos
-Embeddings
-Uma análise quantitativa detalhada dos quatro modelos-alvo demonstra que o motor não pode
-tratá-los como meras variações de escala de um codificador BERT clássico11. Separando os
+demonstrate that Chrome's integrated Cache API applies a silent limit of approximately 200 MB,
+causing cached weights to be reported as empty during cold starts7. OPFS writes binary streams
+without a per-entry limit (restricted only by the origin's global quota, typically ≥1 GB on healthy
+disks), survives browser restarts without depending on HTTP Cache-Control headers and provides
+low-latency synchronous access inside Web Workers through FileSystemSyncAccessHandle7.
+Third, the design of a zero-parse .sombin binary format with static alignment avoids the
+bottlenecks of the industry's legacy formats. Specifically, the .onnx format serializes models in
+Protobuf using signed int32 offsets, which imposes a hard ceiling in the specification of
+2,147,483,647 bytes (2 GB) per ModelProto3. By aligning tensors directly to multiples of 256 bytes
+in .sombin, your engine natively meets the requirements minUniformBufferOffsetAlignment = 256 bytes
+and minStorageBufferOffsetAlignment = 256 bytes of the W3C WebGPU specification28, enabling direct
+streaming loading into GPUBuffer without CPU deserialization overhead3.
+1.2. Architectural X-ray of the Target Models and the Embedding
+Trap
+A detailed quantitative analysis of the four target models demonstrates that the engine cannot
+treat them as mere scale variations of a classic BERT encoder11. Separating the
 
-parâmetros da tabela de vocabulário (                                 ) dos parâmetros ativos de
-backbone e cabeça de decisão, e aplicando os fatores exatos de armazenamento da
-especificação GGUF v3 — onde BlockQ4K ocupa 144 bytes por super-bloco de 256 pesos
-(4,50 bits/peso) e BlockQ8_0 ocupa 34 bytes por bloco de 32 pesos (8,50 bits/peso)11 —
-emerge uma assimetria estrutural profunda entre os modelos.
+parameters of the vocabulary table (                                 ) from the active backbone and
+decision head parameters, and applying the exact storage factors of the GGUF v3 specification —
+where BlockQ4K occupies 144 bytes per super-block of 256 weights (4.50 bits/weight) and BlockQ8_0
+occupies 34 bytes per block of 32 weights (8.50 bits/weight)11 — a profound structural asymmetry
+emerges among the models.
 
 ===== PAGE 4 =====
 
 
 ===== PAGE 5 =====
-Conforme sintetizado na tabela seguinte, cada arquitetura impõe requisitos específicos ao
-compilador de shaders e ao carregador de pesos:
+As synthesized in the following table, each architecture imposes specific requirements on the
+shader compiler and on the weight loader:
 
-  Modelo SOM             Parâmetros            Arquitetura            Mecanismo              Status no
-  Alvo                   Totais (Emb.          do Backbone            da Cabeça de           Ecossistema e
-                         vs. Backbone)         e Atenção              Decisão e              Riscos
-                                                                      Calibração             Específicos
+  SOM Target             Total                 Backbone               Decision Head          Ecosystem
+  Model                  Parameters (Emb.      Architecture           Mechanism and          Status and
+                         vs. Backbone)         and Attention          Calibration            Specific Risks
 
 
-  ModernBERT-            150,0M                22 camadas, H          Cabeça de              Ativo e
-  base /                 (38,68M Emb. /        = 768, I = 1.152       decisão tipada         Recomendad
-  Ettin-150M11           111,32M               (GeGLU), 12            (TS-Ettin-150M         o (Apache-2.0
-                         Backbone)             cabeças (d_h =         ou reranker)           / MIT). Família
-                                               64), RoPE (θ =         sobre                  Ettin dispõe de
-                                               160.000),              pooled/span            variantes
-                                               vocabulário            outputs para           menores (17M,
-                                               50.368. Padrão         choice, noul e         32M, 68M)
-                                               G-L-L: 8               score.                 ideais para
-                                               camadas                Contexto até           cold-start ou
-                                               Globais (0, 3, 6,      8.192 tokens.          fallback CPU18.
-                                               9, 12, 15, 18, 21)
-                                               e 14 camadas
-                                               Locais (W =
-                                               128).
+  ModernBERT-base /      150.0M                22 layers, H = 768,    Typed decision head    Active and
+  Ettin-150M11           (38.68M Emb. /        I = 1,152 (GeGLU),     (TS-Ettin-150M or      Recommended
+                         111.32M Backbone)     12 heads (d_h = 64),   reranker) over         (Apache-2.0 / MIT).
+                                               RoPE (θ = 160,000),    pooled/span outputs    The Ettin family has
+                                               vocabulary 50,368.     for choice, noul and   smaller variants
+                                               G-L-L pattern: 8       score. Context up to   (17M, 32M, 68M)
+                                               Global layers (0, 3,   8,192 tokens.          ideal for cold start
+                                               6, 9, 12, 15, 18,                             or CPU fallback18.
+                                               21) and 14 Local
+                                               layers (W = 128).
 
-  Laya-Multiling         322,0M                22 camadas             Marcadores             Armadilha de
-  ual                    (196,61M Emb.         mmBERT-base            [MASK] por             Vocabulário e
-  (mmBERT-base           / 125,39M             (H = 768, I =          opção ([CLS]           Calibração:
-  )11                    Backbone +            1.152, padrão          question [SEP]         61,1% dos
-                         Head)                 G-L-L 8                [MASK] opt1 ...        pesos são
-                                               Globais / 14           [SEP] state            embeddings. A
-                                               Locais W = 128)        [SEP]).                temperatura
-                                               + 2 camadas            Particiona             do bucket
-                                               Transformer            janela de 1.024        choice:11+ vem
-                                               de decisão,            tokens em              como 0.1006
-                                               vocabulário            head_max_len           (exige clamp
-                                               256.000                = 256 e                para [0.5, 5.0])
-                                               (Gemma 2).             documento no           e
-                                                                      restante.              act_probability
-                                                                                             está saturada
-                                                                                             em 1,0 (issue
-                                                                                             #185; AUROC
+  Laya-Multilingual      322.0M                22 layers              [MASK] markers per     Vocabulary and
+  (mmBERT-base)11        (196.61M Emb. /       mmBERT-base            option ([CLS]          Calibration Trap:
+                         125.39M Backbone +    (H = 768, I = 1,152,   question [SEP]         61.1% of the weights
+                         Head)                 G-L-L pattern 8        [MASK] opt1 ...        are embeddings. The
+                                               Global / 14 Local      [SEP] state [SEP]).    temperature of the
+                                               W = 128) + 2 decision  Partitions a window    choice:11+ bucket
+                                               Transformer layers,    of 1,024 tokens into   comes as 0.1006
+                                               vocabulary 256,000     head_max_len = 256     (requires clamp to
+                                               (Gemma 2).             and the document in    [0.5, 5.0]) and
+                                                                      the remainder.         act_probability is
+                                                                                             saturated at 1.0
+                                                                                             (issue #185; AUROC
 
 ===== PAGE 6 =====
-                                                                                           0,30)19.
+                                                                                             0.30)19.
 
-Von-1.3               395,0M                 28 camadas, H          Arquitetura            Descontinuad
-(ModernBERT-l         (51,58M Emb. /         = 1.024, I =           Option-Marker          o
-arge)11               343,42M                2.624 (GeGLU),         ([MASK] antes          (Deprecated):
-                      Backbone)              16 cabeças             de cada                O repositório
-                                             (d_h = 64),            opção)                 oficial
-                                             vocabulário            treinada com           (wfzyx/von)
-                                             50.368,                perda dual             arquivou os
-                                             contexto               RLCD e                 pesos e
-                                             padrão 512             temperature            recomenda
-                                             tokens. Padrão         scaling                migrar para
-                                             G-L-L: 10              pós-treino32.          LiquidAI/d1-om
-                                             camadas                                       ni-600M22.
-                                             Globais e 18                                  Sofre de
-                                             camadas                                       colapso de
-                                             Locais (W =                                   modo em
-                                             128).                                         domínios fora
-                                                                                           da
-                                                                                           distribuição5.
+  Von-1.3                395.0M                28 layers, H = 1,024,  Option-Marker          Discontinued
+  (ModernBERT-large)11   (51.58M Emb. /        I = 2,624 (GeGLU),     architecture ([MASK]   (Deprecated): The
+                         343.42M Backbone)     16 heads (d_h = 64),   before each option)    official repository
+                                               vocabulary 50,368,     trained with dual      (wfzyx/von) archived
+                                               default context 512    RLCD loss and          the weights and
+                                               tokens. G-L-L          post-training          recommends migrating
+                                               pattern: 10 Global     temperature            to LiquidAI/
+                                               layers and 18 Local    scaling32.             d1-omni-600M22. It
+                                               layers (W = 128).                             suffers from mode
+                                                                                             collapse in out-of-
+                                                                                             distribution domains5.
 
-LiquidAI              380,73M no             LFM2.5-Encod           2 blocos               Ativo (Estado
-d1-omni-600           Tronco (67,11M         er-350M (18            dedicados              da Arte
-M (Tronco)20          Emb. / 313,62M         blocos) + 2            (lfm2.decision.        Multimodal):
-                      Backbone;              blocos de              block_count =          Licença LFM
-                      587M c/                decisão (H =           2), 0 tokens           Open License
-                      Visão+Áudio)           1.024, SwiGLU,         gerados.               v1.020. Não
-                                             vocab 65.536).         Temperaturas           suporta
-                                             Híbrido                por formato            bfloat16 em
-                                             LFM2Bidirecti          embutidas no           GPU (altera
-                                             onal: intercala        GGUF (choice:          respostas de
-                                             camadas                1,7465 a 1,1751;       topo em 0,8%
-                                             LFM2BiShortC           noul: 1,6663;          texto / 1,7%
-                                             onv                    score: 1,7301 /        áudio; exige
-                                             (convolução 1D         1,0)20.                float16 ou
-                                             depthwise                                     float32)20.
-                                             simétrica com
-                                             gating, 0
-                                             cabeças KV)
-                                             com camadas
-                                             GQA (8
-                                             cabeças KV,
+  LiquidAI               380.73M in the        LFM2.5-Encoder-350M    2 dedicated blocks     Active (Multimodal
+  d1-omni-600M           Trunk (67.11M Emb. /  (18 blocks) + 2        (lfm2.decision.        State of the Art):
+  (Trunk)20              313.62M Backbone;     decision blocks (H =   block_count = 2),      LFM Open License
+                         587M with             1,024, SwiGLU, vocab   0 tokens generated.    v1.020. Does not
+                         Vision+Audio)         65,536). Hybrid        Temperatures per       support bfloat16 on
+                                               LFM2Bidirectional:     format embedded in     GPU (changes top
+                                               interleaves            the GGUF (choice:      answers in 0.8% of
+                                               LFM2BiShortConv        1.7465 to 1.1751;      text lines / 1.7% of
+                                               layers (symmetric      noul: 1.6663; score:   audio lines; requires
+                                               depthwise 1D           1.7301 / 1.0)20.       float16 or float32)20.
+                                               convolution with
+                                               gating, 0 KV heads)
+                                               with GQA layers (8 KV
 
 ===== PAGE 7 =====
-                                              qNorm/kNorm
-                                              RMSNorm).
+                                               heads, qNorm/kNorm
+                                               RMSNorm).
 
-A constatação de que 61,1% dos parâmetros do Laya-Multilingual (256.000 tokens × 768
-dimensões = 196,61 milhões de pesos) residem exclusivamente na tabela de token
-embeddings altera profundamente a estratégia de memória do vosso SDK11. Num modelo SOM
-de passada única sem geração auto-regressiva de texto, não existe camada de projeção de
-saída (LM Head / unembedding) sobre todo o vocabulário — a tabela de embeddings é
-consultada apenas uma única vez antes da camada 0 para converter os IDs dos S tokens de
-entrada (S ≤ 1.024) em vetores de dimensão H19. Manter 256.000 vetores na VRAM da GPU
-desperdiça cerca de 200 MB de memória gráfica para ler apenas algumas centenas de linhas
-por inferência.
-1.3. Fragilidades e Premissas Arriscadas na Arquitetura Proposta
-A primeira fragilidade estrutural reside na premissa de que a inferência SOM no navegador é
-limitada pela largura de banda de memória (25–50 GB/s em SoCs móveis), tal como ocorre nos
-LLMs. No processamento auto-regressivo de um LLM (decode), cada passo processa apenas 1
-token (S = 1), obrigando a GPU a ler todos os pesos do modelo para realizar apenas 2 ×
-N_params operações em ponto flutuante (uma intensidade aritmética de ~4,4 FLOPs/byte em
-Q4_K). Em contrapartida, num modelo SOM onde o estado, as perguntas e as opções são
-concatenados num único prompt de S = 256 tokens, cada bloco de pesos carregado para a
-memória partilhada (var<workgroup>) é reutilizado 256 vezes numa multiplicação de matrizes
-densa (GEMM)6. Modelando os FLOPs do backbone (                                           para projeções
+The realization that 61.1% of the Laya-Multilingual parameters (256,000 tokens × 768 dimensions =
+196.61 million weights) reside exclusively in the token embedding table profoundly alters the
+memory strategy of your SDK11. In a single-pass SOM model without auto-regressive text generation,
+there is no output projection layer (LM Head / unembedding) over the entire vocabulary — the
+embedding table is consulted only once before layer 0 to convert the IDs of the S input tokens
+(S ≤ 1,024) into vectors of dimension H19. Keeping 256,000 vectors in the GPU's VRAM wastes about
+200 MB of graphics memory to read only a few hundred rows per inference.
+1.3. Weaknesses and Risky Premises in the Proposed Architecture
+The first structural weakness lies in the premise that SOM inference in the browser is limited by
+memory bandwidth (25–50 GB/s on mobile SoCs), as happens in LLMs. In the auto-regressive processing
+of an LLM (decode), each step processes only 1 token (S = 1), forcing the GPU to read all the model
+weights to perform only 2 × N_params floating-point operations (an arithmetic intensity of ~4.4
+FLOPs/byte in Q4_K). By contrast, in a SOM model where the state, the questions and the options are
+concatenated into a single prompt of S = 256 tokens, each weight block loaded into shared memory
+(var<workgroup>) is reused 256 times in a dense matrix multiplication (GEMM)6. Modeling the
+backbone FLOPs (                                           for
 
-lineares mais                      nas camadas de atenção global e
-                                       nas camadas locais)11, uma passada única em S = 256 no
-Ettin-150M exige 60,02 GFLOPs (57,00 GFLOPs lineares e 3,02 GFLOPs na atenção G-L-L),
-resultando numa intensidade aritmética de 524,1 FLOPs/byte em Q4_K e 352,7 FLOPs/byte
-em Q8_011. Para o Von-1.3 em S = 256, são 180,93 GFLOPs (643,3 FLOPs/byte), e para o tronco
-do d1-omni-600M são 162,75 GFLOPs (680,0 FLOPs/byte)11. Como uma GPU móvel
-intermediária entrega ~35 GB/s de banda efetiva e ~1,2 TFLOPS de computação efetiva em
-shaders WGSL (ponto de equilíbrio roofline de ~34 FLOPs/byte), a inferência SOM em S ≥ 64 é
-severamente limitada pela capacidade aritmética (ALU) da GPU, e não pela banda de
-memória11. Em S = 256, mesmo que a largura de banda de memória fosse infinita, uma GPU
-móvel de 1,2 TFLOPS demora ~50 ms apenas em ciclos matemáticos para o Ettin-150M (~53,6
-ms incluindo sobrecarga de dispatch) e ~139 ms a ~154 ms para o d1-omni-600M e Von-1.311.
-A segunda fragilidade crítica é a compilação de toda a execução num único ComputePass com
-uma única chamada queue.submit(). Embora esta abordagem procure minimizar o custo de
-submissão da API, a evidência empírica acumulada em 2025 e 2026 demonstra três modos de
-falha graves em produção. Primeiro, ocorre perda de dispositivo (device.lost) no Metal
-(Apple Silicon / iOS) e em dispositivos de Memória Unificada (UMA): a equipa do motor
-WebGPU Pooled.run documentou que submeter um único command buffer massivo durante
+linear projections plus                      in the global attention layers and
+                                       in the local layers)11, a single pass at S = 256 in
+Ettin-150M requires 60.02 GFLOPs (57.00 GFLOPs linear and 3.02 GFLOPs in the G-L-L attention),
+resulting in an arithmetic intensity of 524.1 FLOPs/byte in Q4_K and 352.7 FLOPs/byte in Q8_011.
+For Von-1.3 at S = 256, it is 180.93 GFLOPs (643.3 FLOPs/byte), and for the d1-omni-600M trunk it
+is 162.75 GFLOPs (680.0 FLOPs/byte)11. Since an intermediate mobile GPU delivers ~35 GB/s of
+effective bandwidth and ~1.2 TFLOPS of effective computation in WGSL shaders (roofline break-even
+point of ~34 FLOPs/byte), SOM inference at S ≥ 64 is severely limited by the GPU's arithmetic
+capacity (ALU), and not by memory bandwidth11. At S = 256, even if memory bandwidth were infinite,
+a 1.2 TFLOPS mobile GPU takes ~50 ms just in mathematical cycles for Ettin-150M (~53.6 ms including
+dispatch overhead) and ~139 ms to ~154 ms for d1-omni-600M and Von-1.311.
+The second critical weakness is the compilation of the entire execution into a single ComputePass
+with a single queue.submit() call. Although this approach seeks to minimize the API submission
+cost, the empirical evidence accumulated in 2025 and 2026 demonstrates three severe failure modes
+in production. First, device loss (device.lost) occurs on Metal (Apple Silicon / iOS) and on
+Unified Memory (UMA) devices: the WebGPU Pooled.run engine team documented that submitting a
+single massive command buffer during
 
 ===== PAGE 8 =====
-passes largos de prefill provocou a perda do dispositivo no Metal, obrigando o motor a dividir o
-prefill em submissões a cada 8 camadas6; de igual modo, o llama.cpp teve de desativar o
-batching completo de submissão de grafos em dispositivos UMA para evitar erros device lost e
-reduzir o tamanho do lote em GPUs discretas de 100 para 6416. Segundo, existe um bug
-severo de congelamento de hardware (DXGI_ERROR_DEVICE_HUNG) no Chromium sob
-D3D12 (rastreado na issue Chromium 585125915 e LostBeard/webgpu-device-hung-test) que
-afeta GPUs NVIDIA Lovelace (como RTX 4070 e RTX 4050 Laptop) no Chrome e Edge9: quando
-um kernel de computação retém mais de 1.652 inteiros de 32 bits (6.608 bytes) por thread em
-arrays de escopo de função ou var<private> indexados dinamicamente e é seguido por
-qualquer outro dispatch dentro do mesmo queue.submit(), um kernel subsequente
-provoca o reset do driver de vídeo (ecrã preto momentâneo) e desativa o WebGPU na aba9.
-Inserir uma fronteira de queue.submit() imediatamente após o kernel pesado impede 100% da
-falha, mesmo sem espera na CPU9. Terceiro, ocorre inanição do compositor do navegador
-(compositor starvation): conforme documentado na issue #19342 do Apache TVM, agrupar
-todos os dispatches num único queue.submit() monopoliza a GPU continuamente e impede o
-compositor gráfico do navegador de intercalar a renderização da página8. Mesmo com a main
-thread JS desbloqueada, o pior tempo de apresentação de frame salta de 9,40 ms (0 frames
-com engasgo) para 166,60 ms, congelando o scroll, animações CSS e resposta ao toque8.
-A terceira fragilidade é a ausência de operadores especializados para Atenção Local (W =
-128) e para Convolução Curta Bidirecional (LFM2BiShortConv). Executar atenção densa
-O(S²) nas 22 camadas do ModernBERT/Ettin/Laya ou nas 28 camadas do Von-1.3 viola a
-máscara de atenção com que estes modelos foram treinados — onde apenas cada 3.ª camada
-(camadas 0, 3, 6, 9, 12, 15, 18, 21 no ModernBERT-base) usa atenção global e todas as restantes
-usam uma janela deslizante local de W = 128 tokens17 — além de desperdiçar até 87,5% de
-computação em sequências de S = 1.02411. De forma ainda mais restritiva, o tronco de 18 [ERRATA E-08: são 16 camadas — 10 de convolução e 6 de atenção]
-blocos do LiquidAI/d1-omni-600M (LFM2.5-Encoder-350M) apresenta contagens de cabeças
-KV por camada do tipo 0, 0, 8, 0, 0, 8, …, onde a maioria dos blocos são operadores
-LFM2BiShortConv (convolução 1D depthwise centrada com gating multiplicativo) e não blocos
-de atenção20.
-2. Revisão Técnica do Estado da Arte (Desktop vs.
-Mobile WebGPU em 2026)
-2.1. Maturidade e Cobertura Real dos Navegadores (Novembro de
+wide prefill passes caused device loss on Metal, forcing the engine to split the prefill into
+submissions every 8 layers6; likewise, llama.cpp had to disable full graph submission batching on
+UMA devices to avoid device lost errors and reduce batch size on discrete GPUs from 100 to 6416.
+Second, there is a severe hardware-freeze bug (DXGI_ERROR_DEVICE_HUNG) in Chromium under D3D12
+(tracked in Chromium issue 585125915 and LostBeard/webgpu-device-hung-test) that affects NVIDIA
+Lovelace GPUs (such as the RTX 4070 and the RTX 4050 Laptop) on Chrome and Edge9: when a compute
+kernel retains more than 1,652 32-bit integers (6,608 bytes) per thread in function-scope arrays or
+dynamically indexed var<private> and is followed by any other dispatch within the same
+queue.submit(), a subsequent kernel causes the video driver reset (momentary black screen) and
+disables WebGPU in the tab9. Inserting a queue.submit() boundary immediately after the heavy kernel
+prevents 100% of the failure, even without a CPU wait9. Third, starvation of the browser compositor
+(compositor starvation) occurs: as documented in Apache TVM issue #19342, grouping all dispatches
+into a single queue.submit() monopolizes the GPU continuously and prevents the browser's graphical
+compositor from interleaving the page rendering8. Even with the JS main thread unblocked, the worst
+frame presentation time jumps from 9.40 ms (0 frames with stutter) to 166.60 ms, freezing scroll,
+CSS animations and touch response8.
+The third weakness is the absence of specialized operators for Local Attention (W = 128) and for
+Short Bidirectional Convolution (LFM2BiShortConv). Executing dense attention O(S²) in the 22
+layers of ModernBERT/Ettin/Laya or in the 28 layers of Von-1.3 violates the attention mask with
+which these models were trained — where only every 3rd layer (layers 0, 3, 6, 9, 12, 15, 18, 21 in
+ModernBERT-base) uses global attention and all the remaining ones use a local sliding window of
+W = 128 tokens17 — in addition to wasting up to 87.5% of computation on sequences of S = 1,02411.
+Even more restrictively, the trunk of 18 [ERRATA E-08: there are 16 layers — 10 convolution and 6
+attention] blocks of LiquidAI/d1-omni-600M (LFM2.5-Encoder-350M) presents KV head counts per layer
+of the type 0, 0, 8, 0, 0, 8, …, where most blocks are LFM2BiShortConv operators (centered
+depthwise 1D convolution with multiplicative gating) and not attention blocks20.
+2. Technical Review of the State of the Art (Desktop vs.
+Mobile WebGPU in 2026)
+2.1. Maturity and Real Coverage of Browsers (November
 2026)
-Após oito anos de trabalho de especificação no grupo W3C GPU for the Web, a API WebGPU
-atingiu massa crítica entre o final de 2025 e 2026, alcançando uma cobertura global estimada
-pelo CanIUse (com base nos dados StatCounter de outubro de 2026) entre 88,6% e 89,46%
-dos utilizadores web (~85,8%–86,83% de suporte total mais ~1,8%–3,66% de suporte
-parcial)38. Apesar da especificação W3C unificada, os três principais motores de navegador
-operam pilhas de tradução, mecanismos de IPC e compiladores de shaders totalmente
-independentes10.
+After eight years of specification work in the W3C GPU for the Web group, the WebGPU API reached
+critical mass between the end of 2025 and 2026, reaching an estimated global coverage by CanIUse
+(based on StatCounter data from October 2026) between 88.6% and 89.46% of web users
+(~85.8%–86.83% of total support plus ~1.8%–3.66% of partial support)38. Despite the unified W3C
+specification, the three main browser engines operate entirely independent translation stacks, IPC
+mechanisms and shader compilers10.
 
 ===== PAGE 9 =====
-No ecossistema Apple (Safari no iOS, iPadOS, macOS e visionOS), o suporte inicial surgiu
-oculto em Feature Flags no iOS 18.0, começou a ser ativado por padrão no iOS 18.2 [ERRATA E-20: falso — só o Safari 26, nos sistemas 26, ativa a WebGPU por padrão] (dezembro
-de 2024) e tornou-se universalmente ativo por padrão no Safari 26.0, lançado a 15 de
-setembro de 2025 em conjunto com o iOS 26, iPadOS 26, macOS 26 Tahoe e visionOS 2610.
-Como todos os navegadores no iOS (incluindo Chrome e Firefox) utilizam obrigatoriamente o
-motor WebKit, a disponibilidade de WebGPU no iPhone e iPad depende da versão do iOS e não
-do navegador instalado44. Internamente, o WebKit não usa nem o Dawn nem o wgpu: o
-JavaScriptCore comunica via WebIDL com o processo isolado GPU.framework através de
-chamadas XPC (RemoteGPU), utilizando WebGPU.framework (Objective-C++) e um
-compilador WGSL→MSL proprietário da Apple sobre a API Metal10.
-No ecossistema Chromium (Chrome, Edge, Opera, Samsung Internet e Android WebView),
-o WebGPU está ativo por padrão no ChromeOS, macOS e Windows desde o Chrome 113 (maio
-de 2023), no Android 12+ com GPUs Qualcomm Adreno ou ARM Mali desde o Chrome 121
-(janeiro de 2024), e no Linux (GPUs Intel Gen12+) desde o Chrome 144 (janeiro de 2026)28. A
-pilha Chromium serializa comandos via dawn::wire sobre Mojo IPC do processo Renderer para
-o processo GPU, onde o motor C++ Dawn realiza a validação de segurança e o compilador Tint
-traduz WGSL para SPIR-V (Vulkan no Android/Linux), HLSL (D3D12 no Windows) ou MSL (Metal
-no macOS)3. Em dispositivos Android, cada comando dispatchWorkgroups atravessa estas oito
-camadas de tradução (JS API → Blink WebIDL → Renderer Wire → Mojo IPC → Dawn
-Validation → Tint → Native API → Driver ISA → Hardware Command Processor), o que incorre
-numa latência base de ponta a ponta de aproximadamente 200 a 400 µs (medida num Apple
-M2 Pro)10.
-No Firefox (Gecko), a implementação baseia-se diretamente na biblioteca Rust wgpu-core e
-no compilador Naga através de IPDL IPC1. O Firefox ativou o WebGPU por padrão no Windows
-na versão 141 (julho de 2025), no macOS 26 Tahoe (Apple Silicon) na versão 145 (novembro de
-2025) e em todas as versões do macOS em Apple Silicon no Firefox 147 (janeiro de 2026)38.
-Contudo, em novembro de 2026, o Firefox ainda não suporta WebGPU por padrão no
-Android, no Linux nem em Macs com processador Intel28.
+In the Apple ecosystem (Safari on iOS, iPadOS, macOS and visionOS), initial support appeared
+hidden behind Feature Flags in iOS 18.0, began to be enabled by default in iOS 18.2 [ERRATA E-20:
+false — only Safari 26, on systems 26, enables WebGPU by default] (December 2024) and became
+universally active by default in Safari 26.0, released on September 15, 2025 together with iOS 26,
+iPadOS 26, macOS 26 Tahoe and visionOS 2610. Since all browsers on iOS (including Chrome and
+Firefox) mandatorily use the WebKit engine, WebGPU availability on iPhone and iPad depends on the
+iOS version and not on the installed browser44. Internally, WebKit uses neither Dawn nor wgpu:
+JavaScriptCore communicates via WebIDL with the isolated GPU.framework process through XPC calls
+(RemoteGPU), using WebGPU.framework (Objective-C++) and a WGSL→MSL compiler proprietary to Apple on
+top of the Metal API10.
+In the Chromium ecosystem (Chrome, Edge, Opera, Samsung Internet and Android WebView), WebGPU is
+active by default on ChromeOS, macOS and Windows since Chrome 113 (May 2023), on Android 12+ with
+Qualcomm Adreno or ARM Mali GPUs since Chrome 121 (January 2024), and on Linux (Intel Gen12+ GPUs)
+since Chrome 144 (January 2026)28. The Chromium stack serializes commands via dawn::wire over Mojo
+IPC from the Renderer process to the GPU process, where the C++ Dawn engine performs security
+validation and the Tint compiler translates WGSL to SPIR-V (Vulkan on Android/Linux), HLSL (D3D12
+on Windows) or MSL (Metal on macOS)3. On Android devices, each dispatchWorkgroups command crosses
+these eight translation layers (JS API → Blink WebIDL → Renderer Wire → Mojo IPC → Dawn Validation
+→ Tint → Native API → Driver ISA → Hardware Command Processor), which incurs a base end-to-end
+latency of approximately 200 to 400 µs (measured on an Apple M2 Pro)10.
+In Firefox (Gecko), the implementation is based directly on the Rust library wgpu-core and on the
+Naga compiler through IPDL IPC1. Firefox enabled WebGPU by default on Windows in version 141 (July
+2025), on macOS 26 Tahoe (Apple Silicon) in version 145 (November 2025) and on all versions of
+macOS on Apple Silicon in Firefox 147 (January 2026)38. However, in November 2026, Firefox still
+does not support WebGPU by default on Android, on Linux or on Macs with an Intel processor28.
 
 ===== PAGE 10 =====
 
 
 ===== PAGE 11 =====
-2.2. Limites de Buffers (Slabs de 128 MiB vs. requiredLimits) e
-Sobrevivência a OOM
-A especificação base W3C WebGPU define um piso garantido de
-maxStorageBufferBindingSize = 134.217.728 bytes (128 MiB), maxBufferSize = 268.435.456 bytes
-(256 MiB) e maxComputeWorkgroupStorageSize = 16.384 bytes (16 KiB)3. Se a aplicação
-invocar adapter.requestDevice() sem parâmetros explícitos, o navegador imporá
-obrigatoriamente esse limite de 128 MiB/256 MiB, mesmo quando o adaptador físico suporta 4
-GiB3.
-Ao consultar adapter.limits e negociar limites superiores via requestDevice({ requiredLimits }),
-as estatísticas de telemetria em tempo real do web3dsurvey.com e levantamentos de
-hardware de 2026 mostram que 100% dos dispositivos reportam maxBufferSize >= 512 MiB
-(536.870.912 bytes), 97% suportam ≥805 MiB e 78% suportam ≥2 GiB47. Para
-maxStorageBufferBindingSize, 98% dos dispositivos suportam ≥256 MiB, 95% suportam
-≥322 MiB e 92% suportam ≥805 MiB, caindo abruptamente para 16% em ≥2 GiB porque os
-drivers D3D12 no Windows (NVIDIA e AMD) limitam as Shader Resource Views (SRV) de raw
-buffers logo abaixo de INT32_MAX (~2 GiB), ainda que o maxBufferSize seja de 4 GiB3.
-Dividindo por arquitetura de hardware, GPUs discretas (NVIDIA/AMD) expõem 2 GB a 4 GB,
-chips Apple M-series expõem 1 GB a 2 GB, GPUs integradas Intel (Iris Xe/UHD) expõem 256 MB
-a 1 GB, GPUs móveis Qualcomm Adreno expõem 256 MB a 512 MB, e GPUs móveis ARM Mali
-expõem 128 MB a 256 MB48. Adicionalmente, maxComputeWorkgroupStorageSize atinge
-≥32.766 bytes (~32 KiB) em 99% dos dispositivos, mas apenas 6% suportam 48 KiB47, e
-maxStorageBuffersPerShaderStage é de pelo menos 8 em 100% dos aparelhos (≥10 em 99% e
-≥16 em 81%)28.
-Consequentemente, o particionamento fixo em Slabs de 128 MiB com dynamic offsets já não
-precisa de ser o caminho padrão único: em 95% dos dispositivos (incluindo iPhones
-recentes e Androids com Adreno), solicitar requiredLimits na inicialização permite alocar um
-backbone de 112 MB a 318 MB num único GPUBuffer contínuo, simplificando o binding46.
-Contudo, a lógica de segmentação em 2 ou 3 Slabs de 128 MiB com dynamic offsets deve ser
-mantida como fallback automático acionado quando
-adapter.limits.maxStorageBufferBindingSize < requiredBytes, garantindo compatibilidade total
-com os 2% a 5% de dispositivos móveis ARM Mali restritos ao teto de 128 MiB47. Note-se
-também que o Chrome 133+ passou a permitir que limites desconhecidos recebam o valor
-undefined em requiredLimits sem quebrar a criação do dispositivo46.
-Quanto à sobrevivência a OOM (Out-of-Memory), a especificação WebGPU recusa-se
-deliberadamente a expor a quantidade de VRAM total ou disponível para evitar fingerprinting
-de hardware (a issue W3C gpuweb#5505 permanece aberta em 2026 e
-requestAdapterInfo().memoryHeaps[] no Chrome é experimental e não-portável)3. Os
-orçamentos empíricos de VRAM concedidos pelos navegadores por aba em abril de 2026
-situam-se em ~3–4 GB em Apple Silicon Desktop, ~4 GB por buffer único em NVIDIA RTX
-4090 (D3D12), ~2 GB em Snapdragon X Elite e ~1,0 GB a 2,0 GB em dispositivos móveis
-(iOS Safari e Chrome Android)3. No iOS Safari (WKWebView), quando a pressão combinada
+2.2. Buffer Limits (128 MiB Slabs vs. requiredLimits) and
+OOM Survival
+The base W3C WebGPU specification defines a guaranteed floor of maxStorageBufferBindingSize =
+134,217,728 bytes (128 MiB), maxBufferSize = 268,435,456 bytes (256 MiB) and
+maxComputeWorkgroupStorageSize = 16,384 bytes (16 KiB)3. If the application invokes
+adapter.requestDevice() without explicit parameters, the browser will mandatorily impose that
+128 MiB/256 MiB limit, even when the physical adapter supports 4 GiB3.
+When querying adapter.limits and negotiating higher limits via requestDevice({ requiredLimits }),
+real-time telemetry statistics from web3dsurvey.com and 2026 hardware surveys show that 100% of
+devices report maxBufferSize >= 512 MiB (536,870,912 bytes), 97% support ≥805 MiB and 78% support
+≥2 GiB47. For maxStorageBufferBindingSize, 98% of devices support ≥256 MiB, 95% support ≥322 MiB
+and 92% support ≥805 MiB, dropping abruptly to 16% at ≥2 GiB because the D3D12 drivers on Windows
+(NVIDIA and AMD) limit the Shader Resource Views (SRV) of raw buffers just below INT32_MAX
+(~2 GiB), even though maxBufferSize is 4 GiB3. Dividing by hardware architecture, discrete GPUs
+(NVIDIA/AMD) expose 2 GB to 4 GB, Apple M-series chips expose 1 GB to 2 GB, integrated Intel GPUs
+(Iris Xe/UHD) expose 256 MB to 1 GB, mobile Qualcomm Adreno GPUs expose 256 MB to 512 MB, and
+mobile ARM Mali GPUs expose 128 MB to 256 MB48. Additionally, maxComputeWorkgroupStorageSize
+reaches ≥32,766 bytes (~32 KiB) on 99% of devices, but only 6% support 48 KiB47, and
+maxStorageBuffersPerShaderStage is at least 8 on 100% of devices (≥10 on 99% and ≥16 on 81%)28.
+Consequently, fixed partitioning into 128 MiB Slabs with dynamic offsets no longer needs to be the
+single default path: on 95% of devices (including recent iPhones and Androids with Adreno),
+requesting requiredLimits at initialization allows allocating a 112 MB to 318 MB backbone in a
+single contiguous GPUBuffer, simplifying the binding46. However, the segmentation logic into 2 or 3
+128 MiB Slabs with dynamic offsets must be kept as an automatic fallback triggered when
+adapter.limits.maxStorageBufferBindingSize < requiredBytes, guaranteeing full compatibility with
+the 2% to 5% of ARM Mali mobile devices restricted to the 128 MiB ceiling47. Note also that Chrome
+133+ started allowing unknown limits to receive the value undefined in requiredLimits without
+breaking device creation46.
+As for OOM (Out-of-Memory) survival, the WebGPU specification deliberately refuses to expose
+the amount of total or available VRAM to avoid hardware fingerprinting (W3C issue gpuweb#5505
+remains open in 2026 and requestAdapterInfo().memoryHeaps[] in Chrome is experimental and
+non-portable)3. The empirical VRAM budgets granted by browsers per tab in April 2026 are around
+~3–4 GB on Apple Silicon Desktop, ~4 GB per single buffer on NVIDIA RTX 4090 (D3D12), ~2 GB on
+Snapdragon X Elite and ~1.0 GB to 2.0 GB on mobile devices (iOS Safari and Chrome Android)3. On iOS
+Safari (WKWebView), when the combined pressure
 
 ===== PAGE 12 =====
-de memória CPU + Metal ultrapassa o limite da página (frequentemente 1 GB de alocação GPU
-ou 1,5–2,0 GB totais), o gestor Jetsam do sistema operativo mata o processo da aba
-instantaneamente23. No Android Chrome, alocações excessivas ou rejeitadas pelo driver
-(reportadas em certos modelos Adreno 6xx ou sob limites de 256 MB em contextos gráficos)
-disparam a promessa device.lost23.
-A análise das "Três Muralhas da Inferência no Browser" (abril de 2026) comprova que a principal
-causa de OOM em motores Wasm+WebGPU era a retenção dos pesos na memória linear de 32
-bits do WebAssembly (Muralha 2)3. Como o wasm32 nunca devolve páginas alocadas ao
-sistema operativo e os dispositivos móveis usam Arquitetura de Memória Unificada (UMA),
-carregar pesos para o heap Wasm antes de os enviar para a GPU duplica permanentemente a
-pegada de RAM física3. Quando o ONNX Runtime 1.20+ e o novo C++ WebGPU EP
-(transformers.js v4, fevereiro/março de 2026) passaram a transmitir os pesos diretamente do
-fetch/OPFS para GPUBuffer (STORAGE | COPY_DST) via device.queue.writeBuffer() ou
-mappedAtCreation — deixando no módulo Wasm apenas ~150 bytes de handle por buffer e
-eliminando staging buffers redundantes em dispositivos UMA — o consumo total de memória
-num sistema UMA (Intel Tiger Lake) caiu de 5,1 GB para 3,2 GB sem perda de velocidade3. De
-igual modo, o framework LlamaWeb (llama.cpp WebGPU, maio de 2026) demonstrou em 16
-dispositivos (incluindo telemóveis no Chrome e Safari) que alocar estaticamente toda a
-memória de inferência no arranque e fazer streaming assíncrono direto para a GPU sem
-materializar pesos na CPU reduz o pico de memória em 29% a 33% face aos frameworks
-existentes13.
-2.3. Perfil Térmico, Consumo Energético e Degradação por DVFS em
+of CPU + Metal memory exceeds the page limit (often 1 GB of GPU allocation or 1.5–2.0 GB total),
+the operating system's Jetsam manager kills the tab process instantly23. On Android Chrome,
+excessive allocations or allocations rejected by the driver (reported on certain Adreno 6xx models
+or under 256 MB limits in graphics contexts) trigger the device.lost promise23.
+The analysis of the "Three Walls of In-Browser Inference" (April 2026) proves that the main cause
+of OOM in Wasm+WebGPU engines was the retention of weights in WebAssembly's 32-bit linear memory
+(Wall 2)3. Since wasm32 never returns pages allocated to the operating system and mobile devices
+use Unified Memory Architecture (UMA), loading weights into the Wasm heap before sending them to
+the GPU permanently duplicates the physical RAM footprint3. When ONNX Runtime 1.20+ and the new
+C++ WebGPU EP (transformers.js v4, February/March 2026) started streaming the weights directly
+from fetch/OPFS to GPUBuffer (STORAGE | COPY_DST) via device.queue.writeBuffer() or
+mappedAtCreation — leaving in the Wasm module only ~150 bytes of handle per buffer and eliminating
+redundant staging buffers on UMA devices — total memory consumption on a UMA system (Intel Tiger
+Lake) dropped from 5.1 GB to 3.2 GB without loss of speed3. Likewise, the LlamaWeb framework
+(llama.cpp WebGPU, May 2026) demonstrated on 16 devices (including phones on Chrome and Safari)
+that statically allocating all inference memory at startup and streaming asynchronously directly
+to the GPU without materializing weights on the CPU reduces peak memory by 29% to 33% compared
+with existing frameworks13.
+2.3. Thermal Profile, Power Consumption and DVFS Degradation on
 Mobile
-Em smartphones sem arrefecimento ativo, o comportamento térmico sob cargas WebGPU
-contínuas é governado pelo Dynamic Voltage and Frequency Scaling (DVFS) do SoC, onde a
-potência dissipada obedece à relação física51:
+In smartphones without active cooling, the thermal behavior under continuous WebGPU loads is
+governed by the SoC's Dynamic Voltage and Frequency Scaling (DVFS), where the dissipated power
+follows the physical relationship51:
 
 
 
 
-Quando o die de silício se aproxima do seu limite térmico de segurança, o firmware reduz
-agressivamente a tensão (         ) e a frequência de relógio (      ) da GPU e da CPU51. Medições
-práticas de performance WebGPU no navegador revelam que o estrangulamento térmico
-(thermal throttling) manifesta-se rapidamente em uso sustentado: uma operação na GPU que
-demora 8 ms no início passa a demorar 25 ms (um aumento de 3,1x na latência) após
-apenas 30 segundos de carga contínua44. Em sessões prolongadas (5 a 30 minutos) ou
-quando o telemóvel está simultaneamente a carregar a bateria ou a transmitir dados em redes
-5G com sinal fraco, o calor acumulado nos reguladores de tensão (VRMs) e no controlador de
-memória degrada progressivamente a taxa de frames e aumenta o consumo total de bateria,
-pois as threads demoram mais tempo a concluir o trabalho e impedem o processador de
-entrar em estados de repouso51. Além disso, a especificação W3C WebGPU prevê que os
-navegadores monitorizem heuristicamente o alto consumo energético de contextos WebGPU
+When the silicon die approaches its thermal safety limit, the firmware aggressively reduces the
+voltage (         ) and the clock frequency (      ) of the GPU and CPU51. Practical WebGPU
+performance measurements in the browser reveal that thermal throttling manifests quickly under
+sustained use: a GPU operation that takes 8 ms at the beginning comes to take 25 ms (a 3.1x
+increase in latency) after only 30 seconds of continuous load44. In prolonged sessions (5 to 30
+minutes) or when the phone is simultaneously charging the battery or transmitting data on 5G
+networks with weak signal, the heat accumulated in the voltage regulators (VRMs) and in the memory
+controller progressively degrades the frame rate and increases total battery consumption, since
+the threads take longer to complete the work and prevent the processor from entering rest
+states51. In addition, the W3C WebGPU specification provides that browsers heuristically monitor
+the high energy consumption of WebGPU contexts
 
 ===== PAGE 13 =====
-para alertar o utilizador ou restringir abas em segundo plano49.
-Como a API WebGPU não expõe sensores de temperatura nem estado da bateria44, a
-mitigação arquitetural obrigatória para o vosso SDK é garantir que o motor opere estritamente
-em pulsos efémeros orientados a eventos (event-driven bursts), nunca em loops
-contínuos44. Um passe único de 15 ms a 45 ms consome uma fração insignificante de energia
-térmica; porém, se a aplicação hospedeira acionar o modelo a cada tecla premida
-(onkeydown) sem debounce, 30 segundos de digitação rápida bastarão para saturar
-termicamente um SoC móvel e triplicar a latência44.
-3. Recomendações e Melhorias Práticas de Engenharia
-3.1. Estratégia de Quantização, Precisão Numérica e shader-f16
-Os dados empíricos de 2026 permitem responder com precisão às escolhas de formato
-numérico para modelos SOM no navegador:
-A extensão shader-f16 atingiu 94,15% de suporte global nas estatísticas WebGPU de 2026
-(sendo suportada tanto no Chromium/Dawn como no Safari/WebKit em Apple Silicon, iPhones
-modernos e GPUs Qualcomm Adreno/NVIDIA/AMD)47. Deve adotá-la como o caminho
-padrão de execução, pois reduz para metade o tráfego de memória das ativações e duplica a
-capacidade de staging em var<workgroup>37. Contudo, não a torne um requisito rígido
-incondicional: nos 5,85% de dispositivos sem suporte a shader-f16, o SDK deve detetar
-adapter.features.has('shader-f16') durante o pre-flight check e selecionar automaticamente
-shaders compilados para f32 (exatamente como implementado em projetos de referência com
-transformers.js v4 em 2026)6. Mais importante ainda: nunca utilize f16 para os acumuladores
-de produto escalar dentro dos kernels de GEMM/GEMV ou nas reduções de
-RMSNorm/Softmax. A equipa do motor WebGPU Pooled.run comprovou que a acumulação em
-f16 corrompe os resultados numéricos de saída, restringindo o uso de f16 às escalas de blocos
-e armazenamento/transferência, enquanto toda a acumulação aritmética ocorre em registos
+to alert the user or restrict background tabs49.
+As the WebGPU API does not expose temperature sensors or battery status44, the mandatory
+architectural mitigation for your SDK is to ensure that the engine operates strictly in ephemeral
+event-driven bursts (event-driven bursts), never in continuous loops44. A single pass of 15 ms to
+45 ms consumes an insignificant fraction of thermal energy; however, if the host application
+triggers the model on every key press (onkeydown) without debounce, 30 seconds of fast typing will
+be enough to thermally saturate a mobile SoC and triple the latency44.
+3. Recommendations and Practical Engineering Improvements
+3.1. Quantization Strategy, Numerical Precision and shader-f16
+The empirical data from 2026 allow answering precisely the numerical format choices for
+SOM models in the browser:
+The shader-f16 extension reached 94.15% of global support in the 2026 WebGPU statistics (being
+supported both in Chromium/Dawn and in Safari/WebKit on Apple Silicon, modern iPhones and Qualcomm
+Adreno/NVIDIA/AMD GPUs)47. You should adopt it as the default execution path, as it halves the
+memory traffic of activations and doubles the staging capacity in var<workgroup>37. However, do
+not make it an unconditional hard requirement: on the 5.85% of devices without shader-f16 support,
+the SDK must detect adapter.features.has('shader-f16') during the pre-flight check and
+automatically select shaders compiled for f32 (exactly as implemented in reference projects with
+transformers.js v4 in 2026)6. More importantly: never use f16 for the dot-product accumulators
+inside GEMM/GEMV kernels or in the RMSNorm/Softmax reductions. The WebGPU Pooled.run engine team
+proved that accumulation in f16 corrupts the numerical output results, restricting the use of f16
+to the block scales and to storage/transfer, while all arithmetic accumulation occurs in registers
 f326.
-Em relação aos formatos de pesos (Q4_K vs. FP8 vs. Q8_0 vs. Quantização Mista), FP8
-(E4M3 / E5M2) deve ser descartado: o WGSL v1 suporta apenas f32, i32, u32 e f16, não
-existindo tipos nativos FP8 nem instruções de matriz FP8 expostas no WebGPU padrão57.
-Quanto ao Q4_K, embora ofereça uma compressão atraente (144 bytes por super-bloco de
-256 pesos, ou 4,50 bpw, contendo d: f16, dmin: f16, scales: [u8; 12] com escalas e mínimos de 6
-bits empacotados para 8 sub-blocos de 32 pesos, e qs: [u8; 128])13, a sua desquantização
-on-the-fly é sub-ótima para inferência de passada única (prefill) por duas razões:
-  1.   Sobrecarga de ALU em Regime Compute-Bound: Desempacotar máscaras de 6 bits
-       de scales: [u8; 12] e calcular                          em cada sub-bloco adiciona instruções
-       de deslocamento de bits e aritmética num regime onde a GPU já está limitada por FLOPs
-       e registos11. Não por acaso, o LlamaWeb (llama.cpp WebGPU) perde para o WebLLM e
-       transformers.js em 21% a 51% durante o prefill apesar de vencer por 54%–69% no
-       decode13; no Android (SoC MediaTek Dimensity 7300), kernels K-quant caíram para 43
-       tok/s no processamento de prompt face a 121 tok/s em Q4_0 simétrico14; e o motor
+Regarding weight formats (Q4_K vs. FP8 vs. Q8_0 vs. Mixed Quantization), FP8 (E4M3 / E5M2) must be
+discarded: WGSL v1 supports only f32, i32, u32 and f16, and there are no native FP8 types or FP8
+matrix instructions exposed in standard WebGPU57. As for Q4_K, although it offers attractive
+compression (144 bytes per super-block of 256 weights, or 4.50 bpw, containing d: f16, dmin: f16,
+scales: [u8; 12] with 6-bit scales and minima packed for 8 sub-blocks of 32 weights, and qs:
+[u8; 128])13, its on-the-fly dequantization is sub-optimal for single-pass inference (prefill) for
+two reasons:
+  1.   ALU Overhead in Compute-Bound Regime: Unpacking 6-bit masks from scales: [u8; 12] and
+       computing                          in each sub-block adds bit-shift instructions and
+       arithmetic in a regime where the GPU is already limited by FLOPs and registers11. Not by
+       chance, LlamaWeb (llama.cpp WebGPU) loses to WebLLM and transformers.js by 21% to 51%
+       during prefill despite winning by 54%–69% in decode13; on Android (MediaTek Dimensity 7300
+       SoC), K-quant kernels dropped to 43 tok/s in prompt processing against 121 tok/s in
+       symmetric14 Q4_0; and the engine
 
 ===== PAGE 14 =====
-       WebGPU Pooled.run optou por converter tensores K-quant para Q8_0 durante o
-       carregamento para a GPU6.
-  2.   Preservação da Calibração (ECE) e Ordenação de Confiança: Os modelos SOM são
-       treinados com regras de pontuação estritamente próprias (RLCD — Reinforcement
-       Learning for Calibrated Decisions, usando perdas de Brier ou log-score) para que a
-       probabilidade emitida reflita a frequência real de acerto5. Se o erro de quantização de 4
-       bits inverter a ordenação dos logits entre opções próximas, o temperature scaling
-       pós-treino não consegue recuperar a ordenação correta5. Nos testes oficiais do
-       LiquidAI/d1-omni-600M, a simples passagem de float16 para bfloat16 na GPU alterou a
-       resposta de topo em 0,8% das linhas de texto e 1,7% das linhas de áudio20. Em
-       contrapartida, a quantização INT8 (Q8_0, 34 bytes por 32 pesos: d: f16 + qs: [i8; 32])
-       mantém a precisão de decisão quase intacta (no benchmark TS-Ettin-150M, o modelo
-       ONNX int8 obteve 0,704 de acurácia contra 0,709 em PyTorch FP32)29.
-A estratégia ótima para o formato .sombin combina Offload de Vocabulário com
-Quantização Simétrica Alinhada (Q8_0 e Q4_0 Reempacotado):
-  ●   Offload da Tabela de Embeddings para OPFS/Worker: Mantenha a matriz vocab_size ×
-      H fora da GPU (no OPFS/Wasm Worker em Q8_0 ou F16). Para uma sequência de entrada
-      de S ≤ 512 tokens, o Worker extrai apenas os S vetores correspondentes aos tokens
-      ativos (ex.: 512 × 768 × 2 B = 768 KB em f16) e transfere esse micro-tensor para a GPU no
-      início do passe.
-  ●   Efeito Transformador no Ettin-150M e Laya-Multilingual (Q8_0 Puro em 1 Único
-      Slab): Sem a tabela de embeddings na VRAM, o backbone completo do Ettin-150M
-      (111,32M parâmetros) ocupa apenas 112,8 MB em Q8_0, e o backbone + cabeça de
-      decisão do Laya-Multilingual (125,39M parâmetros) ocupa apenas 127,1 MB em
-      Q8_011! Ambos cabem integralmente dentro de um único Slab padrão de 128 MiB da
-      especificação base W3C, eliminando a necessidade de Q4_K e garantindo máxima
-      velocidade de prefill e calibração ECE11.
-  ●   Quantização Mista para o d1-omni-600M Trunk (313,62M parâmetros no backbone)
-      e Von-1.3 (343,42M): Utilize Q4_0 com Load-Time Repacking nas projeções lineares
-      pesadas (Q, K, V, O e FFN w1, w2, w3) — separando os nibbles de 4 bits empacotados em
-      palavras u32 contíguas das escalas f16 (duas por u32), o que permite leituras coalesced
-      de 128 bits por faixa de 64 threads (técnica que gerou 2,2x de aceleração no Pooled.run
-      e 10% de economia de tráfego)6 — e preserve em Q8_0 ou FP16 todas as camadas
-      convolucionais LFM2BiShortConv, todos os RMSNorm (operatorNorm, ffnNorm, qNorm,
-      kNorm, embeddingNorm) e os 2 blocos da cabeça de decisão20.
-3.2. Arquitetura de Memória, Shaders de Atenção e Convolução em
+       WebGPU Pooled.run chose to convert K-quant tensors to Q8_0 during
+       loading to the GPU6.
+  2.   Calibration (ECE) Preservation and Confidence Ordering: SOM models are trained with
+       strictly their own scoring rules (RLCD — Reinforcement Learning for Calibrated Decisions,
+       using Brier or log-score losses) so that the emitted probability reflects the real hit
+       frequency5. If the 4-bit quantization error inverts the ordering of the logits between
+       close options, the post-training temperature scaling cannot recover the correct ordering5.
+       In the official LiquidAI/d1-omni-600M tests, simply switching from float16 to bfloat16 on
+       the GPU changed the top answer in 0.8% of the text lines and 1.7% of the audio lines20. By
+       contrast, INT8 quantization (Q8_0, 34 bytes per 32 weights: d: f16 + qs: [i8; 32]) keeps
+       the decision accuracy almost intact (in the TS-Ettin-150M benchmark, the ONNX int8 model
+       obtained 0.704 accuracy against 0.709 in PyTorch FP32)29.
+The optimal strategy for the .sombin format combines Vocabulary Offload with Aligned Symmetric
+Quantization (Q8_0 and Repacked Q4_0):
+  ●   Embedding Table Offload to OPFS/Worker: Keep the vocab_size × H matrix outside the GPU (in
+      the OPFS/Wasm Worker in Q8_0 or F16). For an input sequence of S ≤ 512 tokens, the Worker
+      extracts only the S vectors corresponding to the active tokens (e.g.: 512 × 768 × 2 B = 768
+      KB in f16) and transfers that micro-tensor to the GPU at the start of the pass.
+  ●   Transformative Effect on Ettin-150M and Laya-Multilingual (Pure Q8_0 in 1 Single Slab):
+      Without the embedding table in VRAM, the complete backbone of Ettin-150M (111.32M
+      parameters) occupies only 112.8 MB in Q8_0, and the backbone + decision head of
+      Laya-Multilingual (125.39M parameters) occupies only 127.1 MB in Q8_011! Both fit entirely
+      within a single standard 128 MiB Slab of the base W3C specification, eliminating the need
+      for Q4_K and guaranteeing maximum prefill speed and ECE calibration11.
+  ●   Mixed Quantization for the d1-omni-600M Trunk (313.62M parameters in the backbone) and
+      Von-1.3 (343.42M): Use Q4_0 with Load-Time Repacking in the heavy linear projections (Q, K,
+      V, O and FFN w1, w2, w3) — separating the 4-bit nibbles packed into contiguous u32 words
+      from the f16 scales (two per u32), which allows coalesced 128-bit reads per 64-thread range
+      (a technique that produced a 2.2x speedup in Pooled.run and 10% traffic savings)6 — and
+      preserve in Q8_0 or FP16 all LFM2BiShortConv convolutional layers, all RMSNorm (operatorNorm,
+      ffnNorm, qNorm, kNorm, embeddingNorm) and the 2 decision head blocks20.
+3.2. Memory Architecture, Attention and Convolution Shaders in
 WGSL
-Para modelos bidirecionais em passada única, a implementação mais eficiente em WGSL
-hoje é a FlashAttention-2 (FA2) adaptada para tiling cooperativo em var<workgroup> com
-Online Softmax em registos12. O Flash-Decoding (que paraleliza a redução da dimensão KV
-através de Split-K com múltiplos workgroups por linha de Query) só traz benefícios quando o
+For bidirectional single-pass models, the most efficient implementation in WGSL today is
+FlashAttention-2 (FA2) adapted for cooperative tiling in var<workgroup> with Online Softmax in
+registers12. Flash-Decoding (which parallelizes the reduction of the KV dimension through Split-K
+with multiple workgroups per Query row) only brings benefits when the
 
 ===== PAGE 15 =====
-número de tokens de consulta é unitário (L_Q = 1, durante o decode auto-regressivo), pois
-nesse caso há poucos workgroups para ocupar a GPU. Na passada única de um SOM, L_Q = S
-(64 a 1.024 tokens) multiplicado por 12 a 16 cabeças de atenção gera centenas de workgroups
-independentes na grelha (batch, num_heads, ceil(S / Q_TILE)), saturando todas as unidades de
-computação da GPU sem necessitar da sincronização global ou dos buffers intermédios do
-Flash-Decoding37. Por sua vez, a atenção clássica em múltiplos passos (materializando a matriz
-de pontuação [B, H, S, S] na VRAM global antes do Softmax) consome memória quadrática e
-tráfego excessivo de DRAM (num teste de referência em S = 512, a FlashAttention-2 em WGSL
-evitou ~67 MB de tráfego de memória global por camada)12.
-Para cobrir os vossos modelos com máxima eficiência, o motor deve implementar quatro
-famílias de shaders WGSL:
-  1.   FlashAttention-2 Bidirecional Global (fa2_global.wgsl) e Local
+number of query tokens is unitary (L_Q = 1, during auto-regressive decode), since in that case
+there are few workgroups to occupy the GPU. In the single pass of a SOM, L_Q = S (64 to 1,024
+tokens) multiplied by 12 to 16 attention heads generates hundreds of independent workgroups in the
+grid (batch, num_heads, ceil(S / Q_TILE)), saturating all GPU compute units without needing global
+synchronization or the intermediate buffers of Flash-Decoding37. In turn, classic multi-step
+attention (materializing the score matrix [B, H, S, S] in global VRAM before Softmax) consumes
+quadratic memory and excessive DRAM traffic (in a reference test at S = 512, FlashAttention-2 in
+WGSL avoided ~67 MB of global memory traffic per layer)12.
+To cover your models with maximum efficiency, the engine must implement four families of WGSL
+shaders:
+  1.   Bidirectional Global FlashAttention-2 (fa2_global.wgsl) and Local
        (fa2_local_w128.wgsl):
-   ○   Na variante Global (usada nas 8 camadas globais do ModernBERT/Ettin/Laya e nas
-       camadas GQA do d1-omni-600M), cada workgroup assume um bloco (batch, head,
-       Q_tile) de 16 linhas, carrega o tile de Query para var<workgroup> uma única vez e
-       percorre K e V em blocos de 16 colunas12. Cada invocação mantém em registos locais
+   ○   In the Global variant (used in the 8 global layers of ModernBERT/Ettin/Laya and in the GQA
+       layers of d1-omni-600M), each workgroup assumes a block (batch, head, Q_tile) of 16 rows,
+       loads the Query tile into var<workgroup> once and traverses K and V in blocks of 16
+       columns12. Each invocation keeps in local registers
 
-       (f32) o máximo corrente           , a soma exponencial         e o vetor acumulador de saída
-       (head_dim = 64), aplicando a identidade de reescalonamento do online softmax a cada
-       bloco de K/V12:
-
-
+       (f32) the current maximum           , the exponential sum         and the output accumulator vector
+       (head_dim = 64), applying the online softmax rescaling identity to each
+       K/V block12:
 
 
 
@@ -526,415 +457,389 @@ famílias de shaders WGSL:
 
 
 
-   ○   Com head_dim = 64, o estado por thread exige apenas                                            floats
-       (face a array<f32, 1024> numa implementação FA1), cabendo integralmente nos registos
-       sem spilling12. Nas camadas GQA do d1-omni-600M (16 cabeças Q / 8 cabeças KV),
-       duas cabeças Q partilham o mesmo índice de cabeça KV (kv_head = q_head >> 1u)20.
-   ○   Na variante Local W = 128 (usada nas 14 camadas locais do
-       ModernBERT-base/Ettin-150M e do Laya-Multilingual, e nas 18 camadas locais do
-       Von-1.3)17, o shader restringe os limites do loop sobre os blocos de K/V apenas aos tiles
-       que intersetam a janela [q_idx - 64, q_idx + 64], cortando até 75%–87,5% dos FLOPs de
-       atenção em sequências de 512 a 1.024 tokens11.
-  2.   Convolução 1D Curta Bidirecional com Gating (lfm2_bi_shortconv.wgsl):
-   ○   Essencial para o tronco LFM2.5-Encoder-350M do d1-omni-600M20. Conforme a
-       especificação da arquitetura LFM2Bidirectional, cada camada não-atencional aplica
-       operatorNorm (RMSNorm), projeta a entrada via inProj: Linear(H, 3*H) e divide o
+
+
+   ○   With head_dim = 64, the per-thread state requires only                                            floats
+       (compared with array<f32, 1024> in an FA1 implementation), fitting entirely in registers
+       without spilling12. In the GQA layers of d1-omni-600M (16 Q heads / 8 KV heads), two Q heads
+       share the same KV head index (kv_head = q_head >> 1u)20.
+   ○   In the Local variant W = 128 (used in the 14 local layers of ModernBERT-base/Ettin-150M and
+       of Laya-Multilingual, and in the 18 local layers of Von-1.3)17, the shader restricts the
+       loop bounds over the K/V blocks only to the tiles that intersect the window [q_idx - 64,
+       q_idx + 64], cutting up to 75%–87.5% of the attention FLOPs on sequences of 512 to 1,024
+       tokens11.
+  2.   Bidirectional Short 1D Convolution with Gating (lfm2_bi_shortconv.wgsl):
+   ○   Essential for the LFM2.5-Encoder-350M trunk of d1-omni-600M20. According to the
+       LFM2Bidirectional architecture specification, each non-attention layer applies operatorNorm
+       (RMSNorm), projects the input via inProj: Linear(H, 3*H) and splits the
 
 ===== PAGE 16 =====
-       resultado em três vetores de largura H = 1.024 (                      )21. O shader multiplica
+       result into three vectors of width H = 1,024 (                      )21. The shader multiplies
 
-       elemento-a-elemento                    , aplica uma convolução 1D depthwise centrada (groups
-       = H, tamanho de filtro convLCache, padding = convLCache / 2 simétrico) em
-       var<workgroup>, multiplica o resultado pelo portão                  (                            ) e
-       executa a projeção linear outProj somando diretamente na conexão residual6.
-  3.   GEMM Tiled 64×64 com Sub-Tiles 4×4 ou 2×4 (Prevenção do Register Spill Cliff):
-   ○   Nas multiplicações de matrizes de passada única, cada workgroup
-       (@workgroup_size(16, 16)) calcula um bloco de 64 × 64 da saída, carregando
-       cooperativamente fatias de 64 × 16 de               e 16 × 64 de       para var<workgroup>
-       sincronizadas por workgroupBarrier()37. Cada carga da memória partilhada alimenta ~16
-       multiplicações-acumulações em registos37.
-   ○   Evite estritamente sub-tiles de 8×8 por thread: Benchmarks documentados em
-       WebGPU (posttrainllm, 2026) demonstram que aumentar o bloco de registos por thread
-       de 4×4 (16 floats) para 8×8 (64 floats) degrada a velocidade em todas as dimensões
-       (ex.: de 1,78 ms para 1,96 ms em 1024 × 1024 e de 10,15 ms para 11,52 ms em 2048 ×
-       2048) porque 64 acumuladores excedem o orçamento de registos por invocação em
-       GPUs Apple e móveis, provocando register spilling para a memória global e reduzindo a
-       ocupação por exigir 16 KB de var<workgroup> em vez de 4 KB12. No Pooled.run, sub-tiles
-       de 2×4 superaram até os de 4×4 em GPUs onde a ocupação de warps prevalece sobre o
-       reuso de registos6.
-   ○   Acumuladores Escalares Nomeados e Cargas vec4: Declare os acumuladores como
-       variáveis escalares/vetoriais individuais (var acc0: vec4<f32>; var acc1: vec4<f32>; ...) e
-       nunca como um array local indexado por variável (var acc: array<f32, 16>), pois o
-       indexamento variável causou um atraso de 3x por spilling para memória scratch no
-       Pooled.run6 e é o gatilho direto do bug DXGI_ERROR_DEVICE_HUNG em GPUs NVIDIA
-       Lovelace sob D3D129. Utilize cargas globais de 128 bits (vec4<f32>), que demonstraram
-       ser 1,37x mais rápidas do que cargas escalares em matrizes 2048 × 204812.
-  4.   Cabeça de Decisão e Calibração In-Shader (som_calibration_head.wgsl):
-   ○   O último shader recolhe as representações nas posições dos marcadores [MASK] (para
-       Laya/Von) ou aplica os 2 blocos de decisão (para o d1-omni-600M), calcula os logits de
-       cada opção, divide pela temperatura               específica do tipo de pergunta embutida nos
-       metadados do .sombin (ex.: no d1-omni-600M,                                    para choice de 2
-       opções,                 para 3–5 opções,                  para 6–10 opções,                   para >11
-       opções,                 para noul sim/não e                  para score de 3–5 níveis; no Laya,
-       aplicando obrigatoriamente clamp(T, 0.5, 5.0) para corrigir a temperatura extrema
-       0.1006 do bucket choice:11+), executa o Softmax em f32 e escreve os 64 a 256 bytes
-       finais no buffer de saída19.
-Adicionalmente, proteja o gerador de shaders WGSL contra quatro armadilhas de
+       element by element                    , applies a centered depthwise 1D convolution (groups
+       = H, filter size convLCache, padding = convLCache / 2 symmetric) in
+       var<workgroup>, multiplies the result by the gate                  (                            ) and
+       executes the outProj linear projection adding directly into the residual connection6.
+  3.   GEMM Tiled 64×64 with 4×4 or 2×4 Sub-Tiles (Register Spill Cliff Prevention):
+   ○   In single-pass matrix multiplications, each workgroup
+       (@workgroup_size(16, 16)) computes a 64 × 64 block of the output, cooperatively
+       loading 64 × 16 slices of               and 16 × 64 slices of       into var<workgroup>
+       synchronized by workgroupBarrier()37. Each shared-memory load feeds ~16
+       multiply-accumulates in registers37.
+   ○   Strictly avoid 8×8 per-thread sub-tiles: Benchmarks documented in WebGPU
+       (posttrainllm, 2026) show that increasing the per-thread register block from
+       4×4 (16 floats) to 8×8 (64 floats) degrades speed in all dimensions
+       (e.g., from 1.78 ms to 1.96 ms at 1024 × 1024 and from 10.15 ms to 11.52 ms at 2048 ×
+       2048) because 64 accumulators exceed the per-invocation register budget on Apple
+       and mobile GPUs, causing register spilling to global memory and reducing
+       occupancy by requiring 16 KB of var<workgroup> instead of 4 KB12. In Pooled.run, 2×4
+       sub-tiles even beat 4×4 on GPUs where warp occupancy prevails over register
+       reuse6.
+   ○   Named Scalar Accumulators and vec4 Loads: Declare the accumulators as individual
+       scalar/vector variables (var acc0: vec4<f32>; var acc1: vec4<f32>; ...) and
+       never as a variable-indexed local array (var acc: array<f32, 16>), since variable
+       indexing caused a 3x slowdown from spilling to scratch memory in Pooled.run6 and
+       is the direct trigger of the DXGI_ERROR_DEVICE_HUNG bug on NVIDIA Lovelace GPUs
+       under D3D129. Use 128-bit global loads (vec4<f32>), which proved 1.37x faster
+       than scalar loads on 2048 × 2048 matrices12.
+  4.   Decision Head and In-Shader Calibration (som_calibration_head.wgsl):
+   ○   The last shader collects the representations at the [MASK] marker positions (for
+       Laya/Von) or applies the 2 decision blocks (for d1-omni-600M), computes the logits of
+       each option, divides by the               specific temperature of the question type embedded in
+       the .sombin metadata (e.g., in d1-omni-600M,                                    for choice of 2
+       options,                 for 3–5 options,                  for 6–10 options,                   for >11
+       options,                 for noul yes/no and                  for 3–5 level score; in Laya,
+       obligatorily applying clamp(T, 0.5, 5.0) to correct the extreme temperature
+       0.1006 of the choice:11+ bucket), runs Softmax in f32 and writes the final 64 to 256 bytes
+       to the output buffer19.
+Additionally, protect the WGSL shader generator against four portability traps
 
 ===== PAGE 17 =====
-portabilidade entre compiladores (Tint vs. Naga vs. WebKit MSL):
-  ●   Correspondência Estrita de Modo de Acesso no BindGroupLayout: Uma discrepância
-      entre var<storage, read> no shader WGSL e um layout explícito buffer: { type: "storage" }
-      (leitura-escrita) no host não gera erro de validação no Chromium/Apple Metal, mas
-      retorna dados corrompidos silenciosamente (causando divergência total dos
-      resultados)12.
-  ●   Proibição de Escritas Parciais em var<workgroup> array<vec4<f32>> no Metal:
-      Escrever num componente individual de um vec4 em memória partilhada apaga as
-      escritas de threads vizinhas em GPUs Apple sob Metal; escreva sempre o vec4 completo
-      ou use arrays escalares em var<workgroup>6.
-  ●   Sem Ponteiros storage em Argumentos de Função e Sem subgroups Obrigatórios:
-      Passar ponteiros de storage buffer como parâmetros de função é inseguro no Safari;
-      gere funções auxiliares por buffer no template WGSL6. Como o Safari não expõe
-      subgroups (69,54% de suporte global e ganho medido de 0% a 8% no Pooled.run,
-      embora chegue a ~3x quando combinado com extensões experimentais de matriz XMX
-      chromium_experimental_subgroup_matrix no Dawn/Intel Lunar Lake), trate enable
-      subgroups; apenas como otimização opcional mediante sonda em tempo de arranque3.
-3.3. Ponte Wasm↔WebGPU, Lições de Engines Gráficas e Execução
-Segmentada
-Sobre a questão do overhead da ponte Wasm ↔ WebGPU JS bindings: quando o vosso
-crate Rust é compilado para wasm32-unknown-unknown usando wgpu apenas com a feature
-webgpu (sem webgl nem wgpu-core), as chamadas compute_pass.set_pipeline(),
-set_bind_group() e dispatch_workgroups() atravessam o wasm-bindgen / web-sys diretamente
-para o motor JavaScript1. A travessia da fronteira Wasm→JS em si custa menos de 1 µs por
-chamada (<0,1 ms para 100 chamadas). Contudo, o estudo sistemático de Maczan (2026,
-arXiv:2608.08730) através de quatro fabricantes de GPU, três backends e três navegadores
-demonstrou que cada operação de dispatch no WebGPU impõe um custo marginal real de
-24 a 36 µs no Vulkan e 32 a 71 µs no Metal (e ~95,5 µs de custo total por operação quando
-somado ao framework), concluindo que a contagem de dispatches — e não apenas a
-qualidade individual do kernel — é um gargalo determinante na inferência WebGPU4.
-Porém, como vimos na Secção 1.3, agrupar todos os ~150 a 250 dispatches num único
-ComputePass / queue.submit() provoca perda de dispositivo (device.lost) no Metal/UMA6, ativa
-o bug de device hang no D3D129 e congela o compositor gráfico do navegador por 166,60
+across compilers (Tint vs. Naga vs. WebKit MSL):
+  ●   Strict Access-Mode Matching in BindGroupLayout: A discrepancy
+      between var<storage, read> in the WGSL shader and an explicit layout buffer: { type: "storage" }
+      (read-write) on the host does not raise a validation error in Chromium/Apple Metal, but
+      silently returns corrupted data (causing total divergence of the results)12.
+  ●   Prohibition of Partial Writes to var<workgroup> array<vec4<f32>> on Metal:
+      Writing to an individual component of a vec4 in shared memory erases neighboring
+      threads' writes on Apple GPUs under Metal; always write the complete vec4
+      or use scalar arrays in var<workgroup>6.
+  ●   No storage Pointers in Function Arguments and No Mandatory subgroups:
+      Passing storage buffer pointers as function parameters is unsafe in Safari;
+      generate helper functions per buffer in the WGSL template6. Since Safari does not expose
+      subgroups (69.54% global support and a measured gain of 0% to 8% in Pooled.run,
+      although it reaches ~3x when combined with experimental XMX matrix extensions
+      chromium_experimental_subgroup_matrix on Dawn/Intel Lunar Lake), treat enable
+      subgroups; only as an optional optimization behind a startup probe3.
+3.3. Wasm↔WebGPU Bridge, Lessons from Graphics Engines and Segmented
+Execution
+On the question of the overhead of the Wasm ↔ WebGPU JS bindings bridge: when your
+Rust crate is compiled to wasm32-unknown-unknown using wgpu with only the webgpu
+feature (without webgl or wgpu-core), the calls compute_pass.set_pipeline(),
+set_bind_group() and dispatch_workgroups() go through wasm-bindgen / web-sys directly
+to the JavaScript engine1. Crossing the Wasm→JS boundary itself costs less than 1 µs per
+call (<0.1 ms for 100 calls). However, Maczan's systematic study (2026,
+arXiv:2608.08730) across four GPU vendors, three backends and three browsers
+showed that each dispatch operation on WebGPU imposes a real marginal cost of
+24 to 36 µs on Vulkan and 32 to 71 µs on Metal (and ~95.5 µs of total cost per operation
+when added to the framework), concluding that the dispatch count — and not only the
+individual kernel quality — is a determining bottleneck in WebGPU inference4.
+However, as we saw in Section 1.3, grouping all ~150 to 250 dispatches into a single
+ComputePass / queue.submit() causes device loss (device.lost) on Metal/UMA6, activates
+the device hang bug on D3D129 and freezes the browser's graphics compositor for 166.60
 ms8.
 
 ===== PAGE 18 =====
-Para harmonizar baixa latência e estabilidade absoluta, combine Fusão de Kernels com
-Submissão Segmentada (Chunked Flushing a cada 7–8 camadas) e aplique as quatro
-grandes lições das engines gráficas WebGPU (Babylon.js, Bevy WebGPU, PlayCanvas e
+To harmonize low latency with absolute stability, combine Kernel Fusion with
+Segmented Submission (Chunked Flushing every 7–8 layers) and apply the four
+major lessons from WebGPU graphics engines (Babylon.js, Bevy WebGPU, PlayCanvas and
 PixiJS):
-  ●    Fusão de Operadores e Submissão em 3 Blocos (Chunked Submit): Funda os
-       operadores elementares nas multiplicações de matrizes adjacentes — acumulando
-       diretamente no residual (y += W * x) nas projeções de saída de atenção/convolução e FFN
-       down, e fundindo as projeções gate e up com a ativação GeGLU/SwiGLU antes de
-       escrever na memória global (o que eliminou 128 dispatches por passo no Pooled.run e
-       acelerou a execução em 1,4x no Vulkan nos testes de Maczan)4. Reduzido o grafo para ~4
-       dispatches por camada (~90 no total), divida o passe único em 3 chamadas
-       queue.submit() (uma a cada 7 a 8 camadas)6. Esta divisão resolve simultaneamente a
-       perda de dispositivo no Metal6, previne o congelamento de 166,60 ms no compositor
-       gráfico da página (permitindo ao navegador desenhar frames intermédios a 60 FPS)8 e
-       isola kernels complexos contra o bug de device hang do D3D129.
-  ●    Lição 1 de Engines Gráficas — Proibição de createBuffer em Runtime e Pool de
-       Tamanhos Fixos (PlayCanvas / PixiJS / Ayoob): Nas engines WebGPU PlayCanvas
-       (issue #9297) e PixiJS (issue #12163), descobriu-se que criar e destruir um GPUBuffer a
-       cada leitura ou frame custa 0,3 ms a 1,2 ms por alocação e causa fugas invisíveis de
-       VRAM que o Garbage Collector do JS não recolhe até buffer.destroy() ser chamado48.
-       Pré-aloque no arranque um pool estático de buffers de ativação (ping-pong buffers
-       [S_max, H], reduzindo o custo de alocação para 0,01 ms)13 e um anel (ring buffer) de 3 a
-       4 staging buffers de 256 bytes (COPY_DST | MAP_READ) para o micro-readback63.
-       Como um buffer em estado mapAsync() não pode ser reutilizado pela GPU até que
-       unmap() seja chamado63, o anel permite enfileirar uma nova decisão enquanto a anterior
+  ●    Operator Fusion and Submission in 3 Blocks (Chunked Submit): Fuse the
+       elementary operators into adjacent matrix multiplications — accumulating
+       directly into the residual (y += W * x) in the attention/convolution and FFN down
+       output projections, and fusing the gate and up projections with the GeGLU/SwiGLU
+       activation before writing to global memory (which eliminated 128 dispatches per step
+       in Pooled.run and accelerated execution by 1.4x on Vulkan in Maczan's tests)4. With the
+       graph reduced to ~4 dispatches per layer (~90 in total), split the single pass into 3
+       queue.submit() calls (one every 7 to 8 layers)6. This split simultaneously solves
+       device loss on Metal6, prevents the 166.60 ms freeze in the page's graphics
+       compositor (letting the browser draw intermediate frames at 60 FPS)8 and
+       isolates complex kernels against the D3D129 device hang bug.
+  ●    Graphics-Engine Lesson 1 — No createBuffer at Runtime and a Fixed-Size
+       Pool (PlayCanvas / PixiJS / Ayoob): In the WebGPU engines PlayCanvas
+       (issue #9297) and PixiJS (issue #12163), it was found that creating and destroying a GPUBuffer
+       on every read or frame costs 0.3 ms to 1.2 ms per allocation and causes invisible
+       VRAM leaks that the JS Garbage Collector does not reclaim until buffer.destroy() is called48.
+       Preallocate at startup a static pool of activation buffers (ping-pong buffers
+       [S_max, H], reducing the allocation cost to 0.01 ms)13 and a ring (ring buffer) of 3 to
+       4 staging buffers of 256 bytes (COPY_DST | MAP_READ) for the micro-readback63.
+       Since a buffer in the mapAsync() state cannot be reused by the GPU until
+       unmap() is called63, the ring lets you enqueue a new decision while the previous one
 
 ===== PAGE 19 =====
-       ainda está a ser lida pelo JavaScript65.
-  ●    Lição 2 de Engines Gráficas — Upload Streaming sem Tocar no Heap Wasm
-       (webgpu-upload-stream / mappedAtCreation): No carregamento inicial dos pesos a
-       partir do FileSystemSyncAccessHandle do OPFS dentro do Web Worker, leia cada
-       pedaço de 8 MiB diretamente para um Uint8Array pré-alocado no JS (ou utilize
-       mappedAtCreation: true na criação inicial do Slab da GPU, que escreve diretamente no
-       upload heap e poupa um memcpy interno no Dawn/WebKit)3 e invoque
-       device.queue.writeBuffer() sem nunca copiar os 8 MiB para dentro da memória linear
-       WebAssembly.Memory do Rust3.
-  ●    Lição 3 de Engines Gráficas — Negociação Automática de Limites e Snapshot /
-       Device-Lost Recovery (Babylon.js): À semelhança das flags setMaximumLimits = true e
-       enableAllFeatures = true do WebGPUEngine do Babylon.js e do seu mecanismo de
-       device-lost recovery68, registe sempre um handler em device.lost. Se o sistema operativo
-       móvel reclamar os recursos da GPU quando o utilizador minimizar o navegador ou mudar
-       de aba, o vosso SDK reconstrói silenciosamente o GPUDevice quando a página regressa
-       ao primeiro plano (visibilitychange) e recarrega os Slabs em poucos milissegundos
-       diretamente a partir do FileSystemSyncAccessHandle local no OPFS, sem qualquer novo
-       download de rede27.
-3.4. UX de Carregamento (~80–200 MB), Core Web Vitals (LCP, INP) e
-Estratégia de Fallback
-Para eliminar a fricção de carregar ~80 MB a 204 MB na primeira visita sem penalizar o LCP
-(Largest Contentful Paint) nem o INP (Interaction to Next Paint), adote uma arquitetura de
-carregamento isolada em quatro camadas de proteção:
-  1.   Execução 100% em Web Worker com Sonda Pre-Flight Zero-Byte: Mantenha toda a
-       instância wgpu, a compilação de shaders WGSL e o acesso síncrono ao OPFS dentro de
-       um Web Worker dedicado (acessível via WorkerNavigator.gpu)13. Ao carregar a página,
-       execute apenas uma sonda assíncrona leve (pre-flight check) verificando
+       is still being read by JavaScript65.
+  ●    Graphics-Engine Lesson 2 — Streaming Upload without Touching the Wasm
+       Heap (webgpu-upload-stream / mappedAtCreation): On the initial loading of the weights
+       from OPFS's FileSystemSyncAccessHandle inside the Web Worker, read each
+       8 MiB chunk directly into a preallocated Uint8Array in JS (or use
+       mappedAtCreation: true on the initial creation of the GPU Slab, which writes directly to the
+       upload heap and saves an internal memcpy in Dawn/WebKit)3 and call
+       device.queue.writeBuffer() without ever copying the 8 MiB into Rust's linear
+       WebAssembly.Memory3.
+  ●    Graphics-Engine Lesson 3 — Automatic Limit Negotiation and Snapshot /
+       Device-Lost Recovery (Babylon.js): Like the setMaximumLimits = true and
+       enableAllFeatures = true flags of Babylon.js's WebGPUEngine and its
+       device-lost recovery mechanism68, always register a handler on device.lost. If the mobile
+       operating system reclaims GPU resources when the user minimizes the browser or switches
+       tabs, your SDK silently rebuilds the GPUDevice when the page returns
+       to the foreground (visibilitychange) and reloads the Slabs in a few milliseconds
+       directly from the local FileSystemSyncAccessHandle in OPFS, without any new
+       network download27.
+3.4. Loading UX (~80–200 MB), Core Web Vitals (LCP, INP) and
+Fallback Strategy
+To eliminate the friction of loading ~80 MB to 204 MB on the first visit without penalizing LCP
+(Largest Contentful Paint) or INP (Interaction to Next Paint), adopt a loading
+architecture isolated in four protection layers:
+  1.   100% Execution in a Web Worker with a Zero-Byte Pre-Flight Probe: Keep the entire
+       wgpu instance, the WGSL shader compilation and the synchronous OPFS access inside
+       a dedicated Web Worker (reachable via WorkerNavigator.gpu)13. When the page loads,
+       run only a lightweight asynchronous probe (pre-flight check) verifying
        navigator.gpu.requestAdapter(), adapter.features.has('shader-f16'),
-       adapter.limits.maxStorageBufferBindingSize, navigator.deviceMemory e
-       navigator.storage.estimate(), sem disparar qualquer pedido de rede automático antes do
-       LCP7. Tenha em atenção um comportamento crítico documentado no Chromium em
-       2026: o OPFS não liberta blocos de armazenamento imediatamente após
-       removeEntry() (a contabilidade do Chrome demora vários minutos a refletir a exclusão),
-       pelo que a lógica de atualização de versões de .sombin deve consultar
-       navigator.storage.estimate() antes de gravar novos ficheiros7.
-  2.   Desacoplamento de Rede Pós-LCP e Compilação Assíncrona de Shaders: Reserve a
-       largura de banda inicial para os recursos críticos da página (marcados com
-       fetchpriority="high")71 e inicie o streaming dos blocos de 8 MiB do .sombin apenas após o
-       LCP, dentro de requestIdleCallback, usando fetch(url, { priority: 'low' }) no Worker. Valide
-       cada bloco de 8 MiB em streaming através de hashes BLAKE3 antes de o persistir no
-       OPFS e carregar no Slab da GPU (padrão comprovado pelo fusor-ai)72. Para evitar o
+       adapter.limits.maxStorageBufferBindingSize, navigator.deviceMemory and
+       navigator.storage.estimate(), without triggering any automatic network request before
+       LCP7. Note a critical behavior documented in Chromium in
+       2026: OPFS does not free storage blocks immediately after
+       removeEntry() (Chrome's accounting takes several minutes to reflect the deletion),
+       so the version update logic for .sombin files must consult
+       navigator.storage.estimate() before writing new files7.
+  2.   Post-LCP Network Decoupling and Asynchronous Shader Compilation: Reserve the
+       initial bandwidth for the page's critical resources (marked with
+       fetchpriority="high")71 and start streaming the 8 MiB blocks of the .sombin only after
+       LCP, inside requestIdleCallback, using fetch(url, { priority: 'low' }) in the Worker. Validate
+       each 8 MiB streaming block via BLAKE3 hashes before persisting it to
+       OPFS and loading it into the GPU Slab (pattern proven by fusor-ai)72. To avoid the
 
 ===== PAGE 20 =====
-       congelamento de arranque a frio na compilação de WGSL (que em motores com 20 a 40
-       kernels pode bloquear o processo GPU durante vários segundos enquanto o Tint/WebKit
-       compila pipelines)3, restrinja o vosso motor a 6–8 shaders parametrizados por
-       uniformes e compile-os exclusivamente com device.createComputePipelineAsync().
-  3.   Progressive Enhancement com Modelo Semente (Instant-On Micro-SOM): A família
-       aberta Ettin (JHU CLSP / LightOn) e a suíte TS-Ettin fornecem codificadores treinados
-       exatamente com os mesmos dados e receita nas escalas 17M, 32M, 68M, 150M, 400M
-       e 1B18. Na primeira visita de um utilizador sem cache OPFS, o SDK pode descarregar
-       primeiro um pacote Ettin-17M (~9,5 MB em 4 bits / ~18 MB em 8 bits) [ERRATA E-04: o encoder Ettin-17M não tem cabeça de decisão e nenhum arquivo publicado tem 9,5 MB; a semente é o TS-Ettin-17M, 17,2 MB em int8], que transfere e
-       compila em menos de 1 segundo para garantir decisões locais imediatas, enquanto o
-       modelo principal (Ettin-150M ou d1-omni-600M) faz streaming silencioso em segundo
-       plano para o OPFS18.
-  4.   Estratégia de Contingência (Fallback) — Wasm Relaxed SIMD Multithreaded + API
-       Remota (Descartando WebGL2):
-   ○   Por que rejeitar o WebGL2: O WebGL2 baseia-se no modelo OpenGL ES e não
-       suporta compute shaders, memória partilhada (var<workgroup>) nem barreiras de
-       sincronização de grupo59. Mesmo na biblioteca wgpu, o backend WebGL2 traduz
-       shaders via Naga para GLSL apenas para renderização gráfica e carece de suporte a
-       computação geral59. Emular atenção bidirecional e desquantização de blocos
-       Q8_0/Q4_0 em fragment shaders exige dezenas de passagens de texturas e sofre de
-       elevado overhead de CPU51.
-   ○   Fallback Primário On-Device — Wasm32 SIMD128 + Relaxed SIMD Multithreaded:
-       Nos ~10%–11% de navegadores sem WebGPU ativo (como Firefox no Android e Linux)38,
-       a melhor contingência local é WebAssembly SIMD128 combinado com Relaxed SIMD
-       (i32x4.relaxed_dot_i8x16_i7x16_add_s, que acelera produtos escalares INT8 mapeando
-       diretamente para ARM sdot e x86 AVX-VNNI)72. Como o Relaxed SIMD está ativo por
-       padrão no Chrome 114+, Edge e Firefox 128+ [ERRATA E-28: Firefox desde o 145, segundo a tabela de recursos do WebAssembly] (incluindo Firefox Android 154), mas
-       permanece atrás de uma flag no Safari em 202680, o carregador JS deve selecionar
-       dinamicamente a build Wasm com relaxed-simd no Chrome/Firefox e a build simd128
-       padrão no Safari72. Quando a página hospedeira configura os cabeçalhos COOP / COEP
-       para habilitar SharedArrayBuffer, uma equipa de 4 Workers partilhando a mesma
-       memória Wasm alcança um ganho de 3,2x sobre Wasm escalar12, executando um
-       modelo de 150M em INT8 em ~196 ms (ou modelos leves como Ettin-17M/32M e Von em
-       CPUs rápidas em 15 ms a 80 ms)5.
-   ○   Fallback Secundário — Chaveamento Automático para API Remota: Se o WebGPU
-       falhar e o ambiente não dispuser de SharedArrayBuffer (limitando o Wasm a 1 thread),
-       ou em telemóveis de entrada onde a latência CPU exceda o SLA da aplicação, o SDK
-       deve chavear transparentemente a chamada para um endpoint remoto (onde o
-       d1-omni-600M executa em 8 ms numa RTX 4090)83.
-4. Comparativo de Alternativas da Indústria
-Para avaliar pragmaticamente onde o vosso runtime bare-metal em wgpu/Rust supera as
+       cold-start freeze in WGSL compilation (which in engines with 20 to 40
+       kernels can block the GPU process for several seconds while Tint/WebKit
+       compiles pipelines)3, restrict your engine to 6–8 shaders parameterized by
+       uniforms and compile them exclusively with device.createComputePipelineAsync().
+  3.   Progressive Enhancement with a Seed Model (Instant-On Micro-SOM): The open
+       Ettin family (JHU CLSP / LightOn) and the TS-Ettin suite provide encoders trained
+       exactly on the same data and recipe at the 17M, 32M, 68M, 150M, 400M
+       and 1B scales18. On a user's first visit without an OPFS cache, the SDK can download
+       first an Ettin-17M package (~9.5 MB at 4 bits / ~18 MB at 8 bits) [ERRATA E-04: the Ettin-17M encoder has no decision head and no published file is 9.5 MB; the seed is TS-Ettin-17M, 17.2 MB in int8], which transfers and
+       compiles in less than 1 second to guarantee immediate local decisions, while the
+       main model (Ettin-150M or d1-omni-600M) streams silently in the back
+       ground to OPFS18.
+  4.   Contingency Strategy (Fallback) — Wasm Relaxed SIMD Multithreaded + Remote
+       API (Discarding WebGL2):
+   ○   Why reject WebGL2: WebGL2 is based on the OpenGL ES model and does not
+       support compute shaders, shared memory (var<workgroup>) or group
+       synchronization barriers59. Even in the wgpu library, the WebGL2 backend translates
+       shaders via Naga to GLSL only for graphics rendering and lacks general
+       compute support59. Emulating bidirectional attention and Q8_0/Q4_0 block
+       dequantization in fragment shaders requires dozens of texture passes and suffers
+       from high CPU overhead51.
+   ○   Primary On-Device Fallback — Wasm32 SIMD128 + Relaxed SIMD Multithreaded:
+       In the ~10%–11% of browsers without active WebGPU (such as Firefox on Android and Linux)38,
+       the best local contingency is WebAssembly SIMD128 combined with Relaxed SIMD
+       (i32x4.relaxed_dot_i8x16_i7x16_add_s, which accelerates INT8 dot products by mapping
+       directly to ARM sdot and x86 AVX-VNNI)72. Since Relaxed SIMD is active by
+       default in Chrome 114+, Edge and Firefox 128+ [ERRATA E-28: Firefox since 145, according to the WebAssembly feature table] (including Firefox Android 154), but
+       remains behind a flag in Safari in 202680, the JS loader must select
+       dynamically the Wasm build with relaxed-simd on Chrome/Firefox and the standard
+       simd128 build on Safari72. When the host page sets the COOP / COEP headers
+       to enable SharedArrayBuffer, a team of 4 Workers sharing the same
+       Wasm memory reaches a 3.2x gain over scalar Wasm12, running a
+       150M model in INT8 in ~196 ms (or lightweight models such as Ettin-17M/32M and Von on
+       fast CPUs in 15 ms to 80 ms)5.
+   ○   Secondary Fallback — Automatic Switching to a Remote API: If WebGPU
+       fails and the environment has no SharedArrayBuffer (limiting Wasm to 1 thread),
+       or on entry-level phones where CPU latency exceeds the application's SLA, the SDK
+       must transparently switch the call to a remote endpoint (where
+       d1-omni-600M runs in 8 ms on an RTX 4090)83.
+4. Comparison of Industry Alternatives
+To pragmatically assess where your bare-metal runtime in wgpu/Rust surpasses the
 
 ===== PAGE 21 =====
-soluções existentes em 2026 e onde pode absorver técnicas já validadas, comparámos os seis
-principais motores do ecossistema:
+existing solutions in 2026 and where it can absorb already-validated techniques, we compared the six
+main engines in the ecosystem:
 
 ===== PAGE 22 =====
 
 
 ===== PAGE 23 =====
-Runtime /                  Arquitetura de              Onde a Alternativa          Onde o Vosso
-Framework                  Execução no                 é Forte                     Motor
-(Estado em 2026)           Browser                     (Pragmatismo)               Customizado
-                                                                                   (wgpu/Rust)
-                                                                                   Vence
-                                                                                   Decisivamente
+Runtime / Framework        Execution Architecture in   Where the Alternative Is    Where Your Custom
+(Status in 2026)           the Browser                 Strong (Pragmatism)         Engine (wgpu/Rust)
+                                                                                   Wins Decisively
 
 
-ONNX Runtime               Substituiu o antigo         Suporta ~200                1. Tamanho do
-Web v1.24.x +              JSEP pelo novo C++          arquiteturas                Binário: O
-Transformers.js v4         WebGPU EP;                  prontas do Hugging          ort-wasm-simd-thr
-(GA março 2026)3           carrega pesos fora          Face num único              eaded.asyncify.was
-                           do heap Wasm;               código para                 m pesa ~20 a 23,5
-                           inclui                      Browser, Node, Bun          MB (3–8 MB em
-                           enableGraphCaptur           e Deno; excelente           build mínima)
-                           e, FlashAttention e         para prototipagem           contra <500 KB do
-                           Split-K MatMul3.            rápida3.                    vosso motor3.
+ONNX Runtime Web v1.24.x + Replaced the old JSEP with  Supports ~200 ready-made    1. Binary Size: The
+Transformers.js v4 (GA     the new C++ WebGPU EP;      Hugging Face architectures  ort-wasm-simd-
+March 2026)3               loads weights out of the    in a single codebase for    threaded.asyncify.
+                           Wasm heap; includes         Browser, Node, Bun and      wasm weighs ~20 to
+                           enableGraphCapture,         Deno; excellent for rapid   23.5 MB (3–8 MB in a
+                           FlashAttention and Split-K  prototyping3.               minimal build)
+                           MatMul3.                                                against <500 KB for
+                                                                                   your engine3.
 
-                                                                                   2. Cold-Start de
-                                                                                   Shaders: O ORT
-                                                                                   demorou ~11 s num
-                                                                                   reload a quente
-                                                                                   (com OPFS já
-                                                                                   populado num Mac
-                                                                                   M-series) a
-                                                                                   compilar dezenas
-                                                                                   de shaders
-                                                                                   genéricos e
-                                                                                   executar o prefill
-                                                                                   inicial3.
+                                                                                   2. Shader
+                                                                                   Cold-Start: ORT took
+                                                                                   ~11 s on a warm
+                                                                                   reload (with OPFS
+                                                                                   already populated on
+                                                                                   an M-series Mac) to
+                                                                                   compile dozens of
+                                                                                   generic shaders and
+                                                                                   run the initial
+                                                                                   prefill3.
 
-                                                                                   3. Bugs em
-                                                                                   Quantização:
-                                                                                   Grafos dinâmicos
-                                                                                   INT8 (q8) geraram
-                                                                                   probabilidades
-                                                                                   incorretas sob
+                                                                                   3. Quantization
+                                                                                   Bugs: Dynamic INT8
+                                                                                   (q8) graphs produced
+                                                                                   incorrect
+                                                                                   probabilities under
                                                                                    WebGPU
-                                                                                   (crivo-150m-web)15
-                                                                                   , e o Softmax nativo
-                                                                                   falhava com escalas
-                                                                                   INT485.
+                                                                                   (crivo-150m-web)15,
+                                                                                   and the native
+                                                                                   Softmax failed with
+                                                                                   INT4 scales85.
 
 ===== PAGE 24 =====
-Burn (burn-wgpu            Framework 100%              Permite partilhar           O Burn é
-v0.20 + CubeCL)86          Rust que compila            exatamente o                desenhado em
-                           para                        mesmo código de             torno de
-                           wasm32-unknown-             modelo entre                TensorData
-                           unknown usando              treino/inferência           genérico e pesos
-                           wgpu; o CubeCL              nativa                      F16/F32
-                           oferece fusão               (CUDA/Metal) e              Safetensors87. Não
-                           automática de               WebGPU no                   possui streaming
-                           kernels, Comptime           browser (usado              .sombin zero-copy
-                           e Autotune86.               com sucesso em              com offload de
-                                                       separação de áudio          vocabulário no
-                                                       Demucs 84 MB F16            OPFS, nem kernels
-                                                       em março de                 GGUF (Q4_0/Q8_0)
-                                                       2026)87.                    fundidos com
-                                                                                   calibração
-                                                                                   in-shader e
-                                                                                   micro-readback de
-                                                                                   64 bytes.
-                                                                                   (Recomendação:
-                                                                                   adote o conceito de
-                                                                                   Autotune rápido no
-                                                                                   arranque do
-                                                                                   CubeCL /
-                                                                                   Pooled.run para
-                                                                                   escolher
-                                                                                   workgroup_size por
-                                                                                   dispositivo)6.
+Burn (burn-wgpu v0.20 +    100% Rust framework that    Lets you share exactly the  Burn is built around
+CubeCL)86                  compiles to                 same model code between     generic TensorData
+                           wasm32-unknown-unknown      native training/inference   and F16/F32
+                           using wgpu; CubeCL offers   (CUDA/Metal) and WebGPU in  Safetensors
+                           automatic kernel fusion,    the browser (used           weights87. It has no
+                           Comptime and Autotune86.    successfully in 84 MB F16   zero-copy .sombin
+                                                       Demucs audio separation in  streaming with
+                                                       March 2026)87.              vocabulary offload
+                                                                                   in OPFS, nor GGUF
+                                                                                   (Q4_0/Q8_0) kernels
+                                                                                   fused with in-shader
+                                                                                   calibration and
+                                                                                   64-byte
+                                                                                   micro-readback.
+                                                                                   (Recommendation:
+                                                                                   adopt the fast
+                                                                                   Autotune concept at
+                                                                                   CubeCL / Pooled.run
+                                                                                   startup to choose
+                                                                                   workgroup_size per
+                                                                                   device)6.
 
-fusor-ai (Rust AOT         Compilador                  Zero sobrecarga de          O fusor-ai não
-Wasm + Relaxed             Ahead-of-Time               interpretação de            implementa
-SIMD)72                    (AOT) em Rust que           grafo; streaming            WebGPU (executa
-                           transforma cada             OPFS verificado por         100% em CPU
-                           modelo (incluindo           BLAKE3;                     Wasm; leva ~3,4 s
-                           d1-2B, d1-Omni-2B,          quantização em              num M4 Pro de 8
-                           Intern-Decision-2B          blocos (Q7b32,              threads para um
-                           e d3-nano) num              Q4b32) com                  passe de decisão
-                           módulo Wasm                 ativações int8              multimodal de 2B)72.
-                           selado, sem grafo           dinâmicas usando            O vosso motor
-                           dinâmico, com               relaxed_dot72.              deve adotar a
-                           Team::run sobre                                         filosofia AOT sem
-                           SharedArrayBuffer72                                     grafo e o
-                           .                                                       carregador
+fusor-ai (Rust AOT Wasm +  An Ahead-of-Time (AOT)      Zero graph interpretation   fusor-ai does not
+Relaxed SIMD)72            compiler in Rust that turns overhead; OPFS streaming    implement WebGPU
+                           each model (including       verified by BLAKE3; block   (runs 100% on CPU
+                           d1-2B, d1-Omni-2B,          quantization (Q7b32, Q4b32) Wasm; takes ~3.4 s
+                           Intern-Decision-2B and      with dynamic int8           on an 8-thread M4
+                           d3-nano) into a sealed Wasm activations using           Pro for a 2B
+                           module, with no dynamic     relaxed_dot72.              multimodal decision
+                           graph, with Team::run over                              pass)72. Your engine
+                           SharedArrayBuffer72.                                    should adopt the
+                                                                                   graph-free AOT
+                                                                                   philosophy and the
+                                                                                   OPFS+BLAKE3 loader
 
 ===== PAGE 25 =====
-                                                                                 OPFS+BLAKE3 do
-                                                                                 fusor-ai, mas
-                                                                                 executando os
-                                                                                 kernels pesados em
-                                                                                 WebGPU e usando
-                                                                                 a arquitetura
-                                                                                 Team::run do
-                                                                                 fusor-ai como o
-                                                                                 vosso fallback CPU
-                                                                                 Wasm SIMD!
+                                                                                   of fusor-ai, but
+                                                                                   running the heavy
+                                                                                   kernels on WebGPU
+                                                                                   and using fusor-ai's
+                                                                                   Team::run
+                                                                                   architecture as your
+                                                                                   Wasm SIMD CPU
+                                                                                   fallback!
 
-LlamaWeb                   Compilam                   LlamaWeb reduz o           Penalidade severa
-(llama.cpp                 C++/GGML para              pico de memória            em Passada Única
-WebGPU) &                  Wasm64/Wasm32 +            em 29–33% com              (Prefill): O
-WebLLM (MLC /              WebGPU                     alocação estática e        LlamaWeb é 21% a
-TVM)8                      (LlamaWeb) ou              supera o                   51% mais lento no
-                           usam Apache TVM            WebLLM/ORT em              prefill do que
-                           (WebLLM) com               54–69% durante o           outras soluções no
-                           foco em LLMs               decode                     navegador porque
-                           auto-regressivos8.         token-a-token13.           os seus kernels
-                                                                                 priorizam GEMV de
-                                                                                 decode sobre
-                                                                                 GEMM
-                                                                                 row-stationary6.
-                                                                                 Além disso, o
-                                                                                 WebLLM sofreu
-                                                                                 com o bug de
-                                                                                 congelamento de
-                                                                                 UI por
-                                                                                 queue.submit()
-                                                                                 único (TVM #19342)
-                                                                                 e não suporta
-                                                                                 cabeças de decisão
-                                                                                 SOM sem geração
-                                                                                 de tokens8.
+LlamaWeb (llama.cpp        Compile C++/GGML to         LlamaWeb reduces peak       Severe Penalty on a
+WebGPU) & WebLLM (MLC /    Wasm64/Wasm32 + WebGPU      memory by 29–33% with       Single Pass
+TVM)8                      (LlamaWeb) or use Apache    static allocation and beats (Prefill): LlamaWeb
+                           TVM (WebLLM) focused on     WebLLM/ORT by 54–69% during is 21% to 51% slower
+                           autoregressive LLMs8.       token-by-token decode13.    at prefill than
+                                                                                   other in-browser
+                                                                                   solutions because
+                                                                                   its kernels
+                                                                                   prioritize decode
+                                                                                   GEMV over
+                                                                                   row-stationary
+                                                                                   GEMM6. In addition,
+                                                                                   WebLLM suffered from
+                                                                                   the UI-freeze bug
+                                                                                   caused by a single
+                                                                                   queue.submit() (TVM
+                                                                                   #19342) and does not
+                                                                                   support SOM decision
+                                                                                   heads without token
+                                                                                   generation8.
 
-Candle (Hugging            Biblioteca                 API muito simples          Não possui
-Face)87                    minimalista de             em Rust puro; fácil        backend WebGPU
-                           tensores em Rust           integração com             (apenas CUDA e
-                           inspirada no               rust-tokenizers e          Metal nativos; no
-                           PyTorch; compila           tiktoken-rs93.             navegador executa
-                           para wasm3293.                                        exclusivamente na
+Candle (Hugging Face)87    Minimalist tensor library   Very simple API in pure     It has no WebGPU
+                           in Rust inspired by         Rust; easy integration with backend (only native
+                           PyTorch; compiles to        rust-tokenizers and         CUDA and Metal; in
+                           wasm3293.                   tiktoken-rs93.              the browser it runs
+                                                                                   exclusively on
 
 ===== PAGE 26 =====
-                                                                                    CPU via Wasm,
-                                                                                    entregando apenas
-                                                                                    2–5 tok/s em LLMs
-                                                                                    e 50–100 ms em
-                                                                                    modelos BERT
-                                                                                    pequenos)87.
+                                                                                   CPU via Wasm,
+                                                                                   delivering only 2–5
+                                                                                   tok/s on LLMs and
+                                                                                   50–100 ms on small
+                                                                                   BERT models)87.
 
-  ruNNtime                   Motores WebGPU              ruNNtime já                O vosso SDK
-  (Software Mansion)         escritos                    demonstrou o               open-source em
-  & Pooled.run6              diretamente sobre           d1-omni-600M a             Rust/wgpu combina
-                             operações                   correr no browser          esta mesma
-                             nucleares (matmul,          via WebGPU a ~45           velocidade de
-                             attention, norms)           ms por pergunta            kernels WGSL
-                             com templates               (~180 ms para 4            bare-metal com a
-                             WGSL                        perguntas de               segurança de tipos
-                             especializados por          moderação)                 do Rust, o formato
-                             dispositivo6.               carregando pesos           compacto .sombin,
-                                                         Safetensors83.             o offload de
-                                                                                    vocabulário no
-                                                                                    OPFS e o
-                                                                                    micro-readback
-                                                                                    calibrado nativo
-                                                                                    para choice, noul e
-                                                                                    score.
-5. Roteiro de Ação Imediato (Checklist de
-Implementação)
-Para consolidar a arquitetura do vosso SDK e atingir o SLA sub-50ms com estabilidade de
-produção no Desktop, iOS Safari 26 e Android Chrome:
-  1.   Substituir o Von-1.3 na Matriz de Modelos Prioritários: Remova o Von-1.3 dos alvos
-       principais de longo prazo (visto que os pesos foram arquivados pelo autor) e concentre o
-       suporte oficial na tríade: Ettin-150M / TS-Ettin-150M (com Ettin-17M/32M para
-       cold-start), Laya-Multilingual (322M) (aplicando clamp de temperatura [0.5, 5.0] e
-       ignorando act_probability) e LiquidAI/d1-omni-600M (Tronco de 380,73M)19.
-  2.   Desacoplar a Tabela de Embeddings da VRAM da GPU: Estruture o ficheiro .sombin
-       em duas secções: (Secção A) Tabela de Embeddings quantizada em Q8_0 ou F16 que
-       permanece em OPFS/Wasm no Web Worker para consulta direta por ID dos S tokens de
-       entrada, e (Secção B) Pesos do Backbone + Cabeça de Decisão carregados na VRAM da
-       GPU. Isto reduz o consumo de VRAM do Laya-Multilingual em 61,1% (permitindo usar
-       Q8_0 puro em 127,1 MB) e do Ettin-150M para 112,8 MB em Q8_011.
-  3.   Adotar Q8_0 e Q4_0 Reempacotado em vez de Q4_K: Utilize Q8_0 para o Ettin-150M
+ruNNtime (Software         WebGPU engines written      ruNNtime has already        Your open-source
+Mansion) & Pooled.run6     directly over core          demonstrated d1-omni-600M   Rust/wgpu SDK
+                           operations (matmul,         running in the browser via  combines this same
+                           attention, norms) with WGSL WebGPU at ~45 ms per        bare-metal WGSL
+                           templates specialized per   question (~180 ms for 4     kernel speed with
+                           device6.                    moderation questions)       Rust's type safety,
+                                                       loading Safetensors         the compact .sombin
+                                                       weights83.                  format, vocabulary
+                                                                                   offload in OPFS and
+                                                                                   native calibrated
+                                                                                   micro-readback for
+                                                                                   choice, noul and
+                                                                                   score.
+5. Immediate Action Roadmap (Implementation
+Checklist)
+To consolidate your SDK's architecture and reach the sub-50ms SLA with production
+stability on Desktop, iOS Safari 26 and Android Chrome:
+  1.   Replace Von-1.3 in the Priority Model Matrix: Remove Von-1.3 from the main
+       long-term targets (since the weights were archived by the author) and focus official
+       support on the triad: Ettin-150M / TS-Ettin-150M (with Ettin-17M/32M for
+       cold-start), Laya-Multilingual (322M) (applying a temperature clamp [0.5, 5.0] and
+       ignoring act_probability) and LiquidAI/d1-omni-600M (380.73M trunk)19.
+  2.   Decouple the Embedding Table from GPU VRAM: Structure the .sombin file
+       into two sections: (Section A) Embedding Table quantized in Q8_0 or F16 that
+       stays in OPFS/Wasm in the Web Worker for direct lookup by ID of the S input
+       tokens, and (Section B) Backbone Weights + Decision Head loaded into GPU
+       VRAM. This reduces Laya-Multilingual's VRAM consumption by 61.1% (allowing pure
+       Q8_0 in 127.1 MB) and Ettin-150M's to 112.8 MB in Q8_011.
+  3.   Adopt Repackaged Q8_0 and Q4_0 instead of Q4_K: Use Q8_0 for Ettin-150M
 
 ===== PAGE 27 =====
-       e Laya-Multilingual, e uma mistura de Q4_0 (com separação contígua de nibbles u32 e
-       escalas f16 no momento da criação do .sombin) para as matrizes lineares do
-       d1-omni-600M, preservando as convoluções ShortConv, RMSNorm e a cabeça de
-       decisão em Q8_0/FP166.
-  4.   Implementar os 3 Kernels Arquiteturais em Falta: Escreva os shaders WGSL para
-       FlashAttention-2 Bidirecional com Janela Local (W = 128) para as 14 camadas locais do
-       ModernBERT/Ettin/Laya17, Convolução 1D Curta Bidirecional com Gating
-       (LFM2BiShortConv) para as camadas convolucionais do d1-omni-600M20, e GEMM Tiled
-       64 × 64 com sub-tiles de registo 4 × 4 ou 2 × 4 em f32 com acumuladores escalares
-       nomeados (evitando o abismo de register spilling de 8 × 8 e arrays indexados por
-       variáveis)6.
-  5.   Trocar o queue.submit() Único por Chunked Submits a cada 7–8 Camadas + Staging
-       Ring Buffer: Divida a execução do passe único em 3 submissões por inferência para
-       impedir device.lost no Metal da Apple, DXGI_ERROR_DEVICE_HUNG no D3D12 e
-       congelamentos de 166,60 ms no compositor da página6, lendo os 64–256 bytes finais
-       através de um anel pré-alocado de 4 buffers MAP_READ63.
-  6.   Negociar requiredLimits Dinamicamente Mantendo o Fallback de Slabs de 128 MiB:
-       Consulte adapter.limits.maxStorageBufferBindingSize e maxBufferSize na inicialização;
-       aloje o backbone num único buffer nos 95% de dispositivos que suportam ≥322 MiB, e
-       acione automaticamente a divisão em 2–3 Slabs de 128 MiB com dynamic offsets nos
-       2%–5% de GPUs ARM Mali limitadas ao piso da especificação W3C46.
+       and Laya-Multilingual, and a mixture of Q4_0 (with contiguous separation of u32 nibbles and
+       f16 scales at .sombin creation time) for the linear matrices of
+       d1-omni-600M, preserving the ShortConv convolutions, RMSNorm and the decision
+       head in Q8_0/FP166.
+  4.   Implement the 3 Missing Architectural Kernels: Write the WGSL shaders for
+       FlashAttention-2 Bidirectional with Local Window (W = 128) for the 14 local layers of
+       ModernBERT/Ettin/Laya17, Short Bidirectional 1D Convolution with Gating
+       (LFM2BiShortConv) for the convolutional layers of d1-omni-600M20, and GEMM Tiled
+       64 × 64 with 4 × 4 or 2 × 4 register sub-tiles in f32 with named scalar
+       accumulators (avoiding the 8 × 8 register spilling abyss and variable-indexed
+       arrays)6.
+  5.   Replace the Single queue.submit() with Chunked Submits every 7–8 Layers + a Staging
+       Ring Buffer: Split the single-pass execution into 3 submissions per inference to
+       prevent device.lost on Apple Metal, DXGI_ERROR_DEVICE_HUNG on D3D12 and
+       166.60 ms freezes in the page compositor6, reading the final 64–256 bytes
+       through a preallocated ring of 4 MAP_READ buffers63.
+  6.   Negotiate requiredLimits Dynamically while Keeping the 128 MiB Slabs Fallback:
+       Check adapter.limits.maxStorageBufferBindingSize and maxBufferSize at initialization;
+       place the backbone in a single buffer on the 95% of devices that support ≥322 MiB, and
+       automatically trigger the split into 2–3 128 MiB Slabs with dynamic offsets on the
+       2%–5% of ARM Mali GPUs limited to the W3C specification floor46.
 
-Referências citadas
+References
 
   1.   wgpu - Rust - Docs.rs,
        https://docs.rs/wgpu/latest/wasm32-unknown-unknown/wgpu/

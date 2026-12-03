@@ -1,54 +1,54 @@
-# ADR 0004 — DP-01: o motor nosso nasce de um fork do motor leve existente
+# ADR 0004 — DP-01: our engine is born from a fork of the existing lightweight engine
 
-- **Data:** 2026-11-22
-- **Estado:** aceita
-- **Bifurcação:** `DP-01` do [roadmap](../../ROADMAP.md#bifurcacoes) — “o motor nosso nasce de um fork do motor leve existente ou do zero?”
-- **Decidido por delegação do dono.**
+- **Date:** 2026-11-22
+- **Status:** accepted
+- **Fork:** `DP-01` from the [roadmap](../../ROADMAP.md#bifurcacoes) — "is our engine born from a fork of the existing lightweight engine or from scratch?"
+- **Decided by delegation of the owner.**
 
-## Contexto
+## Context
 
-O portão `GT` escolheu o motor nosso em WebGPU ([ADR 0003](0003-gt-motor-nosso-em-webgpu.md)). O motor leve escolhido na `T-06` é o `@johnhenry` (repositório `johnhenry/laya-js`): ModernBERT em JavaScript e WGSL, com backends de CPU e de WebGPU ([motores-existentes.md](../reports/motores-existentes.md)). A janela da `T-10` ([relatório, seção 7](../reports/teste-mobile.md#7-análise-da-janela-t-10)) tem duas partes: o peso do runtime do ONNX Runtime Web e o caminho WebGPU dele.
+The `GT` gate chose our engine on WebGPU ([ADR 0003](0003-gt-motor-nosso-em-webgpu.md)). The lightweight engine chosen in `T-06` is `@johnhenry` (repository `johnhenry/laya-js`): ModernBERT in JavaScript and WGSL, with CPU and WebGPU backends ([motores-existentes.md](../reports/motores-existentes.md)). The `T-10` window ([report, section 7](../reports/teste-mobile.md#7-window-analysis-t-10)) has two parts: the weight of the ONNX Runtime Web runtime and its WebGPU path.
 
-## Evidência
+## Evidence
 
-**Licenças, lidas na fonte em 2026-11-22** **[MEDIDO]**: o repositório `johnhenry/laya-js` (público, não arquivado, último push em 2026-11-07, pela API do GitHub) tem `LICENSE` (MIT, “Copyright (c) 2026 John Henry”), `LICENSE-APACHE-2.0` e `NOTICE`. Nos `package.json` publicados: `@johnhenry/tensor-backend` 0.4.0, `backend-cpu` 0.3.4 e `backend-webgpu` 0.6.0 são **MIT**; `@johnhenry/modernbert` 0.3.1 é **Apache-2.0** — o `NOTICE` diz que ele porta lógica de obras Apache-2.0 (laya-mlx, Laya da Convai Innovations e a arquitetura ModernBERT do Hugging Face Transformers); `@johnhenry/math-plus-safetensors` 0.1.3 (repositório `johnhenry/math-plus`) é **MIT**. As duas licenças permitem o fork e a redistribuição, com os avisos de copyright e, no Apache-2.0, o `NOTICE` e a marcação das mudanças.
+**Licenses, read at the source on 2026-11-22** **[MEASURED]**: the `johnhenry/laya-js` repository (public, not archived, last push on 2026-11-07, through the GitHub API) has `LICENSE` (MIT, "Copyright (c) 2026 John Henry"), `LICENSE-APACHE-2.0` and `NOTICE`. In the published `package.json` files: `@johnhenry/tensor-backend` 0.4.0, `backend-cpu` 0.3.4 and `backend-webgpu` 0.6.0 are **MIT**; `@johnhenry/modernbert` 0.3.1 is **Apache-2.0** — the `NOTICE` says it ports logic from Apache-2.0 works (laya-mlx, Laya from ConvAI Innovations and the ModernBERT architecture from Hugging Face Transformers); `@johnhenry/math-plus-safetensors` 0.1.3 (repository `johnhenry/math-plus`) is **MIT**. Both licenses allow the fork and redistribution, with the copyright notices and, in Apache-2.0, the `NOTICE` and the marking of changes.
 
-**O que o motor leve já resolve** **[MEDIDO]**: runtime de 86.798 B em brotli (limitação 1 da `T-10`); no WebGPU, paridade de FP32 com os pesos publicados — máx. |Δp| 1,9e-6, vencedora igual em 156/156 (limitação 2); as 66 entradas com a forma conferida, no desktop, no emulador e no simulador.
+**What the lightweight engine already solves** **[MEASURED]**: 86,798 B runtime in brotli (limitation 1 of `T-10`); on WebGPU, FP32 parity with the published weights — max. |Δp| 1.9e-6, same winner in 156/156 (limitation 2); the 66 entries with the shape checked, on the desktop, in the emulator and in the simulator.
 
-**O que precisaria ser reescrito para fechar a janela** (escopo da `K-02`, a confirmar na `K-01`):
+**What would need to be rewritten to close the window** (scope of `K-02`, to be confirmed in `K-01`):
 
-1. **Pesos menores**: hoje ele baixa o `model.safetensors` em FP32 (68,06 MB na primeira visita; limitação 6). O fork precisa de um formato com embeddings de 8 bits e o resto em FP16, como a `q8emb32-f16` (23.368.916 B, que cumpre a tolerância de 8 bits), com aritmética em f32 — o caminho `f16` atual calcula em f16 e fica em 1,7e-3, acima da tolerância de FP16.
-2. **Memória**: o heap cresce nas 200 decisões (+7,88 MiB em CPU, +50,09 MiB em WebGPU; limitação 7).
+1. **Smaller weights**: today it downloads `model.safetensors` in FP32 (68.06 MB on the first visit; limitation 6). The fork needs a format with 8-bit embeddings and the rest in FP16, like `q8emb32-f16` (23,368,916 B, which meets the 8-bit tolerance), with arithmetic in f32 — the current `f16` path computes in f16 and lands at 1.7e-3, above the FP16 tolerance.
+2. **Memory**: the heap grows over the 200 decisions (+7.88 MiB on CPU, +50.09 MiB on WebGPU; limitation 7).
 
-**O que sai**: o monorepo tem 15 pacotes; um modelo de decisão de passada única no navegador usa o `tensor-backend`, o `backend-webgpu` e o `modernbert` (e o `backend-cpu` como referência). Ficariam de fora, a confirmar na `K-01`: `backend-mlx`, `backend-mlx-darwin-arm64`, `laya-cli`, `laya-router`, `laya-presets`, `langdetect-lite`, `hf-cache`, `pyjson`, `laya-core`, `laya` e `laya-fixtures`.
+**What is removed**: the monorepo has 15 packages; a single-pass decision model in the browser uses `tensor-backend`, `backend-webgpu` and `modernbert` (and `backend-cpu` as a reference). Left out, to be confirmed in `K-01`: `backend-mlx`, `backend-mlx-darwin-arm64`, `laya-cli`, `laya-router`, `laya-presets`, `langdetect-lite`, `hf-cache`, `pyjson`, `laya-core`, `laya` and `laya-fixtures`.
 
-**Custo de acompanhar o original**: um projeto novo (versões 0.x), de um autor só; manter iguais as interfaces do `tensor-backend` e do `backend-webgpu` deixa receber correções de kernels. O plano é entregável da `K-01`.
+**Cost of tracking the original**: a new project (0.x versions), from a single author; keeping the `tensor-backend` and `backend-webgpu` interfaces equal allows receiving kernel fixes. The plan is a `K-01` deliverable.
 
-**O motor do zero** (`P-05` a `P-10`, seções 6.1 e 6.2 do roadmap): tokenizador, contêiner de pesos, referência em Rust, kernels WGSL, motor nativo e alvo web — tamanhos M, M, L, L, M e M **[ALVO]** —, sem nenhum motor WebGPU que já funcione como ponto de partida.
+**The engine from scratch** (`P-05` to `P-10`, roadmap sections 6.1 and 6.2): tokenizer, weight container, Rust reference, WGSL kernels, native engine and web target — sizes M, M, L, L, M and M **[TARGET]** —, with no already-working WebGPU engine as a starting point.
 
-## Ramos
+## Branches
 
-| Ramo | O que será feito | Esforço **[ALVO]** | Risco | O que se perde |
+| Branch | What will be done | Effort **[TARGET]** | Risk | What is lost |
 |---|---|---|---|---|
-| (a) fork do motor leve existente | `K-01` (base do fork) e `K-02` (fork enxuto, pesos de 8 bits/FP16, memória) | S + L | dependência de um projeto de um autor só; obrigações do Apache-2.0 | a pilha em Rust do plano original |
-| (b) do zero | `P-05` a `P-10` | M + M + L + L + M + M | refazer o que o motor leve já mostrou funcionar | tempo |
+| (a) fork of the existing lightweight engine | `K-01` (fork base) and `K-02` (lean fork, 8-bit/FP16 weights, memory) | S + L | dependency on a single-author project; Apache-2.0 obligations | the Rust stack of the original plan |
+| (b) from scratch | `P-05` to `P-10` | M + M + L + L + M + M | redoing what the lightweight engine has already shown to work | time |
 
-**Recomendação:** (a).
+**Recommendation:** (a).
 
-## Critério aplicado
+## Criterion applied
 
-A regra do dono para a `DP-01`: “fork, se a licença permitir e a limitação puder ser corrigida dentro dele. Senão, do zero.” A licença permite (lida na fonte, acima). As limitações da janela cabem dentro do fork: o peso do runtime e a precisão no WebGPU ele já resolve, medidos; o formato de pesos e a memória são mudanças no próprio motor, sem nada medido que as impeça. Pela ordem de desempate do dono, o fork também é o caminho de menor esforço que cumpre os critérios.
+The owner's rule for `DP-01`: "fork, if the license allows it and the limitation can be fixed within it. Otherwise, from scratch." The license allows it (read at the source, above). The window's limitations fit within the fork: the runtime weight and the precision on WebGPU it already solves, measured; the weight format and the memory are changes in the engine itself, with nothing measured that prevents them. By the owner's tie-breaking order, the fork is also the lowest-effort path that meets the criteria.
 
-## Decisão
+## Decision
 
-Ramo **(a), fork do motor leve existente**. A `DP-01` passa a `feito`; `P-05` a `P-10` (motor do zero) passam a `descartada`; seguem `K-01` e `K-02`.
+Branch **(a), fork of the existing lightweight engine**. `DP-01` becomes `done`; `P-05` to `P-10` (engine from scratch) become `discarded`; `K-01` and `K-02` follow.
 
-## Consequências
+## Consequences
 
-- A `K-01` confere tudo o que está marcado “a confirmar” acima antes de qualquer fork: o que sai, o que muda e o plano para acompanhar o original.
-- As seções 6.1 e 6.2 do roadmap descrevem o ramo do motor do zero; no ramo do fork valem como referência de arquitetura (pesos em FP16 com aritmética em f32, cabeça e calibração no host, embeddings no host).
-- A PoC continua medindo o motor contra o ONNX Runtime Web com o mesmo modelo.
+- `K-01` checks everything marked "to be confirmed" above before any fork: what is removed, what changes and the plan to track the original.
+- Roadmap sections 6.1 and 6.2 describe the engine-from-scratch branch; in the fork branch they hold as architecture references (weights in FP16 with arithmetic in f32, head and calibration on the host, embeddings on the host).
+- The PoC keeps measuring the engine against ONNX Runtime Web with the same model.
 
-## Como reverter
+## How to revert
 
-Se a `K-01` ou a `K-02` mostrarem que o formato de pesos ou a memória não podem ser corrigidos dentro do fork, reabrir a `DP-01` numa nova ADR, com `P-05` a `P-10` de volta a `a fazer`.
+If `K-01` or `K-02` show that the weight format or the memory cannot be fixed within the fork, reopen `DP-01` in a new ADR, with `P-05` to `P-10` back to `to do`.

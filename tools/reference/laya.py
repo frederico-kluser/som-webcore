@@ -91,7 +91,7 @@ def checkpoint_of(model_id: str) -> Checkpoint:
         for name, pin in expected["files"].items():
             path = directory / name
             if not path.exists() or path.stat().st_size != pin["size"] or sha256_file(path) != pin["sha256"]:
-                raise OracleError(f"{name} ausente ou com hash diferente em {directory}", "python3 tools/synthetic/generate.py")
+                raise OracleError(f"{name} missing or with a different hash in {directory}", "python3 tools/synthetic/generate.py")
         config = json.loads((directory / "config.json").read_text(encoding="utf-8"))
         return Checkpoint(
             model_id=model_id, directory=directory, config=directory / "config.json", weights=directory / "model.safetensors",
@@ -179,7 +179,7 @@ def build_prefix(tk: Tokenizer, question: dict, max_seq_len: int) -> tuple[list[
     options = [[tk.mask] + tk(" " + render_option(label, description, i, kind))[:MAX_OPTION_TOKENS]
                for i, (label, description) in enumerate(options_of(question))]
     if not 2 <= len(options) <= MAX_OPTIONS:
-        raise OracleError(f"{question['id']}: {len(options)} opções", f"o Laya aceita de 2 a {MAX_OPTIONS}")
+        raise OracleError(f"{question['id']}: {len(options)} options", f"the Laya accepts 2 to {MAX_OPTIONS}")
     total = sum(len(o) for o in options)
     remaining = max(0, head_max_len - total)
     if remaining < TARGET_HEAD_TOKENS:
@@ -189,7 +189,7 @@ def build_prefix(tk: Tokenizer, question: dict, max_seq_len: int) -> tuple[list[
         total = sum(len(o) for o in options)
         remaining = max(0, head_max_len - total)
     if remaining < min(len(head), MIN_HEAD_TOKENS):
-        raise OracleError(f"{question['id']}: as opções não cabem em {max_seq_len} tokens", "encurte as opções")
+        raise OracleError(f"{question['id']}: the options do not fit in {max_seq_len} tokens", "shorten the options")
     prefix = [tk.cls] + head[:remaining] + [tk.sep]
     markers = []
     for option in options:
@@ -198,7 +198,7 @@ def build_prefix(tk: Tokenizer, question: dict, max_seq_len: int) -> tuple[list[
         prefix += option
     prefix.append(tk.sep)
     if len(markers) != len(options) or len(prefix) + 1 > max_seq_len:
-        raise OracleError(f"{question['id']}: as opções não cabem em {max_seq_len} tokens", "encurte as opções")
+        raise OracleError(f"{question['id']}: the options do not fit in {max_seq_len} tokens", "shorten the options")
     return prefix, markers
 
 
@@ -356,9 +356,9 @@ def run(model_id: str, limit: int | None) -> dict[str, bytes]:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", choices=MODELS, default=MODELS[0], help="o checkpoint (padrão: %(default)s)")
-    parser.add_argument("--check", action="store_true", help="regenera em memória e compara com os arquivos")
-    parser.add_argument("--limit", type=int, help="só as N primeiras requisições válidas")
+    parser.add_argument("--model", choices=MODELS, default=MODELS[0], help="the checkpoint (default: %(default)s)")
+    parser.add_argument("--check", action="store_true", help="regenerates in memory and compares with the files")
+    parser.add_argument("--limit", type=int, help="only the first N valid requests")
     args = parser.parse_args(argv)
     try:
         files = run(args.model, args.limit)
@@ -369,14 +369,14 @@ def main(argv: list[str]) -> int:
     if args.check:
         bad = [name for name, data in files.items() if not (out / name).exists() or (out / name).read_bytes() != data]
         if bad:
-            print(f"Erro: diferem de {out}: {', '.join(bad)} — Solução: rode sem --check e revise a diferença", file=sys.stderr)
+            print(f"Error: differ from {out}: {', '.join(bad)} — Fix: run without --check and review the difference", file=sys.stderr)
             return 1
-        print(f"OK: {len(files)} arquivos iguais")
+        print(f"OK: {len(files)} identical files")
         return 0
     out.mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
         (out / name).write_bytes(data)
-    print(f"tests/fixtures/{args.model}: {len(files)} arquivos")
+    print(f"tests/fixtures/{args.model}: {len(files)} files")
     return 0
 
 

@@ -1,74 +1,74 @@
-# Governança — SOM WebCore
+# Governance — SOM WebCore
 
-> Quem decide o quê, e como alguém passa a decidir também.
-> Complementa o [guia de contribuição](CONTRIBUTING.md) (o dia a dia) e a [metodologia](docs/METHODOLOGY.md) (como se trabalha).
+> Who decides what, and how someone comes to decide too.
+> It complements the [contribution guide](CONTRIBUTING.md) (day-to-day work) and the [methodology](docs/METHODOLOGY.md) (how work is done).
 
-## 1. Compromisso
+## 1. Commitment
 
-O projeto existe para que a decisão local vire uma capacidade padrão dos navegadores (ver [ROADMAP.md](ROADMAP.md#valor)). A governança serve a esse fim:
+The project exists so that local decision-making becomes a standard browser capability (see [ROADMAP.md](ROADMAP.md#valor)). Governance serves that end:
 
-- **Neutralidade.** O projeto não pertence a fornecedor de modelo, de navegador ou de nuvem. Nenhum modelo, formato ou backend tem privilégio na API por razão comercial.
-- **Abertura.** Decisões que afetam quem usa o SDK são tomadas em público, por escrito, com tempo para comentar.
-- **Dispensabilidade.** Uma implementação nativa nos navegadores é o resultado desejado, não uma ameaça. Decisões que dificultem essa transição são rejeitadas.
+- **Neutrality.** The project belongs to no model, browser or cloud vendor. No model, format or backend has a privilege in the API for commercial reasons.
+- **Openness.** Decisions that affect SDK users are made in public, in writing, with time to comment.
+- **Disposability.** A native implementation in browsers is the desired outcome, not a threat. Decisions that make that transition harder are rejected.
 
-## 2. Papéis
+## 2. Roles
 
-| Papel | Quem é | O que pode | Como se chega lá |
+| Role | Who it is | What they can do | How someone gets there |
 |---|---|---|---|
-| **Participante** | Qualquer pessoa que abre issue, comenta, testa ou envia benchmark | Propor, discutir, reportar | Participando |
-| **Contribuidor** | Quem teve pelo menos um PR aceito | O anterior, e assumir atividades do roadmap | Um PR com merge |
-| **Revisor de área** | Contribuidor com histórico numa área (`kernels`, `formato`, `sdk`, `modelos`, `benchmarks`, `padronização`, `docs`) | Aprovar PRs da sua área; é listado no `CODEOWNERS` | Convite de um mantenedor depois de contribuições consistentes na área — tipicamente 5 PRs relevantes ou 3 meses de revisão ativa |
-| **Mantenedor** | Responsável pelo repositório | Fazer merge, publicar releases, fechar portões, aceitar RFCs, convidar revisores | Convite por consenso dos mantenedores, entre revisores de área ativos |
+| **Participant** | Anyone who opens an issue, comments, tests or submits a benchmark | Propose, discuss, report | By participating |
+| **Contributor** | Someone with at least one accepted PR | The previous one, and taking on roadmap activities | A PR with a merge |
+| **Area reviewer** | Contributor with a track record in an area (`kernels`, `format`, `sdk`, `models`, `benchmarks`, `standards`, `docs`) | Approve PRs in their area; is listed in `CODEOWNERS` | Invitation from a maintainer after consistent contributions in the area — typically 5 relevant PRs or 3 months of active review |
+| **Maintainer** | Responsible for the repository | Merge, publish releases, close gates, accept RFCs, invite reviewers | Invitation by consensus of the maintainers, among active area reviewers |
 
-Hoje há **um mantenedor** ([@frederico-kluser](https://github.com/frederico-kluser)). Enquanto for assim:
+Today there is **one maintainer** ([@frederico-kluser](https://github.com/frederico-kluser)). While that is so:
 
-- todo PR passa pelos checks obrigatórios e por squash merge, inclusive os do mantenedor;
-- o mantenedor não precisa de aprovação externa para fazer merge, porque o GitHub não permite autoaprovação — mas RFCs e mudanças de critério de portão **esperam o período de comentários** mesmo assim;
-- quando houver um segundo mantenedor, a exigência de aprovação sobe para 1 (o procedimento está em `.github/rulesets/README.md`).
+- every PR goes through the required checks and squash merge, including the maintainer's;
+- the maintainer does not need external approval to merge, because GitHub does not allow self-approval — but RFCs and gate-criterion changes **wait for the comment period** all the same;
+- when there is a second maintainer, the approval requirement rises to 1 (the procedure is in `.github/rulesets/README.md`).
 
-Papéis não são vitalícios: quem fica 6 meses sem atividade passa a emérito, e volta quando quiser retomar.
+Roles are not for life: whoever spends 6 months without activity becomes emeritus, and comes back whenever they want to resume.
 
-## 3. Como se decide
+## 3. How decisions are made
 
-| Tipo de decisão | Mecanismo | Quem fecha |
+| Kind of decision | Mechanism | Who closes it |
 |---|---|---|
-| Correção, teste, documentação, refatoração interna | PR com revisão | Revisor da área ou mantenedor |
-| Escolha de arquitetura interna | [ADR](docs/METHODOLOGY.md#decisoes) no PR | Mantenedor |
-| API pública, contrato de decisão, formato `.sombin`, esquema do catálogo, explainer | [RFC](docs/METHODOLOGY.md#decisoes) com período de comentários | Mantenedores, por consenso preguiçoso |
-| Resultado de um portão do roadmap | ADR com a evidência contra cada critério | Mantenedores |
-| Mudança de critério de portão | ADR **antes** da medição | Mantenedores |
-| Entrada de modelo no catálogo | PR com licença, revisão, hashes e fonte da métrica | Revisor de `modelos` |
-| Mudança nesta governança ou na licença | RFC com 30 dias de comentários | Todos os mantenedores |
+| Fix, test, documentation, internal refactoring | PR with review | Area reviewer or maintainer |
+| Choice of internal architecture | [ADR](docs/METHODOLOGY.md#decisoes) in the PR | Maintainer |
+| Public API, decision contract, `.sombin` format, catalog schema, explainer | [RFC](docs/METHODOLOGY.md#decisoes) with a comment period | Maintainers, by lazy consensus |
+| Outcome of a roadmap gate | ADR with the evidence against each criterion | Maintainers |
+| Change to a gate criterion | ADR **before** the measurement | Maintainers |
+| Model entry in the catalog | PR with license, revision, hashes and source of the metric | `models` reviewer |
+| Change to this governance or to the license | RFC with 30 days of comments | All maintainers |
 
-**Consenso preguiçoso.** Uma proposta é aceita se, ao fim do período de comentários, não houver objeção fundamentada em aberto. Objeção fundamentada explica o problema e, de preferência, aponta um caminho. Silêncio é concordância.
+**Lazy consensus.** A proposal is accepted if, at the end of the comment period, there is no substantiated objection still open. A substantiated objection explains the problem and, preferably, points to a path. Silence is agreement.
 
-**Quando não há consenso.** Os mantenedores decidem por maioria simples; com um único mantenedor, ele decide e registra o motivo na ADR ou na RFC. A decisão pode ser reaberta com evidência nova — não com insistência.
+**When there is no consensus.** The maintainers decide by simple majority; with a single maintainer, that maintainer decides and records the reason in the ADR or the RFC. The decision can be reopened with new evidence — not with insistence.
 
-**Critério de desempate.** Entre duas opções tecnicamente defensáveis, vence a que: (1) mantém a API mais próxima de algo padronizável; (2) é mais simples para quem programa; (3) tem evidência medida; (4) é reversível.
+**Tie-breaker.** Between two technically defensible options, the winner is the one that: (1) keeps the API closer to something standardizable; (2) is simpler for people who program; (3) has measured evidence; (4) is reversible.
 
-## 4. Padronização
+## 4. Standardization
 
-- A trilha S do roadmap é parte do projeto, não uma atividade paralela de alguém.
-- Quem representa o projeto em grupos de padronização fala em nome do que está escrito no explainer e nas RFCs aceitas — posições novas voltam ao repositório antes de serem defendidas fora.
-- Feedback de grupos de padronização é registrado em issues públicas com o rótulo `padronização`.
-- O explainer e as especificações são escritos em inglês e licenciados de forma compatível com a contribuição a grupos do W3C.
+- Track S of the roadmap is part of the project, not someone's parallel activity.
+- Whoever represents the project in standards groups speaks for what is written in the explainer and in accepted RFCs — new positions go back to the repository before being defended outside.
+- Feedback from standards groups is recorded in public issues with the `standardization` label.
+- The explainer and the specifications are written in English and licensed in a way compatible with contributing to W3C groups.
 
-## 5. Propriedade intelectual
+## 5. Intellectual property
 
-- **Licença.** Código e documentação sob Apache-2.0. Contribuições entram sob a mesma licença (entrada = saída).
-- **Origem das contribuições.** Cada commit de código declara a origem com `Signed-off-by` (Developer Certificate of Origin 1.1). Não há CLA.
-- **Modelos.** O repositório não contém pesos. Cada entrada do catálogo declara a licença do modelo; o seletor padrão só admite licenças permissivas.
-- **Nome e marca.** “SOM WebCore” identifica este projeto. Nomes de modelos, empresas e produtos de terceiros pertencem aos seus donos; o projeto não é afiliado a eles.
+- **License.** Code and documentation under Apache-2.0. Contributions come in under the same license (inbound = outbound).
+- **Origin of contributions.** Every code commit declares its origin with `Signed-off-by` (Developer Certificate of Origin 1.1). There is no CLA.
+- **Models.** The repository contains no weights. Each catalog entry declares the model's license; the default selector only admits permissive licenses.
+- **Name and trademark.** "SOM WebCore" identifies this project. Names of third-party models, companies and products belong to their owners; the project is not affiliated with them.
 
-## 6. Conduta e conflitos
+## 6. Conduct and conflicts
 
-- Vale o [Código de Conduta](CODE_OF_CONDUCT.md).
-- Desacordo técnico resolve-se com evidência, na issue ou no PR. Se travar, qualquer participante pode pedir a decisão de um mantenedor, que responde por escrito.
-- Problema de conduta vai para o contato do Código de Conduta, não para issue pública.
-- Vulnerabilidade de segurança segue o [SECURITY.md](SECURITY.md).
+- The [Code of Conduct](CODE_OF_CONDUCT.md) applies.
+- Technical disagreement is settled with evidence, in the issue or in the PR. If it stalls, any participant can ask a maintainer for a decision, which the maintainer answers in writing.
+- A conduct problem goes to the Code of Conduct contact, not to a public issue.
+- A security vulnerability follows [SECURITY.md](SECURITY.md).
 
-## 7. Transparência
+## 7. Transparency
 
-- Roadmap, ADRs, RFCs, relatórios de portão e errata da pesquisa são públicos e versionados.
-- O projeto não recolhe telemetria de quem usa o SDK.
-- Patrocínio ou financiamento, se existir, é declarado no README e não compra prioridade no roadmap nem lugar no catálogo.
+- The roadmap, ADRs, RFCs, gate reports and research errata are public and versioned.
+- The project does not collect telemetry from SDK users.
+- Sponsorship or funding, if any, is declared in the README and buys no priority in the roadmap and no place in the catalog.

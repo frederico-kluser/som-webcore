@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/frederico-kluser/som-webcore/models/catalog.schema.json",
-  "title": "Catálogo de modelos do SOM WebCore",
-  "description": "Cada modelo fixado por revisão e por SHA-256 de cada arquivo, com licença, origem, calibração, idiomas e a fonte datada da qualidade. Validado por tools/fetch_model.py --check (sem dependências).",
+  "title": "SOM WebCore model catalog",
+  "description": "Each model pinned by revision and by the SHA-256 of every file, with license, origin, calibration, languages and the dated source of the quality figure. Validated by tools/fetch_model.py --check (no dependencies).",
   "type": "object",
   "required": ["schemaVersion", "checked", "models"],
   "additionalProperties": false,
@@ -47,7 +47,7 @@
         },
         "memory": {
           "type": "object",
-          "description": "O que o modelo ocupa na GPU, em bytes, como o motor aloca (C-08): a escolha pela faixa do aparelho usa estes números. Por variante de pesos (original, q8f16).",
+          "description": "What the model occupies on the GPU, in bytes, as the engine allocates it (C-08): the device-band choice uses these numbers. Per weights variant (original, q8f16).",
           "required": ["variants", "source"],
           "additionalProperties": false,
           "properties": {
@@ -59,12 +59,12 @@
                 "required": ["weights", "table", "token", "row", "fixed"],
                 "additionalProperties": false,
                 "properties": {
-                  "weights": { "type": "integer", "minimum": 0, "description": "matrizes, normas e cabeça de decisão, sem a tabela de embeddings" },
+            "weights": { "type": "integer", "minimum": 0, "description": "matrices, norms and decision head, without the embedding table" },
                   "table": { "type": "integer", "minimum": 0, "description": "a tabela de embeddings (e as suas escalas), na GPU a menos que fique fora dela (C-03)" },
-                  "token": { "type": "integer", "minimum": 1, "description": "a arena por token de sequência, com a tabela na GPU" },
-                  "row": { "type": "integer", "minimum": 0, "description": "por token a mais, com a tabela fora da GPU (as linhas da sequência)" },
-                  "fixed": { "type": "integer", "minimum": 0, "description": "os buffers feitos uma vez (parâmetros, posições, linhas da cabeça, leitura)" },
-                  "layer": { "type": "integer", "minimum": 1, "description": "as matrizes de uma camada, como uma vaga da janela fora do núcleo as guarda (C-07); weights contém layers delas" },
+            "token": { "type": "integer", "minimum": 1, "description": "the per-sequence-token arena, with the table on the GPU" },
+            "row": { "type": "integer", "minimum": 0, "description": "per extra token, with the table off the GPU (the sequence's rows)" },
+            "fixed": { "type": "integer", "minimum": 0, "description": "the buffers created once (parameters, positions, head rows, readback)" },
+            "layer": { "type": "integer", "minimum": 1, "description": "the matrices of one layer, as one slot of the out-of-core window holds them (C-07); weights contains layers of them" },
                   "layers": { "type": "integer", "minimum": 1, "description": "quantas camadas" }
                 }
               }
@@ -95,7 +95,7 @@
           "properties": {
             "spdx": { "$ref": "#/$defs/spdx" },
             "category": {
-              "description": "permissive: permite uso comercial e redistribuição; non-commercial: proíbe uso comercial; custom: termos próprios do autor, lidos caso a caso.",
+      "description": "permissive: allows commercial use and redistribution; non-commercial: forbids commercial use; custom: the author's own terms, read case by case.",
               "enum": ["permissive", "non-commercial", "custom"]
             },
             "file": { "type": "string", "minLength": 1 },
@@ -138,7 +138,7 @@
           }
         },
         "questionTypes": {
-          "description": "Nome de cada tipo de pergunta da Decisions API no formato do modelo.",
+              "description": "Name of each Decisions API question type in the model format.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -156,7 +156,7 @@
             "properties": {
               "metric": { "type": "string", "minLength": 1 },
               "value": { "type": "number" },
-              "label": { "enum": ["MEDIDO", "REPORTADO"] },
+              "label": { "enum": ["MEASURED", "REPORTED"] },
               "source": { "$ref": "#/$defs/source" },
               "date": { "$ref": "#/$defs/date" }
             }

@@ -1,40 +1,40 @@
-# ADR 0001 — DT-02: o modelo nativo ficou disponível; a bifurcação não se aplica
+# ADR 0001 — DT-02: the native model became available; the fork does not apply
 
-- **Data:** 2026-11-21
-- **Estado:** aceita — 2026-11-21, no PR que concluiu a `T-03`
-- **Bifurcação:** `DT-02` do [roadmap](../../ROADMAP.md#bifurcacoes) — “o modelo embutido do Chrome não fica disponível nesta máquina: como comparar com o nativo?”
-- **Decidido por delegação do dono.**
+- **Date:** 2026-11-21
+- **Status:** accepted — 2026-11-21, in the PR that concluded `T-03`
+- **Fork:** `DT-02` from the [roadmap](../../ROADMAP.md#bifurcacoes) — "the built-in Chrome model does not become available on this machine: how to compare with the native one?"
+- **Decided by delegation of the owner.**
 
-## Contexto
+## Context
 
-Na verificação do ambiente, `DecisionModel.availability()` devolveu `"unavailable"` num perfil novo do Chrome em modo headless. Se continuasse assim num perfil real, a comparação da página de teste com a implementação nativa (`T-03`) ficaria sem respostas nativas, e a `DT-02` escolheria entre três ramos: (a) comparar só a forma da API; (b) instalar o Edge Canary e usar o modelo embutido dele; (c) deixar a comparação de respostas para outra máquina.
+During the environment verification, `DecisionModel.availability()` returned `"unavailable"` in a new Chrome profile in headless mode. If it stayed that way in a real profile, the comparison of the test page with the native implementation (`T-03`) would be left without native answers, and `DT-02` would choose between three branches: (a) compare only the shape of the API; (b) install Edge Canary and use its built-in model; (c) leave the answer comparison for another machine.
 
-## Evidência
+## Evidence
 
-Tudo **[MEDIDO]** em 2026-11-21, com um `--user-data-dir` próprio (nunca o perfil do dia a dia), em janela real:
+Everything **[MEASURED]** on 2026-11-21, with a dedicated `--user-data-dir` (never the everyday profile), in a real window:
 
-1. Chrome Canary 160.0.8174.2 com `--enable-features=AIDecisionModelAPI`, perfil novo: tudo `"unavailable"`; o console diz que o interruptor “On-device AI” de `chrome://settings/ai` está desligado. Captura: [`2026-11-21-surface-chrome-canary-160.json`](../../bench/results/2026-11-21-surface-chrome-canary-160.json) (a última execução, já com o interruptor ligado, guarda também o console).
-2. Com a pref desse interruptor (`optimization_guide.on_device_foundational_model_user_settings`) ligada no perfil de teste: `availability()` → `"downloadable"` para inglês ou sem idioma; `create()` sem gesto → `NotAllowedError`; com a ativação de usuário dada pelo protocolo de depuração (`Runtime.evaluate` com `userGesture`), o `create()` baixou o modelo do backend padrão (`embedding-gemma-v1`) e o `decide()` respondeu. Mesma captura, chave `createWithActivation`.
-3. Depois do download: `availability()` → `"available"`, e `create()` funciona sem gesto: [`2026-11-21-surface-chrome-canary-160-apos-download.json`](../../bench/results/2026-11-21-surface-chrome-canary-160-apos-download.json).
-4. A página de teste roda inteira sobre o `DecisionModel` nativo — 66 entradas, sem falhas, forma conferida: [`2026-11-21-desktop-macmini-chrome160-native.json`](../../bench/results/2026-11-21-desktop-macmini-chrome160-native.json) ([relatório do marco T, seção 6](../reports/teste-mobile.md#6-api-nativa-t-03)).
-5. Os passos 1 a 3 repetidos no macOS (Mac mini), com o Canary 160.0.8176.2: os mesmos valores, a mesma superfície (0 diferenças em 72 resultados de validação contra o Windows) e o modelo baixado sem uma pessoa — `2026-11-21-surface-macmini-chrome-canary-160*.json`.
+1. Chrome Canary 160.0.8174.2 with `--enable-features=AIDecisionModelAPI`, new profile: everything `"unavailable"`; the console says the "On-device AI" switch in `chrome://settings/ai` is off. Capture: [`2026-11-21-surface-chrome-canary-160.json`](../../bench/results/2026-11-21-surface-chrome-canary-160.json) (the last run, already with the switch on, also saves the console).
+2. With the preference for that switch (`optimization_guide.on_device_foundational_model_user_settings`) enabled in the test profile: `availability()` → `"downloadable"` for English or without a language; `create()` without a gesture → `NotAllowedError`; with the user activation given by the debugging protocol (`Runtime.evaluate` with `userGesture`), `create()` downloaded the default backend model (`embedding-gemma-v1`) and `decide()` answered. Same capture, key `createWithActivation`.
+3. After the download: `availability()` → `"available"`, and `create()` works without a gesture: [`2026-11-21-surface-chrome-canary-160-apos-download.json`](../../bench/results/2026-11-21-surface-chrome-canary-160-apos-download.json).
+4. The test page runs entirely on the native `DecisionModel` — 66 entries, without failures, shape checked: [`2026-11-21-desktop-macmini-chrome160-native.json`](../../bench/results/2026-11-21-desktop-macmini-chrome160-native.json) ([milestone T report, section 6](../reports/teste-mobile.md#6-native-api-t-03)).
+5. Steps 1 to 3 repeated on macOS (Mac mini), with Canary 160.0.8176.2: the same values, the same surface (0 differences in 72 validation results against Windows) and the model downloaded without a person — `2026-11-21-surface-macmini-chrome-canary-160*.json`.
 
-O Chrome estável 157 continua `"unavailable"`: o único backend dele (`language_model`) exige mais duas features e o modelo da Prompt API, de vários GB ([especificação](../spec/decisions-api-surface.md#5-availability)).
+Stable Chrome 157 remains `"unavailable"`: its only backend (`language_model`) requires two more features and the Prompt API model, of several GB ([specification](../spec/decisions-api-surface.md#5-availability)).
 
-## Critério aplicado
+## Criterion applied
 
-O prompt da `DT-02` no roadmap: “se `availability()` chegou a `"available"`, registre isso, feche a bifurcação como ‘não se aplica’ e siga”. E a regra do dono para esta bifurcação: tentar num perfil real, não headless, e usar as respostas nativas se for possível obtê-las sem uma pessoa.
+The `DT-02` prompt in the roadmap: "if `availability()` ever reached `"available"`, record it, close the fork as 'does not apply' and move on". And the owner's rule for this fork: try in a real profile, not headless, and use the native answers if they can be obtained without a person.
 
-## Decisão
+## Decision
 
-A `DT-02` fecha como **não se aplica**. A `T-03` usa as respostas nativas do Chrome Canary 160 (160.0.8176.2 no macOS, onde a página rodou), backend padrão `embedding-gemma-v1`. O Edge Canary não foi instalado: deixou de ser necessário.
+`DT-02` closes as **does not apply**. `T-03` uses the native answers of Chrome Canary 160 (160.0.8176.2 on macOS, where the page ran), default backend `embedding-gemma-v1`. Edge Canary was not installed: it was no longer needed.
 
-## Consequências
+## Consequences
 
-- A comparação com o nativo vale para um backend: o `embedding-gemma-v1` do Canary 160, que só aceita inglês. As respostas vêm de **outro modelo** (EmbeddingGemma, não TS-Ettin): compara-se forma e concordância, não paridade.
-- O resultado depende de dois passos que uma pessoa faria e o agente fez no perfil de teste: ligar “On-device AI” e dar um gesto no primeiro `create()`.
-- Os ramos (a), (b) e (c) não foram necessários.
+- The comparison with the native one is valid for one backend: Canary 160's `embedding-gemma-v1`, which only accepts English. The answers come from **another model** (EmbeddingGemma, not TS-Ettin): shape and agreement are compared, not parity.
+- The result depends on two steps that a person would do and the agent did in the test profile: turning on "On-device AI" and giving a gesture on the first `create()`.
+- Branches (a), (b) and (c) were not needed.
 
-## Como reverter
+## How to revert
 
-Se o modelo deixar de estar disponível (outra versão do Chrome, pref apagada, API mudada), repetir a captura com `bench/spike-mobile/surface.html`; se der `"unavailable"`, reabrir a `DT-02` com os três ramos e registrar a nova decisão numa ADR que substitua esta.
+If the model stops being available (another Chrome version, preference erased, API changed), repeat the capture with `bench/spike-mobile/surface.html`; if it returns `"unavailable"`, reopen `DT-02` with the three branches and record the new decision in an ADR that supersedes this one.

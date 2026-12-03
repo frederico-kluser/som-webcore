@@ -1,25 +1,25 @@
-# ADR 0018 — O Mac mini como bancada de Safari
+# ADR 0018 — The Mac mini as a Safari bench
 
-- **Data:** 2026-12-02
-- **Estado:** aceita — 2026-12-02
-- **Decidido pelo dono** no Plannotator de 2026-12-02 (resposta à pergunta «Safari no macOS»: usar a skill `macmini` e correr lá).
+- **Date:** 2026-12-02
+- **Status:** accepted — 2026-12-02
+- **Decided by the owner** in the 2026-12-02 Plannotator (answer to the question "Safari on macOS": use the `macmini` skill and run there).
 
-## Contexto
+## Context
 
-A [ADR 0007](0007-ambiente-de-teste-no-acer.md) fixou o Acer como ambiente de teste e dizia que o Mac mini não era usado. Isso deixava a `A-05` sem o Safari do macOS e o WebKit sem medição. Em 2026-12-02 o dono autorizou usar o Mac mini como bancada de Safari.
+[ADR 0007](0007-ambiente-de-teste-no-acer.md) fixed the Acer as the test environment and said that the Mac mini was not used. That left `A-05` without macOS Safari and WebKit without measurement. On 2026-12-02 the owner authorized using the Mac mini as a Safari bench.
 
-## Decisão
+## Decision
 
-O **Mac mini M1** (`minim1`, macOS 27.2, Safari 27.2, `/Volumes/Ext2TB`) passa a ser a bancada do **Safari e WebKit no macOS**, com as regras da skill `macmini`:
+The **Mac mini M1** (`minim1`, macOS 27.2, Safari 27.2, `/Volumes/Ext2TB`) becomes the bench for **Safari and WebKit on macOS**, with the rules of the `macmini` skill:
 
-- o código continua a ser desenvolvido no Acer e testado no Mac mini, com `git pull` no clone do HD externo;
-- tudo o que é do projeto fica no HD externo; o disco interno mantém ≥ 50 GiB livres;
-- o Safari é medido no **macOS real**, não no simulador de iOS (que não tem WebGPU);
-- a execução da matriz usa o modo de bancada `lab=no-gesture` enquanto a permissão «Allow Remote Automation» do Safari não estiver autorizada; o caminho de produção não muda.
+- the code continues to be developed on the Acer and tested on the Mac mini, with `git pull` in the external HD clone;
+- everything belonging to the project stays on the external HD; the internal disk keeps ≥ 50 GiB free;
+- Safari is measured on **real macOS**, not in the iOS simulator (which has no WebGPU);
+- the matrix run uses the bench mode `lab=no-gesture` while Safari's "Allow Remote Automation" permission is not authorized; the production path does not change.
 
-## Consequências
+## Consequences
 
-- A `A-05` fecha o Safari do macOS com paridade e tempos ([matriz de compatibilidade](../reports/compat-matrix.md)); o Safari do iOS continua só com a evidência funcional do iPhone do dono.
-- A `R-09` passa a ter seis navegadores.
-- Não é preciso device farm pago para o Safari do macOS neste ciclo.
-- A regra «o Mac mini não se usa» da ADR 0007 fica substituída por esta, para o Safari; o resto da ADR 0007 continua em vigor.
+- `A-05` closes macOS Safari with parity and times ([compatibility matrix](../reports/compat-matrix.md)); iOS Safari remains only with the functional evidence from the owner's iPhone.
+- `R-09` comes to have six browsers.
+- No paid device farm is needed for macOS Safari in this cycle.
+- ADR 0007's rule "the Mac mini is not used" is superseded by this one, for Safari; the rest of ADR 0007 remains in force.

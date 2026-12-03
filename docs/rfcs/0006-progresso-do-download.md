@@ -1,124 +1,124 @@
-# RFC-0006 — O progresso do download: dois métodos além da Decisions API
+# RFC-0006 — Download progress: two methods beyond the Decisions API
 
-- **Estado:** aceita em 2026-12-01 pelo dono, único mantenedor, que encerrou antes do prazo o período de comentários aberto no PR que trouxe esta RFC (iria até 2026-12-08) para integrar o trabalho pendente; nenhuma objeção foi registrada. Com um único mantenedor, ele decide e registra o motivo ([governança](../../GOVERNANCE.md)); a decisão pode ser reaberta com evidência nova.
-- **Implementação:** a fazer, na atividade `R-04` do [roadmap](../../ROADMAP.md).
-- **Emenda:** nenhuma. A Decisions API do Chrome continua **intacta** (`DecisionModel` global, com `availability()`, `create()`, `decide()`, `destroy()` e `preference`); esta RFC define extensões da biblioteca, fora daquela superfície e fora do `DecisionModel` global.
-- **Origem:** o pedido do dono em 2026-12-01 — "dois métodos além da API do Google: um que devolve quanto do download já terminou e outro que avisa, a cada intervalo, a porcentagem" —, com a [superfície normativa](../spec/decisions-api-surface.md) e a [RFC-0001](0001-decision-contract.md) como base.
+- **Status:** accepted on 2026-12-01 by the owner, the sole maintainer, who closed before the deadline the comment period open in the PR that brought this RFC (it would run until 2026-12-08) to integrate the pending work; no objection was recorded. With a single maintainer, he decides and records the reason ([governance](../../GOVERNANCE.md)); the decision can be reopened with new evidence.
+- **Implementation:** to do, in activity `R-04` of the [roadmap](../../ROADMAP.md).
+- **Amendment:** none. Chrome's Decisions API remains **intact** (`DecisionModel` global, with `availability()`, `create()`, `decide()`, `destroy()` and `preference`); this RFC defines library extensions, outside that surface and outside the global `DecisionModel`.
+- **Origin:** the owner's request on 2026-12-01 — "two methods beyond Google's API: one that returns how much of the download has finished and another that reports, at each interval, the percentage" —, with the [normative surface](../spec/decisions-api-surface.md) and [RFC-0001](0001-decision-contract.md) as the basis.
 
-## 1. Motivação
+## 1. Motivation
 
-A Decisions API do Chrome expõe o download de um modelo por um único caminho: o `monitor` que o `create()` recebe, com o evento `downloadprogress` e um `ProgressEvent` em que `loaded` e `total` são ambos uma fração de 0 a 1 (`total` é sempre 1) **[MEDIDO: `T-03`, `bench/results/2026-11-21-surface-chrome-canary-160*.json`]**. Isso basta para desenhar uma barra de progresso, mas não para:
+Chrome's Decisions API exposes a model download through a single path: the `monitor` that `create()` receives, with the `downloadprogress` event and a `ProgressEvent` in which `loaded` and `total` are both a fraction from 0 to 1 (`total` is always 1) **[MEASURED: `T-03`, `bench/results/2026-11-21-surface-chrome-canary-160*.json`]**. That is enough to draw a progress bar, but not to:
 
-- **consultar** o estado a qualquer momento, sem estar dentro de um `create()` — uma página que quer mostrar "o modelo está pronto" ou "faltam 120 MB" precisa de um retrato do estado;
-- **acompanhar a cada intervalo** — o `monitor` emite quando quer, e a página não tem como amostrar o progresso em intervalos regulares para animar uma barra com suavidade ([R-06](../../ROADMAP.md#p-r-06));
-- saber **bytes, velocidade e tempo restante** — o evento do Chrome só carrega frações, e o modelo tem 644 MB, o que faz uma barra sem bytes parecer travada.
+- **query** the state at any moment, without being inside a `create()` — a page that wants to show "the model is ready" or "120 MB left" needs a snapshot of the state;
+- **track it at each interval** — the `monitor` emits whenever it wants, and the page has no way to sample the progress at regular intervals to animate a bar smoothly ([R-06](../../ROADMAP.md#p-r-06));
+- know **bytes, speed and remaining time** — Chrome's event carries only fractions, and the model is 644 MB, which makes a bar without bytes look stuck.
 
-A biblioteca tem esses números: ela baixa arquivo a arquivo, confere o SHA-256 de cada bloco e grava no armazenamento local ([`store.js`](../../packages/core/src/store.js), [A-02](../../docs/reports/armazenamento-local.md)); o total vem do catálogo. O que falta é uma superfície pública, sem rede a mais e sem colidir com nomes que o Chrome possa adotar.
+The library has these numbers: it downloads file by file, verifies the SHA-256 of each block and writes to local storage ([`store.js`](../../packages/core/src/store.js), [A-02](../../docs/reports/armazenamento-local.md)); the total comes from the catalog. What is missing is a public surface, without extra network and without colliding with names Chrome might adopt.
 
-## 2. Proposta
+## 2. Proposal
 
-Três exportações novas no módulo `@som-web/core` — e **nenhuma** no `DecisionModel` global nem na classe:
+Three new exports in the `@som-web/core` module — and **none** in the global `DecisionModel` nor in the class:
 
 ```ts
 import { downloadProgress, watchDownloadProgress, observeDownload } from '@som-web/core';
 
-// 1. O retrato do download: quantos bytes já foram baixados e conferidos.
+// 1. The snapshot of the download: how many bytes have already been downloaded and verified.
 const status = await downloadProgress({ expectedInputs: [{ type: 'text', languages: ['pt'] }] });
 // { state: 'downloading', fraction: 0.42, bytes: { loaded: 270_000_000, total: 643_835_514 },
 //   bytesPerSecond: 31_500_000, remainingMs: 11_868, model: 'laya-multilingual' }
 
-// 2. A observação a cada intervalo; a função devolvida para a observação.
+// 2. The observation at each interval; the function returned for the observation.
 const stop = watchDownloadProgress(
   (progress) => render(progress.fraction, progress.bytes, progress.remainingMs),
   { intervalMs: 250, expectedInputs: [{ type: 'text', languages: ['pt'] }] },
 );
-// … quando não precisar mais:
+// … when it is no longer needed:
 stop();
 
-// 3. A API nativa: a página informa o `monitor` do Chrome à biblioteca.
+// 3. The native API: the page hands Chrome's `monitor` to the library.
 const model = await nativeDecisionModel.create({
   questions,
-  monitor: observeDownload, // o progresso do Chrome passa a alimentar as duas extensões
+  monitor: observeDownload, // Chrome's progress now feeds both extensions
 });
 ```
 
 ### 2.1 `downloadProgress(options?)` → `Promise<DownloadProgress>`
 
-Devolve o retrato atual do download do modelo que o `availability()` escolheria para as mesmas opções.
+Returns the current snapshot of the download of the model that `availability()` would choose for the same options.
 
-| Aspecto | Regra |
+| Aspect | Rule |
 |---|---|
-| Argumento | as mesmas opções de `DecisionModel.availability()` (`expectedInputs`, `questions`, `preference`) mais `signal?: AbortSignal` |
-| Validação | as mesmas do `availability()`: esquema inválido rejeita com o mesmo `TypeError`/`RangeError`, com o mesmo prefixo de mensagem |
-| Efeitos | **nenhum**: não inicia download, não pede ativação do usuário, não gasta a cota de consultas à Cross-Origin Storage, não baixa o catálogo (usa o catálogo já carregado pela biblioteca) |
-| O que faz | lê o registo de progresso da página e, quando não há download em curso, responde se o modelo já está no armazenamento local, sem rede |
-| Resolve | `DownloadProgress` (abaixo) |
+| Argument | the same options as `DecisionModel.availability()` (`expectedInputs`, `questions`, `preference`) plus `signal?: AbortSignal` |
+| Validation | the same as `availability()`: an invalid schema rejects with the same `TypeError`/`RangeError`, with the same message prefix |
+| Effects | **none**: it does not start a download, does not request user activation, does not spend the query quota of the Cross-Origin Storage, does not download the catalog (it uses the catalog already loaded by the library) |
+| What it does | reads the page's progress record and, when there is no download in progress, answers whether the model is already in local storage, without network |
+| Resolves to | `DownloadProgress` (below) |
 
 ### 2.2 `watchDownloadProgress(callback, options?)` → `() => void`
 
-Observa o mesmo download, amostrado em intervalos regulares.
+Observes the same download, sampled at regular intervals.
 
-| Aspecto | Regra |
+| Aspect | Rule |
 |---|---|
-| Argumento | as opções do `downloadProgress()` mais `intervalMs?: number` |
-| `intervalMs` | padrão **250 ms**; valores de 0 a 99 são elevados a **100 ms** (o mínimo); valores negativos, `NaN` ou não finitos → `RangeError` |
-| Primeira chamada | imediata, de forma assíncrona (numa microtarefa), com o retrato do momento — inclusive quando o estado **não** é `"downloading"` |
-| Chamadas seguintes | só enquanto `state === "downloading"`, no máximo uma a cada `intervalMs`; o valor nunca anda para trás |
-| Fim | quando o estado passa a `"complete"` ou `"error"` (uma última chamada com esse estado), quando o `signal` aborta, quando a página é fechada (`pagehide`) ou quando a função devolvida é chamada |
-| Depois de parar | nenhuma chamada nova e **nenhum timer vivo**; chamar a função devolvida duas vezes é inofensivo |
-| Erros do callback | não interrompem a observação de outras observações; a exceção segue para o `window.onerror` como qualquer callback de evento |
-| Devolve | `stop()` — cancelar a observação, sem efeito sobre o download em curso |
+| Argument | the options of `downloadProgress()` plus `intervalMs?: number` |
+| `intervalMs` | default **250 ms**; values from 0 to 99 are raised to **100 ms** (the minimum); negative values, `NaN` or non-finite → `RangeError` |
+| First call | immediate, asynchronously (in a microtask), with the snapshot of the moment — including when the state is **not** `"downloading"` |
+| Following calls | only while `state === "downloading"`, at most one every `intervalMs`; the value never goes backwards |
+| End | when the state changes to `"complete"` or `"error"` (one last call with that state), when the `signal` aborts, when the page is closed (`pagehide`) or when the returned function is called |
+| After stopping | no new calls and **no live timer**; calling the returned function twice is harmless |
+| Callback errors | do not interrupt the observation of other observations; the exception goes to `window.onerror` like any event callback |
+| Returns | `stop()` — cancels the observation, with no effect on the download in progress |
 
-O download continua sendo um só, da página inteira: observar não cria download, não cria sessão e não altera o `monitor` do `create()`.
+The download remains a single one, for the whole page: observing does not create a download, does not create a session and does not change the `monitor` of `create()`.
 
-### 2.3 `observeDownload(monitor)` — a ponte para a API nativa
+### 2.3 `observeDownload(monitor)` — the bridge to the native API
 
-Quando a página usa o `DecisionModel` nativo do navegador, a biblioteca não vê o download. `observeDownload` é o `CreateMonitorCallback` que a página passa ao `monitor` do `create()` nativo; a partir daí, cada evento `downloadprogress` alimenta o mesmo registo:
+When the page uses the browser's native `DecisionModel`, the library does not see the download. `observeDownload` is the `CreateMonitorCallback` that the page passes to the `monitor` of the native `create()`; from then on, each `downloadprogress` event feeds the same record:
 
 ```js
 import { downloadProgress, observeDownload } from '@som-web/core';
 
 button.onclick = async () => {
   const model = await DecisionModel.create({ questions, monitor: observeDownload });
-  // enquanto o create() corre, downloadProgress() e watchDownloadProgress() respondem com o
-  // que o monitor do navegador informa (fração de 0 a 1, sem bytes — ver 3.5)
+  // while create() runs, downloadProgress() and watchDownloadProgress() answer with
+  // what the browser monitor reports (a fraction from 0 to 1, no bytes — see 3.5)
 };
 ```
 
-`observeDownload` aceita um `CreateMonitor` (um `EventTarget` com `downloadprogress`) e pode ser chamada com qualquer objeto com `addEventListener`, o que a torna testável sem o navegador. Sem ela, numa página que usa só a API nativa, o retrato é `{ state: "none" }` — a biblioteca não inventa o que não vê.
+`observeDownload` accepts a `CreateMonitor` (an `EventTarget` with `downloadprogress`) and can be called with any object with `addEventListener`, which makes it testable without the browser. Without it, in a page that uses only the native API, the snapshot is `{ state: "none" }` — the library does not invent what it does not see.
 
-### 2.4 O tipo `DownloadProgress`
+### 2.4 The `DownloadProgress` type
 
 ```ts
 export type DownloadState = "none" | "downloading" | "complete" | "error";
 
 export interface DownloadBytes {
-  /** Bytes do download já gravados no armazenamento desta origem: um arquivo que já estava guardado conta inteiro, inclusive um que veio do armazenamento compartilhado. A conferência por SHA-256 continua no carregamento, bloco a bloco, e não muda o estado do download. */
+  /** Bytes of the download already written to this origin's storage: a file that was already stored counts in full, including one that came from shared storage. SHA-256 verification continues on load, block by block, and does not change the download state. */
   loaded: number;
-  /** Soma dos tamanhos dos arquivos do modelo, do catálogo. */
+  /** Sum of the sizes of the model files, from the catalog. */
   total: number;
 }
 
 export interface DownloadProgress {
   state: DownloadState;
-  /** 0 a 1; `bytes.loaded / bytes.total` quando os bytes são conhecidos. */
+  /** 0 to 1; `bytes.loaded / bytes.total` when the bytes are known. */
   fraction: number;
-  /** Bytes do modelo; `null` quando a fonte é o monitor da API nativa. */
+  /** Bytes of the model; `null` when the source is the native API monitor. */
   bytes: DownloadBytes | null;
-  /** Id do modelo do catálogo; `null` quando não há download em curso nem modelo guardado. */
+  /** Catalog model id; `null` when there is no download in progress nor a stored model. */
   model: string | null;
-  /** Só em `"downloading"` com bytes conhecidos: média dos últimos intervalos, em bytes por segundo. */
+  /** Only in `"downloading"` with known bytes: average of the last intervals, in bytes per second. */
   bytesPerSecond?: number;
-  /** Só em `"downloading"` com bytes conhecidos: quanto falta, pela média acima. */
+  /** Only in `"downloading"` with known bytes: how much is left, by the average above. */
   remainingMs?: number;
-  /** Só em `"error"`: o nome do erro (`"QuotaExceededError"`, `"IntegrityError"`, `"NetworkError"`, `"TimeoutError"`), sem mensagem, URL ou origem. */
+  /** Only in `"error"`: the error name (`"QuotaExceededError"`, `"IntegrityError"`, `"NetworkError"`, `"TimeoutError"`), without message, URL or origin. */
   error?: string;
 }
 ```
 
-O retrato é um objeto novo a cada chamada (nada de referência mutável compartilhada); `fraction` é sempre `loaded / total` arredondado para baixo, e `0` quando o total é desconhecido.
+The snapshot is a new object on each call (no shared mutable reference); `fraction` is always `loaded / total` rounded down, and `0` when the total is unknown.
 
-Exemplo mínimo, sem framework:
+Minimal example, without a framework:
 
 ```js
 const progress = await downloadProgress();
@@ -127,86 +127,86 @@ else if (progress.state === 'none') show('The model downloads on the first click
 else show(`${Math.round(progress.fraction * 100)}%`);
 ```
 
-## 3. Comportamento nos casos de borda
+## 3. Behavior in edge cases
 
-### 3.1 Sem download em curso
+### 3.1 No download in progress
 
-`state: "none"`, `fraction: 0`, `bytes: null`, `model: null`. `watchDownloadProgress` chama o callback uma vez com esse retrato e **não** agenda timer nenhum: não há nada para observar.
+`state: "none"`, `fraction: 0`, `bytes: null`, `model: null`. `watchDownloadProgress` calls the callback once with that snapshot and **does not** schedule any timer: there is nothing to observe.
 
-### 3.2 Modelo já guardado
+### 3.2 Model already stored
 
-`state: "complete"`, `fraction: 1`, `bytes: { loaded: total, total }`, `model` preenchido, **sem rede** e sem ativação do usuário. A resposta olha só a presença dos arquivos (o marcador do modelo no armazenamento local, [`store.js`](../../packages/core/src/store.js)) — não relê nem reconfere os bytes para responder.
+`state: "complete"`, `fraction: 1`, `bytes: { loaded: total, total }`, `model` filled, **without network** and without user activation. The answer looks only at the presence of the files (the model marker in local storage, [`store.js`](../../packages/core/src/store.js)) — it does not reread or re-verify the bytes to answer.
 
-### 3.3 Download completo
+### 3.3 Download complete
 
-Depois que o último bloco é conferido, `state` passa a `"complete"` e o retrato segue assim até a página navegar. A observação recebe essa última chamada e para.
+After the last block is verified, `state` changes to `"complete"` and the snapshot stays that way until the page navigates. The observation receives that last call and stops.
 
-### 3.4 Erro
+### 3.4 Error
 
-`state: "error"`, com `error` igual ao **nome** do erro, e `fraction` no ponto em que a falha aconteceu (o que já foi conferido continua guardado; um download retomado recomeça dali). A observação recebe essa última chamada e para. O detalhe do erro não entra no retrato: mensagens podem carregar URL, origem ou *headers*, e o retrato é para exibir.
+`state: "error"`, with `error` equal to the **name** of the error, and `fraction` at the point where the failure happened (what was already verified stays stored; a resumed download restarts from there). The observation receives that last call and stops. The error detail does not enter the snapshot: messages may carry URL, origin or *headers*, and the snapshot is for display.
 
-Numa página com a API nativa, o monitor do navegador não informa a falha do `create()`: o retrato fica no último evento recebido (ou em `"downloading"` até a página fechar), e a promessa do `create()` é quem carrega o erro.
+On a page with the native API, the browser monitor does not report the `create()` failure: the snapshot stays at the last event received (or in `"downloading"` until the page closes), and the `create()` promise is what carries the error.
 
-### 3.5 Cancelamento, aba fechada e download interrompido
+### 3.5 Cancellation, closed tab and interrupted download
 
-- **`signal` abortado** em `downloadProgress()`: rejeita com o motivo do `signal`, como o `create()`; em `watchDownloadProgress`, para a observação (o download da página continua, se houver outro interessado).
-- **`stop()` chamado**: para a observação; o retrato continua disponível em `downloadProgress()`.
-- **`pagehide`**: todo timer da observação é limpo e o registo de progresso morre com a página. Não há `unload` nem escrita em disco para limpar.
-- **Download interrompido sem erro** (a página fez o `create()` abortar, ou outra sessão assumiu): o estado volta a `"none"` quando não há mais download em curso e o modelo não está guardado; se outro `create()` da página já o está baixando, `"downloading"`.
+- **Aborted `signal`** in `downloadProgress()`: rejects with the `signal`'s reason, like `create()`; in `watchDownloadProgress`, it stops the observation (the page's download continues, if there is another interested party).
+- **`stop()` called**: stops the observation; the snapshot remains available in `downloadProgress()`.
+- **`pagehide`**: every observation timer is cleared and the progress record dies with the page. There is no `unload` event and no disk write to clean up.
+- **Download interrupted without an error** (the page aborted the `create()`, or another session took over): the state goes back to `"none"` when there is no more download in progress and the model is not stored; if another `create()` of the page is already downloading it, `"downloading"`.
 
-### 3.6 Download pela Cross-Origin Storage
+### 3.6 Download through the Cross-Origin Storage
 
-O que vier do armazenamento compartilhado é conferido bloco a bloco como o da rede ([ADR 0012](../adr/0012-modelo-compartilhado-entre-sites.md)) e conta como **já baixado**: `bytes.loaded` sobe na hora, sem dizer de onde veio. Nenhuma consulta de progresso olha a Cross-Origin Storage nem gasta a cota de consultas entre origens.
+What comes from shared storage is verified block by block like the network one ([ADR 0012](../adr/0012-modelo-compartilhado-entre-sites.md)) and counts as **already downloaded**: `bytes.loaded` goes up immediately, without saying where it came from. No progress query looks at the Cross-Origin Storage or spends the cross-origin query quota.
 
-### 3.7 Coexistência de downloads
+### 3.7 Coexistence of downloads
 
-Com um modelo só ([ADR 0015](../adr/0015-sem-modelos-pequenos.md)), o registo tem uma entrada; ainda assim a estrutura é por id de modelo, para o dia em que houver mais de um. Observações de sessões diferentes da mesma página veem o mesmo progresso, porque o download é um só.
+With a single model ([ADR 0015](../adr/0015-sem-modelos-pequenos.md)), the record has one entry; even so the structure is by model id, for the day when there is more than one. Observations from different sessions of the same page see the same progress, because the download is a single one.
 
-## 4. Privacidade
+## 4. Privacy
 
-- O retrato fala só do **modelo desta página**: bytes, estado e nome do modelo. Não revela se a origem guardou outros modelos, nem o que outras origens guardaram na Cross-Origin Storage — um bloco vindo de lá conta como baixado, sem origem.
-- Consultar **nunca** baixa, nunca pede ativação e nunca gasta a cota de consultas entre origens: é leitura de memória da página mais, no máximo, a confirmação local de que o arquivo está no armazenamento desta origem.
-- Não há telemetria, nem evento global, nem identificador: o retrato não sai da página.
-- O retrato de erro não carrega mensagem, URL ou origem, para não vazar detalhe de infraestrutura por uma barra de progresso.
+- The snapshot talks only about the **model of this page**: bytes, state and model name. It does not reveal whether the origin stored other models, nor what other origins stored in the Cross-Origin Storage — a block coming from there counts as downloaded, without origin.
+- Querying **never** downloads, never requests activation and never spends the cross-origin query quota: it is a read of the page's memory plus, at most, the local confirmation that the file is in this origin's storage.
+- There is no telemetry, no global event, no identifier: the snapshot does not leave the page.
+- The error snapshot carries no message, URL or origin, so as not to leak infrastructure detail through a progress bar.
 
-## 5. Relação com o evento `downloadprogress` do Chrome
+## 5. Relation to Chrome's `downloadprogress` event
 
-O evento continua **exatamente** como o do Chrome: `monitor` no `create()`, `ondownloadprogress`, `loaded` de 0 a 1 e `total` = 1, monotônico. As extensões não mudam a superfície, não substituem o evento e não o duplicam: os dois são derivados da mesma contagem de bytes, e o evento do `create()` continua sendo a forma canônica de acompanhar um download dentro de um `create()`.
+The event remains **exactly** like Chrome's: `monitor` in `create()`, `ondownloadprogress`, `loaded` from 0 to 1 and `total` = 1, monotonic. The extensions do not change the surface, do not replace the event and do not duplicate it: both are derived from the same byte count, and the `create()` event remains the canonical way to follow a download inside a `create()`.
 
-Numa página com a API nativa, o evento é a **fonte** (`observeDownload`), não o contrário.
+On a page with the native API, the event is the **source** (`observeDownload`), not the other way around.
 
-## 6. Onde os nomes vivem
+## 6. Where the names live
 
-| Nome | Onde | Por quê |
+| Name | Where | Why |
 |---|---|---|
-| `downloadProgress` | exportação de `@som-web/core` | não é membro do `DecisionModel` do Chrome; não colide com um nome futuro da API |
-| `watchDownloadProgress` | exportação de `@som-web/core` | idem |
-| `observeDownload` | exportação de `@som-web/core` | é um `CreateMonitorCallback`, um tipo que o Chrome já define |
+| `downloadProgress` | export of `@som-web/core` | it is not a member of Chrome's `DecisionModel`; it does not collide with a future name of the API |
+| `watchDownloadProgress` | export of `@som-web/core` | same |
+| `observeDownload` | export of `@som-web/core` | it is a `CreateMonitorCallback`, a type Chrome already defines |
 
-Nada é acrescentado a `window.DecisionModel`, à classe exportada, ao `DecisionModelCreateOptions` ou a qualquer protótipo. Uma aplicação que use só a Decisions API não vê nenhuma diferença; uma aplicação que queira o progresso importa as três funções, e o mesmo código de aplicação roda com e sem a API nativa (com a diferença de `bytes` que a seção 3.5 descreve).
+Nothing is added to `window.DecisionModel`, to the exported class, to `DecisionModelCreateOptions` or to any prototype. An application that uses only the Decisions API sees no difference; an application that wants progress imports the three functions, and the same application code runs with and without the native API (with the difference in `bytes` that section 3.5 describes).
 
-## 7. Alternativas rejeitadas
+## 7. Rejected alternatives
 
-| Alternativa | Por quê não |
+| Alternative | Why not |
 |---|---|
-| Métodos estáticos no `DecisionModel` | Quando a página tem a API nativa, a biblioteca exporta a classe do navegador: não há onde acrescentar estáticos sem embrulhar a classe, e embrulhar viola a regra de que a biblioteca não se instala por cima do nativo. Além disso, `downloadProgress` colidiria com um nome futuro plausível do Chrome. |
-| Estender `DecisionModelCreateOptions` com `progressInterval` | Mudaria a superfície normativa e o comportamento do `create()` em relação ao Chrome; a extensão não precisa disso. |
-| Só o evento `downloadprogress`, sem métodos | É o que existe hoje: não dá retrato nem amostragem regular, e não resolve o pedido do dono. |
-| `availability()` em laço para inferir o progresso | Cada consulta pode refazer a escolha do modelo e ler o catálogo; não há porcentagem, e o laço gera rede e trabalho sem necessidade. |
-| `ReadableStream` de retratos | Mais poder do que a página precisa, com custo de cancelamento e de *backpressure*; uma função de parada resolve. |
-| `navigator.storage.estimate()` | Fala do armazenamento inteiro da origem, não do modelo, e o navegador pode arredondar; não dá progresso de download. |
-| Devolver o `monitor` do Chrome pronto | Só cobre o caminho do `create()`, não o retrato, e não funciona com a API nativa. |
+| Static methods on `DecisionModel` | When the page has the native API, the library exports the browser's class: there is nowhere to add statics without wrapping the class, and wrapping violates the rule that the library does not install itself on top of the native one. Besides, `downloadProgress` would collide with a plausible future Chrome name. |
+| Extend `DecisionModelCreateOptions` with `progressInterval` | It would change the normative surface and the `create()` behavior relative to Chrome; the extension does not need that. |
+| Only the `downloadprogress` event, without methods | It is what exists today: it gives neither a snapshot nor regular sampling, and it does not solve the owner's request. |
+| `availability()` in a loop to infer progress | Each query may redo the model choice and read the catalog; there is no percentage, and the loop generates network and work without need. |
+| `ReadableStream` of snapshots | More power than the page needs, with the cost of cancellation and *backpressure*; a stop function solves it. |
+| `navigator.storage.estimate()` | It talks about the origin's entire storage, not the model, and the browser may round it; it gives no download progress. |
+| Return Chrome's `monitor` ready-made | It only covers the `create()` path, not the snapshot, and it does not work with the native API. |
 
-## 8. Consequências
+## 8. Consequences
 
-- **Versão.** Só acrescenta exportações; é uma mudança *minor* pela regra do SemVer antes da 1.0, na `v0.3.0` (`R-12`), com nota no CHANGELOG.
-- **`R-04`** implementa as três funções, os tipos e os testes (unidade e navegador).
-- **`R-06`** consome `watchDownloadProgress` para as animações: porcentagem, bytes, `bytesPerSecond` e `remainingMs`; `prefers-reduced-motion` e `aria-live` ficam na camada de UI.
-- **`R-07`** pode mostrar o estado do modelo no *playground* sem inventar API.
-- **`B-08`** (API v1 candidata) parte destas três extensões como as únicas fora da Decisions API, além das que vierem a ser aceitas.
-- **Conformidade.** As extensões não entram na suíte de conformidade do Chrome; entram os testes da biblioteca, porque são nossas.
+- **Version.** It only adds exports; it is a *minor* change under the SemVer rule before 1.0, in `v0.3.0` (`R-12`), with a note in the CHANGELOG.
+- **`R-04`** implements the three functions, the types and the tests (unit and browser).
+- **`R-06`** consumes `watchDownloadProgress` for the animations: percentage, bytes, `bytesPerSecond` and `remainingMs`; `prefers-reduced-motion` and `aria-live` stay in the UI layer.
+- **`R-07`** can show the model state in the *playground* without inventing API.
+- **`B-08`** (candidate API v1) starts from these three extensions as the only ones outside the Decisions API, besides those that come to be accepted.
+- **Conformance.** The extensions do not enter Chrome's conformance suite; the library tests do, because they are ours.
 
-## 9. Perguntas em aberto
+## 9. Open questions
 
-- Se o Chrome expuser bytes no `downloadprogress` (o explainer não fixa `total` = 1), `bytes` deixa de ser `null` no caminho nativo, e esta RFC não muda: o campo já existe para receber os números.
-- Se surgir um modelo por faixa de aparelho (hoje não há, [ADR 0015](../adr/0015-sem-modelos-pequenos.md)), o retrato passa a ser por id de modelo; a estrutura já é.
+- If Chrome exposes bytes in `downloadprogress` (the explainer does not fix `total` = 1), `bytes` stops being `null` on the native path, and this RFC does not change: the field already exists to receive the numbers.
+- If a model per device band appears (today there is none, [ADR 0015](../adr/0015-sem-modelos-pequenos.md)), the snapshot becomes per model id; the structure already is.

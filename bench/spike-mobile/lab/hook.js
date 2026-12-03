@@ -483,7 +483,7 @@
     };
   }
   function ledgerText(s = summary()) {
-    return `gpu ${s.gpu.liveMiB} MiB vivos (pico ${s.gpu.peakMiB}; ${s.gpu.buffers} buffers, ${s.gpu.destroyed} destruídos; ${s.gpu.devices} dispositivo(s)${s.gpu.lost ? `, ${s.gpu.lost} perdido(s)` : ""}) · wasm ${s.wasm.live} memória(s), ${s.wasm.liveMiB} MiB (${s.wasm.created} criadas, ${s.wasm.failed} falhas)`;
+    return `gpu ${s.gpu.liveMiB} MiB live (peak ${s.gpu.peakMiB}; ${s.gpu.buffers} buffers, ${s.gpu.destroyed} destroyed; ${s.gpu.devices} device(s)${s.gpu.lost ? `, ${s.gpu.lost} lost` : ""}) · wasm ${s.wasm.live} memory(ies), ${s.wasm.liveMiB} MiB (${s.wasm.created} created, ${s.wasm.failed} failed)`;
   }
   // Logged periodically (when it changed) and when the page goes away.
   let lastLogged = "";

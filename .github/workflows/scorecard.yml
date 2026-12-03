@@ -1,25 +1,25 @@
 # =============================================================================
 # OpenSSF Scorecard — som-webcore (frederico-kluser/som-webcore)
 #
-# NOTA (para o agente): fixe as actions por SHA com `bash scripts/oss-pin-actions.sh`
-# antes do primeiro push (owner/repo@<PIN_SHA> # vX.Y.Z).
+# NOTE (for the agent): pin the actions by SHA with `bash scripts/oss-pin-actions.sh`
+# before the first push (owner/repo@<PIN_SHA> # vX.Y.Z).
 #
-# Análise contínua da cadeia de fornecimento; resultados publicados em
-# https://securityscorecards.dev (publish_results: true) e carregados como
-# artefato SARIF para revisão.
+# Continuous supply-chain analysis; results published at
+# https://securityscorecards.dev (publish_results: true) and uploaded as a SARIF
+# artifact for review.
 # =============================================================================
 
 name: OpenSSF Scorecard
 
 on:
-  branch_protection_rule:   # re-avaliar quando os rulesets mudarem
+  branch_protection_rule:   # re-evaluate when the rulesets change
   schedule:
-    - cron: "30 5 * * 1"    # semanalmente, segunda-feira às 05:30 UTC
+    - cron: "30 5 * * 1"    # weekly, Monday at 05:30 UTC
   push:
     branches:
       - "main"
 
-# Privilégio mínimo global; cada job declara a elevação pontual de que precisa.
+# Global least privilege; each job declares the specific elevation it needs.
 permissions: read-all
 
 concurrency:
@@ -32,8 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      security-events: write  # gravar SARIF em code scanning
-      id-token: write         # OIDC para publicar resultados assinados
+      security-events: write  # write SARIF to code scanning
+      id-token: write         # OIDC to publish signed results
       contents: read
       actions: read
     steps:

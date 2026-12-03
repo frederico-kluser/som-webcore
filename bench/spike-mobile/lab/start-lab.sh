@@ -43,11 +43,11 @@ while [ $# -gt 0 ]; do
     --porta) PORT="$2"; shift 2 ;;
     --novo-token) NEW_TOKEN=1; shift ;;
     --sem-token) NO_TOKEN_OUTPUT=1; shift ;;
-    *) echo "Erro: opção desconhecida $1 — Solução: use --label, --perfil, --modo, --porta, --novo-token ou --sem-token" >&2; exit 2 ;;
+    *) echo "Error: unknown option $1 — Fix: use --label, --perfil, --modo, --porta, --novo-token or --sem-token" >&2; exit 2 ;;
   esac
 done
-case "$PROFILE" in rapido|completo|onnx|extra|memoria|harness) ;; *) echo "Erro: perfil $PROFILE — Solução: rapido, completo, onnx, extra, memoria ou harness" >&2; exit 2 ;; esac
-case "$MODE" in local|local-http|tunel) ;; *) echo "Erro: modo $MODE — Solução: local, local-http ou tunel" >&2; exit 2 ;; esac
+case "$PROFILE" in rapido|completo|onnx|extra|memoria|harness) ;; *) echo "Error: profile $PROFILE — Fix: rapido, completo, onnx, extra, memoria or harness" >&2; exit 2 ;; esac
+case "$MODE" in local|local-http|tunel) ;; *) echo "Error: mode $MODE — Fix: local, local-http or tunel" >&2; exit 2 ;; esac
 LABEL="$(echo "$LABEL" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9-' '-' | sed 's/-*$//')"
 SESSION="$(date +%F)-$LABEL-$(date +%H%M)"
 CA_PORT=$((PORT + 1))
@@ -66,7 +66,7 @@ RUN="$RUN_BASE/$SESSION"
 mkdir -p "$RUN" "${TMPDIR:-/tmp}" "$ROOT/bench/results"
 for p in "$PORT" "$CA_PORT"; do
   if lsof -nP -iTCP:"$p" -sTCP:LISTEN >/dev/null 2>&1; then
-    echo "Erro: a porta $p está ocupada — Solução: pare a sessão anterior (stop-lab.sh) ou use --porta" >&2; exit 1
+    echo "Error: port $p is busy — Fix: stop the previous session (stop-lab.sh) or use --porta" >&2; exit 1
   fi
 done
 # The lab's token, kept across sessions next to the CA (never in the repository).
@@ -120,14 +120,14 @@ SOM_LAB_TOKEN="$TOKEN" SOM_LAB_SESSION="$SESSION" nohup node "$SPIKE/serve.mjs" 
   > "$RUN/serve.log" 2>&1 < /dev/null &
 echo $! > "$RUN/serve.pid"
 for _ in $(seq 1 120); do grep -q "ready on" "$RUN/serve.log" 2>/dev/null && break; sleep 1; done
-grep -q "ready on" "$RUN/serve.log" || { echo "Erro: o servidor não subiu — Solução: veja $RUN/serve.log" >&2; exit 1; }
+grep -q "ready on" "$RUN/serve.log" || { echo "Error: the server did not start — Fix: see $RUN/serve.log" >&2; exit 1; }
 
 CA_URL=""
 case "$MODE" in
   local) BASE="https://$LAN_IP:$PORT"; CA_URL="http://$LAN_IP:$CA_PORT/ca.crt" ;;
   local-http) BASE="http://$LAN_IP:$PORT" ;;
   tunel)
-    command -v cloudflared >/dev/null || { echo "Erro: cloudflared não encontrado — Solução: use --modo local" >&2; exit 3; }
+    command -v cloudflared >/dev/null || { echo "Error: cloudflared not found — Fix: use --modo local" >&2; exit 3; }
     nohup cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$PORT" > "$RUN/tunnel.log" 2>&1 < /dev/null &
     echo $! > "$RUN/tunnel.pid"
     BASE=""
@@ -135,7 +135,7 @@ case "$MODE" in
       BASE="$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$RUN/tunnel.log" | head -1 || true)"
       [ -n "$BASE" ] && break; sleep 1
     done
-    [ -n "$BASE" ] || { echo "Erro: o túnel não deu endereço — Solução: veja $RUN/tunnel.log, ou use --modo local" >&2; exit 1; }
+    [ -n "$BASE" ] || { echo "Error: the tunnel did not give an address — Fix: see $RUN/tunnel.log, or use --modo local" >&2; exit 1; }
     for _ in $(seq 1 90); do
       [ "$(curl -s -o /dev/null -m 5 -w '%{http_code}' "$BASE/lab/hook.js" || true)" = 404 ] && break; sleep 2
     done ;;
@@ -160,22 +160,22 @@ if command -v idevice_id >/dev/null 2>&1 && command -v idevicesyslog >/dev/null 
     nohup bash -c 'idevicesyslog -u "$1" 2>&1 | grep --line-buffered -i -E "memorystatus|jetsam|WebContent|com\.apple\.WebKit|WebKit|GPU"' _ "$UDID" \
       > "$RUN/device-syslog.log" 2>/dev/null < /dev/null &
     echo $! > "$RUN/syslog.pid"
-    echo "Logs do aparelho por cabo: idevicesyslog ligado ($RUN/device-syslog.log; só memorystatus, jetsam, WebContent, GPU e WebKit)"
+    echo "Device logs over cable: idevicesyslog started ($RUN/device-syslog.log; only memorystatus, jetsam, WebContent, GPU and WebKit)"
   else
-    echo "Logs do aparelho por cabo: libimobiledevice presente, mas nenhum aparelho conectado e confiável (idevice_id -l vazio); seguindo sem eles"
+    echo "Device logs over cable: libimobiledevice is present, but no connected, trusted device (idevice_id -l empty); continuing without them"
   fi
 else
-  echo "Logs do aparelho por cabo: libimobiledevice não está instalada neste Mac (idevice_id); seguindo sem eles"
+  echo "Device logs over cable: libimobiledevice is not installed on this Mac (idevice_id); continuing without them"
 fi
 
 echo "SESSION=$SESSION"
 [ "$NO_TOKEN_OUTPUT" = 1 ] || echo "URL=$URL"
 echo "FIXED_URL=$BASE/lab/lab.html"
-echo "Aparelho que já entrou uma vez (o cookie dura 180 dias): abra $BASE/lab/lab.html; o QR é só para a primeira vez."
+echo "Device that has already entered once (the cookie lasts 180 days): open $BASE/lab/lab.html; the QR is only for the first time."
 if [ "$PROFILE" = memoria ]; then
-  echo "AVISO (perfil memoria): as páginas enchem a memória até o Safari derrubar a aba, DE PROPÓSITO. Avise o dono antes:"
-  echo "  feche o Safari no seletor de apps antes de começar; use um perfil do Safari só do laboratório, nunca o do dia a dia;"
-  echo "  iPhone na tomada; se aparecer 'ocorreu um problema repetidamente', tocar em Recarregar; até 1,5 GB de OPFS, apagados no fim."
+  echo "WARNING (profile memoria): the pages fill memory until Safari kills the tab, ON PURPOSE. Warn the owner first:"
+  echo "  close Safari in the app switcher before starting; use a Safari profile for the lab only, never the everyday one;"
+  echo "  iPhone plugged in; if 'a problem repeatedly occurred' appears, tap Reload; up to 1.5 GB of OPFS, erased at the end."
 fi
 if command -v qrencode >/dev/null; then
   qrencode -o "$RUN/qr.png" -s 10 -m 3 "$URL"
@@ -184,13 +184,13 @@ if command -v qrencode >/dev/null; then
     qrencode -o "$RUN/qr-ca.png" -s 10 -m 3 "$CA_URL"
     echo "CA_URL=$CA_URL"
     echo "CA_QR_PNG=$RUN/qr-ca.png"
-    echo "1) uma vez só — certificado da CA local (no iPhone: permitir o download; Ajustes > Perfil baixado > Instalar;"
-    echo "   Ajustes > Geral > Sobre > Ajustes de Confiança de Certificados > ligar 'som-webcore device lab CA'):"
+    echo "1) once only — the local CA certificate (on the iPhone: allow the download; Settings > Downloaded Profile > Install;"
+    echo "   Settings > General > About > Certificate Trust Settings > turn on 'som-webcore device lab CA'):"
     qrencode -t UTF8 -m 2 "$CA_URL"
-    echo "2) o laboratório:"
+    echo "2) the lab:"
   fi
-  if [ "$NO_TOKEN_OUTPUT" = 1 ]; then echo "(QR do laboratório só no arquivo QR_PNG: --sem-token)"; else qrencode -t UTF8 -m 2 "$URL"; fi
+  if [ "$NO_TOKEN_OUTPUT" = 1 ]; then echo "(lab QR only in the QR_PNG file: --sem-token)"; else qrencode -t UTF8 -m 2 "$URL"; fi
 else
-  echo "(qrencode não encontrado: abra as URLs acima no aparelho)"
+  echo "(qrencode not found: open the URLs above on the device)"
 fi
-echo "Acompanhe: tail -f $RUN/serve.log | grep '\[lab\]'   ·   Pare: bash bench/spike-mobile/lab/stop-lab.sh $SESSION"
+echo "Follow: tail -f $RUN/serve.log | grep '\[lab\]'   ·   Stop: bash bench/spike-mobile/lab/stop-lab.sh $SESSION"

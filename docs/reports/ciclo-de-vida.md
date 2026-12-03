@@ -1,30 +1,30 @@
-# O ciclo de vida no worker (`A-01`)
+# The lifecycle in the worker (`A-01`)
 
-Atividade `A-01` do [roadmap](../../ROADMAP.md#m2): fila, cancelamento por `signal`, `destroy()` e liberação por ociosidade, como no Chrome, com o motor no worker. Medido em 2026-12-01 nesta máquina ([ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md)). Rótulos como na [metodologia](../METHODOLOGY.md#rotulos).
+Activity `A-01` of the [roadmap](../../ROADMAP.md#m2): queue, cancellation by `signal`, `destroy()`, and idle unload, as in Chrome, with the engine in the worker. Measured on 2026-12-01 on this machine ([ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md)). Labels as in the [methodology](../METHODOLOGY.md#rotulos).
 
-## 1. O que já existia e o que mudou
+## 1. What already existed and what changed
 
-A K-05 entregou o ciclo de vida da RFC-0001 (§3) em `packages/core/src/decision-model.js`: um modelo por página e faixa, compartilhado pelas sessões; uma fila por modelo; `destroy()` que libera a sessão e, com a última, o modelo; a descarga por ociosidade (`idleUnloadMs`) e no `pagehide`; o modelo volta do armazenamento local na decisão seguinte. A `A-01` não mudou esse código: provou os critérios que faltavam e acrescentou ao harness instantâneos de memória a cada N decisões (`snapshotEvery`).
+K-05 delivered the RFC-0001 lifecycle (§3) in `packages/core/src/decision-model.js`: one model per page and band, shared by the sessions; one queue per model; `destroy()` that releases the session and, with the last one, the model; idle unload (`idleUnloadMs`) and unload on `pagehide`; the model comes back from local storage on the next decision. `A-01` did not change that code: it proved the missing criteria and added memory snapshots every N decisions to the harness (`snapshotEvery`).
 
-O `AbortSignal` não atravessa para o worker; o cancelamento é decidido na página: uma decisão cancelada enquanto espera na fila nunca chega ao modelo, e uma cancelada enquanto roda é rejeitada com `AbortError` assim que volta — o trabalho de GPU em curso (milissegundos) termina e o resultado é descartado.
+The `AbortSignal` does not cross into the worker; cancellation is decided on the page: a decision cancelled while waiting in the queue never reaches the model, and one cancelled while running is rejected with `AbortError` as soon as it returns — the GPU work in progress (milliseconds) finishes and the result is discarded.
 
-## 2. Os critérios
+## 2. The criteria
 
-| Critério | Resultado | Evidência |
+| Criterion | Result | Evidence |
 |---|---|---|
-| 10.000 decisões sem crescimento de memória (heap JS e bytes de GPU) | **cumpre** | Chrome Canary 160, Intel UHD: bytes de GPU do motor **33.644.688** constantes da decisão 1.000 à 10.000, 26 buffers e 128 bind groups o tempo todo; heap JS oscilando entre 1,9 e 3,2 MiB sem tendência ([`…-chrome-canary-10000-decisoes`](../../bench/results/2026-12-01-a01-chrome-canary-10000-decisoes.json)). No Chromium do emulador Android: os mesmos bytes, buffers e bind groups; heap entre 2,2 e 3,8 MiB, terminando em 2,3 ([`…-emulador-chromium160-10000-decisoes`](../../bench/results/2026-12-01-a01-emulador-chromium160-10000-decisoes.json)). No Node, com coleta forçada, o heap da biblioteca cresceu menos de 1 MiB em 10.000 decisões (`lifecycle.test.js`) **[MEDIDO]** |
-| cancelar libera os recursos | **cumpre** | testes em `packages/core/test/lifecycle.test.js`: cancelada na fila, nunca roda; cancelada rodando, rejeita e o modelo segue usável; no fim, descargas = cargas e nada em voo **[MEDIDO]** |
-| nenhuma tarefa longa (> 50 ms) na thread principal atribuível à biblioteca | **cumpre** | 0 tarefas longas nas 10.000 decisões, nos dois ambientes (`PerformanceObserver("longtask")`) **[MEDIDO]** |
-| nenhum nome fora da Decisions API na superfície | **cumpre** | `conformance.test.js`: o objeto da interface e o protótipo iguais aos do Chrome; o diagnóstico fica no backend, fora do `DecisionModel` **[MEDIDO]** |
+| 10,000 decisions without memory growth (JS heap and GPU bytes) | **meets** | Chrome Canary 160, Intel UHD: engine GPU bytes **33,644,688** constant from decision 1,000 to 10,000, 26 buffers and 128 bind groups the whole time; JS heap oscillating between 1.9 and 3.2 MiB with no trend ([`…-chrome-canary-10000-decisoes`](../../bench/results/2026-12-01-a01-chrome-canary-10000-decisoes.json)). On the Android emulator's Chromium: the same bytes, buffers, and bind groups; heap between 2.2 and 3.8 MiB, ending at 2.3 ([`…-emulador-chromium160-10000-decisoes`](../../bench/results/2026-12-01-a01-emulador-chromium160-10000-decisoes.json)). On Node, with forced collection, the library heap grew by less than 1 MiB over 10,000 decisions (`lifecycle.test.js`) **[MEASURED]** |
+| cancelling releases the resources | **meets** | tests in `packages/core/test/lifecycle.test.js`: cancelled in the queue, never runs; cancelled while running, rejects and the model remains usable; at the end, unloads = loads and nothing in flight **[MEASURED]** |
+| no long task (> 50 ms) on the main thread attributable to the library | **meets** | 0 long tasks across the 10,000 decisions, in both environments (`PerformanceObserver("longtask")`) **[MEASURED]** |
+| no name outside the Decisions API on the surface | **meets** | `conformance.test.js`: the interface object and the prototype equal to Chrome's; the diagnostics stay in the backend, outside the `DecisionModel` **[MEASURED]** |
 
-A latência não derivou: no Canary, p50 de 15,0 a 15,1 ms e p95 de 58,1 a 58,6 ms em cada bloco de 2.000 decisões **[MEDIDO]**.
+Latency did not drift: on Canary, p50 from 15.0 to 15.1 ms and p95 from 58.1 to 58.6 ms in each block of 2,000 decisions **[MEASURED]**.
 
-## 3. O que se viu e não é da biblioteca
+## 3. What was seen and is not the library
 
-- **Um frame de 664 ms** entre 41.494 no Canary (p99 de 4,4 ms), sem tarefa longa na página: um soluço do compositor ou do sistema, não do JavaScript da página **[HIPÓTESE]**.
-- **O PSS do Chromium no emulador** subiu de 385 para 434 MiB nos primeiros minutos e ficou em 432 a 434 MiB nos últimos 40 s das decisões; o heap, os buffers e os bytes de GPU da biblioteca ficaram constantes. É memória dos processos do navegador (caches de GPU e de código, por exemplo) **[HIPÓTESE]**; a `A-04` e a `A-05` acompanham em aparelhos de verdade.
+- **A 664 ms frame** between 41,494 on Canary (p99 of 4.4 ms), with no long task on the page: a hiccup of the compositor or the system, not of the page's JavaScript **[HYPOTHESIS]**.
+- **Chromium's PSS on the emulator** rose from 385 to 434 MiB in the first minutes and stayed at 432 to 434 MiB in the last 40 s of decisions; the library's heap, buffers, and GPU bytes stayed constant. It is memory of the browser processes (GPU and code caches, for example) **[HYPOTHESIS]**; `A-04` and `A-05` follow up on real devices.
 
-## 4. O que fica para depois
+## 4. What is left for later
 
-- `device.lost` e falta de memória durante a sessão: `A-04`.
-- O armazenamento de produção (OPFS, retomada, quota): `A-02`.
+- `device.lost` and out of memory during the session: `A-04`.
+- Production storage (OPFS, resume, quota): `A-02`.

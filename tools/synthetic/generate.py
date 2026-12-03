@@ -1,31 +1,31 @@
 #!/usr/bin/env python3
-"""O Laya sintético de teste (atividade R-01): um checkpoint Laya minúsculo e determinístico.
+"""The test synthetic Laya (activity R-01): a tiny, deterministic Laya checkpoint.
 
-    .venv/Scripts/python.exe -I tools/synthetic/generate.py                    # escreve no cache de modelos
-    .venv/Scripts/python.exe -I tools/synthetic/generate.py --out DIR          # escreve em DIR
-    .venv/Scripts/python.exe -I tools/synthetic/generate.py --check           # confere os hashes de expected.json
-    .venv/Scripts/python.exe -I tools/synthetic/generate.py --update-expected # regrava expected.json (num PR, com o motivo)
+    .venv/Scripts/python.exe -I tools/synthetic/generate.py                    # writes to the model cache
+    .venv/Scripts/python.exe -I tools/synthetic/generate.py --out DIR          # writes to DIR
+    .venv/Scripts/python.exe -I tools/synthetic/generate.py --check           # checks the hashes in expected.json
+    .venv/Scripts/python.exe -I tools/synthetic/generate.py --update-expected # rewrites expected.json (in a PR, with the reason)
 
-Por que existe: desde a ADR 0015 o produto tem um modelo só, o Laya multilíngue; a CI não pode baixar os
-644 MB dele para cada PR. Este gerador produz um checkpoint **de teste** com a mesma arquitetura — o
-encoder mmBERT (ModernBERT), a cabeça de decisão tipada do Laya (embeddings por tipo de pergunta, duas
-camadas de transformer, scorer LayerNorm → Linear → GELU → Linear) e o mesmo formato de pesos v1 do
-motor (tools/convert/convert.py) — e pesos aleatórios de semente fixa. Ele nunca entra no catálogo de
-produto: é o modelo dos testes do motor e da biblioteca na CI.
+Why it exists: since ADR 0015 the product has a single model, the multilingual Laya; CI cannot download its
+644 MB for every PR. This generator produces a **test** checkpoint with the same architecture — the
+mmBERT encoder (ModernBERT), Laya's typed decision head (embeddings per question type, two
+transformer layers, scorer LayerNorm → Linear → GELU → Linear) and the same weights format v1 of the
+engine (tools/convert/convert.py) — and random weights of a fixed seed. It never enters the product
+catalog: it is the model of the engine's and the library's tests in CI.
 
-Arquivos escritos (nomes e caminhos do checkpoint publicado, para o motor e a biblioteca o lerem sem
-código especial):
+Files written (names and paths of the published checkpoint, so the engine and the library read them without
+special code):
 
-    config.json                     o encoder, como em multilingual/encoder/config.json
-    rl_agent_config.json            as temperaturas por tipo de pergunta (a segunda camada de leitura)
-    tokenizer/tokenizer.json        o tokenizador reduzido (WordPiece, o vocabulário de vocabulary.txt)
-    tokenizer/tokenizer_config.json o cartão do tokenizador
-    model.safetensors               os pesos no formato v1 (som-weights): matrizes em F16, vetores em F32
-    model.manifest.json             o manifesto de blocos (4 MiB) com o SHA-256 de cada bloco
+    config.json                     the encoder, as in multilingual/encoder/config.json
+    rl_agent_config.json            the temperatures per question type (the second reading layer)
+    tokenizer/tokenizer.json        the reduced tokenizer (WordPiece, the vocabulary of vocabulary.txt)
+    tokenizer/tokenizer_config.json the tokenizer card
+    model.safetensors               the weights in format v1 (som-weights): matrices in F16, vectors in F32
+    model.manifest.json             the block manifest (4 MiB) with the SHA-256 of every block
 
-`--check` compara o que o gerador escreve com tools/synthetic/expected.json (tamanho e SHA-256 de cada
-arquivo): a mesma semente tem de dar os mesmos bytes, em qualquer máquina. Os pesos ficam fora do git;
-o gerador, o vocabulário e o expected.json ficam dentro.
+`--check` compares what the generator writes with tools/synthetic/expected.json (size and SHA-256 of every
+file): the same seed must give the same bytes, on any machine. The weights stay out of git;
+the generator, the vocabulary and expected.json stay in.
 """
 
 from __future__ import annotations
@@ -110,21 +110,21 @@ def config(vocab: dict[str, int]) -> dict:
         "cls_token_id": vocab["[CLS]"],
         "sep_token_id": vocab["[SEP]"],
         "mask_token_id": vocab["[MASK]"],
-        "_comment": "Laya sintético de teste (atividade R-01, ADR 0015): a arquitetura do Laya multilíngue com pesos aleatórios de semente fixa. Nunca entra no catálogo de produto.",
+        "_comment": "Test synthetic Laya (activity R-01, ADR 0015): the multilingual Laya architecture with random weights of a fixed seed. It never enters the product catalog.",
     }
 
 
 def agent_config() -> dict:
     return {
-        "encoder": "jhu-clsp/mmBERT-base (camada de decisão reduzida)",
+        "encoder": "jhu-clsp/mmBERT-base (reduced decision head)",
         "temperature": TEMPERATURE,
         "temperature_by_options": {},
-        "_comment": "Laya sintético de teste (R-01): só as temperaturas por tipo de pergunta são lidas.",
+        "_comment": "Test synthetic Laya (R-01): only the temperatures per question type are read.",
     }
 
 
 def tokenizer_files(vocab: dict[str, int]) -> tuple[bytes, bytes]:
-    """tokenizer.json (WordPiece, minúsculas, como o BertTokenizer) e tokenizer_config.json."""
+    """tokenizer.json (WordPiece, lowercase, like the BertTokenizer) and tokenizer_config.json."""
     from tokenizers import Tokenizer, decoders, models, normalizers, pre_tokenizers
 
     tk = Tokenizer(models.WordPiece(vocab=dict(vocab), unk_token="[UNK]", max_input_chars_per_word=100))
@@ -134,7 +134,7 @@ def tokenizer_files(vocab: dict[str, int]) -> tuple[bytes, bytes]:
     tk.add_special_tokens(SPECIALS)
     text = tk.to_str()
     tokenizer = json.loads(text)
-    # A serialização do tokenizers não fixa a ordem das chaves; reescrevemos com separadores estáveis.
+    # The tokenizers serialization does not fix the key order; we rewrite it with stable separators.
     data = json.dumps(tokenizer, ensure_ascii=False, indent=1, sort_keys=True, allow_nan=False) + "\n"
     config = {
         "model_max_length": MAX_TOKENS,
@@ -202,12 +202,12 @@ def tensors(vocab: dict[str, int], seed: int) -> dict:
     out["temperature"] = np.array(TEMPERATURE, dtype=np.float32)
     for name, value in out.items():
         if value.nbytes % 4:
-            raise OracleError(f"{name}: {value.nbytes} B, não múltiplo de 4", "o motor escreve na GPU em palavras de 4 bytes")
+            raise OracleError(f"{name}: {value.nbytes} B, not a multiple of 4", "the engine writes to the GPU in 4-byte words")
     return out
 
 
 def weights(tensors: dict, seed: int) -> tuple[bytes, dict]:
-    """O arquivo do formato v1 e o manifesto de blocos, como tools/convert/convert.py os escreve."""
+    """The format v1 file and the block manifest, as tools/convert/convert.py writes them."""
     metadata = {
         "format": FORMAT,
         "formatVersion": str(FORMAT_VERSION),
@@ -257,10 +257,10 @@ def default_out() -> Path:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, help="pasta de saída (padrão: o cache de modelos, em synthetic/)")
-    parser.add_argument("--seed", type=int, default=SEED, help="semente dos pesos (padrão: %(default)s)")
-    parser.add_argument("--check", action="store_true", help="compara com tools/synthetic/expected.json")
-    parser.add_argument("--update-expected", action="store_true", help="regrava tools/synthetic/expected.json")
+    parser.add_argument("--out", type=Path, help="output folder (default: the model cache, under synthetic/)")
+    parser.add_argument("--seed", type=int, default=SEED, help="weights seed (default: %(default)s)")
+    parser.add_argument("--check", action="store_true", help="compares with tools/synthetic/expected.json")
+    parser.add_argument("--update-expected", action="store_true", help="rewrites tools/synthetic/expected.json")
     args = parser.parse_args(argv)
     try:
         files = build(args.seed)
@@ -278,24 +278,24 @@ def main(argv: list[str]) -> int:
     }
     if args.check:
         if not EXPECTED.exists():
-            print(f"Erro: {EXPECTED} não existe — Solução: rode --update-expected uma vez e commite o arquivo", file=sys.stderr)
+            print(f"Error: {EXPECTED} does not exist — Fix: run --update-expected once and commit the file", file=sys.stderr)
             return 1
         want = json.loads(EXPECTED.read_text(encoding="utf-8"))
         if want != expected:
-            print(f"Erro: o modelo sintético gerado difere de {EXPECTED.name} — Solução: confira a mudança e rode --update-expected, com o motivo no PR", file=sys.stderr)
+            print(f"Error: the generated synthetic model differs from {EXPECTED.name} — Fix: check the change and run --update-expected, with the reason in the PR", file=sys.stderr)
             return 1
-        print(f"OK: {len(files)} arquivos idênticos aos de {EXPECTED.name} (semente {args.seed})")
+        print(f"OK: {len(files)} files identical to those of {EXPECTED.name} (seed {args.seed})")
         return 0
     if args.update_expected:
         EXPECTED.write_text(json.dumps(expected, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-        print(f"escrito {EXPECTED}")
+        print(f"wrote {EXPECTED}")
     target = args.out or default_out()
     for name, data in files.items():
         path = target / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     total = sum(len(data) for data in files.values())
-    print(f"{MODEL_ID}: {len(files)} arquivos, {total:,} B → {target}")
+    print(f"{MODEL_ID}: {len(files)} files, {total:,} B → {target}")
     return 0
 
 

@@ -1,48 +1,48 @@
-# Relatório alpha (`A-10`) — `v0.3.0`
+# Alpha report (`A-10`) — `v0.3.0`
 
-Atividade `A-10` do [roadmap](../../ROADMAP.md): o que a `v0.3.0` faz em cada combinação de aparelho e navegador, com os dados brutos, e o que ainda quebra. Medido em 2026-12-01 e 2026-12-02, nesta máquina e no Mac mini. Rótulos como na [metodologia](../METHODOLOGY.md#rotulos).
+Activity `A-10` of the [roadmap](../../ROADMAP.md): what `v0.3.0` does in each combination of device and browser, with the raw data, and what still breaks. Measured on 2026-12-01 and 2026-12-02, on this machine and on the Mac mini. Labels as in the [methodology](../METHODOLOGY.md#rotulos).
 
-## 1. A matriz
+## 1. The matrix
 
-Seis combinações, todas com o **Laya multilíngue** (`laya-multilingual`, revisão `44240c3`, F16, 643.835.514 B) e a biblioteca (`tier laya-multilingual/original`, `preference: "capability"`):
+Six combinations, all with the **multilingual Laya** (`laya-multilingual`, revision `44240c3`, F16, 643,835,514 B) and the library (`tier laya-multilingual/original`, `preference: "capability"`):
 
-| # | Aparelho / navegador | Compilador / GPU | Paridade (Δp, top-1) | `decide()` quente p50 / p95 | GPU viva | Resultado bruto |
+| # | Device / browser | Compiler / GPU | Parity (Δp, top-1) | Warm `decide()` p50 / p95 | Live GPU | Raw result |
 |---|---|---|---|---|---|---|
-| 1 | Acer, Chrome estável 158 (Windows) | Tint / D3D12, RTX 4070 | 1,73e-5, 156/156 | 38 / 67 ms | 269,5 MB | [`…-chrome-stable-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-chrome-stable-r1.json) |
-| 2 | Acer, Edge estável 158 (Windows) | Tint / D3D12, Intel UHD | 1,10e-5, 156/156 | 275 / 1,13 s | 269,5 MB | [`…-edge-stable-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-edge-stable-r1.json) |
-| 3 | Acer, Chrome Canary 160 (Windows) | Tint / D3D12, Intel UHD | 1,10e-5, 156/156 | 293 / 1,21 s | 269,5 MB | [`…-chrome-canary-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-chrome-canary-r1.json) |
-| 4 | Acer, Firefox 160 (Windows) | Naga / GPU escolhida pelo Firefox | 1,24e-5, 156/156 | 402 / 1,41 s | 269,5 MB | [`…-firefox-160-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-firefox-160-r1.json) |
-| 5 | Acer, Chromium 160 no **emulador Android** | Tint / Vulkan, RTX 4070 do computador | 1,24e-5, 156/156 | 27,6 / 62,2 ms | 269,5 MB | [`…-emulador-chromium160-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-emulador-chromium160-r1.json) |
-| 6 | **Mac mini M1, Safari 27.2** (macOS 27.2) | WebKit / Metal, Apple M1 | **7,22e-6, 156/156** | **198 / 757 ms** | 269,5 MB | [`…-safari-27.2-r1`](../../bench/results/2026-12-02-r09-laya-multilingue-safari-27.2-r1.json) |
+| 1 | Acer, Chrome stable 158 (Windows) | Tint / D3D12, RTX 4070 | 1.73e-5, 156/156 | 38 / 67 ms | 269.5 MB | [`…-chrome-stable-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-chrome-stable-r1.json) |
+| 2 | Acer, Edge stable 158 (Windows) | Tint / D3D12, Intel UHD | 1.10e-5, 156/156 | 275 / 1.13 s | 269.5 MB | [`…-edge-stable-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-edge-stable-r1.json) |
+| 3 | Acer, Chrome Canary 160 (Windows) | Tint / D3D12, Intel UHD | 1.10e-5, 156/156 | 293 / 1.21 s | 269.5 MB | [`…-chrome-canary-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-chrome-canary-r1.json) |
+| 4 | Acer, Firefox 160 (Windows) | Naga / GPU chosen by Firefox | 1.24e-5, 156/156 | 402 / 1.41 s | 269.5 MB | [`…-firefox-160-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-firefox-160-r1.json) |
+| 5 | Acer, Chromium 160 on the **Android emulator** | Tint / Vulkan, the computer's RTX 4070 | 1.24e-5, 156/156 | 27.6 / 62.2 ms | 269.5 MB | [`…-emulador-chromium160-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-emulador-chromium160-r1.json) |
+| 6 | **Mac mini M1, Safari 27.2** (macOS 27.2) | WebKit / Metal, Apple M1 | **7.22e-6, 156/156** | **198 / 757 ms** | 269.5 MB | [`…-safari-27.2-r1`](../../bench/results/2026-12-02-r09-laya-multilingue-safari-27.2-r1.json) |
 
-Todos os Δp ficam dentro da tolerância de 1e-3 da metodologia, e o top-1 é 156/156 em todas as combinações; 153/153 quando se contam só as perguntas com margem ≥ 0,01 da referência. Os detalhes, as repetições e as GPUs estão na [matriz de compatibilidade](compat-matrix.md).
+All Δp values stay within the methodology's 1e-3 tolerance, and top-1 is 156/156 in every combination; 153/153 when counting only the questions with a reference margin ≥ 0.01. The details, the repetitions and the GPUs are in the [compatibility matrix](compat-matrix.md).
 
-## 2. Celulares reais
+## 2. Real phones
 
-- **iPhone do dono [MEDIDO]:** o Laya correu no Safari 26 do iPhone, em 2026-12-02: 678,21 MB servidos do cache local em ~4,5 min (10 requisições, sem retentativa) e a decisão no aparelho ([registo](iphone-real-2026-12-02.md)). A execução é a evidência funcional; **paridade, p50/p95, memória de pico e 20 sessões no iPhone não foram medidas**.
-- **Android físico:** **não haverá neste ciclo**, por decisão do dono em 2026-12-02 (só emulador). A lacuna fica registada; o `C-10` a assume no relatório de capacidade.
+- **The owner's iPhone [MEASURED]:** Laya ran on the iPhone's Safari 26, on 2026-12-02: 678.21 MB served from the local cache in ~4.5 min (10 requests, no retry) and the decision on the device ([record](iphone-real-2026-12-02.md)). The run is the functional evidence; **parity, p50/p95, peak memory and 20 sessions on the iPhone were not measured**.
+- **Physical Android:** **there will be none in this cycle**, by the owner's decision on 2026-12-02 (emulator only). The gap is recorded; `C-10` takes it on in the capacity report.
 
-## 3. Critérios do `G2`, um a um
+## 3. The `G2` criteria, one by one
 
-| Critério do G2 | Evidência | Estado |
+| G2 criterion | Evidence | Status |
 |---|---|---|
-| Paridade no Chromium (Windows, Android emulado e Android físico), WebKit (macOS e iOS reais) e Gecko | Chromium Windows/emulador, Gecko, WebKit macOS (Mac mini) medidos; iOS só funcional | **parcial** — iOS sem paridade/tempos; Android físico ausente por decisão |
-| Segunda visita em modo avião | `A-02` mediu o Canary, o emulador Android e o Firefox: `"available"` e 0 bytes de pesos na segunda visita | **parcial** — não medida no Safari/iOS nesta rodada |
-| `device.lost` forçado, sem novo download e com tempo medido | `A-04`: perda de GPU no Canary recuperada em 5,9 s (644 MB do OPFS, 150/150 decisões) e no emulador | **cumprido no Canário/emulador**; não repetido em cada combinação |
-| Pesos nunca materializados inteiros na memória do host | `A-02`: o OPFS passa um bloco de 4 MiB por vez; os testes unitários cobrem o contrato | **cumprido** |
-| Sem travas de memória: iPhone 20 sessões, `destroy()` devolve a GPU | 2 sessões por execução, sem falha; 20 sessões só no perfil emulado; `destroy()` coberto pelos testes | **parcial** — 20 sessões no iPhone real não medidas |
-| Pacote npm publicado | `R-13` adiado por decisão do dono em 2026-12-02 | **não cumprido, adiado** |
-| Progresso do download e demo local num celular real | O iPhone real correu a demo local com o progresso e o QR (`R-05`–`R-07`) | **cumprido** |
-| ≥ 6 combinações, modelo de ameaças, nenhum P0 | 6 combinações; [modelo de ameaças](../guides/security.md) publicado; nenhuma issue aberta (2026-12-02) | **cumprido** |
+| Parity on Chromium (Windows, emulated Android and physical Android), WebKit (real macOS and iOS) and Gecko | Chromium Windows/emulator, Gecko, WebKit macOS (Mac mini) measured; iOS functional only | **partial** — iOS without parity/timings; physical Android absent by decision |
+| Second visit in airplane mode | `A-02` measured Canary, the Android emulator and Firefox: `"available"` and 0 bytes of weights on the second visit | **partial** — not measured on Safari/iOS in this round |
+| `device.lost` forced, without a new download and with measured time | `A-04`: GPU loss on Canary recovered in 5.9 s (644 MB from OPFS, 150/150 decisions) and on the emulator | **met on Canary/emulator**; not repeated in every combination |
+| Weights never materialized whole in host memory | `A-02`: OPFS passes one 4 MiB block at a time; the unit tests cover the contract | **met** |
+| No memory locks: iPhone 20 sessions, `destroy()` returns the GPU | 2 sessions per run, no failure; 20 sessions only in the emulated profile; `destroy()` covered by the tests | **partial** — 20 sessions on the real iPhone not measured |
+| npm package published | `R-13` postponed by the owner's decision on 2026-12-02 | **not met, postponed** |
+| Download progress and local demo on a real phone | The real iPhone ran the local demo with the progress and the QR (`R-05`–`R-07`) | **met** |
+| ≥ 6 combinations, threat model, no P0 | 6 combinations; [threat model](../guides/security.md) published; no open issue (2026-12-02) | **met** |
 
-## 4. O que quebra
+## 4. What breaks
 
-- **Android físico fora da matriz:** por decisão do dono, o Android fica no emulador; o `C-10` regista a lacuna e não há previsão de aparelho físico.
-- **iOS sem paridade/tempos:** a execução funcional no iPhone não substitui uma medição; falta automação no iPhone para repetir a matriz.
-- **Safari automatizado:** as execuções do Safari usaram o modo de bancada `lab=no-gesture` (sem WebDriver autorizado no Mac mini); a URL fica gravada em cada resultado e o caminho de produção continua a exigir o gesto.
-- **npm adiado:** a biblioteca não está instalável por `npm install`; o `publish.yml` e os `package.json` ficam prontos.
-- **Nenhum bug P0/P1 aberto** no repositório em 2026-12-02 (`gh issue list --state open` vazio).
+- **Physical Android out of the matrix:** by the owner's decision, Android stays on the emulator; `C-10` records the gap and there is no forecast of a physical device.
+- **iOS without parity/timings:** the functional run on the iPhone does not replace a measurement; automation on the iPhone is missing to repeat the matrix.
+- **Automated Safari:** the Safari runs used the bench mode `lab=no-gesture` (no authorized WebDriver on the Mac mini); the URL is recorded in each result and the production path still requires the gesture.
+- **npm postponed:** the library is not installable via `npm install`; `publish.yml` and the `package.json` files are ready.
+- **No P0/P1 bug open** in the repository on 2026-12-02 (`gh issue list --state open` empty).
 
-## 5. Conclusão
+## 5. Conclusion
 
-O alpha tem evidência de paridade e de latência em seis combinações, com o Safari do macOS medido em hardware real (Mac mini M1) e o iPhone real validado de ponta a ponta. As lacunas — Android físico, paridade/tempos no iOS, 20 sessões no iPhone e npm — são conhecidas, por decisão do dono e por falta de automação, e estão registadas no [ADR 0017](../adr/0017-g2-seguir-com-ressalvas.md).
+The alpha has evidence of parity and latency in six combinations, with macOS Safari measured on real hardware (Mac mini M1) and the real iPhone validated end to end. The gaps — physical Android, parity/timings on iOS, 20 sessions on the iPhone and npm — are known, by the owner's decision and for lack of automation, and are recorded in [ADR 0017](../adr/0017-g2-seguir-com-ressalvas.md).

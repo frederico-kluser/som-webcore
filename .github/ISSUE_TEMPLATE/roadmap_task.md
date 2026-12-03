@@ -7,22 +7,22 @@ assignees: ''
 ---
 
 <!-- One issue per roadmap activity. Use the activity ID from ROADMAP.md in the title,
-     e.g. "[P-05] Tokenizador e empacotamento". Do not invent IDs: add the activity to
+     e.g. "[P-05] Tokenizer and packaging". Do not invent IDs: add the activity to
      the roadmap table first (and run `python3 scripts/roadmap.py render`). -->
 
 ## Activity
 
 - **ID:**
 - **Milestone:**
-- **Depends on:** <!-- every dependency must be `feito` before work starts -->
+- **Depends on:** <!-- every dependency must be `done` before work starts -->
 
 ## Deliverable
 
-<!-- Copy the "Entregável" cell from ROADMAP.md. -->
+<!-- Copy the "Deliverable" cell from ROADMAP.md. -->
 
 ## Acceptance criterion
 
-<!-- Copy the "Critério de aceite" cell from ROADMAP.md. If it is not verifiable as written,
+<!-- Copy the "Acceptance criteria" cell from ROADMAP.md. If it is not verifiable as written,
      fix the roadmap first. -->
 
 ## Plan
@@ -34,7 +34,7 @@ assignees: ''
 
 ## Ready to start?
 
-- [ ] All dependencies are `feito` in ROADMAP.md.
+- [ ] All dependencies are `done` in ROADMAP.md.
 - [ ] The acceptance criterion is verifiable as written.
 - [ ] Any required RFC is accepted / any required ADR is drafted (see docs/METHODOLOGY.md).
 - [ ] The activity is sized `L` or smaller (split `XL` first).

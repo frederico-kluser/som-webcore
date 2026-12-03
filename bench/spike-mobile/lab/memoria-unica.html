@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>som-webcore · memória (página única)</title>
+  <title>som-webcore · memory (single page)</title>
   <link rel="icon" href="data:,">
   <style>
     :root { color-scheme: light dark; font: 16px/1.4 -apple-system, system-ui, sans-serif; }
@@ -21,12 +21,12 @@
   </style>
 </head>
 <body>
-  <h1>som-webcore · orçamento de memória (página única)</h1>
-  <p>Roda todos os experimentos que faltam nesta mesma página, sem trocar de página. A aba pode cair de propósito: quando o Safari a recarregar, a página registra o experimento que caiu como “morreu” e segue para o próximo — nunca o repete. Deixe a tela ligada e o iPhone na tomada.</p>
-  <div id="status">carregando…</div>
+  <h1>som-webcore · memory budget (single page)</h1>
+  <p>Runs all the remaining experiments in this same page, without changing pages. The tab may die on purpose: when Safari reloads it, the page records the experiment that died as “morreu” (died) and moves on to the next one — it never repeats it. Keep the screen on and the iPhone plugged in.</p>
+  <div id="status">loading…</div>
   <div id="parado" hidden></div>
-  <button id="start" hidden>Começar</button>
-  <button id="reset" class="secondary" hidden>Recomeçar do zero</button>
+  <button id="start" hidden>Start</button>
+  <button id="reset" class="secondary" hidden>Start over from scratch</button>
   <ol id="steps"></ol>
   <pre id="log"></pre>
   <script type="module" src="/lab/memoria-unica.js"></script>

@@ -29,7 +29,7 @@ const opt = (/** @type {string} */ name, /** @type {string} */ fallback) => {
 const out = opt('out', '');
 const layout = opt('layout', 'cache');
 if (!out) {
-  console.error('Erro: falta --out — Solução: node scripts/runtime-catalog.mjs --out <arquivo> [--layout cache|site]');
+  console.error('Error: missing --out — Solution: node scripts/runtime-catalog.mjs --out <file> [--layout cache|site]');
   process.exit(2);
 }
 const sha256 = (/** @type {Buffer} */ data) => createHash('sha256').update(data).digest('hex');
@@ -41,7 +41,7 @@ const models = source.models.map((/** @type {any} */ m) => {
   const pinned = (/** @type {string} */ name, where = dir) => ({ url: `${where}/${name}`, size: m.files[name].size, sha256: m.files[name].sha256 });
   const agentKey = Object.keys(m.files).find((name) => name.endsWith('rl_agent_config.json'));
   if (!agentKey) {
-    console.error(`Erro: ${m.id} não tem rl_agent_config.json no catálogo — Solução: só o Laya está no catálogo (ADR 0014/0015)`);
+    console.error(`Error: ${m.id} has no rl_agent_config.json in the catalog — Solution: only Laya is in the catalog (ADR 0014/0015)`);
     process.exit(1);
   }
   // The checkpoint's folder in the repository: "multilingual/" for laya-multilingual.

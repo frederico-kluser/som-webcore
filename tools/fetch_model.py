@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""Baixa um modelo do catálogo, só da revisão fixada, e confere cada arquivo pelo SHA-256.
+"""Download a model from the catalog, only from its pinned revision, and check every file by SHA-256.
 
-O catálogo é models/catalog.json (repositório, revisão e o tamanho e o SHA-256 de cada
-arquivo); o esquema é models/catalog.schema.json. Os pesos nunca entram no git: vão para
-um cache local, fora do repositório.
+The catalog is models/catalog.json (repository, revision and the size and SHA-256 of each file); the
+schema is models/catalog.schema.json. Weights never enter git: they go to a local cache, outside the
+repository.
 
-    python tools/fetch_model.py laya-multilingual                # todos os arquivos do modelo
+    python tools/fetch_model.py laya-multilingual                # every file of the model
     python tools/fetch_model.py laya-multilingual --only multilingual/model.safetensors
-    python tools/fetch_model.py --check                          # valida o catálogo contra o esquema
-    python tools/fetch_model.py --where                          # imprime o diretório do cache
+    python tools/fetch_model.py --check                          # validate the catalog against the schema
+    python tools/fetch_model.py --where                          # print the cache directory
 
-Regras:
-  - a URL é sempre <base>/<repo>/resolve/<revisão de 40 hex>/<arquivo>, nunca um ramo;
-  - o arquivo é baixado para um temporário e só entra no cache se o tamanho e o SHA-256
-    baterem com o catálogo; um arquivo diferente é apagado e o comando falha;
-  - um arquivo já no cache é conferido de novo; se não bater, é baixado de novo.
+Rules:
+  - the URL is always <base>/<repo>/resolve/<40-hex revision>/<file>, never a branch;
+  - the file is downloaded to a temporary and only enters the cache if its size and SHA-256 match
+    the catalog; a different file is deleted and the command fails;
+  - a file already in the cache is checked again; if it does not match, it is downloaded again.
 
-Cache: $SOM_MODEL_CACHE, senão %LOCALAPPDATA%/som-webcore/models (Windows) ou
-~/.cache/som-webcore/models. Layout: <cache>/<repo>/<revisão>/<arquivo>.
+Cache: $SOM_MODEL_CACHE, otherwise %LOCALAPPDATA%/som-webcore/models (Windows) or
+~/.cache/som-webcore/models. Layout: <cache>/<repo>/<revision>/<file>.
 
-Códigos de saída: 0 ok · 1 download, hash ou catálogo inválido · 2 uso inválido.
-Só a biblioteca padrão.
+Exit codes: 0 ok · 1 download, hash or invalid catalog · 2 invalid usage.
+Standard library only.
 """
 
 from __future__ import annotations
@@ -43,14 +43,14 @@ CHUNK = 1 << 20
 REVISION = re.compile(r"^[0-9a-f]{40}$")
 
 
-# ----------------------------------------------------------------- esquema
+# ----------------------------------------------------------------- schema
 def validate(instance, schema: dict, root: dict | None = None, path: str = "$") -> list[str]:
-    """Validador mínimo de JSON Schema: o subconjunto que catalog.schema.json usa."""
+    """Minimal JSON Schema validator: the subset that catalog.schema.json uses."""
     root = root if root is not None else schema
     if "$ref" in schema:
         ref = schema["$ref"]
         if not ref.startswith("#/"):
-            return [f"{path}: $ref não suportado {ref}"]
+            return [f"{path}: $ref not supported {ref}"]
         target = root
         for part in ref[2:].split("/"):
             target = target[part]
@@ -66,38 +66,38 @@ def validate(instance, schema: dict, root: dict | None = None, path: str = "$") 
         "boolean": lambda v: isinstance(v, bool),
     }
     if kind and not checks[kind](instance):
-        return [f"{path}: esperava {kind}, veio {type(instance).__name__}"]
+        return [f"{path}: expected {kind}, got {type(instance).__name__}"]
     if "const" in schema and instance != schema["const"]:
-        errors.append(f"{path}: esperava {schema['const']!r}")
+        errors.append(f"{path}: expected {schema['const']!r}")
     if "enum" in schema and instance not in schema["enum"]:
-        errors.append(f"{path}: {instance!r} fora de {schema['enum']}")
+        errors.append(f"{path}: {instance!r} outside {schema['enum']}")
     if isinstance(instance, str):
         if len(instance) < schema.get("minLength", 0):
-            errors.append(f"{path}: texto curto demais")
+            errors.append(f"{path}: text too short")
         if "pattern" in schema and not re.search(schema["pattern"], instance):
-            errors.append(f"{path}: {instance!r} não casa com {schema['pattern']}")
+            errors.append(f"{path}: {instance!r} does not match {schema['pattern']}")
     if isinstance(instance, (int, float)) and not isinstance(instance, bool):
         if "minimum" in schema and instance < schema["minimum"]:
             errors.append(f"{path}: {instance} < {schema['minimum']}")
     if isinstance(instance, list):
         if len(instance) < schema.get("minItems", 0):
-            errors.append(f"{path}: menos de {schema['minItems']} itens")
+            errors.append(f"{path}: fewer than {schema['minItems']} items")
         if "items" in schema:
             for i, item in enumerate(instance):
                 errors += validate(item, schema["items"], root, f"{path}[{i}]")
     if isinstance(instance, dict):
         if len(instance) < schema.get("minProperties", 0):
-            errors.append(f"{path}: menos de {schema['minProperties']} propriedades")
+            errors.append(f"{path}: fewer than {schema['minProperties']} properties")
         for key in schema.get("required", []):
             if key not in instance:
-                errors.append(f"{path}: falta {key!r}")
+                errors.append(f"{path}: missing {key!r}")
         props = schema.get("properties", {})
         extra = schema.get("additionalProperties", True)
         for key, value in instance.items():
             if key in props:
                 errors += validate(value, props[key], root, f"{path}.{key}")
             elif extra is False:
-                errors.append(f"{path}: propriedade não prevista {key!r}")
+                errors.append(f"{path}: unexpected property {key!r}")
             elif isinstance(extra, dict):
                 errors += validate(value, extra, root, f"{path}[{key!r}]")
     return errors
@@ -110,13 +110,13 @@ def check_catalog(catalog: dict, schema: dict) -> list[str]:
         if not isinstance(model, dict):
             continue
         if model.get("id") in seen:
-            errors.append(f"modelo repetido: {model.get('id')}")
+            errors.append(f"repeated model: {model.get('id')}")
         seen.add(model.get("id"))
         for name in model.get("files", {}):
             if not safe_name(name):
-                errors.append(f"{model.get('id')}: nome de arquivo inseguro {name!r}")
+                errors.append(f"{model.get('id')}: unsafe file name {name!r}")
         if not any(f.get("role") == "weights" for f in model.get("files", {}).values() if isinstance(f, dict)):
-            errors.append(f"{model.get('id')}: nenhum arquivo de pesos")
+            errors.append(f"{model.get('id')}: no weights file")
     return errors
 
 
@@ -144,7 +144,7 @@ def sha256(path: Path) -> str:
 
 
 def download(url: str, folder: Path) -> Path:
-    """Baixa para um temporário em `folder` e devolve o caminho; nada vai ao destino aqui."""
+    """Download to a temporary inside `folder` and return its path; nothing reaches the destination here."""
     folder.mkdir(parents=True, exist_ok=True)
     request = urllib.request.Request(url, headers={"User-Agent": "som-webcore-fetch/1"})
     fd, tmp = tempfile.mkstemp(dir=folder, prefix=".part-")
@@ -162,46 +162,46 @@ def fetch(model: dict, only: set[str] | None, base: str, cache: Path) -> list[st
     errors: list[str] = []
     revision = model["revision"]
     if not REVISION.match(revision):
-        return [f"{model['id']}: revisão {revision!r} não é um commit de 40 hex"]
+        return [f"{model['id']}: revision {revision!r} is not a 40-hex commit"]
     folder = cache / model["repo"] / revision
     for name, pin in model["files"].items():
         if only and name not in only:
             continue
         if not safe_name(name):
-            errors.append(f"{model['id']} {name}: nome de arquivo inseguro")
+            errors.append(f"{model['id']} {name}: unsafe file name")
             continue
         target = folder / name
         if target.exists():
             if target.stat().st_size == pin["size"] and sha256(target) == pin["sha256"]:
                 print(f"ok        {model['id']}  {name}")
                 continue
-            print(f"diferente {model['id']}  {name}  (no cache, não bate com o catálogo: baixando de novo)")
+            print(f"different {model['id']}  {name}  (in cache, does not match the catalog: downloading again)")
             target.unlink()
         url = f"{base.rstrip('/')}/{model['repo']}/resolve/{revision}/{name}"
-        print(f"baixando  {model['id']}  {name}  ({pin['size']:,} B)")
+        print(f"downloading {model['id']}  {name}  ({pin['size']:,} B)")
         try:
             tmp = download(url, target.parent)
-        except Exception as exc:  # erros de rede são reportados, não escondidos
-            errors.append(f"{model['id']} {name}: download falhou ({exc})")
+        except Exception as exc:  # network errors are reported, not hidden
+            errors.append(f"{model['id']} {name}: download failed ({exc})")
             continue
         size, digest = tmp.stat().st_size, sha256(tmp)
         if size != pin["size"] or digest != pin["sha256"]:
             tmp.unlink(missing_ok=True)
             errors.append(
-                f"{model['id']} {name}: recusado — esperava {pin['size']} B / {pin['sha256']}, veio {size} B / {digest}"
+                f"{model['id']} {name}: refused — expected {pin['size']} B / {pin['sha256']}, got {size} B / {digest}"
             )
             continue
         os.replace(tmp, target)
-        print(f"conferido {model['id']}  {name}  sha256={digest}")
+        print(f"verified  {model['id']}  {name}  sha256={digest}")
     return errors
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("models", nargs="*", help="ids do catálogo (padrão: todos)")
-    parser.add_argument("--only", nargs="+", help="só estes arquivos")
-    parser.add_argument("--check", action="store_true", help="valida o catálogo contra o esquema e sai")
-    parser.add_argument("--where", action="store_true", help="imprime o diretório do cache e sai")
+    parser.add_argument("models", nargs="*", help="catalog ids (default: all)")
+    parser.add_argument("--only", nargs="+", help="only these files")
+    parser.add_argument("--check", action="store_true", help="validate the catalog against the schema and exit")
+    parser.add_argument("--where", action="store_true", help="print the cache directory and exit")
     parser.add_argument("--catalog", type=Path, default=CATALOG, help=argparse.SUPPRESS)
     parser.add_argument("--base-url", default=DEFAULT_BASE, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
@@ -212,26 +212,26 @@ def main(argv: list[str]) -> int:
         catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        print(f"Erro: catálogo ou esquema ilegível ({exc}) — Solução: confira {args.catalog} e {SCHEMA}", file=sys.stderr)
+        print(f"Error: unreadable catalog or schema ({exc}) — Fix: check {args.catalog} and {SCHEMA}", file=sys.stderr)
         return 1
     problems = check_catalog(catalog, schema)
     if problems:
         for problem in problems:
-            print(f"Erro: catálogo inválido: {problem} — Solução: corrija {args.catalog}", file=sys.stderr)
+            print(f"Error: invalid catalog: {problem} — Fix: fix {args.catalog}", file=sys.stderr)
         return 1
     if args.check:
-        print(f"OK: catálogo válido ({len(catalog['models'])} modelo(s))")
+        print(f"OK: valid catalog ({len(catalog['models'])} model(s))")
         return 0
     known = {m["id"]: m for m in catalog["models"]}
     unknown = [m for m in args.models if m not in known]
     if unknown:
-        print(f"Erro: modelo desconhecido {unknown} — Solução: use um de {sorted(known)}", file=sys.stderr)
+        print(f"Error: unknown model {unknown} — Fix: use one of {sorted(known)}", file=sys.stderr)
         return 2
     errors: list[str] = []
     for model_id in args.models or list(known):
         errors += fetch(known[model_id], set(args.only) if args.only else None, args.base_url, cache_dir())
     for error in errors:
-        print(f"Erro: {error} — Solução: confira a rede e a revisão fixada em models/catalog.json", file=sys.stderr)
+        print(f"Error: {error} — Fix: check the network and the pinned revision in models/catalog.json", file=sys.stderr)
     return 1 if errors else 0
 
 

@@ -1,216 +1,216 @@
-# Estrutura do repositório — SOM WebCore
+# Repository structure — SOM WebCore
 
-> O mapa de onde cada coisa vive e por quê, no **ramo do fork** escolhido na `DP-01` ([ADR 0004](adr/0004-dp-01-fork-do-motor-leve.md)): o motor é um fork do motor leve em JavaScript + WGSL, e a API é a Decisions API do Chrome. Esta é a estrutura-**alvo**: os diretórios nascem junto com a atividade do [roadmap](../ROADMAP.md) que os preenche — nenhum é criado vazio.
-> A coluna “Nasce em” diz qual atividade cria cada caminho. Hoje existe o que está marcado com ✅. Revista na `P-03` (2026-11-23): saíram os caminhos do motor do zero em Rust, descartado na `DP-01`.
+> The map of where each thing lives and why, in the **fork branch** chosen in `DP-01` ([ADR 0004](adr/0004-dp-01-fork-do-motor-leve.md)): the engine is a fork of the lightweight engine in JavaScript + WGSL, and the API is Chrome's Decisions API. This is the **target** structure: the directories are born together with the [roadmap](../ROADMAP.md) activity that fills them — none is created empty.
+> The "Born in" column says which activity creates each path. Today what exists is what is marked with ✅. Revised in `P-03` (2026-11-23): the paths of the from-scratch engine in Rust left, discarded in `DP-01`.
 
-**Atalhos:** [Árvore](#arvore) · [Pacotes npm](#pacotes) · [Regras de dependência](#dependencias) · [Toolchains e CI](#toolchains) · [Onde colocar cada coisa](#onde) · [Convenções de nomes](#nomes) · [O que não entra no git](#fora-do-git)
+**Shortcuts:** [Tree](#arvore) · [npm packages](#pacotes) · [Dependency rules](#dependencias) · [Toolchains and CI](#toolchains) · [Where to put each thing](#onde) · [Naming conventions](#nomes) · [What does not go into git](#fora-do-git)
 
 ---
 
 <a id="arvore"></a>
-## 1. Árvore
+## 1. Tree
 
 ```text
 som-webcore/
 │
-├── README.md                    ✅ whitepaper: visão, arquitetura-alvo da v1.0.0, catálogo, riscos
-├── ROADMAP.md                   ✅ planejamento em DAG, critérios de aceite, portões
-├── CONTRIBUTING.md              ✅ como contribuir
-├── GOVERNANCE.md                ✅ papéis e processo de decisão
+├── README.md                    ✅ whitepaper: vision, target architecture of v1.0.0, catalog, risks
+├── ROADMAP.md                   ✅ DAG planning, acceptance criteria, gates
+├── CONTRIBUTING.md              ✅ how to contribute
+├── GOVERNANCE.md                ✅ roles and decision process
 ├── CODE_OF_CONDUCT.md           ✅
-├── SECURITY.md                  ✅ política de divulgação
-├── CHANGELOG.md                 ✅ gerado a partir dos commits
-├── LICENSE · NOTICE             ✅ Apache-2.0 e atribuições
-├── CODEOWNERS                   ✅ donos por caminho
-├── AGENTS.md · CLAUDE.md        ✅ contrato operacional para agentes de código
+├── SECURITY.md                  ✅ disclosure policy
+├── CHANGELOG.md                 ✅ generated from the commits
+├── LICENSE · NOTICE             ✅ Apache-2.0 and attributions
+├── CODEOWNERS                   ✅ owners per path
+├── AGENTS.md · CLAUDE.md        ✅ operational contract for code agents
 │
-├── package.json · package-lock.json  ✅ workspace npm (packages/*) e lockfile versionado        P-03
-├── .nvmrc                       ✅ versão do Node fixada (22)                                     P-03
-├── eslint.config.js · tsconfig.json  ✅ lint e verificação de tipos do JavaScript             P-03
+├── package.json · package-lock.json  ✅ npm workspace (packages/*) and versioned lockfile        P-03
+├── .nvmrc                       ✅ pinned Node version (22)                                     P-03
+├── eslint.config.js · tsconfig.json  ✅ lint and JavaScript type checking             P-03
 │
-├── packages/                    ✅ código JavaScript — ver seção 2
-│   ├── core/                    ✅ a API pública: DecisionModel idêntico ao do Chrome            P-03 → P-02 → K-05
-│   │   ├── src/                 ✅ conversão e validação do Chrome, decodificador, ciclo de vida, configuração  P-02
-│   │   │                           e o backend sobre o motor: catálogo, armazenamento local, worker        K-05
-│   │   ├── types/               ✅ tipos TypeScript da superfície, da configuração e do backend    P-02
-│   │   ├── types-check/         ✅ exemplos do explainer e do roadmap, compilados contra os tipos  P-02
-│   │   └── schema/              ✅ JSON Schema do esquema de perguntas                             P-02
-│   └── engine/                  ✅ o motor: o fork do motor leve, JavaScript + WGSL             P-03 → K-02
+├── packages/                    ✅ JavaScript code — see section 2
+│   ├── core/                    ✅ the public API: DecisionModel identical to Chrome's            P-03 → P-02 → K-05
+│   │   ├── src/                 ✅ Chrome conversion and validation, decoder, lifecycle, configuration  P-02
+│   │   │                           and the backend over the engine: catalog, local storage, worker        K-05
+│   │   ├── types/               ✅ TypeScript types of the surface, the configuration and the backend    P-02
+│   │   ├── types-check/         ✅ examples from the explainer and the roadmap, compiled against the types  P-02
+│   │   └── schema/              ✅ JSON Schema of the question schema                             P-02
+│   └── engine/                  ✅ the engine: the fork of the lightweight engine, JavaScript + WGSL             P-03 → K-02
 │
 ├── models/
-│   ├── catalog.json             ✅ catálogo de modelos (uma entrada: o Laya multilíngue)                       P-01 → B-06
-│   └── catalog.schema.json      ✅ esquema versionado do catálogo                                 P-01
+│   ├── catalog.json             ✅ model catalog (a single entry: the multilingual Laya)                       P-01 → B-06
+│   └── catalog.schema.json      ✅ versioned catalog schema                                 P-01
 │
-├── tools/                       ✅ ferramentas offline (Python)
-│   ├── fetch_model.py           ✅ baixa um modelo fixado e confere os hashes                     P-01
-│   ├── reference/               ✅ roda a referência upstream (PyTorch) e gera fixtures             P-04
-│   ├── convert/                 ✅ converte o checkpoint fixado nos artefatos de pesos do motor     K-02
-│   ├── quant/                   ✅ quantiza e mede as variantes da análise, contra o oráculo          R-02
-│   ├── eval/                    ✅ núcleo da avaliação (acurácia, ECE, temperaturas) compartilhado    R-08
-│   ├── eval-ptbr/               ✅ conjunto em pt-BR e medidas do Laya (C-09)                         C-09
-│   ├── eval-en/                 ✅ conjunto em inglês e medidas do Laya (R-08)                        R-08
-│   └── synthetic/               ✅ gera o Laya sintético de teste da CI (1,9 MB, semente fixa)          R-01
+├── tools/                       ✅ offline tools (Python)
+│   ├── fetch_model.py           ✅ downloads a pinned model and checks the hashes                     P-01
+│   ├── reference/               ✅ runs the upstream reference (PyTorch) and generates fixtures             P-04
+│   ├── convert/                 ✅ converts the pinned checkpoint into the engine's weight artifacts     K-02
+│   ├── quant/                   ✅ quantizes and measures the analysis variants, against the oracle          R-02
+│   ├── eval/                    ✅ shared evaluation core (accuracy, ECE, temperatures)    R-08
+│   ├── eval-ptbr/               ✅ pt-BR set and Laya measurements (C-09)                         C-09
+│   ├── eval-en/                 ✅ English set and Laya measurements (R-08)                        R-08
+│   └── synthetic/               ✅ generates the CI's synthetic test Laya (1.9 MB, fixed seed)          R-01
 │
 ├── tests/
-│   ├── tools/                   ✅ testes das ferramentas Python                                  P-01
-│   └── fixtures/                ✅ corpus dourado e fixtures por modelo                           P-04
+│   ├── tools/                   ✅ tests for the Python tools                                  P-01
+│   └── fixtures/                ✅ golden corpus and fixtures per model                           P-04
 │
-├── conformance/                 vetores e executor públicos, neutros de motor                    B-09
+├── conformance/                 public vectors and runner, engine-neutral                    B-09
 │
 ├── bench/
-│   ├── spike-mobile/            ✅ página de teste do marco T, tipos da API e laboratório         T-05
-│   ├── harness/                 ✅ página de medição e perfis de aparelho emulado (iphone.json)  P-11
-│   ├── baseline-ort/            ✅ o ONNX Runtime Web 1.31.1 fixado (lock.json) no mesmo protocolo P-12
-│   ├── schema/                  ✅ report.schema.json e o conversor dos relatórios do marco T    P-11
-│   └── results/                 ✅ relatórios JSON por dispositivo e data                         T-07
+│   ├── spike-mobile/            ✅ milestone T test page, API types and lab         T-05
+│   ├── harness/                 ✅ measurement page and emulated device profiles (iphone.json)  P-11
+│   ├── baseline-ort/            ✅ the pinned ONNX Runtime Web 1.31.1 (lock.json) on the same protocol P-12
+│   ├── schema/                  ✅ report.schema.json and the converter for the milestone T reports    P-11
+│   └── results/                 ✅ JSON reports per device and date                         T-07
 │
 ├── examples/
-│   ├── decision-demo/           ✅ demo estática no GitHub Pages, só com a Decisions API          P-13
-│   ├── playground/              ✅ demo local e playground da Decisions API: QR code, HTTPS, cache local, editor de perguntas, resultado e JSON    R-05 a R-07
-│   └── vanilla/ · react/        integrações mínimas                                              A-08
+│   ├── decision-demo/           ✅ static demo on GitHub Pages, with only the Decisions API          P-13
+│   ├── playground/              ✅ local demo and Decisions API playground: QR code, HTTPS, local cache, question editor, result and JSON    R-05 to R-07
+│   └── vanilla/ · react/        minimal integrations                                              A-08
 │
 ├── docs/
-│   ├── METHODOLOGY.md           ✅ como decidimos, medimos e afirmamos
-│   ├── STRUCTURE.md             ✅ este arquivo
-│   ├── adr/                     ✅ registros de decisão de arquitetura                             DT-02
-│   ├── rfcs/                    ✅ propostas de superfície pública e de formato                     P-02
-│   ├── spec/                    ✅ especificações normativas, em inglês                            T-05
-│   ├── standards/               explainer, prior art e evidências, em inglês                     S-01
-│   ├── reports/                 ✅ relatórios de marco e de portão                                 T-06
-│   ├── guides/                  guias de uso e de segurança                                      A-09
-│   ├── assets/                  ✅ banner e imagens da documentação
-│   └── figures/                 ✅ figuras dos relatórios de pesquisa
+│   ├── METHODOLOGY.md           ✅ how we decide, measure and claim
+│   ├── STRUCTURE.md             ✅ this file
+│   ├── adr/                     ✅ architecture decision records                             DT-02
+│   ├── rfcs/                    ✅ public surface and format proposals                     P-02
+│   ├── spec/                    ✅ normative specifications, in English                            T-05
+│   ├── standards/               explainer, prior art and evidence, in English                     S-01
+│   ├── reports/                 ✅ milestone and gate reports                                 T-06
+│   ├── guides/                  usage and security guides                                      A-09
+│   ├── assets/                  ✅ banner and documentation images
+│   └── figures/                 ✅ figures from the research reports
 │
-├── research/                    ✅ fontes brutas da pesquisa — não normativas
-│   └── ERRATA.md                ✅ auditoria: o que está errado e a correção
+├── research/                    ✅ raw research sources — not normative
+│   └── ERRATA.md                ✅ audit: what is wrong and the correction
 │
-├── scripts/                     ✅ automação do repositório
-│   ├── check-docs.py            ✅ contrato de documentação (CI)
-│   ├── roadmap.py               ✅ valida e desenha o DAG do roadmap (CI)
-│   └── validate-wgsl.mjs        ✅ compila todo WGSL com o Tint, via Dawn (CI)                    P-03
+├── scripts/                     ✅ repository automation
+│   ├── check-docs.py            ✅ documentation contract (CI)
+│   ├── roadmap.py               ✅ validates and draws the roadmap DAG (CI)
+│   └── validate-wgsl.mjs        ✅ compiles all WGSL with Tint, through Dawn (CI)                    P-03
 │
-├── .github/                     ✅ workflows, modelos de issue e PR, rulesets
-└── .agents/ · .claude/          ✅ memória CoALA local e skills de agentes
+├── .github/                     ✅ workflows, issue and PR templates, rulesets
+└── .agents/ · .claude/          ✅ local CoALA memory and agent skills
 ```
 
-Os textos de pesquisa numerados em `research/` descrevem o desenho do motor do zero; ficam como fonte bruta, não como plano.
+The numbered research texts in `research/` describe the from-scratch engine design; they stay as a raw source, not as a plan.
 
-Três pastas mudaram de conteúdo com a [ADR 0015](adr/0015-sem-modelos-pequenos.md) e a atividade `R-01`:
+Three folders changed content with [ADR 0015](adr/0015-sem-modelos-pequenos.md) and activity `R-01`:
 
-- **`models/`** tem **um modelo**, o `laya-multilingual`: sem modelos pequenos, o catálogo não tem degraus ([ADR 0014](adr/0014-so-o-laya-multilingue.md), [ADR 0015](adr/0015-sem-modelos-pequenos.md)).
-- **`tools/synthetic/`** é novo: o gerador do **Laya sintético de teste** da CI (`generate.py`, semente fixa, 1,9 MB). Ele nunca entra no catálogo nem é oferecido a ninguém — existe para a CI rodar a arquitetura do Laya por software, sem baixar os 644 MB do modelo de produto.
-- **`tests/fixtures/`** guarda o corpus dourado num caminho neutro, `corpus/corpus.json`, e uma pasta por modelo: `laya-multilingual/` (as fixtures do modelo de produto) e `laya-synthetic/` (as do modelo de teste). A pasta `ts-ettin-17m/` não existe mais.
+- **`models/`** has **one model**, `laya-multilingual`: with no small models, the catalog has no steps ([ADR 0014](adr/0014-so-o-laya-multilingue.md), [ADR 0015](adr/0015-sem-modelos-pequenos.md)).
+- **`tools/synthetic/`** is new: the generator of the CI's **synthetic test Laya** (`generate.py`, fixed seed, 1.9 MB). It never enters the catalog and is never offered to anyone — it exists so that CI can run the Laya architecture in software, without downloading the 644 MB of the product model.
+- **`tests/fixtures/`** keeps the golden corpus in a neutral path, `corpus/corpus.json`, and one folder per model: `laya-multilingual/` (the product model's fixtures) and `laya-synthetic/` (the test model's). The `ts-ettin-17m/` folder no longer exists.
 
 ---
 
 <a id="pacotes"></a>
-## 2. Pacotes npm
+## 2. npm packages
 
-O workspace é npm (`workspaces` no `package.json` da raiz), com um lockfile só. Os dois pacotes são privados: nada é publicado no npm até a `A-08`, e publicar é decisão do dono. A demo local (`examples/playground/`) também é um workspace privado: o comando `npm run playground` precisa das ferramentas do servidor (Vite, node-forge, qrcode-generator), que entram só como devDependencies e ficam fixadas no lockfile.
+The workspace is npm (`workspaces` in the root `package.json`), with a single lockfile. The two packages are private: nothing is published to npm until `A-08`, and publishing is the owner's decision. The local demo (`examples/playground/`) is also a private workspace: the `npm run playground` command needs the server tools (Vite, node-forge, qrcode-generator), which enter only as devDependencies and are pinned in the lockfile.
 
-| Pacote | Conteúdo | Observações |
+| Package | Contents | Notes |
 |---|---|---|
-| `packages/core` (`@som-web/core`) | a API pública — `DecisionModel` com a superfície e o comportamento do Chrome ([`decisions-api-surface.md`](spec/decisions-api-surface.md)): validação, `availability()`, `create()` com `monitor`, `preference`, `decide()`, `destroy()`; o Worker, o carregador e o ponto de configuração separado (catálogo, orçamento, política de licenças) | contrato na RFC-0001 (`P-02`), implementação sobre o motor na `K-05`; nunca substitui o `DecisionModel` nativo quando ele existe. O nome publicado é decidido na `A-08`; `@som-web/core` é provisório |
-| `packages/engine` (`@som-web/engine`) | o motor de decisão, nascido do fork do motor leve ([ADR 0008](adr/0008-k-02-motor-de-decisao.md)): o leitor de safetensors em streaming (`src/safetensors.js`), o encoder **ModernBERT/mmBERT** em WGSL sobre um plano estático (`src/webgpu/`), a referência em CPU em f64 (`src/cpu.js`) e a tradução das perguntas com a cabeça de decisão do Laya (`src/models/laya.js`) | `K-02`; roda o **Laya multilíngue**, o único modelo do produto — sem checkpoints TS-Ettin ([ADR 0014](adr/0014-so-o-laya-multilingue.md), [ADR 0015](adr/0015-sem-modelos-pequenos.md)); a origem do trecho copiado do upstream e a licença dele em `ORIGIN.md` e `LICENSE-MIT-johnhenry` |
-| `packages/react` | hook opcional | `A-08`; nunca dependência de `core` |
+| `packages/core` (`@som-web/core`) | the public API — `DecisionModel` with Chrome's surface and behavior ([`decisions-api-surface.md`](spec/decisions-api-surface.md)): validation, `availability()`, `create()` with `monitor`, `preference`, `decide()`, `destroy()`; the Worker, the loader and the separate configuration point (catalog, budget, license policy) | contract in RFC-0001 (`P-02`), implementation over the engine in `K-05`; it never replaces the native `DecisionModel` when one exists. The published name is decided in `A-08`; `@som-web/core` is provisional |
+| `packages/engine` (`@som-web/engine`) | the decision engine, born from the fork of the lightweight engine ([ADR 0008](adr/0008-k-02-motor-de-decisao.md)): the streaming safetensors reader (`src/safetensors.js`), the **ModernBERT/mmBERT** encoder in WGSL over a static plan (`src/webgpu/`), the CPU reference in f64 (`src/cpu.js`) and the translation of the questions with Laya's decision head (`src/models/laya.js`) | `K-02`; runs the **multilingual Laya**, the only model of the product — no TS-Ettin checkpoints ([ADR 0014](adr/0014-so-o-laya-multilingue.md), [ADR 0015](adr/0015-sem-modelos-pequenos.md)); the origin of the snippet copied from upstream and its license in `ORIGIN.md` and `LICENSE-MIT-johnhenry` |
+| `packages/react` | optional hook | `A-08`; never a dependency of `core` |
 
-Regras: ESM apenas; JavaScript com tipos em JSDoc e declarações `.d.ts`, verificados por `tsc`; nenhum pacote baixa pesos na instalação; o Worker é empacotado de forma que funcione em Vite, webpack e Next sem configuração extra.
+Rules: ESM only; JavaScript with JSDoc types and `.d.ts` declarations, checked by `tsc`; no package downloads weights on install; the Worker is bundled so that it works in Vite, webpack and Next without extra configuration.
 
-Cada pacote tem `src/` (código) e `test/` (testes): `*.test.js` roda em Node sem GPU (`npm test`); `*.webgpu.js` precisa de WebGPU e roda no Dawn (`npm run test:webgpu`). WGSL fica em arquivos `.wgsl` sempre que puder; o que o motor monta em tempo de execução é compilado pelo mesmo Tint nos testes WebGPU.
+Each package has `src/` (code) and `test/` (tests): `*.test.js` runs in Node without a GPU (`npm test`); `*.webgpu.js` needs WebGPU and runs on Dawn (`npm run test:webgpu`). WGSL lives in `.wgsl` files whenever possible; what the engine builds at runtime is compiled by the same Tint in the WebGPU tests.
 
 ---
 
 <a id="dependencias"></a>
-## 3. Regras de dependência
+## 3. Dependency rules
 
 ```mermaid
 flowchart BT
-    engine["packages/engine<br/>(encoder WGSL, referência CPU, cabeça do Laya)"]
+    engine["packages/engine<br/>(WGSL encoder, CPU reference, Laya head)"]
     core["packages/core<br/>(DecisionModel)"] --> engine
     react["packages/react"] --> core
-    tools[("tools/ (Python)")] -.fixtures e pesos convertidos.-> engine
+    tools[("tools/ (Python)")] -.fixtures and converted weights.-> engine
 ```
 
-1. **As setas só apontam para baixo.** `engine` não conhece `core` nem a Decisions API: recebe tensores e IDs de tokens e devolve vetores. A tradução de cada tipo de pergunta para o formato do modelo vive em `core`.
-2. **A referência em CPU do motor nunca importa WebGPU.** Ela é o oráculo interno, em f64, contra o qual os kernels são comparados (cadeia de oráculos, [metodologia, seção 6](METHODOLOGY.md#6-paridade-numérica)).
-3. **Só `core` conhece o navegador** (Worker, OPFS, ativação do usuário); o `engine` roda igual em Node (Dawn) e no navegador.
-4. **Nenhum framework de ML no runtime.** ONNX Runtime, Transformers.js e PyTorch aparecem apenas em `bench/` e `tools/`, nunca em `packages/`. O `webgpu` (Dawn em Node) é dependência de desenvolvimento, só para os testes.
-5. **Dependência nova no runtime exige justificativa no PR**: tamanho no bundle, licença e alternativa considerada.
-6. **Ferramentas offline são Python** enquanto a referência dos modelos for PyTorch; não são importadas pelo runtime.
+1. **The arrows only point downward.** `engine` does not know `core` nor the Decisions API: it receives tensors and token IDs and returns vectors. The translation of each question type into the model's format lives in `core`.
+2. **The engine's CPU reference never imports WebGPU.** It is the internal oracle, in f64, against which the kernels are compared (oracle chain, [methodology, section 6](METHODOLOGY.md#6-numeric-parity)).
+3. **Only `core` knows the browser** (Worker, OPFS, user activation); `engine` runs the same in Node (Dawn) and in the browser.
+4. **No ML framework in the runtime.** ONNX Runtime, Transformers.js and PyTorch appear only in `bench/` and `tools/`, never in `packages/`. `webgpu` (Dawn in Node) is a development dependency, only for the tests.
+5. **A new runtime dependency requires justification in the PR**: bundle size, license and the alternative considered.
+6. **Offline tools are Python** while the models' reference is PyTorch; they are not imported by the runtime.
 
 ---
 
 <a id="toolchains"></a>
-## 4. Toolchains e CI
+## 4. Toolchains and CI
 
-| O quê | Versão | Onde está fixada |
+| What | Version | Where it is pinned |
 |---|---|---|
-| Node | 22 (22.23.1 na CI) | `.nvmrc` e `engines` dos `package.json` |
-| npm e dependências | as do lockfile | `package-lock.json`, instalado com `npm ci` |
-| Dawn em Node | `webgpu` 0.6.2 | `devDependencies` da raiz |
-| ESLint · TypeScript | 10.15.0 · 7.0.2 | `devDependencies` da raiz |
-| Python | 3 do runner | ferramentas em `tools/` e `scripts/`, sem dependências de terceiros na CI |
+| Node | 22 (22.23.1 in CI) | `.nvmrc` and the `engines` of the `package.json` files |
+| npm and dependencies | those of the lockfile | `package-lock.json`, installed with `npm ci` |
+| Dawn in Node | `webgpu` 0.6.2 | root `devDependencies` |
+| ESLint · TypeScript | 10.15.0 · 7.0.2 | root `devDependencies` |
+| Python | 3 from the runner | tools in `tools/` and `scripts/`, with no third-party dependencies in CI |
 
-O workflow `.github/workflows/ci.yml` tem três jobs:
+The workflow `.github/workflows/ci.yml` has three jobs:
 
-| Job | Onde | O que faz |
+| Job | Where | What it does |
 |---|---|---|
-| `code` | Linux, macOS e Windows | `npm ci`, `npm run lint` (ESLint e `tsc`) e `npm test` (testes em Node, sem GPU) |
-| `webgpu` | Linux, com o lavapipe (Vulkan na CPU) como adaptador de software | `npm run validate:wgsl` (todo `.wgsl` compilado pelo Tint) e `npm run test:webgpu` (paridade WebGPU × CPU); sem adaptador, falha em vez de pular (`SOM_REQUIRE_WEBGPU=1`) |
-| `build` | Linux | o check obrigatório do ruleset: contrato de documentação, catálogo de modelos, mensagens de commit, e só passa se `code` e `webgpu` passarem |
+| `code` | Linux, macOS and Windows | `npm ci`, `npm run lint` (ESLint and `tsc`) and `npm test` (tests in Node, without GPU) |
+| `webgpu` | Linux, with lavapipe (Vulkan on the CPU) as the software adapter | `npm run validate:wgsl` (every `.wgsl` compiled by Tint) and `npm run test:webgpu` (WebGPU × CPU parity); without an adapter, it fails instead of skipping (`SOM_REQUIRE_WEBGPU=1`) |
+| `build` | Linux | the ruleset's required check: documentation contract, model catalog, commit messages, and it only passes if `code` and `webgpu` pass |
 
-Os testes de motor e de biblioteca rodam o **Laya sintético de teste** (`tools/synthetic/`), de 1,9 MB e semente fixa, e nunca um modelo de produto: os 644 MB do Laya multilíngue ficam para a rotina agendada da `R-10` ([ADR 0015](adr/0015-sem-modelos-pequenos.md)).
+The engine and library tests run the **synthetic test Laya** (`tools/synthetic/`), 1.9 MB with a fixed seed, and never a product model: the 644 MB of the multilingual Laya are left for the scheduled routine of `R-10` ([ADR 0015](adr/0015-sem-modelos-pequenos.md)).
 
-Os pesos de produto e o *fuzzing* do leitor de pesos não entram na CI de cada PR: rodam no workflow agendado `.github/workflows/agendado.yml` (semanal e manual), com o cache dos pesos conferido por SHA-256 e uma issue aberta quando a rotina falha (`R-10`).
+The product weights and the *fuzzing* of the weight reader do not enter the CI of every PR: they run in the scheduled workflow `.github/workflows/agendado.yml` (weekly and manual), with the weights cache verified by SHA-256 and an issue opened when the routine fails (`R-10`).
 
 ---
 
 <a id="onde"></a>
-## 5. Onde colocar cada coisa
+## 5. Where to put each thing
 
-| Você tem… | Vai para… |
+| You have… | It goes to… |
 |---|---|
-| Um kernel novo ou uma variante otimizada | `packages/engine/src/webgpu/kernels.js`, com teste de paridade WebGPU × referência em CPU em `packages/engine/test/*.webgpu.js` |
-| Um teste de um módulo | `test/` do pacote: `*.test.js` sem GPU, `*.webgpu.js` com GPU |
-| Um vetor dourado | uma entrada em `tests/fixtures/corpus/corpus.json` e as respostas em `tests/fixtures/<modelo>/` (`laya-multilingual/`, `laya-synthetic/`); se for grande, um comando em `tools/reference/` que o gera |
-| Um resultado de benchmark | `bench/results/<data>-<maquina>-<navegador>.json`, validado pelo esquema |
-| Um relatório de marco ou portão | `docs/reports/` |
-| Uma decisão de arquitetura | `docs/adr/NNNN-titulo.md` |
-| Uma proposta de API ou de formato | `docs/rfcs/NNNN-titulo.md` |
-| Uma especificação aceita | `docs/spec/` |
-| Material para grupos de padronização | `docs/standards/` |
-| Um erro encontrado na pesquisa | `research/ERRATA.md` e marcação no relatório |
-| Um modelo novo para o catálogo | entrada em `models/catalog.json` com licença, revisão, hashes e fonte da métrica (hoje o catálogo tem uma entrada só, o `laya-multilingual`) |
-| Um exemplo de integração | `examples/<nome>/`, com README próprio e teste de fumaça |
-| Um script de manutenção do repositório | `scripts/` |
-| Uma ferramenta de conversão ou de geração de dados | `tools/` |
+| A new kernel or an optimized variant | `packages/engine/src/webgpu/kernels.js`, with a WebGPU × CPU reference parity test in `packages/engine/test/*.webgpu.js` |
+| A test for a module | the package's `test/`: `*.test.js` without GPU, `*.webgpu.js` with GPU |
+| A golden vector | an entry in `tests/fixtures/corpus/corpus.json` and the answers in `tests/fixtures/<model>/` (`laya-multilingual/`, `laya-synthetic/`); if it is large, a command in `tools/reference/` that generates it |
+| A benchmark result | `bench/results/<date>-<machine>-<browser>.json`, validated by the schema |
+| A milestone or gate report | `docs/reports/` |
+| An architecture decision | `docs/adr/NNNN-titulo.md` |
+| An API or format proposal | `docs/rfcs/NNNN-titulo.md` |
+| An accepted specification | `docs/spec/` |
+| Material for standards groups | `docs/standards/` |
+| A mistake found in the research | `research/ERRATA.md` and a note in the report |
+| A new model for the catalog | an entry in `models/catalog.json` with license, revision, hashes and source of the metric (today the catalog has a single entry, `laya-multilingual`) |
+| An integration example | `examples/<name>/`, with its own README and a smoke test |
+| A repository maintenance script | `scripts/` |
+| A conversion or data-generation tool | `tools/` |
 
 ---
 
 <a id="nomes"></a>
-## 6. Convenções de nomes
+## 6. Naming conventions
 
-| Item | Convenção | Exemplo |
+| Item | Convention | Example |
 |---|---|---|
-| Pacotes | `packages/<papel>`, nome npm `@som-web/<papel>` (provisório até a `A-08`) | `packages/engine` |
-| Módulos JavaScript | kebab-case, `.js` (ESM) | `weight-loader.js` |
-| Testes | `<assunto>.test.js` (Node) · `<assunto>.webgpu.js` (WebGPU) | `gemv-f16.webgpu.js` |
-| Shaders | `<operacao>[_<variante>].wgsl`, snake_case | `gemm.wgsl`, `gemv_f16.wgsl` |
-| ADR e RFC | `NNNN-titulo-em-kebab-case.md`, numeração contínua | `0003-cabeca-no-host.md` |
-| IDs de modelo no catálogo | `<familia>-<variante>[-<quantizacao>]`, minúsculas | `laya-multilingual`, `laya-multilingual-q8` |
-| Fixtures | `<modelo>/<arquivo>.{json,bin}` | `laya-synthetic/reference.json` |
-| Relatórios de benchmark | `AAAA-MM-DD-<maquina>-<navegador>.json` | `2027-01-15-m1-air-chrome.json` |
-| Branches | `<tipo>/<slug>` | `feat/gemm-kernel` |
-| Commits e títulos de PR | Commits Convencionais | `feat(engine): add gemm kernel` |
-| IDs de atividade | prefixo do marco + dois dígitos, nunca reutilizados | `P-08` |
+| Packages | `packages/<role>`, npm name `@som-web/<role>` (provisional until `A-08`) | `packages/engine` |
+| JavaScript modules | kebab-case, `.js` (ESM) | `weight-loader.js` |
+| Tests | `<subject>.test.js` (Node) · `<subject>.webgpu.js` (WebGPU) | `gemv-f16.webgpu.js` |
+| Shaders | `<operation>[_<variant>].wgsl`, snake_case | `gemm.wgsl`, `gemv_f16.wgsl` |
+| ADR and RFC | `NNNN-titulo-em-kebab-case.md`, continuous numbering | `0003-cabeca-no-host.md` |
+| Model IDs in the catalog | `<family>-<variant>[-<quantization>]`, lowercase | `laya-multilingual`, `laya-multilingual-q8` |
+| Fixtures | `<model>/<file>.{json,bin}` | `laya-synthetic/reference.json` |
+| Benchmark reports | `YYYY-MM-DD-<machine>-<browser>.json` | `2027-01-15-m1-air-chrome.json` |
+| Branches | `<type>/<slug>` | `feat/gemm-kernel` |
+| Commits and PR titles | Conventional Commits | `feat(engine): add gemm kernel` |
+| Activity IDs | milestone prefix + two digits, never reused | `P-08` |
 
 ---
 
 <a id="fora-do-git"></a>
-## 7. O que não entra no git
+## 7. What does not go into git
 
-- **Pesos de modelos** (`*.safetensors`, `*.onnx`, `*.sombin`, `*.gguf`, `*.pt`): o repositório não distribui pesos. Vêm do repositório de origem, por revisão fixada e hash (`tools/fetch_model.py`), ou do registro de modelos do projeto.
-- **PDFs originais da pesquisa.**
-- **A base da memória CoALA** (`.agents/**/memory/`).
-- **Dependências e artefatos de build** (`node_modules/`, `dist/`, `.venv/`).
-- **Fixtures grandes**: geram-se por comando; no git ficam o comando, a revisão do modelo e o hash esperado.
+- **Model weights** (`*.safetensors`, `*.onnx`, `*.sombin`, `*.gguf`, `*.pt`): the repository does not distribute weights. They come from the source repository, by pinned revision and hash (`tools/fetch_model.py`), or from the project's model registry.
+- **The original research PDFs.**
+- **The CoALA memory base** (`.agents/**/memory/`).
+- **Dependencies and build artifacts** (`node_modules/`, `dist/`, `.venv/`).
+- **Large fixtures**: they are generated by command; git keeps the command, the model revision and the expected hash.

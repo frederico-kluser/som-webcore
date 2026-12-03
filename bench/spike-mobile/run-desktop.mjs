@@ -66,9 +66,9 @@ const timeout = Number(opt("timeout", "300")) * 1000;
 const port = Number(opt("port", "9333"));
 const profile = opt("profile", join(tmpdir(), `som-decisions-${browser.replace(/[^a-z-]/gi, "")}`));
 
-function fail(what, how) { console.error(`Erro: ${what} — Solução: ${how}`); process.exit(1); }
-if (!url || !resultName) fail("faltam --url ou --result", "passe a URL da página e o nome do arquivo de resultado");
-if (!existsSync(exe)) fail(`navegador não encontrado: ${exe}`, "instale-o ou passe o caminho em --browser");
+function fail(what, how) { console.error(`Error: ${what} — Solution: ${how}`); process.exit(1); }
+if (!url || !resultName) fail("missing --url or --result", "pass the page URL and the result file name");
+if (!existsSync(exe)) fail(`browser not found: ${exe}`, "install it or pass the path in --browser");
 if (flag("fresh") && existsSync(profile)) rmSync(profile, { recursive: true, force: true });
 mkdirSync(profile, { recursive: true });
 
@@ -205,14 +205,14 @@ async function loadExtensionThenOpen(proc, dir, storage, page) {
     out.write(JSON.stringify({ id: next, method, params, ...(sessionId ? { sessionId } : {}) }) + "\0");
   });
   const loaded = await send("Extensions.loadUnpacked", { path: resolve(dir) });
-  if (!loaded.result?.id) fail(`a extensão não carregou: ${JSON.stringify(loaded.error ?? loaded)}`, "confira a pasta e a versão do navegador (Extensions.loadUnpacked)");
+  if (!loaded.result?.id) fail(`the extension did not load: ${JSON.stringify(loaded.error ?? loaded)}`, "check the folder and the browser version (Extensions.loadUnpacked)");
   console.log(`extension ${loaded.result.id} loaded from ${dir}`);
   if (storage) {
     const { result: { targetId } } = await send("Target.createTarget", { url: `chrome-extension://${loaded.result.id}/options.html` });
     const { result: { sessionId } } = await send("Target.attachToTarget", { targetId, flatten: true });
     await sleep(1000);
     const set = await send("Runtime.evaluate", { expression: `chrome.storage.local.set(${storage}).then(() => true)`, awaitPromise: true, returnByValue: true }, sessionId);
-    if (set.result?.result?.value !== true) fail(`chrome.storage.local da extensão: ${JSON.stringify(set.result ?? set.error)}`, "confira o JSON de --extension-storage");
+    if (set.result?.result?.value !== true) fail(`the extension's chrome.storage.local: ${JSON.stringify(set.result ?? set.error)}`, "check the --extension-storage JSON");
     await send("Target.closeTarget", { targetId });
   }
   await send("Target.createTarget", { url: page });
@@ -245,7 +245,7 @@ console.log(`launch ${exe}\n  ${flags.join(" ")}\n  ${url}`);
 const child = extension
   ? spawn(exe, [...flags, "about:blank"], { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"], detached: false })
   : spawn(exe, [...flags, url], { stdio: "ignore", detached: false });
-child.on("error", (e) => fail(`não foi possível abrir o navegador (${e.message})`, "confira o caminho"));
+child.on("error", (e) => fail(`could not open the browser (${e.message})`, "check the path"));
 if (extension) await loadExtensionThenOpen(child, extension, opt("extension-storage"), url);
 const sampler = flag("no-memory") ? null : startDesktopMemorySampler({ rootPid: child.pid });
 

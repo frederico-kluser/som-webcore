@@ -1,125 +1,125 @@
-# Base do fork do motor leve (`K-01`)
+# Base of the light-engine fork (`K-01`)
 
-Atividade `K-01` do [roadmap](../../ROADMAP.md#m1): licença, o que fica e o que sai, a auditoria de memória do motor e o plano para acompanhar o upstream. Decisão registrada na [ADR 0006](../adr/0006-k-01-base-do-fork.md). **Nenhum fork foi feito**: a `K-02` traz o código para `packages/engine`.
+Activity `K-01` of the [roadmap](../../ROADMAP.md#m1): license, what stays and what goes, the engine's memory audit, and the plan for following the upstream. Decision recorded in [ADR 0006](../adr/0006-k-01-base-do-fork.md). **No fork was made**: `K-02` brings the code into `packages/engine`.
 
-**Fontes e convenções.** Lido em 2026-11-23.
+**Sources and conventions.** Read on 2026-11-23.
 
-- `UP` = repositório `johnhenry/laya-js` no GitHub, lido pela API (`gh api repos/johnhenry/laya-js/...`).
-- `JH/` = `bench/spike-mobile/node_modules/@johnhenry/` no clone do Mac mini, instalado pelo `bench/spike-mobile/package-lock.json` (as versões abaixo); `arquivo:linha` aponta para o `dist/` publicado no npm.
+- `UP` = the `johnhenry/laya-js` repository on GitHub, read through the API (`gh api repos/johnhenry/laya-js/...`).
+- `JH/` = `bench/spike-mobile/node_modules/@johnhenry/` in the Mac mini clone, installed by `bench/spike-mobile/package-lock.json` (the versions below); `file:line` points to the `dist/` published on npm.
 - `SM/` = `bench/spike-mobile/`; `R/` = `bench/results/`.
-- Rótulos como na [metodologia](../METHODOLOGY.md#rotulos): **[MEDIDO]** por este projeto (com arquivo), **[REPORTADO]** por terceiros (com fonte e data), **[HIPÓTESE]** sem dados.
+- Labels as in the [methodology](../METHODOLOGY.md#rotulos): **[MEASURED]** by this project (with file), **[REPORTED]** by third parties (with source and date), **[HYPOTHESIS]** without data.
 
-## 1. Licença, lida na fonte
+## 1. License, read at the source
 
-| Fonte | O que diz | Rótulo |
+| Source | What it says | Label |
 |---|---|---|
-| `UP/LICENSE` (raiz) | MIT, “Copyright (c) 2026 John Henry” | [MEDIDO, API do GitHub, 2026-11-23] |
-| `UP/LICENSE-APACHE-2.0` (raiz) | texto integral da Apache License 2.0 (10.173 B) | [MEDIDO, idem] |
-| `UP/NOTICE` e `JH/modernbert/NOTICE` (iguais) | “laya-js, Copyright 2026 John Henry”; o pacote é Apache-2.0 e porta lógica de três obras Apache-2.0: `mizorewww/laya-mlx`, `NandhaKishorM/laya` e a arquitetura ModernBERT do Hugging Face Transformers; “Those works were modified: rewritten in TypeScript”; os pesos não são distribuídos com o código | [MEDIDO] |
-| `package.json` de cada pacote em `UP/packages/*` | MIT: `tensor-backend` 0.4.0, `backend-cpu` 0.3.4, `backend-webgpu` 0.6.0, `backend-mlx` 0.5.0, `backend-mlx-darwin-arm64` 0.1.1, `hf-cache` 0.1.2, `pyjson` 0.1.2. Apache-2.0: `modernbert` 0.3.1, `laya` 0.3.2, `laya-core` 0.1.1, `laya-cli` 0.3.1, `laya-router` 0.1.4, `laya-presets` 0.2.0, `langdetect-lite` 0.1.1, `laya-fixtures` 0.0.0 (privado) | [MEDIDO] |
-| `JH/*/LICENSE` | `tensor-backend`, `backend-cpu`, `backend-webgpu`: MIT; `modernbert`: Apache-2.0 | [MEDIDO, clone do Mac] |
-| Dependências do que fica (npm) | `@johnhenry/math-plus-tensor-cpu` 0.3.0, `math-plus-tensor-core` 0.2.1, `math-plus-special` 0.1.1, `math-plus-safetensors` 0.1.3 — MIT, repositório `johnhenry/math-plus` (MIT, não arquivado); `webgpu` 0.6.2 (Dawn para Node) — MIT | [MEDIDO, `npm view` e API do GitHub] |
-| Obras portadas pelo `modernbert` | `mizorewww/laya-mlx` e `NandhaKishorM/laya`: Apache-2.0, não arquivados | [MEDIDO, API do GitHub] |
+| `UP/LICENSE` (root) | MIT, “Copyright (c) 2026 John Henry” | [MEASURED, GitHub API, 2026-11-23] |
+| `UP/LICENSE-APACHE-2.0` (root) | full text of the Apache License 2.0 (10,173 B) | [MEASURED, same] |
+| `UP/NOTICE` and `JH/modernbert/NOTICE` (identical) | “laya-js, Copyright 2026 John Henry”; the package is Apache-2.0 and ports logic from three Apache-2.0 works: `mizorewww/laya-mlx`, `NandhaKishorM/laya`, and the Hugging Face Transformers ModernBERT architecture; “Those works were modified: rewritten in TypeScript”; the weights are not distributed with the code | [MEASURED] |
+| `package.json` of each package in `UP/packages/*` | MIT: `tensor-backend` 0.4.0, `backend-cpu` 0.3.4, `backend-webgpu` 0.6.0, `backend-mlx` 0.5.0, `backend-mlx-darwin-arm64` 0.1.1, `hf-cache` 0.1.2, `pyjson` 0.1.2. Apache-2.0: `modernbert` 0.3.1, `laya` 0.3.2, `laya-core` 0.1.1, `laya-cli` 0.3.1, `laya-router` 0.1.4, `laya-presets` 0.2.0, `langdetect-lite` 0.1.1, `laya-fixtures` 0.0.0 (private) | [MEASURED] |
+| `JH/*/LICENSE` | `tensor-backend`, `backend-cpu`, `backend-webgpu`: MIT; `modernbert`: Apache-2.0 | [MEASURED, Mac clone] |
+| Dependencies of what stays (npm) | `@johnhenry/math-plus-tensor-cpu` 0.3.0, `math-plus-tensor-core` 0.2.1, `math-plus-special` 0.1.1, `math-plus-safetensors` 0.1.3 — MIT, repository `johnhenry/math-plus` (MIT, not archived); `webgpu` 0.6.2 (Dawn for Node) — MIT | [MEASURED, `npm view` and GitHub API] |
+| Works ported by `modernbert` | `mizorewww/laya-mlx` and `NandhaKishorM/laya`: Apache-2.0, not archived | [MEASURED, GitHub API] |
 
-**Observação.** O `NOTICE` da raiz diz “licensed under the Apache License, Version 2.0 (see LICENSE)”, mas o `LICENSE` da raiz é o MIT; vale a licença declarada em cada pacote, e o `NOTICE` é o do `modernbert`. Não muda nada para o fork.
+**Observation.** The root `NOTICE` says “licensed under the Apache License, Version 2.0 (see LICENSE)”, but the root `LICENSE` is MIT; the license declared in each package prevails, and the `NOTICE` is `modernbert`'s. Nothing changes for the fork.
 
-**Conclusão: as duas licenças permitem o fork, a modificação e a redistribuição, inclusive comercial.**
+**Conclusion: both licenses allow the fork, modification, and redistribution, including commercial use.**
 
-**Obrigações do fork** (cumpridas na `K-02`):
+**Fork obligations** (met in `K-02`):
 
-1. **MIT** (`tensor-backend`, `backend-cpu`, `backend-webgpu`, `math-plus-*`): manter o aviso de copyright e o texto da licença em todas as cópias ou partes substanciais — um `LICENSE` por pacote trazido.
-2. **Apache-2.0** (`modernbert`), seção 4: (a) entregar a cópia da licença; (b) marcar com aviso visível cada arquivo modificado (“Modificado pelo SOM WebCore em AAAA-MM-DD: …”); (c) manter os avisos de copyright, patente, marca e atribuição da origem; (d) incluir o conteúdo do `NOTICE` do upstream num `NOTICE` legível da distribuição — o `NOTICE` do projeto ganha uma seção do fork, sem apagar a do upstream.
-3. **Uso do nome** (Apache-2.0, seção 6; o MIT não concede marca): os nomes `laya`, `laya-js` e o escopo `@johnhenry` só aparecem para descrever a origem. Os pacotes do fork têm nomes neutros do projeto e nunca são publicados no escopo do autor.
-4. **Origem registrada**: repositório, tag e commit de cada pacote trazido (seção 4) num arquivo de origem em `packages/engine`, mais a marcação das mudanças.
-5. **Pesos**: o código não traz pesos; o modelo tem licença própria e entra pelo catálogo (`P-01`).
+1. **MIT** (`tensor-backend`, `backend-cpu`, `backend-webgpu`, `math-plus-*`): keep the copyright notice and the license text in all copies or substantial portions — one `LICENSE` per package brought in.
+2. **Apache-2.0** (`modernbert`), section 4: (a) deliver a copy of the license; (b) mark every modified file with a visible notice (“Modified by SOM WebCore on YYYY-MM-DD: …”); (c) keep the copyright, patent, trademark, and attribution notices from the origin; (d) include the contents of the upstream `NOTICE` in a readable `NOTICE` of the distribution — the project's `NOTICE` gains a fork section, without deleting the upstream one.
+3. **Use of the name** (Apache-2.0, section 6; MIT grants no trademark): the names `laya`, `laya-js`, and the `@johnhenry` scope appear only to describe the origin. The fork's packages have neutral project names and are never published under the author's scope.
+4. **Recorded origin**: repository, tag, and commit of each package brought in (section 4) in an origin file in `packages/engine`, plus the marking of changes.
+5. **Weights**: the code does not bring weights; the model has its own license and enters through the catalog (`P-01`).
 
-## 2. O que fica e o que sai
+## 2. What stays and what goes
 
-O monorepo tem 15 pacotes em `UP/packages/` [MEDIDO]. Um modelo de decisão de passada única no navegador precisa de um backend de tensores, de kernels WGSL e do grafo do ModernBERT; o resto é CLI, roteamento, presets, cache de disco ou backend nativo.
+The monorepo has 15 packages in `UP/packages/` [MEASURED]. A single-pass decision model in the browser needs a tensor backend, WGSL kernels, and the ModernBERT graph; the rest is CLI, routing, presets, disk cache, or a native backend.
 
-| Pacote | Licença | Destino | Motivo |
+| Package | License | Destination | Reason |
 |---|---|---|---|
-| `tensor-backend` 0.4.0 | MIT | **fica** | a interface de backend que os dois backends implementam; manter igual é o que permite receber correções de kernels (seção 5) |
-| `backend-webgpu` 0.6.0 | MIT | **fica** (com mudanças: `K-03`, `K-04`) | os kernels WGSL e o runtime; o caminho que roda no iPhone |
-| `modernbert` 0.3.1 | Apache-2.0 | **fica** (com mudanças: `K-02`, `K-03`) | o grafo do encoder; o carregamento de pesos é substituído pelo streaming |
-| `backend-cpu` 0.3.4 | MIT | **fica como referência** | segundo elo da cadeia de oráculos (seção 6); roda nos testes em Node, não entra no pacote do navegador |
-| `math-plus-tensor-cpu` 0.3.0, `math-plus-tensor-core` 0.2.1, `math-plus-special` 0.1.1 | MIT | **ficam com o `backend-cpu`** (dependências dele; `erf` vem daqui e a cabeça do TS-Ettin o usa) | só nos testes e na referência |
-| `math-plus-safetensors` 0.1.3 | MIT | **sai do caminho de carga** | lê o arquivo inteiro na memória (seção 3, trava 1); o conversor da `K-02` é em Python e o leitor da `K-03` lê o cabeçalho e faz streaming |
-| `webgpu` 0.6.2 (Dawn) | MIT | **só desenvolvimento** | hoje é dependência de execução do `backend-webgpu`; no fork vira `devDependency`, para a paridade WebGPU em Node na CI (`P-03`) |
-| `backend-mlx`, `backend-mlx-darwin-arm64` | MIT | **sai** | backend nativo do macOS (MLX via FFI), não roda em navegador |
-| `laya-cli` | Apache-2.0 | **sai** | linha de comando |
-| `laya-router`, `laya-presets`, `langdetect-lite` | Apache-2.0 | **saem** | roteamento entre modelos, presets e detecção de idioma do produto Laya; a escolha de modelo do projeto é por `preference` e catálogo (`C-08`) |
-| `hf-cache` | MIT | **sai** | cache em disco do Node; o cache do navegador é OPFS (`A-02`) |
-| `pyjson` | MIT | **sai** | serialização compatível com Python para os prompts do Laya; o TS-Ettin monta a sequência pelo `dinah.py` |
-| `laya-core`, `laya` | Apache-2.0 | **saem** | o contrato e o carregador do produto Laya (outra API, outro formato de pergunta); a superfície do projeto é a Decisions API (`P-02`, `K-05`) |
-| `laya-fixtures` | Apache-2.0, privado | **sai** | fixtures do Laya; as do projeto vêm da `P-04` |
+| `tensor-backend` 0.4.0 | MIT | **stays** | the backend interface that both backends implement; keeping it identical is what allows receiving kernel fixes (section 5) |
+| `backend-webgpu` 0.6.0 | MIT | **stays** (with changes: `K-03`, `K-04`) | the WGSL kernels and the runtime; the path that runs on the iPhone |
+| `modernbert` 0.3.1 | Apache-2.0 | **stays** (with changes: `K-02`, `K-03`) | the encoder graph; weight loading is replaced by streaming |
+| `backend-cpu` 0.3.4 | MIT | **stays as a reference** | second link of the oracle chain (section 6); it runs in the Node tests and does not enter the browser package |
+| `math-plus-tensor-cpu` 0.3.0, `math-plus-tensor-core` 0.2.1, `math-plus-special` 0.1.1 | MIT | **stay with `backend-cpu`** (its dependencies; `erf` comes from here and the TS-Ettin head uses it) | only in the tests and the reference |
+| `math-plus-safetensors` 0.1.3 | MIT | **leaves the load path** | it reads the whole file into memory (section 3, blocker 1); `K-02`'s converter is in Python and `K-03`'s reader reads the header and streams |
+| `webgpu` 0.6.2 (Dawn) | MIT | **development only** | today it is a runtime dependency of `backend-webgpu`; in the fork it becomes a `devDependency`, for WebGPU parity in Node in CI (`P-03`) |
+| `backend-mlx`, `backend-mlx-darwin-arm64` | MIT | **go** | native macOS backend (MLX via FFI), does not run in a browser |
+| `laya-cli` | Apache-2.0 | **goes** | command line |
+| `laya-router`, `laya-presets`, `langdetect-lite` | Apache-2.0 | **go** | routing between models, presets, and language detection of the Laya product; the project's model choice is by `preference` and catalog (`C-08`) |
+| `hf-cache` | MIT | **goes** | Node disk cache; the browser cache is OPFS (`A-02`) |
+| `pyjson` | MIT | **goes** | Python-compatible serialization for Laya prompts; TS-Ettin assembles the sequence through `dinah.py` |
+| `laya-core`, `laya` | Apache-2.0 | **go** | the contract and loader of the Laya product (another API, another question format); the project's surface is the Decisions API (`P-02`, `K-05`) |
+| `laya-fixtures` | Apache-2.0, private | **goes** | Laya fixtures; the project's come from `P-04` |
 
-Os “a confirmar” da [ADR 0004](../adr/0004-dp-01-fork-do-motor-leve.md) ficam confirmados, com dois acréscimos: as três dependências `math-plus-*` do `backend-cpu` e a passagem do `webgpu` (Dawn) a dependência de desenvolvimento.
+The “to be confirmed” items of [ADR 0004](../adr/0004-dp-01-fork-do-motor-leve.md) are confirmed, with two additions: the three `math-plus-*` dependencies of `backend-cpu` and the move of `webgpu` (Dawn) to a development dependency.
 
-## 3. Auditoria de memória
+## 3. Memory audit
 
-Cada trava com a evidência no código, a evidência medida e a atividade que a resolve. As mudanças entram nas atividades citadas, não aqui.
+Each blocker with the evidence in the code, the measured evidence, and the activity that resolves it. The changes go into the cited activities, not here.
 
-| # | Trava | Evidência no código | Evidência medida ou reportada | Resolve |
+| # | Blocker | Evidence in the code | Measured or reported evidence | Resolves |
 |---|---|---|---|---|
-| 1 | **O arquivo de pesos inteiro na memória do JS** | `SM/engines/fetch.js:18–31` junta os pedaços da resposta e depois os copia num `Uint8Array` do tamanho do arquivo (duas cópias no pico); `SM/engines/johnhenry.js:30–33` passa o arquivo inteiro a `readSafetensors`; `JH/modernbert/dist/index.js:96–105` cria uma visão por tensor sobre esse arquivo, que fica vivo enquanto as escritas estão em voo | arquivo `f32` de 67.484.624 B; no iPhone, o caminho monolítico com 1 GiB matou a aba ao montar o `Uint8Array`, e 512 MiB passaram **[MEDIDO: `R/2026-11-23-iphone-2124-opfs-monolitico.json`, [orçamento, seção 5](orcamento-memoria.md#5-a-carga-monolítica-de-hoje-derruba-a-aba-a-partir-de-1-gib)]**; o streaming em blocos carregou o mesmo 1 GiB **[MEDIDO: seção 3 do orçamento]** | `K-03` |
-| 2 | **As cópias do `queue.writeBuffer`** | `JH/backend-webgpu/dist/runtime.js:176` envia cada tensor inteiro num `writeBuffer`; `JH/modernbert/dist/index.js:151–167` (`loadInBatch`) dispara todos os envios de uma vez, sem esperar a fila | no Chrome, escritas de 4 MiB ou mais passam por memória partilhada nova e por um *staging* do mesmo tamanho: de 3 a 4 cópias do modelo na carga **[REPORTADO: [research/03](../../research/03-modelos-maiores-sem-travas-de-memoria.md), 2026-11-23]**; no iPhone, 8 GiB de `writeBuffer` sem esperar a fila não derrubaram o processo de GPU, e blocos de 4 MiB com espera a cada 64 MiB são seguros **[MEDIDO: `R/2026-11-23-iphone-2124-gpu-escrita.json`]** | `K-03` |
-| 3 | **O pool de até 1 GiB de buffers ociosos** | `JH/backend-webgpu/dist/backend.js:104` (`maxPooledBytes ?? 2 ** 30`); `runtime.js:127–145` guarda cada buffer liberado no pool por classe de tamanho até esse teto; `runtime.js:152` (`trim()`) nunca é chamado pelo adaptador; no caminho `f16`, cada peso sobe em `f32`, é convertido na GPU e o `f32` volta ao pool (`JH/modernbert/dist/index.js:112–128`) | no iPhone, GPU, `ArrayBuffer` e Wasm somam num teto só da aba, de ~1,7 a 2,0 GiB, sem erro antes da morte **[MEDIDO: [orçamento, seção 1](orcamento-memoria.md#1-o-teto-da-aba-no-iphone-um-orçamento-só-de-17-a-20-gib)]**: 1 GiB de pool ocioso cabe nesse teto só uma vez | `K-04` |
-| 4 | **O readback de `[B, L, H]` por decisão** | `SM/engines/johnhenry.js:46–49` lê de volta todos os estados ocultos e os converte com `toF32`; `JH/backend-webgpu/dist/backend.js:314–330` (`read`) e `runtime.js:333–367` (`readBytes`, com pool de *staging* por tamanho, sem teto) | para o lote do relatório forense (`B = 3`, `L = 523`, `H = 256`), são 1.606.656 B de readback contra 8 KiB de `K × H` para 8 opções (conta a partir das formas; [forense, seção 5](forense-iphone-2026-11-22.md#5-o-que-cada-motor-aloca-por-sessão-pergunta-3)) | `K-04` |
-| 5 | **O caminho `f16` que calcula em f16** | `JH/backend-webgpu/dist/kernels.js:2–17`: cada kernel carrega para o tipo de cálculo e grava de volta no tipo de armazenamento — com `preferF16`, toda ativação intermediária é gravada em f16, e o erro de arredondamento se acumula entre as operações (o cálculo dentro do kernel é f32 em `backend.js:573` e `:1216`); a dequantização com `r16` multiplica em f16 (`kernels.js:311–324`) | máx. \|Δp\| 1,7e-3 no desktop e 1,5e-3 no iPhone, acima da tolerância de FP16 (1e-3) **[MEDIDO: `R/2026-11-21-desktop-macmini-chrome157-jh-webgpu-f16-ts-ettin-17m.json`, `R/2026-11-22-iphone-0229-jh-webgpu-f16-17m.json`; [teste-mobile](teste-mobile.md)]**. Que o acúmulo venha das ativações em f16 é **[HIPÓTESE]** | `K-02` (pesos FP16 decodificados com `unpack2x16float`, ativações e aritmética em f32) |
-| 6 | **O heap +50 MiB em 200 decisões** | candidatos no código: o readback da trava 4 e a cópia em `Float32Array` a cada decisão; o cache de bind groups, de até 4.096 entradas (`runtime.js:253–263`); o pool de *staging* sem teto (`runtime.js:365–367`) | heap de JS 96,04 → 146,12 MiB nas 200 decisões (+50,09 MiB), Chrome 157 no Mac mini **[MEDIDO: `R/2026-11-21-desktop-macmini-chrome157-jh-webgpu-f32-ts-ettin-17m-resistencia-200.json` → `memory[]`]**. Qual candidato responde por quanto é **[HIPÓTESE]** — a `K-04` mede com as estatísticas internas | `K-04` |
+| 1 | **The whole weights file in JS memory** | `SM/engines/fetch.js:18–31` joins the response chunks and then copies them into a `Uint8Array` the size of the file (two copies at peak); `SM/engines/johnhenry.js:30–33` passes the whole file to `readSafetensors`; `JH/modernbert/dist/index.js:96–105` creates a per-tensor view over that file, which stays alive while the writes are in flight | `f32` file of 67,484,624 B; on the iPhone, the monolithic path with 1 GiB killed the tab when assembling the `Uint8Array`, and 512 MiB passed **[MEASURED: `R/2026-11-23-iphone-2124-opfs-monolitico.json`, [budget, section 5](orcamento-memoria.md#5-todays-monolithic-load-kills-the-tab-from-1-gib-on)]**; block streaming loaded the same 1 GiB **[MEASURED: budget section 3]** | `K-03` |
+| 2 | **The copies of `queue.writeBuffer`** | `JH/backend-webgpu/dist/runtime.js:176` sends each whole tensor in one `writeBuffer`; `JH/modernbert/dist/index.js:151–167` (`loadInBatch`) fires all the sends at once, without waiting for the queue | on Chrome, writes of 4 MiB or more go through new shared memory and a *staging* buffer of the same size: 3 to 4 copies of the model on load **[REPORTED: [research/03](../../research/03-modelos-maiores-sem-travas-de-memoria.md), 2026-11-23]**; on the iPhone, 8 GiB of `writeBuffer` without waiting for the queue did not crash the GPU process, and 4 MiB blocks with a wait every 64 MiB are safe **[MEASURED: `R/2026-11-23-iphone-2124-gpu-escrita.json`]** | `K-03` |
+| 3 | **The pool of up to 1 GiB of idle buffers** | `JH/backend-webgpu/dist/backend.js:104` (`maxPooledBytes ?? 2 ** 30`); `runtime.js:127–145` keeps each freed buffer in the pool by size class up to that ceiling; `runtime.js:152` (`trim()`) is never called by the adapter; on the `f16` path, each weight goes up in `f32`, is converted on the GPU, and the `f32` returns to the pool (`JH/modernbert/dist/index.js:112–128`) | on the iPhone, GPU, `ArrayBuffer`, and Wasm add up to a single tab ceiling of ~1.7 to 2.0 GiB, with no error before death **[MEASURED: [budget, section 1](orcamento-memoria.md#1-the-iphone-tab-ceiling-a-single-budget-from-17-to-20-gib)]**: 1 GiB of idle pool fits in that ceiling only once | `K-04` |
+| 4 | **The `[B, L, H]` readback per decision** | `SM/engines/johnhenry.js:46–49` reads back all hidden states and converts them with `toF32`; `JH/backend-webgpu/dist/backend.js:314–330` (`read`) and `runtime.js:333–367` (`readBytes`, with a *staging* pool by size, no ceiling) | for the forensic report batch (`B = 3`, `L = 523`, `H = 256`), that is 1,606,656 B of readback against 8 KiB of `K × H` for 8 options (computed from the shapes; [forensic, section 5](forense-iphone-2026-11-22.md#5-what-each-engine-allocates-per-session-question-3)) | `K-04` |
+| 5 | **The `f16` path that computes in f16** | `JH/backend-webgpu/dist/kernels.js:2–17`: each kernel loads to the compute type and stores back in the storage type — with `preferF16`, every intermediate activation is stored in f16, and the rounding error accumulates between operations (the computation inside the kernel is f32 in `backend.js:573` and `:1216`); dequantization with `r16` multiplies in f16 (`kernels.js:311–324`) | max. \|Δp\| 1.7e-3 on the desktop and 1.5e-3 on the iPhone, above the FP16 tolerance (1e-3) **[MEASURED: `R/2026-11-21-desktop-macmini-chrome157-jh-webgpu-f16-ts-ettin-17m.json`, `R/2026-11-22-iphone-0229-jh-webgpu-f16-17m.json`; [teste-mobile](teste-mobile.md)]**. That the accumulation comes from the f16 activations is **[HYPOTHESIS]** | `K-02` (FP16 weights decoded with `unpack2x16float`, activations and arithmetic in f32) |
+| 6 | **The +50 MiB heap over 200 decisions** | candidates in the code: the readback of blocker 4 and the copy into a `Float32Array` at each decision; the bind group cache, of up to 4,096 entries (`runtime.js:253–263`); the *staging* pool with no ceiling (`runtime.js:365–367`) | JS heap 96.04 → 146.12 MiB over the 200 decisions (+50.09 MiB), Chrome 157 on the Mac mini **[MEASURED: `R/2026-11-21-desktop-macmini-chrome157-jh-webgpu-f32-ts-ettin-17m-resistencia-200.json` → `memory[]`]**. Which candidate accounts for how much is **[HYPOTHESIS]** — `K-04` measures with the internal statistics | `K-04` |
 
-**Travas a mais achadas na leitura** (entram nas mesmas atividades):
+**Extra blockers found in the reading** (they go into the same activities):
 
-- **A liberação depende de quem chama.** O motor só devolve a GPU em `model.dispose()` e `device.destroy()` (`SM/engines/johnhenry.js:83`; `JH/backend-webgpu/dist/backend.js:238–248`). Até a análise forense ninguém os chamava ([forense, seção 5](forense-iphone-2026-11-22.md#5-o-que-cada-motor-aloca-por-sessão-pergunta-3)); a página da bancada passou a chamá-los no fim de cada execução (`SM/app.js:271–289`, experimento X6), mas o motor não tem contagem de referências, descarga por ociosidade nem `pagehide`, e no Safari 26.6 só o `destroy()` explícito devolve a memória de GPU → `K-04` e `K-05`.
-- **Dispositivo pedido com os limites máximos do adaptador** (`JH/backend-webgpu/dist/device.js:40–60`; 1 GiB de buffer no iPhone **[MEDIDO: `R/2026-11-23-iphone-2011-sonda.json`]**). Não aloca nada por si, mas esconde até a hora da morte que o modelo pede mais do que o aparelho aguenta → `K-04` pede só os limites que o modelo precisa e a `C-03` fatia o que passar.
-- **Até 128 *dispatches* por submit** (`backend.js:104`, `maxBatch ?? 128`), contra a regra de uma passada por command buffer no WebKit **[REPORTADO, bug 311598 do WebKit]** → `K-04`.
-- **Cópias da cabeça em `Float64Array`** (`SM/engines/johnhenry.js:34–42`): ≈ 0,5 MiB para `H = 256`, pequenas mas por carga → a cabeça no host da `K-02`, a partir de pesos já em f32.
+- **Release depends on the caller.** The engine only returns the GPU in `model.dispose()` and `device.destroy()` (`SM/engines/johnhenry.js:83`; `JH/backend-webgpu/dist/backend.js:238–248`). Until the forensic analysis nobody called them ([forensic, section 5](forense-iphone-2026-11-22.md#5-what-each-engine-allocates-per-session-question-3)); the bench page started calling them at the end of each run (`SM/app.js:271–289`, experiment X6), but the engine has no reference counting, no idle unload, and no `pagehide`, and in Safari 26.6 only the explicit `destroy()` returns GPU memory → `K-04` and `K-05`.
+- **Device requested with the adapter's maximum limits** (`JH/backend-webgpu/dist/device.js:40–60`; 1 GiB buffer on the iPhone **[MEASURED: `R/2026-11-23-iphone-2011-sonda.json`]**). It allocates nothing by itself, but it hides until the moment of death that the model asks for more than the device can take → `K-04` requests only the limits the model needs and `C-03` slices whatever exceeds them.
+- **Up to 128 *dispatches* per submit** (`backend.js:104`, `maxBatch ?? 128`), against the rule of one pass per command buffer in WebKit **[REPORTED, WebKit bug 311598]** → `K-04`.
+- **Head copies in `Float64Array`** (`SM/engines/johnhenry.js:34–42`): ≈ 0.5 MiB for `H = 256`, small but per load → the host head of `K-02`, from weights already in f32.
 
-**O que já ajuda.** O `Runtime` mantém `stats` com `liveBytes`, `pooledBytes`, `buffersCreated`, `bindGroups` e `submits` (`runtime.js:58`): é a base das estatísticas internas que a `K-04` expõe aos testes. O `backend-webgpu` já tem pesos quantizados em 8 bits por grupo, decodificados na GPU com `unpack2x16float` (`kernels.js:303–330`, desde a versão 0.4; `UP`, commit `07941a43b0d5`, 2026-09-24): a `K-02` parte daí para os embeddings em 8 bits.
+**What already helps.** The `Runtime` keeps `stats` with `liveBytes`, `pooledBytes`, `buffersCreated`, `bindGroups`, and `submits` (`runtime.js:58`): it is the basis of the internal statistics that `K-04` exposes to the tests. `backend-webgpu` already has 8-bit weights quantized by group, decoded on the GPU with `unpack2x16float` (`kernels.js:303–330`, since version 0.4; `UP`, commit `07941a43b0d5`, 2026-09-24): `K-02` starts from there for the 8-bit embeddings.
 
-## 4. O estado do upstream
+## 4. The state of the upstream
 
-| Campo | Valor | Fonte |
+| Field | Value | Source |
 |---|---|---|
-| Repositório | `johnhenry/laya-js`, público, não arquivado, MIT na raiz; criado em 2026-09-23 | API do GitHub, 2026-11-23 |
-| Último commit | `1efbe7ee9101`, 2026-11-07 (merge do PR #26, bit de execução de exemplos); o último que toca os pacotes que ficam é `f69ba36d92db`, 2026-10-23 (`backend-cpu` 0.3.4) | idem |
-| Últimas mudanças nos pacotes que ficam | `backend-webgpu` e `modernbert`: `d265c55feebb`, 2026-10-02 (versões); antes, `805676f086ba`, 2026-09-25 (cumsum em u32) e `07941a43b0d5`, 2026-09-24 (pesos quantizados no dispositivo) | idem |
-| Versões no npm (= as do lockfile da bancada) | `tensor-backend` 0.4.0, `backend-webgpu` 0.6.0, `modernbert` 0.3.1 — tag `@johnhenry/<pacote>@<versão>` no commit `8c4d3bdafc30`, 2026-10-02; `backend-cpu` 0.3.4 — commit `f69ba36d92db`, 2026-10-23 | `npm view`, tags do `UP` |
-| Mantenedores | `johnhenry` (93 commits) e `christopherpaulmorrison` (1); 0 estrelas, 0 forks | API do GitHub |
-| Issues e PRs abertos | 1 issue (#21, 2026-10-16: entrada para navegador, progresso de download, downloads retomáveis, tipo no CPU, tabela de tamanhos no `modernbert` e no `hf-cache`); 0 PRs | idem |
-| CI | `ci.yml`: Node 24 e Bun 1.2 no Linux; as suítes WebGPU rodam só se o Dawn achar adaptador no runner e, se não, são puladas (o próprio workflow avisa); jobs MLX no macOS com `continue-on-error`. `pages.yml` publica dois exemplos, sem teste. **Nenhum job roda num navegador.** Actions fixadas por versão (`@v4`), não por SHA | `UP/.github/workflows/*.yml` |
+| Repository | `johnhenry/laya-js`, public, not archived, MIT at the root; created on 2026-09-23 | GitHub API, 2026-11-23 |
+| Last commit | `1efbe7ee9101`, 2026-11-07 (merge of PR #26, examples run bit); the last one that touches the packages that stay is `f69ba36d92db`, 2026-10-23 (`backend-cpu` 0.3.4) | same |
+| Latest changes in the packages that stay | `backend-webgpu` and `modernbert`: `d265c55feebb`, 2026-10-02 (versions); before that, `805676f086ba`, 2026-09-25 (cumsum in u32) and `07941a43b0d5`, 2026-09-24 (quantized weights on the device) | same |
+| Versions on npm (= the ones in the bench lockfile) | `tensor-backend` 0.4.0, `backend-webgpu` 0.6.0, `modernbert` 0.3.1 — tag `@johnhenry/<package>@<version>` on commit `8c4d3bdafc30`, 2026-10-02; `backend-cpu` 0.3.4 — commit `f69ba36d92db`, 2026-10-23 | `npm view`, `UP` tags |
+| Maintainers | `johnhenry` (93 commits) and `christopherpaulmorrison` (1); 0 stars, 0 forks | GitHub API |
+| Open issues and PRs | 1 issue (#21, 2026-10-16: browser entry, download progress, resumable downloads, type on the CPU, table of sizes in `modernbert` and `hf-cache`); 0 PRs | same |
+| CI | `ci.yml`: Node 24 and Bun 1.2 on Linux; the WebGPU suites run only if Dawn finds an adapter on the runner and, if not, they are skipped (the workflow itself says so); MLX jobs on macOS with `continue-on-error`. `pages.yml` publishes two examples, with no test. **No job runs in a browser.** Actions pinned by version (`@v4`), not by SHA | `UP/.github/workflows/*.yml` |
 
-Leitura: um projeto novo, de um autor, com 0.x e mudanças de interface entre versões menores (o `tensor-backend` foi da 0.2.0, em 2026-09-24, à 0.4.0, em 2026-10-02) **[MEDIDO: tags]**. O motor nunca foi testado num navegador pela CI do upstream: essa cobertura é nossa (`P-03`, adaptador de software; laboratório no iPhone).
+Reading: a new project, from one author, with 0.x and interface changes between minor versions (`tensor-backend` went from 0.2.0, on 2026-09-24, to 0.4.0, on 2026-10-02) **[MEASURED: tags]**. The engine was never tested in a browser by the upstream CI: that coverage is ours (`P-03`, software adapter; iPhone laboratory).
 
-## 5. Plano para acompanhar o upstream
+## 5. Plan for following the upstream
 
-**O que se mantém igual**, para continuar recebendo correções de kernels:
+**What stays the same**, to keep receiving kernel fixes:
 
-1. A interface do `tensor-backend` (tipos, `dtype`, `fromHost`, `read`, `dispose`, operações) — nada de método removido ou com assinatura mudada; o que o fork precisar a mais entra como extensão num arquivo novo.
-2. Os geradores de WGSL do `backend-webgpu` (`kernels.js` e o `src/` correspondente), byte a byte sempre que possível. Correção de precisão ou de desempenho num kernel do upstream deve entrar como cópia direta.
-3. O grafo do encoder no `modernbert` (`forward`, máscaras, RoPE, atenção local e global).
+1. The `tensor-backend` interface (types, `dtype`, `fromHost`, `read`, `dispose`, operations) — no method removed or with a changed signature; whatever the fork needs extra enters as an extension in a new file.
+2. The `backend-webgpu` WGSL generators (`kernels.js` and the corresponding `src/`), byte for byte whenever possible. A precision or performance fix in an upstream kernel should come in as a direct copy.
+3. The encoder graph in `modernbert` (`forward`, masks, RoPE, local and global attention).
 
-**O que muda, isolado** em módulos novos, com o mínimo de remendos nos arquivos do upstream (cada remendo marcado, como pede o Apache-2.0):
+**What changes, isolated** in new modules, with the minimum of patches in the upstream files (each patch marked, as Apache-2.0 requires):
 
-- carga em streaming e leitor do cabeçalho (`K-03`) no lugar de `loadInBatch` e do `math-plus-safetensors`;
-- arena por sessão, pool limitado, coleta dos `[OPT]` na GPU e submissão por passada (`K-04`) — no `Runtime`, é a parte que mais diverge;
-- formato de pesos de 8 bits/FP16 com ativações em f32 (`K-02`), sobre o caminho quantizado que o upstream já tem.
+- streaming load and header reader (`K-03`) in place of `loadInBatch` and `math-plus-safetensors`;
+- per-session arena, bounded pool, collection of the `[OPT]` on the GPU, and submission per pass (`K-04`) — in the `Runtime`, it is the part that diverges most;
+- 8-bit/FP16 weight format with f32 activations (`K-02`), on top of the quantized path the upstream already has.
 
-**Como acompanhar:**
+**How to follow:**
 
-1. A `K-02` registra, num arquivo de origem em `packages/engine`, o repositório, a tag, o commit e a integridade do npm de cada pacote trazido (hoje: tags no `8c4d3bdafc30` e no `f69ba36d92db`).
-2. A cada nova tag `@johnhenry/{tensor-backend,backend-webgpu,modernbert,backend-cpu}@*` — conferida a cada release do projeto e no começo de cada marco —, gerar o diff entre a tag registrada e a nova nos pacotes que ficam, aplicar o que for correção e rodar a paridade (`P-04`, CPU e WebGPU) antes de atualizar o registro.
-3. As suítes de teste do upstream para os pacotes que ficam (`tensor-backend/fixtures` e os testes de conformidade dos backends) rodam na nossa CI (`P-03`).
-4. Correções nossas que sirvam ao upstream (por exemplo, o teto do pool ou o readback mínimo) ficam prontas como patch; **quem as envia é o dono** (regra do dono; mesma regra da `S-04` e da `S-06`).
-5. Se o upstream parar ou mudar a licença, o fork segue sozinho a partir da última versão registrada: as licenças já concedidas não se revogam.
+1. `K-02` records, in an origin file in `packages/engine`, the repository, tag, commit, and npm integrity of each package brought in (today: tags on `8c4d3bdafc30` and on `f69ba36d92db`).
+2. At each new tag `@johnhenry/{tensor-backend,backend-webgpu,modernbert,backend-cpu}@*` — checked at each project release and at the start of each milestone — generate the diff between the recorded tag and the new one in the packages that stay, apply what is a fix, and run parity (`P-04`, CPU and WebGPU) before updating the record.
+3. The upstream test suites for the packages that stay (`tensor-backend/fixtures` and the backends' conformance tests) run in our CI (`P-03`).
+4. Our fixes that serve the upstream (for example, the pool ceiling or the minimal readback) are kept ready as a patch; **the owner is the one who sends them** (owner's rule; same rule as `S-04` and `S-06`).
+5. If the upstream stops or changes its license, the fork continues on its own from the last recorded version: licenses already granted cannot be revoked.
 
-## 6. A cadeia de oráculos do fork
+## 6. The fork's oracle chain
 
-Escrita na [metodologia, seção 6](../METHODOLOGY.md#6-paridade-numérica): referência PyTorch FP32 → backend CPU do fork (f32, em Node) → kernels WGSL (Dawn no Node e adaptador de software na CI) → navegador. O backend CPU já está a 1,1e-6 da referência com os pesos publicados do 17M (156/156 com a mesma vencedora) **[MEDIDO: [teste-mobile](teste-mobile.md), resumo do marco T]**, e o WebGPU em f32 a 1,9e-6 **[MEDIDO: `R/2026-11-21-desktop-macmini-chrome157-jh-webgpu-f32-ts-ettin-17m.json`]**. As tolerâncias continuam as mesmas; só muda quem ocupa cada elo.
+Written in the [methodology, section 6](../METHODOLOGY.md#6-numeric-parity): PyTorch FP32 reference → fork CPU backend (f32, in Node) → WGSL kernels (Dawn in Node and software adapter in CI) → browser. The CPU backend is already at 1.1e-6 from the reference with the published 17M weights (156/156 with the same winner) **[MEASURED: [teste-mobile](teste-mobile.md), milestone T summary]**, and WebGPU in f32 at 1.9e-6 **[MEASURED: `R/2026-11-21-desktop-macmini-chrome157-jh-webgpu-f32-ts-ettin-17m.json`]**. The tolerances remain the same; only who occupies each link changes.
 
-## 7. O que fica para a `K-02` em diante
+## 7. What is left for `K-02` onward
 
-- Trazer os pacotes da seção 2 com `LICENSE`, `NOTICE`, origem e marcação de mudanças (`K-02`).
-- Resolver as travas 1 e 2 (`K-03`), 3, 4 e 6 (`K-04`) e 5 (`K-02`), com as medições que cada uma pede.
-- Nenhum fork público no GitHub nem pacote publicado: o código entra neste repositório (`packages/engine`), e publicar é decisão do dono (`A-08`).
+- Bring the packages of section 2 with `LICENSE`, `NOTICE`, origin, and change marking (`K-02`).
+- Resolve blockers 1 and 2 (`K-03`), 3, 4, and 6 (`K-04`), and 5 (`K-02`), with the measurements each one asks for.
+- No public GitHub fork and no published package: the code enters this repository (`packages/engine`), and publishing is the owner's decision (`A-08`).

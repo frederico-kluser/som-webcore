@@ -1,528 +1,528 @@
-# Forense do iPhone (2026-11-22): o que derrubou a aba, e o que o tamanho do modelo tem a ver com isso
+# iPhone forensics (2026-11-22): what brought down the tab, and what model size has to do with it
 
-Análise feita em 2026-11-23, só com os dados e o código do repositório. Não houve pesquisa na web, nenhum arquivo do repositório foi alterado e o laboratório não foi executado.
+Analysis done on 2026-11-23, only with the repository's data and code. There was no web research, no repository file was changed, and the lab was not run.
 
-## Convenções
+## Conventions
 
-- **Caminhos** são relativos à raiz do repositório. Abreviações:
+- **Paths** are relative to the repository root. Abbreviations:
   - `R/` = `bench/results/`
   - `SM/` = `bench/spike-mobile/`
   - `ORT/` = `bench/spike-mobile/node_modules/onnxruntime-web/dist/` (onnxruntime-web **1.31.1**)
   - `JH/` = `bench/spike-mobile/node_modules/@johnhenry/`
-- **Linhas de log:** `…-logs.jsonl:L430` e `…-requests.jsonl:L36` são números de linha do arquivo, contando a partir de 1.
-- **Horários** estão em UTC. O aparelho está em `America/Sao_Paulo`, UTC−3 **[MEDIDO: `R/2026-11-22-iphone-0229-ambiente.json` → `checks.intl.timeZone`]**.
-- **Rótulos:**
-  - **[MEDIDO: fonte]**: está no arquivo citado.
-  - **[HIPÓTESE]**: inferência minha, ou afirmação de fonte externa que não verifiquei.
-  - **[REPORTADO]**: relato do dono ou do operador, não registrado por máquina.
-  - **não há dado**: não está em lugar nenhum.
-- **Rodadas:**
-  - R1 = `0229`, com as etapas em iframes (hook do PR #21).
-  - R2 = `0240`, com uma navegação da aba por etapa (PR #22).
-  - R3 = `0245`, perfil `onnx` (PR #23, ainda sem a detecção de recarga do PR #24).
-  - Os horários de merge (`git log`) foram 05:28:50, 05:40:20, 05:45:28 e 06:13:28 UTC.
+- **Log lines:** `…-logs.jsonl:L430` and `…-requests.jsonl:L36` are line numbers in the file, counting from 1.
+- **Times** are in UTC. The device is in `America/Sao_Paulo`, UTC−3 **[MEASURED: `R/2026-11-22-iphone-0229-ambiente.json` → `checks.intl.timeZone`]**.
+- **Labels:**
+  - **[MEASURED: source]**: it is in the cited file.
+  - **[HYPOTHESIS]**: my inference, or a claim from an external source that I did not verify.
+  - **[REPORTED]**: the owner's or the operator's account, not recorded by machine.
+  - **no data**: it is nowhere.
+- **Rounds:**
+  - R1 = `0229`, with the steps in iframes (PR #21 hook).
+  - R2 = `0240`, with one tab navigation per step (PR #22).
+  - R3 = `0245`, profile `onnx` (PR #23, still without the reload detection from PR #24).
+  - The merge times (`git log`) were 05:28:50, 05:40:20, 05:45:28 and 06:13:28 UTC.
 
 ---
 
-## 0. Resposta curta
+## 0. Short answer
 
-1. **A aba morreu em um caso só.** Foi o ONNX Runtime Web no provedor WebGPU nativo (build `asyncify`), com a variante `q8emb32-f16`, cujo ONNX tem 23.368.916 B. Ele derrubou o processo da aba duas vezes seguidas, **durante a inferência**, depois de 40 e de 128 decisões, e não no carregamento **[MEDIDO: `R/2026-11-22-iphone-0245-logs.jsonl:L430–L786`, `R/2026-11-22-iphone-0245-requests.jsonl:L31–L40`]**.
-2. **O arquivo `f32` de 67.484.624 B nunca derrubou a aba.** O `@johnhenry` o carregou 8 vezes nas rodadas 1 e 2, incluindo 2 rodadas de 200 decisões, sem falha. Fez isso **nos mesmos processos em que o ONNX Runtime já não conseguia nem iniciar** **[MEDIDO: tabelas da seção 3]**.
-3. **O `RangeError: Out of memory` não é morte da aba.** É uma exceção JavaScript lançada ao iniciar o backend do ONNX Runtime, e a aba segue viva.
-   - Segue uma regra de contagem sem nenhuma exceção: em cada processo do Safari, as 3 primeiras inicializações do ONNX Runtime passam e todas a partir da 4ª falham. São 15 de 15 e 26 de 26, das quais uma é inferida (seção 2).
-   - O tamanho do modelo não entra: arquivos de 17,2 MB a 68,4 MB passaram e também falharam.
-   - Nas 20 execuções que falharam, o `.wasm` do ONNX Runtime **nunca chega a ser buscado**. A exceção vem, portanto, da criação de `new WebAssembly.Memory({initial:256, maximum:65536, shared:true})`, ou seja, 16 MiB iniciais, máximo de 4 GiB e compartilhada. Isso acontece antes de compilar o Wasm e antes de o modelo entrar na memória do Wasm (seção 4.1).
-4. **O tamanho do modelo não explica nenhum dos dois modos de falha.** O pico estimado de cada motor com o 17M fica entre ~0,2 e 0,7 GB (seção 5), longe de 1,5–2 GB. O que chega perto de um teto é a **reserva virtual** de 4 GiB por instância do ONNX Runtime: 3 instâncias somam ~12 GiB. Isso esbarra no alocador do JavaScriptCore, não no jetsam **[HIPÓTESE]**.
-5. **A causa da morte não está determinada.**
-   - A mais provável **[HIPÓTESE]** é um estouro do limite de memória do processo WebContent (jetsam), por crescimento durante a inferência do ONNX Runtime WebGPU, com a memória da GPU contando para a aba.
-   - Dois indícios apoiam essa leitura. O processo que já tinha rodado o ONNX Runtime Wasm morreu mais cedo (40 contra 128 decisões). E as mortes caíram em entradas diferentes, o que exclui um defeito determinístico por entrada.
-   - A alternativa é uma queda (crash) do WebKit ou do caminho de GPU.
-   - O teste decisivo é grátis: ler no iPhone os relatórios de análise (`JetsamEvent` contra relatório de crash) das 02:47 locais do dia 22 (seção 7, X0).
+1. **The tab died in only one case.** It was ONNX Runtime Web on the native WebGPU provider (the `asyncify` build), with the `q8emb32-f16` variant, whose ONNX is 23,368,916 B. It brought down the tab process twice in a row, **during inference**, after 40 and after 128 decisions, and not during loading **[MEASURED: `R/2026-11-22-iphone-0245-logs.jsonl:L430–L786`, `R/2026-11-22-iphone-0245-requests.jsonl:L31–L40`]**.
+2. **The 67,484,624 B `f32` file never brought down the tab.** `@johnhenry` loaded it 8 times in rounds 1 and 2, including 2 runs of 200 decisions, without failure. It did this **in the same processes in which ONNX Runtime could no longer even start** **[MEASURED: tables in section 3]**.
+3. **The `RangeError: Out of memory` is not the tab dying.** It is a JavaScript exception thrown when starting the ONNX Runtime backend, and the tab stays alive.
+   - It follows a counting rule with no exception: in each Safari process, the first 3 ONNX Runtime initializations pass and all from the 4th on fail. That is 15 of 15 and 26 of 26, one of which is inferred (section 2).
+   - Model size does not come into it: files from 17.2 MB to 68.4 MB both passed and also failed.
+   - In the 20 runs that failed, the ONNX Runtime `.wasm` **is never even fetched**. The exception therefore comes from creating `new WebAssembly.Memory({initial:256, maximum:65536, shared:true})`, that is, 16 MiB initial, maximum of 4 GiB and shared. This happens before compiling the Wasm and before the model enters Wasm memory (section 4.1).
+4. **Model size explains neither of the two failure modes.** The estimated peak of each engine with the 17M is between ~0.2 and 0.7 GB (section 5), far from 1.5–2 GB. What gets close to a ceiling is the **virtual reservation** of 4 GiB per ONNX Runtime instance: 3 instances add up to ~12 GiB. That runs into the JavaScriptCore allocator, not into jetsam **[HYPOTHESIS]**.
+5. **The cause of the death is not determined.**
+   - The most likely **[HYPOTHESIS]** is an overflow of the WebContent process memory limit (jetsam), from growth during ONNX Runtime WebGPU inference, with GPU memory counting toward the tab.
+   - Two clues support this reading. The process that had already run ONNX Runtime Wasm died earlier (40 versus 128 decisions). And the deaths fell on different inputs, which rules out a deterministic per-input defect.
+   - The alternative is a crash of WebKit or of the GPU path.
+   - The decisive test is free: read the analysis reports on the iPhone (`JetsamEvent` versus crash report) for 02:47 local time on the 22nd (section 7, X0).
 
 ---
 
-## 1. Aparelho e ambiente (comum às três rodadas)
+## 1. Device and environment (common to all three rounds)
 
-| Item | Valor | Fonte |
+| Item | Value | Source |
 |---|---|---|
-| User agent | `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.3 Mobile/15E148 Safari/604.1` | [MEDIDO: `R/2026-11-22-iphone-0229-ambiente.json` → `checks.navigator.userAgent`] |
-| Tela · núcleos · RAM | 390×844 @3; `hardwareConcurrency` 4; `deviceMemory` `null`. O modelo do iPhone e a RAM **não estão registrados** (não há dado) | [MEDIDO: mesmo arquivo → `checks.screen`, `checks.navigator`] |
-| Contexto | `isSecureContext` true; `crossOriginIsolated` false; `SharedArrayBuffer` ausente | [MEDIDO: `checks.context`, `checks.apis.SharedArrayBuffer`=false] |
-| Wasm (sem isolamento) | SIMD true; relaxed SIMD false; JSPI false; threads false | [MEDIDO: `R/2026-11-22-iphone-0229-sonda.json` → `environment.wasm`] |
-| Wasm (com COOP/COEP) | threads true; `sharedArrayBuffer` true | [MEDIDO: `R/2026-11-22-iphone-0229-sonda-coi.json` → `environment.wasm`] |
-| APIs de memória | `performance.memory` false; `measureUserAgentSpecificMemory` false. **Nenhuma medida de memória é possível na página** | [MEDIDO: `R/…-0229-ambiente.json` → `checks.apis`] |
-| Adaptador WebGPU | `vendor/architecture/device/description` = `apple`; `isFallbackAdapter` false; igual em `high-performance` e `low-power`. `subgroupMinSize/MaxSize` não foram expostos (não há dado) | [MEDIDO: `R/…-0229-sonda.json` → `environment.webgpu["high-performance"].info`] |
-| Recursos WebGPU (18) | `bgra8unorm-storage, core-features-and-limits, depth-clip-control, depth32float-stencil8, float16-renderable, float32-blendable, float32-filterable, float32-renderable, indirect-first-instance, rg11b10ufloat-renderable, shader-f16, texture-compression-astc, texture-compression-astc-sliced-3d, texture-compression-bc, texture-compression-bc-sliced-3d, texture-compression-etc2, texture-formats-tier1, timestamp-query`. **Sem `subgroups`** | [MEDIDO: mesmo arquivo → `.features`] |
-| Recursos da linguagem WGSL | `packed_4x8_integer_dot_product, pointer_composite_access, readonly_and_readwrite_storage_textures, unrestricted_pointer_parameters` | [MEDIDO: mesmo arquivo → `environment.webgpu.wgslLanguageFeatures`] |
-| Limites | `maxBufferSize` 1.073.741.824; `maxStorageBufferBindingSize` 1.073.741.824; `maxUniformBufferBindingSize` 1.073.741.824; `maxComputeWorkgroupStorageSize` 32.768; `maxComputeInvocationsPerWorkgroup` 1.024; `maxComputeWorkgroupSizeX/Y/Z` 1.024; `maxComputeWorkgroupsPerDimension` 65.535; `maxStorageBuffersPerShaderStage` 44; `maxBindGroups` 11 | [MEDIDO: mesmo arquivo → `.limits`] |
-| Teste real de computação | 1.048.576 floats, 0 divergências, nenhum erro não capturado: 129 ms na R1 e 8 ms na R2 | [MEDIDO: `R/…-0229-ambiente.json` e `R/…-0240-ambiente.json` → `checks.webgpuCompute`] |
-| Armazenamento | `quota` 41.231.686.042 B (41,2 GB); `usage` 0; `persisted` false; OPFS ok (`createWritable`, 4.096 B). Na R3 não há verificação estendida (não há dado) | [MEDIDO: `checks.storage`, `checks.opfs`] |
+| User agent | `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.3 Mobile/15E148 Safari/604.1` | [MEASURED: `R/2026-11-22-iphone-0229-ambiente.json` → `checks.navigator.userAgent`] |
+| Screen · cores · RAM | 390×844 @3; `hardwareConcurrency` 4; `deviceMemory` `null`. The iPhone model and the RAM **are not recorded** (no data) | [MEASURED: same file → `checks.screen`, `checks.navigator`] |
+| Context | `isSecureContext` true; `crossOriginIsolated` false; `SharedArrayBuffer` missing | [MEASURED: `checks.context`, `checks.apis.SharedArrayBuffer`=false] |
+| Wasm (without isolation) | SIMD true; relaxed SIMD false; JSPI false; threads false | [MEASURED: `R/2026-11-22-iphone-0229-sonda.json` → `environment.wasm`] |
+| Wasm (with COOP/COEP) | threads true; `sharedArrayBuffer` true | [MEASURED: `R/2026-11-22-iphone-0229-sonda-coi.json` → `environment.wasm`] |
+| Memory APIs | `performance.memory` false; `measureUserAgentSpecificMemory` false. **No memory measurement is possible on the page** | [MEASURED: `R/…-0229-ambiente.json` → `checks.apis`] |
+| WebGPU adapter | `vendor/architecture/device/description` = `apple`; `isFallbackAdapter` false; the same in `high-performance` and `low-power`. `subgroupMinSize/MaxSize` were not exposed (no data) | [MEASURED: `R/…-0229-sonda.json` → `environment.webgpu["high-performance"].info`] |
+| WebGPU features (18) | `bgra8unorm-storage, core-features-and-limits, depth-clip-control, depth32float-stencil8, float16-renderable, float32-blendable, float32-filterable, float32-renderable, indirect-first-instance, rg11b10ufloat-renderable, shader-f16, texture-compression-astc, texture-compression-astc-sliced-3d, texture-compression-bc, texture-compression-bc-sliced-3d, texture-compression-etc2, texture-formats-tier1, timestamp-query`. **Without `subgroups`** | [MEASURED: same file → `.features`] |
+| WGSL language features | `packed_4x8_integer_dot_product, pointer_composite_access, readonly_and_readwrite_storage_textures, unrestricted_pointer_parameters` | [MEASURED: same file → `environment.webgpu.wgslLanguageFeatures`] |
+| Limits | `maxBufferSize` 1,073,741,824; `maxStorageBufferBindingSize` 1,073,741,824; `maxUniformBufferBindingSize` 1,073,741,824; `maxComputeWorkgroupStorageSize` 32,768; `maxComputeInvocationsPerWorkgroup` 1,024; `maxComputeWorkgroupSizeX/Y/Z` 1,024; `maxComputeWorkgroupsPerDimension` 65,535; `maxStorageBuffersPerShaderStage` 44; `maxBindGroups` 11 | [MEASURED: same file → `.limits`] |
+| Real compute test | 1,048,576 floats, 0 divergences, no uncaught error: 129 ms in R1 and 8 ms in R2 | [MEASURED: `R/…-0229-ambiente.json` and `R/…-0240-ambiente.json` → `checks.webgpuCompute`] |
+| Storage | `quota` 41,231,686,042 B (41.2 GB); `usage` 0; `persisted` false; OPFS ok (`createWritable`, 4,096 B). In R3 there is no extended check (no data) | [MEASURED: `checks.storage`, `checks.opfs`] |
 
 ---
 
-## 2. Linha do tempo por processo
+## 2. Timeline per process
 
-A unidade que importa é o **processo WebContent** do Safari, não a aba nem a página. A identidade dos processos abaixo é **[HIPÓTESE]**: nenhum dado registra o PID. Cada fronteira, porém, tem evidência própria, indicada em cada item.
+The unit that matters is the Safari **WebContent process**, not the tab or the page. The identity of the processes below is **[HYPOTHESIS]**: no data records the PID. Each boundary, however, has its own evidence, indicated in each item.
 
-- **P1 (R1).** A página `lab.html` hospeda iframes do mesmo site, todos no mesmo processo.
-  - Inicializações do ONNX Runtime: n.º 1 `int8`, n.º 2 `8bit` e n.º 3 `fp32` passam. Da n.º 4 à n.º 13, todas falham.
-  - O estado do processo antes da R1 não foi registrado (não há dado).
-- **P2 (R2).** Navegações do mesmo site na mesma aba: n.º 1 a n.º 3 passam; n.º 4 a n.º 13 falham.
-  - Não há dado para dizer se P2 = P1, ou seja, se o Safari foi fechado ou se a aba mudou entre as rodadas.
-  - Como a n.º 1 da R2 passou, ou o processo era novo ou as reservas tinham sido devolvidas nos ~7,5 min entre as rodadas.
-- **P3a (início da R3).** A sonda; depois `ort-wasm-q8emb32-f16-17m`, n.º 1, que passa; depois `ort-webgpu-q8emb32-f16-17m`, n.º 2, que inicia, roda 40 decisões e o processo morre.
-  - O fato de a n.º 1 passar também mostra um processo novo ou reservas livres. Não há dado sobre o que aconteceu entre 05:43:52 e 05:46:37.
-- **P3b.** A recarga automática do Safari às 05:47:01.605 traz a mesma página, n.º 1 no processo. Ela inicia, roda 128 decisões e o processo morre de novo. Depois disso não houve recarga automática, e o dono relata a tela “ocorreu um problema repetidamente” **[REPORTADO: `R/2026-11-22-iphone-0245-ort-webgpu-q8emb32-f16-17m.json` → `writtenBy`, `fatal.message`]**.
-- **P3c.** Às 05:49:18 o dono abre `/` à mão.
-  - O servidor serve `/index.html` para `/` [`SM/serve.mjs:230`]. Sem parâmetros, a página de teste usa `engine=ort-wasm` [`SM/app.js:10`] na variante padrão `int8` [`SM/engines/registry.js:22`].
-  - Por isso **essa visita foi uma inicialização do ONNX Runtime**, a n.º 1 no processo. Indícios:
-    - `model_int8.onnx` (17.180.077 B) foi baixado às 05:49:19.372 **[MEDIDO: `R/…-0245-requests.jsonl:L47`]**.
-    - A página terminou com `resources: 18`: `script` 11 e `fetch` 7 **[MEDIDO: `R/…-0245-logs.jsonl:L796`]**. Uma execução do ONNX Runtime bem-sucedida tem exatamente 18 recursos fora da API, o `.wasm` entre eles. Uma execução que falhou tem 17, sem o `.wasm` **[MEDIDO: `R/…-0245-ort-wasm-q8emb32-f16-17m.json` e `R/…-0229-ort-wasm-q8emb-f16-17m.json` → `bytes.byCategory`]**.
-    - O `encodedBodySize` dos 7 fetch (17.672.445 B) é exatamente a soma dos seis arquivos de dados, 17.180.077 + 483.304 + 6.872 + 1.059 + 774 + 359. O sétimo fetch é o `.wasm` vindo do cache, com 0 B.
-    - Conclusão: a n.º 1 passou **[HIPÓTESE forte]**.
-  - Seguem a resistência de 200 decisões (n.º 2, passa) e a `q8emb-f16` (n.º 3, passa), esta numa aba nova aberta por `window.open` com `noopener`. A partir da n.º 4 tudo falha, inclusive em duas abas novas abertas pelo botão. Nelas, **a primeira tentativa do ONNX Runtime já falhou** **[MEDIDO: `R/…-0245-logs.jsonl:L1938–L1954` e `L2212–L2228`; `R/…-0245-lab.json` → `steps[8].previous`]**. Essas abas, portanto, compartilham o processo esgotado. Isso não é inferência circular.
-- **P3d.** Às 06:00:30 começa uma instância nova de `lab.html` (`seq` 0) **[MEDIDO: `R/…-0245-logs.jsonl:L2320`]**: n.º 1, n.º 2 e n.º 3 passam.
+- **P1 (R1).** The `lab.html` page hosts iframes from the same site, all in the same process.
+  - ONNX Runtime initializations: no. 1 `int8`, no. 2 `8bit` and no. 3 `fp32` pass. From no. 4 to no. 13, all fail.
+  - The state of the process before R1 was not recorded (no data).
+- **P2 (R2).** Navigations of the same site in the same tab: no. 1 to no. 3 pass; no. 4 to no. 13 fail.
+  - There is no data to say whether P2 = P1, that is, whether Safari was closed or the tab changed between rounds.
+  - Since no. 1 of R2 passed, either the process was new or the reservations had been returned in the ~7.5 min between rounds.
+- **P3a (start of R3).** The probe; then `ort-wasm-q8emb32-f16-17m`, no. 1, which passes; then `ort-webgpu-q8emb32-f16-17m`, no. 2, which starts, runs 40 decisions and the process dies.
+  - The fact that no. 1 passed also shows a new process or free reservations. There is no data on what happened between 05:43:52 and 05:46:37.
+- **P3b.** Safari's automatic reload at 05:47:01.605 brings the same page, no. 1 in the process. It starts, runs 128 decisions and the process dies again. After that there was no automatic reload, and the owner reports the screen “a problem repeatedly occurred” **[REPORTED: `R/2026-11-22-iphone-0245-ort-webgpu-q8emb32-f16-17m.json` → `writtenBy`, `fatal.message`]**.
+- **P3c.** At 05:49:18 the owner opens `/` by hand.
+  - The server serves `/index.html` for `/` [`SM/serve.mjs:230`]. Without parameters, the test page uses `engine=ort-wasm` [`SM/app.js:10`] in the default variant `int8` [`SM/engines/registry.js:22`].
+  - Therefore **that visit was an ONNX Runtime initialization**, no. 1 in the process. Clues:
+    - `model_int8.onnx` (17,180,077 B) was downloaded at 05:49:19.372 **[MEASURED: `R/…-0245-requests.jsonl:L47`]**.
+    - The page ended with `resources: 18`: `script` 11 and `fetch` 7 **[MEASURED: `R/…-0245-logs.jsonl:L796`]**. A successful ONNX Runtime run has exactly 18 resources outside the API, the `.wasm` among them. A failed run has 17, without the `.wasm` **[MEASURED: `R/…-0245-ort-wasm-q8emb32-f16-17m.json` and `R/…-0229-ort-wasm-q8emb-f16-17m.json` → `bytes.byCategory`]**.
+    - The `encodedBodySize` of the 7 fetch (17,672,445 B) is exactly the sum of the six data files, 17,180,077 + 483,304 + 6,872 + 1,059 + 774 + 359. The seventh fetch is the `.wasm` coming from cache, at 0 B.
+    - Conclusion: no. 1 passed **[HYPOTHESIS, strong]**.
+  - Then come the 200-decision endurance (no. 2, passes) and the `q8emb-f16` (no. 3, passes), the latter in a new tab opened by `window.open` with `noopener`. From no. 4 on everything fails, including in two new tabs opened by the button. In them, **the first ONNX Runtime attempt already failed** **[MEASURED: `R/…-0245-logs.jsonl:L1938–L1954` and `L2212–L2228`; `R/…-0245-lab.json` → `steps[8].previous`]**. Those tabs, therefore, share the exhausted process. This is not circular inference.
+- **P3d.** At 06:00:30 a new instance of `lab.html` starts (`seq` 0) **[MEASURED: `R/…-0245-logs.jsonl:L2320`]**: no. 1, no. 2 and no. 3 pass.
 
-**O que o log mostra sobre “fechar o Safari”:**
+**What the log shows about “closing Safari”:**
 
-- A mesma instância de `lab.html` foi ocultada às 05:57:57.567 (`seq` 5) e **voltou visível às 06:00:11.442** (`seq` 6) **[MEDIDO: `R/…-0245-logs.jsonl:L2303–L2304`]**. Esse processo, portanto, não foi encerrado às 05:57:57.
-- Entre 06:00:22 e 06:00:24, quatro instâncias antigas de `lab.html` disparam `pagehide` **[MEDIDO: `L2305–L2319`]**.
-- Às 06:00:30 nasce uma instância nova, com a URL antiga `?continue=1`, e o Wake Lock respondeu “`NotAllowedError Document is hidden`” **[MEDIDO: `L2320–L2322`]**.
-- Leitura **[HIPÓTESE]**: o Safari pode ter sido reaberto entre 06:00:24 e 06:00:30, ou as abas do processo foram fechadas. Os dados mostram que um processo novo resolveu. O fechamento pelo seletor de apps é **[REPORTADO]** e não aparece no log.
+- The same `lab.html` instance was hidden at 05:57:57.567 (`seq` 5) and **came back visible at 06:00:11.442** (`seq` 6) **[MEASURED: `R/…-0245-logs.jsonl:L2303–L2304`]**. That process, therefore, was not terminated at 05:57:57.
+- Between 06:00:22 and 06:00:24, four old `lab.html` instances fire `pagehide` **[MEASURED: `L2305–L2319`]**.
+- At 06:00:30 a new instance is born, with the old URL `?continue=1`, and the Wake Lock answered “`NotAllowedError Document is hidden`” **[MEASURED: `L2320–L2322`]**.
+- Reading **[HYPOTHESIS]**: Safari may have been reopened between 06:00:24 and 06:00:30, or the process's tabs were closed. The data show that a new process solved it. The closing through the app switcher is **[REPORTED]** and does not appear in the log.
 
-**A regra de contagem.**
+**The counting rule.**
 
-- As 41 inicializações do ONNX Runtime cuja ordem no processo é conhecida se dividem assim:
-  - **15 na posição 1–3, todas bem-sucedidas**: 3 em P1, 3 em P2, 2 em P3a, 1 em P3b, 3 em P3c (uma inferida) e 3 em P3d.
-  - **26 na posição ≥ 4, todas com `RangeError`**: 10 em P1, 10 em P2 e 6 em P3c.
-- A divisão é perfeita. É sensível às fronteiras de processo acima, que são **[HIPÓTESE]**.
-- A documentação atual diz “2 ou 3 sessões” (`docs/reports/teste-mobile.md:400`, `research/03-modelos-maiores-sem-travas-de-memoria.md:61`). O “2” vem de não contar a visita a `/`. Contando por processo, são **sempre 3**.
+- The 41 ONNX Runtime initializations whose order in the process is known split as follows:
+  - **15 at positions 1–3, all successful**: 3 in P1, 3 in P2, 2 in P3a, 1 in P3b, 3 in P3c (one inferred) and 3 in P3d.
+  - **26 at position ≥ 4, all with `RangeError`**: 10 in P1, 10 in P2 and 6 in P3c.
+- The split is perfect. It is sensitive to the process boundaries above, which are **[HYPOTHESIS]**.
+- The current documentation says “2 or 3 sessions” (`docs/reports/teste-mobile.md:400`, `research/03-modelos-maiores-sem-travas-de-memoria.md:61`). The “2” comes from not counting the visit to `/`. Counting per process, it is **always 3**.
 
 ---
 
-## 3. Todas as execuções (pergunta 1)
+## 3. All runs (question 1)
 
-### 3.1 O que vale para toda página de etapa
+### 3.1 What applies to every step page
 
-- **Ciclo de vida** **[MEDIDO: contagem em `R/2026-11-22-iphone-{0229,0240,0245}-logs.jsonl`, campo `kind="lifecycle"`]**:
+- **Lifecycle** **[MEASURED: count in `R/2026-11-22-iphone-{0229,0240,0245}-logs.jsonl`, field `kind="lifecycle"`]**:
 
-  | Rodada | `start` | `pageshow` (`persisted=false`) | `pagehide` (`persisted=false`) | `visibility hidden` | `visibility visible` |
+  | Round | `start` | `pageshow` (`persisted=false`) | `pagehide` (`persisted=false`) | `visibility hidden` | `visibility visible` |
   |---|---:|---:|---:|---:|---:|
   | R1 | 21 | 21 | 20 | 20 | — |
   | R2 | 39 | 39 | 39 | 39 | — |
   | R3 | 36 | 36 | 33 | 38 | 3 |
 
-  - **Nenhum** `freeze` ou `resume`, **nenhum** `persisted=true` (nada entrou no cache de voltar/avançar) e nenhuma etapa ficou oculta durante uma medição.
-  - Na R3 há 36 `start` e 33 `pagehide`. As três instâncias sem `pagehide` são as duas cargas do ONNX Runtime WebGPU (L430 e L521) e a última `lab.html`, que ainda estava aberta no fim. As abas de `lab.html` deixadas em segundo plano emitiram seus `pagehide` na rajada de 06:00:22–06:00:24.
-- **`device.lost`:** todos os eventos registrados têm motivo `destroyed`, dois por página. Vêm da própria sonda, que chama `device.destroy()` [`SM/env.js:33–37`]. Na R1 aparecem como `webgpu/error` (38) só porque o hook do PR #21 classificava toda perda como erro (`git diff 286675a 238dcf9 -- SM/lab/hook.js`).
-  - **Nenhum** `device lost: unknown`, **nenhum** `uncaptured …`, **nenhum** `requestDevice failed` em nenhuma rodada **[MEDIDO: busca nos três `logs.jsonl`]**.
-- **Wake Lock:** `wake lock: NotAllowedError` 19× na R2 e 15× na R3; a tela foi mantida acesa à mão **[MEDIDO: `kind="lab"` nos logs]**.
-- **Memória:** nenhum número.
-  - `memory[]` de cada execução só tem `label` e `t`, porque `performance.memory` não existe no Safari [`SM/app.js:58–65`].
-  - As colunas “Heap JS máx.” e “Memória máx.” dos três relatórios automáticos estão vazias, com “—” **[MEDIDO: `R/…-relatorio.md`]**.
-  - **Não há dado de memória do iPhone.**
+  - **No** `freeze` or `resume`, **no** `persisted=true` (nothing entered the back/forward cache) and no step stayed hidden during a measurement.
+  - In R3 there are 36 `start` and 33 `pagehide`. The three instances without `pagehide` are the two ONNX Runtime WebGPU loads (L430 and L521) and the last `lab.html`, which was still open at the end. The `lab.html` tabs left in the background emitted their `pagehide` in the 06:00:22–06:00:24 burst.
+- **`device.lost`:** all recorded events have reason `destroyed`, two per page. They come from the probe itself, which calls `device.destroy()` [`SM/env.js:33–37`]. In R1 they appear as `webgpu/error` (38) only because the PR #21 hook classified every loss as an error (`git diff 286675a 238dcf9 -- SM/lab/hook.js`).
+  - **No** `device lost: unknown`, **no** `uncaptured …`, **no** `requestDevice failed` in any round **[MEASURED: search in the three `logs.jsonl`]**.
+- **Wake Lock:** `wake lock: NotAllowedError` 19× in R2 and 15× in R3; the screen was kept awake by hand **[MEASURED: `kind="lab"` in the logs]**.
+- **Memory:** no number.
+  - `memory[]` of each run has only `label` and `t`, because `performance.memory` does not exist in Safari [`SM/app.js:58–65`].
+  - The “Max JS heap” and “Max memory” columns of the three automatic reports are empty, with “—” **[MEASURED: `R/…-relatorio.md`]**.
+  - **There is no iPhone memory data.**
 
-### 3.2 R1 (`0229`, iframes; um processo, P1)
+### 3.2 R1 (`0229`, iframes; one process, P1)
 
-A ordem do ONNX Runtime é a da inicialização no processo. Bytes, horários, estado e erro estão em cada `R/2026-11-22-iphone-0229-<etapa>.json`, nas chaves `engineInfo.modelBytes`, `startedAt`/`finishedAt`, `status` e `failures[].error.message`. As latências estão em `latency.warm`/`latency.endurance` **[MEDIDO]**.
+The ONNX Runtime order is that of initialization in the process. Bytes, times, status and error are in each `R/2026-11-22-iphone-0229-<step>.json`, under the keys `engineInfo.modelBytes`, `startedAt`/`finishedAt`, `status` and `failures[].error.message`. The latencies are in `latency.warm`/`latency.endurance` **[MEASURED]**.
 
-| # | Etapa | Motor · backend | Variante · modelo | Bytes do arquivo | Ordem ORT | Página (UTC) | Resultado | Erro (literal) | p50/p95 quente (ms) |
+| # | Step | Engine · backend | Variant · model | File bytes | ORT order | Page (UTC) | Result | Error (literal) | warm p50/p95 (ms) |
 |---:|---|---|---|---:|---:|---|---|---|---|
 | 1 | `sonda` | — | — | — | — | 05:30:09.938–05:30:09.972 | posted | — | — |
 | 2 | `ambiente` | — | — | — | — | 05:30:13.146–05:30:13.364 | ok | — | — |
-| 3 | `ort-wasm-int8-17m` | ort-wasm · wasm | int8 · 17m | 17.180.077 | 1 | 05:30:15.513–05:30:29.765 | ok | — | 43,0 / 276,3 |
-| 4 | `ort-wasm-8bit-17m` | ort-wasm · wasm | 8bit · 17m | 17.657.261 | 2 | 05:30:32.859–05:30:48.645 | ok | — | 50,0 / 310,1 |
-| 5 | `ort-wasm-fp32-17m` | ort-wasm · wasm | fp32 · 17m | 68.381.159 | 3 | 05:30:51.749–05:31:08.567 | ok | — | 45,0 / 344,1 |
-| 6 | `ort-wasm-q8emb-f16-17m` | ort-wasm · wasm | q8emb-f16 · 17m | 21.958.382 | 4 | 05:31:11.860–05:31:12.635 | failed | `no available backend found. ERR: [wasm] RangeError: Out of memory` | — |
-| 7 | `ort-wasm-q8emb32-f16-17m` | ort-wasm · wasm | q8emb32-f16 · 17m | 23.368.916 | 5 | 05:31:15.911–05:31:16.695 | failed | idem | — |
-| 8 | `ort-wasm-int8-32m` | ort-wasm · wasm | int8 · 32m | 32.492.842 | 6 | 05:31:19.976–05:31:21.037 | failed | idem | — |
-| 9 | `ort-wasm-8bit-32m` | ort-wasm · wasm | 8bit · 32m | 34.047.948 | 7 | 05:31:24.032–05:31:25.096 | failed | idem | — |
-| 10 | `ort-webgpu-fp32-17m` | ort-webgpu · webgpu | fp32 · 17m | 68.381.159 | 8 | 05:31:28.152–05:31:30.423 | failed | `no available backend found. ERR: [webgpu] RangeError: Out of memory` | — |
-| 11 | `ort-webgpu-q8emb32-f16-17m` | ort-webgpu · webgpu | q8emb32-f16 · 17m | 23.368.916 | 9 | 05:31:33.703–05:31:33.803 | failed | idem `[webgpu]` | — |
-| 12 | `jh-webgpu-f32-17m` | jh-webgpu · webgpu | f32 · 17m | 67.484.624 | — | 05:31:36.758–05:31:42.491 | ok | — | 10,0 / 70,0 |
-| 13 | `jh-webgpu-f16-17m` | jh-webgpu · webgpu | f16 · 17m | 67.484.624 | — | 05:31:45.353–05:31:49.546 | ok | — | 5,0 / 28,0 |
-| 14 | `jh-cpu-f32-17m` | jh-cpu · cpu | f32 · 17m | 67.484.624 | — | 05:31:52.597–05:33:01.733 | ok | — | 217,0 / 1.534,3 |
-| 15 | `ort-wasm-8bit-17m-debug` | ort-wasm · wasm | 8bit · 17m | 17.657.261 | 10 | 05:33:04.922–05:33:05.077 | failed | idem `[wasm]` | — |
-| 16 | `ort-wasm-q8emb32-f16-17m-resistencia-200` | ort-wasm · wasm | q8emb32-f16 · 17m | 23.368.916 | 11 | 05:33:07.982–05:33:08.119 | failed | idem `[wasm]` | — |
-| 17 | `jh-webgpu-f32-17m-resistencia-200` | jh-webgpu · webgpu | f32 · 17m | 67.484.624 | — | 05:33:11.038–05:33:18.016 | ok | — | 200/200, 0 falhas |
-| 18 | `ort-webgpu-8bit-17m` | ort-webgpu · webgpu | 8bit · 17m | 17.657.261 | 12 | 05:33:20.800–05:33:20.932 | failed | idem `[webgpu]` | — |
-| 19 | `ort-webgpu-int8-17m` | ort-webgpu · webgpu | int8 · 17m | 17.180.077 | 13 | 05:33:23.879–05:33:23.998 | failed | idem `[webgpu]` | — |
+| 3 | `ort-wasm-int8-17m` | ort-wasm · wasm | int8 · 17m | 17,180,077 | 1 | 05:30:15.513–05:30:29.765 | ok | — | 43.0 / 276.3 |
+| 4 | `ort-wasm-8bit-17m` | ort-wasm · wasm | 8bit · 17m | 17,657,261 | 2 | 05:30:32.859–05:30:48.645 | ok | — | 50.0 / 310.1 |
+| 5 | `ort-wasm-fp32-17m` | ort-wasm · wasm | fp32 · 17m | 68,381,159 | 3 | 05:30:51.749–05:31:08.567 | ok | — | 45.0 / 344.1 |
+| 6 | `ort-wasm-q8emb-f16-17m` | ort-wasm · wasm | q8emb-f16 · 17m | 21,958,382 | 4 | 05:31:11.860–05:31:12.635 | failed | `no available backend found. ERR: [wasm] RangeError: Out of memory` | — |
+| 7 | `ort-wasm-q8emb32-f16-17m` | ort-wasm · wasm | q8emb32-f16 · 17m | 23,368,916 | 5 | 05:31:15.911–05:31:16.695 | failed | same | — |
+| 8 | `ort-wasm-int8-32m` | ort-wasm · wasm | int8 · 32m | 32,492,842 | 6 | 05:31:19.976–05:31:21.037 | failed | same | — |
+| 9 | `ort-wasm-8bit-32m` | ort-wasm · wasm | 8bit · 32m | 34,047,948 | 7 | 05:31:24.032–05:31:25.096 | failed | same | — |
+| 10 | `ort-webgpu-fp32-17m` | ort-webgpu · webgpu | fp32 · 17m | 68,381,159 | 8 | 05:31:28.152–05:31:30.423 | failed | `no available backend found. ERR: [webgpu] RangeError: Out of memory` | — |
+| 11 | `ort-webgpu-q8emb32-f16-17m` | ort-webgpu · webgpu | q8emb32-f16 · 17m | 23,368,916 | 9 | 05:31:33.703–05:31:33.803 | failed | same `[webgpu]` | — |
+| 12 | `jh-webgpu-f32-17m` | jh-webgpu · webgpu | f32 · 17m | 67,484,624 | — | 05:31:36.758–05:31:42.491 | ok | — | 10.0 / 70.0 |
+| 13 | `jh-webgpu-f16-17m` | jh-webgpu · webgpu | f16 · 17m | 67,484,624 | — | 05:31:45.353–05:31:49.546 | ok | — | 5.0 / 28.0 |
+| 14 | `jh-cpu-f32-17m` | jh-cpu · cpu | f32 · 17m | 67,484,624 | — | 05:31:52.597–05:33:01.733 | ok | — | 217.0 / 1,534.3 |
+| 15 | `ort-wasm-8bit-17m-debug` | ort-wasm · wasm | 8bit · 17m | 17,657,261 | 10 | 05:33:04.922–05:33:05.077 | failed | same `[wasm]` | — |
+| 16 | `ort-wasm-q8emb32-f16-17m-resistencia-200` | ort-wasm · wasm | q8emb32-f16 · 17m | 23,368,916 | 11 | 05:33:07.982–05:33:08.119 | failed | same `[wasm]` | — |
+| 17 | `jh-webgpu-f32-17m-resistencia-200` | jh-webgpu · webgpu | f32 · 17m | 67,484,624 | — | 05:33:11.038–05:33:18.016 | ok | — | 200/200, 0 failures |
+| 18 | `ort-webgpu-8bit-17m` | ort-webgpu · webgpu | 8bit · 17m | 17,657,261 | 12 | 05:33:20.800–05:33:20.932 | failed | same `[webgpu]` | — |
+| 19 | `ort-webgpu-int8-17m` | ort-webgpu · webgpu | int8 · 17m | 17,180,077 | 13 | 05:33:23.879–05:33:23.998 | failed | same `[webgpu]` | — |
 | 20 | `sonda-coi` | — | — | — | — | 05:33:27.082–05:33:27.084 | posted | — | — |
 
-Cada execução que falhou tem o mesmo erro 13 vezes, uma por esquema do corpus, porque o carregamento que falha fica falho para a página [`SM/polyfill/decision-model.js:113`].
+Each failed run has the same error 13 times, one per schema in the corpus, because a load that fails stays failed for the page [`SM/polyfill/decision-model.js:113`].
 
-### 3.3 R2 (`0240`, uma navegação por etapa; um processo, P2)
+### 3.3 R2 (`0240`, one navigation per step; one process, P2)
 
-| # | Etapa | Bytes | Ordem ORT | Página (UTC) | Resultado | Erro (literal) | p50/p95 (ms) |
+| # | Step | Bytes | ORT order | Page (UTC) | Result | Error (literal) | p50/p95 (ms) |
 |---:|---|---:|---:|---|---|---|---|
 | 1 | `sonda` | — | — | 05:41:05.554–05:41:05.564 | posted | — | — |
 | 2 | `ambiente` | — | — | 05:41:06.699–05:41:06.739 | ok | — | — |
-| 3 | `ort-wasm-int8-17m` | 17.180.077 | 1 | 05:41:07.302–05:41:20.961 | ok | — | 44,0 / 282,3 |
-| 4 | `ort-wasm-8bit-17m` | 17.657.261 | 2 | 05:41:22.548–05:41:37.861 | ok | — | 50,0 / 309,2 |
-| 5 | `ort-wasm-fp32-17m` | 68.381.159 | 3 | 05:41:39.352–05:41:56.521 | ok | — | 45,0 / 344,2 |
-| 6 | `ort-wasm-q8emb-f16-17m` | 21.958.382 | 4 | 05:41:57.999–05:41:58.145 | failed | `no available backend found. ERR: [wasm] RangeError: Out of memory` | — |
-| 7 | `ort-wasm-q8emb32-f16-17m` | 23.368.916 | 5 | 05:41:59.601–05:41:59.731 | failed | idem | — |
-| 8 | `ort-wasm-int8-32m` | 32.492.842 | 6 | 05:42:01.058–05:42:02.077 | failed | idem | — |
-| 9 | `ort-wasm-8bit-32m` | 34.047.948 | 7 | 05:42:03.671–05:42:04.740 | failed | idem | — |
-| 10 | `ort-webgpu-fp32-17m` | 68.381.159 | 8 | 05:42:06.119–05:42:08.094 | failed | `no available backend found. ERR: [webgpu] RangeError: Out of memory` | — |
-| 11 | `ort-webgpu-q8emb32-f16-17m` | 23.368.916 | 9 | 05:42:09.757–05:42:09.861 | failed | idem `[webgpu]` | — |
-| 12 | `jh-webgpu-f32-17m` | 67.484.624 | — | 05:42:11.340–05:42:16.630 | ok | — | 10,0 / 71,0 |
-| 13 | `jh-webgpu-f16-17m` | 67.484.624 | — | 05:42:17.985–05:42:21.579 | ok | — | 5,0 / 29,0 |
-| 14 | `jh-cpu-f32-17m` | 67.484.624 | — | 05:42:23.000–05:43:34.689 | ok | — | 223,0 / 1.600,3 |
-| 15 | `ort-wasm-8bit-17m-debug` | 17.657.261 | 10 | 05:43:36.210–05:43:36.388 | failed | idem `[wasm]` | — |
-| 16 | `ort-wasm-q8emb32-f16-17m-resistencia-200` | 23.368.916 | 11 | 05:43:37.657–05:43:37.796 | failed | idem `[wasm]` | — |
-| 17 | `jh-webgpu-f32-17m-resistencia-200` | 67.484.624 | — | 05:43:39.113–05:43:46.820 | ok | — | 200/200, 0 falhas |
-| 18 | `ort-webgpu-8bit-17m` | 17.657.261 | 12 | 05:43:48.131–05:43:48.248 | failed | idem `[webgpu]` | — |
-| 19 | `ort-webgpu-int8-17m` | 17.180.077 | 13 | 05:43:49.646–05:43:49.781 | failed | idem `[webgpu]` | — |
+| 3 | `ort-wasm-int8-17m` | 17,180,077 | 1 | 05:41:07.302–05:41:20.961 | ok | — | 44.0 / 282.3 |
+| 4 | `ort-wasm-8bit-17m` | 17,657,261 | 2 | 05:41:22.548–05:41:37.861 | ok | — | 50.0 / 309.2 |
+| 5 | `ort-wasm-fp32-17m` | 68,381,159 | 3 | 05:41:39.352–05:41:56.521 | ok | — | 45.0 / 344.2 |
+| 6 | `ort-wasm-q8emb-f16-17m` | 21,958,382 | 4 | 05:41:57.999–05:41:58.145 | failed | `no available backend found. ERR: [wasm] RangeError: Out of memory` | — |
+| 7 | `ort-wasm-q8emb32-f16-17m` | 23,368,916 | 5 | 05:41:59.601–05:41:59.731 | failed | same | — |
+| 8 | `ort-wasm-int8-32m` | 32,492,842 | 6 | 05:42:01.058–05:42:02.077 | failed | same | — |
+| 9 | `ort-wasm-8bit-32m` | 34,047,948 | 7 | 05:42:03.671–05:42:04.740 | failed | same | — |
+| 10 | `ort-webgpu-fp32-17m` | 68,381,159 | 8 | 05:42:06.119–05:42:08.094 | failed | `no available backend found. ERR: [webgpu] RangeError: Out of memory` | — |
+| 11 | `ort-webgpu-q8emb32-f16-17m` | 23,368,916 | 9 | 05:42:09.757–05:42:09.861 | failed | same `[webgpu]` | — |
+| 12 | `jh-webgpu-f32-17m` | 67,484,624 | — | 05:42:11.340–05:42:16.630 | ok | — | 10.0 / 71.0 |
+| 13 | `jh-webgpu-f16-17m` | 67,484,624 | — | 05:42:17.985–05:42:21.579 | ok | — | 5.0 / 29.0 |
+| 14 | `jh-cpu-f32-17m` | 67,484,624 | — | 05:42:23.000–05:43:34.689 | ok | — | 223.0 / 1,600.3 |
+| 15 | `ort-wasm-8bit-17m-debug` | 17,657,261 | 10 | 05:43:36.210–05:43:36.388 | failed | same `[wasm]` | — |
+| 16 | `ort-wasm-q8emb32-f16-17m-resistencia-200` | 23,368,916 | 11 | 05:43:37.657–05:43:37.796 | failed | same `[wasm]` | — |
+| 17 | `jh-webgpu-f32-17m-resistencia-200` | 67,484,624 | — | 05:43:39.113–05:43:46.820 | ok | — | 200/200, 0 failures |
+| 18 | `ort-webgpu-8bit-17m` | 17,657,261 | 12 | 05:43:48.131–05:43:48.248 | failed | same `[webgpu]` | — |
+| 19 | `ort-webgpu-int8-17m` | 17,180,077 | 13 | 05:43:49.646–05:43:49.781 | failed | same `[webgpu]` | — |
 | 20 | `sonda-coi` | — | — | 05:43:51.302–05:43:51.306 | posted | — | — |
 
-Motor, backend e variante são os mesmos da R1. A fonte é `R/2026-11-22-iphone-0240-<etapa>.json` e `R/2026-11-22-iphone-0240-lab.json` → `steps[].note` **[MEDIDO]**.
+Engine, backend and variant are the same as in R1. The source is `R/2026-11-22-iphone-0240-<step>.json` and `R/2026-11-22-iphone-0240-lab.json` → `steps[].note` **[MEASURED]**.
 
-### 3.4 R3 (`0245`, perfil `onnx`; processos P3a a P3d)
+### 3.4 R3 (`0245`, profile `onnx`; processes P3a to P3d)
 
-As tentativas que falharam e foram repetidas **não têm JSON próprio**, porque o arquivo foi sobrescrito pela tentativa final. Os dados delas vêm de `R/2026-11-22-iphone-0245-lab.json` → `steps[].previous` e dos logs.
+The attempts that failed and were repeated **have no JSON of their own**, because the file was overwritten by the final attempt. Their data comes from `R/2026-11-22-iphone-0245-lab.json` → `steps[].previous` and from the logs.
 
-| # | Etapa (tentativa) | Motor · variante · modelo | Bytes | Processo · ordem ORT | Página (UTC) | Resultado | Erro / evidência (literal) |
+| # | Step (attempt) | Engine · variant · model | Bytes | Process · ORT order | Page (UTC) | Result | Error / evidence (literal) |
 |---:|---|---|---:|---|---|---|---|
 | 1 | `sonda` | — | — | P3a · — | 05:46:39.254–05:46:40.190 (L8–L17) | posted | — |
-| 2 | `ort-wasm-q8emb32-f16-17m` | ort-wasm · q8emb32-f16 · 17m | 23.368.916 | P3a · 1 | 05:46:40.757–05:46:54.778 | ok, p50/p95 42,0 / 321,1 | — |
-| 3 | `ort-webgpu-q8emb32-f16-17m` (carga 1) | ort-webgpu (EP nativo, `asyncify`) · q8emb32-f16 · 17m | 23.368.916 (cache) | P3a · 2 | início 05:46:56.316 (L430) → **última marca 05:47:01.443 (L518)** | **processo morreu** depois de **40 decisões** (1ª passada, `en-01`…`pt-06`) | Nenhum erro JS e nenhum `pagehide`. Sessão criada às 05:46:56.880, com os avisos do ORT (L439–L440, abaixo). `asyncify.wasm` buscado às 05:46:56.534 (requests L35) |
-| 4 | idem (**recarga do Safari**) | idem | idem | P3b · 1 | GET 05:47:01.605 (requests L36); início 05:47:01.662 (L521) → **última marca 05:47:11.238 (L786)** | **processo morreu** depois de **128 decisões** (66 da 1ª passada + 3 de aquecimento + 59 quentes) | Sessão às 05:47:02.424 (L530–L531). Sem erro e sem `pagehide`. **Sem nova recarga**: o próximo pedido ao servidor é às 05:49:18.613 (requests L40). Registro escrito à mão: `"writtenBy": "operador (a partir dos registros da sessão e do relato do dono)"` |
-| 5 | `/` aberto à mão = `index.html` sem parâmetros | ort-wasm · int8 · 17m | 17.180.077 (requests L47) | P3c · 1 | 05:49:18.672–05:49:35.250 (L787–L797) | sem resultado gravado (sem `name`); **sucesso inferido** (seção 2) | `resources: 18` com `fetch` 7 |
-| 6 | `ort-wasm-q8emb32-f16-17m-resistencia-200` | ort-wasm · q8emb32-f16 · 17m | 23.368.916 | P3c · 2 | 05:49:39.110–05:50:00.188 | ok, 200/200 e 0 falhas | — |
-| — | pausa do laboratório | | | | 05:50:01.335 (L1356) | `[lab] new tab needed before ort-wasm-q8emb-f16-17m (3 ONNX Runtime sessions in this tab)` | Aba nova (`window.open` com `noopener`) às 05:51:28.202 (L1358) |
-| 7 | `ort-wasm-q8emb-f16-17m` | ort-wasm · q8emb-f16 · 17m | 21.958.382 | P3c · 3 | 05:51:28.770–05:51:42.351 | ok, 41,0 / 306,5 | — |
-| 8 | `ort-wasm-8bit-17m-debug` (1) | ort-wasm · 8bit · 17m | 17.657.261 | P3c · 4 | 05:51:43.855–05:51:44.790 (L1832–L1843) | failed | `no available backend found. ERR: [wasm] RangeError: Out of memory` (`steps[6].previous[0].note`) |
-| 9 | `ort-wasm-int8-32m` (1) | ort-wasm · int8 · 32m | 32.492.842 | P3c · 5 | 05:51:45.317–05:51:46.252 | failed | idem (`steps[7].previous[0]`) |
-| 10 | `ort-wasm-8bit-32m` (1), **1ª tentativa do ORT numa aba nova** (05:52:58.843, L1938) | ort-wasm · 8bit · 32m | 34.047.948 | P3c · 6 | 05:52:59.432–05:53:01.989 | failed | idem (`steps[8].previous[0]`) |
-| 11 | `ort-wasm-8bit-17m-debug` (2), aba antiga recarregada (05:57:35.402, L2032) | | 17.657.261 | P3c · 7 | 05:57:35.916–05:57:36.978 | failed | idem (`previous[1]`) |
-| 12 | `ort-wasm-int8-32m` (2) | | 32.492.842 | P3c · 8 | 05:57:37.510–05:57:38.441 | failed | idem |
-| 13 | `ort-wasm-8bit-32m` (2), **1ª tentativa do ORT numa aba nova** (05:57:41.733, L2212) | | 34.047.948 | P3c · 9 | 05:57:42.227–05:57:44.665 | failed | idem |
-| — | aba oculta → visível → abas fechadas → instância nova | | | | 05:57:57.567 (L2303) → 06:00:11.442 (L2304) → 06:00:22–06:00:24 (L2305–L2319) → 06:00:30.122 (L2320) | | Seção 2 |
-| 14 | `ort-wasm-8bit-17m-debug` (3) | ort-wasm · 8bit · 17m | 17.657.261 | P3d · 1 | 06:00:30.776–06:00:36.137 | ok (`warm=0`) | — |
-| 15 | `ort-wasm-int8-32m` (3) | ort-wasm · int8 · 32m | 32.492.842 | P3d · 2 | 06:00:40.254–06:01:20.888 | ok, 135,5 / 856,8 | — |
-| 16 | `ort-wasm-8bit-32m` (3) | ort-wasm · 8bit · 32m | 34.047.948 | P3d · 3 | 06:01:22.438–06:02:09.981 | ok, 159,0 / 934,1 | — |
+| 2 | `ort-wasm-q8emb32-f16-17m` | ort-wasm · q8emb32-f16 · 17m | 23,368,916 | P3a · 1 | 05:46:40.757–05:46:54.778 | ok, p50/p95 42.0 / 321.1 | — |
+| 3 | `ort-webgpu-q8emb32-f16-17m` (load 1) | ort-webgpu (native EP, `asyncify`) · q8emb32-f16 · 17m | 23,368,916 (cache) | P3a · 2 | start 05:46:56.316 (L430) → **last mark 05:47:01.443 (L518)** | **process died** after **40 decisions** (1st pass, `en-01`…`pt-06`) | No JS error and no `pagehide`. Session created at 05:46:56.880, with the ORT warnings (L439–L440, below). `asyncify.wasm` fetched at 05:46:56.534 (requests L35) |
+| 4 | same (**Safari reload**) | same | same | P3b · 1 | GET 05:47:01.605 (requests L36); start 05:47:01.662 (L521) → **last mark 05:47:11.238 (L786)** | **process died** after **128 decisions** (66 from the 1st pass + 3 warmup + 59 warm) | Session at 05:47:02.424 (L530–L531). No error and no `pagehide`. **No new reload**: the next request to the server is at 05:49:18.613 (requests L40). Record written by hand: `"writtenBy": "operador (a partir dos registros da sessão e do relato do dono)"` |
+| 5 | `/` opened by hand = `index.html` without parameters | ort-wasm · int8 · 17m | 17,180,077 (requests L47) | P3c · 1 | 05:49:18.672–05:49:35.250 (L787–L797) | no result recorded (no `name`); **success inferred** (section 2) | `resources: 18` with `fetch` 7 |
+| 6 | `ort-wasm-q8emb32-f16-17m-resistencia-200` | ort-wasm · q8emb32-f16 · 17m | 23,368,916 | P3c · 2 | 05:49:39.110–05:50:00.188 | ok, 200/200 and 0 failures | — |
+| — | lab pause | | | | 05:50:01.335 (L1356) | `[lab] new tab needed before ort-wasm-q8emb-f16-17m (3 ONNX Runtime sessions in this tab)` | New tab (`window.open` with `noopener`) at 05:51:28.202 (L1358) |
+| 7 | `ort-wasm-q8emb-f16-17m` | ort-wasm · q8emb-f16 · 17m | 21,958,382 | P3c · 3 | 05:51:28.770–05:51:42.351 | ok, 41.0 / 306.5 | — |
+| 8 | `ort-wasm-8bit-17m-debug` (1) | ort-wasm · 8bit · 17m | 17,657,261 | P3c · 4 | 05:51:43.855–05:51:44.790 (L1832–L1843) | failed | `no available backend found. ERR: [wasm] RangeError: Out of memory` (`steps[6].previous[0].note`) |
+| 9 | `ort-wasm-int8-32m` (1) | ort-wasm · int8 · 32m | 32,492,842 | P3c · 5 | 05:51:45.317–05:51:46.252 | failed | same (`steps[7].previous[0]`) |
+| 10 | `ort-wasm-8bit-32m` (1), **1st ORT attempt in a new tab** (05:52:58.843, L1938) | ort-wasm · 8bit · 32m | 34,047,948 | P3c · 6 | 05:52:59.432–05:53:01.989 | failed | same (`steps[8].previous[0]`) |
+| 11 | `ort-wasm-8bit-17m-debug` (2), old tab reloaded (05:57:35.402, L2032) | | 17,657,261 | P3c · 7 | 05:57:35.916–05:57:36.978 | failed | same (`previous[1]`) |
+| 12 | `ort-wasm-int8-32m` (2) | | 32,492,842 | P3c · 8 | 05:57:37.510–05:57:38.441 | failed | same |
+| 13 | `ort-wasm-8bit-32m` (2), **1st ORT attempt in a new tab** (05:57:41.733, L2212) | | 34,047,948 | P3c · 9 | 05:57:42.227–05:57:44.665 | failed | same |
+| — | tab hidden → visible → tabs closed → new instance | | | | 05:57:57.567 (L2303) → 06:00:11.442 (L2304) → 06:00:22–06:00:24 (L2305–L2319) → 06:00:30.122 (L2320) | | Section 2 |
+| 14 | `ort-wasm-8bit-17m-debug` (3) | ort-wasm · 8bit · 17m | 17,657,261 | P3d · 1 | 06:00:30.776–06:00:36.137 | ok (`warm=0`) | — |
+| 15 | `ort-wasm-int8-32m` (3) | ort-wasm · int8 · 32m | 32,492,842 | P3d · 2 | 06:00:40.254–06:01:20.888 | ok, 135.5 / 856.8 | — |
+| 16 | `ort-wasm-8bit-32m` (3) | ort-wasm · 8bit · 32m | 34,047,948 | P3d · 3 | 06:01:22.438–06:02:09.981 | ok, 159.0 / 934.1 | — |
 | — | `ort-webgpu-fp32-17m`, `-8bit-17m`, `-int8-17m` | | | | | `skipped` | `pulada: o ONNX Runtime WebGPU derrubou o processo do Safari na etapa q8emb32-f16` (`lab.json`) |
 
-Avisos literais do ONNX Runtime na criação da sessão WebGPU, iguais nas duas cargas **[MEDIDO: `R/…-0245-logs.jsonl:L439–L440`, `L530–L531`]**:
+Literal ONNX Runtime warnings when creating the WebGPU session, identical in both loads **[MEASURED: `R/…-0245-logs.jsonl:L439–L440`, `L530–L531`]**:
 
 - `[W:onnxruntime:, session_state.cc:1598 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.`
 - `[W:onnxruntime:, session_state.cc:1600 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.`
 
-Os mesmos dois avisos aparecem no Chrome de desktop em `R/2026-11-21-desktop-macmini-chrome157-ort-webgpu-int8-ts-ettin-17m.json` → `browserConsole`.
+The same two warnings appear in desktop Chrome in `R/2026-11-21-desktop-macmini-chrome157-ort-webgpu-int8-ts-ettin-17m.json` → `browserConsole`.
 
-Também há `Script error. @ :0:0` em `lab.html` duas vezes: às 05:45:23.595, depois do fim da R2, e às 06:00:24.387, durante o fechamento de abas **[MEDIDO: `R/…-0240-logs.jsonl:L3879`, `R/…-0245-logs.jsonl:L2314`]**. Nenhum deles cai numa página de etapa.
+There is also `Script error. @ :0:0` in `lab.html` twice: at 05:45:23.595, after the end of R2, and at 06:00:24.387, during the closing of tabs **[MEASURED: `R/…-0240-logs.jsonl:L3879`, `R/…-0245-logs.jsonl:L2314`]**. Neither of them falls on a step page.
 
 ---
 
-## 4. Classificação de cada falha (pergunta 2)
+## 4. Classification of each failure (question 2)
 
-### 4.1 `RangeError: Out of memory`: as 26 falhas
+### 4.1 `RangeError: Out of memory`: the 26 failures
 
-São 12 execuções `[wasm]` e 8 `[webgpu]` nas rodadas 1 e 2, mais 6 tentativas na R3.
+There are 12 `[wasm]` runs and 8 `[webgpu]` runs in rounds 1 and 2, plus 6 attempts in R3.
 
-**Classe: exceção JavaScript na inicialização do backend do ONNX Runtime, antes de qualquer GPU e antes de o modelo entrar no Wasm. Não é morte da aba, nem erro de WebGPU, nem queda de processo.**
+**Class: a JavaScript exception at ONNX Runtime backend initialization, before any GPU and before the model enters Wasm. It is not the tab dying, nor a WebGPU error, nor a process crash.**
 
-1. **Onde a mensagem é montada.**
-   - `tryResolveAndInitializeBackend` captura a exceção de `backend.init()` e a guarda como texto (`` backendInfo.error = `${e}` `` [`ORT/ort.wasm.mjs:97–98`]).
-   - `resolveBackendAndExecutionProviders` lança `` `no available backend found. ERR: ${errors.map((e) => `[${e.name}] ${e.err}`)…}` `` [`ORT/ort.wasm.mjs:128`].
-   - Logo, `[wasm] RangeError: Out of memory` é um `RangeError` saído de `init("wasm")`, e `[webgpu] …` saído de `init("webgpu")`.
-   - O `init` é `initializeWebAssemblyAndOrtRuntime()` seguido de `initializeOrtEp()` [`ORT/ort.webgpu.mjs:4641–4645`].
-2. **Qual chamada lançou.**
-   - A fábrica do Emscripten, no mesmo fluxo síncrono, executa nesta ordem:
-     - (a) `new WebAssembly.Memory({initial:0,maximum:0,shared:!0})` para obter o construtor de `SharedArrayBuffer` quando ele não existe, que é o caso no iPhone sem isolamento [`ORT/ort-wasm-simd-threaded.mjs:2`; `.asyncify.mjs:2`];
+1. **Where the message is assembled.**
+   - `tryResolveAndInitializeBackend` captures the exception from `backend.init()` and keeps it as text (`` backendInfo.error = `${e}` `` [`ORT/ort.wasm.mjs:97–98`]).
+   - `resolveBackendAndExecutionProviders` throws `` `no available backend found. ERR: ${errors.map((e) => `[${e.name}] ${e.err}`)…}` `` [`ORT/ort.wasm.mjs:128`].
+   - So, `[wasm] RangeError: Out of memory` is a `RangeError` coming out of `init("wasm")`, and `[webgpu] …` out of `init("webgpu")`.
+   - `init` is `initializeWebAssemblyAndOrtRuntime()` followed by `initializeOrtEp()` [`ORT/ort.webgpu.mjs:4641–4645`].
+2. **Which call threw.**
+   - The Emscripten factory, in the same synchronous flow, runs in this order:
+     - (a) `new WebAssembly.Memory({initial:0,maximum:0,shared:!0})` to obtain the `SharedArrayBuffer` constructor when it does not exist, which is the case on the iPhone without isolation [`ORT/ort-wasm-simd-threaded.mjs:2`; `.asyncify.mjs:2`];
      - (b) `new WebAssembly.Memory({initial:256,maximum:65536,shared:!0})` [`ORT/ort-wasm-simd-threaded.mjs:46`; `.asyncify.mjs:103`];
-     - (c) só depois, `await wa()` / `await Ea()`, que busca e compila o `.wasm` [`ORT/ort-wasm-simd-threaded.mjs:59`; `.asyncify.mjs:118`].
-   - **Nas 20 execuções que falharam nas rodadas 1 e 2, o Resource Timing lista o pacote do ORT e a cola `.mjs`, mas não o `.wasm`. Em todas as execuções bem-sucedidas, o `.wasm` aparece** **[MEDIDO: cada `R/2026-11-22-iphone-{0229,0240}-ort-*.json` → `bytes.byCategory.runtime.files`]**.
-   - Logo, a exceção saiu de (a) ou (b) e não da compilação **[HIPÓTESE forte]**. O caminho (b) é o candidato natural, a reserva de 4 GiB; o (a), com máximo 0, não reserva nada **[HIPÓTESE]**.
-   - Isso descarta, entre outras, a hipótese de faltar memória executável para compilar o Wasm: a compilação nem começou.
-3. **O modelo não participa.**
-   - O modelo inteiro já estava baixado e guardado num `Uint8Array` quando a falha aconteceu: `engineInfo.modelBytes` vem preenchido em todas as falhas, porque `fetchResource` roda antes de `InferenceSession.create` [`SM/engines/ort.js:25–27`].
-   - O ponto em que o tamanho do modelo importaria tem uma mensagem própria, `Can't create a session. failed to allocate a buffer of size ${model.byteLength}.` [`ORT/ort.wasm.mjs:2690–2697`], e **ela nunca aparece** **[MEDIDO: busca em todos os `R/2026-11-22-iphone-*`]**. O mesmo vale para `failed to allocate`, `bad_alloc` e `GPUOutOfMemoryError`.
-   - Os tamanhos que passaram e que falharam se sobrepõem por completo, de 17,2 MB a 68,4 MB. Só a ordem no processo separa os dois grupos (seção 2).
-4. **Não é falta de memória física.**
-   - No mesmo processo, logo depois das falhas, o `@johnhenry` baixou 67.484.624 B para um `Uint8Array` e os enviou à GPU várias vezes, inclusive em 200 decisões seguidas **[MEDIDO: R1 linhas 12–14 e 17; R2 idem]**.
-   - Falta de memória física no iOS costuma terminar em jetsam, não em `RangeError` **[HIPÓTESE]**.
-5. **A liberação não aconteceu enquanto o processo viveu**, em nenhuma destas situações **[MEDIDO]**:
-   - remoção de iframe (R1);
-   - navegação do mesmo site, sempre com `pagehide persisted=false` (R2);
-   - aba nova por `window.open` com `noopener` (R3, primeira tentativa já falha);
-   - recarga da aba antiga (R3);
-   - ~6 minutos no mesmo processo, de 05:51:43 a 05:57:44, com navegações, duas abas novas, uma recarga e ~4,5 min parado entre 05:53:02 e 05:57:35;
-   - na R1 e na R2, ~2 minutos de etapas seguidas, incluindo os 70 s de JavaScript pesado do `jh-cpu`.
+     - (c) only afterwards, `await wa()` / `await Ea()`, which fetches and compiles the `.wasm` [`ORT/ort-wasm-simd-threaded.mjs:59`; `.asyncify.mjs:118`].
+   - **In the 20 runs that failed in rounds 1 and 2, Resource Timing lists the ORT bundle and the `.mjs` glue, but not the `.wasm`. In all successful runs, the `.wasm` appears** **[MEASURED: each `R/2026-11-22-iphone-{0229,0240}-ort-*.json` → `bytes.byCategory.runtime.files`]**.
+   - So the exception came from (a) or (b) and not from compilation **[HYPOTHESIS, strong]**. Path (b) is the natural candidate, the 4 GiB reservation; (a), with maximum 0, reserves nothing **[HYPOTHESIS]**.
+   - This rules out, among others, the hypothesis of missing executable memory to compile the Wasm: compilation never started.
+3. **The model does not take part.**
+   - The whole model was already downloaded and stored in a `Uint8Array` when the failure happened: `engineInfo.modelBytes` is filled in on all failures, because `fetchResource` runs before `InferenceSession.create` [`SM/engines/ort.js:25–27`].
+   - The point at which model size would matter has its own message, `Can't create a session. failed to allocate a buffer of size ${model.byteLength}.` [`ORT/ort.wasm.mjs:2690–2697`], and **it never appears** **[MEASURED: search in all `R/2026-11-22-iphone-*`]**. The same holds for `failed to allocate`, `bad_alloc` and `GPUOutOfMemoryError`.
+   - The sizes that passed and those that failed overlap completely, from 17.2 MB to 68.4 MB. Only the order in the process separates the two groups (section 2).
+4. **It is not a lack of physical memory.**
+   - In the same process, right after the failures, `@johnhenry` downloaded 67,484,624 B into a `Uint8Array` and sent them to the GPU several times, including over 200 decisions in a row **[MEASURED: R1 lines 12–14 and 17; R2 same]**.
+   - A lack of physical memory on iOS usually ends in jetsam, not in `RangeError` **[HYPOTHESIS]**.
+5. **The release did not happen while the process lived**, in none of these situations **[MEASURED]**:
+   - iframe removal (R1);
+   - navigation of the same site, always with `pagehide persisted=false` (R2);
+   - new tab via `window.open` with `noopener` (R3, first attempt already fails);
+   - reload of the old tab (R3);
+   - ~6 minutes in the same process, from 05:51:43 to 05:57:44, with navigations, two new tabs, one reload and ~4.5 min idle between 05:53:02 and 05:57:35;
+   - in R1 and R2, ~2 minutes of consecutive steps, including the 70 s of heavy JavaScript from `jh-cpu`.
 
-   Se é vazamento do JavaScriptCore, retenção por referência ou política de coleta: não há dado.
-6. **Mecanismo mais provável [HIPÓTESE, fonte `research/03-modelos-maiores-sem-travas-de-memoria.md:61`, não verificada aqui].**
-   - No iOS, o JavaScriptCore admite no máximo 3 *fast memories* de Wasm por processo, cada uma com 4 GiB + 8 MiB de espaço virtual.
-   - Elas ficam numa gaiola de 16 GB por processo compartilhada com todos os `ArrayBuffer`.
-   - Pela conta, 3 × 4,008 GiB = 12,02 GiB. A 4ª exigiria mais 4,008 GiB, e na gaiola restam no máximo 3,98 GiB, menos o que os outros `ArrayBuffer` ocupam.
-   - As duas leituras, “limite de 3 memórias” e “limite de bytes na gaiola”, preveem exatamente o “3 passam, a 4ª falha” observado. **Os dados não separam as duas** (experimento X1).
-   - A memória do ONNX Runtime é **compartilhada** (`shared:true`) mesmo com 1 thread, porque a 1.31.1 só traz builds `*-simd-threaded*` **[MEDIDO: `ls ORT/`]**. Uma memória compartilhada não pode mudar de lugar ao crescer, então qualquer alternativa à *fast memory* também precisaria reservar o máximo de 4 GiB **[HIPÓTESE]**.
+   Whether it is a JavaScriptCore leak, retention by reference or a collection policy: there is no data.
+6. **Most likely mechanism [HYPOTHESIS, source `research/03-modelos-maiores-sem-travas-de-memoria.md:61`, not verified here].**
+   - On iOS, JavaScriptCore allows at most 3 Wasm *fast memories* per process, each with 4 GiB + 8 MiB of virtual space.
+   - They sit in a 16 GB per-process cage shared with all `ArrayBuffer`s.
+   - By the math, 3 × 4.008 GiB = 12.02 GiB. The 4th would require another 4.008 GiB, and at most 3.98 GiB remain in the cage, minus what the other `ArrayBuffer`s occupy.
+   - The two readings, “a limit of 3 memories” and “a limit of bytes in the cage”, predict exactly the observed “3 pass, the 4th fails”. **The data do not separate the two** (experiment X1).
+   - ONNX Runtime memory is **shared** (`shared:true`) even with 1 thread, because 1.31.1 only ships `*-simd-threaded*` builds **[MEASURED: `ls ORT/`]**. A shared memory cannot move when it grows, so any alternative to *fast memory* would also need to reserve the 4 GiB maximum **[HYPOTHESIS]**.
 
-### 4.2 As duas mortes com o ONNX Runtime WebGPU (R3)
+### 4.2 The two deaths with ONNX Runtime WebGPU (R3)
 
-**Classe: morte do processo inteiro da aba (WebContent). A causa (jetsam por memória, queda do próprio processo ou efeito do processo de GPU) está indeterminada.**
+**Class: death of the entire tab process (WebContent). The cause (memory jetsam, crash of the process itself or an effect of the GPU process) is undetermined.**
 
-Evidência de que foi o processo da aba **[MEDIDO]**:
+Evidence that it was the tab process **[MEASURED]**:
 
-- (a) As duas instâncias pararam de emitir no meio do trabalho, sem `pagehide` nem `visibilitychange` (seção 3.1).
-- (b) A mesma URL foi pedida de novo 162 ms depois da última marca da página, que é o padrão de recarga automática depois da queda do processo web. A nova instância começa do `seq` 0 e refaz tudo desde `0.1s first-pass en-01: session` (requests L36; logs L518–L521).
-- (c) A segunda morte não teve recarga, e o dono relata a tela “ocorreu um problema repetidamente” **[REPORTADO]**.
-- (d) As decisões vinham num ritmo de 39–90 ms de mediana por decisão, sem tendência de lentidão antes das mortes **[MEDIDO: diferenças entre marcas `decide` em L428–L786]**.
-- Uma correção ao `research/03-modelos-maiores-sem-travas-de-memoria.md:59`: aqui o Safari **recarregou uma vez**, não duas. A primeira carga, às 05:46:56.250 (requests L31), foi a navegação do próprio laboratório.
+- (a) Both instances stopped emitting in the middle of the work, with no `pagehide` or `visibilitychange` (section 3.1).
+- (b) The same URL was requested again 162 ms after the page's last mark, which is the automatic-reload pattern after the web process crash. The new instance starts from `seq` 0 and redoes everything from `0.1s first-pass en-01: session` (requests L36; logs L518–L521).
+- (c) The second death had no reload, and the owner reports the screen “a problem repeatedly occurred” **[REPORTED]**.
+- (d) Decisions came at a median rate of 39–90 ms per decision, with no slowing trend before the deaths **[MEASURED: differences between `decide` marks in L428–L786]**.
+- A correction to `research/03-modelos-maiores-sem-travas-de-memoria.md:59`: here Safari **reloaded once**, not twice. The first load, at 05:46:56.250 (requests L31), was the lab's own navigation.
 
-Evidência de que **não foi no carregamento nem por tamanho** **[MEDIDO]**:
+Evidence that **it was not in loading nor due to size** **[MEASURED]**:
 
-- As duas sessões foram criadas: os avisos do ORT saíram às 0,56 s e às 0,76 s da página.
-- A primeira morte veio depois de 40 decisões, em `pt-06`. É o segundo item mais longo do corpus: máx. L = 482 tokens, 3 perguntas, 1.424 tokens no lote **[MEDIDO: `R/…-0245-ort-wasm-8bit-17m-debug.json` → `answers[].tokens`]**.
-- A segunda morte veio depois de 128 decisões, em `warm pt-25` (máx. L = 112), **depois de já ter passado por `pt-06` e `pt-27` (523 tokens)**.
-- Mortes em entradas diferentes não são um defeito determinístico por entrada.
-- O modelo era o de 23.368.916 B, um terço do `f32`.
+- Both sessions were created: the ORT warnings came at 0.56 s and 0.76 s into the page.
+- The first death came after 40 decisions, at `pt-06`. It is the second longest item in the corpus: max. L = 482 tokens, 3 questions, 1,424 tokens in the batch **[MEASURED: `R/…-0245-ort-wasm-8bit-17m-debug.json` → `answers[].tokens`]**.
+- The second death came after 128 decisions, at `warm pt-25` (max. L = 112), **after it had already gone through `pt-06` and `pt-27` (523 tokens)**.
+- Deaths on different inputs are not a deterministic per-input defect.
+- The model was the 23,368,916 B one, a third of the `f32`.
 
-Por que a primeira morte veio antes **[HIPÓTESE]**:
+Why the first death came earlier **[HYPOTHESIS]**:
 
-- P3a já tinha rodado o ONNX Runtime Wasm na página anterior. Como as reservas não voltam enquanto o processo vive (4.1), a memória *comprometida* daquela instância provavelmente também não voltou. Com menos folga, o limite chegou em 40 decisões.
-- P3b nasceu limpo da recarga e durou 128.
+- P3a had already run ONNX Runtime Wasm on the previous page. Since the reservations do not return while the process lives (4.1), the *committed* memory of that instance probably did not return either. With less headroom, the limit arrived at 40 decisions.
+- P3b was born clean from the reload and lasted 128.
 
-O que **não** se pode afirmar:
+What **cannot** be stated:
 
-- O hook do laboratório **não registrou o adaptador nem o dispositivo do próprio ORT**. Nas duas cargas, `seq` vai de 0 a 10, sem lacunas, e só há os dois dispositivos da sonda (L430–L440 e L521–L531), embora o ORT chame `navigator.gpu.requestAdapter` [`ORT/ort.webgpu.mjs:3364`] e a cola chame `navigator.gpu.requestAdapter(e)` e `k.requestDevice(a)` [`ORT/ort-wasm-simd-threaded.asyncify.mjs:88`, `:81`].
-- Por isso, **não haver `device.lost` nem `uncapturederror` do dispositivo do ORT não prova nada: não houve observação** (não há dado). Por que o envoltório de `navigator.gpu.requestAdapter` [`SM/lab/hook.js:117`] não pegou essas chamadas não ficou determinado.
+- The lab hook **did not record the adapter or ORT's own device**. In both loads, `seq` goes from 0 to 10, with no gaps, and there are only the probe's two devices (L430–L440 and L521–L531), although ORT calls `navigator.gpu.requestAdapter` [`ORT/ort.webgpu.mjs:3364`] and the glue calls `navigator.gpu.requestAdapter(e)` and `k.requestDevice(a)` [`ORT/ort-wasm-simd-threaded.asyncify.mjs:88`, `:81`].
+- Therefore, **the absence of `device.lost` or `uncapturederror` from ORT's device proves nothing: there was no observation** (no data). Why the `navigator.gpu.requestAdapter` wrapper [`SM/lab/hook.js:117`] did not catch those calls was not determined.
 
-Comparação no desktop **[MEDIDO]**:
+Comparison on desktop **[MEASURED]**:
 
-- No Chrome 157 do Mac mini, o mesmo motor WebGPU do ORT fez 200 decisões sem falha com `fp32` e com `q8emb32-f16` (`R/2026-11-21-desktop-macmini-chrome157-ort-webgpu-{fp32,q8emb32-f16}-ts-ettin-17m-resistencia-200.json`).
-- Com `int8` e `8bit`, **travou** na primeira passada: `the page did not post a result within 300 s; last stage: first-pass en-02` (`R/2026-11-21-desktop-macmini-chrome157-ort-webgpu-int8-ts-ettin-17m.json` → `fatal.message`).
-- O motor WebGPU do ONNX Runtime **nunca completou uma execução num WebKit nos nossos dados**. No simulador de iOS, `requestAdapter` devolve `null`: `no available backend found. ERR: [webgpu] Error: Failed to get GPU adapter. …` em `R/2026-11-21-ios-simulador-safari27-ort-webgpu-8bit-ts-ettin-17m-r1.json`.
+- In Chrome 157 on the Mac mini, the same ORT WebGPU engine did 200 decisions without failure with `fp32` and with `q8emb32-f16` (`R/2026-11-21-desktop-macmini-chrome157-ort-webgpu-{fp32,q8emb32-f16}-ts-ettin-17m-resistencia-200.json`).
+- With `int8` and `8bit`, it **hung** on the first pass: `the page did not post a result within 300 s; last stage: first-pass en-02` (`R/2026-11-21-desktop-macmini-chrome157-ort-webgpu-int8-ts-ettin-17m.json` → `fatal.message`).
+- ONNX Runtime's WebGPU engine **never completed a run on WebKit in our data**. In the iOS simulator, `requestAdapter` returns `null`: `no available backend found. ERR: [webgpu] Error: Failed to get GPU adapter. …` in `R/2026-11-21-ios-simulador-safari27-ort-webgpu-8bit-ts-ettin-17m-r1.json`.
 
-### 4.3 Registros benignos
+### 4.3 Benign records
 
-- `device lost: destroyed`: autoinfligido pela sonda [`SM/env.js:36`].
-- `wake lock: NotAllowedError`: sem toque do usuário.
-- `Script error. @ :0:0`: fora das etapas.
+- `device lost: destroyed`: self-inflicted by the probe [`SM/env.js:36`].
+- `wake lock: NotAllowedError`: no user touch.
+- `Script error. @ :0:0`: outside the steps.
 
-Nenhum deles se relaciona com memória **[MEDIDO]**.
+None of them relates to memory **[MEASURED]**.
 
-### 4.4 Lacunas que limitam toda conclusão
+### 4.4 Gaps that limit every conclusion
 
-1. Não há nenhuma medida de memória do iPhone (3.1).
-2. O dispositivo WebGPU do ORT não foi instrumentado (4.2).
-3. Os registros de jetsam e de crash do iOS não foram coletados (não há dado). O laboratório não tem acesso a eles.
-4. As tentativas da R3 que falharam foram sobrescritas; só restam `previous` e os logs.
-5. O registro da queda foi escrito à mão (`writtenBy` de operador).
-6. A identidade dos processos é inferida.
-7. Há outros logs fora do repositório, `serve.log` e `session.json` em `/Volumes/Ext2TB/tmp/som-webcore/lab/<sessão>/` no Mac mini (`.agents/som-webcore-device-lab/SKILL.md`). Não foram consultados.
+1. There is no measurement of iPhone memory (3.1).
+2. ORT's WebGPU device was not instrumented (4.2).
+3. The iOS jetsam and crash records were not collected (no data). The lab has no access to them.
+4. The R3 attempts that failed were overwritten; only `previous` and the logs remain.
+5. The crash record was written by hand (operator `writtenBy`).
+6. The identity of the processes is inferred.
+7. There are other logs outside the repository, `serve.log` and `session.json` in `/Volumes/Ext2TB/tmp/som-webcore/lab/<session>/` on the Mac mini (`.agents/som-webcore-device-lab/SKILL.md`). They were not consulted.
 
 ---
 
-## 5. O que cada motor aloca por sessão (pergunta 3)
+## 5. What each engine allocates per session (question 3)
 
-Neste banco de testes, **nenhuma sessão é liberada pela página**:
+In this bench, **no session is released by the page**:
 
-- `DecisionModel.destroy()` só marca uma flag [`SM/polyfill/decision-model.js:196`].
-- O `dispose()` dos motores (`session.release()` no ORT [`SM/engines/ort.js:57`]; `model.dispose()` e `device.destroy()` no `@johnhenry` [`SM/engines/johnhenry.js:83`]) **não é chamado por ninguém** [`SM/app.js:233`; busca por chamadas a `dispose`].
-- Tudo vive até a página morrer.
-- Mesmo com `release()`, o ORT não oferece API para destruir a instância Wasm. `initialized` nunca volta a `false` [`ORT/ort.wasm.mjs:1587–1592`, `1758–1766`]. Só o caminho `env.wasm.proxy` usa um Worker [`ORT/ort.wasm.mjs:3440`, `3491–3533`], e ele está desligado por padrão [`ORT/ort.wasm.mjs:3838–3839`].
+- `DecisionModel.destroy()` only sets a flag [`SM/polyfill/decision-model.js:196`].
+- The engines' `dispose()` (`session.release()` in ORT [`SM/engines/ort.js:57`]; `model.dispose()` and `device.destroy()` in `@johnhenry` [`SM/engines/johnhenry.js:83`]) **is not called by anyone** [`SM/app.js:233`; search for calls to `dispose`].
+- Everything lives until the page dies.
+- Even with `release()`, ORT offers no API to destroy the Wasm instance. `initialized` never goes back to `false` [`ORT/ort.wasm.mjs:1587–1592`, `1758–1766`]. Only the `env.wasm.proxy` path uses a Worker [`ORT/ort.wasm.mjs:3440`, `3491–3533`], and it is off by default [`ORT/ort.wasm.mjs:3838–3839`].
 
-### 5.1 Tabela de alocação
+### 5.1 Allocation table
 
-| Motor | Memórias Wasm por página | Threads e workers | Cópias na CPU dos pesos | GPU | Liberação |
+| Engine | Wasm memories per page | Threads and workers | CPU copies of the weights | GPU | Release |
 |---|---|---|---|---|---|
-| ORT Wasm (`ORT/ort.wasm.min.mjs` + `ort-wasm-simd-threaded.wasm`, 14.848.852 B; 2.449.236 B em brotli **[MEDIDO: `R/…-0229-ort-wasm-int8-17m.json` → `bytes…runtime`]**) | 2: (a) a de 0/0, compartilhada (sem `SharedArrayBuffer`) [`ORT/ort-wasm-simd-threaded.mjs:2`]; (b) inicial **256 páginas = 16 MiB**, máximo **65.536 páginas = 4 GiB**, `shared:true` [`ORT/ort-wasm-simd-threaded.mjs:46`]. Cresce em +20% com teto de +96 MiB além do pedido, até 4.294.901.760 B. Uma falha de `grow` é capturada e vira `malloc` nulo [`ORT/ort-wasm-simd-threaded.mjs:42`] | `numThreads` = 1 [`SM/app.js:13`; `SM/engines/ort.js:23`; **[MEDIDO]** `engineInfo.threads`=1]. `hd()` cria `numThreads−1` = 0 workers [`ORT/ort-wasm-simd-threaded.mjs:18`]. Sem proxy | (1) pedaços do `fetch` + (2) `Uint8Array` concatenado [`SM/engines/fetch.js:18–31`] + (3) cópia para o heap do Wasm [`ORT/ort.wasm.mjs:2690–2697`], liberada depois da criação da sessão [`:2856`], mas o heap não encolhe + (4) inicializadores do grafo dentro do Wasm **[HIPÓTESE]** | nenhuma | nunca, enquanto a página vive; e as reservas não voltam enquanto o processo vive (4.1) |
-| ORT WebGPU (`ort.webgpu.min.mjs` + `ort-wasm-simd-threaded.asyncify.wasm`, 28.747.738 B; 4.315.487 B em brotli **[MEDIDO: `R/…-0245-requests.jsonl:L35`]**) | as mesmas 2 [`.asyncify.mjs:2`, `:103`] | iguais | (1)+(2)+(3); os nós que ficam na CPU guardam inicializadores no heap. Os pesos vão à GPU por `writeBuffer` a partir de uma *subarray* do heap do Wasm [`.asyncify.mjs:103`] | dispositivo próprio (via `navigator.gpu.requestAdapter` [`ORT/ort.webgpu.mjs:3364`; `.asyncify.mjs:88`]); um *buffer* de leitura criado e destruído a cada leitura [`.asyncify.mjs:120`]. Tamanho do cache de *buffers*: **não há dado** | idem; o dispositivo vive até a página morrer |
-| `@johnhenry` WebGPU (`JH/backend-webgpu` 0.6.0, `JH/modernbert` 0.3.1) | **0**: nenhum `WebAssembly` em `JH/*` nem em `@huggingface/tokenizers` **[MEDIDO: `grep -rl WebAssembly` vazio]** | 0 workers | (1)+(2) do arquivo inteiro [`SM/engines/fetch.js:18–31`]; visões sem cópia por tensor [`JH/modernbert/dist/index.js:96`]; todos os envios em voo de uma vez [`:134`, `:153`, `:376`]; cópias da cabeça em `Float64Array` [`SM/engines/johnhenry.js:34–42`] | pesos por `queue.writeBuffer` [`JH/backend-webgpu/dist/backend.js:250`, `runtime.js:176`] em *buffers* de um *pool* por classe de tamanho [`runtime.js:108–125`]. *Pool* ocioso de até **2³⁰ B = 1 GiB** [`backend.js:104`], com `trim()` [`runtime.js:152`] nunca chamado. Dispositivo com `requiredLimits` = máximos do adaptador, ou seja, 1 GiB aqui [`device.js:40–60`]; `subgroups` filtrado por ausência [`device.js:51`; `index.js:46–47`]. No `f16`: envia `f32`, converte na GPU e devolve o `f32` ao *pool* [`modernbert/dist/index.js:112–126`] | só no fim da página (`destroy()` [`backend.js:238–248`] não é chamado) |
-| `@johnhenry` CPU | 0 | 0 | (1)+(2) + tensores `f32` na memória do JavaScript **[HIPÓTESE]** | nenhuma | fim da página |
+| ORT Wasm (`ORT/ort.wasm.min.mjs` + `ort-wasm-simd-threaded.wasm`, 14,848,852 B; 2,449,236 B in brotli **[MEASURED: `R/…-0229-ort-wasm-int8-17m.json` → `bytes…runtime`]**) | 2: (a) the 0/0 one, shared (without `SharedArrayBuffer`) [`ORT/ort-wasm-simd-threaded.mjs:2`]; (b) initial **256 pages = 16 MiB**, maximum **65,536 pages = 4 GiB**, `shared:true` [`ORT/ort-wasm-simd-threaded.mjs:46`]. It grows by +20% with a cap of +96 MiB beyond the request, up to 4,294,901,760 B. A `grow` failure is caught and becomes a null `malloc` [`ORT/ort-wasm-simd-threaded.mjs:42`] | `numThreads` = 1 [`SM/app.js:13`; `SM/engines/ort.js:23`; **[MEASURED]** `engineInfo.threads`=1]. `hd()` creates `numThreads−1` = 0 workers [`ORT/ort-wasm-simd-threaded.mjs:18`]. Without proxy | (1) `fetch` chunks + (2) concatenated `Uint8Array` [`SM/engines/fetch.js:18–31`] + (3) copy to the Wasm heap [`ORT/ort.wasm.mjs:2690–2697`], released after session creation [`:2856`], but the heap does not shrink + (4) graph initializers inside the Wasm **[HYPOTHESIS]** | none | never, while the page lives; and the reservations do not return while the process lives (4.1) |
+| ORT WebGPU (`ort.webgpu.min.mjs` + `ort-wasm-simd-threaded.asyncify.wasm`, 28,747,738 B; 4,315,487 B in brotli **[MEASURED: `R/…-0245-requests.jsonl:L35`]**) | the same 2 [`.asyncify.mjs:2`, `:103`] | the same | (1)+(2)+(3); the nodes that stay on the CPU keep initializers in the heap. The weights go to the GPU via `writeBuffer` from a *subarray* of the Wasm heap [`.asyncify.mjs:103`] | its own device (via `navigator.gpu.requestAdapter` [`ORT/ort.webgpu.mjs:3364`; `.asyncify.mjs:88`]); a read *buffer* created and destroyed on each read [`.asyncify.mjs:120`]. *Buffer* cache size: **no data** | same; the device lives until the page dies |
+| `@johnhenry` WebGPU (`JH/backend-webgpu` 0.6.0, `JH/modernbert` 0.3.1) | **0**: no `WebAssembly` in `JH/*` or in `@huggingface/tokenizers` **[MEASURED: `grep -rl WebAssembly` empty]** | 0 workers | (1)+(2) of the whole file [`SM/engines/fetch.js:18–31`]; views without a per-tensor copy [`JH/modernbert/dist/index.js:96`]; all sends in flight at once [`:134`, `:153`, `:376`]; head copies in `Float64Array` [`SM/engines/johnhenry.js:34–42`] | weights via `queue.writeBuffer` [`JH/backend-webgpu/dist/backend.js:250`, `runtime.js:176`] in *buffers* from a per-size-class *pool* [`runtime.js:108–125`]. Idle *pool* of up to **2³⁰ B = 1 GiB** [`backend.js:104`], with a `trim()` [`runtime.js:152`] never called. Device with `requiredLimits` = adapter maximums, that is, 1 GiB here [`device.js:40–60`]; `subgroups` filtered by absence [`device.js:51`; `index.js:46–47`]. On `f16`: sends `f32`, converts on the GPU and returns the `f32` to the *pool* [`modernbert/dist/index.js:112–126`] | only at the end of the page (`destroy()` [`backend.js:238–248`] is not called) |
+| `@johnhenry` CPU | 0 | 0 | (1)+(2) + `f32` tensors in JavaScript memory **[HYPOTHESIS]** | none | end of the page |
 
-### 5.2 Estimativa do pico de uma página com o 17M
+### 5.2 Estimate of the peak of a page with the 17M
 
-Todas as estimativas são **[HIPÓTESE]**, salvo as colunas marcadas como medidas noutros ambientes.
+All estimates are **[HYPOTHESIS]**, except the columns marked as measured in other environments.
 
-| Motor · variante | Conta (MiB = 2²⁰ B) | Estimativa acima da base do navegador | Medido noutros ambientes (pico do processo inteiro, com a base) |
+| Engine · variant | Math (MiB = 2²⁰ B) | Estimate above the browser baseline | Measured in other environments (whole-process peak, with the baseline) |
 |---|---|---|---|
-| ORT Wasm `fp32` (68.381.159 B ≈ 65,2 MiB) | JS transitório 2 × 65,2 ≈ 130 MiB. Heap do Wasm ≈ 16 + 65,2 (cópia) + ~65 (inicializadores) + empacotamento e ativações → ~150–260 MiB, que **não encolhe**. Reserva **virtual** de 4 GiB | ~0,3–0,45 GB físicos, com até 3 cópias do modelo ao mesmo tempo durante a carga | simulador iOS (Safari 27): **652 e 669 MiB** de RSS do WebContent **[MEDIDO: `R/2026-11-21-ios-simulador-safari27-ort-wasm-fp32-ts-ettin-17m-r{1,2}.json` → `iosMemory.samples[].rss`]**; emulador Android (Chrome 133): **505 MiB** de PSS **[MEDIDO: `R/2026-11-21-emulador-macmini-chrome133-ort-wasm-fp32-ts-ettin-17m-r1.json` → `androidMemory`]** |
-| ORT Wasm `int8` / `q8emb32-f16` (17,2 / 23,4 MB) | proporcionalmente menor | ~0,15–0,3 GB | simulador `int8`: 559 e 530 MiB; emulador `int8` 306 MiB e `q8emb32` 372 MiB **[MEDIDO: arquivos equivalentes]** |
-| ORT WebGPU `q8emb32-f16` (23,4 MB) | JS ≈ 45 MiB; heap do Wasm ≈ 16 + 22,3 + inicializadores dos nós na CPU (~60–120 MiB); GPU: pesos de 22–60 MiB, conforme o quanto for desquantizado, mais o cache de *buffers* | ~0,15–0,3 GB **na carga**; durante a inferência, **não há dado** | nenhum WebKit completou; no desktop, heap de JS +10,38 MiB em 200 decisões **[MEDIDO: `R/2026-11-21-desktop-macmini-chrome157-ort-webgpu-q8emb32-f16-ts-ettin-17m-resistencia-200.json` → `memory[]`, 38,64 → 49,02 MiB]** |
-| `@johnhenry` WebGPU `f32` (67.484.624 B ≈ 64,4 MiB) | JS transitório ≈ 129 MiB; GPU: 64,4 MiB de pesos + ativações (a máscara densa `[3,1,523,523]` em `f32` tem ≈ 3,1 MiB) + *pool* ocioso com o que foi liberado (dezenas de MiB) | ~0,2–0,35 GB | desktop Chrome: heap de JS **96,04 → 146,12 MiB, +50,09 MiB em 200 decisões** **[MEDIDO: `R/2026-11-21-desktop-macmini-chrome157-jh-webgpu-f32-ts-ettin-17m-resistencia-200.json` → `memory[]`]**; iPhone: 200/200 sem falha nas duas rodadas **[MEDIDO]** |
-| `@johnhenry` CPU `f32` | arquivo + tensores `f32` | ~0,15–0,3 GB | simulador **357 e 464 MiB**; emulador **241 MiB** **[MEDIDO: `…jh-cpu-f32-ts-ettin-17m-r*.json`]** |
+| ORT Wasm `fp32` (68,381,159 B ≈ 65.2 MiB) | Transient JS 2 × 65.2 ≈ 130 MiB. Wasm heap ≈ 16 + 65.2 (copy) + ~65 (initializers) + packing and activations → ~150–260 MiB, which **does not shrink**. **Virtual** reservation of 4 GiB | ~0.3–0.45 GB physical, with up to 3 copies of the model at the same time during loading | iOS simulator (Safari 27): **652 and 669 MiB** of WebContent RSS **[MEASURED: `R/2026-11-21-ios-simulador-safari27-ort-wasm-fp32-ts-ettin-17m-r{1,2}.json` → `iosMemory.samples[].rss`]**; Android emulator (Chrome 133): **505 MiB** of PSS **[MEASURED: `R/2026-11-21-emulador-macmini-chrome133-ort-wasm-fp32-ts-ettin-17m-r1.json` → `androidMemory`]** |
+| ORT Wasm `int8` / `q8emb32-f16` (17.2 / 23.4 MB) | proportionally smaller | ~0.15–0.3 GB | simulator `int8`: 559 and 530 MiB; emulator `int8` 306 MiB and `q8emb32` 372 MiB **[MEASURED: equivalent files]** |
+| ORT WebGPU `q8emb32-f16` (23.4 MB) | JS ≈ 45 MiB; Wasm heap ≈ 16 + 22.3 + initializers of the nodes on the CPU (~60–120 MiB); GPU: weights of 22–60 MiB, depending on how much is dequantized, plus the *buffer* cache | ~0.15–0.3 GB **during loading**; during inference, **no data** | no WebKit completed; on desktop, JS heap +10.38 MiB over 200 decisions **[MEASURED: `R/2026-11-21-desktop-macmini-chrome157-ort-webgpu-q8emb32-f16-ts-ettin-17m-resistencia-200.json` → `memory[]`, 38.64 → 49.02 MiB]** |
+| `@johnhenry` WebGPU `f32` (67,484,624 B ≈ 64.4 MiB) | transient JS ≈ 129 MiB; GPU: 64.4 MiB of weights + activations (the dense mask `[3,1,523,523]` in `f32` is ≈ 3.1 MiB) + idle *pool* with what was released (tens of MiB) | ~0.2–0.35 GB | desktop Chrome: JS heap **96.04 → 146.12 MiB, +50.09 MiB over 200 decisions** **[MEASURED: `R/2026-11-21-desktop-macmini-chrome157-jh-webgpu-f32-ts-ettin-17m-resistencia-200.json` → `memory[]`]**; iPhone: 200/200 without failure in both rounds **[MEASURED]** |
+| `@johnhenry` CPU `f32` | file + `f32` tensors | ~0.15–0.3 GB | simulator **357 and 464 MiB**; emulator **241 MiB** **[MEASURED: `…jh-cpu-f32-ts-ettin-17m-r*.json`]** |
 
-**Isso está perto de 1,5–2 GB?** Não. Nenhuma página com o 17M chega perto disso sozinha.
+**Is that close to 1.5–2 GB?** No. No page with the 17M comes close to that by itself.
 
-- As medições do simulador e do emulador com o 17M, que incluem a base do navegador, ficam entre 241 e 710 MiB.
-- Os 1,5–2 GB são de fonte externa (`research/03-modelos-maiores-sem-travas-de-memoria.md:59`) **[HIPÓTESE, não medido aqui]**. Não sabemos o modelo nem a RAM deste iPhone, então não há dado do limite deste aparelho.
-- Os 4 GiB por instância do ORT são *virtuais*. Esgotam o alocador do JavaScriptCore (4.1), mas não entram na conta física do jetsam **[HIPÓTESE]**.
-- Para o jetsam matar a aba durante a inferência, faltaria crescer ~1 GB acima desses picos, algo como um vazamento ou cache. O tamanho dos pesos do 17M (23–68 MB) é uma fração pequena disso.
+- The simulator and emulator measurements with the 17M, which include the browser baseline, are between 241 and 710 MiB.
+- The 1.5–2 GB come from an external source (`research/03-modelos-maiores-sem-travas-de-memoria.md:59`) **[HYPOTHESIS, not measured here]**. We do not know the model or the RAM of this iPhone, so there is no data on this device's limit.
+- The 4 GiB per ORT instance are *virtual*. They exhaust the JavaScriptCore allocator (4.1), but they do not enter jetsam's physical accounting **[HYPOTHESIS]**.
+- For jetsam to kill the tab during inference, it would have to grow ~1 GB above those peaks, something like a leak or cache. The weight size of the 17M (23–68 MB) is a small fraction of that.
 
-Ressalvas: o simulador roda como processo do macOS e o emulador é outro navegador. São ordens de grandeza, não a medida do iPhone. Os números de desktop são só o heap de JavaScript do Chrome (`performance.memory.usedJSHeapSize` [`SM/app.js:60`]), sem a memória linear do Wasm nem a da GPU **[HIPÓTESE sobre a métrica]**.
-
----
-
-## 6. Conclusão (pergunta 4)
-
-### 6.1 Por que a aba morreu (as duas mortes da R3), em ordem de probabilidade
-
-1. **Estouro do limite de memória do processo WebContent (jetsam), causado pelo ONNX Runtime WebGPU durante a inferência [HIPÓTESE: a mais provável, não confirmada].**
-   - A favor:
-     - a morte veio no meio das decisões, sem exceção e com o padrão do Safari (recarga, depois tela de erro);
-     - o processo com sobras de uma página ORT anterior morreu antes (40 contra 128 decisões);
-     - a memória da GPU conta para a aba no iOS, pela fonte externa em `research/03-modelos-maiores-sem-travas-de-memoria.md:59`.
-   - Falta: qualquer medida de memória e o registro de jetsam.
-2. **Queda (crash) não ligada a memória, no WebKit WebGPU, no processo de GPU ou no runtime `asyncify` do ORT [HIPÓTESE].**
-   - A favor: o motor WebGPU do ORT é instável com grafos quantizados (travou com `int8` e `8bit` no desktop) e nunca completou uma execução num WebKit.
-   - Neutro: não há `device.lost` porque o dispositivo do ORT não foi observado.
-   - Contra uma queda só do processo de GPU: a página foi recarregada, que é o sintoma de queda do WebContent. Se uma queda da GPU leva o WebKit a recarregar a aba, não há dado.
-3. **Reservas virtuais do Wasm [descartada como causa da morte].**
-   - Os processos que morreram tinham no máximo 2 instâncias do ORT, abaixo do limiar observado de 3.
-   - Processos com 3 reservas esgotadas seguiram vivos por minutos, rodando o `@johnhenry` (R1 e R2) **[MEDIDO]**.
-   - Elas explicam os `RangeError`, não as mortes.
-4. **Tamanho do modelo [descartada como causa principal].**
-   - A morte veio com o ONNX de 23,37 MB.
-   - O `f32` de 67,48 MB rodou 8 vezes, incluindo 2 × 200 decisões, no `@johnhenry`, inclusive em processos com o Wasm esgotado **[MEDIDO]**.
-   - O peso do 17M é ≤ ~5–15% do teto citado **[HIPÓTESE]**.
-
-### 6.2 Por que vieram os `RangeError: Out of memory`, em ordem
-
-1. **Limite por processo de reservas de 4 GiB de memória Wasm no JavaScriptCore do iOS.** As reservas não voltam enquanto o processo vive. É a única explicação compatível com a divisão 15/26 (seção 2), com a ausência do `.wasm` nas falhas e com a independência do tamanho **[HIPÓTESE forte]**.
-2. **Memória executável para o código Wasm compilado [descartada].** A compilação nem começou.
-3. **Memória física esgotada [improvável].** Grandes alocações de JS e de GPU funcionaram em seguida, no mesmo processo.
-
-### 6.3 O que os dados não decidem
-
-- Se o limite é de **contagem** (3 *fast memories*) ou de **bytes na gaiola** (16 GB).
-- Se uma memória **não compartilhada** ou com **máximo menor** escaparia do limite.
-- Se as reservas voltam depois de coleta e de quanto tempo (vazamento ou retenção).
-- Se a memória *comprometida* das instâncias antigas também fica presa, o que pesaria no jetsam.
-- Jetsam ou crash nas duas mortes.
-- O limite físico deste iPhone.
-- Se o Safari foi fechado entre as rodadas.
-- O que exatamente resolveu na R3: reabrir o Safari ou fechar todas as abas do processo.
-
-### 6.4 Correções sugeridas à narrativa atual (para quem mantém os documentos)
-
-- “**2 ou 3 sessões**” (`docs/reports/teste-mobile.md:400`; `.agents/som-webcore-device-lab/SKILL.md`; `research/03-modelos-maiores-sem-travas-de-memoria.md:61`) deve virar “**a 4ª inicialização do ONNX Runtime no mesmo processo**”. A visita manual a `/` às 05:49:18 rodou o ONNX Runtime sem que ninguém percebesse.
-- “**A aba morreu com um modelo pequeno (17M, 67,48 MB `f32`)**” é impreciso. As mortes foram do ONNX Runtime WebGPU com `q8emb32-f16` (23,37 MB). O `f32` de 67,48 MB, no `@johnhenry`, nunca morreu.
-- O comentário `Leaving a no-store page frees it.` [`SM/lab/lab.js:144`] é desmentido pela R2.
-- A heurística “aba nova a cada 3 sessões” (PR #23) não funciona, porque a aba aberta por `window.open` com `noopener` compartilha o processo.
-- `/` roda o ONNX Runtime por padrão [`SM/serve.mjs:230`; `SM/app.js:10`].
-- “O Safari recarrega a página duas vezes” (`research/03-modelos-maiores-sem-travas-de-memoria.md:59`): aqui recarregou **uma**.
-- “Fechar o Safari no seletor de apps resolveu”: o log mostra a mesma instância viva às 06:00:11 e uma instância nova às 06:00:30. A causa exata do recomeço está na seção 2.
+Caveats: the simulator runs as a macOS process and the emulator is another browser. These are orders of magnitude, not the iPhone measurement. The desktop numbers are only Chrome's JavaScript heap (`performance.memory.usedJSHeapSize` [`SM/app.js:60`]), without the Wasm linear memory or the GPU memory **[HYPOTHESIS about the metric]**.
 
 ---
 
-## 7. Os experimentos mais baratos para fechar cada hipótese (pergunta 5)
+## 6. Conclusion (question 4)
 
-Cada experimento é uma página de poucas dezenas de linhas no laboratório atual, com o hook, os logs e o `requests.jsonl`. Regras comuns:
+### 6.1 Why the tab died (the two R3 deaths), in order of probability
 
-- **um processo novo por variante**: fechar o Safari no seletor de apps e conferir pelo próprio X1, porque um processo novo dá 3 vagas;
-- gravar um **marcador antes de cada passo arriscado**, em `localStorage` e com `navigator.sendBeacon('/api/lab/log', …)`;
-- ao recarregar, ler `performance.getEntriesByType('navigation')[0].type === 'reload'` junto com o marcador, para saber onde morreu.
+1. **Overflow of the WebContent process memory limit (jetsam), caused by ONNX Runtime WebGPU during inference [HYPOTHESIS: the most likely, unconfirmed].**
+   - In favor:
+     - the death came in the middle of the decisions, with no exception and with Safari's pattern (reload, then error screen);
+     - the process with leftovers from a previous ORT page died earlier (40 versus 128 decisions);
+     - GPU memory counts toward the tab on iOS, per the external source in `research/03-modelos-maiores-sem-travas-de-memoria.md:59`.
+   - Missing: any memory measurement and the jetsam record.
+2. **Crash not related to memory, in WebKit WebGPU, in the GPU process or in ORT's `asyncify` runtime [HYPOTHESIS].**
+   - In favor: ORT's WebGPU engine is unstable with quantized graphs (it hung with `int8` and `8bit` on desktop) and never completed a run on WebKit.
+   - Neutral: there is no `device.lost` because ORT's device was not observed.
+   - Against a crash of the GPU process alone: the page was reloaded, which is the symptom of a WebContent crash. Whether a GPU crash makes WebKit reload the tab: there is no data.
+3. **Wasm virtual reservations [discarded as the cause of the death].**
+   - The processes that died had at most 2 ORT instances, below the observed threshold of 3.
+   - Processes with 3 exhausted reservations stayed alive for minutes, running `@johnhenry` (R1 and R2) **[MEASURED]**.
+   - They explain the `RangeError`, not the deaths.
+4. **Model size [discarded as the main cause].**
+   - The death came with the 23.37 MB ONNX.
+   - The 67.48 MB `f32` ran 8 times, including 2 × 200 decisions, in `@johnhenry`, including in processes with Wasm exhausted **[MEASURED]**.
+   - The 17M's weight is ≤ ~5–15% of the cited ceiling **[HYPOTHESIS]**.
 
-### X0. Grátis e decisivo para 6.1: os relatórios do próprio iPhone
+### 6.2 Why the `RangeError: Out of memory` came, in order
 
-No iPhone, abrir **Ajustes → Privacidade e Segurança → Análise e Melhorias → Dados de Análise** e procurar arquivos de **2026-11-22 entre 02:46 e 02:48 (hora local)**:
+1. **Per-process limit of 4 GiB Wasm memory reservations in iOS JavaScriptCore.** The reservations do not return while the process lives. It is the only explanation compatible with the 15/26 split (section 2), with the absence of the `.wasm` in the failures and with independence from size **[HYPOTHESIS, strong]**.
+2. **Executable memory for the compiled Wasm code [discarded].** Compilation never started.
+3. **Physical memory exhausted [unlikely].** Large JS and GPU allocations worked right afterwards, in the same process.
 
-- `JetsamEvent-…`: se o maior processo for `com.apple.WebKit.WebContent` com motivo de limite por processo, confirma a hipótese 1. O arquivo também traz o limite em páginas do processo, que é o teto deste aparelho.
-- `com.apple.WebKit.WebContent-…` ou `com.apple.WebKit.GPU-…` (`.ips`): queda, hipótese 2.
-- Nada: a morte não foi do iOS. Investigar o WebKit.
+### 6.3 What the data do not decide
 
-### X1. Contador de vagas de memória Wasm: decide 6.2 e “contagem contra bytes”
+- Whether the limit is one of **count** (3 *fast memories*) or of **bytes in the cage** (16 GB).
+- Whether a **non-shared** memory or one with a **smaller maximum** would escape the limit.
+- Whether the reservations return after collection and after how long (leak or retention).
+- Whether the *committed* memory of the old instances stays stuck too, which would weigh on jetsam.
+- Jetsam or crash in the two deaths.
+- This iPhone's physical limit.
+- Whether Safari was closed between rounds.
+- What exactly solved it in R3: reopening Safari or closing all the process's tabs.
+
+### 6.4 Corrections suggested to the current narrative (for whoever maintains the documents)
+
+- “**2 or 3 sessions**” (`docs/reports/teste-mobile.md:400`; `.agents/som-webcore-device-lab/SKILL.md`; `research/03-modelos-maiores-sem-travas-de-memoria.md:61`) should become “**the 4th ONNX Runtime initialization in the same process**”. The manual visit to `/` at 05:49:18 ran ONNX Runtime without anyone noticing.
+- “**The tab died with a small model (17M, 67.48 MB `f32`)**” is imprecise. The deaths were ONNX Runtime WebGPU with `q8emb32-f16` (23.37 MB). The 67.48 MB `f32`, in `@johnhenry`, never died.
+- The comment `Leaving a no-store page frees it.` [`SM/lab/lab.js:144`] is contradicted by R2.
+- The heuristic “a new tab every 3 sessions” (PR #23) does not work, because the tab opened by `window.open` with `noopener` shares the process.
+- `/` runs ONNX Runtime by default [`SM/serve.mjs:230`; `SM/app.js:10`].
+- “Safari reloads the page twice” (`research/03-modelos-maiores-sem-travas-de-memoria.md:59`): here it reloaded **once**.
+- “Closing Safari in the app switcher solved it”: the log shows the same instance alive at 06:00:11 and a new instance at 06:00:30. The exact cause of the restart is in section 2.
+
+---
+
+## 7. The cheapest experiments to close each hypothesis (question 5)
+
+Each experiment is a page of a few dozen lines in the current lab, with the hook, the logs and the `requests.jsonl`. Common rules:
+
+- **one new process per variant**: close Safari in the app switcher and check with X1 itself, because a new process gives 3 slots;
+- record a **marker before each risky step**, in `localStorage` and with `navigator.sendBeacon('/api/lab/log', …)`;
+- on reload, read `performance.getEntriesByType('navigation')[0].type === 'reload'` together with the marker, to know where it died.
+
+### X0. Free and decisive for 6.1: the iPhone's own reports
+
+On the iPhone, open **Settings → Privacy & Security → Analytics & Improvements → Analytics Data** and look for files from **2026-11-22 between 02:46 and 02:48 (local time)**:
+
+- `JetsamEvent-…`: if the largest process is `com.apple.WebKit.WebContent` with a per-process-limit reason, it confirms hypothesis 1. The file also brings the limit in process pages, which is this device's ceiling.
+- `com.apple.WebKit.WebContent-…` or `com.apple.WebKit.GPU-…` (`.ips`): crash, hypothesis 2.
+- Nothing: the death was not from iOS. Investigate WebKit.
+
+### X1. Wasm memory slot counter: decides 6.2 and “count versus bytes”
 
 ```js
-// wasm-slots.html?v=ort — uma variante por processo novo
-const V = { ort:{initial:256,maximum:65536,shared:true},   // exatamente a chamada do ORT
-            naoCompart:{initial:256,maximum:65536},        // mesma, sem shared
-            max1g:{initial:256,maximum:16384,shared:true}, // máximo de 1 GiB
+// wasm-slots.html?v=ort — one variant per new process
+const V = { ort:{initial:256,maximum:65536,shared:true},   // exactly the ORT call
+            naoCompart:{initial:256,maximum:65536},        // same, without shared
+            max1g:{initial:256,maximum:16384,shared:true}, // maximum of 1 GiB
             minima:{initial:1,maximum:1},                  // 64 KiB
-            shim:{initial:0,maximum:0,shared:true} }[v];   // a de 0/0 da cola
+            shim:{initial:0,maximum:0,shared:true} }[v];   // the 0/0 one from the glue
 const mem = [];
 for (let k = 1; k <= 12; k++) { marcar({v, k}); try { mem.push(new WebAssembly.Memory(V)); log(k, 'ok'); }
                                 catch (e) { log(k, String(e)); break; } }
 ```
 
-- **Leitura esperada pela hipótese:**
-  - `ort` dá 3 `ok` e, no 4º, `RangeError: Out of memory`. Isso reproduz o ORT sem o ORT.
-  - Se `naoCompart` ou `max1g` passarem de 3, a trava está na reserva compartilhada de 4 GiB. Nesse caso, um build não compartilhado (sem threads) ou com máximo menor escaparia.
-  - Se `minima` também parar em 3, é **contagem**. Se `max1g` passar de ~12, são bytes na gaiola.
-- **Custo:** 1 página e ~1 minuto por variante.
+- **Reading expected from the hypothesis:**
+  - `ort` gives 3 `ok` and, on the 4th, `RangeError: Out of memory`. This reproduces ORT without ORT.
+  - If `naoCompart` or `max1g` go past 3, the blockage is in the shared 4 GiB reservation. In that case, a non-shared build (without threads) or one with a smaller maximum would escape.
+  - If `minima` also stops at 3, it is **count**. If `max1g` goes past ~12, it is bytes in the cage.
+- **Cost:** 1 page and ~1 minute per variant.
 
-### X2. Liberação e identidade do processo: decide o que devolve as vagas e se a memória comprometida também fica presa
+### X2. Release and process identity: decides what returns the slots and whether committed memory stays stuck too
 
-- Na mesma página do X1, depois de esgotar as vagas:
-  - soltar as referências e pressionar o coletor (alocar e descartar `ArrayBuffer`s de 64 MiB);
-  - tentar de novo em 1 s, 10 s, 60 s e 300 s;
-  - depois em cada caso: navegação no mesmo site, recarga, `window.open` com `noopener`, aba nova com URL digitada, fechar todas as abas do site e abrir uma nova, e matar o Safari.
-- Usar a **contagem de vagas restantes como impressão digital do processo**.
-- Variante Worker: criar as memórias num Worker dedicado, encerrá-lo com `terminate()` e tentar de novo. Testa se o `env.wasm.proxy` do ORT seria um contorno.
-- Variante “comprometida”: crescer cada memória a 256 MiB e escrever em todas as páginas antes de soltá-las; depois rodar o X3. Se a folga cair ~768 MiB, as páginas antigas continuam no consumo.
+- On the same X1 page, after exhausting the slots:
+  - release the references and pressure the collector (allocate and discard 64 MiB `ArrayBuffer`s);
+  - try again at 1 s, 10 s, 60 s and 300 s;
+  - then in each case: navigation on the same site, reload, `window.open` with `noopener`, a new tab with a typed URL, closing all the site's tabs and opening a new one, and killing Safari.
+- Use the **count of remaining slots as the process fingerprint**.
+- Worker variant: create the memories in a dedicated Worker, terminate it with `terminate()` and try again. It tests whether ORT's `env.wasm.proxy` would be a workaround.
+- “Committed” variant: grow each memory to 256 MiB and write to all pages before releasing them; then run X3. If the headroom drops ~768 MiB, the old pages remain in consumption.
 
-### X3. Orçamento real da aba para a GPU, até a morte, com marcador: decide o teto do aparelho e se GPU, Wasm e JS somam no mesmo limite
+### X3. Real tab budget for the GPU, until death, with a marker: decides the device ceiling and whether GPU, Wasm and JS add up in the same limit
 
 ```js
 const a = await navigator.gpu.requestAdapter();
 const d = await a.requestDevice({ requiredLimits: { maxBufferSize: a.limits.maxBufferSize } });
 for (let i = 0, total = 0; ; i++) {
-  marcar({ passo: i, totalMiB: total >> 20 });        // ANTES do passo
+  marcar({ passo: i, totalMiB: total >> 20 });        // BEFORE the step
   d.pushErrorScope('out-of-memory');
   const b = d.createBuffer({ size: 64 << 20, usage: GPUBufferUsage.STORAGE, mappedAtCreation: true });
-  new Uint8Array(b.getMappedRange()).fill(1); b.unmap(); // compromete as páginas
+  new Uint8Array(b.getMappedRange()).fill(1); b.unmap(); // commits the pages
   const err = await d.popErrorScope(); if (err) { log('GPUOutOfMemoryError', total); break; }
   total += 64 << 20; await d.queue.onSubmittedWorkDone();
 }
 ```
 
-- O último marcador visto após a recarga dá o orçamento efetivo da aba neste iPhone. Ele decide entre os 500 MB do LlamaWeb e os 2.048 MB citados no `research/03-modelos-maiores-sem-travas-de-memoria.md:59`.
-- Variantes:
-  - antes do laço, comprometer 256 MiB num `ArrayBuffer` e, noutra execução, 256 MiB numa memória Wasm. Se o teto cair o mesmo tanto, a conta é uma só;
-  - repetir **logo depois de 3 páginas ORT**, para medir a folga roubada por elas.
-- Pode servir junto com o X0 (o `JetsamEvent` dessa morte provocada dá o limite exato).
+- The last marker seen after the reload gives the tab's effective budget on this iPhone. It decides between LlamaWeb's 500 MB and the 2,048 MB cited in `research/03-modelos-maiores-sem-travas-de-memoria.md:59`.
+- Variants:
+  - before the loop, commit 256 MiB in an `ArrayBuffer` and, in another run, 256 MiB in a Wasm memory. If the ceiling drops by the same amount, it is a single accounting;
+  - repeat **right after 3 ORT pages**, to measure the headroom they steal.
+- It can serve together with X0 (the `JetsamEvent` from that provoked death gives the exact limit).
 
-### X4. Livro-caixa da GPU e reprodução do ONNX Runtime WebGPU: decide 6.1 sem depender do X0
+### X4. GPU ledger and reproduction of ONNX Runtime WebGPU: decides 6.1 without depending on X0
 
-- **Instrumentação:** trocar o envoltório do hook por *protótipos*. Embrulhar `GPU.prototype.requestAdapter`, `GPUAdapter.prototype.requestDevice`, `GPUDevice.prototype.createBuffer` e `GPUBuffer.prototype.destroy`. Assim os dispositivos e *buffers* do ORT também são vistos (hoje não são, 4.2), e dá para somar os bytes vivos por página.
-- **Por decisão:** gravar `{i, item, L, bytesVivosGPU, criados, destruídos}` no marcador e no log.
-- **Rodar `ort-webgpu-q8emb32-f16`** em quatro condições:
-  - (a) processo novo;
-  - (b) logo após uma página ORT Wasm, para reproduzir P3a;
-  - (c) com todas as entradas preenchidas até L = 512, para tirar a variação de forma;
+- **Instrumentation:** replace the hook's wrapper with *prototypes*. Wrap `GPU.prototype.requestAdapter`, `GPUAdapter.prototype.requestDevice`, `GPUDevice.prototype.createBuffer` and `GPUBuffer.prototype.destroy`. That way ORT's devices and *buffers* are also seen (today they are not, 4.2), and the live bytes per page can be summed.
+- **Per decision:** record `{i, item, L, bytesVivosGPU, criados, destruídos}` in the marker and in the log.
+- **Run `ort-webgpu-q8emb32-f16`** under four conditions:
+  - (a) new process;
+  - (b) right after an ORT Wasm page, to reproduce P3a;
+  - (c) with all inputs filled up to L = 512, to remove the shape variation;
   - (d) `fp32`.
-- **Leitura:** bytes crescendo até a morte apontam para a hipótese 1, e dá para ver se o crescimento é por forma (cache) ou por decisão (vazamento). Bytes estáveis e morte mesmo assim apontam para a hipótese 2.
-- Repetir o **`@johnhenry` WebGPU** com o mesmo livro-caixa, como linha de base.
+- **Reading:** bytes growing until the death point to hypothesis 1, and it is possible to see whether the growth is per shape (cache) or per decision (leak). Stable bytes and death anyway point to hypothesis 2.
+- Repeat **`@johnhenry` WebGPU** with the same ledger, as a baseline.
 
-### X5. *Streaming* do OPFS para a GPU em pedaços: decide se pesos grandes cabem sem cópia monolítica, e a vazão real
+### X5. OPFS *streaming* to the GPU in chunks: decides whether large weights fit without a monolithic copy, and the real throughput
 
-- **Escrita:** gerar no OPFS um arquivo de 512 MiB, depois de 1 GiB. Num Worker, com `createSyncAccessHandle`, escrever em pedaços de 4 MiB.
-  - A disponibilidade de `createSyncAccessHandle` neste Safari é não há dado: a verificação só testou `createWritable`.
-  - A cota de 41,2 GB **[MEDIDO]** comporta o arquivo.
-- **Leitura:** pedaços de 4 MiB pelo *handle* síncrono, transferidos para a página com `postMessage(buf, [buf])`, seguidos de `queue.writeBuffer` em *slabs* de até 256 MiB ou num *buffer* de até 1 GiB (`maxBufferSize` **[MEDIDO]**), com `await onSubmittedWorkDone()` a cada 64 MiB e marcador a cada 64 MiB.
-- **Medir:** MB/s de leitura do OPFS, MB/s de `writeBuffer` e de ponta a ponta, e se a aba sobrevive.
-- **Comparar** com o mesmo volume carregado como hoje: `fetch`, depois `Uint8Array` inteiro e por fim `writeBuffer` [`SM/engines/fetch.js:18–31`]. Pelo X3, esse caminho deve morrer antes.
-- Variante sem Worker: `file.stream()` na página.
+- **Write:** generate a 512 MiB file in OPFS, then a 1 GiB one. In a Worker, with `createSyncAccessHandle`, write in 4 MiB chunks.
+  - The availability of `createSyncAccessHandle` in this Safari is no data: the check only tested `createWritable`.
+  - The 41.2 GB quota **[MEASURED]** holds the file.
+- **Read:** 4 MiB chunks through the synchronous *handle*, transferred to the page with `postMessage(buf, [buf])`, followed by `queue.writeBuffer` in *slabs* of up to 256 MiB or into a *buffer* of up to 1 GiB (`maxBufferSize` **[MEASURED]**), with `await onSubmittedWorkDone()` every 64 MiB and a marker every 64 MiB.
+- **Measure:** MB/s of OPFS read, MB/s of `writeBuffer` and end to end, and whether the tab survives.
+- **Compare** with the same volume loaded as today: `fetch`, then the whole `Uint8Array` and finally `writeBuffer` [`SM/engines/fetch.js:18–31`]. Per X3, that path should die earlier.
+- Variant without a Worker: `file.stream()` on the page.
 
-### X6. Higiene do laboratório, para as próximas rodadas não confundirem as duas falhas (custo: horas)
+### X6. Lab hygiene, so the next rounds do not confuse the two failures (cost: hours)
 
-- Uma página neutra em `/`.
-- Contar inicializações do ORT **por processo** (com o X1 como sonda), não por aba.
-- Chamar `engine.dispose()` no fim de cada execução.
-- Gravar o livro-caixa do X4 em toda página.
-- Rodar o ONNX Runtime WebGPU **numa sessão própria e primeiro**, em processo novo.
+- A neutral page at `/`.
+- Count ORT initializations **per process** (with X1 as a probe), not per tab.
+- Call `engine.dispose()` at the end of each run.
+- Record the X4 ledger on every page.
+- Run ONNX Runtime WebGPU **in its own session and first**, in a new process.
 
-| Hipótese em aberto | Experimento | Custo |
+| Open hypothesis | Experiment | Cost |
 |---|---|---|
-| Morte por jetsam ou por queda | **X0**, depois X4 | zero; 1 página |
-| Contagem contra bytes; compartilhada contra não compartilhada | **X1** | 1 página, ~5 min |
-| Quando e como as vagas voltam; páginas comprometidas presas | **X2** | mesma página do X1 |
-| Teto físico da aba neste iPhone; a GPU conta para a aba | **X3** (+ X0) | 1 página |
-| Se o ORT WebGPU cresce durante a inferência | **X4** | hook + 4 execuções |
-| Viabilidade de pesos grandes por *streaming* | **X5** | 1 página + Worker |
+| Death by jetsam or by crash | **X0**, then X4 | zero; 1 page |
+| Count versus bytes; shared versus non-shared | **X1** | 1 page, ~5 min |
+| When and how the slots return; committed pages stuck | **X2** | same page as X1 |
+| Physical ceiling of the tab on this iPhone; the GPU counts toward the tab | **X3** (+ X0) | 1 page |
+| Whether ORT WebGPU grows during inference | **X4** | hook + 4 runs |
+| Feasibility of large weights via *streaming* | **X5** | 1 page + Worker |
 
 ---
 
-## 8. Como os números foram extraídos (reprodutível)
+## 8. How the numbers were extracted (reproducible)
 
-- **Tabelas 3.2 e 3.3:** script que percorre `R/2026-11-22-iphone-{0229,0240}-lab.json` → `steps[]` e lê cada `R/2026-11-22-iphone-<rodada>-<etapa>.json`, nas chaves `engineInfo`, `config`, `startedAt`, `finishedAt`, `status`, `failures[].error.message` e `latency`.
-- **Ordem ORT:** contagem das etapas `ort-*` na ordem do `lab.json`. Na R3, também a visita a `/`, cuja prova está em `R/…-0245-requests.jsonl:L40–L47` e em `R/…-0245-logs.jsonl:L787–L797`.
-- **Contagens do ciclo de vida e de WebGPU:** agregação de `kind` e `text` nos três `R/…-logs.jsonl`.
-- **Decisões antes de cada morte:** linhas `kind="trace"` terminadas em `decide` entre L428–L518 (40) e L519–L786 (128) de `R/…-0245-logs.jsonl`.
-- **Comprimentos de entrada:** `answers[].tokens[*].ids` em `R/2026-11-22-iphone-0245-ort-wasm-8bit-17m-debug.json`.
-- **Picos de simulador e emulador:** máximo de `iosMemory.samples[].rss` (processos `WebContent#*`) e de `androidMemory.samples[].pss` (processo `sandboxed_process*`).
-- **Fatos de código:** lidos nos arquivos citados. Os números de linha das colas minificadas do ORT (`ORT/ort-wasm-simd-threaded*.mjs`) foram calculados a partir do deslocamento do trecho no arquivo.
-- **O que não foi feito:** nada foi executado no iPhone nem no Mac, e nenhum arquivo do repositório foi alterado.
+- **Tables 3.2 and 3.3:** a script that walks `R/2026-11-22-iphone-{0229,0240}-lab.json` → `steps[]` and reads each `R/2026-11-22-iphone-<round>-<step>.json`, under the keys `engineInfo`, `config`, `startedAt`, `finishedAt`, `status`, `failures[].error.message` and `latency`.
+- **ORT order:** count of the `ort-*` steps in the `lab.json` order. In R3, also the visit to `/`, whose proof is in `R/…-0245-requests.jsonl:L40–L47` and in `R/…-0245-logs.jsonl:L787–L797`.
+- **Lifecycle and WebGPU counts:** aggregation of `kind` and `text` in the three `R/…-logs.jsonl`.
+- **Decisions before each death:** `kind="trace"` lines ending in `decide` between L428–L518 (40) and L519–L786 (128) of `R/…-0245-logs.jsonl`.
+- **Input lengths:** `answers[].tokens[*].ids` in `R/2026-11-22-iphone-0245-ort-wasm-8bit-17m-debug.json`.
+- **Simulator and emulator peaks:** maximum of `iosMemory.samples[].rss` (processes `WebContent#*`) and of `androidMemory.samples[].pss` (process `sandboxed_process*`).
+- **Code facts:** read in the cited files. The line numbers of the minified ORT glue (`ORT/ort-wasm-simd-threaded*.mjs`) were calculated from the offset of the excerpt in the file.
+- **What was not done:** nothing was run on the iPhone or on the Mac, and no repository file was changed.

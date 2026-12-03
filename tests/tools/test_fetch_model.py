@@ -1,4 +1,4 @@
-"""Testes do tools/fetch_model.py: o catálogo valida, o download confere o SHA-256 e recusa arquivo alterado.
+"""Tests for tools/fetch_model.py: the catalog validates, the download checks the SHA-256 and refuses a changed file.
 
     python -m unittest discover -s tests/tools -v
 
@@ -38,13 +38,13 @@ class FetchModelTest(unittest.TestCase):
         base = Path(self.tmp.name)
         self.hub = base / "hub"
         self.cache = base / "cache"
-        self.folder = self.hub / "dono" / "modelo" / "resolve" / REVISION
+        self.folder = self.hub / "owner" / "model" / "resolve" / REVISION
         self.folder.mkdir(parents=True)
         (self.folder / "model.safetensors").write_bytes(GOOD)
         (self.folder / "tokenizer.json").write_bytes(TOKENIZER)
         real = json.loads(fm.CATALOG.read_text(encoding="utf-8"))
         model = copy.deepcopy(real["models"][0])
-        model.update(id="teste", repo="dono/modelo", revision=REVISION)
+        model.update(id="test", repo="owner/model", revision=REVISION)
         model["files"] = {"model.safetensors": pin(GOOD, "weights"), "tokenizer.json": pin(TOKENIZER, "tokenizer")}
         self.model = model
         self.base_url = self.hub.as_uri()
@@ -58,7 +58,7 @@ class FetchModelTest(unittest.TestCase):
         return fm.fetch(self.model, None, self.base_url, self.cache)
 
     def cached(self, name: str) -> Path:
-        return self.cache / "dono" / "modelo" / REVISION / name
+        return self.cache / "owner" / "model" / REVISION / name
 
     def test_real_catalog_is_valid(self) -> None:
         catalog = json.loads(fm.CATALOG.read_text(encoding="utf-8"))
@@ -89,7 +89,7 @@ class FetchModelTest(unittest.TestCase):
         (self.folder / "model.safetensors").write_bytes(GOOD.replace(b"t", b"T", 1))
         errors = self.fetch()
         self.assertEqual(len(errors), 1)
-        self.assertIn("recusado", errors[0])
+        self.assertIn("refused", errors[0])
         self.assertFalse(self.cached("model.safetensors").exists())
         self.assertEqual(list(self.cached("model.safetensors").parent.glob(".part-*")), [])
         self.assertTrue(self.cached("tokenizer.json").exists())
@@ -107,7 +107,7 @@ class FetchModelTest(unittest.TestCase):
 
     def test_branch_revision_is_refused(self) -> None:
         self.model["revision"] = "main"
-        self.assertIn("40 hex", self.fetch()[0])
+        self.assertIn("40-hex", self.fetch()[0])
 
 
 if __name__ == "__main__":

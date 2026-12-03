@@ -1,66 +1,66 @@
-# ADR 0016 — Manter a F16: nenhuma variante quantizada cabe no orçamento da `R-02`
+# ADR 0016 — Keep F16: no quantized variant fits the `R-02` budget
 
-- **Data:** 2026-12-01
-- **Estado:** aceita. É a decisão técnica da análise `R-02` ([relatório](../reports/laya-quantizado.md)); a implementação de uma futura variante continua na atividade `A-07` do [roadmap](../../ROADMAP.md).
-- **Relaciona:** [ADR 0015](0015-sem-modelos-pequenos.md) (sem modelos pequenos: o caminho para ficar menor é quantizar o próprio Laya), [ADR 0011](0011-regra-maxima-laya-e-lfm3.md) (a correção não se afrouxa) e a [metodologia, seção 6](../METHODOLOGY.md#paridade) (o orçamento de variante).
+- **Date:** 2026-12-01
+- **Status:** accepted. It is the technical decision of the `R-02` analysis ([report](../reports/laya-quantizado.md)); the implementation of a future variant remains in activity `A-07` of the [roadmap](../../ROADMAP.md).
+- **Relates:** [ADR 0015](0015-sem-modelos-pequenos.md) (no small models: the path to get smaller is to quantize Laya itself), [ADR 0011](0011-regra-maxima-laya-e-lfm3.md) (correctness is not relaxed) and the [methodology, section 6](../METHODOLOGY.md#paridade) (the variant budget).
 
-## Contexto
+## Context
 
-Sem modelo pequeno no catálogo ([ADR 0015](0015-sem-modelos-pequenos.md)), o tamanho do download passou a ser o do próprio Laya: **644 MB** no F16 publicado. A atividade `R-02` devia medir as versões quantizadas candidatas e escolher, com números, a que o aparelho baixa e roda. O orçamento é o da [metodologia](../METHODOLOGY.md#paridade): **`Δp` máximo ≤ 0,03 e top-1 ≥ 99% com margem da referência ≥ 0,01**, contra o oráculo F16, nas 338 requisições do corpus dourado; mais acurácia e ECE no conjunto da `C-09`, download, GPU e p50/p95 onde houver medição.
+With no small model in the catalog ([ADR 0015](0015-sem-modelos-pequenos.md)), the download size became that of Laya itself: **644 MB** in the published F16. Activity `R-02` was to measure the candidate quantized versions and choose, with numbers, the one the device downloads and runs. The budget is that of the [methodology](../METHODOLOGY.md#paridade): **maximum `Δp` ≤ 0.03 and top-1 ≥ 99% with margin over the reference ≥ 0.01**, against the F16 oracle, in the 338 requests of the golden corpus; plus accuracy and ECE on the `C-09` set, download, GPU and p50/p95 where there is measurement.
 
-As sete candidatas medidas (a metodologia e cada número estão no [relatório](../reports/laya-quantizado.md)):
+The seven candidates measured (the methodology and each number are in the [report](../reports/laya-quantizado.md)):
 
-| Candidata | `Δp` máximo | Top-1 (margem ≥ 0,01) | Download | Cabe? |
+| Candidate | Maximum `Δp` | Top-1 (margin ≥ 0.01) | Download | Fits? |
 |---|---|---|---|---|
-| `a` F16 publicado | 2,34e-05 (piso de medição; 0,0 a 1 thread) | 100,0% | 644 MB | base |
-| `b` q8 simétrico do conversor | 0,0818 | 98,8% | 356 MB | não |
-| `d` 8 bits calibrado (GPTQ) | 0,0690 | 99,7% | 356 MB | não |
-| `e` mista (tabela e atenção F16) | 0,0633 | 99,7% | 589 MB | não |
-| `f8` tabela de embeddings em 8 bits | 0,0492 | 99,7% | 460 MB | não |
-| `f4` tabela de embeddings em 4 bits | 0,4552 | 95,4% | 361 MB | não |
-| `ep` matrizes em GPTQ, tabela F16 (extra) | 0,0783 | 99,7% | 541 MB | não |
+| `a` published F16 | 2.34e-05 (measurement floor; 0.0 to 1 thread) | 100.0% | 644 MB | base |
+| `b` converter's symmetric q8 | 0.0818 | 98.8% | 356 MB | no |
+| `d` calibrated 8 bits (GPTQ) | 0.0690 | 99.7% | 356 MB | no |
+| `e` mixed (table and attention F16) | 0.0633 | 99.7% | 589 MB | no |
+| `f8` embeddings table in 8 bits | 0.0492 | 99.7% | 460 MB | no |
+| `f4` embeddings table in 4 bits | 0.4552 | 95.4% | 361 MB | no |
+| `ep` matrices in GPTQ, F16 table (extra) | 0.0783 | 99.7% | 541 MB | no |
 
-A candidata (c) da ficha, o `laya-ml-wint8` do Chrome, **não pôde ser medida**: o artefato não é publicado como arquivo com SHA-256 (o Chrome o entrega pelo *broker* de modelos), o backend ainda falhava ao criar no Beta 159 até o CL 8797626 **[REPORTADO]** ([relatório 3 da pesquisa](../../research/03-modelos-maiores-sem-travas-de-memoria.md), fonte de segunda mão), e o pacote público do LiteRT (`litert-community/laya-LiteRT`) só publica fp32 e pesos float16, não int8 **[REPORTADO]**, verificado em 2026-12-01. O [relatório](../reports/laya-quantizado.md) registra isso com fontes e o motivo.
+Candidate (c) of the sheet, Chrome's `laya-ml-wint8`, **could not be measured**: the artifact is not published as a file with SHA-256 (Chrome delivers it through the model *broker*), the backend still failed to create in Beta 159 until CL 8797626 **[REPORTED]** ([research report 3](../../research/03-modelos-maiores-sem-travas-de-memoria.md), second-hand source), and LiteRT's public package (`litert-community/laya-LiteRT`) only publishes fp32 and float16 weights, not int8 **[REPORTED]**, verified on 2026-12-01. The [report](../reports/laya-quantizado.md) records this with sources and the reason.
 
-Todos os números da tabela são **[MEDIDO]** nesta máquina em 2026-12-01, em simulação PyTorch CPU; os tamanhos de (d), (e), (f8), (f4) e (ep) são a soma exata dos tensores do formato (os artefatos não foram gerados) e o pico de GPU é o plano do motor [HIPÓTESE], como o relatório detalha.
+All the numbers in the table are **[MEASURED]** on this machine on 2026-12-01, in PyTorch CPU simulation; the sizes of (d), (e), (f8), (f4) and (ep) are the exact sum of the format's tensors (the artifacts were not generated) and the GPU peak is the engine plan [HYPOTHESIS], as the report details.
 
-## Decisão
+## Decision
 
-1. **O produto continua baixando e rodando o F16 publicado.** Nenhuma variante quantizada entra no catálogo agora: todas passam do `Δp` máximo de 0,03, e duas também ficam abaixo de 99% no top-1. A mais próxima (`f8`) passa 1,6× o máximo permitido.
-2. **O orçamento não muda por causa desta análise.** Afrouxar o critério (ou trocá-lo por outro) é decisão do dono, numa ADR com a evidência; não é decisão de quem mediu, e o resultado não autoriza reinterpretar o portão.
-3. **A quantização não está encerrada; está sem candidata que passe.** A `A-07` continua sendo o caminho para uma variante, com o portão desta ADR. A análise deixa escrito onde o erro mora e o que medir a seguir:
-   - **a tabela de embeddings é o maior grupo** — sozinha em 8 bits (`f8`) ela responde por `Δp` máximo 0,0492, e o GPTQ não a quantiza (é consulta por linha, sem soma de produtos); calibrá-la é a próxima tentativa;
-   - **o GPTQ melhora a cauda, mas não o suficiente:** contra (b), leva o máximo de 0,0818 a 0,0690 e o top-1 de 98,8% a 99,7%, e ainda fica 2,3× acima do orçamento;
-   - **precisão mista precisa de formato:** (e) e (f4) não são carregáveis hoje (o motor exige o mesmo dtype em todas as matrizes do encoder e não tem I4); se a melhor divisão for mista, a `A-07` tem de estender o formato e medi-la no motor;
-   - **medir de novo no motor:** a `A-07`, com o artefato de verdade, mede `Δp`/top-1 contra o mesmo oráculo e o p50/p95 na RTX 4070, na Intel UHD, no emulador Android e sob o perfil do iPhone, como a `C-04` fez para o F16. Estimativa não substitui medida.
-4. **Onde o artefato escolhido é hospedado.** O artefato escolhido é o F16 já publicado, e fica **onde está**: o arquivo `multilingual/model.safetensors` do repositório `convaiinnovations/laya` no Hugging Face, na revisão fixada `44240c3b14f06c5559c20adeb61eb6aa89fa2007` (Apache-2.0), servido com CORS e `Range` de lá, com o manifesto de blocos do projeto em `models/manifests/laya-multilingual/<revisão>/original.manifest.json` e o catálogo apontando para esse arquivo. **Nada de conta é criado ou alterado.**
-   - Se a `A-07` entregar uma variante que passe no orçamento, **a hospedagem dela é decisão do dono**: o projeto não cria conta, organização nem repositório de modelos em nome dele. Tecnicamente, o caminho é o mesmo que o catálogo já usa: um repositório do Hugging Face (do dono) com o artefato e o manifesto, SHA-256 fixado em `models/catalog.json` e no manifesto de blocos, download servido com CORS e `Range`. O GitHub Pages não hospeda 644 MB nem 356 MB (`scripts/runtime-catalog.mjs`); pesos nunca entram no git.
-5. **O motor mantém o suporte a 8 bits, testado.** O conversor (`tools/convert/convert.py --variant q8`) e o caminho int8 do motor continuam como estão, cobertos pelos testes; o teste `SOM_LAYA_VARIANT=q8` do motor com o artefato real continua reprovando o orçamento de 8 bits, como a `C-04` documentou — é o retrato correto do estado, não um bug.
+1. **The product keeps downloading and running the published F16.** No quantized variant enters the catalog now: all exceed the maximum `Δp` of 0.03, and two also fall below 99% on top-1. The closest one (`f8`) exceeds the allowed maximum by 1.6×.
+2. **The budget does not change because of this analysis.** Loosening the criterion (or replacing it with another) is the owner's decision, in an ADR with the evidence; it is not the decision of whoever measured, and the result does not authorize reinterpreting the gate.
+3. **Quantization is not closed; it is without a candidate that passes.** `A-07` remains the path to a variant, with this ADR's gate. The analysis writes down where the error lives and what to measure next:
+   - **the embeddings table is the largest group** — alone in 8 bits (`f8`) it accounts for a maximum `Δp` of 0.0492, and GPTQ does not quantize it (it is a row lookup, without sum of products); calibrating it is the next attempt;
+   - **GPTQ improves the tail, but not enough:** against (b), it takes the maximum from 0.0818 to 0.0690 and top-1 from 98.8% to 99.7%, and is still 2.3× above the budget;
+   - **mixed precision needs format support:** (e) and (f4) are not loadable today (the engine requires the same dtype in all encoder matrices and has no I4); if the best split is mixed, `A-07` has to extend the format and measure it in the engine;
+   - **measure again in the engine:** `A-07`, with the real artifact, measures `Δp`/top-1 against the same oracle and p50/p95 on the RTX 4070, on the Intel UHD, in the Android emulator and under the iPhone profile, as `C-04` did for the F16. An estimate does not replace a measurement.
+4. **Where the chosen artifact is hosted.** The chosen artifact is the already published F16, and it stays **where it is**: the file `multilingual/model.safetensors` of the `convaiinnovations/laya` repository on Hugging Face, at the pinned revision `44240c3b14f06c5559c20adeb61eb6aa89fa2007` (Apache-2.0), served with CORS and `Range` from there, with the project's block manifest at `models/manifests/laya-multilingual/<revision>/original.manifest.json` and the catalog pointing to that file. **No account is created or changed.**
+   - If `A-07` delivers a variant that passes the budget, **its hosting is the owner's decision**: the project does not create an account, organization or model repository in his name. Technically, the path is the same one the catalog already uses: a Hugging Face repository (the owner's) with the artifact and the manifest, SHA-256 pinned in `models/catalog.json` and in the block manifest, download served with CORS and `Range`. GitHub Pages does not host 644 MB nor 356 MB (`scripts/runtime-catalog.mjs`); weights never enter git.
+5. **The engine keeps 8-bit support, tested.** The converter (`tools/convert/convert.py --variant q8`) and the engine's int8 path stay as they are, covered by the tests; the engine's `SOM_LAYA_VARIANT=q8` test with the real artifact still fails the 8-bit budget, as `C-04` documented — it is the correct picture of the state, not a bug.
 
-## Consequências
+## Consequences
 
-- **A primeira decisão continua a mais pesada:** todo aparelho baixa 644 MB. O progresso do download (`R-03`, `R-04`) e o armazenamento compartilhado entre sites ([ADR 0012](0012-modelo-compartilhado-entre-sites.md)) ganham peso, como a [ADR 0015](0015-sem-modelos-pequenos.md) já dizia.
-- **O download pode cair sem tocar no orçamento só onde a qualidade permitir.** (f8) cai para 460 MB sem mudar a memória de GPU (a tabela já fica fora dela, `C-03`), mas seu máximo é 0,0492 > 0,03: não é uma opção hoje. O mesmo vale para a tabela em 4 bits, que além disso precisaria de I4 no formato.
-- **A GPU tem gordura em 147 MB**, não no download: (b), (d) e (ep) reduzem os pesos residentes de 250 MB para 147 MB. Se o portão fosse só de memória, eles passariam; o portão é de correção, e é por isso que não passam.
-- **A decisão se revê com dados**, por uma ADR nova: quando uma candidata medir `Δp` máximo ≤ 0,03 e top-1 ≥ 99% (margem da referência ≥ 0,01) no corpus inteiro, ou quando o dono decidir mudar o orçamento com a evidência na mão.
+- **The first decision remains the heaviest:** every device downloads 644 MB. Download progress (`R-03`, `R-04`) and cross-site shared storage ([ADR 0012](0012-modelo-compartilhado-entre-sites.md)) gain weight, as [ADR 0015](0015-sem-modelos-pequenos.md) already said.
+- **The download can drop without touching the budget only where quality allows.** (f8) drops to 460 MB without changing GPU memory (the table already stays outside it, `C-03`), but its maximum is 0.0492 > 0.03: it is not an option today. The same goes for the 4-bit table, which would additionally need I4 in the format.
+- **The GPU has slack at 147 MB**, not the download: (b), (d) and (ep) reduce the resident weights from 250 MB to 147 MB. If the gate were only of memory, they would pass; the gate is of correctness, and that is why they do not pass.
+- **The decision is reviewed with data**, by a new ADR: when a candidate measures maximum `Δp` ≤ 0.03 and top-1 ≥ 99% (margin over the reference ≥ 0.01) on the whole corpus, or when the owner decides to change the budget with the evidence in hand.
 
-## Alternativas rejeitadas
+## Rejected alternatives
 
-| Alternativa | Por que não |
+| Alternative | Why not |
 |---|---|
-| (b) o q8 atual do conversor | máximo 0,0818 (2,7× o orçamento) e top-1 98,8%; é o que a `C-04` já tinha medido como fora |
-| (d) GPTQ nas matrizes com a tabela em q8 | máximo 0,0690; o erro da tabela domina e o GPTQ não a toca |
-| (e) precisão mista com tabela e atenção em F16 | máximo 0,0633; só 5 requisições acima de 0,03, mas o pior caso é o critério; e o formato do motor não aceita a mistura |
-| (f8) tabela em 8 bits e o resto F16 | a mais próxima: máximo 0,0492 e p99 0,0304; ainda 1,6× o orçamento |
-| (f4) tabela em 4 bits e o resto F16 | máximo 0,4552 e top-1 95,4%; catástrofe; e I4 não existe no formato |
-| (ep) matrizes GPTQ e tabela F16 | máximo 0,0783; reduz a GPU a 147 MB, não a correção |
-| (c) o `laya-ml-wint8` do Chrome | não é um artefato público com SHA-256; não medido, com fontes e motivo no relatório |
-| Mudar o orçamento para caber | é decisão do dono, não de quem mede; a correção não se afrouxa sozinha ([ADR 0011](0011-regra-maxima-laya-e-lfm3.md)) |
+| (b) the converter's current q8 | maximum 0.0818 (2.7× the budget) and top-1 98.8%; it is what `C-04` had already measured as outside |
+| (d) GPTQ in the matrices with the table in q8 | maximum 0.0690; the table's error dominates and GPTQ does not touch it |
+| (e) mixed precision with table and attention in F16 | maximum 0.0633; only 5 requests above 0.03, but the worst case is the criterion; and the engine format does not accept the mixture |
+| (f8) table in 8 bits and the rest F16 | the closest: maximum 0.0492 and p99 0.0304; still 1.6× the budget |
+| (f4) table in 4 bits and the rest F16 | maximum 0.4552 and top-1 95.4%; catastrophe; and I4 does not exist in the format |
+| (ep) GPTQ matrices and F16 table | maximum 0.0783; it reduces the GPU to 147 MB, not the correctness |
+| (c) Chrome's `laya-ml-wint8` | it is not a public artifact with SHA-256; not measured, with sources and reason in the report |
+| Change the budget so it fits | it is the owner's decision, not the measurer's; correctness does not relax on its own ([ADR 0011](0011-regra-maxima-laya-e-lfm3.md)) |
 
-## Referências
+## References
 
-- [Relatório `R-02`](../reports/laya-quantizado.md) e resultado bruto em [`bench/results/2026-12-01-laya-r02-quantizacao.json`](../../bench/results/2026-12-01-laya-r02-quantizacao.json).
-- [Relatório do Laya no navegador (`C-04`)](../reports/laya-no-navegador.md): o 8 bits medido e fora do orçamento (seção 7) e a sensibilidade por grupo de tensores.
-- [Metodologia: paridade e orçamento de variante](../METHODOLOGY.md#paridade) e [rótulos de evidência](../METHODOLOGY.md#rotulos).
-- [Especificação do formato de pesos v1](../spec/weights-format.md) e [`tools/convert/convert.py`](../../tools/convert/convert.py).
-- [README do backend de decisão do Chromium, revisão `a9cb86f`](https://chromium.googlesource.com/chromium/src/+/a9cb86f53b33e9e8e017f71230af03a963ba483f/services/on_device_model/decision/README.md) e [modelo `litert-community/laya-LiteRT`](https://huggingface.co/litert-community/laya-LiteRT), consultados em 2026-12-01: o formato int8 do Chrome e o pacote público sem int8.
+- [`R-02` report](../reports/laya-quantizado.md) and raw result in [`bench/results/2026-12-01-laya-r02-quantizacao.json`](../../bench/results/2026-12-01-laya-r02-quantizacao.json).
+- [Report on Laya in the browser (`C-04`)](../reports/laya-no-navegador.md): the measured 8 bits outside the budget (section 7) and the sensitivity per tensor group.
+- [Methodology: parity and variant budget](../METHODOLOGY.md#paridade) and [evidence labels](../METHODOLOGY.md#rotulos).
+- [Weights format specification v1](../spec/weights-format.md) and [`tools/convert/convert.py`](../../tools/convert/convert.py).
+- [Chromium decision backend README, revision `a9cb86f`](https://chromium.googlesource.com/chromium/src/+/a9cb86f53b33e9e8e017f71230af03a963ba483f/services/on_device_model/decision/README.md) and [model `litert-community/laya-LiteRT`](https://huggingface.co/litert-community/laya-LiteRT), consulted on 2026-12-01: Chrome's int8 format and the public package without int8.

@@ -22,8 +22,8 @@ RFCs. Security fixes go to the latest alpha.
 
 The library runs a decision model in the user's browser: the text and the questions never leave the
 device, and the only request is the model download. The threats we defend against, the defense of each
-one and the test that proves it are in **[docs/guides/security.md](docs/guides/security.md)** (in
-Portuguese), together with what an application configures: a strict Content Security Policy (no
+one and the test that proves it are in **[docs/guides/security.md](docs/guides/security.md)**,
+together with what an application configures: a strict Content Security Policy (no
 `unsafe-eval`, no WebAssembly, nothing inline), and no need for COOP/COEP. In short:
 
 - **Model integrity:** every model file is checked against the SHA-256 of the catalog; the weights

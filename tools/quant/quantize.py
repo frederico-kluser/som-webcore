@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""As quantizações simuladas da análise `R-02` (qual versão do Laya o aparelho baixa e roda).
+"""The simulated quantizations of analysis `R-02` (which version of the Laya the device downloads and runs).
 
-Só o numpy: a matemática da quantização, separada do modelo. Quem aplica ao Laya e mede é
-`tools/quant/simulate.py`; a grade de 8 bits é a mesma de `tools/convert/convert.py` (o artefato que o
-motor já lê: tabela de embeddings e matrizes do encoder em int8 simétrico, uma escala F16 por bloco de 32
-valores de cada linha) e `tests/tools/test_quant.py` confere que as duas implementações concordam bit a bit.
+numpy only: the quantization math, separated from the model. What applies it to the Laya and measures is
+`tools/quant/simulate.py`; the 8-bit grid is the same as `tools/convert/convert.py` (the artifact the
+engine already reads: embedding table and encoder matrices in symmetric int8, one F16 scale per block of 32
+values of each row) and `tests/tools/test_quant.py` checks that the two implementations agree bit for bit.
 
-Candidatas desta análise:
+Candidates of this analysis:
 
-  q8      simétrico por bloco de 32 (a grade do conversor).
-  q4      simétrico por bloco de 32 em 4 bits (só a tabela de embeddings; o formato do motor não lê I4).
-  gptq    GPTQ por grupo (Frantar et al., 2022): a mesma grade simétrica por bloco de 32, mas com o erro
-          de arredondamento de cada coluna compensado nas colunas seguintes pelo inverso da matriz de
-          Gram das ativações de calibração. As escalas são estáticas, tiradas do peso original e
-          arredondadas a F16 como o formato grava, para que a simulação meça a variante que o motor
-          poderia ler sem mudar o formato.
+  q8      symmetric per block of 32 (the converter's grid).
+  q4      symmetric per block of 32 in 4 bits (only the embedding table; the engine's format does not read I4).
+  gptq    GPTQ per group (Frantar et al., 2022): the same symmetric grid per block of 32, but with the
+          rounding error of each column compensated in the following columns by the inverse of the
+          Gram matrix of the calibration activations. The scales are static, taken from the original weight and
+          rounded to F16 as the format writes them, so that the simulation measures the variant the engine
+          could read without changing the format.
 
-`dequantized(weight, hessian)` devolve o peso já arredondado e desarredondado para F32: a simulação roda
-o caminho F16 do modelo com esses valores, como o motor roda com o artefato. Nada aqui escreve arquivo.
+`dequantized(weight, hessian)` returns the weight already rounded and de-rounded to F32: the simulation runs
+the F16 path of the model with those values, as the engine runs with the artifact. Nothing here writes a file.
 """
 
 from __future__ import annotations
@@ -31,20 +31,20 @@ Q4_MAX = 7
 
 
 def _blocks(table: np.ndarray, block: int) -> np.ndarray:
-    """A tabela [linhas, colunas] em blocos [linhas, colunas / bloco, bloco]."""
+    """The [rows, columns] table in [rows, columns / block, block] blocks."""
     rows, cols = table.shape
     if cols % block:
-        raise ValueError(f"a largura {cols} não é múltipla do bloco {block}")
+        raise ValueError(f"the width {cols} is not a multiple of the block {block}")
     return table.astype(np.float32).reshape(rows, cols // block, block)
 
 
 def _f16_scale(absmax: np.ndarray, qmax: int) -> np.ndarray:
-    """A escala F16 do formato: max|x| / qmax, arredondada a F16 antes de quantizar."""
+    """The format's F16 scale: max|x| / qmax, rounded to F16 before quantizing."""
     return (absmax / np.float32(qmax)).astype(np.float16)
 
 
 def _quantize(codes: np.ndarray, scale: np.ndarray, qmax: int) -> np.ndarray:
-    """round(x / s) saturado em ±qmax, com as linhas de escala zero (linhas nulas) em zero."""
+    """round(x / s) saturated at ±qmax, with zero-scale rows (null rows) at zero."""
     rows, blocks, block = codes.shape
     s = scale.astype(np.float32)[:, :, None]
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -53,21 +53,21 @@ def _quantize(codes: np.ndarray, scale: np.ndarray, qmax: int) -> np.ndarray:
 
 
 def quantize_q8(table: np.ndarray, block: int = DEFAULT_BLOCK) -> tuple[np.ndarray, np.ndarray]:
-    """Simétrico em 8 bits por bloco, como `tools/convert/convert.py` (códigos int8, escalas F16)."""
+    """Symmetric 8-bit per block, like `tools/convert/convert.py` (int8 codes, F16 scales)."""
     blocks = _blocks(table, block)
     scale = _f16_scale(np.abs(blocks).max(axis=2), Q8_MAX)
     return _quantize(blocks, scale, Q8_MAX), scale
 
 
 def quantize_q4(table: np.ndarray, block: int = DEFAULT_BLOCK) -> tuple[np.ndarray, np.ndarray]:
-    """Simétrico em 4 bits por bloco: códigos em [-7, 7], escalas F16. Só a tabela de embeddings."""
+    """Symmetric 4-bit per block: codes in [-7, 7], F16 scales. Only the embedding table."""
     blocks = _blocks(table, block)
     scale = _f16_scale(np.abs(blocks).max(axis=2), Q4_MAX)
     return _quantize(blocks, scale, Q4_MAX), scale
 
 
 def dequantize(codes: np.ndarray, scale: np.ndarray, block: int = DEFAULT_BLOCK) -> np.ndarray:
-    """O peso que o motor veria: código × escala, em F32 (a aritmética do projeto é F32)."""
+    """The weight the engine would see: code × scale, in F32 (the project's arithmetic is F32)."""
     rows = codes.shape[0]
     cols = codes.shape[1]
     return (codes.astype(np.float32).reshape(rows, cols // block, block)
@@ -75,33 +75,33 @@ def dequantize(codes: np.ndarray, scale: np.ndarray, block: int = DEFAULT_BLOCK)
 
 
 def plain_int8(weight: np.ndarray, block: int = DEFAULT_BLOCK) -> np.ndarray:
-    """A grade do conversor aplicada ao peso, devolvida em F32: a referência do GPTQ."""
+    """The converter's grid applied to the weight, returned in F32: the reference for GPTQ."""
     codes, scale = quantize_q8(weight, block)
     return dequantize(codes, scale, block)
 
 
 def gptq_int8(weight: np.ndarray, hessian: np.ndarray, block: int = DEFAULT_BLOCK, damp: float = 0.01,
               error_feedback: bool = True) -> np.ndarray:
-    """GPTQ por grupo (bloco) em 8 bits simétrico, devolvido em F32.
+    """GPTQ per group (block) in symmetric 8 bits, returned in F32.
 
-    `weight` é [saída, entrada] e `hessian` é [entrada, entrada], a Gram das ativações de calibração que
-    a camada recebeu (Σ x·xᵀ). As escalas saem do peso original, arredondadas a F16 como o formato grava.
-    `damp` amortece a diagonal para a inversa existir com calibração pequena. `error_feedback=False`
-    desliga a compensação do erro (só para medir o ganho dela; com a Hessiana identidade os dois caminhos
-    dão a mesma grade).
+    `weight` is [output, input] and `hessian` is [input, input], the Gram of the calibration activations the
+    layer received (Σ x·xᵀ). The scales come from the original weight, rounded to F16 as the format writes them.
+    `damp` damps the diagonal so that the inverse exists with a small calibration. `error_feedback=False`
+    turns off the error compensation (only to measure its gain; with the identity Hessian the two paths
+    give the same grid).
 
-    A implementação é a do artigo, com o bloco igual ao grupo de 32 do formato: a coluna j é arredondada,
-    e o erro (w - q) / H⁻¹[j, j] vai para as colunas seguintes do bloco por H⁻¹[j, j+1:]; no fim do bloco,
-    um produto de matrizes leva o erro acumulado às colunas dos blocos seguintes.
+    The implementation is the paper's, with the block equal to the format's group of 32: column j is rounded,
+    and the error (w - q) / H⁻¹[j, j] goes to the following columns of the block by H⁻¹[j, j+1:]; at the end of the block,
+    a matrix product carries the accumulated error to the columns of the following blocks.
     """
     W = np.array(weight, dtype=np.float64, copy=True)
     H = np.array(hessian, dtype=np.float64, copy=True)
     if H.shape != (W.shape[1], W.shape[1]):
-        raise ValueError(f"Hessiana com forma {H.shape} para um peso {W.shape}")
+        raise ValueError(f"Hessian with shape {H.shape} for a weight {W.shape}")
     rows, cols = W.shape
     codes, scale = quantize_q8(weight, block)
     del codes
-    grid = np.asarray(scale, dtype=np.float64)  # [linhas, colunas / bloco]
+    grid = np.asarray(scale, dtype=np.float64)  # [rows, columns / block]
 
     d = np.diag(H).copy()
     alive = d > 0
@@ -135,18 +135,18 @@ def gptq_int8(weight: np.ndarray, hessian: np.ndarray, block: int = DEFAULT_BLOC
     return Q.astype(np.float32)
 
 
-# As três quantizações que a simulação aplica, por nome: a tabela e as matrizes do encoder.
+# The three quantizations the simulation applies, by name: the table and the encoder matrices.
 QUANTIZERS = {"q8": quantize_q8, "q4": quantize_q4}
 
 
 def dequantized(weight: np.ndarray, method: str = "q8", hessian: np.ndarray | None = None,
                 block: int = DEFAULT_BLOCK) -> np.ndarray:
-    """Um peso quantizado e desarredondado para F32, pelo método pedido."""
+    """A weight quantized and de-rounded to F32, by the requested method."""
     if method in QUANTIZERS:
         codes, scale = QUANTIZERS[method](weight, block)
         return dequantize(codes, scale, block)
     if method == "gptq":
         if hessian is None:
-            raise ValueError("o GPTQ precisa da Hessiana das ativações de calibração")
+            raise ValueError("GPTQ needs the Hessian of the calibration activations")
         return gptq_int8(weight, hessian, block)
-    raise ValueError(f"método de quantização desconhecido: {method}")
+    raise ValueError(f"unknown quantization method: {method}")

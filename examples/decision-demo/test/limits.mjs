@@ -28,7 +28,7 @@ const BROWSERS = { canary: join(LOCAL, 'Google', 'Chrome SxS', 'Application', 'c
 const which = opt('browser', 'stable');
 const exe = BROWSERS[/** @type {keyof typeof BROWSERS} */ (which)] ?? which;
 if (!existsSync(exe)) {
-  console.error(`Erro: navegador não encontrado: ${exe} — Solução: passe --browser <caminho>`);
+  console.error(`Error: browser not found: ${exe} — Fix: pass --browser <path>`);
   process.exit(1);
 }
 const temp = mkdtempSync(join(tmpdir(), 'som-demo-limits-'));

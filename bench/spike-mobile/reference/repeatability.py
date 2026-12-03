@@ -31,7 +31,7 @@ def main(argv: list[str]) -> int:
         run = json.loads(path.read_text(encoding="utf-8"))
         p50 = ((run.get("latency") or {}).get("warm") or {}).get("p50")
         groups[match.group(1)].append((int(match.group(2)), run.get("status") or "—", p50))
-    print("| Configuração | Repetições | Estado | Quente p50 por repetição (ms) | Maior diferença | Acima de 10%? |")
+    print("| Configuration | Repetitions | Status | Warm p50 per repetition (ms) | Largest difference | Above 10%? |")
     print("|---|---:|---|---|---:|---|")
     for key in sorted(groups):
         reps = sorted(groups[key])
@@ -39,7 +39,7 @@ def main(argv: list[str]) -> int:
         statuses = " · ".join(status for _, status, _ in reps)
         if len(values) >= 2 and min(values) > 0:
             diff = (max(values) - min(values)) / min(values)
-            cell, above = f"{diff:.1%}", ("**sim**" if diff > LIMIT else "não")
+            cell, above = f"{diff:.1%}", ("**yes**" if diff > LIMIT else "no")
         else:
             cell, above = "—", "—"
         shown = " / ".join(f"{v:.1f}" for v in values) or "—"

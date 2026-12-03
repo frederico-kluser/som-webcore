@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Verificação do gabarito revisado dos conjuntos de avaliação (C-09 e R-08).
+"""Verification of the reviewed ground truth of the evaluation sets (C-09 and R-08).
 
-Confere os dados como estão em `tools/eval-<idioma>/decisions/*.json`, sem rodar o modelo e sem
-gravar nada:
+Checks the data as it is in `tools/eval-<language>/decisions/*.json`, without running the model and without
+writing anything:
 
-- cada item aponta uma pergunta existente e o `gold` é uma das opções declaradas;
-- todo item foi conferido (`"revisado": true`);
-- os textos são únicos no conjunto e não vazios;
-- o resumo do conjunto: total, revisados, `"ambiguo": true` (fora da medida) e a distribuição por
-  tipo.
+- each item points to an existing question and the `gold` is one of the declared options;
+- every item was checked (`"revisado": true`);
+- the texts are unique in the set and not empty;
+- the set summary: total, reviewed, `"ambiguo": true` (out of the measure) and the distribution by
+  type.
 
-Com `--metrics`, mede de novo a acurácia e a calibração sobre as respostas gravadas em `results/` —
-os mesmos números que `evaluate.py --reuse` gravaria, mas sem reescrever nenhum arquivo; é a
-conferência do efeito da revisão do gabarito.
+With `--metrics`, measures again the accuracy and the calibration over the answers recorded in `results/` —
+the same numbers that `evaluate.py --reuse` would record, but without rewriting any file; it is the
+check of the effect of the ground-truth review.
 
     python3 tools/eval/review_check.py
     python3 tools/eval/review_check.py --metrics
 
-Exit codes: 0 gabarito revisado e válido · 1 item inválido ou sem revisão · 2 uso inválido.
+Exit codes: 0 ground truth reviewed and valid · 1 invalid or unreviewed item · 2 invalid usage.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ LANGS = ("ptbr", "en")
 
 
 def load(lang: str):
-    """Carrega tools/eval-<lang>/evaluate.py como módulo; ele importa tools/eval/core.py."""
+    """Loads tools/eval-<lang>/evaluate.py as a module; it imports tools/eval/core.py."""
     path = ROOT / "tools" / f"eval-{lang}" / "evaluate.py"
     spec = importlib.util.spec_from_file_location(f"review_check_{lang}", path)
     module = importlib.util.module_from_spec(spec)
@@ -41,47 +41,47 @@ def load(lang: str):
 
 
 def summary(ev, lang: str) -> list[str]:
-    """As invariantes do gabarito revisado; devolve a lista de problemas encontrados."""
+    """The invariants of the reviewed ground truth; returns the list of problems found."""
     problems = []
     try:
         dataset = ev.items()
     except KeyError as error:
-        return [f"{lang}: pergunta desconhecida em decisions/*.json ({error})"]
+        return [f"{lang}: unknown question in decisions/*.json ({error})"]
     by_type: dict[str, int] = {}
     seen: dict[str, list[str]] = {}
     for it in dataset:
         if it["gold"] not in ev.labels_of(it["question"]):
-            problems.append(f"{lang}: {it['id']} tem gold {it['gold']!r} fora das opções")
+            problems.append(f"{lang}: {it['id']} has gold {it['gold']!r} outside the options")
         if not it["input"].strip():
-            problems.append(f"{lang}: {it['id']} tem input vazio")
+            problems.append(f"{lang}: {it['id']} has an empty input")
         if not it["revisado"]:
-            problems.append(f"{lang}: {it['id']} não foi revisado (falta \"revisado\": true)")
+            problems.append(f"{lang}: {it['id']} was not reviewed (missing \"revisado\": true)")
         by_type[it["question"]["type"]] = by_type.get(it["question"]["type"], 0) + 1
         seen.setdefault(it["key"], []).append(it["id"])
     for ids in seen.values():
         if len(ids) > 1:
-            problems.append(f"{lang}: texto repetido em {', '.join(ids)}")
+            problems.append(f"{lang}: repeated text in {', '.join(ids)}")
     measured = sum(1 for it in dataset if not it["ambiguo"])
     revisited = sum(1 for it in dataset if it["revisado"])
     print(f"== {ev.LANG.name} ({ev.LANG.code}, {ev.LANG.activity})")
     ambiguous_count = len(dataset) - measured
-    print(f"   {len(dataset)} itens · {revisited} revisados · {ambiguous_count} "
-          f"ambíguo{'s' if ambiguous_count != 1 else ''} (medidos: {measured})")
-    print("   por tipo: " + ", ".join(f"{tipo} {n}" for tipo, n in sorted(by_type.items())))
+    print(f"   {len(dataset)} items · {revisited} reviewed · {ambiguous_count} "
+          f"ambiguous{'s' if ambiguous_count != 1 else ''} (measured: {measured})")
+    print("   by type: " + ", ".join(f"{tipo} {n}" for tipo, n in sorted(by_type.items())))
     ambiguous = [it["id"] for it in dataset if it["ambiguo"]]
     if ambiguous:
-        print("   ambíguos (fora da medida): " + ", ".join(ambiguous))
+        print("   ambiguous (out of the measure): " + ", ".join(ambiguous))
     return problems
 
 
 def metrics(ev, lang: str) -> list[str]:
-    """Mede de novo sobre as respostas gravadas, sem reescrever results/."""
+    """Measures again over the recorded answers, without rewriting results/."""
     problems = []
     dataset = ev.items()
     for model in ev.MODELS:
         path = ev.out_of(model)
         if not path.exists():
-            problems.append(f"{lang}: faltam as respostas gravadas de {model}")
+            problems.append(f"{lang}: missing the recorded answers of {model}")
             continue
         run = json.loads(path.read_text(encoding="utf-8"))["run"]
         try:
@@ -90,18 +90,18 @@ def metrics(ev, lang: str) -> list[str]:
             problems.append(f"{lang}: {error}")
             continue
         published, cross = result["published"], result["crossValidated"]
-        print(f"   {model}: {published['n']} medidas · acurácia {published['accuracy']:.3f} "
+        print(f"   {model}: {published['n']} measured · accuracy {published['accuracy']:.3f} "
               f"[{published['accuracyCI95'][0]:.3f}, {published['accuracyCI95'][1]:.3f}] · "
-              f"ECE {published['ece']:.3f} publicado, {cross['ece']:.3f} em validação cruzada")
+              f"ECE {published['ece']:.3f} published, {cross['ece']:.3f} in cross-validation")
     return problems
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Verifica o gabarito revisado dos conjuntos de avaliação e, com --metrics, "
-                    "mede de novo sobre as respostas gravadas (sem gravar results/).")
+        description="Checks the reviewed ground truth of the evaluation sets and, with --metrics, "
+                    "measures again over the recorded answers (without writing results/).")
     parser.add_argument("--metrics", action="store_true",
-                        help="mede acurácia e calibração sobre as respostas gravadas, sem gravar nada")
+                        help="measures accuracy and calibration over the recorded answers, without writing anything")
     args = parser.parse_args(argv)
     problems: list[str] = []
     for lang in LANGS:
@@ -111,10 +111,10 @@ def main(argv: list[str]) -> int:
             problems += metrics(ev, lang)
     if problems:
         for problem in problems:
-            print(f"Erro: {problem} — Solução: conferir o item em decisions/*.json e marcar "
-                  f"revisado de novo", file=sys.stderr)
+            print(f"Error: {problem} — Fix: check the item in decisions/*.json and mark "
+                  f"it reviewed again", file=sys.stderr)
         return 1
-    print("OK: gabarito revisado e válido nos dois idiomas")
+    print("OK: ground truth reviewed and valid in both languages")
     return 0
 
 

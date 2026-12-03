@@ -1,4 +1,4 @@
-// Device lab, memory profile on ONE page (the owner's "link direto sem sublinks", 2026-11-23): the
+// Device lab, memory profile on ONE page (the owner's "direct link without sublinks", 2026-11-23): the
 // experiments of lab/memoria.js run in sequence in this same page, with no navigation. On the iPhone
 // a page killed by jetsam came back with a navigation type that was not "reload" and re-ran its ramp
 // ~200 times; so this page never trusts the navigation type (it is kept only as information):
@@ -60,7 +60,7 @@ function newEpoch(reason) {
 function render() {
   $("steps").innerHTML = state.steps.map((s) => `<li class="${s.status}">${s.id} — ${s.status}${s.epoch !== undefined ? ` · p${s.epoch}` : ""}${s.note ? ` (${String(s.note).replace(/</g, "&lt;").slice(0, 200)})` : ""}</li>`).join("");
   const done = state.steps.filter((s) => RANK[s.status] === 2).length;
-  if (state.done) $("status").textContent = `Pronto: ${done}/${state.steps.length}. Pode fechar.`;
+  if (state.done) $("status").textContent = `Ready: ${done}/${state.steps.length}. You can close.`;
 }
 
 // The newest of the stored and the server state, step by step (a server write can be lost when the
@@ -86,19 +86,19 @@ async function settleCrashed() {
     const mine = (m) => !!m && m.step === step.id && (!m.at || m.at >= step.startedAt);
     const marker = [stored, server].filter(mine).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0] ?? null;
     const navigation = performance.getEntriesByType("navigation")[0]?.type ?? null;
-    const how = `a página voltou com o experimento em andamento (navegação: ${navigation ?? "?"})`;
+    const how = `the page came back with the experiment in progress (navigation: ${navigation ?? "?"})`;
     const report = {
       ...(mine(partial) ? partial.report : {}), kind: "device-lab-memoria", schemaVersion: 1, experiment: step.exp, variant: step.variant ?? null,
       params: { exp: step.exp, variante: step.variant ?? null, unica: "1" }, status: "crashed", outcome: "morreu", erro: null,
-      resumo: `morreu${marker ? ` — último marcador: ${marker.text}` : " (sem marcador)"}`, writtenBy: "lab/memoria-unica.js (a página morreu)",
+      resumo: `morreu${marker ? ` — last marker: ${marker.text}` : " (no marker)"}`, writtenBy: "lab/memoria-unica.js (the page died)",
       lastMarker: marker, lastMarkerSources: { localStorage: mine(stored), servidor: mine(server) },
       death: { how, navigationType: navigation, detectedAt: new Date().toISOString() },
       epoch: { n: step.epoch, reason: step.epochReason, before: step.before }, finishedAt: new Date().toISOString(),
     };
-    try { await api(`/api/results?name=${encodeURIComponent(`${state.session}-${step.id}`)}`, report); } catch (error) { log(`falha ao gravar a queda: ${error.message}`); }
+    try { await api(`/api/results?name=${encodeURIComponent(`${state.session}-${step.id}`)}`, report); } catch (error) { log(`failed to write the crash: ${error.message}`); }
     Object.assign(step, { status: "crashed", outcome: "morreu", endedAt: new Date().toISOString(), note: report.resumo, lastMarker: marker ? { n: marker.n, at: marker.at, text: marker.text, data: marker.data } : null });
-    newEpoch(`queda em ${step.id}`);
-    log(`${step.id}: morreu (${marker ? marker.text : "sem marcador"}); segue para o próximo`);
+    newEpoch(`crash in ${step.id}`);
+    log(`${step.id}: died (${marker ? marker.text : "no marker"}); moving on to the next`);
   }
   await save();
 }
@@ -106,7 +106,7 @@ async function settleCrashed() {
 async function cleanupOpfs() {
   try {
     const root = await navigator.storage.getDirectory();
-    for (const name of ["som-lab-512.bin", "som-lab-1024.bin"]) { try { await root.removeEntry(name); log(`OPFS: removido ${name}`); } catch { /* not there */ } }
+    for (const name of ["som-lab-512.bin", "som-lab-1024.bin"]) { try { await root.removeEntry(name); log(`OPFS: removed ${name}`); } catch { /* not there */ } }
   } catch { /* no OPFS */ }
 }
 
@@ -117,7 +117,7 @@ async function run() {
   $("parado").hidden = true;
   try { wakeLock = await navigator.wakeLock?.request("screen"); } catch (error) { log(`wake lock: ${error.name}`); }
   state.started = true;
-  if (!state.epochs.length) newEpoch("início (página única)");
+  if (!state.epochs.length) newEpoch("start (single page)");
   for (const step of state.steps) {
     if (step.status !== "pending") continue;
     const current = epoch();
@@ -127,9 +127,9 @@ async function run() {
     await save(); // BEFORE the experiment: if it kills the tab, the next load knows
     render();
     $("status").textContent = `${step.id}…`;
-    log(`começou ${step.id}`);
+    log(`started ${step.id}`);
     const report = await runExperiment({ exp: step.exp, variant: step.variant ?? null, step: step.id, epoch: { n: step.epoch, reason: step.epochReason, before: step.before }, name: `${state.session}-${step.id}` });
-    try { await api(`/api/results?name=${encodeURIComponent(`${state.session}-${step.id}`)}`, report); } catch (error) { log(`falha ao gravar ${step.id}: ${error.message}`); }
+    try { await api(`/api/results?name=${encodeURIComponent(`${state.session}-${step.id}`)}`, report); } catch (error) { log(`failed to write ${step.id}: ${error.message}`); }
     Object.assign(step, { status: "posted", outcome: report.outcome, endedAt: new Date().toISOString(), note: report.resumo });
     await save();
     render();
@@ -158,7 +158,7 @@ async function main() {
   render();
   $("reset").hidden = false;
   $("reset").onclick = async () => {
-    if (!confirm("Recomeçar do zero? Os resultados já gravados continuam nos arquivos, mas a lista volta ao início.")) return;
+    if (!confirm("Start over from scratch? The results already written stay in the files, but the list goes back to the beginning.")) return;
     Object.assign(state, { steps: PLAN.map((s) => ({ ...s, url: MEM(s.exp, s.variant), status: "pending", attempts: 0 })), epochs: [], done: false, started: false });
     write(LOADS, []);
     await save();
@@ -170,21 +170,21 @@ async function main() {
   button.onclick = () => { write(LOADS, []); run(); };
   if (loads.length > 3) {
     $("parado").hidden = false;
-    $("parado").textContent = `Parado: a página carregou ${loads.length} vezes em 60 s. Toque em Continuar para seguir com o próximo experimento.`;
+    $("parado").textContent = `Stopped: the page loaded ${loads.length} times in 60 s. Tap Continue to go on with the next experiment.`;
     console.warn(`[unica] stopped: ${loads.length} loads within 60 s`);
-    button.textContent = "Continuar";
-    $("status").textContent = "parado";
+    button.textContent = "Continue";
+    $("status").textContent = "stopped";
     return;
   }
   if (state.started) {
     // After a crash: on with the next experiment, by itself (the one that died is never re-run).
-    button.textContent = "Continuar agora";
-    $("status").textContent = "continuando em 3 s…";
+    button.textContent = "Continue now";
+    $("status").textContent = "continuing in 3 s…";
     setTimeout(() => run(), 3000);
     return;
   }
-  button.textContent = "Começar";
-  $("status").textContent = "Toque em Começar";
+  button.textContent = "Start";
+  $("status").textContent = "Tap Start";
 }
 
-main().catch((error) => { $("status").textContent = `Erro: ${error.message}`; console.error(error); });
+main().catch((error) => { $("status").textContent = `Error: ${error.message}`; console.error(error); });

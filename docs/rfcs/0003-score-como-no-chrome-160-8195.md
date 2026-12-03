@@ -1,38 +1,38 @@
-# RFC-0003 — Emenda à RFC-0001: perguntas `score` como no Chrome 160.0.8195
+# RFC-0003 — Amendment to RFC-0001: `score` questions as in Chrome 160.0.8195
 
-- **Estado:** aceita em 2026-12-01 pelo dono, único mantenedor, que encerrou antes do prazo o período de comentários aberto no PR #55 (iria até 2026-12-08) para integrar o trabalho pendente. Nenhuma objeção tinha sido registrada. Com um único mantenedor, ele decide e registra o motivo ([governança](../../GOVERNANCE.md)); a decisão pode ser reaberta com evidência nova.
-- **Implementação:** feita na atividade `A-12` do [roadmap](../../ROADMAP.md) (`v0.3.0`, 2026-12-01). A suíte de conformidade compara os casos de `score` com o código do Chromium, rotulados **[REPORTADO]**, até haver uma captura do Chrome 160.0.8195; a migração está no [`CHANGELOG.md`](../../CHANGELOG.md#unreleased).
-- **Emenda:** [RFC-0001](0001-decision-contract.md) (contrato de decisão v0) e a [superfície normativa](../spec/decisions-api-surface.md).
-- **Origem:** o [alinhamento com a Decisions API](../standards/decisions-api-alignment.md) (`S-02`), mudanças pendentes **P1** e **P2**.
+- **Status:** accepted on 2026-12-01 by the owner, sole maintainer, who closed the comment period opened in PR #55 (it would run until 2026-12-08) ahead of time to integrate the pending work. No objection had been recorded. With a single maintainer, he decides and records the reason ([governance](../../GOVERNANCE.md)); the decision can be reopened with new evidence.
+- **Implementation:** done in activity `A-12` of the [roadmap](../../ROADMAP.md) (`v0.3.0`, 2026-12-01). The conformance suite compares the `score` cases with the Chromium code, labeled **[REPORTED]**, until there is a capture from Chrome 160.0.8195; the migration is in [`CHANGELOG.md`](../../CHANGELOG.md#unreleased).
+- **Amendment to:** [RFC-0001](0001-decision-contract.md) (decision contract v0) and the [normative surface](../spec/decisions-api-surface.md).
+- **Origin:** the [alignment with the Decisions API](../standards/decisions-api-alignment.md) (`S-02`), pending changes **P1** and **P2**.
 
-## 1. Motivação
+## 1. Motivation
 
-A RFC-0001 fixou o comportamento do Chrome 160.0.8174.2, e a regra da superfície é que, onde a implementação e o explainer divergem, vale a implementação. Desde então, as duas fontes mudaram juntas nas perguntas `score` **[REPORTADO: explainer em `78816ab` (PR #10, 2026-11-26); Chromium `main` em 160.0.8195.0, `decision_model.idl`, `decision_model.cc` e `decision_model_schema_compiler.cc`, lidos em 2026-12-01]**:
+RFC-0001 fixed the behavior of Chrome 160.0.8174.2, and the surface rule is that, where the implementation and the explainer diverge, the implementation prevails. Since then, both sources changed together in `score` questions **[REPORTED: explainer at `78816ab` (PR #10, 2026-11-26); Chromium `main` at 160.0.8195.0, `decision_model.idl`, `decision_model.cc` and `decision_model_schema_compiler.cc`, read on 2026-12-01]**:
 
-1. **Opções obrigatórias.** Uma pergunta `score` exige de 2 a 11 opções; a escala padrão `"1"`–`"5"` deixou de existir. Mensagem: `"Score DecisionModelQuestion requires between 2 and 11 levels."`.
-2. **`score` no lugar de `expectedScore`.** O resultado de uma pergunta `score` traz `score` = Σ i·pᵢ sobre as posições a partir de 0 (de 0 a N − 1); os rótulos das opções só servem para exibir e não são mais lidos como números.
+1. **Required options.** A `score` question requires 2 to 11 options; the default `"1"`–`"5"` scale no longer exists. Message: `"Score DecisionModelQuestion requires between 2 and 11 levels."`.
+2. **`score` instead of `expectedScore`.** The result of a `score` question carries `score` = Σ i·pᵢ over the positions from 0 (from 0 to N − 1); the option labels only serve to display and are no longer read as numbers.
 
-Com a biblioteca ainda em `expectedScore`, o mesmo código de aplicação não rodaria igual sobre o Chrome atual — o que a RFC-0001 promete.
+With the library still on `expectedScore`, the same application code would not run the same on current Chrome — which RFC-0001 promises.
 
-## 2. Proposta
+## 2. Proposal
 
-| Ponto | Hoje (RFC-0001, v0.1.0) | Proposto |
+| Point | Today (RFC-0001, v0.1.0) | Proposed |
 |---|---|---|
-| `score` sem `options` | aceito; opções `"1"`–`"5"` | `TypeError` “Score DecisionModelQuestion requires between 2 and 11 levels.”, em `availability()` e `create()`, como as outras regras de validação |
-| `score` com `options` vazio, 1 ou mais de 11 | `TypeError` “Score DecisionModelQuestion options must have between 2 and 11 levels when specified.” | a mensagem nova, a mesma do item acima |
-| membro do resultado | `expectedScore` = Σ valorᵢ·pᵢ (valor = o rótulo numérico, ou a posição a partir de 1) | `score` = Σ i·pᵢ, i a partir de 0; `expectedScore` deixa de existir |
-| ordem dos membros do resultado | `confidence`, `expectedScore`, `id`, `label`, `probabilities` | `confidence`, `id`, `label`, `probabilities`, `score` (ordem lexicográfica dos dicionários WebIDL) |
-| `confidence` | a probabilidade do rótulo escolhido | **sem mudança**: o Chromium ainda faz assim; o explainer descreve uma confiança normalizada que a implementação não tem (pendência P3 do `S-02`, acompanhada) |
+| `score` without `options` | accepted; options `"1"`–`"5"` | `TypeError` "Score DecisionModelQuestion requires between 2 and 11 levels.", in `availability()` and `create()`, like the other validation rules |
+| `score` with empty `options`, 1 or more than 11 | `TypeError` "Score DecisionModelQuestion options must have between 2 and 11 levels when specified." | the new message, the same as the item above |
+| result member | `expectedScore` = Σ valueᵢ·pᵢ (value = the numeric label, or the position from 1) | `score` = Σ i·pᵢ, i from 0; `expectedScore` ceases to exist |
+| order of the result members | `confidence`, `expectedScore`, `id`, `label`, `probabilities` | `confidence`, `id`, `label`, `probabilities`, `score` (lexicographic order of the WebIDL dictionaries) |
+| `confidence` | the probability of the chosen label | **no change**: Chromium still does it this way; the explainer describes a normalized confidence that the implementation does not have (pending item P3 of `S-02`, tracked) |
 
-Nada mais muda: os limites de perguntas (16) e de opções de `choice` (2–26), as mensagens das outras regras, `availability()`, `create()`, `decide()`, `destroy()` e `preference`.
+Nothing else changes: the question limit (16) and the `choice` option limit (2–26), the messages of the other rules, `availability()`, `create()`, `decide()`, `destroy()` and `preference`.
 
-## 3. Consequências
+## 3. Consequences
 
-- **Versão.** A mudança quebra quem usava `expectedScore` ou a escala padrão: entra na primeira versão *minor* depois da implementação (`A-12`), porque antes da 1.0 uma mudança incompatível sobe o *minor*, como manda o SemVer para a série 0, com a nota de migração no changelog: renomeie `expectedScore` para `score`, subtraia 1 de valores que vinham da escala `"1"`–`"5"` padrão e escreva as opções de toda pergunta `score`.
-- **Dados.** Os corpora com perguntas `score` sem opções (41 de 97 no corpus dourado da `P-04`, o corpus do marco T, os exemplos da demo) ganham as opções explícitas da escala que já usavam (`"1"`–`"5"`), e o oráculo calcula `score` pela definição nova; as tolerâncias de G1 para `score` (Δ ≤ 0,01) valem para o valor novo.
-- **Conformidade.** A suíte de 72 casos troca as mensagens de `score` e passa a comparar com uma captura do Chrome que tenha a regra nova; até haver essa captura, a fonte é o código do Chromium em 160.0.8195.0, rotulado **[REPORTADO]**.
-- **Alternativa rejeitada:** manter `expectedScore` até o Chrome estável trazer a mudança. Rejeitada porque o canal de desenvolvimento já a tem e o explainer a descreve; esperar deixaria a biblioteca atrás da superfície que ela promete reproduzir.
+- **Version.** The change breaks whoever used `expectedScore` or the default scale: it enters the first *minor* version after the implementation (`A-12`), because before 1.0 an incompatible change raises the *minor*, as SemVer commands for the 0 series, with the migration note in the changelog: rename `expectedScore` to `score`, subtract 1 from values that came from the default `"1"`–`"5"` scale and write the options of every `score` question.
+- **Data.** The corpora with `score` questions without options (41 of 97 in the `P-04` golden corpus, the milestone T corpus, the demo examples) gain the explicit options of the scale they already used (`"1"`–`"5"`), and the oracle computes `score` by the new definition; the G1 tolerances for `score` (Δ ≤ 0.01) apply to the new value.
+- **Conformance.** The suite of 72 cases swaps the `score` messages and starts comparing with a Chrome capture that has the new rule; until there is such a capture, the source is the Chromium code at 160.0.8195.0, labeled **[REPORTED]**.
+- **Rejected alternative:** keeping `expectedScore` until stable Chrome brings the change. Rejected because the development channel already has it and the explainer describes it; waiting would leave the library behind the surface it promises to reproduce.
 
-## 4. Perguntas em aberto
+## 4. Open questions
 
-- Se o Chromium normalizar a `confidence` como o explainer descreve, uma nova emenda segue o mesmo caminho desta.
+- If Chromium normalizes `confidence` as the explainer describes, a new amendment follows the same path as this one.

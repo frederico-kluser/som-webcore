@@ -27,13 +27,13 @@
    "files": {
     "config": {
      "url": "laya-synthetic/2026-12-01/config.json",
-     "size": 958,
-     "sha256": "45dfe333eaf6b4ae94d1bf1e30915305d5a359558bab8150a9f1519a3cff66ca"
+     "size": 950,
+     "sha256": "2068bb980adcfb56f2ddceaab064050e6f1c74a971917fd4d66a1ba78999122e"
     },
     "agentConfig": {
      "url": "laya-synthetic/2026-12-01/rl_agent_config.json",
-     "size": 244,
-     "sha256": "f8c9af0cfa4f05064f3593e0f83bcb563c0457d32bf0b74a5e805d42a0566229"
+     "size": 230,
+     "sha256": "1862530af8d101129fed0f2d7ca0d0ebea5df0228f7b4c8f45239c4b8a91a20e"
     },
     "tokenizer": {
      "url": "laya-synthetic/2026-12-01/tokenizer/tokenizer.json",

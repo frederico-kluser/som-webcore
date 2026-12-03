@@ -1,189 +1,189 @@
-# Streaming de pesos e o limite da aba
+# Weight streaming and the tab limit
 
-> **Relatório 4 da pasta `research/`, produzido com assistência de IA em 2026-11-23.** É uma pesquisa na web com verificação adversarial: 26 fontes lidas, 124 afirmações extraídas e 25 verificadas por três votos independentes, das quais 20 foram confirmadas e 5 refutadas.
+> **Report 4 of the `research/` folder, produced with AI assistance on 2026-11-23.** It is web research with adversarial verification: 26 sources read, 124 claims extracted and 25 verified by three independent votes, of which 20 were confirmed and 5 refuted.
 >
-> É **fonte não confiável até verificação** (ver a [metodologia](../docs/METHODOLOGY.md#pesquisa)). Os rótulos seguem esta regra:
-> - fatos de terceiros vêm como **[REPORTADO]**, com a fonte primária que o verificador abriu;
-> - ligações entre um mecanismo e o nosso sintoma vêm como **[HIPÓTESE]**;
-> - números **[MEDIDO]** vêm da [análise forense dos logs do iPhone](../docs/reports/forense-iphone-2026-11-22.md), feita no mesmo dia só com os dados do repositório.
+> It is an **untrusted source until verified** (see the [methodology](../docs/METHODOLOGY.md#pesquisa)). Labels follow this rule:
+> - third-party facts come as **[REPORTED]**, with the primary source that the verifier opened;
+> - connections between a mechanism and our symptom come as **[HYPOTHESIS]**;
+> - **[MEASURED]** numbers come from the [forensic analysis of the iPhone logs](../docs/reports/forense-iphone-2026-11-22.md), made the same day using only the repository data.
 >
-> As correções que este relatório provoca nos relatórios 2 e 3 estão na [errata](ERRATA.md), seção 7.
+> The corrections this report makes to reports 2 and 3 are in the [errata](ERRATA.md), section 7.
 
-**Pergunta do dono (2026-11-23).** O plano original falava de transmitir os pesos em lotes, para não esgotar a memória da aba e processar tudo na GPU, de modo que o modelo fosse limitado pela máquina e não pelo navegador. Dá para aproveitar algo do documento de arquitetura — o relatório 2, `research/02-runtime-bare-metal-wgpu.txt` — para passar do limite da aba? Nos nossos testes, a aba morreu com um modelo minúsculo.
+**The owner's question (2026-11-23).** The original plan talked about streaming the weights in batches, so as not to exhaust the tab's memory and to process everything on the GPU, so that the model would be limited by the machine and not by the browser. Can we use anything from the architecture document — report 2, `research/02-runtime-bare-metal-wgpu.txt` — to get past the tab limit? In our tests, the tab died with a tiny model.
 
-## Resposta curta
+## Short answer
 
-1. **A aba não morreu por causa do tamanho do modelo [MEDIDO].** Os logs de 2026-11-22 mostram dois modos de falha, e nenhum depende do tamanho:
-   - **`RangeError: Out of memory`.** Em cada processo do Safari, as 3 primeiras inicializações do ONNX Runtime passaram (15 de 15) e todas a partir da 4ª falharam (26 de 26), com arquivos de 17 a 68 MB. A exceção sai da criação da memória Wasm compartilhada (16 MiB iniciais, 4 GiB de máximo), antes de o `.wasm` ser buscado. A aba segue viva.
-   - **Morte da aba.** Aconteceu só com o ONNX Runtime em WebGPU, na variante `q8emb32-f16` (23,37 MB), no meio da inferência, depois de 40 e de 128 decisões.
-   - **O nosso motor não falhou.** O `@johnhenry` (JavaScript + WGSL, sem Wasm) rodou o `f32` de 67,48 MB 8 vezes, incluindo 2 × 200 decisões, nos mesmos processos.
-2. **O código do WebKit explica os dois modos [REPORTADO; a ligação com o nosso caso é HIPÓTESE].**
-   - Cada memória Wasm "rápida" reserva 4 GiB + 8 MiB de endereços. O iOS admite 3 por processo, e elas só voltam pela coleta de lixo. É o "3 passam, a 4ª falha" medido.
-   - No Safari 26, o compilador otimizante de Wasm (OMG) pode fazer picos de vários GiB que o jetsam pune. A própria WebKit liga isso às falhas do ONNX Runtime no iOS 26. É um candidato forte para as mortes no meio da inferência, quando as funções quentes sobem de nível de compilação.
-   - O nosso motor não usa Wasm.
-3. **No iPhone, memória de GPU é memória da aba [REPORTADO].**
-   - Desde 2024-03, o WebKit cobra do processo da aba toda `GPUBuffer` e toda `GPUTexture`.
-   - O teto desse processo fica entre ~1,5 e 2 GB e não sobe por *entitlement*.
-   - Por isso, o adaptador aceitar buffers de 1 GiB é só validação. E os 41 GB de quota do OPFS não aumentam o que pode ficar residente.
-4. **O streaming em lotes do relatório 2 resolve o pico da carga, não o teto.**
-   - O relatório 2 transmite os pesos do OPFS para 2 ou 3 *slabs*, mas deixa **o modelo inteiro residente** na GPU. No Safari, isso conta inteiro na aba.
-   - A técnica tira a dupla residência (o arquivo inteiro no JS mais as cópias do `writeBuffer`, pico de ~3 a 4× os pesos) e contorna limites por *buffer*.
-   - O "sem limites do navegador" do relatório 2 é o perfil nativo, fora do navegador.
-5. **Passar do teto da aba exige execução fora do núcleo (`C-07` do roadmap).**
-   - Só uma janela dos pesos fica residente: 2 ou 3 fatias, um *staging* pequeno e as ativações. O resto é relido do OPFS a cada passada.
-   - Nenhuma medição de vazão do OPFS para a GPU sobreviveu à verificação. A latência por passada é a incógnita, e a `C-01` a mede.
-   - Pela conta **[HIPÓTESE]**: um encoder de 150M cabe residente até em f32 (~0,6 GB); um de ~1B só em int4 (~0,5 GB) ou, apertado, em int8 (~1 GB); em f16 (~2 GB), só por streaming.
+1. **The tab did not die because of the model size [MEASURED].** The 2026-11-22 logs show two failure modes, and neither depends on the size:
+   - **`RangeError: Out of memory`.** In each Safari process, the first 3 ONNX Runtime initializations passed (15 of 15) and all from the 4th on failed (26 of 26), with files from 17 to 68 MB. The exception comes from creating the shared Wasm memory (16 MiB initial, 4 GiB maximum), before the `.wasm` is fetched. The tab stays alive.
+   - **Tab death.** It happened only with ONNX Runtime in WebGPU, in the `q8emb32-f16` variant (23.37 MB), in the middle of inference, after 40 and 128 decisions.
+   - **Our engine did not fail.** `@johnhenry` (JavaScript + WGSL, no Wasm) ran the 67.48 MB `f32` 8 times, including 2 × 200 decisions, in the same processes.
+2. **The WebKit code explains the two modes [REPORTED; the connection with our case is HYPOTHESIS].**
+   - Each "fast" Wasm memory reserves 4 GiB + 8 MiB of addresses. iOS allows 3 per process, and they only come back through garbage collection. It is the measured "3 pass, the 4th fails".
+   - In Safari 26, the optimizing Wasm compiler (OMG) can make spikes of several GiB that jetsam punishes. WebKit itself connects this to the ONNX Runtime failures on iOS 26. It is a strong candidate for the deaths in the middle of inference, when the hot functions move up a compilation tier.
+   - Our engine does not use Wasm.
+3. **On the iPhone, GPU memory is the tab's memory [REPORTED].**
+   - Since 2024-03, WebKit charges every `GPUBuffer` and every `GPUTexture` to the tab process.
+   - The cap for that process is between ~1.5 and 2 GB and does not rise by *entitlement*.
+   - So the adapter accepting 1 GiB buffers is only validation. And the 41 GB OPFS quota does not increase what can stay resident.
+4. **The batched streaming of report 2 solves the loading peak, not the cap.**
+   - Report 2 streams the weights from OPFS into 2 or 3 *slabs*, but leaves **the whole model resident** on the GPU. In Safari, that counts in full against the tab.
+   - The technique removes double residence (the whole file in JS plus the `writeBuffer` copies, a peak of ~3 to 4× the weights) and works around per-*buffer* limits.
+   - Report 2's "no browser limits" is the native profile, outside the browser.
+5. **Getting past the tab cap requires out-of-core execution (`C-07` of the roadmap).**
+   - Only a window of the weights stays resident: 2 or 3 slices, a small *staging* and the activations. The rest is re-read from OPFS on every pass.
+   - No measurement of OPFS-to-GPU throughput survived verification. The latency per pass is the unknown, and `C-01` measures it.
+   - By the estimate **[HYPOTHESIS]**: a 150M encoder fits resident even in f32 (~0.6 GB); a ~1B one only in int4 (~0.5 GB) or, squeezed, in int8 (~1 GB); in f16 (~2 GB), only by streaming.
 
-## 1. O que derrubou a aba nos nossos testes
+## 1. What killed the tab in our tests
 
-### 1.1 O que os logs mostram [MEDIDO]
+### 1.1 What the logs show [MEASURED]
 
-Fonte: [análise forense](../docs/reports/forense-iphone-2026-11-22.md), que cita arquivo e linha de cada número.
+Source: [forensic analysis](../docs/reports/forense-iphone-2026-11-22.md), which cites the file and line of every number.
 
-| Falha | Motor | Quando | O que a página viu | A aba morreu? | Depende do tamanho? |
+| Failure | Engine | When | What the page saw | Did the tab die? | Does it depend on size? |
 |---|---|---|---|---|---|
-| `RangeError: Out of memory` | ONNX Runtime Web 1.31.1, Wasm e WebGPU (os dois rodam o runtime em Wasm) | da 4ª inicialização em diante, no mesmo processo (26 de 26); as 3 primeiras passam (15 de 15) | exceção ao iniciar o backend, antes de buscar o `.wasm` | não | não: 17 a 68 MB passaram e falharam igual |
-| Queda do processo da aba | ONNX Runtime Web em WebGPU (build `asyncify`, `.wasm` de 28,7 MB), variante `q8emb32-f16` | no meio da inferência, depois de 40 e de 128 decisões, em entradas diferentes | nada: recarga, depois a tela “ocorreu um problema repetidamente” | sim | causa não determinada; o modelo tem 23,37 MB |
+| `RangeError: Out of memory` | ONNX Runtime Web 1.31.1, Wasm and WebGPU (both run the runtime in Wasm) | from the 4th initialization on, in the same process (26 of 26); the first 3 pass (15 of 15) | exception when starting the backend, before fetching the `.wasm` | no | no: 17 to 68 MB passed and failed the same way |
+| Crash of the tab process | ONNX Runtime Web in WebGPU (`asyncify` build, `.wasm` of 28.7 MB), `q8emb32-f16` variant | in the middle of inference, after 40 and 128 decisions, on different inputs | nothing: reload, then the "a problem occurred repeatedly" screen | yes | cause not determined; the model is 23.37 MB |
 
-Os logs mostram mais três coisas:
+The logs show three more things:
 
-- **Nenhuma medida de memória.** O Safari não dá à página `performance.memory` nem `measureUserAgentSpecificMemory`, então não há nenhuma medida de memória do iPhone.
-- **Recursos do adaptador.** O adaptador expõe `shader-f16` e `packed_4x8_integer_dot_product`, mas não `subgroups`. Aceita buffers e bindings de 1 GiB.
-- **O ONNX Runtime ficou fora do registro.** O laboratório não registrou o dispositivo WebGPU do próprio ONNX Runtime: a falta de `device.lost` não prova nada.
+- **No memory measurement.** Safari does not give the page `performance.memory` or `measureUserAgentSpecificMemory`, so there is no memory measurement of the iPhone.
+- **Adapter resources.** The adapter exposes `shader-f16` and `packed_4x8_integer_dot_product`, but not `subgroups`. It accepts buffers and bindings of 1 GiB.
+- **ONNX Runtime stayed out of the record.** The lab did not record ONNX Runtime's own WebGPU device: the absence of `device.lost` proves nothing.
 
-### 1.2 Os mecanismos do WebKit [REPORTADO]
+### 1.2 WebKit's mechanisms [REPORTED]
 
-**Memórias Wasm rápidas.** No JavaScriptCore, uma memória Wasm de 32 bits em modo rápido (*signaling*) reserva de uma vez 4 GiB de endereços mais 8 MiB de *redzone*. Isso vale qualquer que seja o tamanho declarado; só os bytes iniciais são cobrados como RAM ([BufferMemoryHandle.cpp](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/runtime/BufferMemoryHandle.cpp), [WasmMemory.cpp](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/wasm/WasmMemory.cpp)).
+**Fast Wasm memories.** In JavaScriptCore, a 32-bit Wasm memory in fast mode (*signaling*) reserves at once 4 GiB of addresses plus 8 MiB of *redzone*. This holds whatever the declared size; only the initial bytes are charged as RAM ([BufferMemoryHandle.cpp](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/runtime/BufferMemoryHandle.cpp), [WasmMemory.cpp](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/wasm/WasmMemory.cpp)).
 
-- **O teto por processo.** Ele é `maxNumWasmFastMemories = hasCapacityToUseLargeGigacage() ? 8 : 3`, ou seja, 3 no iOS. Veio do commit [5247798c3d0e](https://github.com/WebKit/WebKit/commit/5247798c3d0e) (2024-04-05), que ligou as memórias rápidas no iOS, e está nos ramos de release do Safari 26 ([OptionsList.h](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/runtime/OptionsList.h), [Gigacage.h](https://github.com/WebKit/WebKit/blob/main/Source/bmalloc/bmalloc/Gigacage.h): Gigacage Primitive de 16 GiB no iOS).
-- **A contagem é do processo.** Ela fica num *singleton* do processo. Uma vaga só volta quando a coleta destrói a memória; ao bater no teto, o motor faz uma única coleta completa e tenta de novo.
-- **O gatilho exato do `RangeError` no 26.6.3 não ficou estabelecido.** Pode ser a contagem ou a falta de espaço no Gigacage. Uma afirmação detalhada sobre esse caminho foi refutada na verificação. O teste de vagas da `C-01` decide.
-- **O sintoma tem histórico.** O [bug 222097](https://bugs.webkit.org/show_bug.cgi?id=222097) mostra “2 ou 3 recargas, até o Safari ser encerrado” do iOS 13 ao 17, corrigido com o Gigacage de 16 GB do iOS 18 (277115@main). Há sucessores da mesma classe: o [281657](https://bugs.webkit.org/show_bug.cgi?id=281657) e o [256023](https://bugs.webkit.org/show_bug.cgi?id=256023), este corrigido só em 2026-10-30, depois do 26.6.3.
+- **The per-process cap.** It is `maxNumWasmFastMemories = hasCapacityToUseLargeGigacage() ? 8 : 3`, that is, 3 on iOS. It came from commit [5247798c3d0e](https://github.com/WebKit/WebKit/commit/5247798c3d0e) (2024-04-05), which enabled fast memories on iOS, and it is in the Safari 26 release branches ([OptionsList.h](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/runtime/OptionsList.h), [Gigacage.h](https://github.com/WebKit/WebKit/blob/main/Source/bmalloc/bmalloc/Gigacage.h): Gigacage Primitive of 16 GiB on iOS).
+- **The count is per process.** It lives in a process *singleton*. A slot only comes back when collection destroys the memory; on hitting the cap, the engine does a single full collection and tries again.
+- **The exact trigger of the `RangeError` in 26.6.3 was not established.** It may be the count or the lack of space in the Gigacage. A detailed claim about that path was refuted in verification. The `C-01` slot test decides.
+- **The symptom has history.** [bug 222097](https://bugs.webkit.org/show_bug.cgi?id=222097) shows "2 or 3 reloads, until Safari is terminated" from iOS 13 to 17, fixed with the 16 GB Gigacage of iOS 18 (277115@main). There are successors of the same class: [281657](https://bugs.webkit.org/show_bug.cgi?id=281657) and [256023](https://bugs.webkit.org/show_bug.cgi?id=256023), the latter fixed only on 2026-10-30, after 26.6.3.
 
-**Picos do compilador otimizante de Wasm no Safari 26.** No [bug 304810](https://bugs.webkit.org/show_bug.cgi?id=304810), um módulo compilado com Asyncify, de 1 a 3 s de trabalho, foi morto por *per-process-limit* em 4 de 4 execuções num iPhone 16 Pro com iOS 26.6.2, cerca de 5 s depois do fim do trabalho.
+**Spikes of the optimizing Wasm compiler in Safari 26.** In [bug 304810](https://bugs.webkit.org/show_bug.cgi?id=304810), a module compiled with Asyncify, with 1 to 3 s of work, was killed by *per-process-limit* in 4 of 4 runs on an iPhone 16 Pro with iOS 26.6.2, about 5 s after the work ended.
 
-- **Onde está a memória.** No macOS, o WebContent chega a ~4 GiB, com as amostras em `OMGPlan::work` e `allocateRegistersByGreedy`.
-- **O que a WebKit diz.** Um engenheiro da WebKit escreveu em 2026-02-20 que este bug e o do ONNX Runtime estão sendo tratados com melhorias nos alocadores de registradores e de pilha ([306945@main](https://commits.webkit.org/306945@main); [onnxruntime #26827](https://github.com/microsoft/onnxruntime/issues/26827)).
-- **Ainda reproduz.** Um duplicado foi dado como corrigido no beta do 26.5, mas o caso de setembro ainda reproduz no 26.6.x.
-- **Por que serve de explicação [HIPÓTESE].** O padrão casa com as nossas mortes: build `asyncify`, morte no meio da inferência e não na carga, e morte mais cedo no processo que já tinha rodado o ONNX Runtime Wasm.
+- **Where the memory is.** On macOS, WebContent reaches ~4 GiB, with the samples in `OMGPlan::work` and `allocateRegistersByGreedy`.
+- **What WebKit says.** A WebKit engineer wrote on 2026-02-20 that this bug and the ONNX Runtime one are being addressed with improvements to the register and stack allocators ([306945@main](https://commits.webkit.org/306945@main); [onnxruntime #26827](https://github.com/microsoft/onnxruntime/issues/26827)).
+- **It still reproduces.** A duplicate was reported as fixed in the 26.5 beta, but the September case still reproduces on 26.6.x.
+- **Why it serves as an explanation [HYPOTHESIS].** The pattern matches our deaths: `asyncify` build, death in the middle of inference and not at loading, and death earlier in the process that had already run the ONNX Runtime Wasm.
 
-**Coleta cega à GPU.** No Safari publicado, inclusive no 26.6.x, o coletor do JavaScriptCore não enxerga a memória de GPU dos objetos WebGPU ([bug 283321](https://bugs.webkit.org/show_bug.cgi?id=283321)). A correção, [323447@main](https://github.com/WebKit/WebKit/commit/8184bca87862) de 2026-10-12, não está nos ramos de release conferidos. Já `GPUBuffer.destroy()` libera sem esperar a coleta.
+**Collection blind to the GPU.** In released Safari, including 26.6.x, the JavaScriptCore collector does not see the GPU memory of WebGPU objects ([bug 283321](https://bugs.webkit.org/show_bug.cgi?id=283321)). The fix, [323447@main](https://github.com/WebKit/WebKit/commit/8184bca87862) of 2026-10-12, is not in the checked release branches. `GPUBuffer.destroy()`, on the other hand, frees without waiting for collection.
 
-**Por que isso importa [HIPÓTESE].** Sessões recriadas sem `destroy()` acumulam memória cobrada da aba até o jetsam. É compatível com a queda do ONNX Runtime em WebGPU, mas não a prova.
+**Why this matters [HYPOTHESIS].** Sessions recreated without `destroy()` accumulate memory charged to the tab until jetsam. It is compatible with the ONNX Runtime crash in WebGPU, but does not prove it.
 
-### 1.3 O que falta para fechar
+### 1.3 What is missing to close
 
-Três experimentos da análise forense entraram na `C-01`:
+Three experiments from the forensic analysis went into `C-01`:
 
-- **O motivo da queda.** Os Dados de Análise do próprio iPhone, se trouxerem um `JetsamEvent` ou um relatório de queda, dizem se a morte foi por memória.
-- **O tipo do limite.** O contador de vagas Wasm decide entre contagem e bytes.
-- **Para onde a memória cresceu.** Um livro-caixa da GPU que embrulha os protótipos separa crescimento de GPU de pico do compilador: bytes de GPU estáveis com morte mesmo assim apontam para o compilador.
+- **The cause of the crash.** The iPhone's own Analytics Data, if it brings a `JetsamEvent` or a crash report, says whether the death was memory-related.
+- **The type of the limit.** The Wasm slot counter decides between count and bytes.
+- **Where the memory grew.** A GPU ledger that wraps the prototypes separates GPU growth from compiler spike: stable GPU bytes with death anyway point to the compiler.
 
-## 2. Como o Safari do iPhone conta a memória da aba [REPORTADO]
+## 2. How iPhone Safari accounts for the tab's memory [REPORTED]
 
-| O quê | Conta onde | Fonte |
+| What | Where it is charged | Source |
 |---|---|---|
-| `GPUBuffer` e `GPUTexture` (memória Metal) | no processo da aba (WebContent), por troca de dono no kernel, sem contagem dupla | commit [276332@main](https://github.com/WebKit/WebKit/commit/d9844889d42d79dc040865b5928b1da71fbdddf5) (2024-03-19, [bug 254219](https://bugs.webkit.org/show_bug.cgi?id=254219)); [Buffer.mm](https://github.com/WebKit/WebKit/blob/main/Source/WebGPU/WebGPU/Buffer.mm), [Device.mm](https://github.com/WebKit/WebKit/blob/main/Source/WebGPU/WebGPU/Device.mm) |
-| *staging* interno de `queue.writeBuffer` e `writeTexture` | no processo de GPU, sem atribuição desde 2025-03-18 | [Queue.mm](https://github.com/WebKit/WebKit/blob/main/Source/WebGPU/WebGPU/Queue.mm) (`skipMemoryAttribution`), commit [29155572a7c4](https://github.com/WebKit/WebKit/commit/29155572a7c4) |
-| heap do processo de GPU | no processo de GPU, que tem orçamento de jetsam próprio | [bug 303203](https://bugs.webkit.org/show_bug.cgi?id=303203): ~650 MB não atribuídos levaram à morte do processo de GPU (corrigido em 2025-12-05) |
-| reserva de endereços do Wasm | no espaço de endereços (Gigacage de 16 GiB), não na RAM | seção 1.2 |
-| cache de páginas do OPFS | não verificado | — |
+| `GPUBuffer` and `GPUTexture` (Metal memory) | in the tab process (WebContent), by kernel ownership change, with no double counting | commit [276332@main](https://github.com/WebKit/WebKit/commit/d9844889d42d79dc040865b5928b1da71fbdddf5) (2024-03-19, [bug 254219](https://bugs.webkit.org/show_bug.cgi?id=254219)); [Buffer.mm](https://github.com/WebKit/WebKit/blob/main/Source/WebGPU/WebGPU/Buffer.mm), [Device.mm](https://github.com/WebKit/WebKit/blob/main/Source/WebGPU/WebGPU/Device.mm) |
+| internal *staging* of `queue.writeBuffer` and `writeTexture` | in the GPU process, without attribution since 2025-03-18 | [Queue.mm](https://github.com/WebKit/WebKit/blob/main/Source/WebGPU/WebGPU/Queue.mm) (`skipMemoryAttribution`), commit [29155572a7c4](https://github.com/WebKit/WebKit/commit/29155572a7c4) |
+| GPU process heap | in the GPU process, which has its own jetsam budget | [bug 303203](https://bugs.webkit.org/show_bug.cgi?id=303203): ~650 MB unattributed led to the death of the GPU process (fixed on 2025-12-05) |
+| Wasm address reservation | in the address space (16 GiB Gigacage), not in RAM | section 1.2 |
+| OPFS page cache | not verified | — |
 
-**O teto.** O limite de jetsam do WebContent em iPhones fica entre ~1,5 GB e 2.048 MB.
+**The cap.** The jetsam limit of WebContent on iPhones is between ~1.5 GB and 2,048 MB.
 
-- **Na era do iOS 17**, engenheiros da WebKit falam num limite "suave" de cerca de 1,5 GB na maioria dos iPhones, menor nos de menos RAM e maior no iPad ([bug 277848](https://bugs.webkit.org/show_bug.cgi?id=277848), [bug 268816](https://bugs.webkit.org/show_bug.cgi?id=268816)).
-- **No iOS 26**, só há registros de terceiros de "ActiveHard 2048 MB (fatal)" ([fórum da Apple, thread 823061](https://developer.apple.com/forums/thread/823061)).
-- **Nada sobe esse teto.** A *entitlement* que eleva o limite de apps não vale para o WebContent ([bug 274637](https://bugs.webkit.org/show_bug.cgi?id=274637), WONTFIX).
+- **In the iOS 17 era**, WebKit engineers speak of a "soft" limit of about 1.5 GB on most iPhones, lower on those with less RAM and higher on the iPad ([bug 277848](https://bugs.webkit.org/show_bug.cgi?id=277848), [bug 268816](https://bugs.webkit.org/show_bug.cgi?id=268816)).
+- **On iOS 26**, there are only third-party records of "ActiveHard 2048 MB (fatal)" ([Apple forum, thread 823061](https://developer.apple.com/forums/thread/823061)).
+- **Nothing raises this cap.** The *entitlement* that raises the app limit does not apply to WebContent ([bug 274637](https://bugs.webkit.org/show_bug.cgi?id=274637), WONTFIX).
 
-**O que isso muda para o motor:**
+**What this changes for the engine:**
 
-- **Tudo disputa o mesmo teto.** Pesos residentes, ativações, heap JS e memória Wasm entram juntos na conta da aba. O teto do adaptador (1 GiB por buffer) é só validação.
-- **O staging pesa no processo de GPU.** Muito *staging* de `writeBuffer` em voo pressiona o processo de GPU, cuja queda é outro modo de falha. Por isso: blocos pequenos e espera pela fila (`onSubmittedWorkDone`) a intervalos.
-- **`destroy()` explícito e reutilização são obrigatórios**, porque o coletor não vê a GPU.
-- **Um *staging* próprio feito com `GPUBuffer` mapeável conta na aba**, porque passa por `createBuffer`.
+- **Everything disputes the same cap.** Resident weights, activations, JS heap and Wasm memory all enter the tab's account together. The adapter cap (1 GiB per buffer) is only validation.
+- **Staging weighs on the GPU process.** Too much `writeBuffer` *staging* in flight pressures the GPU process, whose crash is another failure mode. Hence: small blocks and waiting for the queue (`onSubmittedWorkDone`) at intervals.
+- **Explicit `destroy()` and reuse are mandatory**, because the collector does not see the GPU.
+- **A custom *staging* made with a mappable `GPUBuffer` counts against the tab**, because it goes through `createBuffer`.
 
-## 3. Streaming em lotes: o que passa e o que não passa do limite
+## 3. Batched streaming: what gets past the limit and what does not
 
-São duas coisas diferentes:
+They are two different things:
 
-| | Streaming na carga (relatório 2, `K-03`) | Streaming a cada passada (fora do núcleo, `C-07`) |
+| | Streaming at load (report 2, `K-03`) | Streaming on every pass (out of core, `C-07`) |
 |---|---|---|
-| O que fica residente | o modelo inteiro | 2 ou 3 fatias, o *staging* e as ativações |
-| O que resolve | o pico de ~3 a 4× os pesos na carga e o limite por *binding* | o teto da aba |
-| Teto do tamanho do modelo | o orçamento da aba | a quota do disco (41,2 GB na origem do iPhone **[MEDIDO]**) |
-| Custo | nenhum depois da carga | reler os pesos a cada passada: bytes ÷ vazão de ponta a ponta |
+| What stays resident | the whole model | 2 or 3 slices, the *staging* and the activations |
+| What it solves | the peak of ~3 to 4× the weights at load and the per-*binding* limit | the tab cap |
+| Model size cap | the tab's budget | the disk quota (41.2 GB on the iPhone origin **[MEASURED]**) |
+| Cost | none after loading | re-reading the weights on every pass: bytes ÷ end-to-end throughput |
 
-**Bytes por passada [HIPÓTESE: parâmetros × bytes por peso, sem ativações nem embeddings fora da GPU]:**
+**Bytes per pass [HYPOTHESIS: parameters × bytes per weight, without activations or embeddings outside the GPU]:**
 
-| Parâmetros | f32 | f16 | int8 | int4 |
+| Parameters | f32 | f16 | int8 | int4 |
 |---:|---:|---:|---:|---:|
-| 150M | ~0,6 GB | ~0,3 GB | ~0,15 GB | ~0,08 GB |
-| 400M | ~1,6 GB | ~0,8 GB | ~0,4 GB | ~0,2 GB |
-| 1B | ~4 GB | ~2 GB | ~1 GB | ~0,5 GB |
+| 150M | ~0.6 GB | ~0.3 GB | ~0.15 GB | ~0.08 GB |
+| 400M | ~1.6 GB | ~0.8 GB | ~0.4 GB | ~0.2 GB |
+| 1B | ~4 GB | ~2 GB | ~1 GB | ~0.5 GB |
 
-O que cabe residente sai da faixa medida na `C-01`. O que não cabe só roda fora do núcleo, e a latência é a soma dos bytes transmitidos dividida pela vazão de ponta a ponta. Cada 1 GB/s de vazão significa ~1 s por GB transmitido a cada passada. A vazão real é a incógnita: nenhuma medição de leitura do OPFS nem de envio à GPU sobreviveu à verificação.
+What fits resident comes from the band measured in `C-01`. What does not fit only runs out of core, and latency is the sum of the transmitted bytes divided by the end-to-end throughput. Every 1 GB/s of throughput means ~1 s per GB transmitted on every pass. The real throughput is the unknown: no measurement of OPFS reading or GPU upload survived verification.
 
-**Requisitos de desenho para a `C-07`.** Seguem das regras de contabilidade acima **[REPORTADO]** ou são inferência **[HIPÓTESE]**:
+**Design requirements for `C-07`.** They follow from the accounting rules above **[REPORTED]** or are inference **[HYPOTHESIS]**:
 
-- **Recursos criados uma vez.** A janela residente e o *staging* nascem uma vez e são liberados com `destroy()`.
-- **Vários submits por passada [HIPÓTESE].** Num único submit, tudo o que os shaders leem já precisa estar na GPU; o envio de uma fatia acontece entre submits.
-- **Buffer duplo [HIPÓTESE].** Envia-se a fatia `k+1` enquanto a `k` calcula.
-- **Decisões em lote.** Uma leitura dos pesos atende a todas as decisões da fila, o que amortiza o custo.
-- **Envio contido.** Blocos pequenos de `writeBuffer`, com espera pela fila, para não matar o processo de GPU.
-- **Só a pedido.** O modo só entra com `preference: "capability"`; com `"speed"`, acima da faixa, `availability()` responde `"unavailable"`.
+- **Resources created once.** The resident window and the *staging* are created once and released with `destroy()`.
+- **Several submits per pass [HYPOTHESIS].** In a single submit, everything the shaders read must already be on the GPU; sending a slice happens between submits.
+- **Double buffer [HYPOTHESIS].** Slice `k+1` is sent while `k` computes.
+- **Batched decisions.** One read of the weights serves all decisions in the queue, which amortizes the cost.
+- **Contained sending.** Small `writeBuffer` blocks, with waiting for the queue, so as not to kill the GPU process.
+- **On request only.** The mode only enters with `preference: "capability"`; with `"speed"`, above the band, `availability()` answers `"unavailable"`.
 
-Os trabalhos de referência de execução fora do núcleo — “LLM in a flash” ([arXiv 2312.11514](https://arxiv.org/abs/2312.11514)), o MediaPipe com modelos de 7B no navegador ([Google Research](https://research.google/blog/unlocking-7b-language-models-in-your-browser-a-deep-dive-with-google-ai-edges-mediapipe/)), os modelos grandes no ONNX Runtime Web ([tutorial](https://onnxruntime.ai/docs/tutorials/web/large-models.html)) e o [wllama](https://cdn.jsdelivr.net/npm/@wllama/wllama@3.8.1/README.md) — foram lidos. Mas nenhuma afirmação deles chegou à verificação, e por isso nenhum número deles entra aqui.
+The reference works on out-of-core execution — "LLM in a flash" ([arXiv 2312.11514](https://arxiv.org/abs/2312.11514)), MediaPipe with 7B models in the browser ([Google Research](https://research.google/blog/unlocking-7b-language-models-in-your-browser-a-deep-dive-with-google-ai-edges-mediapipe/)), large models in ONNX Runtime Web ([tutorial](https://onnxruntime.ai/docs/tutorials/web/large-models.html)) and [wllama](https://cdn.jsdelivr.net/npm/@wllama/wllama@3.8.1/README.md) — were read. But none of their claims reached verification, and so none of their numbers enters here.
 
-## 4. O relatório 2, técnica por técnica
+## 4. Report 2, technique by technique
 
-| Técnica do relatório 2 | O que resolve de fato | No iPhone do laboratório | Veredito | No roadmap |
+| Technique from report 2 | What it actually solves | On the lab iPhone | Verdict | In the roadmap |
 |---|---|---|---|---|
-| Streaming do OPFS para *slabs*, com *staging* reutilizável de 8 MiB | o pico da carga, sem o arquivo inteiro no JS; não o residente | o *staging* do `writeBuffer` vai para o processo de GPU, que tem orçamento próprio | **aproveitar**, com blocos de até 4 MiB e espera pela fila | `K-03` |
-| 2 ou 3 *slabs* com offsets dinâmicos alinhados a 256 B | o limite por *binding* (128 MiB no padrão; 26% dos Android) | binding de 1 GiB **[MEDIDO]**; todo buffer vivo conta na aba | **aproveitar** para o Android | `C-03` |
-| Arena estática, ativações em *ping-pong*, nada alocado por decisão | crescimento e vazamento | o coletor do Safari 26.6 não vê a GPU: `destroy()` explícito | **aproveitar** | `K-04` |
-| Memória linear do Wasm abaixo de 16 MiB | a RAM cobrada | a reserva continua de 4 GiB + 8 MiB, e o teto de 3 por processo também | **não resolve**; não usar Wasm resolve | `K-03`, `K-04`, `DA-01` |
-| Motor em Rust → wasm32 + wgpu no navegador | — | cada instância ocupa uma vaga Wasm; o compilador OMG do Safari 26 faz picos | **não aproveitar**; a [ADR 0004](../docs/adr/0004-dp-01-fork-do-motor-leve.md) já escolheu JS | — |
-| Quantização Q8_0/Q4_K com `dot4I8Packed` | o residente e os bytes transmitidos, na proporção dos bits | `packed_4x8_integer_dot_product` exposto **[MEDIDO]** | **aproveitar**, com orçamento de paridade | `A-07`, `C-02` |
-| `enable f16` | metade da memória de ativações | `shader-f16` exposto **[MEDIDO]**; f16 puro errou 1,5e-3 a 1,7e-3 no `@johnhenry` **[MEDIDO]** | aproveitar com acumulação em f32 | `K-02`, `A-07` |
-| `enable subgroups` (`subgroupAdd`, `subgroupMax`) | reduções mais rápidas | **não exposto** **[MEDIDO]** | só como caminho opcional; o padrão é reduzir em memória de *workgroup* | `K-02`, `C-03` |
-| Todas as camadas num único *compute pass* e num único submit | menos sincronização | — | aproveitar quando o modelo couber inteiro; fora do núcleo, vários submits **[HIPÓTESE]** | `K-04`, `C-07` |
-| Leitura de volta de 64 bytes | cópias e latência | — | **aproveitar**: o upstream lê `[B, L, H]` inteiro | `K-04` |
-| *FlashAttention* bloco-diagonal com pulo de blocos | atenção e máscara | — | só para modelos treinados com opções independentes, como o Von ([E-06](ERRATA.md)); a máscara calculada no kernel vale para todos | `C-03` |
-| Perfil nativo: buffers mapeáveis, *push constants*, *bindless*, matrizes cooperativas | é onde o relatório 2 fica “sem limites do navegador” | não existe no navegador | fora do navegador; SDKs nativos são a `X-04` | `X-04` |
-| Teto de ~2 GiB por `ArrayBuffer` no Chrome | — | — | não verificado | — |
+| OPFS streaming into *slabs*, with reusable 8 MiB *staging* | the load peak, without the whole file in JS; not the resident part | the `writeBuffer` *staging* goes to the GPU process, which has its own budget | **use it**, with blocks of up to 4 MiB and waiting for the queue | `K-03` |
+| 2 or 3 *slabs* with dynamic offsets aligned to 256 B | the per-*binding* limit (128 MiB in the standard; 26% of Android) | binding of 1 GiB **[MEASURED]**; every live buffer counts against the tab | **use it** for Android | `C-03` |
+| Static arena, *ping-pong* activations, nothing allocated per decision | growth and leaks | the Safari 26.6 collector does not see the GPU: explicit `destroy()` | **use it** | `K-04` |
+| Wasm linear memory below 16 MiB | the RAM charged | the reservation remains 4 GiB + 8 MiB, and the cap of 3 per process too | **does not solve it**; not using Wasm does | `K-03`, `K-04`, `DA-01` |
+| Engine in Rust → wasm32 + wgpu in the browser | — | each instance occupies a Wasm slot; the Safari 26 OMG compiler spikes | **do not use it**; [ADR 0004](../docs/adr/0004-dp-01-fork-do-motor-leve.md) already chose JS | — |
+| Q8_0/Q4_K quantization with `dot4I8Packed` | the resident part and the transmitted bytes, in proportion to the bits | `packed_4x8_integer_dot_product` exposed **[MEASURED]** | **use it**, with a parity budget | `A-07`, `C-02` |
+| `enable f16` | half the activation memory | `shader-f16` exposed **[MEASURED]**; pure f16 missed by 1.5e-3 to 1.7e-3 in `@johnhenry` **[MEASURED]** | use with accumulation in f32 | `K-02`, `A-07` |
+| `enable subgroups` (`subgroupAdd`, `subgroupMax`) | faster reductions | **not exposed** **[MEASURED]** | only as an optional path; the default is to reduce in *workgroup* memory | `K-02`, `C-03` |
+| All layers in a single *compute pass* and a single submit | less synchronization | — | use when the model fits entirely; out of core, several submits **[HYPOTHESIS]** | `K-04`, `C-07` |
+| 64-byte read-back | copies and latency | — | **use it**: upstream reads the whole `[B, L, H]` | `K-04` |
+| *FlashAttention* block-diagonal with block skipping | attention and mask | — | only for models trained with independent options, like Von ([E-06](ERRATA.md)); the mask computed in the kernel is valid for all | `C-03` |
+| Native profile: mappable buffers, *push constants*, *bindless*, cooperative matrices | it is where report 2 becomes "without browser limits" | it does not exist in the browser | outside the browser; native SDKs are `X-04` | `X-04` |
+| Cap of ~2 GiB per `ArrayBuffer` in Chrome | — | — | not verified | — |
 
-## 5. O que ficou sem verificação
+## 5. What remained without verification
 
-Não é o mesmo que falso. Fica **[REPORTADO]** ou **[HIPÓTESE]** e não sustenta critério de aceite:
+It is not the same as false. It stays **[REPORTED]** or **[HYPOTHESIS]** and does not support acceptance criteria:
 
-- Chrome Android e navegadores de desktop: como contam buffers WebGPU e *staging* na aba;
-- a vazão do OPFS (`FileSystemSyncAccessHandle`) e do envio à GPU (`writeBuffer`, `mapAsync`, `copyBufferToBuffer`);
-- o que AirLLM, FlexGen, “LLM in a flash”, PowerInfer-2, ZeRO-Inference, o `mmap` do llama.cpp, WebLLM, wllama e Transformers.js medem;
-- o suporte a `shader-f16`, `subgroups` e `packed_4x8_integer_dot_product` além do nosso iPhone;
-- o custo em acurácia da quantização int8 e int4 em encoders da família ModernBERT;
-- a tabela de embeddings fora da GPU, a memória de ativações e a máscara no kernel;
-- se o cache de páginas do OPFS conta na aba;
-- como detectar que o limite está perto.
+- Chrome Android and desktop browsers: how they account for WebGPU buffers and *staging* against the tab;
+- the throughput of OPFS (`FileSystemSyncAccessHandle`) and of the upload to the GPU (`writeBuffer`, `mapAsync`, `copyBufferToBuffer`);
+- what AirLLM, FlexGen, "LLM in a flash", PowerInfer-2, ZeRO-Inference, llama.cpp's `mmap`, WebLLM, wllama and Transformers.js measure;
+- support for `shader-f16`, `subgroups` and `packed_4x8_integer_dot_product` beyond our iPhone;
+- the accuracy cost of int8 and int4 quantization in encoders of the ModernBERT family;
+- the table of embeddings outside the GPU, the activation memory and the mask in the kernel;
+- whether the OPFS page cache counts against the tab;
+- how to detect that the limit is near.
 
-Quase todo o código citado é do `main` do WebKit em novembro de 2026; o Safari 26.6.3 vem da linha `safari-7624`. O teto de 3 memórias rápidas e a atribuição das `GPUBuffer` foram conferidos nos ramos de release. Ficaram só no `main` e provavelmente fora do 26.6.3:
+Almost all the code cited is from WebKit's `main` in November 2026; Safari 26.6.3 comes from the `safari-7624` line. The cap of 3 fast memories and the attribution of `GPUBuffer`s were checked in the release branches. The following stayed only in `main` and probably outside 26.6.3:
 
-- 323447@main: a coleta passa a ver a GPU;
-- 325251@main: retenção de memória Wasm em AudioWorklet;
-- 325766@main: vazamento de `TextureView` no processo de GPU.
+- 323447@main: collection starts to see the GPU;
+- 325251@main: Wasm memory retention in AudioWorklet;
+- 325766@main: `TextureView` leak in the GPU process.
 
-## 6. Afirmações refutadas na verificação
+## 6. Claims refuted in verification
 
-Ficaram fora da síntese:
+They stayed out of the synthesis:
 
-- que bater no teto de memórias rápidas não lança erro por si só, porque a memória cairia para o modo com checagem de limites (0-3);
-- que o pico de compilação cresce cerca de 1 GiB por instância do módulo (0-3);
-- que a instrumentação do Chrome exclui a memória do processo de GPU da conta da aba (0-3);
-- que o teto “suave” do iPhone varia com a pressão de memória do aparelho (0-3);
-- as métricas detalhadas da causa do vazamento do bug 303203 (0-3).
+- that hitting the fast-memory cap does not throw an error by itself, because the memory would fall back to the bounds-checking mode (0-3);
+- that the compilation spike grows by about 1 GiB per module instance (0-3);
+- that Chrome's instrumentation excludes the GPU process memory from the tab's account (0-3);
+- that the iPhone's "soft" cap varies with the device's memory pressure (0-3);
+- the detailed metrics of the cause of the leak in bug 303203 (0-3).
 
-## 7. Fontes primárias
+## 7. Primary sources
 
-- WebKit, código no `main` de 2026-11-23:
+- WebKit, code in `main` of 2026-11-23:
   - [BufferMemoryHandle.cpp](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/runtime/BufferMemoryHandle.cpp)
   - [WasmMemory.cpp](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/wasm/WasmMemory.cpp)
   - [OptionsList.h](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/runtime/OptionsList.h)
@@ -192,15 +192,15 @@ Ficaram fora da síntese:
   - [Device.mm](https://github.com/WebKit/WebKit/blob/main/Source/WebGPU/WebGPU/Device.mm)
   - [Queue.mm](https://github.com/WebKit/WebKit/blob/main/Source/WebGPU/WebGPU/Queue.mm)
   - [process-entitlements.sh](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/Scripts/process-entitlements.sh)
-- Commits do WebKit:
-  - [5247798c3d0e](https://github.com/WebKit/WebKit/commit/5247798c3d0e) (memórias rápidas no iOS, 2024-04-05)
-  - [d9844889d42d](https://github.com/WebKit/WebKit/commit/d9844889d42d79dc040865b5928b1da71fbdddf5) (atribuição de memória da GPU, 2024-03-19)
-  - [29155572a7c4](https://github.com/WebKit/WebKit/commit/29155572a7c4) (*staging* sem atribuição, 2025-03-18)
-  - [8184bca87862](https://github.com/WebKit/WebKit/commit/8184bca87862) (a coleta vê a GPU, 2026-10-12)
+- WebKit commits:
+  - [5247798c3d0e](https://github.com/WebKit/WebKit/commit/5247798c3d0e) (fast memories on iOS, 2024-04-05)
+  - [d9844889d42d](https://github.com/WebKit/WebKit/commit/d9844889d42d79dc040865b5928b1da71fbdddf5) (GPU memory attribution, 2024-03-19)
+  - [29155572a7c4](https://github.com/WebKit/WebKit/commit/29155572a7c4) (*staging* without attribution, 2025-03-18)
+  - [8184bca87862](https://github.com/WebKit/WebKit/commit/8184bca87862) (collection sees the GPU, 2026-10-12)
   - [306945@main](https://commits.webkit.org/306945@main)
   - [303984@main](https://commits.webkit.org/303984@main)
   - [277115@main](https://commits.webkit.org/277115@main)
-- Bugs do WebKit:
+- WebKit bugs:
   - [170773](https://bugs.webkit.org/show_bug.cgi?id=170773)
   - [222097](https://bugs.webkit.org/show_bug.cgi?id=222097)
   - [254219](https://bugs.webkit.org/show_bug.cgi?id=254219)
@@ -217,8 +217,8 @@ Ficaram fora da síntese:
   - [309251](https://bugs.webkit.org/show_bug.cgi?id=309251)
   - [319572](https://bugs.webkit.org/show_bug.cgi?id=319572)
   - [329399](https://bugs.webkit.org/show_bug.cgi?id=329399)
-- Outros:
-  - [Fórum de desenvolvedores da Apple, thread 823061](https://developer.apple.com/forums/thread/823061)
-  - Apple, BrowserEngineKit, “Attributing memory to a content extension”
+- Others:
+  - [Apple developer forums, thread 823061](https://developer.apple.com/forums/thread/823061)
+  - Apple, BrowserEngineKit, "Attributing memory to a content extension"
   - [onnxruntime #26827](https://github.com/microsoft/onnxruntime/issues/26827)
-  - [repro do bug 304810](https://frankhinek.github.io/webkit-wasm-compiler-memory-repro/)
+  - [repro of bug 304810](https://frankhinek.github.io/webkit-wasm-compiler-memory-repro/)

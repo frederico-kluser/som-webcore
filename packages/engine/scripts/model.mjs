@@ -30,11 +30,11 @@ export function measurementModel() {
     if (existsSync(config) && existsSync(weights)) {
       return { id: entry.id, dir, config: JSON.parse(readFileSync(config, 'utf8')), weights, manifest: null, synthetic: false };
     }
-    if (forced === entry.id) throw new Error(`${weights} is missing — Solução: python3 tools/fetch_model.py ${entry.id}`);
+    if (forced === entry.id) throw new Error(`${weights} is missing — Solution: python3 tools/fetch_model.py ${entry.id}`);
   } else if (forced !== 'laya-synthetic') {
     throw new Error(`unknown SOM_MODEL_ID ${forced} (laya-multilingual or laya-synthetic)`);
   }
   const model = synthetic();
-  if (model.reason) throw new Error(`${model.reason} — Solução: python3 tools/synthetic/generate.py`);
+  if (model.reason) throw new Error(`${model.reason} — Solution: python3 tools/synthetic/generate.py`);
   return { id: 'laya-synthetic', dir: model.dir, config: model.config, weights: model.weights, manifest: model.manifestJson, synthetic: true };
 }

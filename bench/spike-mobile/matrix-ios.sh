@@ -29,7 +29,7 @@ internal_free_gib() { df -g / | awk 'NR==2 {print $4}'; }
 for k in $REPS; do
   for config in "${CONFIGS[@]}"; do
     if [ "$(internal_free_gib)" -lt "${MIN_FREE_GIB:-51}" ]; then
-      echo "Erro: o disco interno do Mac tem $(internal_free_gib) GiB livres (mínimo ${MIN_FREE_GIB:-51}) — Solução: libere espaço (swap, simuladores) antes de continuar a matriz" >&2
+  echo "Error: the Mac's internal disk has $(internal_free_gib) GiB free (minimum ${MIN_FREE_GIB:-51}) — Fix: free space (swap, simulators) before continuing the matrix" >&2
       exit 1
     fi
     set -- $config

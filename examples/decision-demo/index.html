@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SOM WebCore — decisões no navegador</title>
-  <meta name="description" content="Demonstração da Decisions API: perguntas de sim ou não, de escolha e de nota sobre um texto, decididas no próprio aparelho, pela GPU.">
+  <title>SOM WebCore — decisions in the browser</title>
+  <meta name="description" content="A Decisions API demo: yes-or-no, choice and score questions about a text, decided on the device itself, by the GPU.">
   <link rel="stylesheet" href="./style.css">
   <script type="importmap">
   {
@@ -22,52 +22,52 @@
 </head>
 <body data-state="loading">
   <header>
-    <h1>Decisões no navegador</h1>
-    <p class="lede">Escreva um texto e as perguntas sobre ele. A resposta é calculada <strong>neste aparelho</strong>, pela GPU, com a <a href="https://github.com/webmachinelearning/decisions-api">Decisions API</a> — sem servidor.</p>
-    <p id="status" class="status" role="status" aria-live="polite">Carregando…</p>
+    <h1>Decisions in the browser</h1>
+    <p class="lede">Write a text and the questions about it. The answer is computed <strong>on this device</strong>, by the GPU, with the <a href="https://github.com/webmachinelearning/decisions-api">Decisions API</a> — no server.</p>
+    <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
   </header>
 
   <main>
     <section aria-labelledby="h-input">
-      <h2 id="h-input">Texto</h2>
-      <label for="presets">Exemplo</label>
+      <h2 id="h-input">Text</h2>
+      <label for="presets">Example</label>
       <select id="presets"></select>
-      <textarea id="input" rows="4" spellcheck="false" aria-label="Texto a decidir"></textarea>
+      <textarea id="input" rows="4" spellcheck="false" aria-label="Text to decide"></textarea>
     </section>
 
     <section aria-labelledby="h-questions">
-      <h2 id="h-questions">Perguntas</h2>
+      <h2 id="h-questions">Questions</h2>
       <div id="questions"></div>
       <div class="row">
-        <button type="button" id="add-boolean" class="secondary">+ sim ou não</button>
-        <button type="button" id="add-choice" class="secondary">+ escolha</button>
-        <button type="button" id="add-score" class="secondary">+ nota de 1 a 5</button>
+        <button type="button" id="add-boolean" class="secondary">+ yes or no</button>
+        <button type="button" id="add-choice" class="secondary">+ choice</button>
+        <button type="button" id="add-score" class="secondary">+ score from 1 to 5</button>
       </div>
     </section>
 
     <section aria-labelledby="h-run" class="run">
-      <h2 id="h-run" class="visually-hidden">Decidir</h2>
-      <p class="muted">Modelo: <strong>Laya multilíngue</strong> — o modelo do backend <code>laya</code> do Chrome, em português, inglês e mais de 100 idiomas (≈ 644 MB; melhor com GPU dedicada).</p>
-      <button type="button" id="download" hidden>Baixar o modelo (≈ 644 MB) e decidir</button>
+      <h2 id="h-run" class="visually-hidden">Decide</h2>
+      <p class="muted">Model: <strong>multilingual Laya</strong> — the model behind Chrome's <code>laya</code> backend, in Portuguese, English and more than 100 languages (≈ 644 MB; best with a dedicated GPU).</p>
+      <button type="button" id="download" hidden>Download the model (≈ 644 MB) and decide</button>
       <progress id="progress" max="1" value="0" hidden></progress>
-      <button type="button" id="decide" disabled>Decidir</button>
+      <button type="button" id="decide" disabled>Decide</button>
       <p id="timing" class="timing"></p>
     </section>
 
     <section aria-labelledby="h-results">
-      <h2 id="h-results">Respostas</h2>
-      <div id="results"><p class="muted">As respostas aparecem aqui.</p></div>
+      <h2 id="h-results">Answers</h2>
+      <div id="results"><p class="muted">The answers appear here.</p></div>
     </section>
   </main>
 
   <footer>
-    <h2>Privacidade</h2>
-    <p>O texto e as perguntas não saem deste aparelho: a decisão roda no navegador, na GPU (WebGPU). A única coisa baixada é o modelo, uma vez, deste mesmo site; ele fica guardado no navegador, e as decisões seguintes não fazem nenhuma requisição de rede — o que um teste automatizado do projeto confere.</p>
-    <h2>Modelo e licença</h2>
-    <p>Modelo <a href="https://huggingface.co/convaiinnovations/laya">Laya multilíngue</a>, de ConvAI Innovations, sob a <a href="https://huggingface.co/convaiinnovations/laya">licença Apache-2.0</a> — o único modelo do projeto (ADR 0014). Os pesos vêm da revisão fixada do Hugging Face e são conferidos por SHA-256, bloco a bloco (<a href="https://github.com/frederico-kluser/som-webcore/tree/main/models/manifests"><code>models/manifests</code></a>), antes de chegar à GPU. O modelo é multilíngue; os exemplos estão em português e em inglês.</p>
-    <h2>Requisitos</h2>
-    <p>Um navegador com WebGPU (Chrome ou Edge recentes no computador e no Android; Safari 26 no iPhone e no Mac). Sem WebGPU, a página diz que o modelo não está disponível neste aparelho.</p>
-    <p class="muted">Código: <a href="https://github.com/frederico-kluser/som-webcore">github.com/frederico-kluser/som-webcore</a> · Apache-2.0</p>
+    <h2>Privacy</h2>
+    <p>The text and the questions never leave this device: the decision runs in the browser, on the GPU (WebGPU). The only thing downloaded is the model, once, from this same site; it is kept in the browser, and later decisions make no network request at all — which the project's automated test verifies.</p>
+    <h2>Model and license</h2>
+    <p><a href="https://huggingface.co/convaiinnovations/laya">Multilingual Laya</a> model, by ConvAI Innovations, under the <a href="https://huggingface.co/convaiinnovations/laya">Apache-2.0 license</a> — the project's only model (ADR 0014). The weights come from Hugging Face's pinned revision and are verified by SHA-256, block by block (<a href="https://github.com/frederico-kluser/som-webcore/tree/main/models/manifests"><code>models/manifests</code></a>), before reaching the GPU. The model is multilingual; the examples are in English and in Portuguese.</p>
+    <h2>Requirements</h2>
+    <p>A browser with WebGPU (recent Chrome or Edge on desktop and Android; Safari 26 on iPhone and Mac). Without WebGPU, the page says the model is unavailable on this device.</p>
+    <p class="muted">Code: <a href="https://github.com/frederico-kluser/som-webcore">github.com/frederico-kluser/som-webcore</a> · Apache-2.0</p>
   </footer>
 </body>
 </html>

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Os vetores de conformidade do formato de pesos v1 (docs/spec/weights-format.md, seção 7).
+"""The conformance vectors of the weights format v1 (docs/spec/weights-format.md, section 7).
 
-Escreve em tests/fixtures/weights-format/ arquivos pequenos, válidos e inválidos, e o índice
-`vectors.json` com o que cada um deve dar: válido (os tensores e os bytes de dados) ou inválido, com a
-classe do erro (`format` ou `integrity`) e o motivo. Determinístico: o mesmo código escreve os mesmos
-bytes. Só a biblioteca padrão.
+Writes to tests/fixtures/weights-format/ small files, valid and invalid, and the index
+`vectors.json` with what each one must give: valid (the tensors and the data bytes) or invalid, with the
+error class (`format` or `integrity`) and the reason. Deterministic: the same code writes the same
+bytes. Standard library only.
 
     python3 tools/weights-format/vectors.py [--check]
 """
@@ -19,11 +19,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "fixtures" / "weights-format"
-BLOCK = 64  # blocos pequenos: os vetores têm de caber em poucos bytes
+BLOCK = 64  # small blocks: the vectors must fit in a few bytes
 
 
 def pattern(n: int, seed: int) -> bytes:
-    """Bytes determinísticos (um gerador congruente)."""
+    """Deterministic bytes (a linear congruential generator)."""
     out = bytearray(n)
     x = seed or 1
     for i in range(n):
@@ -33,8 +33,8 @@ def pattern(n: int, seed: int) -> bytes:
 
 
 def container(tensors: list[tuple[str, str, list[int], bytes]], metadata: dict | None = None, *, order=None, pad: int = 8) -> bytes:
-    """Um arquivo do formato: os tensores encostados, na ordem dada; o cabeçalho completado com espaços
-    até um múltiplo de `pad` (como os escritores do safetensors fazem)."""
+    """A file of the format: the tensors back to back, in the given order; the header padded with spaces
+    up to a multiple of `pad` (as the safetensors writers do)."""
     header: dict = {}
     if metadata is not None:
         header["__metadata__"] = metadata
@@ -61,7 +61,7 @@ def raw_header(header_json: bytes, data: bytes = b"") -> bytes:
 
 
 def vectors() -> list[dict]:
-    """Cada vetor: nome, bytes, manifesto opcional e o que deve dar."""
+    """Each vector: name, bytes, optional manifest and what it must give."""
     v: list[dict] = []
 
     def ok(name, data, *, man=None, why):
@@ -70,71 +70,71 @@ def vectors() -> list[dict]:
     def bad(name, data, error, why, *, man=None):
         v.append({"name": name, "data": data, "manifest": man, "valid": False, "error": error, "why": why})
 
-    # Válidos.
-    ok("valid-minimal", container([("w", "F32", [2, 2], pattern(16, 1))]), why="um tensor F32 [2, 2]")
+    # Valid.
+    ok("valid-minimal", container([("w", "F32", [2, 2], pattern(16, 1))]), why="an F32 [2, 2] tensor")
     ok("valid-all-dtypes", container([
         ("f32", "F32", [3], pattern(12, 2)), ("f16", "F16", [2, 2], pattern(8, 3)), ("bf16", "BF16", [2], pattern(4, 4)),
         ("i8", "I8", [4], pattern(4, 5)), ("u8", "U8", [4], pattern(4, 6)), ("i32", "I32", [1, 2], pattern(8, 7)),
-    ], {"note": "todos os tipos"}), why="os seis tipos, com metadados")
+    ], {"note": "all dtypes"}), why="the six dtypes, with metadata")
     ok("valid-scalar-and-empty", container([("scalar", "F32", [], pattern(4, 8)), ("empty", "F32", [0, 3], b""), ("after", "U8", [4], pattern(4, 9))]),
-       why="um escalar (shape []) e um tensor de zero bytes no meio")
+       why="a scalar (shape []) and a zero-byte tensor in the middle")
     ok("valid-q8", container([("m.weight", "I8", [2, 64], pattern(128, 10)), ("m.weight_scale", "F16", [2, 2], pattern(8, 11))], {"q8Block": "32"}),
-       why="uma matriz I8 com as escalas F16 e o q8Block nos metadados")
+       why="an I8 matrix with the F16 scales and q8Block in the metadata")
     ok("valid-off-grid", container([("bias", "F16", [1], pattern(2, 12)), ("next", "F32", [2], pattern(8, 13))]),
-       why="um tensor fora da grade de 4 bytes (F16 [1]) empurra o seguinte")
+       why="a tensor off the 4-byte grid (F16 [1]) pushes the next one")
     ok("valid-header-order", container([("a", "F32", [1], pattern(4, 14)), ("b", "F32", [1], pattern(4, 15)), ("c", "F32", [1], pattern(4, 16))],
                                        order=lambda e: list(reversed(e))),
-       why="o cabeçalho lista os tensores fora da ordem do arquivo")
+       why="the header lists the tensors out of file order")
     multi = container([("big", "U8", [200], pattern(200, 17))])
-    ok("valid-with-manifest", multi, man=manifest(multi), why="um arquivo com o manifesto, em blocos de 64 bytes")
-    ok("valid-no-padding", container([("w", "U8", [3], pattern(3, 18))], pad=1), why="o cabeçalho sem espaços de enchimento")
+    ok("valid-with-manifest", multi, man=manifest(multi), why="a file with the manifest, in 64-byte blocks")
+    ok("valid-no-padding", container([("w", "U8", [3], pattern(3, 18))], pad=1), why="the header with no padding")
     ok("valid-integral-numbers", raw_header(b'{"w":{"dtype":"F32","shape":[2.0],"data_offsets":[0,8e0]}}', pattern(8, 25)),
-       why="números de valor inteiro escritos com fração ou expoente (2.0, 8e0) valem como inteiros")
+       why="integer-valued numbers written with a fraction or exponent (2.0, 8e0) count as integers")
 
-    # Inválidos: formato.
+    # Invalid: format.
     good = container([("w", "F32", [2], pattern(8, 19))])
-    bad("invalid-short", b"\x01\x00\x00", "format", "menos de 8 bytes")
-    bad("invalid-header-beyond-file", struct.pack("<Q", 1000) + b"{}", "format", "o cabeçalho passa do fim do arquivo")
-    bad("invalid-header-too-large", struct.pack("<Q", (1 << 20) + 1) + b"{}", "format", "cabeçalho acima de 1 MiB")
-    bad("invalid-not-json", raw_header(b"{not json}"), "format", "o cabeçalho não é JSON")
-    bad("invalid-not-utf8", raw_header(b'{"\xff":{}}'), "format", "o cabeçalho não é UTF-8")
-    bad("invalid-array", raw_header(b"[1,2,3]"), "format", "o cabeçalho é uma lista")
+    bad("invalid-short", b"\x01\x00\x00", "format", "fewer than 8 bytes")
+    bad("invalid-header-beyond-file", struct.pack("<Q", 1000) + b"{}", "format", "the header goes past the end of the file")
+    bad("invalid-header-too-large", struct.pack("<Q", (1 << 20) + 1) + b"{}", "format", "header above 1 MiB")
+    bad("invalid-not-json", raw_header(b"{not json}"), "format", "the header is not JSON")
+    bad("invalid-not-utf8", raw_header(b'{"\xff":{}}'), "format", "the header is not UTF-8")
+    bad("invalid-array", raw_header(b"[1,2,3]"), "format", "the header is a list")
     bad("invalid-dtype", raw_header(json.dumps({"w": {"dtype": "F64", "shape": [1], "data_offsets": [0, 8]}}).encode(), pattern(8, 20)),
-        "format", "tipo F64, fora da lista")
+        "format", "F64 dtype, outside the list")
     bad("invalid-shape", raw_header(json.dumps({"w": {"dtype": "U8", "shape": [-1], "data_offsets": [0, 0]}}).encode()),
-        "format", "shape negativo")
+        "format", "negative shape")
     bad("invalid-offsets", raw_header(json.dumps({"w": {"dtype": "U8", "shape": [2], "data_offsets": [2, 0]}}).encode(), pattern(2, 21)),
-        "format", "data_offsets invertidos")
+        "format", "inverted data_offsets")
     bad("invalid-size", raw_header(json.dumps({"w": {"dtype": "F32", "shape": [2], "data_offsets": [0, 4]}}).encode(), pattern(4, 22)),
-        "format", "F32 [2] pede 8 bytes, os offsets dão 4")
+        "format", "F32 [2] asks for 8 bytes, the offsets give 4")
     bad("invalid-gap", raw_header(json.dumps({"a": {"dtype": "U8", "shape": [2], "data_offsets": [0, 2]}, "b": {"dtype": "U8", "shape": [2], "data_offsets": [4, 6]}}).encode(), pattern(6, 23)),
-        "format", "uma lacuna entre dois tensores")
+        "format", "a gap between two tensors")
     bad("invalid-overlap", raw_header(json.dumps({"a": {"dtype": "U8", "shape": [4], "data_offsets": [0, 4]}, "b": {"dtype": "U8", "shape": [4], "data_offsets": [2, 6]}}).encode(), pattern(6, 24)),
-        "format", "dois tensores sobrepostos")
-    bad("invalid-trailing", good + b"\x00", "format", "um byte depois do último tensor")
-    bad("invalid-truncated", good[:-1], "format", "o arquivo acaba antes do último tensor")
+        "format", "two overlapping tensors")
+    bad("invalid-trailing", good + b"\x00", "format", "a byte after the last tensor")
+    bad("invalid-truncated", good[:-1], "format", "the file ends before the last tensor")
     bad("invalid-metadata", raw_header(json.dumps({"__metadata__": {"q8Block": 32}, "w": {"dtype": "U8", "shape": [1], "data_offsets": [0, 1]}}).encode(), b"\x00"),
-        "format", "um valor de metadados que não é texto")
-    bad("invalid-nan", raw_header(b'{"w":{"dtype":"U8","shape":[NaN],"data_offsets":[0,1]}}', b"\x00"), "format", "NaN no cabeçalho (não é JSON)")
+        "format", "a metadata value that is not text")
+    bad("invalid-nan", raw_header(b'{"w":{"dtype":"U8","shape":[NaN],"data_offsets":[0,1]}}', b"\x00"), "format", "NaN in the header (not JSON)")
     bad("invalid-metadata-null", raw_header(b'{"__metadata__":null,"w":{"dtype":"U8","shape":[1],"data_offsets":[0,1]}}', b"\x00"),
-        "format", "__metadata__ nulo")
+        "format", "__metadata__ null")
     bad("invalid-dtype-inherited", raw_header(b'{"w":{"dtype":"constructor","shape":[1],"data_offsets":[0,1]}}', b"\x00"),
-        "format", "um tipo que é o nome de uma propriedade herdada de objeto")
+        "format", "a dtype that is the name of an object's inherited property")
     bad("invalid-duplicate-name", raw_header(b'{"w":{"dtype":"U8","shape":[2],"data_offsets":[0,2]},"w":{"dtype":"U8","shape":[2],"data_offsets":[2,4]}}', pattern(4, 26)),
-        "format", "o mesmo nome duas vezes, com offsets diferentes")
-    bad("invalid-fraction", raw_header(b'{"w":{"dtype":"U8","shape":[1.5],"data_offsets":[0,1]}}', b"\x00"), "format", "shape com fração")
-    bad("invalid-tensor-not-object", raw_header(b'{"w":null}'), "format", "a descrição de um tensor é null")
+        "format", "the same name twice, with different offsets")
+    bad("invalid-fraction", raw_header(b'{"w":{"dtype":"U8","shape":[1.5],"data_offsets":[0,1]}}', b"\x00"), "format", "shape with a fraction")
+    bad("invalid-tensor-not-object", raw_header(b'{"w":null}'), "format", "a tensor's description is null")
 
-    # Inválidos: integridade (o arquivo segue o formato; o manifesto diz outros bytes).
+    # Invalid: integrity (the file follows the format; the manifest says other bytes).
     m = manifest(multi)
     flipped = bytearray(multi)
     flipped[len(multi) - 5] ^= 0x01
-    bad("invalid-block-hash", bytes(flipped), "integrity", "um bit trocado no último bloco", man=m)
-    # 201 bytes ainda são 4 blocos de 64: o manifesto só difere no tamanho.
-    bad("invalid-manifest-size", multi, "integrity", "o manifesto diz um byte a mais", man=dict(m, size=len(multi) + 1))
-    bad("invalid-manifest-block-size", multi, "integrity", "um blockSize que não é múltiplo de 4", man=dict(m, blockSize=63, blocks=[hashlib.sha256(multi[i:i + 63]).hexdigest() for i in range(0, len(multi), 63)]))
-    bad("invalid-manifest-block-count", multi, "integrity", "um hash de bloco a menos no manifesto", man=dict(m, blocks=m["blocks"][:-1]))
-    bad("invalid-manifest-block-too-large", multi, "integrity", "um blockSize acima de 64 MiB (o leitor guardaria o bloco inteiro)",
+    bad("invalid-block-hash", bytes(flipped), "integrity", "a flipped bit in the last block", man=m)
+    # 201 bytes are still 4 blocks of 64: the manifest differs only in the size.
+    bad("invalid-manifest-size", multi, "integrity", "the manifest says one byte more", man=dict(m, size=len(multi) + 1))
+    bad("invalid-manifest-block-size", multi, "integrity", "a blockSize that is not a multiple of 4", man=dict(m, blockSize=63, blocks=[hashlib.sha256(multi[i:i + 63]).hexdigest() for i in range(0, len(multi), 63)]))
+    bad("invalid-manifest-block-count", multi, "integrity", "one block hash fewer in the manifest", man=dict(m, blocks=m["blocks"][:-1]))
+    bad("invalid-manifest-block-too-large", multi, "integrity", "a blockSize above 64 MiB (the reader would hold the whole block)",
         man=dict(m, blockSize=128 * 1024 * 1024, blocks=[hashlib.sha256(multi).hexdigest()]))
     return v
 
@@ -166,13 +166,13 @@ def write(check: bool) -> int:
         if not check:
             (OUT / "vectors.json").write_bytes(body)
     if check and changed:
-        print(f"Erro: vetores desatualizados: {', '.join(changed)} — Solução: python3 tools/weights-format/vectors.py")
+        print(f"Error: outdated vectors: {', '.join(changed)} — Fix: python3 tools/weights-format/vectors.py")
         return 1
-    print(f"OK: {len(index)} vetores em {OUT.relative_to(ROOT)}" + ("" if check else f" ({len(changed)} arquivo(s) escrito(s))"))
+    print(f"OK: {len(index)} vectors in {OUT.relative_to(ROOT)}" + ("" if check else f" ({len(changed)} file(s) written)"))
     return 0
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true", help="só confere que os vetores no disco são os deste código")
+    parser.add_argument("--check", action="store_true", help="only checks that the vectors on disk are the ones from this code")
     sys.exit(write(parser.parse_args().check))

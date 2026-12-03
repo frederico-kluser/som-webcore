@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>som-webcore · laboratório</title>
+  <title>som-webcore · lab</title>
   <link rel="icon" href="data:,">
   <style>
     :root { color-scheme: light dark; font: 17px/1.4 -apple-system, system-ui, sans-serif; }
@@ -22,13 +22,13 @@
   </style>
 </head>
 <body>
-  <h1>som-webcore · laboratório de aparelho</h1>
+  <h1>som-webcore · device lab</h1>
   <div id="session"></div>
-  <div id="status">carregando…</div>
-  <p id="aviso" hidden><b>Perfil memória:</b> as etapas enchem a memória até o Safari derrubar a aba, <b>de propósito</b> — é a medição. Antes de começar, feche o Safari no seletor de apps e abra-o de novo neste endereço. Use, se puder, um perfil do Safari só para o laboratório, nunca o do dia a dia, com o iPhone na tomada e sem outros apps pesados abertos. Quando a aba cair, o Safari recarrega a página e o laboratório continua sozinho; se aparecer “ocorreu um problema repetidamente”, toque em Recarregar. Os testes de armazenamento gravam até 1,5 GB por alguns minutos e apagam tudo no fim.</p>
-  <button id="start" hidden>Começar</button>
-  <button id="start2" class="secondary" hidden>Começar sem reabrir o Safari</button>
-  <p id="hint">Deixe a tela ligada e o Safari aberto nesta aba até aparecer “Pronto”: cada etapa abre a página de teste e volta sozinha para cá. Use Wi-Fi. Se o laboratório pedir, feche o Safari e abra-o de novo neste endereço. Se uma etapa ficar parada mais de 10 minutos, toque em voltar.</p>
+  <div id="status">loading…</div>
+  <p id="aviso" hidden><b>Memory profile:</b> the steps fill memory until Safari kills the tab, <b>on purpose</b> — that is the measurement. Before starting, close Safari in the app switcher and open it again at this address. Use, if you can, a Safari profile just for the lab, never your everyday one, with the iPhone plugged in and no other heavy apps open. When the tab dies, Safari reloads the page and the lab continues on its own; if “a problem occurred repeatedly” appears, tap Reload. The storage tests write up to 1.5 GB for a few minutes and erase everything at the end.</p>
+  <button id="start" hidden>Start</button>
+  <button id="start2" class="secondary" hidden>Start without reopening Safari</button>
+  <p id="hint">Keep the screen on and Safari open on this tab until “Ready” appears: each step opens the test page and comes back here on its own. Use Wi-Fi. If the lab asks, close Safari and open it again at this address. If a step stays stuck for more than 10 minutes, tap back.</p>
   <ol id="steps"></ol>
   <pre id="log"></pre>
   <script type="module" src="/lab/lab.js"></script>

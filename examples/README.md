@@ -1,24 +1,24 @@
-# Exemplos
+# Examples
 
-Todos usam só a Decisions API: o mesmo código roda sobre o `DecisionModel` nativo do Chrome. Onde o navegador não tem um, o [`@som-web/core`](../packages/core/) dá um, com os modelos do seu catálogo.
+All of them use only the Decisions API: the same code runs on Chrome's native `DecisionModel`. Where the browser does not have one, [`@som-web/core`](../packages/core/) provides one, with the models from its catalog.
 
-| Exemplo | O que mostra | Como construir |
+| Example | What it shows | How to build |
 |---|---|---|
-| [`vanilla/`](vanilla/) | o início rápido em JavaScript puro, construído pelo **Vite** e pelo **webpack** | `npm ci && npm run build:vite` (ou `build:webpack`) |
-| [`react/`](react/) | o mesmo em React, num componente de cliente do **Next** (exportação estática) | `npm ci && npm run build` (com `NEXT_TELEMETRY_DISABLED=1` para não mandar telemetria ao Next) |
-| [`decision-demo/`](decision-demo/) | o site de demonstração (GitHub Pages), com o polyfill e o catálogo do próprio site | `node decision-demo/build.mjs --out _site` |
-| [`playground/`](playground/) | a demo local e o **playground da Decisions API** (`R-05` a `R-07`): `npm run playground` sobe o servidor em localhost e na rede, com **QR code**, HTTPS com CA local e o modelo do cache local; na página, as animações do download, o editor de perguntas com as validações da API, o resultado com o diagnóstico e o export/import/link do esquema; é um workspace | `npm run playground` na raiz |
+| [`vanilla/`](vanilla/) | the quick start in plain JavaScript, built by **Vite** and by **webpack** | `npm ci && npm run build:vite` (or `build:webpack`) |
+| [`react/`](react/) | the same in React, in a **Next** client component (static export) | `npm ci && npm run build` (with `NEXT_TELEMETRY_DISABLED=1` so as not to send telemetry to Next) |
+| [`decision-demo/`](decision-demo/) | the demo site (GitHub Pages), with the polyfill and the site's own catalog | `node decision-demo/build.mjs --out _site` |
+| [`playground/`](playground/) | the local demo and the **Decisions API playground** (`R-05` to `R-07`): `npm run playground` starts the server on localhost and on the network, with a **QR code**, HTTPS with a local CA and the model from the local cache; on the page, the download animations, the question editor with the API validations, the result with the diagnostics and the schema export/import/link; it is a workspace | `npm run playground` at the root |
 
-**Antes do `npm ci` de um exemplo**, rode o `npm ci` na raiz do repositório: os exemplos usam o `@som-web/core` da pasta `packages/` (`file:`).
+**Before the `npm ci` of an example**, run `npm ci` at the repository root: the examples use `@som-web/core` from the `packages/` folder (`file:`).
 
-**Os bundlers e o worker.** A biblioteca cria o seu worker com o padrão literal `new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })`. O Vite, o webpack e o Next o reconhecem e constroem o worker como um pedaço próprio, com o motor e o tokenizador dentro. Sem bundler (um *import map* na página), a página manda ao worker as URLs dos módulos, porque o worker não vê o *import map* da página. Nenhuma configuração é preciso na aplicação.
+**The bundlers and the worker.** The library creates its worker with the literal pattern `new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })`. Vite, webpack and Next recognize it and build the worker as its own chunk, with the engine and the tokenizer inside. Without a bundler (an *import map* on the page), the page sends the worker the module URLs, because the worker does not see the page's *import map*. No configuration is needed in the application.
 
-**O teste** [`test-bundlers.mjs`](test-bundlers.mjs) constrói os três, abre cada um num Chromium com perfil próprio e confere três coisas:
-- uma decisão, depois do download pedido por um clique;
-- o motor no worker da biblioteca;
-- o JavaScript dentro do orçamento de [`bundle-budget.json`](bundle-budget.json).
+**The test** [`test-bundlers.mjs`](test-bundlers.mjs) builds all three, opens each one in a Chromium with its own profile and checks three things:
+- a decision, after the download requested by a click;
+- the engine in the library's worker;
+- the JavaScript within the budget of [`bundle-budget.json`](bundle-budget.json).
 
-Os pedidos do catálogo são respondidos com os modelos do cache local, e nada sai da máquina. A CI o roda no Chrome do runner, sobre o SwiftShader:
+The catalog requests are answered with the models from the local cache, and nothing leaves the machine. CI runs it on the runner's Chrome, over SwiftShader:
 
 ```bash
 node examples/test-bundlers.mjs --browser canary            # local

@@ -1,48 +1,48 @@
-# ADR 0003 — Portão GT: motor nosso em WebGPU
+# ADR 0003 — GT gate: our engine on WebGPU
 
-- **Data:** 2026-11-22
-- **Estado:** aceita
-- **Portão:** `GT` do [roadmap](../../ROADMAP.md#gt) — “o motor existente serve, ou há uma janela para um motor nosso?”
-- **Decidido por delegação do dono.**
+- **Date:** 2026-11-22
+- **Status:** accepted
+- **Gate:** `GT` from the [roadmap](../../ROADMAP.md#gt) — "does the existing engine suffice, or is there a window for an engine of our own?"
+- **Decided by delegation of the owner.**
 
-## Contexto
+## Context
 
-O marco T mediu o motor existente — o ONNX Runtime Web 1.31.1, com o Tokenizers.js — e o motor leve `@johnhenry`, no Chrome do emulador Android (arm64, no Mac mini), no Safari do simulador de iOS e no Chrome de desktop do macOS, sempre pela Decisions API idêntica à do Chrome. A evidência está no [relatório do marco T](../reports/teste-mobile.md): o veredito da `T-04` (seção 8) e a análise da janela da `T-10` (seção 7), com os dados brutos em `bench/results/`.
+Milestone T measured the existing engine — ONNX Runtime Web 1.31.1, with Tokenizers.js — and the lightweight engine `@johnhenry`, in the Chrome of the Android emulator (arm64, on the Mac mini), in the Safari of the iOS simulator and in the desktop Chrome of macOS, always through the Decisions API identical to Chrome's. The evidence is in the [milestone T report](../reports/teste-mobile.md): the `T-04` verdict (section 8) and the `T-10` window analysis (section 7), with the raw data in `bench/results/`.
 
-## Evidência
+## Evidence
 
-Tudo **[MEDIDO]**, modelo TS-Ettin-17M:
+Everything **[MEASURED]**, TS-Ettin-17M model:
 
-- **Veredito da `T-04`: o motor existente não é satisfatório.** No Chrome do Android ele acerta com o artefato certo (`q8emb32-f16`: máx. |Δp| 8,9e-3 e vencedora igual em 155/156; `fp32`: 1,6e-6) e aguenta 200 decisões seguidas sem falha, mas a configuração que acerta pesa 26,34 MB na primeira visita, acima dos 25 MB do portão, e as que cabem não acertam. A latência em celular não foi medida (`T-02` descartada, [ADR 0002](0002-dt-01-seguir-com-o-emulador.md)).
-- **Conclusão da `T-10`: há janela.** Duas limitações medidas do motor existente são resolvidas por um motor próprio:
-  1. o runtime do ONNX Runtime Web (2.483.259 B em brotli) é o que tira a `q8emb32-f16` do limite: sem ele, a primeira visita seria 23,86 MB; o runtime do motor leve `@johnhenry` tem 86.798 B;
-  2. no WebGPU (desktop, Metal), o provedor do ONNX Runtime erra mesmo com os pesos FP32 (máx. |Δp| 4,8e-2 contra o nativo com o mesmo arquivo) e trava com os quantizados publicados; o `@johnhenry` em WebGPU acerta com FP32 (1,9e-6).
-- **O que a janela não cobre:** nos ambientes móveis medidos não há WebGPU utilizável (emulador e simulador); ali, o ONNX Runtime em Wasm é o caminho que funciona.
+- **`T-04` verdict: the existing engine is not satisfactory.** In the Android Chrome it gets it right with the right artifact (`q8emb32-f16`: max. |Δp| 8.9e-3 and same winner in 155/156; `fp32`: 1.6e-6) and withstands 200 decisions in a row without failure, but the configuration that gets it right weighs 26.34 MB on the first visit, above the gate's 25 MB, and those that fit do not get it right. Phone latency was not measured (`T-02` discarded, [ADR 0002](0002-dt-01-seguir-com-o-emulador.md)).
+- **`T-10` conclusion: there is a window.** Two measured limitations of the existing engine are solved by an engine of our own:
+  1. the ONNX Runtime Web runtime (2,483,259 B in brotli) is what takes `q8emb32-f16` out of the limit: without it, the first visit would be 23.86 MB; the `@johnhenry` lightweight engine runtime is 86,798 B;
+  2. on WebGPU (desktop, Metal), the ONNX Runtime provider gets it wrong even with the FP32 weights (max. |Δp| 4.8e-2 against the native one with the same file) and hangs with the published quantized ones; `@johnhenry` on WebGPU gets it right with FP32 (1.9e-6).
+- **What the window does not cover:** in the measured mobile environments there is no usable WebGPU (emulator and simulator); there, ONNX Runtime in Wasm is the path that works.
 
-## Ramos
+## Branches
 
-| Ramo | O que será feito | Esforço **[ALVO, tamanhos do roadmap]** | Risco | O que se perde |
+| Branch | What will be done | Effort **[TARGET, roadmap sizes]** | Risk | What is lost |
 |---|---|---|---|---|
-| (a) motor existente, biblioteca fina | `L-01` e `L-02`: o `DecisionModel` sobre o ONNX Runtime Web, com Worker e cache | M + M | a configuração que acerta continua acima de 25 MB; o caminho WebGPU do ONNX Runtime erra e trava | o critério de 25 MB com paridade; WebGPU correto |
-| (b) motor nosso em WebGPU | bifurcação `DP-01`: fork do motor leve existente (`K-01`, `K-02`) ou motor do zero (`P-05` a `P-10`) | S + L (fork) ou a sequência `P-05`–`P-10` | manter um motor; sem WebGPU nos ambientes móveis medidos, o motor só WebGPU não roda neles | o atalho de usar um motor pronto |
-| (c) só evidência e contribuições | a trilha S; os marcos de produto passam a `descartada` | só a trilha S | — | o produto |
+| (a) existing engine, thin library | `L-01` and `L-02`: the `DecisionModel` over ONNX Runtime Web, with Worker and cache | M + M | the configuration that gets it right remains above 25 MB; the ONNX Runtime WebGPU path gets it wrong and hangs | the 25 MB criterion with parity; correct WebGPU |
+| (b) our engine on WebGPU | fork `DP-01`: fork of the existing lightweight engine (`K-01`, `K-02`) or engine from scratch (`P-05` to `P-10`) | S + L (fork) or the sequence `P-05`–`P-10` | maintaining an engine; without WebGPU in the measured mobile environments, a WebGPU-only engine does not run on them | the shortcut of using a ready-made engine |
+| (c) evidence and contributions only | track S; the product milestones become `discarded` | only track S | — | the product |
 
-**Recomendação:** (b). É o único ramo em que a limitação medida — runtime pesado e WebGPU incorreto — tem conserto, e a regra do dono o escolhe (abaixo). O ONNX Runtime em Wasm continua útil como referência de comparação na PoC e como caminho para aparelhos sem WebGPU.
+**Recommendation:** (b). It is the only branch in which the measured limitation — heavy runtime and incorrect WebGPU — has a fix, and the owner's rule chooses it (below). ONNX Runtime in Wasm remains useful as a comparison reference in the PoC and as a path for devices without WebGPU.
 
-## Critério aplicado
+## Criterion applied
 
-A regra do dono para o `GT`: “escolha o motor nosso só se a `T-10` apontar uma limitação MEDIDA que um motor nosso resolve. Sem isso, o ramo é o motor existente. Se nada funcionar no Android, o ramo é ‘só evidência’.” Alguma coisa funciona no Android (o ONNX Runtime em Wasm), então não é (c); a `T-10` aponta duas limitações medidas que um motor nosso resolve, então é (b). Os critérios escritos do `GT` dizem o mesmo: o ramo “motor existente” exige que o motor cumpra os critérios **e** que a análise não encontre janela — nenhuma das duas coisas aconteceu.
+The owner's rule for `GT`: "choose our engine only if `T-10` points to a MEASURED limitation that an engine of ours solves. Without that, the branch is the existing engine. If nothing works on Android, the branch is 'evidence only'." Something works on Android (ONNX Runtime in Wasm), so it is not (c); `T-10` points to two measured limitations that an engine of ours solves, so it is (b). The written `GT` criteria say the same: the "existing engine" branch requires that the engine meet the criteria **and** that the analysis find no window — neither thing happened.
 
-## Decisão
+## Decision
 
-Ramo **(b), motor nosso em WebGPU**. O `GT` passa a `feito`; `L-01` e `L-02` (ramo do motor existente) passam a `descartada`; a próxima decisão é a bifurcação `DP-01` (fork ou do zero).
+Branch **(b), our engine on WebGPU**. `GT` becomes `done`; `L-01` and `L-02` (existing engine branch) become `discarded`; the next decision is fork `DP-01` (fork or from scratch).
 
-## Consequências
+## Consequences
 
-- A PoC (`M1`) mede o motor nosso contra o ONNX Runtime Web rodando o mesmo modelo, como o roadmap já prevê.
-- **O que fica sem cobertura:** aparelhos sem WebGPU. O motor nosso é WebGPU; o fallback para CPU está fora do escopo da PoC no roadmap. Em celular, o caminho comprovado hoje é o ONNX Runtime em Wasm — e ele não cumpre os 25 MB com paridade. O relatório da PoC deve dizer o que fazer com esses aparelhos.
-- O critério de latência continua **não medido**: só um aparelho real responde.
+- The PoC (`M1`) measures our engine against ONNX Runtime Web running the same model, as the roadmap already foresees.
+- **What is left uncovered:** devices without WebGPU. Our engine is WebGPU; the CPU fallback is outside the PoC's scope in the roadmap. On a phone, the path proven today is ONNX Runtime in Wasm — and it does not meet the 25 MB with parity. The PoC report must say what to do with those devices.
+- The latency criterion remains **not measured**: only a real device provides an answer.
 
-## Como reverter
+## How to revert
 
-Se a PoC (`P-14`, portão `G1`) mostrar que o motor nosso não supera o ONNX Runtime Web, o próprio roadmap já prevê o pivô para um motor de terceiros (risco 1 da seção de riscos). Uma nova ADR substitui esta se dados de aparelho real (uma `T-02` reaberta) mudarem o veredito.
+If the PoC (`P-14`, gate `G1`) shows that our engine does not beat ONNX Runtime Web, the roadmap itself already foresees the pivot to a third-party engine (risk 1 of the risks section). A new ADR supersedes this one if data from a real device (a reopened `T-02`) change the verdict.

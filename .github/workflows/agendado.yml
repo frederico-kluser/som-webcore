@@ -1,96 +1,96 @@
 # =============================================================================
-# Agendado — os pesos do Laya e o fuzzing (R-10)
+# Scheduled — the Laya weights and the fuzzing (R-10)
 #
-# A CI de cada PR (ci.yml) não baixa os 644 MB do Laya multilíngue: o job `webgpu`
-# roda o Laya sintético de teste (R-01). O que fica de fora roda aqui, uma vez por
-# semana e por disparo manual:
+# The CI of every PR (ci.yml) does not download the 644 MB of the multilingual Laya:
+# the `webgpu` job runs the synthetic test Laya (R-01). What is left out runs here, once a
+# week and by manual dispatch:
 #
-#   pesos     os três testes do motor com o checkpoint publicado — laya.webgpu.js,
-#             stream.webgpu.js e residency.webgpu.js — com SOM_REQUIRE_WEBGPU=1 no
-#             adaptador WebGPU por software (lavapipe). O limite SOM_PARITY_MAX_TOKENS=64
-#             é o do adaptador lento: a paridade roda 155 das 338 requisições do
-#             corpus, com os dois idiomas do gabarito e os três tipos de pergunta, e
-#             as três famílias de teste continuam inteiras. Os pesos vêm do cache do
-#             Actions (~/.cache/som-webcore/models), com a chave no hash de
-#             models/catalog.json e tools/fetch_model.py; só a revisão fixada é
-#             baixada e cada arquivo é conferido pelo SHA-256 do catálogo. Um teste
-#             pulado é erro: o passo exige os três testes no TAP, todos passando.
-#   fuzzing   o leitor do formato de pesos v1 (packages/engine/scripts/fuzz-weights.mjs)
-#             por tempo fixo (10 min) e semente fixa (20261201); os achados, se houver,
-#             viram artefato do run junto do resumo.
-#   alerta    se `pesos` ou `fuzzing` falharem, abre uma issue com o resumo e o link do
-#             run; se já houver uma issue aberta com o mesmo título, comenta nela em vez
-#             de duplicar. O token com `issues: write` só existe neste job.
+#   pesos     the engine's three tests with the published checkpoint — laya.webgpu.js,
+#             stream.webgpu.js and residency.webgpu.js — with SOM_REQUIRE_WEBGPU=1 on the
+#             software WebGPU adapter (lavapipe). The SOM_PARITY_MAX_TOKENS=64 limit is the
+#             slow adapter's: parity runs 155 of the corpus's 338 requests, with both
+#             ground-truth languages and the three question types, and the three test
+#             families stay whole. The weights come from the Actions cache
+#             (~/.cache/som-webcore/models), with the key on the hash of
+#             models/catalog.json and tools/fetch_model.py; only the pinned revision is
+#             downloaded and each file is checked against the catalog's SHA-256. A skipped
+#             test is an error: the step requires the three tests in the TAP, all passing.
+#   fuzzing   the weights format v1 reader (packages/engine/scripts/fuzz-weights.mjs)
+#             for a fixed time (10 min) and a fixed seed (20261201); the findings, if any,
+#             become an artifact of the run next to the summary.
+#   alerta    if `pesos` or `fuzzing` fail, opens an issue with the summary and the link to
+#             the run; if there is already an open issue with the same title, comments on it
+#             instead of duplicating. The token with `issues: write` exists only in this job.
 #
-# Depois do merge, para disparar à mão:
+# After the merge, to trigger by hand:
 #   gh workflow run agendado.yml
-#   gh workflow run agendado.yml -f simular_falha=true   # confere o alerta; feche a issue
+#   gh workflow run agendado.yml -f simular_falha=true   # checks the alert; close the issue
 #
-# Os mesmos três testes, à mão e com o cache de modelos: npm run test:laya-real
+# The same three tests, by hand and with the model cache: npm run test:laya-real
 #
-# Actions fixadas por SHA. Se atualizar uma action, troque o SHA e o comentário
+# Actions pinned by SHA. If you update an action, change the SHA and the comment
 # (bash C:/Users/kluse/.dsh/skills/opensource-project/scripts/oss-pin-actions.sh).
 # =============================================================================
 
-name: Agendado (R-10)
+name: Scheduled (R-10)
 
 on:
   schedule:
-    # Semanal, segunda-feira às 06:15 UTC (depois do OpenSSF Scorecard, 05:30 UTC).
+    # Weekly, Monday at 06:15 UTC (after the OpenSSF Scorecard, 05:30 UTC).
     - cron: "15 6 * * 1"
   workflow_dispatch:
     inputs:
       simular_falha:
-        description: "Falha de propósito, uma vez, para conferir o alerta por issue"
+        description: "Failure on purpose, once, to check the issue alert"
         type: boolean
         default: false
 
-# Privilégio mínimo global; a escrita em issues vive só no job `alerta`.
+# Global least privilege; writing to issues lives only in the `alerta` job.
 permissions:
   contents: read
 
-# Um run por vez; o agendado não cancela o que já está rodando.
+# One run at a time; the scheduled run does not cancel what is already running.
 concurrency:
   group: agendado
   cancel-in-progress: false
 
 jobs:
   pesos:
-    name: pesos do Laya (WebGPU por software)
+    name: Laya weights (WebGPU on software)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      # Sem adaptador WebGPU e sem o modelo, falha em vez de pular.
+      # Without a WebGPU adapter and without the model, it fails instead of skipping.
       SOM_REQUIRE_WEBGPU: "1"
       SOM_REQUIRE_MODEL: "1"
-      # Adaptador por software: as requisições curtas do corpus (ver o cabeçalho).
+      # Software adapter: the corpus's short requests (see the header).
       SOM_PARITY_MAX_TOKENS: "64"
     steps:
-      - name: Falha simulada (só no workflow_dispatch)
+      - name: Simulated failure (workflow_dispatch only)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.simular_falha == true }}
         run: |
-          echo "Erro: falha simulada, de propósito (R-10) — Solução: é o teste do alerta por issue; feche a issue que ele abrir"
+          echo "Error: simulated failure, on purpose (R-10) — Solution: this is the issue-alert test; close the issue it opens"
           exit 1
 
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Node (versão do .nvmrc)
+      - name: Node (version from .nvmrc)
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
 
-      # Chave pelo hash do catálogo e do leitor: revisão nova, cache novo. Um cache
-      # restaurado é conferido de novo pelo fetch_model.py (tamanho e SHA-256 de cada
-      # arquivo) antes de qualquer teste.
-      - name: Cache dos pesos do Laya
+      # Key on the hash of the catalog and the reader: new revision, new cache. A restored
+      # cache is checked again by fetch_model.py (size and SHA-256 of each file)
+      # before any test.
+      - name: Laya weights cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/som-webcore/models
           key: pesos-laya-${{ runner.os }}-${{ hashFiles('models/catalog.json', 'tools/fetch_model.py') }}
 
-      - name: Vulkan na CPU (lavapipe)
+      - name: Vulkan on the CPU (lavapipe)
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends mesa-vulkan-drivers libvulkan1
@@ -98,13 +98,13 @@ jobs:
       - name: Install (lockfile)
         run: npm ci
 
-      - name: Pesos do Laya (só a revisão fixada)
+      - name: Laya weights (pinned revision only)
         run: python3 tools/fetch_model.py laya-multilingual
 
-      # O mesmo conferidor do fetch_model.py, com a evidência à vista: o tamanho e o
-      # SHA-256 de cada arquivo do catálogo, no cache, contra o que models/catalog.json
-      # fixa. Sem isso o teste poderia rodar com um arquivo adulterado no cache.
-      - name: SHA-256 de cada arquivo do catálogo
+      # The same checker as fetch_model.py, with the evidence in sight: the size and the
+      # SHA-256 of each catalog file, in the cache, against what models/catalog.json
+      # pins. Without this the test could run with a tampered file in the cache.
+      - name: SHA-256 of each catalog file
         run: |
           python3 - <<'PY'
           import json
@@ -122,17 +122,17 @@ jobs:
                   path = folder / name
                   size, digest = path.stat().st_size, sha256(path)
                   ok = size == pin["size"] and digest == pin["sha256"]
-                  print(f"{'ok ' if ok else 'DIFERENTE'} {name} {size} B sha256={digest}")
+                  print(f"{'ok ' if ok else 'DIFFERENT'} {name} {size} B sha256={digest}")
                   failures += 0 if ok else 1
           if failures:
-              print(f"Erro: {failures} arquivo(s) fora do catálogo — Solução: refaça o cache com python3 tools/fetch_model.py laya-multilingual", file=sys.stderr)
+              print(f"Error: {failures} file(s) outside the catalog — Solution: rebuild the cache with python3 tools/fetch_model.py laya-multilingual", file=sys.stderr)
               sys.exit(1)
-          print(f"OK: {len(catalog['models'])} modelo(s), todos os arquivos com o SHA-256 do catálogo")
+          print(f"OK: {len(catalog['models'])} model(s), every file with the catalog's SHA-256")
           PY
 
-      # As três famílias com o modelo real: o padrão TAP e a conferência logo abaixo
-      # impedem um verde falso por skip silencioso (modelo fora do cache, sem adaptador).
-      - name: Os três testes com os pesos reais
+      # The three families with the real model: the TAP standard and the check right below
+      # prevent a false green from a silent skip (model outside the cache, no adapter).
+      - name: The three tests with the real weights
         run: |
           set -o pipefail
           tap="$RUNNER_TEMP/laya-real.tap"
@@ -141,18 +141,18 @@ jobs:
             packages/engine/test/laya.webgpu.js \
             packages/engine/test/stream.webgpu.js \
             packages/engine/test/residency.webgpu.js | tee "$tap"
-          # A contagem é o contrato com estes três arquivos: uma família nova de teste
-          # com o modelo real atualiza esta conferência junto (e o nome do filtro acima).
+          # The count is the contract with these three files: a new test family with the
+          # real model updates this check along with it (and the filter name above).
           if ! grep -Eq '^# tests 3$' "$tap" || ! grep -Eq '^# pass 3$' "$tap" || ! grep -Eq '^# fail 0$' "$tap"; then
-            echo "Erro: os três testes não rodaram e passaram — Solução: veja o TAP acima (modelo fora do cache? adaptador WebGPU?)"
+            echo "Error: the three tests did not run and pass — Solution: see the TAP above (model outside the cache? WebGPU adapter?)"
             exit 1
           fi
           if grep -q '# SKIP' "$tap"; then
-            echo "Erro: um teste foi pulado — Solução: o peso do Laya não está no cache ou falta o adaptador WebGPU"
+            echo "Error: a test was skipped — Solution: the Laya weights are not in the cache or the WebGPU adapter is missing"
             exit 1
           fi
 
-      - name: TAP do run (artefato)
+      - name: TAP of the run (artifact)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -161,16 +161,16 @@ jobs:
           if-no-files-found: ignore
 
   fuzzing:
-    name: fuzzing do leitor de pesos
+    name: weights reader fuzzing
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # A falha simulada serve ao alerta, não ao fuzzing: pule os 10 minutos.
+    # The simulated failure serves the alert, not the fuzzing: skip the 10 minutes.
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.simular_falha != true }}
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Node (versão do .nvmrc)
+      - name: Node (version from .nvmrc)
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
@@ -179,9 +179,9 @@ jobs:
       - name: Install (lockfile)
         run: npm ci
 
-      # Tempo e semente fixos: o run é reproduzível. Achado = saída diferente de 0,
-      # salvo em $RUNNER_TEMP/fuzz-findings e publicado no artefato do run.
-      - name: Fuzzing (10 min, semente 20261201)
+      # Fixed time and seed: the run is reproducible. Finding = exit other than 0,
+      # saved in $RUNNER_TEMP/fuzz-findings and published in the run's artifact.
+      - name: Fuzzing (10 min, seed 20261201)
         run: |
           node packages/engine/scripts/fuzz-weights.mjs \
             --minutes 10 \
@@ -189,19 +189,19 @@ jobs:
             --out "$RUNNER_TEMP/fuzz-findings" \
             --result r10-fuzzing
 
-      - name: Resumo do fuzzing
+      - name: Fuzzing summary
         if: always()
         run: |
           if [ -f bench/results/r10-fuzzing.json ]; then
             {
-              echo "## Fuzzing do leitor de pesos"
+              echo "## Fuzzing of the weights reader"
               echo '```json'
               cat bench/results/r10-fuzzing.json
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Resultado e achados (artefato)
+      - name: Result and findings (artifact)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -212,45 +212,45 @@ jobs:
           if-no-files-found: ignore
 
   alerta:
-    name: alerta por issue
+    name: issue alert
     needs: [pesos, fuzzing]
     if: ${{ always() && (needs.pesos.result == 'failure' || needs.fuzzing.result == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # O único job com escrita: abrir ou comentar a issue do run que falhou.
+    # The only job with write access: open or comment on the issue of the run that failed.
     permissions:
       contents: read
       issues: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TITULO: "R-10: a rotina agendada falhou (pesos do Laya ou fuzzing)"
+      TITULO: "R-10: the scheduled routine failed (Laya weights or fuzzing)"
     steps:
-      - name: Abre a issue, ou comenta na aberta (sem duplicar)
+      - name: Open the issue, or comment on the open one (no duplicates)
         run: |
           RUN="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           PESOS="${{ needs.pesos.result }}"
           FUZZING="${{ needs.fuzzing.result }}"
           BODY="$RUNNER_TEMP/issue.md"
           cat > "$BODY" <<EOF
-          A rotina agendada da **R-10** falhou.
+          The scheduled routine of **R-10** failed.
 
           | | |
           |---|---|
           | Run | $RUN |
-          | Pesos do Laya | $PESOS |
-          | Fuzzing do leitor de pesos | $FUZZING |
+          | Laya weights | $PESOS |
+          | Weights reader fuzzing | $FUZZING |
           | Ref | \`${GITHUB_REF}\` (${GITHUB_EVENT_NAME}) |
-          | Falha simulada | ${{ github.event_name == 'workflow_dispatch' && inputs.simular_falha == true }} |
+          | Simulated failure | ${{ github.event_name == 'workflow_dispatch' && inputs.simular_falha == true }} |
 
-          O que a rotina cobre, no adaptador WebGPU por software (lavapipe):
+          What the routine covers, on the software WebGPU adapter (lavapipe):
 
-          1. \`laya.webgpu.js\`, \`stream.webgpu.js\` e \`residency.webgpu.js\` com os 644 MB
-             do Laya multilíngue, conferidos pelo SHA-256 de \`models/catalog.json\`;
-          2. o fuzzing do leitor do formato de pesos v1 (\`packages/engine/scripts/fuzz-weights.mjs\`)
-             por 10 minutos com a semente 20261201.
+          1. \`laya.webgpu.js\`, \`stream.webgpu.js\` and \`residency.webgpu.js\` with the 644 MB
+             of the multilingual Laya, checked by the SHA-256 of \`models/catalog.json\`;
+          2. the fuzzing of the weights format v1 reader (\`packages/engine/scripts/fuzz-weights.mjs\`)
+             for 10 minutes with the seed 20261201.
 
-          Para reproduzir localmente (com o cache de modelos, \`npm ci\` antes):
+          To reproduce locally (with the model cache, \`npm ci\` first):
 
           \`\`\`bash
           python3 tools/fetch_model.py laya-multilingual
@@ -260,16 +260,16 @@ jobs:
           node packages/engine/scripts/fuzz-weights.mjs --minutes 10 --seed 20261201
           \`\`\`
 
-          O TAP dos testes e o resultado do fuzzing estão nos artefatos do run. Esta issue
-          foi aberta automaticamente por \`.github/workflows/agendado.yml\`; feche-a quando a
-          rotina voltar verde.
+          The tests' TAP and the fuzzing result are in the run's artifacts. This issue
+          was opened automatically by \`.github/workflows/agendado.yml\`; close it when the
+          routine is green again.
           EOF
           EXISTENTE="$(gh issue list --state open --limit 100 --json number,title \
             --jq '.[] | "\(.number)\t\(.title)"' \
             | awk -F'\t' -v t="$TITULO" '$2 == t {print $1; exit}')"
           if [ -n "$EXISTENTE" ]; then
             gh issue comment "$EXISTENTE" --body-file "$BODY"
-            echo "comentado na issue aberta #$EXISTENTE (mesmo título)"
+            echo "commented on the open issue #$EXISTENTE (same title)"
           else
             gh issue create --title "$TITULO" --body-file "$BODY"
           fi

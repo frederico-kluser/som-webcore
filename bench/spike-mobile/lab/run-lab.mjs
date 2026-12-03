@@ -6,7 +6,7 @@
 //   node bench/spike-mobile/lab/run-lab.mjs --session <SESSION> [--browser stable] [--apenas <tag>]
 //        [--teto <MiB>] [--timeout 3600] [--tls spki|ignore] [--keep-profile] [--flags "<extra flags>"]
 //        [--simular-queda <step>:<seconds>[,…]]   (test of the crash path: renderer crash + reload)
-//        [--pagina /lab/memoria-unica.html]   (opens that page instead of the lab and taps its Começar)
+//        [--pagina /lab/memoria-unica.html]   (opens that page instead of the lab and taps its Start)
 //   node bench/spike-mobile/lab/run-lab.mjs --session <SESSION> --browser simulador --apenas vagas
 //        (Safari on the project's iOS Simulator; no WebGPU there; erased at the end)
 //
@@ -37,18 +37,18 @@ const argv = process.argv.slice(2);
 const opt = (name, fallback) => { const i = argv.indexOf(`--${name}`); return i >= 0 && i + 1 < argv.length ? argv[i + 1] : fallback; };
 const flag = (name) => argv.includes(`--${name}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-function fail(what, how) { console.error(`Erro: ${what} — Solução: ${how}`); process.exit(1); }
+function fail(what, how) { console.error(`Error: ${what} — Solution: ${how}`); process.exit(1); }
 
 const session = opt("session");
-if (!session) fail("falta --session", "passe a linha SESSION= do start-lab.sh");
+if (!session) fail("missing --session", "pass the SESSION= line from start-lab.sh");
 const EXT = "/Volumes/Ext2TB";
 const runBase = process.env.SOM_LAB_RUN || (existsSync(EXT) ? join(EXT, "tmp", "som-webcore", "lab") : join(tmpdir(), "som-webcore-lab"));
 const sessionFile = join(runBase, session, "session.json");
-if (!existsSync(sessionFile)) fail(`sessão ${session} não encontrada (${sessionFile})`, "suba a sessão com start-lab.sh e confira o nome");
+if (!existsSync(sessionFile)) fail(`session ${session} not found (${sessionFile})`, "start the session with start-lab.sh and check the name");
 const info = JSON.parse(readFileSync(sessionFile, "utf8"));
-if (info.mode === "tunel") fail("o executor de desktop usa o servidor local", "suba a sessão com --modo local ou local-http");
+if (info.mode === "tunel") fail("the desktop runner uses the local server", "start the session with --modo local or local-http");
 const tokenFile = process.env.SOM_LAB_TOKEN_FILE || (existsSync(EXT) ? join(EXT, "State", "som-webcore", "lab-token") : join(homedir(), ".local", "state", "som-webcore", "lab-token"));
-if (!existsSync(tokenFile)) fail("arquivo do token do laboratório não encontrado", "suba a sessão com start-lab.sh (ele cria o token)");
+if (!existsSync(tokenFile)) fail("lab token file not found", "start the session with start-lab.sh (it creates the token)");
 const token = readFileSync(tokenFile, "utf8").trim(); // never printed
 const scheme = info.mode === "local" ? "https" : "http";
 const base = `${scheme}://localhost:${info.port}`;
@@ -68,23 +68,23 @@ const SIMULATOR = browser === "simulador";
 const PAGE = opt("pagina", null);
 const SIM_NAME = opt("device", "som-webcore iPhone 18 Pro");
 const exe = SIMULATOR ? "xcrun simctl (MobileSafari)" : BROWSERS[browser] || browser;
-if (!SIMULATOR && !existsSync(exe)) fail(`navegador não encontrado: ${exe}`, "instale-o ou passe o caminho em --browser");
+if (!SIMULATOR && !existsSync(exe)) fail(`browser not found: ${exe}`, "install it or pass the path in --browser");
 const cdpPort = Number(opt("port", "9334"));
 const timeoutMs = Number(opt("timeout", "3600")) * 1000;
 const profile = opt("profile", join(existsSync(EXT) ? join(EXT, "tmp", "som-webcore") : tmpdir(), `chrome-lab-${session}`));
 
 let tlsFlags = [];
-let tlsNote = "http (sem TLS)";
+let tlsNote = "http (no TLS)";
 if (scheme === "https") {
   if (opt("tls", "spki") === "ignore") {
     tlsFlags = ["--ignore-certificate-errors"];
-    tlsNote = "--ignore-certificate-errors (só no perfil dedicado)";
+    tlsNote = "--ignore-certificate-errors (dedicated profile only)";
   } else {
-    if (!info.tlsCert || !existsSync(info.tlsCert)) fail("a sessão não diz qual é o certificado do servidor", "suba a sessão de novo com o start-lab.sh atual, ou use --tls ignore");
+    if (!info.tlsCert || !existsSync(info.tlsCert)) fail("the session does not say which server certificate it uses", "start the session again with the current start-lab.sh, or use --tls ignore");
     const cert = new X509Certificate(readFileSync(info.tlsCert));
     const spki = createHash("sha256").update(cert.publicKey.export({ type: "spki", format: "der" })).digest("base64");
     tlsFlags = [`--ignore-certificate-errors-spki-list=${spki}`];
-    tlsNote = "--ignore-certificate-errors-spki-list com a chave do servidor do laboratório (só no perfil dedicado)";
+    tlsNote = "--ignore-certificate-errors-spki-list with the lab server's key (dedicated profile only)";
   }
 }
 const flags = [
@@ -138,21 +138,21 @@ let sim = null;
 let lastQuery = null;
 function simctl(...args) {
   try { return execFileSync("xcrun", ["simctl", ...args], { encoding: "utf8", timeout: 300000, stdio: ["ignore", "pipe", "pipe"] }).trim(); } catch (error) {
-    throw new Error(`simctl ${args[0]} falhou (${String(error.stderr || error.message).split("\n")[0].replace(/t=[0-9a-f]+/gi, "t=…").slice(0, 200)})`);
+    throw new Error(`simctl ${args[0]} failed (${String(error.stderr || error.message).split("\n")[0].replace(/t=[0-9a-f]+/gi, "t=…").slice(0, 200)})`);
   }
 }
 function simPrepare() {
   const runtimes = JSON.parse(simctl("list", "runtimes", "-j")).runtimes.filter((r) => r.isAvailable !== false && r.identifier.includes("iOS"));
   const runtime = runtimes.sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }))[0];
-  if (!runtime) fail("nenhum runtime de iOS instalado", "instale um pelo Xcode");
+  if (!runtime) fail("no iOS runtime installed", "install one through Xcode");
   const device = (JSON.parse(simctl("list", "devices", "-j")).devices[runtime.identifier] || []).find((d) => d.name === SIM_NAME && d.isAvailable !== false);
-  if (!device) fail(`simulador dedicado "${SIM_NAME}" não encontrado`, "crie-o com bench/spike-mobile/run-ios.mjs (MACMINI.md, seção 4)");
+  if (!device) fail(`dedicated simulator "${SIM_NAME}" not found`, "create it with bench/spike-mobile/run-ios.mjs (MACMINI.md, section 4)");
   if (device.state !== "Booted") simctl("boot", device.udid);
   simctl("bootstatus", device.udid, "-b");
   // The simulator's services do not read the external disk: the CA goes through /tmp.
   const caPem = join(dirname(info.tlsCert || ""), "ca.pem");
   if (scheme === "https") {
-    if (!existsSync(caPem)) fail("CA do laboratório não encontrada", "suba a sessão com --modo local");
+    if (!existsSync(caPem)) fail("lab CA not found", "start the session with --modo local");
     const tmpPem = join("/tmp", `som-lab-ca-${process.pid}.pem`);
     copyFileSync(caPem, tmpPem);
     try { simctl("keychain", device.udid, "add-root-cert", tmpPem); } finally { rmSync(tmpPem, { force: true }); }
@@ -160,7 +160,7 @@ function simPrepare() {
   const plist = join(runtime.runtimeRoot || "", "Applications", "MobileSafari.app", "Info.plist");
   let safari = null;
   try { safari = execFileSync("plutil", ["-extract", "CFBundleShortVersionString", "raw", plist], { encoding: "utf8" }).trim(); } catch { /* unknown */ }
-  sim = { udid: device.udid, name: SIM_NAME, runtime: runtime.identifier, runtimeVersion: runtime.version, safari: safari ? `Mobile Safari ${safari} (simulador ${runtime.version})` : `simulador ${runtime.version}` };
+  sim = { udid: device.udid, name: SIM_NAME, runtime: runtime.identifier, runtimeVersion: runtime.version, safari: safari ? `Mobile Safari ${safari} (simulator ${runtime.version})` : `simulator ${runtime.version}` };
   // The cookie: the entry page, once (the token goes to simctl, never to the output).
   simctl("openurl", device.udid, `${base}/lab/enter?t=${token}`);
 }
@@ -178,7 +178,7 @@ async function launch(query, why) {
   exited = false;
   child = spawn(exe, [...flags, "about:blank"], { stdio: "ignore", detached: false });
   child.on("exit", () => { exited = true; });
-  child.on("error", (e) => fail(`não foi possível abrir o navegador (${e.message})`, "confira o caminho"));
+  child.on("error", (e) => fail(`could not open the browser (${e.message})`, "check the path"));
   sampler = startDesktopMemorySampler({ rootPid: child.pid, footprintEveryMs: 1000, label: () => runningStep });
   const version = await cdpJson("/json/version");
   browserVersion = version.Browser;
@@ -200,7 +200,7 @@ async function launch(query, why) {
   // The version of each launch: Chrome's updater can swap the app between two launches of one session
   // (seen on the Mac mini, 2026-11-23: 157 before the first restart, 158 after).
   segments.push({ launch: segments.length + 1, why, startedAt: new Date().toISOString(), rootPid: child.pid, query, browserVersion });
-  console.log(`[run-lab] navegador ${segments.length} (${why}): ${browserVersion}, lab.html?${query}`);
+  console.log(`[run-lab] browser ${segments.length} (${why}): ${browserVersion}, lab.html?${query}`);
 }
 
 async function closeBrowser() {
@@ -234,8 +234,8 @@ function write(extraFields = {}) {
   const report = {
     kind: "device-lab-desktop-run", schemaVersion: 1, session, runner: "lab/run-lab.mjs", writtenAt: new Date().toISOString(),
     browser: SIMULATOR
-      ? { name: "simulador", executable: exe, version: browserVersion, versions: [...new Set(segments.map((s) => s.browserVersion))], device: sim ? { name: sim.name, runtime: sim.runtime, runtimeVersion: sim.runtimeVersion } : null, tls: "CA do laboratório no keychain do simulador dedicado" }
-      : { name: browser, executable: exe, version: browserVersion, versions: [...new Set(segments.map((s) => s.browserVersion))], flags: flags.filter((f) => !f.startsWith("--user-data-dir=")), tls: tlsNote, profile: "dedicado (apagado no fim, salvo --keep-profile)" },
+      ? { name: "simulator", executable: exe, version: browserVersion, versions: [...new Set(segments.map((s) => s.browserVersion))], device: sim ? { name: sim.name, runtime: sim.runtime, runtimeVersion: sim.runtimeVersion } : null, tls: "lab CA in the dedicated simulator's keychain" }
+      : { name: browser, executable: exe, version: browserVersion, versions: [...new Set(segments.map((s) => s.browserVersion))], flags: flags.filter((f) => !f.startsWith("--user-data-dir=")), tls: tlsNote, profile: "dedicated (erased at the end unless --keep-profile)" },
     base, restarts, browserExits, simulatedCrashes: simulated, reopens,
     desktopMemory: { segments: segments.map(({ samples, footprint, ...rest }) => ({ ...rest, samples: samples || [], footprint: footprint || null })), peaks: peaks(all), peaksByStep: Object.fromEntries(steps.map((step) => [step, peaks(all, step)])) },
     ...extraFields,
@@ -253,33 +253,33 @@ const simulated = [];
 async function simulateCrash(stepId) {
   const list = await cdpJson("/json/list");
   const page = list.find((t) => t.type === "page" && (t.url.includes(`labstep=${encodeURIComponent(stepId)}`) || (PAGE && t.url.includes(PAGE))));
-  if (!page) { console.log(`[run-lab] queda simulada: página de ${stepId} não encontrada`); return; }
+  if (!page) { console.log(`[run-lab] simulated crash: page of ${stepId} not found`); return; }
   const cdp = await Cdp.connect(page.webSocketDebuggerUrl);
   cdp.send("Page.crash").catch(() => {});
   await sleep(1500);
   cdp.close();
   const again = (await cdpJson("/json/list")).find((t) => t.id === page.id);
-  if (!again) { console.log(`[run-lab] queda simulada: a aba de ${stepId} sumiu depois do Page.crash`); return; }
+  if (!again) { console.log(`[run-lab] simulated crash: the tab of ${stepId} disappeared after Page.crash`); return; }
   const next = await Cdp.connect(again.webSocketDebuggerUrl);
   // The page comes back as a plain navigation to the same URL, not a "reload": that is what the iPhone
   // did after jetsam (2026-11-23), and the loop guards must not depend on the navigation type.
   await next.send("Page.navigate", { url: page.url }).catch(() => {});
   next.close();
   simulated.push({ step: stepId, at: new Date().toISOString() });
-  console.log(`[run-lab] queda simulada em ${stepId} (Page.crash e nova navegação à mesma URL)`);
+  console.log(`[run-lab] simulated crash in ${stepId} (Page.crash and a new navigation to the same URL)`);
 }
 const reopens = [];
 if (SIMULATOR) {
-  console.log(`[run-lab] sessão ${session}; ${base}; simulador ${SIM_NAME}`);
+  console.log(`[run-lab] session ${session}; ${base}; simulator ${SIM_NAME}`);
 } else {
   rmSync(profile, { recursive: true, force: true });
   mkdirSync(profile, { recursive: true });
-  console.log(`[run-lab] sessão ${session}; ${base}; perfil dedicado ${profile}; TLS: ${tlsNote}`);
+  console.log(`[run-lab] session ${session}; ${base}; dedicated profile ${profile}; TLS: ${tlsNote}`);
 }
 const firstQuery = new URLSearchParams({ auto: "1", reinicio: "1" });
 if (opt("apenas")) firstQuery.set("apenas", opt("apenas"));
 if (opt("teto")) firstQuery.set("teto", opt("teto"));
-await launch(firstQuery.toString(), "início");
+await launch(firstQuery.toString(), "start");
 
 const deadline = Date.now() + timeoutMs;
 let handled = null;
@@ -298,31 +298,31 @@ for (;;) {
   // the server (MACMINI.md, section 4): open the lab again.
   if (SIMULATOR && !running && !state?.done && !(state?.needsRestart && state.needsRestart.at !== handled) && Date.now() - lastChange > 45000 && reopens.length < 6) {
     reopens.push({ at: new Date().toISOString(), query: lastQuery });
-    console.log(`[run-lab] o Safari do simulador não andou em 45 s: abrindo o laboratório de novo (${reopens.length})`);
+    console.log(`[run-lab] the simulator's Safari did not move in 45 s: opening the lab again (${reopens.length})`);
     simctl("openurl", sim.udid, `${base}/lab/lab.html?${lastQuery}`);
     lastChange = Date.now();
   }
   for (const s of state?.steps || []) {
     if (printed.get(s.id) === s.status || (s.status === "pending" && !printed.has(s.id))) continue;
     printed.set(s.id, s.status);
-    console.log(`[run-lab] ${s.id} ${s.status}${s.epoch !== undefined ? ` (processo ${s.epoch})` : ""}${s.note ? ` — ${String(s.note).slice(0, 160)}` : ""}`);
+    console.log(`[run-lab] ${s.id} ${s.status}${s.epoch !== undefined ? ` (process ${s.epoch})` : ""}${s.note ? ` — ${String(s.note).slice(0, 160)}` : ""}`);
   }
   if (state?.done) { outcome = "done"; break; }
   if (Date.now() > deadline) break;
   if (state?.needsRestart && state.needsRestart.at !== handled) {
     handled = state.needsRestart.at;
     restarts.push({ at: new Date().toISOString(), before: state.needsRestart.step, reason: state.needsRestart.reason ?? null });
-    console.log(`[run-lab] reinício pedido antes de ${state.needsRestart.step}: ${state.needsRestart.reason}`);
+    console.log(`[run-lab] restart requested before ${state.needsRestart.step}: ${state.needsRestart.reason}`);
     await closeBrowser();
-    await launch("auto=1&reinicio=1&reaberto=1", `reinício antes de ${state.needsRestart.step}`);
+    await launch("auto=1&reinicio=1&reaberto=1", `restart before ${state.needsRestart.step}`);
     write();
     continue;
   }
   if (exited) {
     browserExits.push({ at: new Date().toISOString(), step: runningStep });
-    console.log(`[run-lab] o navegador saiu sozinho durante ${runningStep ?? "—"}: reabrindo`);
+    console.log(`[run-lab] the browser exited on its own during ${runningStep ?? "—"}: reopening`);
     await saveSegment();
-    await launch("auto=1&reinicio=1", `o navegador saiu durante ${runningStep ?? "—"}`);
+    await launch("auto=1&reinicio=1", `the browser exited during ${runningStep ?? "—"}`);
     write();
   }
   // Test of the crash path: the renderer dies mid-step and the tab is reloaded, as Safari does after a
@@ -346,7 +346,7 @@ if (SIMULATOR) {
 } else if (!flag("keep-profile")) rmSync(profile, { recursive: true, force: true });
 const total = peaks({ samples: segments.flatMap((s) => s.samples || []), footprint: segments.flatMap((s) => s.footprint || []) });
 const mb = (x) => (x ? `${(x / 2 ** 20).toFixed(0)} MiB` : "—");
-console.log(`[run-lab] ${outcome === "done" ? "pronto" : "tempo esgotado"}; ${restarts.length} reinício(s), ${browserExits.length} saída(s) inesperada(s)`);
-console.log(`[run-lab] picos de RSS: GPU ${mb(total.rss.gpu)}, renderer ${mb(total.rss.renderer)}, browser ${mb(total.rss.browser)}; footprint: GPU ${mb(total.footprint.gpu)}, renderer ${mb(total.footprint.renderer)}`);
-console.log(`[run-lab] memória dos processos: ${outFile}`);
+console.log(`[run-lab] ${outcome === "done" ? "ready" : "timed out"}; ${restarts.length} restart(s), ${browserExits.length} unexpected exit(s)`);
+console.log(`[run-lab] RSS peaks: GPU ${mb(total.rss.gpu)}, renderer ${mb(total.rss.renderer)}, browser ${mb(total.rss.browser)}; footprint: GPU ${mb(total.footprint.gpu)}, renderer ${mb(total.footprint.renderer)}`);
+console.log(`[run-lab] process memory: ${outFile}`);
 process.exit(outcome === "done" ? 0 : 1);

@@ -28,7 +28,7 @@ const RESULTS = resolve(HERE, "..", "results");
 const argv = process.argv.slice(2);
 const opt = (name, fallback) => { const i = argv.indexOf(`--${name}`); return i >= 0 && i + 1 < argv.length ? argv[i + 1] : fallback; };
 const flag = (name) => argv.includes(`--${name}`);
-function fail(what, how) { console.error(`Erro: ${what} — Solução: ${how}`); process.exit(1); }
+function fail(what, how) { console.error(`Error: ${what} — Solution: ${how}`); process.exit(1); }
 
 const LOCAL = process.env.LOCALAPPDATA || "";
 const CANDIDATES = [
@@ -43,8 +43,8 @@ const resultName = opt("result");
 const timeout = Number(opt("timeout", "300")) * 1000;
 const port = Number(opt("port", "9223"));
 const profile = opt("profile", join(tmpdir(), "som-decisions-firefox"));
-if (!url || !resultName) fail("faltam --url ou --result", "passe a URL da página e o nome do arquivo de resultado");
-if (!exe || !existsSync(exe)) fail("Firefox não encontrado", "instale-o ou passe o caminho em --firefox");
+if (!url || !resultName) fail("missing --url or --result", "pass the page URL and the result file name");
+if (!exe || !existsSync(exe)) fail("Firefox not found", "install it or pass the path in --firefox");
 if (flag("fresh") && existsSync(profile)) rmSync(profile, { recursive: true, force: true });
 mkdirSync(profile, { recursive: true });
 // No first-run pages, no default-browser question, no update in the middle of a measurement.
@@ -83,7 +83,7 @@ async function bidi() {
       await sleep(500);
     }
   }
-  if (!ws) fail("o Firefox não abriu o WebDriver BiDi", "confira --firefox e se a porta está livre (--port)");
+  if (!ws) fail("Firefox did not open the WebDriver BiDi", "check --firefox and whether the port is free (--port)");
   let next = 0;
   const waiting = new Map();
   ws.addEventListener("message", (e) => {
@@ -105,7 +105,7 @@ async function bidi() {
 const before = mtime();
 console.log(`launch ${exe}\n  ${url}`);
 const child = spawn(exe, [`--remote-debugging-port=${port}`, "-no-remote", "-profile", profile, "about:blank"], { stdio: "ignore", detached: false });
-child.on("error", (e) => fail(`não foi possível abrir o Firefox (${e.message})`, "confira o caminho"));
+child.on("error", (e) => fail(`could not open Firefox (${e.message})`, "check the path"));
 const session = await bidi();
 const created = await session.send("session.new", { capabilities: {} });
 const version = created.capabilities?.browserVersion ?? null;

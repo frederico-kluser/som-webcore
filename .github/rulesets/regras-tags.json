@@ -1,5 +1,5 @@
 {
-  "name": "Tags de Release Imutáveis",
+  "name": "Immutable Release Tags",
   "target": "tag",
   "enforcement": "active",
   "conditions": {

@@ -1,26 +1,26 @@
-# Relatório de capacidade (`C-10`) — parcial, 2026-12-02
+# Capacity report (`C-10`) — partial, 2026-12-02
 
-Atividade `C-10` do [roadmap](../../ROADMAP.md): como o Laya multilíngue roda em cada classe de aparelho. Este relatório é **parcial por decisão do dono**: o Android físico fica no emulador neste ciclo (2026-12-02), e a revisão dos gabaritos (`C-09`/`R-08`) ainda não fechou, então os números de acurácia/ECE continuam provisórios. Rótulos como na [metodologia](../METHODOLOGY.md#rotulos).
+Activity `C-10` of the [roadmap](../../ROADMAP.md): how the multilingual Laya runs on each device class. This report is **partial by the owner's decision**: the physical Android stays in the emulator in this cycle (2026-12-02), and the ground-truth review (`C-09`/`R-08`) has not closed yet, so the accuracy/ECE numbers remain provisional. Labels as in the [methodology](../METHODOLOGY.md#rotulos).
 
-## 1. Por aparelho
+## 1. By device
 
-| Aparelho | Como o Laya roda | Faixa / memória | p50 / p95 quentes | 20 sessões | Acurácia / ECE |
+| Device | How Laya runs | Band / memory | Warm p50 / p95 | 20 sessions | Accuracy / ECE |
 |---|---|---|---|---|---|
-| **iPhone real do dono** (Safari 26, WebGPU) | inteiro, no motor WebGPU do projeto; 678,21 MB servidos do cache local em ~4,5 min, 10 requisições | não medidos no iOS | não medidos | não medidas | provisórios (`C-09`/`R-08`) |
-| **Android emulado** (Chromium 160, Android 16, GPU do computador por Vulkan) | inteiro, no motor WebGPU; 644 MB baixados em partes | GPU viva 269,5 MB; faixa do aparelho calculada pela biblioteca | **27,6 / 62,2 ms** (r1) e **27,5 / 63,4 ms** (r2) | 2 por execução, sem falha; 20 não medidas | provisórios |
-| **Mac mini M1 / Safari 27.2** (referência de GPU Apple, não é celular) | inteiro, WebGPU sobre Metal | GPU viva 269,5 MB | **198 / 757 ms** (r1) e **200 / 769 ms** (r2) | 2 por execução, sem falha; 20 não medidas | provisórios |
-| **Acer** (Chrome, Edge, Canary, Firefox) | inteiro, WebGPU (Tint/Naga) | GPU viva 269,5 MB nas execuções do harness | 38/67 ms (Chrome) a 402/1,41 s (Firefox) | 2 por execução, sem falha; 20 não medidas | provisórios |
+| **Owner's real iPhone** (Safari 26, WebGPU) | whole, in the project's WebGPU engine; 678.21 MB served from the local cache in ~4.5 min, 10 requests | not measured on iOS | not measured | not measured | provisional (`C-09`/`R-08`) |
+| **Emulated Android** (Chromium 160, Android 16, computer GPU through Vulkan) | whole, in the WebGPU engine; 644 MB downloaded in parts | live GPU 269.5 MB; device band computed by the library | **27.6 / 62.2 ms** (r1) and **27.5 / 63.4 ms** (r2) | 2 per run, no failure; 20 not measured | provisional |
+| **Mac mini M1 / Safari 27.2** (Apple GPU reference, not a phone) | whole, WebGPU over Metal | live GPU 269.5 MB | **198 / 757 ms** (r1) and **200 / 769 ms** (r2) | 2 per run, no failure; 20 not measured | provisional |
+| **Acer** (Chrome, Edge, Canary, Firefox) | whole, WebGPU (Tint/Naga) | live GPU 269.5 MB in the harness runs | 38/67 ms (Chrome) to 402/1.41 s (Firefox) | 2 per run, no failure; 20 not measured | provisional |
 
-Os dados brutos são os mesmos da [matriz de compatibilidade](compat-matrix.md) e do [relatório alpha](alpha.md). O Laya não precisou de execução fora do núcleo em nenhum dos aparelhos medidos; a tabela de embeddings já fica fora da GPU (C-03).
+The raw data are the same as in the [compatibility matrix](compat-matrix.md) and the [alpha report](alpha.md). Laya did not need out-of-core execution on any of the measured devices; the embedding table is already off the GPU (C-03).
 
-## 2. O que não foi medido, e por quê
+## 2. What was not measured, and why
 
-- **Android de entrada e intermediário reais:** não haverá aparelho físico neste ciclo, por decisão do dono em 2026-12-02. O emulador mede o motor e a memória do motor, mas usa a GPU do computador — não mede a GPU móvel, a térmica nem a faixa real do aparelho.
-- **20 sessões seguidas em 3 páginas, num celular real:** o perfil emulado já cobre 5 páginas × 20 sessões (`G1`), mas o iPhone real não repetiu esse teste.
-- **Pico de memória do processo no iPhone:** depende do painel de diagnóstico do iPhone; a execução funcional registou apenas o que o servidor viu (678,21 MB em 10 requisições, sem erro).
-- **Térmica e duração:** não medidas em celular real.
-- **Acurácia e ECE por aparelho:** dependem da revisão dos gabaritos (`C-09`/`R-08`), ainda aberta.
+- **Real entry-level and mid-range Android:** there will be no physical device in this cycle, by the owner's decision on 2026-12-02. The emulator measures the engine and the engine's memory, but uses the computer GPU — it does not measure the mobile GPU, thermals, or the device's real band.
+- **20 sessions in a row on 3 pages, on a real phone:** the emulated profile already covers 5 pages × 20 sessions (`G1`), but the real iPhone did not repeat that test.
+- **Process memory peak on the iPhone:** it depends on the iPhone diagnostics panel; the functional run recorded only what the server saw (678.21 MB in 10 requests, no error).
+- **Thermals and duration:** not measured on a real phone.
+- **Accuracy and ECE per device:** they depend on the ground-truth review (`C-09`/`R-08`), still open.
 
-## 3. Conclusão
+## 3. Conclusion
 
-O Laya roda inteiro no motor WebGPU em todas as combinações medidas, incluindo Safari no macOS e o iPhone real. A `C-10`, como escrita, **não fecha** com as decisões de 2026-12-02 (sem Android físico e sem 20 sessões no iPhone); o que existe fica registado aqui e a lacuna é assumida no [ADR 0017](../adr/0017-g2-seguir-com-ressalvas.md). A atividade continua **em curso** no roadmap.
+Laya runs whole in the WebGPU engine in every measured combination, including Safari on macOS and the real iPhone. `C-10`, as written, **does not close** with the decisions of 2026-12-02 (no physical Android and no 20 sessions on the iPhone); what exists is recorded here and the gap is acknowledged in [ADR 0017](../adr/0017-g2-seguir-com-ressalvas.md). The activity remains **in progress** on the roadmap.

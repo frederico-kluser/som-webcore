@@ -49,7 +49,7 @@ low_disk() { [ "$(uname)" = "Darwin" ] && [ "$(df -g / | awk 'NR==2 {print $4}')
 for k in $REPS; do
   for config in "${CONFIGS[@]}"; do
     if low_disk; then
-      echo "Erro: o disco interno do Mac tem menos de ${MIN_FREE_GIB:-51} GiB livres — Solução: libere espaço antes de continuar a matriz" >&2
+  echo "Error: the Mac's internal disk has less than ${MIN_FREE_GIB:-51} GiB free — Fix: free space before continuing the matrix" >&2
       exit 1
     fi
     set -- $config

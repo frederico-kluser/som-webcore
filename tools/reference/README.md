@@ -1,43 +1,43 @@
-# Oráculo do Laya (`P-04`, `C-04`, `R-01`)
+# The Laya oracle (`P-04`, `C-04`, `R-01`)
 
-O primeiro elo da [cadeia de oráculos](../../docs/METHODOLOGY.md#6-paridade-numérica): a rede do Laya — o encoder mmBERT e a cabeça de decisão — reconstruída em PyTorch (FP32, CPU, uma thread, lote de um) a partir dos pesos publicados, enquadrada **exatamente como o backend `laya` do Chrome** enquadra uma pergunta da Decisions API. É a referência contra a qual o motor é comparado.
+The first link of the [oracle chain](../../docs/METHODOLOGY.md#6-numeric-parity): the Laya network — the mmBERT encoder and the decision head — rebuilt in PyTorch (FP32, CPU, one thread, batch of one) from the published weights, framed **exactly as Chrome's `laya` backend** frames a Decisions API question. It is the reference against which the engine is compared.
 
-Dois checkpoints têm fixtures:
+Two checkpoints have fixtures:
 
-| Checkpoint | O que é | Onde |
+| Checkpoint | What it is | Where |
 |---|---|---|
-| `laya-multilingual` | o modelo de produto (ADR 0014), 644 MB em F16, revisão fixada | `tests/fixtures/laya-multilingual/` |
-| `laya-synthetic` | o modelo de teste da CI (R-01), 1,9 MB, pesos aleatórios de semente fixa, nunca no catálogo | `tests/fixtures/laya-synthetic/` |
+| `laya-multilingual` | the product model (ADR 0014), 644 MB in F16, pinned revision | `tests/fixtures/laya-multilingual/` |
+| `laya-synthetic` | the CI test model (R-01), 1.9 MB, random weights of a fixed seed, never in the catalog | `tests/fixtures/laya-synthetic/` |
 
-## Um comando
+## One command
 
 ```bash
 .venv/Scripts/python.exe -I tools/reference/laya.py --model laya-multilingual   # Windows (Linux/macOS: .venv/bin/python)
-.venv/Scripts/python.exe -I tools/reference/laya.py --model laya-synthetic      # precisa de tools/synthetic/generate.py
-.venv/Scripts/python.exe -I tools/reference/laya.py --check                     # regenera em memória e compara byte a byte
+.venv/Scripts/python.exe -I tools/reference/laya.py --model laya-synthetic      # needs tools/synthetic/generate.py
+.venv/Scripts/python.exe -I tools/reference/laya.py --check                     # regenerates in memory and compares byte by byte
 ```
 
-O checkpoint de produto é conferido arquivo por arquivo por SHA-256 contra o [`models/catalog.json`](../../models/catalog.json) (baixe antes com `python3 tools/fetch_model.py laya-multilingual`); o sintético, contra os hashes de [`tools/synthetic/expected.json`](../synthetic/expected.json). Cada modelo escreve `tests/fixtures/<modelo>/`:
+The product checkpoint is checked file by file by SHA-256 against [`models/catalog.json`](../../models/catalog.json) (download it first with `python3 tools/fetch_model.py laya-multilingual`); the synthetic one, against the hashes in [`tools/synthetic/expected.json`](../synthetic/expected.json). Each model writes `tests/fixtures/<model>/`:
 
-| Arquivo | Conteúdo |
+| File | Content |
 |---|---|
-| `reference.json` | por requisição: ids dos tokens, posições dos `[MASK]`, o tipo da pergunta no Laya (choice 0, score 1, boolean 2), a temperatura aplicada, os logits brutos, as probabilidades (float64) na ordem dos rótulos do Chrome, a decisão do decodificador do Chrome, a margem entre as duas mais prováveis e as marcas de empate (`tie`) e de quase-empate (`nearTie`, margem < 0,01) |
-| `layers.json` | para 8 requisições sondadas, por estágio (as camadas do encoder, a norma final, o embedding de tipo, as camadas da cabeça): média, desvio e norma L2 e os primeiros valores da linha do `[CLS]` e de cada marcador — o bastante para achar a primeira camada em que um motor diverge |
-| `MANIFEST.json` | revisão e hashes do modelo (ou a semente e o gerador, no sintético), versões das bibliotecas, o comando e o SHA-256 de cada fixture |
+| `reference.json` | per request: token ids, positions of the `[MASK]`s, the question type in Laya (choice 0, score 1, boolean 2), the applied temperature, the raw logits, the probabilities (float64) in the order of Chrome's labels, the Chrome decoder's decision, the margin between the two most probable ones and the tie (`tie`) and near-tie (`nearTie`, margin < 0.01) marks |
+| `layers.json` | for 8 probed requests, per stage (the encoder layers, the final norm, the type embedding, the head layers): mean, standard deviation and L2 norm and the first values of the `[CLS]` row and of each marker — enough to find the first layer where an engine diverges |
+| `MANIFEST.json` | revision and hashes of the model (or the seed and the generator, for the synthetic one), library versions, the command and the SHA-256 of each fixture |
 
-## O corpus
+## The corpus
 
-O corpus dourado é um só, em [`tests/fixtures/corpus/corpus.json`](../../tests/fixtures/corpus/corpus.json), e todo oráculo o responde. Ele cobre as 156 perguntas do marco T (`bench/`), `choice` de 2 a 16 opções, `score` de 3 a 10 níveis, `boolean` nos dois idiomas, sequências de 8 a 1.024 tokens, caracteres fora do BMP e estado estruturado em JSON. O campo `tokens` de cada requisição é o comprimento que o checkpoint da P-04 montava; as respostas de cada modelo trazem os seus próprios ids.
+The golden corpus is a single one, in [`tests/fixtures/corpus/corpus.json`](../../tests/fixtures/corpus/corpus.json), and every oracle answers it. It covers the 156 questions of milestone T (`bench/`), `choice` from 2 to 16 options, `score` from 3 to 10 levels, `boolean` in both languages, sequences from 8 to 1,024 tokens, characters outside the BMP and structured JSON state. The `tokens` field of each request is the length that the P-04 checkpoint assembled; each model's answers carry their own ids.
 
-O enquadramento (Chrome, `laya_query_adapter.cc` e `ai_laya_decision_model.cc`):
+The framing (Chrome, `laya_query_adapter.cc` and `ai_laya_decision_model.cc`):
 
-    [CLS] <tipo> question: <prompt> [SEP] [MASK] <opção 0> … [MASK] <opção k> [SEP] <entrada> [SEP]
+    [CLS] <type> question: <prompt> [SEP] [MASK] <option 0> … [MASK] <opção k> [SEP] <input> [SEP]
 
-O decodificador é o do Chrome ([RFC-0003](../../docs/rfcs/0003-score-como-no-chrome-160-8195.md)): `label` é a opção mais provável (a primeira no empate), `confidence` é essa probabilidade e `score` é o nível esperado sobre as posições em base 0 da pergunta `score` (os rótulos servem só para exibir). Toda pergunta `score` do corpus tem as suas opções explícitas, de 2 a 11 níveis.
+The decoder is Chrome's ([RFC-0003](../../docs/rfcs/0003-score-como-no-chrome-160-8195.md)): `label` is the most probable option (the first on a tie), `confidence` is that probability and `score` is the expected level over the 0-based positions of the `score` question (the labels serve only for display). Every `score` question in the corpus has its explicit options, from 2 to 11 levels.
 
-## Conferir
+## Checking
 
 ```bash
-.venv/Scripts/python.exe -I tools/reference/laya.py --model laya-synthetic --check   # byte a byte
-python3 -m unittest discover -s tests/tools -v                                       # o corpus e as fixtures, sem PyTorch (roda na CI)
+.venv/Scripts/python.exe -I tools/reference/laya.py --model laya-synthetic --check   # byte by byte
+python3 -m unittest discover -s tests/tools -v                                       # the corpus and the fixtures, without PyTorch (runs in CI)
 ```

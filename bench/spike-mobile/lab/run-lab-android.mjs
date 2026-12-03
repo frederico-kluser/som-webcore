@@ -34,7 +34,7 @@ const opt = (name, fallback) => {
   return i >= 0 && i + 1 < argv.length ? argv[i + 1] : fallback;
 };
 const fail = (what, how) => {
-  console.error(`Erro: ${what} — Solução: ${how}`);
+  console.error(`Error: ${what} — Solution: ${how}`);
   process.exit(1);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -51,7 +51,7 @@ const flags = opt('flags', '');
 const only = opt('apenas', '');
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk');
 const ADB = join(sdk, 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-if (!existsSync(ADB)) fail(`adb não encontrado em ${ADB}`, 'instale o platform-tools ou defina ANDROID_HOME');
+if (!existsSync(ADB)) fail(`adb not found at ${ADB}`, 'install the platform-tools or set ANDROID_HOME');
 const adb = (...args) => execFileSync(ADB, ['-s', serial, ...args], { encoding: 'utf8', timeout: 60000 }).trim();
 
 // The session, named as start-lab.sh names it, and its initial state (no token in it).
@@ -75,7 +75,7 @@ server.stderr.on('data', (d) => { serverOut += d; });
 for (let i = 0; i < 120 && !serverOut.includes('ready on'); i += 1) await sleep(500);
 if (!serverOut.includes('ready on')) {
   server.kill();
-  fail(`o servidor do laboratório não subiu: ${serverOut.slice(-300)}`, `veja se a porta ${port} está livre (--porta)`);
+  fail(`the lab server did not start: ${serverOut.slice(-300)}`, `check whether port ${port} is free (--porta)`);
 }
 const stopServer = () => {
   try { writeFileSync(serverLog, serverOut); } catch { /* ignore */ }
@@ -153,7 +153,7 @@ async function connect() {
     } catch { /* the browser is starting */ }
     await sleep(1000);
   }
-  fail('a página não apareceu no protocolo de depuração', 'confira o pacote do navegador (--package) e o adb forward');
+  fail('the page did not show up in the debugging protocol', 'check the browser package (--package) and the adb forward');
 }
 async function send(method, params = {}) {
   if (!ws) await connect();
@@ -167,7 +167,7 @@ await connect();
 await send('Network.setCookie', { name: 'som_lab', value: token, url: `http://localhost:${port}/`, httpOnly: true, sameSite: 'Lax' });
 const labUrl = `http://localhost:${port}/lab/lab.html?auto=1${only ? `&apenas=${encodeURIComponent(only)}` : ''}`;
 await send('Page.navigate', { url: labUrl });
-console.log(`sessão ${session} · perfil ${profile} · ${device.browserPackage} ${device.browserVersion} em ${serial}`);
+console.log(`session ${session} · profile ${profile} · ${device.browserPackage} ${device.browserVersion} on ${serial}`);
 
 // The run: the lab's state, the clicks a step waits for, the memory samples.
 const CLICK = `(() => { const b = document.querySelector('#go'); if (!b || b.hidden || !location.pathname.startsWith('/harness/')) return null; b.click(); return location.pathname + location.search; })()`;
@@ -191,7 +191,7 @@ while (Date.now() - start < timeout) {
     const where = result?.result?.result?.value;
     if (where) {
       clicks.push({ t: Date.now() - start, step: running, page: where.replace(/([?&])t=[^&]*/g, '$1t=…') });
-      console.log(`clicou #go em ${running} (ativação do usuário pelo protocolo)`);
+      console.log(`clicked #go in ${running} (user activation through the protocol)`);
     }
   } catch {
     ws = null; // the page went away (navigation or crash): reconnect next time
@@ -212,5 +212,5 @@ try { adb('forward', '--remove', `tcp:${devtoolsPort}`); } catch { /* ignore */ 
 try { adb('reverse', '--remove', `tcp:${port}`); } catch { /* ignore */ }
 stopServer();
 rmSync(run, { recursive: true, force: true });
-if (!finished) fail(`a sessão ${session} não terminou em ${timeout / 1000} s`, `veja bench/results/${session}-lab.json e a tela do aparelho`);
-console.log(`sessão ${session} concluída; relatório: python3 bench/spike-mobile/lab/analyze.py ${session}`);
+if (!finished) fail(`session ${session} did not finish in ${timeout / 1000} s`, `see bench/results/${session}-lab.json and the device screen`);
+console.log(`session ${session} finished; report: python3 bench/spike-mobile/lab/analyze.py ${session}`);

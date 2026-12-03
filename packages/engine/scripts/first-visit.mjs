@@ -16,7 +16,7 @@ import { synthetic } from '../../../scripts/synthetic-model.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 const model = synthetic();
-if (model.reason) throw new Error(`${model.reason} — Solução: python3 tools/synthetic/generate.py`);
+if (model.reason) throw new Error(`${model.reason} — Solution: python3 tools/synthetic/generate.py`);
 
 /** @param {string} dir @returns {string[]} */
 const js = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? js(join(dir, d.name)) : d.name.endsWith('.js') ? [join(dir, d.name)] : []));

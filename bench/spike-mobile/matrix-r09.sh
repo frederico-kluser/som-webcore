@@ -49,7 +49,7 @@ while [ $# -gt 0 ]; do
     --date) DATE="$2"; shift 2 ;;
     --tag) TAG="$2"; shift 2 ;;
     --dry-run) DRY=1; shift ;;
-    *) echo "Erro: opção desconhecida: $1 — Solução: veja o cabeçalho deste script" >&2; exit 2 ;;
+    *) echo "Error: unknown option: $1 — Fix: see the header of this script" >&2; exit 2 ;;
   esac
 done
 QUERY="engine=core-som&model=laya-multilingual&preference=capability&warm=$WARM&warmup=3&sessions=2&sessionDecisions=3"
@@ -67,7 +67,7 @@ tag_of() {
 parity() {
   local name="$1"
   local file="$ROOT/bench/results/$name.json"
-  if [ ! -f "$file" ]; then echo "  sem resultado: $name.json" >&2; return 1; fi
+  if [ ! -f "$file" ]; then echo "  no result: $name.json" >&2; return 1; fi
   "$PYTHON" -I "$ROOT/bench/harness/parity.py" "$file" laya-multilingual | sed 's/^/  /'
 }
 check_once() { [ "$DRY" = "1" ] && return 0; "$@"; }
@@ -117,7 +117,7 @@ for browser in "${LIST[@]}"; do
     firefox) for rep in $(seq 1 "$REPS"); do run_firefox "$rep"; done ;;
     stable|edge|canary) for rep in $(seq 1 "$REPS"); do run_desktop "$browser" "$rep"; done ;;
     android) for rep in $(seq 1 "$REPS"); do run_android "$rep"; done ;;
-    *) echo "Erro: navegador desconhecido: $browser — Solução: use stable, edge, canary, firefox ou android" >&2; exit 2 ;;
+    *) echo "Error: unknown browser: $browser — Fix: use stable, edge, canary, firefox or android" >&2; exit 2 ;;
   esac
 done
 echo "pronto: bench/results/$DATE-r09-$TAG-*.json"

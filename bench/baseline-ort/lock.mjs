@@ -76,11 +76,11 @@ if (process.argv.includes('--check')) {
   for (const [name, f] of Object.entries(pinned.runtime.files)) if (lock.runtime.files[name]?.sha256 !== f.sha256) wrong.push(`dist/${name}`);
   for (const [variant, g] of Object.entries(pinned.model.graphs)) if (lock.model.graphs[variant]?.sha256 !== g.sha256) wrong.push(`the ${variant} graph`);
   if (wrong.length) {
-    console.error(`Erro: o baseline não bate com bench/baseline-ort/lock.json: ${wrong.join(', ')} — Solução: reinstale bench/spike-mobile (npm ci) ou derive os grafos de novo; mude o lock só com uma decisão registrada`);
+    console.error(`Error: the baseline does not match bench/baseline-ort/lock.json: ${wrong.join(', ')} — Solution: reinstall bench/spike-mobile (npm ci) or derive the graphs again; change the lock only with a recorded decision`);
     process.exit(1);
   }
-  console.log(`OK: onnxruntime-web ${lock.runtime.version} e os grafos ${Object.keys(lock.model.graphs).join(', ')} batem com o lock`);
+  console.log(`OK: onnxruntime-web ${lock.runtime.version} and the graphs ${Object.keys(lock.model.graphs).join(', ')} match the lock`);
 } else {
   writeFileSync(target, `${JSON.stringify(lock, null, 2)}\n`);
-  console.log(`bench/baseline-ort/lock.json: onnxruntime-web ${lock.runtime.version}, ${Object.keys(lock.runtime.files).length} arquivos, ${Object.keys(lock.model.graphs).length} grafos`);
+  console.log(`bench/baseline-ort/lock.json: onnxruntime-web ${lock.runtime.version}, ${Object.keys(lock.runtime.files).length} files, ${Object.keys(lock.model.graphs).length} graphs`);
 }

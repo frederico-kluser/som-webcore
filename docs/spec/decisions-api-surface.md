@@ -9,8 +9,8 @@
 | Tag | Source | What it gives |
 |---|---|---|
 | **I157** | Chrome stable **157.0.8103.79**: `third_party/blink/renderer/modules/ai/decision_model.{idl,cc}` and `chrome/browser/ai/{ai_manager.cc,decision_model_schema_compiler.*}` at tag `157.0.8103.79` of the Chromium source | the WebIDL, validation and availability logic of the shipped binary |
-| **I160** | Chrome Canary **160.0.8174.2**: the same files at tag `160.0.8174.2` | idem, newer |
-| **CR** | Chromium `main` at **160.0.8195.0** (`chrome/VERSION`): `third_party/blink/renderer/modules/ai/decision_model.{idl,cc,h}` and `chrome/browser/ai/decision_model_schema_compiler.cc`, read on 2026-12-01 | the `score` rules of RFC-0003: explicit options (2–11) and `score` = Σ i·pᵢ. **[REPORTADO]**: no runtime capture of this build exists yet ([why](../standards/decisions-api-alignment.md#1-sources-read)) |
+| **I160** | Chrome Canary **160.0.8174.2**: the same files at tag `160.0.8174.2` | same, newer |
+| **CR** | Chromium `main` at **160.0.8195.0** (`chrome/VERSION`): `third_party/blink/renderer/modules/ai/decision_model.{idl,cc,h}` and `chrome/browser/ai/decision_model_schema_compiler.cc`, read on 2026-12-01 | the `score` rules of RFC-0003: explicit options (2–11) and `score` = Σ i·pᵢ. **[REPORTED]**: no runtime capture of this build exists yet ([why](../standards/decisions-api-alignment.md#1-sources-read)) |
 | **RT** | Runtime capture with [`bench/spike-mobile/surface.html`](../../bench/spike-mobile/surface.html) in both browsers, own `--user-data-dir`, `--enable-features=AIDecisionModelAPI`: [`2026-11-21-surface-chrome-stable-157.json`](../../bench/results/2026-11-21-surface-chrome-stable-157.json), [`2026-11-21-surface-chrome-canary-160.json`](../../bench/results/2026-11-21-surface-chrome-canary-160.json), [`2026-11-21-surface-chrome-canary-160-apos-download.json`](../../bench/results/2026-11-21-surface-chrome-canary-160-apos-download.json) (Windows, Canary 160.0.8174.2). Repeated on macOS with Canary 160.0.8176.2 (`2026-11-21-surface-macmini-chrome-canary-160*.json`): no difference in the 72 validation outcomes, before or after the model download (T-03) | what the browsers actually expose and return |
 | **EX** | Explainer `github.com/explainers-by-googlers/decisions-api`, commit `78816abdc66594a00e4d03ae942a36faa0f24c2a` (2026-11-26), `README.md` | intent, examples, open questions |
 
@@ -81,7 +81,7 @@ The renderer validates before calling the browser, in `availability()` and `crea
 
 An option `description` is optional; without it the label stands for the option (I160 compiler).
 
-The conformance suite ([`packages/core/test/conformance.test.js`](../../packages/core/test/conformance.test.js) and [`schema.test.js`](../../packages/core/test/schema.test.js)) replays these rules against the runtime captures. Until a capture of 160.0.8195 exists, the five `score` cases that changed with RFC-0003 are compared with the **CR** source, labelled **[REPORTADO]** in [`packages/core/test/helpers/chrome-160-8195.js`](../../packages/core/test/helpers/chrome-160-8195.js).
+The conformance suite ([`packages/core/test/conformance.test.js`](../../packages/core/test/conformance.test.js) and [`schema.test.js`](../../packages/core/test/schema.test.js)) replays these rules against the runtime captures. Until a capture of 160.0.8195 exists, the five `score` cases that changed with RFC-0003 are compared with the **CR** source, labeled **[REPORTED]** in [`packages/core/test/helpers/chrome-160-8195.js`](../../packages/core/test/helpers/chrome-160-8195.js).
 
 ## 5. Availability
 
@@ -155,14 +155,14 @@ Observed in I160, default backend (RT), for the questions `wants_refund` (boolea
 
 Anything else — `clone()`, `inputQuota`, `measureInputUsage()`, per-option metadata — is **not defined** by either source.
 
-## 9. Extensões da biblioteca (aceitas por RFC)
+## 9. Library extensions (accepted by RFC)
 
-Fora da superfície acima, a biblioteca pode expor nomes próprios aprovados por RFC. Eles **não** entram no `DecisionModel` global, na classe exportada, em `DecisionModelCreateOptions` ou em qualquer protótipo: são exportações de módulo, e o código que usa só a Decisions API não os vê.
+Outside the surface above, the library may expose its own names approved by RFC. They do **not** enter the global `DecisionModel`, the exported class, `DecisionModelCreateOptions` or any prototype: they are module exports, and code that uses only the Decisions API does not see them.
 
-| Nome | Onde | RFC | Estado |
+| Name | Where | RFC | Status |
 |---|---|---|---|
-| `downloadProgress(options?)` | exportação de `@som-web/core` | [RFC-0006](../rfcs/0006-progresso-do-download.md) | aceita em 2026-12-01; implementação na `R-04` |
-| `watchDownloadProgress(callback, options?)` | exportação de `@som-web/core` | [RFC-0006](../rfcs/0006-progresso-do-download.md) | aceita em 2026-12-01; implementação na `R-04` |
-| `observeDownload(monitor)` | exportação de `@som-web/core` | [RFC-0006](../rfcs/0006-progresso-do-download.md) | aceita em 2026-12-01; implementação na `R-04` |
+| `downloadProgress(options?)` | export of `@som-web/core` | [RFC-0006](../rfcs/0006-progresso-do-download.md) | accepted on 2026-12-01; implementation in `R-04` |
+| `watchDownloadProgress(callback, options?)` | export of `@som-web/core` | [RFC-0006](../rfcs/0006-progresso-do-download.md) | accepted on 2026-12-01; implementation in `R-04` |
+| `observeDownload(monitor)` | export of `@som-web/core` | [RFC-0006](../rfcs/0006-progresso-do-download.md) | accepted on 2026-12-01; implementation in `R-04` |
 
-O evento `downloadprogress` do `monitor` do `create()` continua idêntico ao do Chrome; as extensões da RFC-0006 são derivadas da mesma contagem de bytes. A `R-04` entrega os tipos públicos e os testes; o contrato é o da RFC-0006, não esta tabela.
+The `downloadprogress` event of the `create()` `monitor` remains identical to Chrome's; the extensions of RFC-0006 are derived from the same byte count. `R-04` delivers the public types and the tests; the contract is the one of RFC-0006, not this table.

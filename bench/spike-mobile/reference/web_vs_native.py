@@ -37,7 +37,7 @@ def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__, file=sys.stderr)
         return 2
-    print("| Execução | Variante | Modelo | Web × nativo: máx. \\|Δp\\| · vencedora igual | Nativo × referência | Web × referência |")
+    print("| Run | Variant | Model | Web × native: max \\|Δp\\| · same winner | Native × reference | Web × reference |")
     print("|---|---|---|---|---|---|")
     for path in map(Path, argv):
         run = json.loads(path.read_text(encoding="utf-8"))
@@ -49,7 +49,7 @@ def main(argv: list[str]) -> int:
         natives = sorted(path.parent.glob(f"*-nativo-onnxruntime-cpu-{model}-{str(variant).replace('-', '_')}.json"))
         reference = json.loads((HERE / f"{model}.json").read_text(encoding="utf-8"))
         if not natives:
-            print(f"| `{path.stem}` | {variant} | {model} | sem execução nativa | — | {cell(compare(reference, run))} |")
+            print(f"| `{path.stem}` | {variant} | {model} | no native run | — | {cell(compare(reference, run))} |")
             continue
         native = json.loads(natives[-1].read_text(encoding="utf-8"))
         print(f"| `{path.stem}` | {variant} | {model} | {cell(compare(as_reference(native), run))} | "

@@ -7,7 +7,7 @@ assignees: ''
 ---
 
 <!-- Numbers are only comparable when they follow the protocol in docs/METHODOLOGY.md
-     ("Medição de desempenho"). Attach the JSON produced by the harness; do not paste screenshots.
+     ("Performance measurement"). Attach the JSON produced by the harness; do not paste screenshots.
      Reports identify the machine, never the person. -->
 
 ## Environment

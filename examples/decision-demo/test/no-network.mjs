@@ -30,7 +30,7 @@ const opt = (/** @type {string} */ name, /** @type {string} */ fallback) => {
   return i >= 0 && i + 1 < argv.length ? argv[i + 1] : fallback;
 };
 const fail = (/** @type {string} */ what, /** @type {string} */ how) => {
-  console.error(`Erro: ${what} — Solução: ${how}`);
+  console.error(`Error: ${what} — Fix: ${how}`);
   process.exit(1);
 };
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
@@ -80,7 +80,7 @@ const BROWSERS = process.platform === 'win32'
     : { canary: '/usr/bin/google-chrome-unstable', stable: '/usr/bin/google-chrome' };
 const which = opt('browser', 'canary');
 const exe = BROWSERS[/** @type {keyof typeof BROWSERS} */ (which)] ?? which;
-if (!existsSync(exe)) fail(`navegador não encontrado: ${exe}`, 'instale o Chrome (Canary ou estável) ou passe --browser <caminho>');
+  if (!existsSync(exe)) fail(`browser not found: ${exe}`, 'install Chrome (Canary or stable) or pass --browser <path>');
 const devtools = 9300 + Math.floor(Math.random() * 500);
 const profile = join(temp, 'profile');
 const browser = spawn(exe, [`--user-data-dir=${profile}`, `--remote-debugging-port=${devtools}`, '--no-first-run', '--no-default-browser-check', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
@@ -101,7 +101,7 @@ for (let i = 0; i < 60 && !target; i += 1) {
 }
 if (!target) {
   cleanup();
-  fail('a página não apareceu no protocolo de depuração', 'confira o navegador');
+    fail('the page did not show up in the DevTools protocol', 'check the browser');
 }
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((ok) => ws.addEventListener('open', ok, { once: true }));

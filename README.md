@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="SOM WebCore — single-pass inference for Abstract Conditionals (Condicionais Abstratas) (JEV) in the browser" width="100%">
+<img src="docs/assets/banner.svg" alt="SOM WebCore — single-pass inference for Abstract Conditionals (JEV) in the browser" width="100%">
 
 # SOM WebCore
 
@@ -11,7 +11,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-WebGPU%20%2B%20Wasm32-7c3aed.svg)](#arquitetura)
 [![Language](https://img.shields.io/badge/core-Rust%20%2B%20WGSL-b7410e.svg)](#blueprint)
-[![Documentation](https://img.shields.io/badge/docs-English%20%28README%29%20%C2%B7%20pt--BR-0ea5e9.svg)](#sumario)
+[![Documentation](https://img.shields.io/badge/docs-English-0ea5e9.svg)](#sumario)
 [![PRs](https://img.shields.io/badge/PRs-welcome-22c55e.svg)](CONTRIBUTING.md)
 
 [Top rule](#regra-maxima) · [One download serves all](#um-download) · [Google's API](#origem) · [Manifesto](#manifesto) · [Architecture](#arquitetura) · [Specification](#especificacao) · [Models](#modelos) · [Numbers](#numeros) · [Blueprint](#blueprint) · [Risks](#riscos) · [Roadmap](#roadmap) · [FAQ](#faq) · [References](#referencias)
@@ -34,7 +34,7 @@
 > **If possible, the model lives in browser storage shared across sites: every site that uses the library looks there first and only downloads it if it is not there — the first site that downloads it serves all the others.** With models of 0.6 to 0.8 GB, such as Laya, this is what makes the idea practical. — *the project owner, 2026-12-01 ([ADR 0012](docs/adr/0012-modelo-compartilhado-entre-sites.md))*
 >
 > - **How:** before downloading, the library looks up each file by its catalog SHA-256 in **Cross-Origin Storage** (`navigator.crossOriginStorage`), the proposed API for sharing large files across origins by hash; after downloading and verifying, it stores them there. Weights read from there go through the same block-by-block verification as those from the network.
-> - **Today:** the HTTP cache and regular storage are partitioned by site, to prevent tracking, and Cross-Origin Storage has not shipped in any browser yet (a prototype in Chromium; an extension polyfill for Chrome, Firefox, and Safari; Transformers.js, WebLLM, and wllama already use it as an option) **[REPORTADO]**. Without it, the library carries on with its own origin's storage, with no error and no waiting. Activity `A-11` in the [roadmap](ROADMAP.md).
+> - **Today:** the HTTP cache and regular storage are partitioned by site, to prevent tracking, and Cross-Origin Storage has not shipped in any browser yet (a prototype in Chromium; an extension polyfill for Chrome, Firefox, and Safari; Transformers.js, WebLLM, and wllama already use it as an option) **[REPORTED]**. Without it, the library carries on with its own origin's storage, with no error and no waiting. Activity `A-11` in the [roadmap](ROADMAP.md).
 
 <a id="origem"></a>
 
@@ -45,9 +45,9 @@
 > - Chromium already hooks up Laya as the API's `laya` backend;
 > - the explainer itself warns that the proposal has not yet been approved to ship in Chrome.
 >
-> Sources: the explainer and the Chromium code review, read on 2026-12-01 **[REPORTADO]**.
+> Sources: the explainer and the Chromium code review, read on 2026-12-01 **[REPORTED]**.
 >
-> **Who built the Decisions API**, according to the explainer's history and the CLs landed in Chromium up to 2026-12-01 **[REPORTADO]**:
+> **Who built the Decisions API**, according to the explainer's history and the CLs landed in Chromium up to 2026-12-01 **[REPORTED]**:
 > - **Mike Wasserman**: the explainer and the foundation of the implementation, with the interface in Blink, the schema compiler, and the EmbeddingGemma backend;
 > - **Robbie McElrath**: the `DecisionModel` interface in Chromium and the `laya` backend;
 > - **Jaewon Lee**: the language model backend (Gemma 4), the user gesture to download the model, and the flag;
@@ -95,12 +95,12 @@
 > - **The v1 weights format:**
 >   - a specification and 35 conformance vectors, which an independent reader passes ([A-06](docs/spec/weights-format.md));
 >   - one hour of *fuzzing* the reader, with no findings.
-> - **Download progress, two methods beyond Google's API** ([RFC-0006](docs/rfcs/0006-progresso-do-download.md), [section 9 of the surface](docs/spec/decisions-api-surface.md#9-extensões-da-biblioteca-aceitas-por-rfc)): `downloadProgress()` returns the snapshot (state, fraction, bytes, rate, remaining time) and `watchDownloadProgress()` samples it at an interval, with and without the browser's native `DecisionModel` (`observeDownload()`).
+> - **Download progress, two methods beyond Google's API** ([RFC-0006](docs/rfcs/0006-progresso-do-download.md), [section 9 of the surface](docs/spec/decisions-api-surface.md#9-library-extensions-accepted-by-rfc)): `downloadProgress()` returns the snapshot (state, fraction, bytes, rate, remaining time) and `watchDownloadProgress()` samples it at an interval, with and without the browser's native `DecisionModel` (`observeDownload()`).
 > - **`score` questions as in Chrome 160.0.8195** ([RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), `A-12`): 2 to 11 explicit options and `score` = Σ i·pᵢ replacing `expectedScore`.
 > - **A local playground:** `npm run playground` serves the demo over HTTP on `localhost` and HTTPS on the LAN with a local CA outside the repository, prints a QR code, and runs only the multilingual Laya from the local model cache, verified with SHA-256 ([R-05](examples/playground/README.md)); the download states are animated ([R-06](examples/playground/src/download/)). With `v0.3.0` the page is in English and passed an independent UX audit (score **67 → 91**; [the audit](docs/reports/ux-playground.md)); on the owner's **real iPhone** it served the 678 MB model over Wi-Fi and decided on device ([the iPhone report](docs/reports/iphone-real-2026-12-02.md)).
 > - **Ready to publish:** the alpha npm package, with examples for Vite, webpack, and Next.js ([A-08](docs/reports/sdk-alpha.md)). Publishing to npm is up to the owner and was **deferred on 2026-12-02** (`R-13`, see the [roadmap](ROADMAP.md#o-que-falta)).
 >
-> **Measured times for the multilingual Laya** **[MEDIDO]**, 2026-12-01, on a computer with an Intel UHD and an RTX 4070. Latency is measured and published, never a gate ([top rule](#regra-maxima)):
+> **Measured times for the multilingual Laya** **[MEASURED]**, 2026-12-01, on a computer with an Intel UHD and an RTX 4070. Latency is measured and published, never a gate ([top rule](#regra-maxima)):
 >
 > | Where | First decision, including model load | Warm `decide()`, p50 / p95 |
 > |---|---|---|
@@ -110,12 +110,12 @@
 > | Dawn in Node, RTX 4070 | — | **13.5 / 24.7 ms** per question |
 > | **Safari 27.2 on the Mac mini M1 (Metal)** | **1.38 s, with the model cached in the OPFS** | **198 / 757 ms** |
 >
-> - **Sources:** [C-03](docs/reports/laya-no-navegador.md#8-a-tabela-de-embeddings-fora-da-gpu-c-03) for the first two rows and [C-04](docs/reports/laya-no-navegador.md) for the last two.
+> - **Sources:** [C-03](docs/reports/laya-no-navegador.md#8-the-embedding-table-out-of-the-gpu-c-03) for the first two rows and [C-04](docs/reports/laya-no-navegador.md) for the last two.
 > - **TS-Ettin-17M**, the proof-of-concept model until [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md), decided in 7 to 16 ms on the computer.
 > - **Out of core, time goes up:** 1.5× on the Intel UHD and 10.4× on the RTX 4070, measured with the English Laya ([C-07](docs/reports/fora-do-nucleo.md)).
-> - **Quality in Portuguese** **[MEDIDO, provisório]:** 65.3% accuracy on 311 decisions. ECE drops from 0.152 to 0.064 with fitted temperatures ([C-09](docs/reports/avaliacao-ptbr.md)). The answer key awaits the owner's review.
+> - **Quality in Portuguese** **[MEASURED, provisional]:** 65.3% accuracy on 311 decisions. ECE drops from 0.152 to 0.064 with fitted temperatures ([C-09](docs/reports/avaliacao-ptbr.md)). The answer key awaits the owner's review.
 >
-> **The local demo, in English, and on a real iPhone** **[MEDIDO]**, 2026-12-02:
+> **The local demo, in English, and on a real iPhone** **[MEASURED]**, 2026-12-02:
 >
 > - **On a computer** (headless Chrome against the live local server): the English page has one primary action in step 1, the question editor in step 2 and the answers in step 3 — the full-page screenshot below.
 > - **On a real iPhone** (Safari with WebGPU, same Wi-Fi): the **678.21 MB** model came from the local server in **~4.5 minutes** (**~2.5 MB/s**, **10 requests**, no retries) and the decision ran **on the device**. The device-side timings and versions are in [the iPhone report](docs/reports/iphone-real-2026-12-02.md) (pending the on-screen diagnostic).
@@ -210,7 +210,7 @@
 | **What does it do?** | It takes a state, a question, and options; it returns a calibrated **typed decision** (`choice`, `score`, `noul`) in **a single non-autoregressive pass**. |
 | **What doesn't it do?** | It does not generate text token by token, does not keep a KV-Cache, does not need a server, and does not send user data to the cloud. |
 | **Why now?** | WebGPU has reached ~89% coverage; 150M–600M SOM models fit in 80–400 MB; the bottleneck has shifted from memory to **compute and driver stability**. |
-| **What is the latency target?** | **[ALVO, ainda não medido]** **< 50 ms** per decision on mobile for 150M models on sequences of up to ~240 tokens; 15–40 ms on desktop; 380–395M models are limited to 80–88 tokens under the same p95 target. |
+| **What is the latency target?** | **[TARGET, not measured yet]** **< 50 ms** per decision on mobile for 150M models on sequences of up to ~240 tokens; 15–40 ms on desktop; 380–395M models are limited to 80–88 tokens under the same p95 target. |
 | **How?** | Direct OPFS → VRAM streaming, embeddings off the GPU, Q8_0/Q4_0 quantization, 6 WGSL shaders, in-shader calibration, and a **micro-readback of 64–256 bytes**. |
 | **Status?** | **`v0.3.0`, alpha.** `DecisionModel` runs in the browser on our own WebGPU engine, with the multilingual Laya, at parity with the reference ([status](#status)). |
 | **Where does it start?** | With **milestone T of the [roadmap](ROADMAP.md#mt)**: lock down an API identical to Chrome's Decisions API and test the existing lightweight engine on Android — with the 17M checkpoint used at the time, the TS-Ettin that left the project with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md) — before deciding whether a WebGPU engine of our own was worth it. **Mobile is the priority.** |
@@ -696,7 +696,7 @@ The WGSL kernel keeps `B`, `C`, `x_in` and the convolution state in `var<workgro
   With `--noul-decision raw`, it returns the calibrated posterior without the band.
 - **Laya.** The temperature of the `choice:11+` bucket ships as **0.1006** and requires `clamp(T, 0.5, 5.0)`; `act_probability` is saturated at 1.0 (issue #185; AUROC 0.30) and must be ignored. The confidence is `p1 - p2`.
 - **d1-omni-600M.** Per-bucket temperatures in the official `config.json` (checked on 2026-11-19): `choice:2 = 1.7465`, `choice:3-5 = 1.3999`, `choice:6-10 = 1.1751`, `choice:11+ = 1.3725`; `noul:2 = 1.6663`; `score:3-5 = 1.7301`, `score:6-10 = 1.0`. Report 2 listed only “1.7465 to 1.1751”; the full list is in the config. Applying the correct per-bucket temperature is mandatory; the global average degrades the ECE.
-- **TS-Ettin (the proof-of-concept model until [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)).** Sequence `[CLS] instructions [SEP] state [SEP] [OPT] option₁ [OPT] option₂ …`; one logit per option, read at the `[OPT]` marker; temperature per (question type, 2–9 options); confidence from a 7-feature MLP followed by Platt scaling. **The checkpoints are published without calibration** (temperature 1.0, identity Platt) — the runtime applies what the model ships with; it does not invent calibration. The INT8 reference preserves the decision on TS-Ettin-150M: 0.704 accuracy versus 0.709 in FP32 **[REPORTADO pelo autor]**.
+- **TS-Ettin (the proof-of-concept model until [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)).** Sequence `[CLS] instructions [SEP] state [SEP] [OPT] option₁ [OPT] option₂ …`; one logit per option, read at the `[OPT]` marker; temperature per (question type, 2–9 options); confidence from a 7-feature MLP followed by Platt scaling. **The checkpoints are published without calibration** (temperature 1.0, identity Platt) — the runtime applies what the model ships with; it does not invent calibration. The INT8 reference preserves the decision on TS-Ettin-150M: 0.704 accuracy versus 0.709 in FP32 **[REPORTED by the author]**.
 
 > **Rule:** never use `f16` for dot-product accumulators, RMSNorm or softmax reductions. f16 is for **storage and transfer**; accumulation is **f32**. The Pooled.run team demonstrated that f16 accumulation corrupts the results; d1-omni changes its top answer in 0.8% (text) and 1.7% (audio) just from swapping f16 for bfloat16.
 
@@ -796,7 +796,7 @@ A SOM is not “a BERT with a head.” The families below have different topolog
 
 > **Note:** “G-L-L” = Global-Local-Local pattern. In ModernBERT, out of every 3 layers, 1 is global and 2 are local. In Von-1.3, 10 global and 18 local. The number of layers varies across sources (22 for base; 28 for large) — the `.sombin` carries `num_layers`, `global_attn_every_n` and the list of global layers, instead of assuming a fixed value.
 >
-> **Quality, measured by third parties [REPORTADO].** On Decision Index 0.4 (public leaderboard, 2026-11-21, “Full” score; the Jev 1.14 reference scores 60.24): Laya 9.21 · Von 1.3 11.65 · d1-omni-600M 11.75 — the same level as **17M** models (Crivo-17M 11.65). In the Ettin family, quality rises with size: Crivo-68M 19.51 · Amber-150M 24.67 · Crivo-400M 23.74 · Crivo-1B 29.25. That was why the v1.0.0 ladder was the Ettin family, and not this matrix; the ladder itself was retired with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md), and the catalog now has one model ([erratum E-13](research/ERRATA.md)).
+> **Quality, measured by third parties [REPORTED].** On Decision Index 0.4 (public leaderboard, 2026-11-21, “Full” score; the Jev 1.14 reference scores 60.24): Laya 9.21 · Von 1.3 11.65 · d1-omni-600M 11.75 — the same level as **17M** models (Crivo-17M 11.65). In the Ettin family, quality rises with size: Crivo-68M 19.51 · Amber-150M 24.67 · Crivo-400M 23.74 · Crivo-1B 29.25. That was why the v1.0.0 ladder was the Ettin family, and not this matrix; the ladder itself was retired with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md), and the catalog now has one model ([erratum E-13](research/ERRATA.md)).
 
 <a id="fichas"></a>
 ### 4.2 Model cards
@@ -911,7 +911,7 @@ flowchart TD
 <a id="analise-dispositivo"></a>
 ### 4.5 Device analysis: how the one model runs (v1.0.0)
 
-v1.0.0 does not ask the developer to choose a model: the product has **one**, the multilingual Laya ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). The flow is probe → memory band → microbenchmark → how it runs. Activities `C-08` (the band) and `C-07` (out of core) carry the mechanics; the numbers in this section are **[REPORTADO]** or **[ALVO]** until the device matrix closes.
+v1.0.0 does not ask the developer to choose a model: the product has **one**, the multilingual Laya ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). The flow is probe → memory band → microbenchmark → how it runs. Activities `C-08` (the band) and `C-07` (out of core) carry the mechanics; the numbers in this section are **[REPORTED]** or **[TARGET]** until the device matrix closes.
 
 **1. Three ways to run the same model.**
 
@@ -1156,7 +1156,7 @@ Q8_0:  34 B /  32 weights = 1.0625 B/param
 
 **Positioning:** SOM WebCore does not need to beat ORT on variety or Burn on training. It needs to win on **time to first decision**, **binary size**, **latency predictability** and **local privacy**. It is not the first typed-decision runtime in the browser: the `crivo-web` package already does this on top of ONNX Runtime Web, and that kind of baseline is what the project measures itself against.
 
-**Baseline measured by third parties [REPORTADO].** `crivo-web` (ONNX Runtime Web 1.30.0, Chromium 154, Apple M4, three questions per request; median warm latency):
+**Baseline measured by third parties [REPORTED].** `crivo-web` (ONNX Runtime Web 1.30.0, Chromium 154, Apple M4, three questions per request; median warm latency):
 
 | Model (Ettin architecture) | Wasm · INT8 | Wasm · FP32 | WebGPU · FP32 | WebGPU session setup, from cache |
 |---|---:|---:|---:|---:|
@@ -1169,7 +1169,7 @@ Q8_0:  34 B /  32 weights = 1.0625 B/param
 
 Two takeaways: the “~11 s cold start” attributed to ONNX Runtime comes from an LLM and does not apply to decision encoders; and the targets in the first row of the comparison above only become results when the `G1` gate in the [roadmap](ROADMAP.md#g1) measures them on the same machine as the baseline.
 
-**What about phones?** There is no measurement at all — the table above is from an Apple M4. The off-the-shelf engine is generic: the runtime alone costs 3.2 MB (CPU) or 4.8 MB (WebGPU) compressed, 14.8 MB and 29.5 MB to compile **[MEDIDO nos arquivos publicados do `onnxruntime-web` 1.31.1]**, and on WebGPU it requires full-precision weights. Since phones are the project's priority, the first step is to measure on real phones ([milestone T](ROADMAP.md#mt)).
+**What about phones?** There is no measurement at all — the table above is from an Apple M4. The off-the-shelf engine is generic: the runtime alone costs 3.2 MB (CPU) or 4.8 MB (WebGPU) compressed, 14.8 MB and 29.5 MB to compile **[MEASURED in the files published by `onnxruntime-web` 1.31.1]**, and on WebGPU it requires full-precision weights. Since phones are the project's priority, the first step is to measure on real phones ([milestone T](ROADMAP.md#mt)).
 
 <a id="blueprint"></a>
 ## 6. Implementation blueprint
@@ -1824,23 +1824,23 @@ The skeleton above is **conceptual**: in wgpu, you cannot “reopen” the same 
 
 ```js
 const schema = {
-  expectedInputs: [{ type: "text", languages: ["pt", "en"] }],
+  expectedInputs: [{ type: "text", languages: ["en", "pt"] }],
   questions: [
-    { id: "quer_reembolso", type: "boolean", prompt: "O cliente pede reembolso?" },
+    { id: "asks_refund", type: "boolean", prompt: "Is the customer asking for a refund?" },
     {
-      id: "assunto",
+      id: "subject",
       type: "choice",
-      prompt: "Qual é o assunto da mensagem?",
+      prompt: "What is the message mainly about?",
       options: [
-        { label: "pagamento", description: "Cobrança, fatura ou estorno" },
-        { label: "entrega", description: "Prazo, rastreio ou extravio" },
-        { label: "outro", description: "Qualquer outro assunto" }
+        { label: "billing", description: "Charges, invoices or refunds" },
+        { label: "delivery", description: "Shipping time or tracking" },
+        { label: "other", description: "Anything else" }
       ]
     },
     {
-      id: "urgencia",
+      id: "urgency",
       type: "score",
-      prompt: "De 1 (baixa) a 5 (alta), qual a urgência?",
+      prompt: "From 1 (low) to 5 (high), how urgent is it?",
       // RFC-0003: every "score" question needs its explicit levels (2–11); there is no default scale.
       options: [
         { label: "1" }, { label: "2" }, { label: "3" }, { label: "4" }, { label: "5" }
@@ -1852,9 +1852,9 @@ const schema = {
 const status = await DecisionModel.availability(schema);
 if (status === "available" || status === "downloadable") {
   const model = await DecisionModel.create(schema);
-  const result = await model.decide("Fui cobrado duas vezes e preciso disso resolvido hoje.");
-  // result.assunto  -> { id, label, confidence, probabilities }
-  // result.urgencia -> { id, label, confidence, probabilities, score }  // score = Σ i·pᵢ, 0 … 4
+  const result = await model.decide("I was charged twice and I need this resolved today.");
+  // result.subject  -> { id, label, confidence, probabilities }
+  // result.urgency  -> { id, label, confidence, probabilities, score }  // score = Σ i·pᵢ, 0 … 4
   model.destroy();
 }
 ```
@@ -2071,7 +2071,7 @@ The memory is the entry point; the current code and state are the truth. Content
 - Compare Q8_0 vs. Q4_0 in an isolated GEMM kernel.
 - Measure the cost of `mapAsync` in 4 browsers.
 - Create a minimal `som.eval` example with the multilingual Laya.
-- Translate the README into English (with a link to the pt-BR version).
+- Document the public API with executable examples for every call (roadmap `B-10`).
 - Add a Mermaid diagram of the calibration flow.
 
 <a id="faq"></a>
@@ -2084,7 +2084,7 @@ No. An LLM generates text token by token. A **SOM** (System One Model) makes one
 Correct. It answers “which option,” “what score,” or “yes/no” with a calibrated probability. If you need text, use an LLM; if you need a decision, a SOM is smaller, faster, and cheaper.
 
 **3. What is JEV?**
-Judgment, Choice, and Valuation (Julgamento, Escolha e Valorização). It is the decision contract with three primitives: `Choice` (1–255 options), `Score` (2–10 levels), and `Noul` (binary). An “abstract conditional” is its use in code: `if (await som.eval("..."))`.
+Judgment, Choice, and Valuation. It is the decision contract with three primitives: `Choice` (1–255 options), `Score` (2–10 levels), and `Noul` (binary). An “abstract conditional” is its use in code: `if (await som.eval("..."))`.
 
 **4. Why not call a cloud API?**
 Cost per click, 300–1,200 ms of latency, network dependency, and sending private data. For simple, frequent decisions, the cloud is overkill. A local SOM has zero marginal cost and latency in the tens of milliseconds.
@@ -2155,11 +2155,11 @@ That is the goal. There is the Decisions API proposal, with a prototype in Chrom
 |---|---|
 | **SOM (System One Model)** | A model that makes a single non-autoregressive pass and returns a typed decision instead of generating text. |
 | **SLA (in this project)** | A **p95** latency target per decision, not a universal contract: < 50 ms for 150M at `S ≤ 240` on mobile, and `S = 80–88` for 380–395M. It depends on device, browser, quantization, and temperature. |
-| **JEV** | Judgment, Choice, and Valuation (Julgamento, Escolha e Valorização): a contract with `Choice`, `Score`, and `Noul`. |
+| **JEV** | Judgment, Choice, and Valuation: a contract with `Choice`, `Score`, and `Noul`. |
 | **Choice** | Primitive for choosing among 1 to 255 options; returns an index, a distribution, and a confidence. |
 | **Score** | Ordered rating primitive (2–10 levels); returns the expected value and a distribution. |
 | **Noul** | Binary primitive (yes/no) with a calibrated probability and an optional abstention band. |
-| **Single pass (passada única)** | The whole context is processed at once; no KV-Cache and no token-by-token decoding. |
+| **Single pass** | The whole context is processed at once; no KV-Cache and no token-by-token decoding. |
 | **GEMM** | Dense matrix-matrix multiplication; the regime of a SOM with S≥64. |
 | **GEMV** | Matrix-vector multiplication; the regime of an LLM during decode (S=1). |
 | **Roofline** | A model that compares FLOPs/byte with the hardware's balance point (compute vs. memory bound). |
@@ -2200,8 +2200,8 @@ That is the goal. There is the Decisions API proposal, with a prototype in Chrom
 | **`[MASK]`** | A special token used as the read-out marker for the decision. |
 | **`DecisionPacket`** | A 64–256 B structure with the calibrated decision, read by the CPU. |
 | **Micro-readback** | Reading only the decision packet from the GPU, instead of logit tensors. |
-| **Memory band (faixa de memória)** | What the model may occupy on a device's GPU, computed without allocating anything; it decides whether the same Laya runs whole or out of core ([C-08](docs/reports/faixa-do-aparelho.md)). |
-| **Out of core (fora do núcleo)** | Running the model one layer at a time from OPFS when the band does not hold it whole ([C-07](docs/reports/fora-do-nucleo.md)). |
+| **Memory band** | What the model may occupy on a device's GPU, computed without allocating anything; it decides whether the same Laya runs whole or out of core ([C-08](docs/reports/faixa-do-aparelho.md)). |
+| **Out of core** | Running the model one layer at a time from OPFS when the band does not hold it whole ([C-07](docs/reports/fora-do-nucleo.md)). |
 | **`[OPT]`** | The option-marker token of the Ettin/TS-Ettin family; each option's logit is read at its position. |
 | **Decisions API** | A proposed native decision API (`window.DecisionModel`), from Chrome's Built-in AI team. |
 | **Decision Index** | A public benchmark of decision models; the source of the quality scores cited. |
@@ -2286,12 +2286,12 @@ That is the goal. There is the Decisions API proposal, with a prototype in Chrom
 - arXiv. *Jeva: System One Models from First Principles*. <https://arxiv.org/html/2610.18773v2>
 - arXiv. *GPU Goldmines: Tunable WebGPU Kernels for Edge LLM Inference*. <https://arxiv.org/html/2610.17321v1>
 
-> **Full bibliography.** The two reports contain 95 and 97 numbered references, respectively. They are preserved in full in [research/01-arquitetura-webgpu-wasm32.txt](research/01-arquitetura-webgpu-wasm32.txt) and [research/02-runtime-bare-metal-wgpu.txt](research/02-runtime-bare-metal-wgpu.txt), in the “Referências citadas” and “Works cited” sections. The list below consolidates both into a single appendix.
+> **Full bibliography.** The two reports contain 95 and 97 numbered references, respectively. They are preserved in full in [research/01-arquitetura-webgpu-wasm32.txt](research/01-arquitetura-webgpu-wasm32.txt) and [research/02-runtime-bare-metal-wgpu.txt](research/02-runtime-bare-metal-wgpu.txt), in the “References” and “Works cited” sections. The list below consolidates both into a single appendix.
 
 <details>
 <summary><strong>Bibliographic appendix — 192 entries from the two reports</strong> (click to expand)</summary>
 
-### Report 1 — *Validação Arquitetural e Blueprint de Engenharia*
+### Report 1 — *Architectural Validation and Engineering Blueprint*
 
 1. wgpu - Rust - Docs.rs, https://docs.rs/wgpu/latest/wasm32-unknown-unknown/wgpu/
 2. Rust wgpu Tutorial 2026: GPU Compute, Rendering, vs CUDA, https://rustify.rs/articles/rust-gpu-computing-wgpu-2026
@@ -2389,7 +2389,7 @@ That is the goal. There is the Decisions API proposal, with a prototype in Chrom
 94. Awesome Open Source AI, https://awesomeosai.com/
 95. Tools - Ground Truth, https://groundtruth.day/tools/index.html
 
-### Report 2 — *Runtime Bare-Metal em wgpu e WGSL Puro para SOMs*
+### Report 2 — *Bare-Metal Runtime in wgpu and Pure WGSL for SOMs*
 
 1. https://ai.miraheze.org/wiki/Von
 2. 把PyTorch 和Transformers 连根拔掉：laya-mlx 原生MLX 移植技术解剖, https://blog.csdn.net/gitblog_00574/article/details/168119434

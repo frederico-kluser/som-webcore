@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""O leitor independente contra os vetores de conformidade (docs/spec/weights-format.md, seção 7):
-cada vetor de tests/fixtures/weights-format/vectors.json, lido por tools/weights-format/reader.py, tem
-de dar o que o índice diz. Só a biblioteca padrão.
+"""The independent reader against the conformance vectors (docs/spec/weights-format.md, section 7):
+each vector of tests/fixtures/weights-format/vectors.json, read by tools/weights-format/reader.py, must
+give what the index says. Standard library only.
 
     python3 tools/weights-format/check.py
 """
@@ -36,11 +36,11 @@ def main() -> int:
             got = "integrity"
         want = None if v["valid"] else v["error"]
         if got != want:
-            wrong.append(f"{v['file']}: esperado {want or 'válido'}, deu {got or 'válido'}")
+            wrong.append(f"{v['file']}: expected {want or 'valid'}, got {got or 'valid'}")
     if wrong:
-        print("Erro: o leitor independente diverge dos vetores — Solução: corrija o leitor ou a especificação\n  " + "\n  ".join(wrong))
+        print("Error: the independent reader diverges from the vectors — Fix: fix the reader or the specification\n  " + "\n  ".join(wrong))
         return 1
-    print(f"OK: o leitor independente aprova os {len(index['vectors'])} vetores")
+    print(f"OK: the independent reader approves the {len(index['vectors'])} vectors")
     return 0
 
 

@@ -1,169 +1,169 @@
-# Como contribuir com o SOM WebCore
+# How to contribute to SOM WebCore
 
-Obrigado pelo interesse. Este guia explica **o que** dá para fazer hoje, **como** uma mudança entra no projeto e **qual barra** ela precisa passar.
+Thank you for your interest. This guide explains **what** you can do today, **how** a change enters the project and **which bar** it must clear.
 
-> **English speakers:** issues and pull requests in English are welcome. The working language of the documentation is Brazilian Portuguese until v1.0; specifications and standards material are written in English.
+> **Language:** the whole project is written in English — documentation, specifications, standards material, code comments, issue and pull request templates, and commit messages. Issues and pull requests in English are always welcome.
 
-Ao participar, você concorda com o [Código de Conduta](CODE_OF_CONDUCT.md).
+By participating, you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-**Leia primeiro:** [ROADMAP.md](ROADMAP.md) (o que está planejado e em que ordem) · [docs/METHODOLOGY.md](docs/METHODOLOGY.md) (como trabalhamos) · [docs/STRUCTURE.md](docs/STRUCTURE.md) (onde cada coisa vive) · [GOVERNANCE.md](GOVERNANCE.md) (quem decide).
+**Read first:** [ROADMAP.md](ROADMAP.md) (what is planned and in what order) · [docs/METHODOLOGY.md](docs/METHODOLOGY.md) (how we work) · [docs/STRUCTURE.md](docs/STRUCTURE.md) (where each thing lives) · [GOVERNANCE.md](GOVERNANCE.md) (who decides).
 
 ---
 
-## 1. Formas de contribuir
+## 1. Ways to contribute
 
-O projeto está na fase de planejamento auditado: **ainda não há código de runtime**. Isso não impede contribuições valiosas — várias das mais úteis não exigem escrever código.
+The project is in the audited planning phase: **there is still no runtime code**. That does not prevent valuable contributions — several of the most useful ones do not require writing code.
 
-| Forma | O que é | Por onde começar |
+| Way | What it is | Where to start |
 |---|---|---|
-| **Conferir a pesquisa** | Achar um número inconsistente, uma citação que não abre, uma afirmação sem fonte primária | Abra uma issue “Research erratum” com a seção, a fonte primária e a data da consulta. Ver [research/ERRATA.md](research/ERRATA.md) |
-| **Medir no seu dispositivo** | Rodar o harness de benchmark e enviar o relatório | A partir da atividade `P-11`. Um arquivo JSON por dispositivo em `bench/results/` |
-| **Testar modelos** | Verificar se um checkpoint de decisão é compatível; conferir licença, arquitetura e paridade | Issue “Model compatibility report” |
-| **Código** | Assumir uma atividade do roadmap | [Seção 2](#atividades) |
-| **Documentação e tradução** | Corrigir, esclarecer, traduzir para inglês | PR direto para correções pequenas |
-| **Padronização** | Comentar o explainer, apontar prior art, contar um caso de uso real | Issues com o rótulo `padronização` |
-| **Segurança** | Reportar uma vulnerabilidade | **Nunca** em issue pública — siga o [SECURITY.md](SECURITY.md) |
+| **Check the research** | Find an inconsistent number, a citation that does not open, a claim without a primary source | Open a "Research erratum" issue with the section, the primary source and the date of the consultation. See [research/ERRATA.md](research/ERRATA.md) |
+| **Measure on your device** | Run the benchmark harness and send the report | From activity `P-11`. One JSON file per device in `bench/results/` |
+| **Test models** | Check whether a decision checkpoint is compatible; check license, architecture and parity | Issue "Model compatibility report" |
+| **Code** | Take on a roadmap activity | [Section 2](#atividades) |
+| **Documentation and translation** | Fix, clarify, translate into English | Direct PR for small fixes |
+| **Standardization** | Comment on the explainer, point out prior art, tell a real use case | Issues with the `standardization` label |
+| **Security** | Report a vulnerability | **Never** in a public issue — follow [SECURITY.md](SECURITY.md) |
 
 ---
 
 <a id="atividades"></a>
-## 2. Como assumir uma atividade do roadmap
+## 2. How to take on a roadmap activity
 
-O roadmap é um grafo de atividades com dependências. O processo:
+The roadmap is a graph of activities with dependencies. The process:
 
-1. **Escolha** uma atividade no [ROADMAP.md](ROADMAP.md) cujo estado seja `a fazer` e cujas dependências estejam **todas** `feito`. As ondas de execução listadas em cada marco mostram o que pode andar em paralelo.
-2. **Procure a issue** com o ID no título (`[P-05] …`). Se não existir, abra uma usando o modelo “Roadmap task”.
-3. **Avise** comentando na issue. Uma atividade tem um dono por vez; no máximo duas atividades em curso por pessoa.
-4. **Confira se está pronta para começar**: o critério de aceite é verificável como está escrito? Se não for, o primeiro PR é a correção do roadmap.
-5. **Trabalhe em PRs pequenos.** Uma atividade `L` costuma ser vários PRs; cada um deixa o `main` funcionando.
-6. **Conclua** no PR que demonstra o critério de aceite: mude o estado da atividade na tabela e rode `python3 scripts/roadmap.py render`.
+1. **Choose** an activity in [ROADMAP.md](ROADMAP.md) whose status is `to do` and whose dependencies are **all** `done`. The execution waves listed in each milestone show what can run in parallel.
+2. **Find the issue** with the ID in the title (`[P-05] …`). If it does not exist, open one using the "Roadmap task" template.
+3. **Say so** by commenting on the issue. An activity has one owner at a time; at most two activities in progress per person.
+4. **Check that it is ready to start**: is the acceptance criteria verifiable as written? If it is not, the first PR is the roadmap fix.
+5. **Work in small PRs.** An `L` activity is usually several PRs; each one leaves `main` working.
+6. **Conclude** in the PR that demonstrates the acceptance criteria: change the activity's status in the table and run `python3 scripts/roadmap.py render`.
 
-Sem notícias por 14 dias, a atividade volta a ficar disponível — sem ressentimento; basta avisar quando retomar.
+With no news for 14 days, the activity becomes available again — no hard feelings; just say so when you resume.
 
-Atividades marcadas `S` nas primeiras ondas de cada marco são boas portas de entrada.
+Activities marked `S` in the first waves of each milestone are good entry points.
 
 ---
 
-## 3. Ambiente
+## 3. Environment
 
-### Hoje — fase de documentação
+### Today — documentation phase
 
-Só é preciso Git e Python 3.10 ou superior, sem pacotes extras:
+Only Git and Python 3.10 or higher are needed, with no extra packages:
 
 ```bash
-git clone https://github.com/<seu-usuario>/som-webcore.git
+git clone https://github.com/<your-username>/som-webcore.git
 cd som-webcore
 git remote add upstream https://github.com/frederico-kluser/som-webcore.git
 
-python3 scripts/check-docs.py      # contrato de documentação: links, âncoras, tabelas, DAG do roadmap
-python3 scripts/roadmap.py check   # só o DAG
-python3 scripts/roadmap.py waves   # o que pode andar em paralelo
+python3 scripts/check-docs.py      # documentation contract: links, anchors, tables, roadmap DAG
+python3 scripts/roadmap.py check   # only the DAG
+python3 scripts/roadmap.py waves   # what can run in parallel
 ```
 
-Esses dois comandos são exatamente o que a CI executa. Se passam na sua máquina, passam lá.
+These two commands are exactly what CI runs. If they pass on your machine, they pass there.
 
-### A partir da atividade `P-03` — fase de código
+### From activity `P-03` — code phase
 
-O workspace de código nasce na atividade `P-03`. As versões de Rust e de Node ficarão fixadas no próprio repositório (`rust-toolchain.toml`, `.nvmrc`), e este guia ganhará os comandos reais de build e teste no mesmo PR que os criar. Até lá, não há nada para compilar.
+The code workspace is born in activity `P-03`. The Rust and Node versions will be pinned in the repository itself (`rust-toolchain.toml`, `.nvmrc`), and this guide will gain the actual build and test commands in the same PR that creates them. Until then, there is nothing to compile.
 
 ---
 
-## 4. Como uma mudança entra
+## 4. How a change enters
 
-1. **Fork e branch.** Contribuidores externos trabalham num fork; mantenedores, numa branch efêmera do repositório principal.
-2. **Nome da branch:** `<tipo>/<slug>`, com tipo de uma lista fechada e slug curto em kebab-case.
+1. **Fork and branch.** External contributors work in a fork; maintainers, in an ephemeral branch of the main repository.
+2. **Branch name:** `<type>/<slug>`, with a type from a closed list and a short kebab-case slug.
 
-   | Tipo | Para quê | Exemplo |
+   | Type | What for | Example |
    |---|---|---|
-   | `feat` | funcionalidade nova | `feat/gemm-kernel` |
-   | `fix` | correção | `fix/rope-theta-local` |
-   | `docs` | documentação | `docs/errata-ettin` |
-   | `perf` | desempenho | `perf/fused-geglu` |
-   | `test` | testes | `test/tokenizer-parity` |
-   | `refactor` · `style` · `build` · `ci` · `revert` · `hotfix` | como o nome diz | `ci/wasm-build` |
+   | `feat` | new feature | `feat/gemm-kernel` |
+   | `fix` | fix | `fix/rope-theta-local` |
+   | `docs` | documentation | `docs/errata-ettin` |
+   | `perf` | performance | `perf/fused-geglu` |
+   | `test` | tests | `test/tokenizer-parity` |
+   | `refactor` · `style` · `build` · `ci` · `revert` · `hotfix` | as the name says | `ci/wasm-build` |
 
-   No repositório principal, o GitHub recusa nomes fora desse padrão. Datas e nomes de pessoas não entram no slug.
-3. **Commits Convencionais.** `tipo(escopo): descrição`, no imperativo, com no máximo 72 caracteres.
+   In the main repository, GitHub rejects names outside that pattern. Dates and people's names do not go in the slug.
+3. **Conventional Commits.** `type(scope): description`, in the imperative, with at most 72 characters.
 
    ```text
    feat(core): add gemm kernel with parity test
-   fix(docs): corrigir theta do RoPE local do Ettin
-   docs(roadmap): marcar P-04 como feito
+   fix(docs): fix the theta of the local Ettin RoPE
+   docs(roadmap): mark P-04 as done
    feat(format)!: change manifest layout
 
-   BREAKING CHANGE: arquivos .sombin v0 deixam de ser lidos.
+   BREAKING CHANGE: .sombin v0 files are no longer read.
    ```
 
-   Tipos aceitos: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. A CI valida as mensagens no job obrigatório `build`.
-4. **Mantenha a branch atualizada por merge** — `git fetch upstream && git merge upstream/main`. **Nunca rebase, nunca force-push** numa branch com PR aberto: o histórico de revisão se perde, e o merge final é squash de qualquer forma.
-5. **Abra o PR contra `main`.** O **título do PR é a mensagem do commit final** (squash), então segue a mesma convenção. Preencha o modelo: o quê, por quê, como, e a atividade do roadmap.
-6. **Checks verdes e revisão.** Conversas resolvidas, CI verde.
-7. **Squash merge** feito por um mantenedor; a branch é apagada.
+   Accepted types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. CI validates the messages in the mandatory `build` job.
+4. **Keep the branch up to date by merge** — `git fetch upstream && git merge upstream/main`. **Never rebase, never force-push** on a branch with an open PR: the review history is lost, and the final merge is a squash anyway.
+5. **Open the PR against `main`.** The **PR title is the final commit message** (squash), so it follows the same convention. Fill in the template: what, why, how, and the roadmap activity.
+6. **Green checks and review.** Conversations resolved, CI green.
+7. **Squash merge** done by a maintainer; the branch is deleted.
 
-Commits diretos em `main` são recusados pelo GitHub — vale para todo mundo, mantenedor incluído.
+Direct commits to `main` are rejected by GitHub — it applies to everyone, maintainers included.
 
 ---
 
-## 5. A barra, por tipo de mudança
+## 5. The bar, by type of change
 
-| Se o PR… | Então precisa de… |
+| If the PR… | Then it needs… |
 |---|---|
-| toca um caminho numérico (kernel, referência CPU, quantização, tokenizador) | suíte de paridade verde; teste novo que cubra a mudança |
-| alega ganho de desempenho | relatório antes e depois, gerado pelo harness, na mesma máquina; sem regressão acima de 5% em outro caminho |
-| muda a API pública, o contrato de decisão, o formato `.sombin` ou o esquema do catálogo | [RFC](docs/METHODOLOGY.md#decisoes) aceita antes |
-| faz uma escolha de arquitetura | [ADR](docs/METHODOLOGY.md#decisoes) no mesmo PR |
-| acrescenta um número à documentação | [rótulo de evidência](docs/METHODOLOGY.md#rotulos) e fonte primária com data |
-| corrige a pesquisa | entrada em `research/ERRATA.md`, marcação no relatório e correção do README no mesmo PR |
-| adiciona um modelo ao catálogo | licença SPDX, revisão de origem, hashes e fonte datada da métrica de qualidade |
-| adiciona uma dependência de runtime | justificativa: tamanho, licença, alternativa considerada |
-| corrige um bug | teste de regressão que falha sem a correção |
-| conclui uma atividade do roadmap | estado atualizado na tabela e `python3 scripts/roadmap.py render` |
+| touches a numeric path (kernel, CPU reference, quantization, tokenizer) | green parity suite; a new test covering the change |
+| claims a performance gain | before and after report, generated by the harness, on the same machine; no regression above 5% in another path |
+| changes the public API, the decision contract, the `.sombin` format or the catalog schema | [RFC](docs/METHODOLOGY.md#decisoes) accepted beforehand |
+| makes an architecture choice | [ADR](docs/METHODOLOGY.md#decisoes) in the same PR |
+| adds a number to the documentation | [evidence label](docs/METHODOLOGY.md#rotulos) and a primary source with a date |
+| fixes the research | entry in `research/ERRATA.md`, marking in the report and README fix in the same PR |
+| adds a model to the catalog | SPDX license, provenance review, hashes and a dated source for the quality metric |
+| adds a runtime dependency | justification: size, license, alternative considered |
+| fixes a bug | regression test that fails without the fix |
+| concludes a roadmap activity | status updated in the table and `python3 scripts/roadmap.py render` |
 
-Dois princípios resolvem a maioria das dúvidas: **paridade antes de velocidade** e **nenhuma otimização sem medição**. Um PR que deixa o código mais complexo sem relatório de ganho será recusado, por melhor que pareça.
-
----
-
-## 6. Revisão
-
-- Há um mantenedor; a resposta a um PR costuma levar alguns dias. PRs pequenos e focados andam mais rápido.
-- A revisão procura, nesta ordem: corretude, evidência, simplicidade, aderência à estrutura, documentação.
-- Discordar é normal. Traga dados — um teste, uma medição, uma fonte primária.
-- Uma revisão pode pedir que a mudança vire RFC ou ADR. Não é burocracia: é o registro que permite a outra pessoa entender a decisão daqui a um ano.
+Two principles resolve most doubts: **parity before speed** and **no optimization without measurement**. A PR that makes the code more complex without a gain report will be rejected, however good it looks.
 
 ---
 
-## 7. Origem e licença das contribuições
+## 6. Review
 
-- Tudo o que entra no repositório é licenciado sob **Apache-2.0**, a mesma licença do projeto.
-- A partir da fase de código (atividade `P-03`), cada commit declara a origem com `Signed-off-by` — o [Developer Certificate of Origin 1.1](https://developercertificate.org/). Basta usar `git commit -s`. Não há CLA.
-- Não copie código de projetos com licença incompatível. Ao **estudar** kernels de outros projetos (a seção 13.F do README lista onde olhar), traga o algoritmo e o layout de bits, com teste de paridade — não o arquivo.
-- Pesos de modelos não entram no repositório.
-
----
-
-## 8. Contribuições assistidas por IA
-
-São aceitas, com a mesma barra de qualquer outra:
-
-- quem abre o PR responde por ele — entende a mudança, rodou os testes, conferiu as afirmações;
-- toda citação foi aberta; todo número tem rótulo e fonte;
-- pesquisa gerada por IA entra como hipótese até ser verificada pelo [procedimento da metodologia](docs/METHODOLOGY.md#pesquisa). A auditoria que originou a errata deste repositório é o motivo da regra.
-
-Agentes de código que operam no repositório seguem o `AGENTS.md`.
+- There is one maintainer; a response to a PR usually takes a few days. Small, focused PRs move faster.
+- The review looks at, in this order: correctness, evidence, simplicity, adherence to the structure, documentation.
+- Disagreeing is normal. Bring data — a test, a measurement, a primary source.
+- A review may ask that the change become an RFC or an ADR. It is not bureaucracy: it is the record that lets someone else understand the decision a year from now.
 
 ---
 
-## 9. Reportar problemas
+## 7. Origin and license of contributions
 
-- **Bug:** modelo “Bug report”, com reprodução mínima, navegador e versão, sistema e dados do adaptador de GPU.
-- **Erro na pesquisa ou na documentação:** modelo “Research erratum”.
-- **Ideia:** modelo “Feature request” — ou uma discussão, se ainda estiver crua.
-- **Vulnerabilidade:** só pelo canal privado descrito no [SECURITY.md](SECURITY.md).
+- Everything that enters the repository is licensed under **Apache-2.0**, the same license as the project.
+- From the code phase on (activity `P-03`), each commit declares its origin with `Signed-off-by` — the [Developer Certificate of Origin 1.1](https://developercertificate.org/). Just use `git commit -s`. There is no CLA.
+- Do not copy code from projects with an incompatible license. When **studying** kernels from other projects (section 13.F of the README lists where to look), bring the algorithm and the bit layout, with a parity test — not the file.
+- Model weights do not enter the repository.
 
 ---
 
-## 10. Reconhecimento
+## 8. AI-assisted contributions
 
-- O changelog e as notas de release creditam cada mudança a quem a fez.
-- Relatórios de benchmark e erratas aceitas contam como contribuição.
-- Contribuição consistente numa área leva a convite para revisor — o caminho está em [GOVERNANCE.md](GOVERNANCE.md).
+They are accepted, with the same bar as any other:
+
+- whoever opens the PR answers for it — understands the change, ran the tests, checked the claims;
+- every citation was opened; every number has a label and a source;
+- AI-generated research enters as a hypothesis until it is verified by the [methodology procedure](docs/METHODOLOGY.md#pesquisa). The audit that gave rise to this repository's errata is the reason for the rule.
+
+Code agents that operate in the repository follow `AGENTS.md`.
+
+---
+
+## 9. Reporting problems
+
+- **Bug:** "Bug report" template, with a minimal reproduction, browser and version, system and GPU adapter data.
+- **Error in the research or documentation:** "Research erratum" template.
+- **Idea:** "Feature request" template — or a discussion, if it is still raw.
+- **Vulnerability:** only through the private channel described in [SECURITY.md](SECURITY.md).
+
+---
+
+## 10. Recognition
+
+- The changelog and the release notes credit each change to whoever made it.
+- Benchmark reports and accepted errata count as contributions.
+- Consistent contribution in an area leads to an invitation to be a reviewer — the path is in [GOVERNANCE.md](GOVERNANCE.md).

@@ -228,8 +228,8 @@ select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 }
 .question-actions button:hover, .option-actions button:hover, .option-row button:hover { background: color-mix(in srgb, var(--line) 35%, var(--card)); }
 
-/* No iPhone (e em qualquer aparelho de toque), todo controle tem alvo de pelo menos 44×44 px: as
-   setas e o × do editor são botões pequenos no desktop, mas no dedo precisam da área mínima. */
+/* On the iPhone (and on any touch device), every control has a target of at least 44×44 px: the
+   arrows and the editor × are small buttons on the desktop, but a finger needs the minimum area. */
 @media (pointer: coarse) {
   button { min-height: 44px; }
   .question-actions button, .option-actions button, .option-row button {
