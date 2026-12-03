@@ -159,6 +159,9 @@ In a preliminary head-to-head on **the same Laya multilingual model** and the **
 
 The full methodology, memory and quality tables, the iPhone-simulator limitation, the threats to validity and the decision are in **[the full report](docs/reports/kit-google-vs-som-2026-12-03.md)**; the dedicated cause analysis of the iOS simulator is in **[the iOS note](docs/reports/ios-simulator-webgpu-2026-12-03.md)**. The kit is Google's; the measurement is this project's. These numbers do not change the [top rule](#regra-maxima): Laya only, no LLMs, and latency is measured and published, never a gate.
 
+**Try it yourself:** the same comparison is a public, interactive page at
+**[frederico-kluser.com/som-webcore-benchmark](https://frederico-kluser.com/som-webcore-benchmark/)** — same Laya model, same 311-item public corpus and answer key, a time-budgeted run, a privacy notice and a submission button for community data ([source](examples/benchmark-demo/)).
+
 ---
 
 <a id="sumario"></a>

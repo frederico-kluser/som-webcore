@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOM WebCore × Google Decision Maker — browser benchmark</title>
+  <meta name="description" content="A public, reproducible browser benchmark comparing SOM WebCore's WebGPU decision engine with Google's MediaPipe Decision Maker, on the same Laya model, corpus and questions.">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "@som-web/core": "./vendor/core/index.js",
+      "@som-web/engine": "./vendor/engine/index.js",
+      "@huggingface/tokenizers": "./vendor/tokenizers/tokenizers.min.mjs"
+    }
+  }
+  </script>
+  <script type="module" src="./benchmark.js"></script>
+</head>
+<body data-state="loading">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <p class="eyebrow">SOM WebCore · public benchmark</p>
+    <h1>SOM WebCore vs Google's MediaPipe Decision Maker</h1>
+    <p class="lede">The same multilingual <strong>Laya</strong> model, the same public corpus and the same questions — measured in your browser, on your device, with no server in the decision loop.</p>
+    <p id="environment-badge" class="badge" role="status">Checking WebGPU…</p>
+  </header>
+
+  <main id="main">
+    <section id="instructions" aria-labelledby="instructions-title">
+      <h2 id="instructions-title">How to run the benchmark</h2>
+      <ol class="steps">
+        <li><strong>Use a browser with WebGPU</strong> — Chrome or Edge on desktop/Android, Safari 26+ on macOS/iOS. The page checks the adapter and tells you if it is missing.</li>
+        <li><strong>Choose a time budget</strong> below. It is the measurement time <em>per engine</em>; model downloads and warm-up are outside it.</li>
+        <li><strong>Press “Start benchmark”</strong> and keep the tab visible. The page downloads the Laya model once for each engine (≈ 644 MB for SOM WebCore, ≈ 678 MB for the Google kit) and runs the public corpus.</li>
+        <li><strong>Review the results</strong>, then submit them if you agree with the privacy notice. The JSON is also downloadable.</li>
+      </ol>
+      <p class="muted">The benchmark is designed for humans and automation: stable IDs, semantic HTML5, <code>data-testid</code> attributes and a <code>window.__somBenchmark</code> API are documented below.</p>
+    </section>
+
+    <section id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">1. Choose a time budget</h2>
+      <form id="budget-form" aria-describedby="budget-help">
+        <fieldset>
+          <legend>Measurement time per engine</legend>
+          <label class="choice"><input type="radio" name="budget" value="60" checked> 1 minute <span class="muted">(quick check)</span></label>
+          <label class="choice"><input type="radio" name="budget" value="180"> 3 minutes <span class="muted">(recommended)</span></label>
+          <label class="choice"><input type="radio" name="budget" value="300"> 5 minutes</label>
+          <label class="choice"><input type="radio" name="budget" value="600"> 10 minutes <span class="muted">(max coverage)</span></label>
+        </fieldset>
+        <p id="budget-help" class="muted">The run stops at the budget or when the 311-item public corpus ends, whichever comes first. Nothing is sent until you press “Send results”.</p>
+        <div class="actions">
+          <button type="button" id="start-benchmark" class="primary" data-testid="start-benchmark">Start benchmark</button>
+          <button type="button" id="cancel-benchmark" class="secondary" data-testid="cancel-benchmark" hidden>Cancel</button>
+        </div>
+        <p id="database-status" class="status" role="status" data-testid="database-status">Checking the result database…</p>
+      </form>
+    </section>
+
+    <section id="run" aria-labelledby="run-title" hidden>
+      <h2 id="run-title">2. Measuring</h2>
+      <p id="run-status" class="status" role="status" aria-live="polite" data-testid="run-status">Preparing…</p>
+      <div class="progress-grid">
+        <article class="progress-card" id="engine-google" data-engine="google" data-state="pending">
+          <h3>Google MediaPipe Decision Maker</h3>
+          <p class="muted"><code>@mediapipe/tasks-decision</code> · <code>laya_s256.task</code> · WebGPU delegate</p>
+          <progress id="progress-google" max="1" value="0"></progress>
+          <p class="counter" id="counter-google" data-testid="counter-google">0 decisions</p>
+        </article>
+        <article class="progress-card" id="engine-som" data-engine="som" data-state="pending">
+          <h3>SOM WebCore</h3>
+          <p class="muted"><code>@som-web/core</code> · own WebGPU engine · multilingual Laya</p>
+          <progress id="progress-som" max="1" value="0"></progress>
+          <p class="counter" id="counter-som" data-testid="counter-som">0 decisions</p>
+        </article>
+      </div>
+      <p id="elapsed" class="muted" data-testid="elapsed">Elapsed: 0 s</p>
+    </section>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title">3. Results</h2>
+      <p class="muted" id="results-note"></p>
+      <div class="table-wrap">
+        <table id="results-table" data-testid="results-table">
+          <caption>Warm decisions, same corpus and order. Lower latency is better; accuracy uses the public answer key.</caption>
+          <thead>
+            <tr><th scope="col">Engine</th><th scope="col">Decisions</th><th scope="col">p50 (ms)</th><th scope="col">p95 (ms)</th><th scope="col">Mean (ms)</th><th scope="col">Accuracy</th><th scope="col">Load (s)</th></tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button type="button" id="download-results" class="secondary" data-testid="download-results">Download JSON</button>
+        <button type="button" id="submit-results" class="primary" data-testid="submit-results" disabled>Send results</button>
+      </div>
+      <div id="consent-box" class="notice" hidden>
+        <label class="consent"><input type="checkbox" id="consent" data-testid="consent"> I have read the <a href="#privacy">privacy notice</a> and agree to send this benchmark result (measurements, browser/device information and hashed IP for abuse prevention) to the site owner.</label>
+        <p id="submit-status" class="status" role="status" aria-live="polite" data-testid="submit-status"></p>
+      </div>
+    </section>
+
+    <section id="questions" aria-labelledby="questions-title">
+      <h2 id="questions-title">Public questions and answer key</h2>
+      <p>The benchmark is not a hidden exam: the questions, the 311 inputs and the expected answers are public. This makes the run reproducible and lets the community audit the comparison. The corpus is derived from the project's reviewed English decision set (R-08, Apache-2.0).</p>
+      <div class="table-wrap">
+        <table id="questions-table" data-testid="questions-table">
+          <caption>14 typed questions (boolean, choice and score).</caption>
+          <thead><tr><th scope="col">Question</th><th scope="col">Type</th><th scope="col">Prompt</th><th scope="col">Options</th></tr></thead>
+          <tbody id="questions-body"></tbody>
+        </table>
+      </div>
+      <details id="answer-key" data-testid="answer-key">
+        <summary>Full answer key (311 items — input and expected answer)</summary>
+        <p class="muted">Answer key version <span id="corpus-version" data-testid="corpus-version">—</span>. Hash: <code id="corpus-hash" data-testid="corpus-hash">—</code>.</p>
+        <div class="table-wrap table-scroll">
+          <table id="corpus-table">
+            <caption>Public benchmark corpus and answer key.</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Input</th><th scope="col">Question</th><th scope="col">Expected</th></tr></thead>
+            <tbody id="corpus-body"></tbody>
+          </table>
+        </div>
+      </details>
+      <p><a href="/api/benchmark/corpus" download="som-webcore-benchmark-corpus.json" data-testid="corpus-json-link">Download the corpus and answer key as JSON</a></p>
+    </section>
+
+    <section id="privacy" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Privacy notice</h2>
+      <p><strong>The decision runs on your device.</strong> No text, question or answer is sent while the benchmark is running. The fixed public corpus is used, so no personal text is involved.</p>
+      <p><strong>What is collected if you press “Send results”:</strong> the benchmark measurements (per-decision timings and labels), the engine versions and the public corpus hash; the browser, platform, hardware concurrency, device-memory and WebGPU adapter information needed to interpret the numbers; and a <strong>salted hash of your IP address</strong> used only for rate limiting and abuse prevention. The raw IP is not stored in the benchmark table.</p>
+      <p><strong>Purpose and retention:</strong> to publish and audit a community comparison of on-device decision runtimes. Results are kept for 12 months and may be published in aggregate or as individual records without the IP hash. No account, advertising, cross-site tracking or analytics script is used. Data is processed under the legitimate-interest/consent basis of the privacy notice; you can request deletion by opening an issue at <a href="https://github.com/frederico-kluser/som-webcore/issues">github.com/frederico-kluser/som-webcore/issues</a>.</p>
+      <p class="muted">This page is a technical benchmark, not a medical, legal or financial decision tool. Device measurements are self-reported by your browser and cannot be cryptographically attested; the project states this limitation openly.</p>
+    </section>
+
+    <section id="automation" aria-labelledby="automation-title">
+      <h2 id="automation-title">Automation contract</h2>
+      <p>Stable selectors: <code>#start-benchmark</code>, <code>#budget-form</code>, <code>#run-status</code>, <code>#results-table</code>, <code>#submit-results</code>, <code>#answer-key</code>, and the <code>data-testid</code> attributes shown in the markup. After load, <code>window.__somBenchmark</code> exposes <code>start()</code>, <code>cancel()</code>, <code>getState()</code>, <code>getResults()</code>, <code>download()</code> and <code>submit()</code>.</p>
+      <p class="muted">A run requires a real user gesture for the first model download on some browsers. In automation, click <code>#start-benchmark</code> with user activation (for example Playwright <code>page.click</code>) rather than calling the API directly.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>SOM WebCore is Apache-2.0. The multilingual Laya model is by ConvAI Innovations and runs on-device; Google's MediaPipe Decision Maker is Google AI Edge. This is an independent benchmark, not an official Google page.</p>
+    <p><a href="https://github.com/frederico-kluser/som-webcore">Source and methodology</a> · <a href="/api/benchmark/health">API health</a> · <a href="#privacy">Privacy</a></p>
+  </footer>
+</body>
+</html>
