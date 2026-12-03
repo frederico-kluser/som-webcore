@@ -1,0 +1,284 @@
+{
+  "kind": "kit-bench-report",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-03T10:34:40.659Z",
+  "page": "http://localhost:8481/kit/index.html?delegate=CPU&limit=2&maxNumTokens=256&warm=1&warmup=0&debug=1&name=2026-12-03-kit-ios-original-replay",
+  "config": {
+    "name": "2026-12-03-kit-ios-original-replay",
+    "warm": 1,
+    "warmup": 0,
+    "delegate": "CPU",
+    "maxNumTokens": 256,
+    "limit": 2,
+    "model": "/models/kit/laya_s256.task",
+    "wasm": "/node_modules/@mediapipe/tasks-decision/wasm"
+  },
+  "status": "ok",
+  "failures": [],
+  "timings": {
+    "createMs": 5192,
+    "firstDecisionMs": 10264
+  },
+  "latency": {
+    "firstPass": {
+      "n": 2,
+      "p50": 4932,
+      "p95": 4954.5,
+      "p99": 4956.5,
+      "mean": 4932,
+      "min": 4907,
+      "max": 4957
+    },
+    "warm": {
+      "n": 1,
+      "p50": 4893,
+      "p95": 4893,
+      "p99": 4893,
+      "mean": 4893,
+      "min": 4893,
+      "max": 4893,
+      "samplesMs": [
+        4893
+      ]
+    }
+  },
+  "memory": [
+    {
+      "label": "start",
+      "t": 32,
+      "jsHeapUsed": null,
+      "jsHeapTotal": null
+    },
+    {
+      "label": "after-create",
+      "t": 5307,
+      "jsHeapUsed": null,
+      "jsHeapTotal": null
+    },
+    {
+      "label": "after-first-pass",
+      "t": 15248,
+      "jsHeapUsed": null,
+      "jsHeapTotal": null
+    },
+    {
+      "label": "after-warmup",
+      "t": 15248,
+      "jsHeapUsed": null,
+      "jsHeapTotal": null
+    },
+    {
+      "label": "after-warm",
+      "t": 20142,
+      "jsHeapUsed": null,
+      "jsHeapTotal": null
+    },
+    {
+      "label": "end",
+      "t": 20163,
+      "jsHeapUsed": null,
+      "jsHeapTotal": null
+    }
+  ],
+  "answers": [
+    {
+      "item": "en-01",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 4957,
+      "result": {
+        "wants_refund": {
+          "id": "wants_refund",
+          "label": "true",
+          "confidence": 0.3270021677017212,
+          "probabilities": {
+            "true": 0.6635010838508606,
+            "false": 0.3364989161491394
+          }
+        },
+        "topic": {
+          "id": "topic",
+          "label": "billing",
+          "confidence": 0.999699056148529,
+          "probabilities": {
+            "billing": 0.9999642968177795,
+            "delivery": 0.00003141941851936281,
+            "account": 0.0000012873474588559475,
+            "other": 0.0000030135197448544204
+          },
+          "predictionSet": [
+            "billing"
+          ]
+        },
+        "urgency": {
+          "id": "urgency",
+          "label": "2",
+          "confidence": 0.000564238172955811,
+          "probabilities": {
+            "1": 0.19804905354976654,
+            "2": 0.21486462652683258,
+            "3": 0.19244448840618134,
+            "4": 0.19138173758983612,
+            "5": 0.20326009392738342
+          },
+          "expectedScore": 1.9869391918182373
+        }
+      }
+    },
+    {
+      "item": "en-02",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 4907,
+      "result": {
+        "wants_refund": {
+          "id": "wants_refund",
+          "label": "false",
+          "confidence": 0.791481614112854,
+          "probabilities": {
+            "true": 0.10425920784473419,
+            "false": 0.8957407921552658
+          }
+        },
+        "topic": {
+          "id": "topic",
+          "label": "delivery",
+          "confidence": 0.9988198280334473,
+          "probabilities": {
+            "billing": 0.00004855098814005032,
+            "delivery": 0.9998499155044556,
+            "account": 0.00005077082460047677,
+            "other": 0.000050733942771330476
+          },
+          "predictionSet": [
+            "delivery"
+          ]
+        },
+        "urgency": {
+          "id": "urgency",
+          "label": "1",
+          "confidence": 0.00006751363252988085,
+          "probabilities": {
+            "1": 0.20554779469966888,
+            "2": 0.19937440752983093,
+            "3": 0.1981552541255951,
+            "4": 0.19994153082370758,
+            "5": 0.1969810128211975
+          },
+          "expectedScore": 1.983433485031128
+        }
+      }
+    }
+  ],
+  "environment": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+    "platform": "iPhone",
+    "language": "en-GB",
+    "hardwareConcurrency": 8,
+    "deviceMemory": null,
+    "isSecureContext": true,
+    "crossOriginIsolated": false,
+    "performanceMemory": null,
+    "webgpu": {
+      "hasNavigatorGpu": true,
+      "adapter": null
+    }
+  },
+  "corpus": {
+    "schemas": 13,
+    "items": 66,
+    "runItems": 2
+  },
+  "model": {
+    "path": "/models/kit/laya_s256.task",
+    "bytes": 678477844,
+    "maxNumTokens": 256,
+    "delegate": "CPU",
+    "createMs": 5192,
+    "createFailures": [],
+    "contextWindow": 256
+  },
+  "finishedAt": "2026-12-03T10:35:00.821Z",
+  "device": {
+    "simulator": {
+      "name": "som-webcore iPhone 18 Pro",
+      "udid": "4890F8D2-CE61-44D4-8758-F50E213389B3",
+      "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-0",
+      "runtimeVersion": "27.0",
+      "runtimeBuild": "24A434"
+    },
+    "mobileSafari": {
+      "version": "27.0",
+      "build": "8625.1.29.10.29"
+    },
+    "xcode": "Xcode 27.1 Build version 27A9269",
+    "macOS": "27.2",
+    "hostModel": "Macmini9,1",
+    "dataErased": true,
+    "attempts": [
+      {
+        "attempt": 1,
+        "readyPageOpens": 2,
+        "pageStarted": true
+      }
+    ]
+  },
+  "iosMemory": {
+    "method": "RSS on the Mac of the device's com.apple.WebKit WebContent, GPU and Networking processes (ps; matched by SIMULATOR_UDID in their environment), bytes",
+    "samples": [
+      {
+        "t": 0,
+        "rss": {
+          "WebContent#27275": 186236928,
+          "Networking#27282": 130908160,
+          "GPU#27284": 122241024,
+          "WebContent#27355": 231276544,
+          "WebContent#27642": 126566400
+        }
+      },
+      {
+        "t": 5459,
+        "rss": {
+          "WebContent#27275": 173752320,
+          "Networking#27282": 136888320,
+          "GPU#27284": 106217472,
+          "WebContent#27355": 2402238464,
+          "WebContent#27642": 93683712
+        }
+      },
+      {
+        "t": 10158,
+        "rss": {
+          "WebContent#27275": 171343872,
+          "Networking#27282": 135823360,
+          "GPU#27284": 103055360,
+          "WebContent#27355": 2193817600,
+          "WebContent#27642": 92766208
+        }
+      },
+      {
+        "t": 15355,
+        "rss": {
+          "WebContent#27275": 152485888,
+          "Networking#27282": 121569280,
+          "GPU#27284": 95240192,
+          "WebContent#27355": 1619607552,
+          "WebContent#27642": 85803008
+        }
+      },
+      {
+        "t": 20074,
+        "rss": {
+          "WebContent#27275": 150585344,
+          "Networking#27282": 126484480,
+          "GPU#27284": 94814208,
+          "WebContent#27355": 1624113152,
+          "WebContent#27642": 85147648
+        }
+      }
+    ]
+  }
+}

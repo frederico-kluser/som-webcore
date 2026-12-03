@@ -1,0 +1,217 @@
+{
+  "kind": "kit-bench-report",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-03T10:31:20.501Z",
+  "page": "http://localhost:8481/kit/index.html?delegate=CPU&limit=1&maxNumTokens=256&warm=0&warmup=0&debug=1&name=2026-12-03-kit-ios-cpu256-nocoi",
+  "config": {
+    "name": "2026-12-03-kit-ios-cpu256-nocoi",
+    "warm": 0,
+    "warmup": 0,
+    "delegate": "CPU",
+    "maxNumTokens": 256,
+    "limit": 1,
+    "model": "/models/kit/laya_s256.task",
+    "wasm": "/node_modules/@mediapipe/tasks-decision/wasm"
+  },
+  "status": "ok",
+  "failures": [],
+  "timings": {
+    "createMs": 5284,
+    "firstDecisionMs": 10303
+  },
+  "latency": {
+    "firstPass": {
+      "n": 1,
+      "p50": 4967,
+      "p95": 4967,
+      "p99": 4967,
+      "mean": 4967,
+      "min": 4967,
+      "max": 4967
+    },
+    "warm": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "mean": 0,
+      "min": null,
+      "max": null,
+      "samplesMs": []
+    }
+  },
+  "memory": [
+    {
+      "label": "start",
+      "t": 26,
+      "jsHeapUsed": null,
+      "jsHeapTotal": null
+    },
+    {
+      "label": "after-create",
+      "t": 5336,
+      "jsHeapUsed": null,
+      "jsHeapTotal": null
+    },
+    {
+      "label": "after-first-pass",
+      "t": 10312,
+      "jsHeapUsed": null,
+      "jsHeapTotal": null
+    },
+    {
+      "label": "after-warmup",
+      "t": 10312,
+      "jsHeapUsed": null,
+      "jsHeapTotal": null
+    },
+    {
+      "label": "after-warm",
+      "t": 10312,
+      "jsHeapUsed": null,
+      "jsHeapTotal": null
+    },
+    {
+      "label": "end",
+      "t": 10355,
+      "jsHeapUsed": null,
+      "jsHeapTotal": null
+    }
+  ],
+  "answers": [
+    {
+      "item": "en-01",
+      "lang": "en",
+      "schema": "en-support",
+      "status": "ok",
+      "ms": 4967,
+      "result": {
+        "wants_refund": {
+          "id": "wants_refund",
+          "label": "true",
+          "confidence": 0.3270021677017212,
+          "probabilities": {
+            "true": 0.6635010838508606,
+            "false": 0.3364989161491394
+          }
+        },
+        "topic": {
+          "id": "topic",
+          "label": "billing",
+          "confidence": 0.999699056148529,
+          "probabilities": {
+            "billing": 0.9999642968177795,
+            "delivery": 0.00003141941851936281,
+            "account": 0.0000012873474588559475,
+            "other": 0.0000030135197448544204
+          },
+          "predictionSet": [
+            "billing"
+          ]
+        },
+        "urgency": {
+          "id": "urgency",
+          "label": "2",
+          "confidence": 0.000564238172955811,
+          "probabilities": {
+            "1": 0.19804905354976654,
+            "2": 0.21486462652683258,
+            "3": 0.19244448840618134,
+            "4": 0.19138173758983612,
+            "5": 0.20326009392738342
+          },
+          "expectedScore": 1.9869391918182373
+        }
+      }
+    }
+  ],
+  "environment": {
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+    "platform": "iPhone",
+    "language": "en-GB",
+    "hardwareConcurrency": 8,
+    "deviceMemory": null,
+    "isSecureContext": true,
+    "crossOriginIsolated": false,
+    "performanceMemory": null,
+    "webgpu": {
+      "hasNavigatorGpu": true,
+      "adapter": null
+    }
+  },
+  "corpus": {
+    "schemas": 13,
+    "items": 66,
+    "runItems": 1
+  },
+  "model": {
+    "path": "/models/kit/laya_s256.task",
+    "bytes": 678477844,
+    "maxNumTokens": 256,
+    "delegate": "CPU",
+    "createMs": 5284,
+    "createFailures": [],
+    "contextWindow": 256
+  },
+  "finishedAt": "2026-12-03T10:31:30.853Z",
+  "device": {
+    "simulator": {
+      "name": "som-webcore iPhone 18 Pro",
+      "udid": "4890F8D2-CE61-44D4-8758-F50E213389B3",
+      "deviceType": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-0",
+      "runtimeVersion": "27.0",
+      "runtimeBuild": "24A434"
+    },
+    "mobileSafari": {
+      "version": "27.0",
+      "build": "8625.1.29.10.29"
+    },
+    "xcode": "Xcode 27.1 Build version 27A9269",
+    "macOS": "27.2",
+    "hostModel": "Macmini9,1",
+    "dataErased": true,
+    "attempts": [
+      {
+        "attempt": 1,
+        "readyPageOpens": 2,
+        "pageStarted": true
+      }
+    ]
+  },
+  "iosMemory": {
+    "method": "RSS on the Mac of the device's com.apple.WebKit WebContent, GPU and Networking processes (ps; matched by SIMULATOR_UDID in their environment), bytes",
+    "samples": [
+      {
+        "t": 0,
+        "rss": {
+          "WebContent#24485": 201588736,
+          "Networking#24486": 155090944,
+          "GPU#24489": 130301952,
+          "WebContent#24548": 297467904,
+          "WebContent#24716": 126795776
+        }
+      },
+      {
+        "t": 5180,
+        "rss": {
+          "WebContent#24485": 186564608,
+          "Networking#24486": 139706368,
+          "GPU#24489": 117325824,
+          "WebContent#24548": 2048212992,
+          "WebContent#24716": 93650944
+        }
+      },
+      {
+        "t": 10480,
+        "rss": {
+          "WebContent#24485": 168968192,
+          "Networking#24486": 134332416,
+          "GPU#24489": 106266624,
+          "WebContent#24548": 1788051456,
+          "WebContent#24716": 78512128
+        }
+      }
+    ]
+  }
+}

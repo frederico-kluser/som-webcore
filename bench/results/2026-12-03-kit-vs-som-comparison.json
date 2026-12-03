@@ -1,0 +1,146 @@
+{
+ "som": {
+  "file": "bench/results/2026-12-03-som-acer.json",
+  "kind": "som-bench-report",
+  "latency": {
+   "createMs": 6041,
+   "firstDecisionMs": 9046.300000011921,
+   "firstPass": {
+    "n": 66,
+    "p50": 38.5,
+    "p95": 69.34999996423721,
+    "p99": 153.0450000196682,
+    "mean": 37.304545453100495
+   },
+   "warm": {
+    "n": 100,
+    "p50": 38.44999998807907,
+    "p95": 67.22500004470348,
+    "p99": 71.13999996483328,
+    "mean": 33.33700000226498,
+    "min": 13.300000011920929,
+    "max": 75.10000002384186
+   }
+  }
+ },
+ "kit": {
+  "file": "bench/results/2026-12-03-kit-acer-full.json",
+  "kind": "kit-bench-report",
+  "latency": {
+   "createMs": 6288.290000021458,
+   "firstDecisionMs": 21706.444999992847,
+   "firstPass": {
+    "n": 66,
+    "p50": 79.34249997138977,
+    "p95": 84.98000000417233,
+    "p99": 92.07775000035753,
+    "mean": 64.05863636280552
+   },
+   "warm": {
+    "n": 100,
+    "p50": 80.91500002145767,
+    "p95": 86.53050004839898,
+    "p99": 88.33935002386582,
+    "mean": 65.64330000460149,
+    "min": 26.115000009536743,
+    "max": 112.03500002622604
+   }
+  }
+ },
+ "quality": {
+  "overall": {
+   "n": 156,
+   "label_agreement": 0.9872,
+   "probability_mae": 0.0739,
+   "score_abs_diff": 0.2705
+  },
+  "by_type": {
+   "boolean": {
+    "n": 41,
+    "label_agreement": 0.9756,
+    "probability_mae": 0.1425,
+    "score_abs_diff": null
+   },
+   "choice": {
+    "n": 72,
+    "label_agreement": 1.0,
+    "probability_mae": 0.0203,
+    "score_abs_diff": null
+   },
+   "score": {
+    "n": 43,
+    "label_agreement": 0.9767,
+    "probability_mae": 0.0981,
+    "score_abs_diff": 0.2705
+   }
+  },
+  "by_lang": {
+   "en": {
+    "n": 80,
+    "label_agreement": 0.9875,
+    "probability_mae": 0.0757,
+    "score_abs_diff": 0.2942
+   },
+   "pt": {
+    "n": 76,
+    "label_agreement": 0.9868,
+    "probability_mae": 0.0719,
+    "score_abs_diff": 0.248
+   }
+  },
+  "mismatches": [
+   {
+    "item": "en-33",
+    "lang": "en",
+    "qid": "is_spam",
+    "type": "boolean",
+    "label_eq": false,
+    "mae": 0.019008740782737732,
+    "score_diff": null,
+    "som": {
+     "label": "false",
+     "probability": {
+      "true": 0.49751773476600647,
+      "false": 0.5024822950363159
+     }
+    },
+    "kit": {
+     "label": "true",
+     "probability": {
+      "true": 0.516526460647583,
+      "false": 0.483473539352417
+     }
+    }
+   },
+   {
+    "item": "pt-06",
+    "lang": "pt",
+    "qid": "urgencia",
+    "type": "score",
+    "label_eq": false,
+    "mae": 0.0011124074459075927,
+    "score_diff": 0.008058547973632812,
+    "som": {
+     "label": "1",
+     "probability": {
+      "1": 0.20170962810516357,
+      "2": 0.199929878115654,
+      "3": 0.19938740134239197,
+      "4": 0.1994103044271469,
+      "5": 0.19956278800964355
+     }
+    },
+    "kit": {
+     "label": "5",
+     "probability": {
+      "1": 0.19977906346321106,
+      "2": 0.19907942414283752,
+      "3": 0.20003333687782288,
+      "4": 0.2003336250782013,
+      "5": 0.20077455043792725
+     }
+    }
+   }
+  ]
+ }
+}
