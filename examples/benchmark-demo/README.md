@@ -32,6 +32,10 @@ With the full API + database, use the website repo (`vercel dev`); see its `docs
 - **Latency:** `performance.now()` around each `decide()`/`evaluate()`; p50, p95 and mean over the warm samples.
 - **Quality:** the public answer key; accuracy per engine and label agreement on the items both engines measured.
 - **Order:** SOM WebCore first (it needs a user gesture for the first download), then Google. Device, browser and WebGPU adapter are recorded.
+- **Device gate:** the page checks HTTPS, WebGPU API/adapter, WebAssembly, CPU cores and (when exposed) memory before enabling Start.
+- **One at a time:** a browser-local run lock blocks a second tab, and the two engines run sequentially; if SOM fails, Google is not started, avoiding a second model in memory.
+- **One SOM model, one session per question:** all 14 question sessions are created once and kept open; the core shares the 644 MB weights, so the model is loaded once while every timed decision still answers one question. Recreating the model per question exhausted the WebKit/iOS tab.
+- **Reload between budgets:** models stay cached; using a fresh page for a second budget avoids reinitializing the MediaPipe kit in the same tab.
 - **Submission:** only with a server-issued signed session; the API recomputes the metrics from the raw samples and enforces corpus/ID/time/label invariants. See the website repo `docs/benchmark-demo.md` for the security model and residual risk.
 
 ## Privacy

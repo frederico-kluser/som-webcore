@@ -30,9 +30,9 @@
     <section id="instructions" aria-labelledby="instructions-title">
       <h2 id="instructions-title">How to run the benchmark</h2>
       <ol class="steps">
-        <li><strong>Use a browser with WebGPU</strong> — Chrome or Edge on desktop/Android, Safari 26+ on macOS/iOS. The page checks the adapter and tells you if it is missing.</li>
+        <li><strong>Use a browser with WebGPU</strong> — Chrome or Edge on desktop/Android, Safari 26+ on macOS/iOS. The device check below lists every requirement before you start.</li>
         <li><strong>Choose a time budget</strong> below. It is the measurement time <em>per engine</em>; model downloads and warm-up are outside it.</li>
-        <li><strong>Press “Start benchmark”</strong> and keep the tab visible. The page downloads the Laya model once for each engine (≈ 644 MB for SOM WebCore, ≈ 678 MB for the Google kit) and runs the public corpus.</li>
+        <li><strong>Press “Start benchmark”</strong> and keep the tab visible. The page downloads the Laya model once for each engine (≈ 644 MB for SOM WebCore, ≈ 678 MB for the Google kit) and runs the public corpus <strong>one engine at a time</strong>; do not open a second tab running it.</li>
         <li><strong>Review the results</strong>, then submit them if you agree with the privacy notice. The JSON is also downloadable.</li>
       </ol>
       <p class="muted">The benchmark is designed for humans and automation: stable IDs, semantic HTML5, <code>data-testid</code> attributes and a <code>window.__somBenchmark</code> API are documented below.</p>
@@ -40,6 +40,11 @@
 
     <section id="setup" aria-labelledby="setup-title">
       <h2 id="setup-title">1. Choose a time budget</h2>
+      <div id="device-check" class="device-check" data-testid="device-check" role="status" aria-live="polite" hidden>
+        <h3>Device check</h3>
+        <ul id="device-check-list" class="check-list"></ul>
+        <p id="device-check-message" class="muted"></p>
+      </div>
       <form id="budget-form" aria-describedby="budget-help">
         <fieldset>
           <legend>Measurement time per engine</legend>
@@ -133,7 +138,7 @@
 
     <section id="automation" aria-labelledby="automation-title">
       <h2 id="automation-title">Automation contract</h2>
-      <p>Stable selectors: <code>#start-benchmark</code>, <code>#budget-form</code>, <code>#run-status</code>, <code>#results-table</code>, <code>#submit-results</code>, <code>#answer-key</code>, and the <code>data-testid</code> attributes shown in the markup. After load, <code>window.__somBenchmark</code> exposes <code>start()</code>, <code>cancel()</code>, <code>getState()</code>, <code>getResults()</code>, <code>download()</code> and <code>submit()</code>.</p>
+      <p>Stable selectors: <code>#start-benchmark</code>, <code>#budget-form</code>, <code>#device-check</code>, <code>#run-status</code>, <code>#results-table</code>, <code>#submit-results</code>, <code>#answer-key</code>, and the <code>data-testid</code> attributes shown in the markup. After load, <code>window.__somBenchmark</code> exposes <code>start()</code>, <code>cancel()</code>, <code>getState()</code>, <code>getDeviceSupport()</code>, <code>getResults()</code>, <code>download()</code> and <code>submit()</code>.</p>
       <p class="muted">A run requires a real user gesture for the first model download on some browsers. In automation, click <code>#start-benchmark</code> with user activation (for example Playwright <code>page.click</code>) rather than calling the API directly.</p>
     </section>
   </main>

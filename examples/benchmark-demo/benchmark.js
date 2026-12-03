@@ -12,6 +12,9 @@ const KIT_CDN = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-decision@${KIT_VE
 const KIT_MODEL = 'https://huggingface.co/litert-community/MediaPipe-DecisionMaker-Laya/resolve/main/laya_s256.task';
 const API = '/api/benchmark';
 const WARMUP = 3;
+const RUN_LOCK_KEY = 'som-webcore-benchmark-run-v1';
+const RUN_LOCK_STALE_MS = 10 * 60 * 1000;
+const RUN_LOCK_HEARTBEAT_MS = 10 * 1000;
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
 const state = {
@@ -28,11 +31,14 @@ const state = {
   finishedAt: null,
   localOnly: false,
   error: null,
+  deviceSupport: null,
+  runLock: null,
 };
 const SELECTORS = Object.freeze({
   start: '#start-benchmark',
   cancel: '#cancel-benchmark',
   budget: '#budget-form',
+  deviceCheck: '#device-check',
   run: '#run',
   status: '#run-status',
   results: '#results-table',
@@ -76,6 +82,93 @@ function setCard(engine, status, text) {
 function setProgress(engine, value) {
   const bar = $(`progress-${engine}`);
   if (bar) bar.value = Math.max(0, Math.min(1, value));
+}
+
+function readRunLock() {
+  try {
+    const raw = localStorage.getItem(RUN_LOCK_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw);
+    return value && typeof value.id === 'string' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Best-effort cross-tab guard. It is synchronous so the first model download keeps the click's activation. */
+function acquireRunLock() {
+  const existing = readRunLock();
+  const now = Date.now();
+  if (existing && now - Number(existing.updatedAt || 0) < RUN_LOCK_STALE_MS) return null;
+  const id = crypto.randomUUID?.() ?? `${now}-${Math.random().toString(36).slice(2)}`;
+  try {
+    localStorage.setItem(RUN_LOCK_KEY, JSON.stringify({ id, updatedAt: now }));
+  } catch {
+    return { id, release() {} };
+  }
+  const heartbeat = setInterval(() => {
+    try {
+      const current = readRunLock();
+      if (current?.id === id) localStorage.setItem(RUN_LOCK_KEY, JSON.stringify({ id, updatedAt: Date.now() }));
+    } catch { /* storage can be unavailable in private modes */ }
+  }, RUN_LOCK_HEARTBEAT_MS);
+  return {
+    id,
+    release() {
+      clearInterval(heartbeat);
+      try {
+        if (readRunLock()?.id === id) localStorage.removeItem(RUN_LOCK_KEY);
+      } catch { /* ignore */ }
+    },
+  };
+}
+
+function releaseRunLock() {
+  state.runLock?.release();
+  state.runLock = null;
+}
+
+function evaluateDeviceSupport(environment) {
+  const env = environment ?? {};
+  const adapter = env.webgpu?.adapter ?? null;
+  const memory = Number.isFinite(env.deviceMemory) ? env.deviceMemory : null;
+  const checks = [
+    { id: 'secure', label: 'Secure HTTPS context', pass: Boolean(env.isSecureContext), required: true },
+    { id: 'webgpu', label: 'WebGPU API (navigator.gpu)', pass: Boolean(navigator.gpu), required: true },
+    { id: 'adapter', label: 'WebGPU adapter available', pass: Boolean(adapter), required: true },
+    { id: 'wasm', label: 'WebAssembly available', pass: typeof WebAssembly === 'object', required: true },
+    { id: 'cores', label: 'At least 2 CPU cores reported', pass: Number(env.hardwareConcurrency) >= 2, required: true },
+    {
+      id: 'memory',
+      label: 'Device memory reported (≥ 4 GB)',
+      pass: memory === null ? null : memory >= 4,
+      required: false,
+      detail: memory === null ? 'Not exposed by this browser; proceeding with the WebGPU adapter check.' : `Reported: ${memory} GB`,
+    },
+  ];
+  const requiredFailed = checks.filter((check) => check.required && check.pass !== true);
+  return { ok: requiredFailed.length === 0, checks, requiredFailed };
+}
+
+function renderDeviceCheck(support) {
+  const box = $('device-check');
+  const list = $('device-check-list');
+  if (!box || !list) return;
+  box.hidden = false;
+  box.dataset.state = support.ok ? 'pass' : 'fail';
+  list.replaceChildren();
+  for (const check of support.checks) {
+    const item = document.createElement('li');
+    item.dataset.state = check.pass === true ? 'pass' : check.pass === false ? 'fail' : 'warn';
+    item.textContent = check.detail ? `${check.label} — ${check.detail}` : check.label;
+    list.append(item);
+  }
+  const message = $('device-check-message');
+  if (message) {
+    message.textContent = support.ok
+      ? 'Device supports the benchmark. It runs SOM WebCore and then Google sequentially — never both engines at the same time.'
+      : `This device is missing a required capability: ${support.requiredFailed.map((check) => check.label).join(', ')}. The benchmark is disabled.`;
+  }
 }
 
 function quantile(sorted, q) {
@@ -198,7 +291,6 @@ function corpusByQuestion(corpus) {
 
 async function runSom(corpus, budgetMs, onProgress, shouldCancel) {
   configure({ catalog: new URL('./models/catalog.json', import.meta.url).href });
-  const groups = corpusByQuestion(corpus);
   const samples = [];
   const failures = [];
   let loadMs = 0;
@@ -206,44 +298,47 @@ async function runSom(corpus, budgetMs, onProgress, shouldCancel) {
   let startedAt = null;
   let durationMs = 0;
   let exhausted = false;
+  const models = new Map();
   try {
-    for (const [questionKey, items] of groups) {
-      if (shouldCancel()) break;
-      if (startedAt !== null && performance.now() - startedAt >= budgetMs) { exhausted = true; break; }
-      const question = corpus.questions[questionKey];
-      const schema = { expectedInputs: [{ type: 'text', languages: ['en'] }], questions: [question] };
-      const t0 = performance.now();
-      const availability = await DecisionModel.availability(schema);
-      if (availability === 'unavailable') throw new Error('SOM WebCore: the model is unavailable on this device (WebGPU required)');
+    const t0 = performance.now();
+    // One session per public question, all kept open. The core shares one 644 MB model per page/tier,
+    // so this measures a single-question decision while creating (and downloading) the model once.
+    // The public corpus keys are unique (support-topic, health-topic, …); some question definitions
+    // share a semantic id ("topic") across themes, so each schema uses the unique key.
+    for (const [key, question] of Object.entries(corpus.questions)) {
       const model = await DecisionModel.create({
-        ...schema,
+        expectedInputs: [{ type: 'text', languages: ['en'] }],
+        questions: [{ ...question, id: key }],
         monitor(monitor) {
           monitor.addEventListener('downloadprogress', (event) => onProgress({ engine: 'som', phase: 'download', loaded: event.loaded }));
         },
       });
-      loadMs += performance.now() - t0;
-      try {
-        for (const item of items) {
-          if (shouldCancel()) break;
-          if (startedAt !== null && performance.now() - startedAt >= budgetMs) { exhausted = true; break; }
-          const t = performance.now();
-          const result = await model.decide(item.input);
-          const ms = performance.now() - t;
-          if (warmups < WARMUP) { warmups += 1; continue; }
-          if (startedAt === null) startedAt = performance.now() - ms;
-          const decision = result[question.id];
-          const label = decision?.label ?? null;
-          samples.push({ id: item.id, ms, label, expected: item.expected, correct: label === item.expected });
-          onProgress({ engine: 'som', phase: 'running', decisions: samples.length, elapsedMs: performance.now() - startedAt });
-        }
-      } finally {
-        model.destroy();
-      }
+      models.set(key, model);
+    }
+    loadMs = performance.now() - t0;
+    for (const item of corpus.items) {
+      if (shouldCancel()) break;
+      if (startedAt !== null && performance.now() - startedAt >= budgetMs) { exhausted = true; break; }
+      const model = models.get(item.question);
+      if (!model) continue;
+      const t = performance.now();
+      const result = await model.decide(item.input);
+      const ms = performance.now() - t;
+      if (warmups < WARMUP) { warmups += 1; continue; }
+      if (startedAt === null) startedAt = performance.now() - ms;
+      const decision = result[item.question];
+      const label = decision?.label ?? null;
+      samples.push({ id: item.id, ms, label, expected: item.expected, correct: label === item.expected });
+      onProgress({ engine: 'som', phase: 'running', decisions: samples.length, elapsedMs: performance.now() - startedAt });
     }
     if (startedAt !== null) durationMs = performance.now() - startedAt;
     return { status: failures.length ? 'failed' : 'ok', engine: 'som', model: 'laya-multilingual', loadMs, durationMs, samples, failures, exhausted };
   } catch (error) {
     return { status: 'failed', engine: 'som', model: 'laya-multilingual', loadMs, durationMs, samples, failures: [describeError(error)], error: describeError(error), exhausted };
+  } finally {
+    for (const model of models.values()) {
+      try { model.destroy(); } catch { /* ignore */ }
+    }
   }
 }
 
@@ -427,7 +522,16 @@ function updateBudget() {
 
 async function startBenchmark() {
   if (state.phase === 'running') return;
-  if (!state.environment?.webgpu?.adapter) { setStatus('WebGPU is required: no adapter was found on this device.', false); return; }
+  if (!state.deviceSupport?.ok) {
+    setStatus('This device does not meet the benchmark requirements; see the device check above.', false);
+    return;
+  }
+  const runLock = acquireRunLock();
+  if (!runLock) {
+    setStatus('Another benchmark run is active in this browser. Wait for it to finish before starting a new one.', false);
+    return;
+  }
+  state.runLock = runLock;
   state.phase = 'running';
   state.cancelRequested = false;
   state.session = null;
@@ -470,7 +574,19 @@ async function startBenchmark() {
     state.som = som;
     setCard('som', som.status === 'ok' ? 'done' : 'failed', som.status === 'ok' ? `${som.samples.length} decisions · ${seconds(som.durationMs)} s` : `failed: ${som.error?.message ?? 'unknown'}`);
     if (state.cancelRequested) throw new Error('Cancelled by the user');
-    setStatus('SOM WebCore done; measuring Google MediaPipe Decision Maker…');
+    if (som.status !== 'ok') {
+      state.phase = 'failed';
+      state.error = { stage: 'som', ...(som.error ?? { name: 'Error', message: 'SOM WebCore failed' }) };
+      state.finishedAt = nowIso();
+      renderResults();
+      setStatus(`SOM WebCore failed: ${som.error?.message ?? 'unknown error'}. Google was not started, so the two models never compete for memory. Fix the cause and retry.`, false);
+      return;
+    }
+    // Let the first engine's GPU buffers and worker resources be released before the second model
+    // is loaded. The page never runs the two engines at the same time.
+    setStatus('SOM WebCore done; releasing its model before starting Google…');
+    await sleep(1200);
+    setStatus('Loading Google kit and model — the first run downloads ≈678 MB; keep the tab visible…');
     const google = await runGoogle(state.corpus, budgetMs, (progress) => {
       if (progress.phase === 'download') {
         setCard('google', 'running', 'Loading kit and model…');
@@ -486,13 +602,14 @@ async function startBenchmark() {
     state.phase = 'done';
     renderResults();
     const both = state.som?.status === 'ok' && state.google?.status === 'ok';
-    setStatus(both ? 'Benchmark finished. Review the results and submit if you agree.' : 'Benchmark finished with a failed engine; submission is disabled.', both);
+    setStatus(both ? 'Benchmark finished. Review the results and submit if you agree. To try another budget, reload the page — the models stay cached.' : 'Benchmark finished with a failed engine; submission is disabled. Reload the page to retry.', both);
   } catch (error) {
     state.phase = 'failed';
     state.error = { stage: 'run', ...describeError(error) };
     setStatus(`Benchmark stopped: ${describeError(error).message}`, false);
     if (state.som || state.google) renderResults();
   } finally {
+    releaseRunLock();
     $('start-benchmark').disabled = false;
     $('cancel-benchmark').hidden = true;
     state.finishedAt = state.finishedAt ?? nowIso();
@@ -518,13 +635,15 @@ async function init() {
   state.corpus = corpus;
   state.environment = await probeEnvironment();
   renderQuestions(corpus);
+  state.deviceSupport = evaluateDeviceSupport(state.environment);
+  renderDeviceCheck(state.deviceSupport);
   const webgpuOk = Boolean(state.environment.webgpu.adapter);
   const badge = $('environment-badge');
   badge.textContent = webgpuOk
     ? `WebGPU ready · ${state.environment.webgpu.adapter.info?.vendor ?? 'adapter'} · ${state.environment.webgpu.adapter.info?.architecture ?? 'unknown'}`
     : 'WebGPU unavailable — this benchmark needs a WebGPU adapter';
   badge.dataset.ok = String(webgpuOk);
-  if (!webgpuOk) $('start-benchmark').disabled = true;
+  if (!webgpuOk || !state.deviceSupport.ok) $('start-benchmark').disabled = true;
   const dbOk = health?.ok === true && health?.database === 'configured';
   setDatabaseStatus(dbOk ? 'Result database ready. Submitted runs are stored after you consent.' : 'Result database not configured yet: you can measure and download the JSON, but not submit. The site owner must configure DATABASE_URL.', dbOk);
   document.body.dataset.state = 'ready';
@@ -533,7 +652,8 @@ async function init() {
   window.__somBenchmark = Object.freeze({
     start: () => startBenchmark(),
     cancel: () => cancelBenchmark(),
-    getState: () => JSON.parse(JSON.stringify({ phase: state.phase, budgetSeconds: state.budgetSeconds, environment: state.environment, health: state.health, som: state.som ? summarizeRun(state.som) : null, google: state.google ? summarizeRun(state.google) : null, localOnly: state.localOnly })),
+    getState: () => JSON.parse(JSON.stringify({ phase: state.phase, budgetSeconds: state.budgetSeconds, environment: state.environment, health: state.health, deviceSupport: state.deviceSupport, som: state.som ? summarizeRun(state.som) : null, google: state.google ? summarizeRun(state.google) : null, localOnly: state.localOnly })),
+    getDeviceSupport: () => JSON.parse(JSON.stringify(state.deviceSupport)),
     getResults: () => (state.som && state.google ? buildPayload() : null),
     download: () => downloadResults(),
     submit: () => submitResults(),
@@ -547,6 +667,7 @@ $('cancel-benchmark').addEventListener('click', () => cancelBenchmark());
 $('download-results').addEventListener('click', () => downloadResults());
 $('submit-results').addEventListener('click', () => submitResults());
 $('budget-form').addEventListener('change', () => updateBudget());
+window.addEventListener('beforeunload', () => releaseRunLock());
 init().catch((error) => {
   state.phase = 'failed';
   state.error = describeError(error);

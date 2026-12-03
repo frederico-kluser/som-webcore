@@ -68,6 +68,20 @@ h3 { font-size: 1.05rem; margin: 0 0 6px; }
 }
 .badge[data-ok="true"], .status[data-ok="true"] { border-color: color-mix(in srgb, var(--good) 55%, var(--line)); color: var(--good); }
 .badge[data-ok="false"], .status[data-ok="false"] { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); color: var(--bad); }
+.device-check {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.device-check[data-state="fail"] { border-color: color-mix(in srgb, var(--bad) 55%, var(--line)); }
+.check-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.check-list li { display: flex; gap: 8px; align-items: baseline; }
+.check-list li::before { flex: 0 0 auto; font-weight: 700; width: 1.1em; }
+.check-list li[data-state="pass"]::before { content: "✓"; color: var(--good); }
+.check-list li[data-state="warn"]::before { content: "!"; color: var(--warn); }
+.check-list li[data-state="fail"]::before { content: "×"; color: var(--bad); }
 
 main { display: grid; gap: 26px; padding-bottom: 48px; }
 main > section {
