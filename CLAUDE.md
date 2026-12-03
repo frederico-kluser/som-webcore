@@ -32,6 +32,10 @@
 
 As regras operacionais abaixo (merge, nomes de ramificação, commits, gates) continuam valendo: a regra máxima diz **o que** construir; elas dizem **como**.
 
+## Relatório comparativo com o MediaPipe Decision Maker (2026-12-03)
+
+O relatório completo, com metodologia, dados brutos, limitações e a decisão de colaboração, está em [`docs/reports/kit-google-vs-som-2026-12-03.md`](docs/reports/kit-google-vs-som-2026-12-03.md); o estudo de causas da discrepância no simulador iOS está em [`docs/reports/ios-simulator-webgpu-2026-12-03.md`](docs/reports/ios-simulator-webgpu-2026-12-03.md). Os valores são **[MEDIDO, PRELIMINAR]**, automedidos e de uma execução por ambiente; não são replicação independente e não substituem a regra máxima (só Laya/System One, sem LLM; latência medida e publicada, nunca portão). O README apresenta os valores como marketing e cita o relatório; **a fonte é o relatório**.
+
 <!-- oss:merge-policy:begin -->
 ## Política de integração: merge, nunca rebase
 

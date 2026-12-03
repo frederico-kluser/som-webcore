@@ -144,12 +144,28 @@
 >
 > The architecture sections below describe the **v1.0.0 target**. What already exists is in the [roadmap](ROADMAP.md) and the [reports](docs/reports/).
 
+<a id="kit-benchmark"></a>
+
+## Compared with Google's own Decision Maker (preliminary)
+
+In a preliminary head-to-head on **the same Laya multilingual model** and the **same 66-item / 13-schema corpus**, on 2026-12-03, SOM WebCore's own WebGPU engine was **2.1× to 6.7× faster at the warm p50** than Google's MediaPipe Decision Maker (`@mediapipe/tasks-decision` 1.2.3 + `laya_s256.task`), used **2.3× less memory on the Android emulator**, and the two implementations agreed on **98.72% of 156 question decisions** (the two disagreements are ties). **[MEDIDO, PRELIMINARY]** — self-measured, one run per environment, not independently replicated.
+
+| Environment | SOM WebCore, warm p50 / p95 | MediaPipe kit, warm p50 / p95 |
+|---|---:|---:|
+| Acer, Chrome 158, RTX 4070 | **38.4 / 67.2 ms** | 80.9 / 86.5 ms |
+| Mac mini, Chrome 158, M1 | **118 / 438.8 ms** | 789.7 / 797.8 ms |
+| Mac mini, Safari 27.2, M1 | **199** / 757 ms | 387 / **392 ms** |
+| Android emulator, Chromium 160 (host GPU) | **45.4 / 91.3 ms** | 93.3 / 140 ms |
+
+The full methodology, memory and quality tables, the iPhone-simulator limitation, the threats to validity and the decision are in **[the full report](docs/reports/kit-google-vs-som-2026-12-03.md)**; the dedicated cause analysis of the iOS simulator is in **[the iOS note](docs/reports/ios-simulator-webgpu-2026-12-03.md)**. The kit is Google's; the measurement is this project's. These numbers do not change the [top rule](#regra-maxima): Laya only, no LLMs, and latency is measured and published, never a gate.
+
 ---
 
 <a id="sumario"></a>
 ## Contents
 
 - [0. TL;DR — on one screen](#tldr)
+- [Compared with Google's own Decision Maker (preliminary)](#kit-benchmark)
 - [1. Manifesto: why we exist](#manifesto)
   - [1.1 What Abstract Conditionals (JEV) are](#jev)
   - [1.2 Our pillars](#pilares)
