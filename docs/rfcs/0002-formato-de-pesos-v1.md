@@ -1,44 +1,44 @@
-# RFC-0002 — O formato de pesos v1
+# RFC-0002 — The weights format v1
 
-- **Estado:** aceita em 2026-12-01 pelo dono, único mantenedor, que encerrou antes do prazo o período de comentários aberto no PR #75 (iria até 2026-12-08) para integrar o trabalho pendente. Nenhuma objeção tinha sido registrada. Com um único mantenedor, ele decide e registra o motivo ([governança](../../GOVERNANCE.md)); a decisão pode ser reaberta com evidência nova.
-- **Atividade:** `A-06` do [roadmap](../../ROADMAP.md).
-- **A especificação:** [`docs/spec/weights-format.md`](../spec/weights-format.md).
-- **Superfície da Decisions API:** nenhum nome novo. O que muda é um formato de arquivo publicado: a governança pede RFC.
+- **Status:** accepted on 2026-12-01 by the owner, sole maintainer, who closed the comment period opened in PR #75 (it would run until 2026-12-08) ahead of time to integrate the pending work. No objection had been recorded. With a single maintainer, he decides and records the reason ([governance](../../GOVERNANCE.md)); the decision can be reopened with new evidence.
+- **Activity:** `A-06` of the [roadmap](../../ROADMAP.md).
+- **The specification:** [`docs/spec/weights-format.md`](../spec/weights-format.md).
+- **Decisions API surface:** no new name. What changes is a published file format: governance calls for an RFC.
 
-## 1. Motivação
+## 1. Motivation
 
-O motor lê os pesos de um jeito preciso: um perfil do safetensors, conferido bloco a bloco por um manifesto, em streaming, sem o arquivo inteiro na memória (`K-03`). Isso só estava escrito no código. Sem uma especificação:
-- um outro leitor (Python, Rust, outro navegador) teria de adivinhar as regras;
-- um conversor novo não saberia o que o motor aceita;
-- os casos de borda ficavam decididos pelo acaso da implementação.
+The engine reads the weights in a precise way: a safetensors profile, verified block by block by a manifest, in streaming, without the whole file in memory (`K-03`). This was only written in the code. Without a specification:
+- another reader (Python, Rust, another browser) would have to guess the rules;
+- a new converter would not know what the engine accepts;
+- the edge cases were decided by the accident of the implementation.
 
-Ao escrever a especificação, apareceram três desses casos no leitor do motor, corrigidos neste PR:
-- o `__metadata__` não era conferido: `null` ou um número passavam;
-- um tipo com o nome de uma propriedade herdada (`"constructor"`) era recusado só por acaso;
-- um manifesto podia pedir blocos de qualquer tamanho, e o leitor alocaria o bloco inteiro antes de conferir.
+When writing the specification, three of those cases showed up in the engine's reader, fixed in this PR:
+- `__metadata__` was not checked: `null` or a number passed;
+- a type with the name of an inherited property (`"constructor"`) was refused only by chance;
+- a manifest could ask for blocks of any size, and the reader would allocate the whole block before checking.
 
-## 2. Proposta
+## 2. Proposal
 
-A especificação descreve o que já existe, sem um formato novo:
-- **o arquivo de pesos:** um perfil do safetensors. O cabeçalho JSON vem antes, os tensores encostados, nos seis tipos que o motor lê, com as regras de alinhamento e de inteiros que os leitores em JavaScript exigem;
-- **o manifesto:** a SHA-256 de cada bloco, até 64 MiB por bloco;
-- **as seções:** os *offsets* explícitos deixam ler um tensor sozinho;
-- **a leitura em streaming** e as duas classes de erro: formato e integridade.
+The specification describes what already exists, without a new format:
+- **the weights file:** a safetensors profile. The JSON header comes first, the tensors flush against it, in the six types the engine reads, with the alignment and integer rules that JavaScript readers require;
+- **the manifest:** the SHA-256 of each block, up to 64 MiB per block;
+- **the sections:** the explicit *offsets* let you read a tensor on its own;
+- **streaming reading** and the two error classes: format and integrity.
 
-Os arquivos que o motor lê hoje já seguem a especificação: os artefatos do conversor e o arquivo publicado do Laya, lido sem conversão. O manifesto continua `formatVersion: 0`: a especificação descreve essa revisão, e nenhum arquivo publicado muda.
+The files the engine reads today already follow the specification: the converter artifacts and the published Laya file, read without conversion. The manifest remains `formatVersion: 0`: the specification describes that revision, and no published file changes.
 
-**Conformidade:**
-- 35 vetores (válidos e inválidos), em [`tests/fixtures/weights-format/`](../../tests/fixtures/weights-format/);
-- um leitor independente em Python ([`tools/weights-format/reader.py`](../../tools/weights-format/reader.py)), escrito só a partir da especificação, aprova os 35;
-- o leitor do motor aprova os mesmos 35, em pedaços de 1 a 1 MiB bytes;
-- uma hora de *fuzzing* do leitor do motor, sem nenhuma exceção fora das da especificação: 60.169.970 entradas mutadas, nenhum achado ([resultado](../../bench/results/2026-12-01-a06-fuzzing.json)).
+**Conformance:**
+- 35 vectors (valid and invalid), in [`tests/fixtures/weights-format/`](../../tests/fixtures/weights-format/);
+- an independent reader in Python ([`tools/weights-format/reader.py`](../../tools/weights-format/reader.py)), written only from the specification, passes all 35;
+- the engine's reader passes the same 35, in chunks from 1 to 1 MiB bytes;
+- one hour of *fuzzing* of the engine's reader, with no exception other than the specification's: 60,169,970 mutated inputs, no findings ([result](../../bench/results/2026-12-01-a06-fuzzing.json)).
 
-## 3. Exemplos
+## 3. Examples
 
 ```text
 bytes 0–7   N = 0x0000000000000058                 (88, little-endian)
 bytes 8–95  {"w":{"dtype":"F32","shape":[2,2],"data_offsets":[0,16]}}␠␠␠…
-bytes 96–   16 bytes: os quatro F32 de w
+bytes 96–   16 bytes: the four F32 of w
 ```
 
 ```json
@@ -46,17 +46,17 @@ bytes 96–   16 bytes: os quatro F32 de w
   "sha256": "8911…", "blockSize": 4194304, "blocks": ["8ef9…", "4db4…", "…"] }
 ```
 
-## 4. Alternativas
+## 4. Alternatives
 
-- **Um formato próprio (`.sombin`)**, que a arquitetura inicial previa. Recusado por ora: o safetensors já tem *offsets* explícitos e cabeçalho legível, e os pesos publicados do Laya já vêm nele. Um formato próprio exigiria converter e hospedar de novo 1,5 GB.
-- **Hash do arquivo inteiro só no fim.** Recusado: o leitor entregaria bytes não conferidos à GPU. O hash por bloco confere antes.
-- **GGUF.** É feito para decodificadores; o motor é um encoder em WGSL, e o safetensors é o que os modelos de decisão publicam.
+- **A format of our own (`.sombin`)**, which the initial architecture foresaw. Refused for now: safetensors already has explicit *offsets* and a readable header, and Laya's published weights already come in it. A format of our own would require converting and re-hosting 1.5 GB.
+- **Hash of the whole file only at the end.** Refused: the reader would hand unverified bytes to the GPU. The per-block hash verifies first.
+- **GGUF.** It is made for decoders; the engine is an encoder in WGSL, and safetensors is what the decision models publish.
 
-## 5. Compatibilidade
+## 5. Compatibility
 
-- **Nenhum arquivo publicado muda.** Os manifestos continuam válidos.
-- **O leitor do motor fica mais estrito** em três casos que nenhum arquivo real tem: metadados que não são texto, tipos herdados e blocos acima de 64 MiB.
+- **No published file changes.** The manifests remain valid.
+- **The engine's reader becomes stricter** in three cases that no real file has: metadata that is not text, inherited types and blocks above 64 MiB.
 
-## 6. Questões em aberto
+## 6. Open questions
 
-- **Um `formatVersion: 1`**, se um dia o manifesto ganhar campos (por exemplo, as seções nomeadas para download à parte).
+- **A `formatVersion: 1`**, if the manifest ever gains fields (for example, named sections for separate download).

@@ -29,13 +29,13 @@ function listWgsl() {
 
 const files = process.argv.length > 2 ? process.argv.slice(2).map((f) => resolve(f)) : listWgsl();
 if (files.length === 0) {
-  console.log('Nenhum arquivo .wgsl encontrado.');
+  console.log('No .wgsl file found.');
   process.exit(0);
 }
 
 const ctx = await requestDawnDevice();
 if ('reason' in ctx) {
-  console.error(`Erro: ${ctx.reason} — Solução: rode num ambiente com WebGPU (na CI Linux, instale mesa-vulkan-drivers).`);
+  console.error(`Error: ${ctx.reason} — Solution: run in an environment with WebGPU (on Linux CI, install mesa-vulkan-drivers).`);
   process.exit(3);
 }
 console.log(`Tint via Dawn · adaptador: ${ctx.description}`);
@@ -48,13 +48,13 @@ for (const file of files) {
     console.log(`OK   ${name}`);
   } else {
     failed += 1;
-    for (const e of errors) console.log(`ERRO ${name}:${e}`);
+    for (const e of errors) console.log(`ERROR ${name}:${e}`);
   }
 }
 ctx.device.destroy();
 
 if (failed > 0) {
-  console.error(`Erro: ${failed} de ${files.length} arquivo(s) WGSL não compilam — Solução: corrija os erros acima.`);
+  console.error(`Error: ${failed} of ${files.length} WGSL file(s) do not compile — Solution: fix the errors above.`);
   process.exit(1);
 }
-console.log(`${files.length} arquivo(s) WGSL válidos.`);
+console.log(`${files.length} valid WGSL file(s).`);

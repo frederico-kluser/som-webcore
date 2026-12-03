@@ -1,43 +1,43 @@
-# Memória do motor: carga sem dupla residência e sessão sem vazamento (`K-03`, `K-04`)
+# Engine memory: loading without double residency and a session without leaks (`K-03`, `K-04`)
 
-Atividades `K-03` e `K-04` do [roadmap](../../ROADMAP.md#m1), sobre o motor da [K-02](motor-de-decisao.md) ([ADR 0008](../adr/0008-k-02-motor-de-decisao.md)). Modelo `TS-Ettin-17M`, artefato padrão `q8f16` (21.789.172 B, manifesto com SHA-256 por bloco de 4 MiB). Medido em 2026-11-30, nesta máquina ([ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md)). Rótulos como na [metodologia](../METHODOLOGY.md#rotulos).
+Activities `K-03` and `K-04` of the [roadmap](../../ROADMAP.md#m1), on the engine of [K-02](motor-de-decisao.md) ([ADR 0008](../adr/0008-k-02-motor-de-decisao.md)). Model `TS-Ettin-17M`, standard artifact `q8f16` (21,789,172 B, manifest with SHA-256 per 4 MiB block). Measured on 2026-11-30, on this machine ([ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md)). Labels as in the [methodology](../METHODOLOGY.md#rotulos).
 
-## 1. O que o motor faz
+## 1. What the engine does
 
-- **Carga** (`src/blocks.js`, `src/integrity.js`, `src/webgpu/encoder.js`): o arquivo entra num único bloco de 4 MiB reaproveitado — por um leitor BYOB quando a fonte é um `fetch().body`, de modo que o navegador escreve direto no bloco e nenhum pedaço vira lixo —; cada bloco é conferido por SHA-256 contra o manifesto **antes** de chegar à GPU; cada pedaço de tensor vai do bloco para o seu buffer em escritas de até 1 MiB, com espera pela fila a cada 64 MiB. Um bloco que não confere aborta a carga e libera todos os buffers.
-- **Sessão** (`src/webgpu/encoder.js`): plano estático — pipelines e bind groups feitos uma vez; por sequência, uma escrita de uniform, os IDs, as posições e um command buffer, com no máximo dois em voo; volta só `K × H` floats; `destroy()` destrói todo buffer; estatísticas internas (`stats`: bytes vivos, buffers e bind groups criados) para os testes.
-- O ciclo de vida à moda do Chrome — um modelo por página, partilhado pelas sessões, descarregado na última sessão, por ociosidade e em `pagehide` — é do `@som-web/core` ([RFC-0001, §2.3](../rfcs/0001-decision-contract.md)); a `K-05` o liga a este motor.
+- **Load** (`src/blocks.js`, `src/integrity.js`, `src/webgpu/encoder.js`): the file enters a single reused 4 MiB block — through a BYOB reader when the source is a `fetch().body`, so that the browser writes straight into the block and no chunk becomes garbage —; each block is verified by SHA-256 against the manifest **before** reaching the GPU; each tensor chunk goes from the block to its buffer in writes of up to 1 MiB, with a wait for the queue every 64 MiB. A block that does not verify aborts the load and frees all buffers.
+- **Session** (`src/webgpu/encoder.js`): static plan — pipelines and bind groups created once; per sequence, one uniform write, the IDs, the positions and one command buffer, with at most two in flight; returns only `K × H` floats; `destroy()` destroys every buffer; internal statistics (`stats`: live bytes, buffers and bind groups created) for the tests.
+- The Chrome-style lifecycle — one model per page, shared by the sessions, unloaded on the last session, on idleness and on `pagehide` — belongs to `@som-web/core` ([RFC-0001, §2.3](../rfcs/0001-decision-contract.md)); `K-05` connects it to this engine.
 
-## 2. Carga (`K-03`)
+## 2. Load (`K-03`)
 
-| Ambiente | Cargas | Tempo por carga | Pico do JS acima da base | GPU viva depois de `destroy()` | Falhas | Dados |
+| Environment | Loads | Time per load | JS peak above the baseline | GPU live after `destroy()` | Failures | Data |
 |---|---:|---:|---:|---:|---|---|
-| Node 22, Dawn sobre D3D12 (RTX 4070), arquivo por `FileHandle.read` | 10 | 159–182 ms | **9,23 MiB** (heap V8 + `ArrayBuffer`) | 0 B nas 10 | nenhuma | `bench/results/2026-11-30-k03-k04-memoria-dawn-d3d12-rtx4070.json` |
-| Chrome Canary 160 (D3D12, Intel UHD), perfil do iPhone emulado, `fetch().body` | 30 (10 × 3 páginas na mesma aba) | 54–132 ms | **≤ 9,69 MiB** (`usedJSHeapSize`, memória precisa) | 0 B nas 30 | nenhuma | `bench/results/2026-11-30-k03-k04-chrome-canary-d3d12-iphone-emulado-pagina-{1,2,3}.json` |
-| Chromium 160 no emulador Android (Vulkan pela RTX 4070), perfil do iPhone emulado | 30 (10 × 3 páginas) | 499–872 ms | **≤ 9,36 MiB** | 0 B nas 30 | nenhuma | `bench/results/2026-11-30-k03-k04-emulador-chromium160-vulkan-iphone-emulado-pagina-{1,2,3}.json` |
+| Node 22, Dawn over D3D12 (RTX 4070), file via `FileHandle.read` | 10 | 159–182 ms | **9.23 MiB** (V8 heap + `ArrayBuffer`) | 0 B in all 10 | none | `bench/results/2026-11-30-k03-k04-memoria-dawn-d3d12-rtx4070.json` |
+| Chrome Canary 160 (D3D12, Intel UHD), emulated iPhone profile, `fetch().body` | 30 (10 × 3 pages in the same tab) | 54–132 ms | **≤ 9.69 MiB** (`usedJSHeapSize`, precise memory) | 0 B in all 30 | none | `bench/results/2026-11-30-k03-k04-chrome-canary-d3d12-iphone-emulado-pagina-{1,2,3}.json` |
+| Chromium 160 in the Android emulator (Vulkan through the RTX 4070), emulated iPhone profile | 30 (10 × 3 pages) | 499–872 ms | **≤ 9.36 MiB** | 0 B in all 30 | none | `bench/results/2026-11-30-k03-k04-emulador-chromium160-vulkan-iphone-emulado-pagina-{1,2,3}.json` |
 
-Todos **[MEDIDO]**. O orçamento da `K-03` é de 2 blocos + 16 MiB = **24 MiB** **[ALVO]**: cumpre nos três. No Node, depois de 10 cargas a memória assentada (duas coletas) ficou a **−0,27 MiB** do início: nada retido.
+All **[MEASURED]**. The `K-03` budget is 2 blocks + 16 MiB = **24 MiB** **[TARGET]**: it meets it in all three. In Node, after 10 loads the settled memory (two collections) ended at **−0.27 MiB** from the start: nothing retained.
 
-**A primeira medição falhou, e o relatório fica com ela.** Com a primeira versão do carregador, o Node mediu 34,4 MiB de pico e **12,7 MiB retidos** depois de 10 cargas **[MEDIDO]**. Duas causas, ambas corrigidas: os pedaços do stream eram objetos novos a cada leitura (lixo que se acumula até a coleta), e o `device.lost.then(...)` de cada encoder o mantinha vivo junto com o escopo do carregador (o bloco de trabalho de 1 MiB e os tensores da cabeça, ~1,27 MiB por carga). Hoje: leitura num bloco só, alocador num escopo próprio e a perda do dispositivo vigiada uma vez por dispositivo.
+**The first measurement failed, and the report keeps it.** With the first version of the loader, Node measured 34.4 MiB peak and **12.7 MiB retained** after 10 loads **[MEASURED]**. Two causes, both fixed: the stream chunks were new objects on every read (garbage that accumulates until collection), and each encoder's `device.lost.then(...)` kept it alive together with the loader scope (the 1 MiB work block and the head tensors, ~1.27 MiB per load). Today: read into a single block, allocator in its own scope and device loss watched once per device.
 
-**Integridade** **[MEDIDO: testes]**: um byte trocado no fim do arquivo aborta a carga com `IntegrityError` e deixa 0 B de GPU vivos; um arquivo curto ou com bytes a mais também (`test/integrity.test.js`, `test/encoder.webgpu.js`). **Tensores idênticos bit a bit**: os buffers de pesos, lidos de volta da GPU, são iguais aos bytes do arquivo nas três variantes de peso (`test/encoder.webgpu.js`, modelo aleatório pequeno).
+**Integrity** **[MEASURED: tests]**: one swapped byte at the end of the file aborts the load with `IntegrityError` and leaves 0 B of GPU live; a short file or one with extra bytes does too (`test/integrity.test.js`, `test/encoder.webgpu.js`). **Bit-for-bit identical tensors**: the weight buffers, read back from the GPU, are equal to the file bytes in the three weight variants (`test/encoder.webgpu.js`, small random model).
 
-## 3. Sessão (`K-04`)
+## 3. Session (`K-04`)
 
-| Ambiente | Decisões | Memória assentada | Bytes de GPU | Buffers / bind groups criados depois do aquecimento | GPU viva depois de `destroy()` | Dados |
+| Environment | Decisions | Settled memory | GPU bytes | Buffers / bind groups created after warm-up | GPU live after `destroy()` | Data |
 |---|---:|---:|---:|---:|---:|---|
-| Node 22, Dawn D3D12 (RTX 4070) | 1.000 | **±0,021 MiB** (heap V8 + `ArrayBuffer`) | 28.006.544 B, constantes | 17 → 17 / 64 → 64 | 0 B | `…-memoria-dawn-d3d12-rtx4070.json` |
-| Chrome Canary 160, perfil do iPhone | 3 páginas × 5 ciclos × 1.000 | **≤ 0,044 MiB** (`usedJSHeapSize` depois de `gc()`) | constantes | 0 / 0 em todos os ciclos | 0 B nos 15 ciclos | `…-chrome-canary-d3d12-iphone-emulado-pagina-*.json` |
-| Chromium 160 no emulador Android, perfil do iPhone | 3 páginas × 5 ciclos × 1.000 | **≤ 0,10 MiB** | constantes | 0 / 0 | 0 B nos 15 ciclos | `…-emulador-chromium160-vulkan-iphone-emulado-pagina-*.json` |
+| Node 22, Dawn D3D12 (RTX 4070) | 1,000 | **±0.021 MiB** (V8 heap + `ArrayBuffer`) | 28,006,544 B, constant | 17 → 17 / 64 → 64 | 0 B | `…-memoria-dawn-d3d12-rtx4070.json` |
+| Chrome Canary 160, iPhone profile | 3 pages × 5 cycles × 1,000 | **≤ 0.044 MiB** (`usedJSHeapSize` after `gc()`) | constant | 0 / 0 in all cycles | 0 B in all 15 cycles | `…-chrome-canary-d3d12-iphone-emulado-pagina-*.json` |
+| Chromium 160 in the Android emulator, iPhone profile | 3 pages × 5 cycles × 1,000 | **≤ 0.10 MiB** | constant | 0 / 0 | 0 B in all 15 cycles | `…-emulador-chromium160-vulkan-iphone-emulado-pagina-*.json` |
 
-Todos **[MEDIDO]**. Critério da `K-04`: 1.000 decisões com heap em ±1 MiB e bytes de GPU constantes, zero `GPUBuffer` e bind group por decisão, zero bytes vivos depois de `destroy()` — **cumpre** nos três. Cada ciclo é carga → 1.000 decisões do corpus do marco T, pelo caminho inteiro (tokenizador, encoder, cabeça) → `destroy()`; as 3 páginas são navegações na mesma aba, no mesmo processo de renderização. O tempo por decisão no navegador (~16 ms na Intel UHD e ~17 ms no emulador, uma pergunta por decisão, com a volta do `mapAsync`) é **indicativo**; a latência é da `P-11` e da `P-14`.
+All **[MEASURED]**. `K-04` criterion: 1,000 decisions with the heap within ±1 MiB and constant GPU bytes, zero `GPUBuffer` and bind group per decision, zero live bytes after `destroy()` — it **meets** it in all three. Each cycle is load → 1,000 decisions from the milestone T corpus, over the whole path (tokenizer, encoder, head) → `destroy()`; the 3 pages are navigations in the same tab, in the same renderer process. The time per decision in the browser (~16 ms on the Intel UHD and ~17 ms in the emulator, one question per decision, with the `mapAsync` round trip) is **indicative**; latency belongs to `P-11` and `P-14`.
 
-## 4. O perfil do iPhone emulado
+## 4. The emulated iPhone profile
 
-Como a [ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md) definiu (decisão 4): dispositivo pedido sem recurso opcional (o iPhone não tem `subgroups`) e com os limites padrão da WebGPU — todos dentro dos do adaptador do iPhone **[MEDIDO: `bench/results/2026-11-23-iphone-2011-sonda.json`]** —, e um livro-caixa sobre `createBuffer`/`destroy` com o teto de **1.664 MiB** de GPU que a `C-01` mediu: passar dele reprova a execução, como o iPhone mataria a aba. Pico do livro-caixa: **33,6 MB** (dois carregamentos sobrepostos no fim de um ciclo, nunca mais que isso); nenhuma reprovação, nenhum `device.lost`.
+As [ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md) defined (decision 4): a device requested without the optional feature (the iPhone has no `subgroups`) and with the WebGPU standard limits — all within those of the iPhone adapter **[MEASURED: `bench/results/2026-11-23-iphone-2011-sonda.json`]** —, and a ledger over `createBuffer`/`destroy` with the **1,664 MiB** GPU ceiling that `C-01` measured: going past it fails the run, just as the iPhone would kill the tab. Ledger peak: **33.6 MB** (two overlapping loads at the end of a cycle, never more than that); no failures, no `device.lost`.
 
-## 5. O que não se mediu
+## 5. What was not measured
 
-- **iPhone real: não medido** (ADR 0007). Os critérios “10 cargas seguidas na mesma aba do iPhone” e “5 ciclos e 3 páginas no mesmo processo do Safari” ficam **cumpridos no perfil emulado** e **não medidos em aparelho**, como pendência externa.
-- O `ArrayBuffer` não aparece no `usedJSHeapSize` do Chrome; no navegador, o pico da carga é o do heap do V8. O Node mede os dois e dá o mesmo resultado (9,23 MiB).
-- Picos do processo de GPU (o *staging* do `writeBuffer`, que no Safari fica fora da conta da aba) não são visíveis daqui.
+- **Real iPhone: not measured** (ADR 0007). The criteria “10 loads in a row in the same iPhone tab” and “5 cycles and 3 pages in the same Safari process” remain **met in the emulated profile** and **not measured on the device**, as an external pending item.
+- The `ArrayBuffer` does not appear in Chrome's `usedJSHeapSize`; in the browser, the load peak is that of the V8 heap. Node measures both and gives the same result (9.23 MiB).
+- GPU process peaks (the *staging* of `writeBuffer`, which in Safari stays outside the tab's account) are not visible from here.

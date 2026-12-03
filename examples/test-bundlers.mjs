@@ -33,7 +33,7 @@ const opt = (/** @type {string} */ name, /** @type {string} */ fallback) => {
   return i >= 0 && i + 1 < argv.length ? argv[i + 1] : fallback;
 };
 const fail = (/** @type {string} */ what, /** @type {string} */ how) => {
-  console.error(`Erro: ${what} — Solução: ${how}`);
+  console.error(`Error: ${what} — Solution: ${how}`);
   process.exit(1);
 };
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,7 +48,7 @@ const run = (/** @type {string} */ cwd, /** @type {string[]} */ args) => execFil
 // 1. The demo site: the default catalog and the model files the library will ask for (the synthetic Laya).
 const { synthetic } = await import(pathToFileURL(join(ROOT, 'scripts', 'synthetic-model.mjs')).href);
 const model = synthetic();
-if (model.reason) fail(model.reason, 'python3 tools/synthetic/generate.py (o modelo de teste da CI, R-01)');
+if (model.reason) fail(model.reason, 'python3 tools/synthetic/generate.py (the CI test model, R-01)');
 const temp = mkdtempSync(join(tmpdir(), 'som-bundlers-'));
 const site = join(temp, 'site');
 execFileSync(process.execPath, [join(HERE, 'decision-demo', 'build.mjs'), '--out', site, '--synthetic', model.dir], { stdio: 'inherit' });
@@ -118,7 +118,7 @@ const BROWSERS = {
 };
 const browserOpt = opt('browser', process.platform === 'win32' ? 'canary' : 'stable');
 const exe = BROWSERS[/** @type {keyof typeof BROWSERS} */ (browserOpt)] ?? browserOpt;
-if (!existsSync(exe)) fail(`navegador não encontrado: ${exe}`, 'passe --browser canary|stable|<caminho>');
+if (!existsSync(exe)) fail(`browser not found: ${exe}`, 'pass --browser canary|stable|<path>');
 const extraFlags = opt('flags', '').split(' ').filter(Boolean);
 
 /** One CDP connection to the browser, with sessions (flatten). */
@@ -286,5 +286,5 @@ if (resultName) {
   console.log(`result: ${file}`);
 }
 const failed = results.filter((r) => !r.ok);
-if (failed.length) fail(`${failed.map((r) => r.bundler).join(', ')} não passou: ${failed.map((r) => r.error).join(' | ')}`, 'veja a linha JSON de cada um acima');
-console.log(`OK: ${results.map((r) => `${r.bundler} (${r.js.gzipBytes} B gzip, decisão em ${r.decisionMs} ms)`).join(' · ')}`);
+if (failed.length) fail(`${failed.map((r) => r.bundler).join(', ')} did not pass: ${failed.map((r) => r.error).join(' | ')}`, 'see the JSON line of each one above');
+console.log(`OK: ${results.map((r) => `${r.bundler} (${r.js.gzipBytes} B gzip, decision in ${r.decisionMs} ms)`).join(' · ')}`);

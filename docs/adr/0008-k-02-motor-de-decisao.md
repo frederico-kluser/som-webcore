@@ -1,48 +1,48 @@
-# ADR 0008 — K-02: o motor de decisão é um executor de plano estático, derivado do fork
+# ADR 0008 — K-02: the decision engine is a static-plan executor, derived from the fork
 
-- **Data:** 2026-11-30
-- **Estado:** aceita
-- **Atividade:** `K-02` do [roadmap](../../ROADMAP.md#m1) — o fork enxuto e o formato de pesos.
-- **Decidido por delegação do dono** ([ADR 0007](0007-ambiente-de-teste-no-acer.md), decisão 6).
-- **Substitui em parte:** a [ADR 0006](0006-k-01-base-do-fork.md), decisões 2 (o que fica) e 5 (acompanhar o upstream), e a alternativa que ela recusou (“reescrever os kernels já na K-02”). A própria ADR 0006 previa este caso: “se a K-02 mostrar que o formato de pesos ou a memória não cabem no fork”, nova ADR.
-- **Evidência:** [relatório da K-02](../reports/motor-de-decisao.md); o código do upstream lido em `bench/spike-mobile/node_modules/@johnhenry/*/src/` (versões da [K-01](../reports/base-do-fork.md#4-o-estado-do-upstream)).
+- **Date:** 2026-11-30
+- **Status:** accepted
+- **Activity:** `K-02` from the [roadmap](../../ROADMAP.md#m1) — the lean fork and the weight format.
+- **Decided by delegation of the owner** ([ADR 0007](0007-ambiente-de-teste-no-acer.md), decision 6).
+- **Partially supersedes:** [ADR 0006](0006-k-01-base-do-fork.md), decisions 2 (what stays) and 5 (tracking the upstream), and the alternative it refused ("rewrite the kernels already in K-02"). ADR 0006 itself foresaw this case: "if K-02 shows that the weight format or the memory do not fit in the fork", new ADR.
+- **Evidence:** [K-02 report](../reports/motor-de-decisao.md); the upstream code read in `bench/spike-mobile/node_modules/@johnhenry/*/src/` (versions from [K-01](../reports/base-do-fork.md#4-the-state-of-the-upstream)).
 
-## Contexto
+## Context
 
-A `K-02` pede pesos em FP16 com aritmética em f32, embeddings em 8 bits, nenhum recurso opcional da WebGPU (§6.2, decisões 2 e 10). A `K-04` pede nenhum `GPUBuffer` nem bind group por decisão, readback só de `K × H`, uma passada por command buffer e pool limitado à arena; a `C-03`, a máscara de janela calculada no kernel. O código do `@johnhenry` não chega lá sem ser reescrito por dentro **[MEDIDO: leitura do código]**:
+`K-02` asks for FP16 weights with f32 arithmetic, 8-bit embeddings, no optional WebGPU features (§6.2, decisions 2 and 10). `K-04` asks for no `GPUBuffer` or bind group per decision, readback only of `K × H`, one pass per command buffer and a pool limited to the arena; `C-03`, the window mask computed in the kernel. The `@johnhenry` code does not get there without being rewritten from the inside **[MEASURED: code reading]**:
 
-- o `Runtime` aloca um tensor por operação, de um pool por classe de tamanho (`backend-webgpu/src/runtime.ts:167–184`), e guarda bind groups num cache de 4.096 entradas indexado pela identidade dos buffers (`runtime.ts:311–320`): o número de buffers e de bind groups depende das formas vistas, não de um plano;
-- pesos guardados em f16 exigem `enable f16` — o recurso opcional `shader-f16` — em todo kernel que os lê (`kernels.ts`, `needsF16`), e o caminho `f16` grava as ativações em f16, o que a bancada mediu fora da tolerância (1,5e-3 a 1,7e-3, [K-01, trava 5](../reports/base-do-fork.md#3-auditoria-de-memória)); no caminho quantizado, as escalas em f16 também exigem `enable f16`;
-- as máscaras de atenção são densas, `[B, 1, L, L]`, montadas no host a cada passada (`modernbert/src/index.ts:240–259`).
+- the `Runtime` allocates one tensor per operation, from a pool per size class (`backend-webgpu/src/runtime.ts:167–184`), and keeps bind groups in a cache of 4,096 entries indexed by the buffers' identity (`runtime.ts:311–320`): the number of buffers and of bind groups depends on the shapes seen, not on a plan;
+- weights stored in f16 require `enable f16` — the optional `shader-f16` feature — in every kernel that reads them (`kernels.ts`, `needsF16`), and the `f16` path stores the activations in f16, which the bench measured outside tolerance (1.5e-3 to 1.7e-3, [K-01, constraint 5](../reports/base-do-fork.md#3-memory-audit)); in the quantized path, the scales in f16 also require `enable f16`;
+- the attention masks are dense, `[B, 1, L, L]`, built on the host on every pass (`modernbert/src/index.ts:240–259`).
 
-## Decisão
+## Decision
 
-1. **Executor de plano estático** para o encoder ModernBERT de decisão (`packages/engine/src/webgpu/encoder.js`): pipelines e bind groups feitos uma vez; uma arena que só cresce quando chega uma sequência mais longa do que qualquer anterior (em potências de dois, até o limite do modelo); por sequência, uma escrita de uniform, os IDs e as posições, e **um** command buffer; volta só `K × H` floats, já com a norma final aplicada na GPU.
-2. **Kernels escritos para o caminho de decisão**, só com WGSL core (`src/webgpu/kernels.js`): aritmética em f32; pesos em f32, em FP16 empacotado em `u32` (`unpack2x16float`) ou em 8 bits com escala FP16 por bloco de 32 (`extractBits`); atenção com softmax incremental e a janela calculada no kernel (sem máscara densa, qualquer comprimento); no máximo 256 invocações e 8 KiB de memória de *workgroup* — dentro dos limites padrão de qualquer adaptador.
-3. **Formato de pesos:** safetensors como contêiner (padrão, com o cabeçalho na frente, lido em streaming), em três variantes geradas por `tools/convert/convert.py` a partir do `model.safetensors` fixado — `f32`, `f16` e `q8f16` (a padrão) —, com um manifesto de SHA-256 por bloco de 4 MiB para a `K-03`. O formato v1 continua sendo da `A-06` (RFC-0002).
-4. **Carga em streaming:** o arquivo passa por um único bloco de trabalho de 1 MiB e vai direto ao buffer da GPU, no offset certo, com espera pela fila a cada 64 MiB; nunca fica inteiro na memória do JS.
-5. **Cabeça e calibração no host**, em f64; **embeddings na GPU** em 8 bits na PoC (21,5 MB de pesos na GPU) — passá-los ao host ou ao OPFS é da `C-03`, para vocabulários grandes.
-6. **Cadeia de oráculos:** PyTorch FP32 → a referência em CPU deste pacote (`src/cpu.js`, f64, sobre os mesmos pesos do artefato) → kernels WGSL. O `backend-cpu` do upstream sai da cadeia.
-7. **Do upstream fica só o que foi copiado ou adaptado, com registro:** o polinômio de `erf`/GELU em WGSL, copiado, e o kernel de atenção, adaptado do `sdpaFastKernel` (MIT) — o perfil mostrou que a atenção escrita aqui primeiro custava 64 de 81 ms por passada de 512 tokens na Intel UHD, e a adaptação a levou para 9 ms ([relatório, seção 4](../reports/motor-de-decisao.md#4-os-kernels-o-perfil-por-kernel-e-o-que-mudou)). Os dois estão em [`packages/engine/ORIGIN.md`](../../packages/engine/ORIGIN.md) e no `NOTICE`. O plano de acompanhar o upstream da ADR 0006 (decisão 5) vale para esses kernels: uma correção no `sdpaFastKernel` do upstream é comparada e trazida; o runtime não tem código dele.
+1. **Static-plan executor** for the ModernBERT decision encoder (`packages/engine/src/webgpu/encoder.js`): pipelines and bind groups built once; an arena that only grows when a longer sequence than any previous one arrives (in powers of two, up to the model limit); per sequence, one uniform write, the IDs and the positions, and **one** command buffer; only `K × H` floats come back, with the final norm already applied on the GPU.
+2. **Kernels written for the decision path**, with WGSL core only (`src/webgpu/kernels.js`): arithmetic in f32; weights in f32, in FP16 packed into `u32` (`unpack2x16float`) or in 8 bits with an FP16 scale per block of 32 (`extractBits`); attention with incremental softmax and the window computed in the kernel (no dense mask, any length); at most 256 invocations and 8 KiB of *workgroup* memory — within the standard limits of any adapter.
+3. **Weight format:** safetensors as container (standard, with the header up front, read in streaming), in three variants generated by `tools/convert/convert.py` from the pinned `model.safetensors` — `f32`, `f16` and `q8f16` (the default) —, with a SHA-256 block manifest of 4 MiB for `K-03`. Format v1 remains `A-06`'s (RFC-0002).
+4. **Streaming load:** the file passes through a single 1 MiB work block and goes straight to the GPU buffer, at the right offset, waiting on the queue every 64 MiB; it is never entirely in JS memory.
+5. **Head and calibration on the host**, in f64; **embeddings on the GPU** in 8 bits in the PoC (21.5 MB of weights on the GPU) — moving them to the host or to OPFS is `C-03`'s job, for large vocabularies.
+6. **Oracle chain:** PyTorch FP32 → this package's CPU reference (`src/cpu.js`, f64, over the same artifact weights) → WGSL kernels. The upstream `backend-cpu` leaves the chain.
+7. **From the upstream, only what was copied or adapted stays, with a record:** the `erf`/GELU polynomial in WGSL, copied, and the attention kernel, adapted from `sdpaFastKernel` (MIT) — the profile showed that the attention written here first cost 64 of 81 ms per 512-token pass on the Intel UHD, and the adaptation brought it to 9 ms ([report, section 4](../reports/motor-de-decisao.md#4-the-kernels-the-per-kernel-profile-and-what-changed)). Both are in [`packages/engine/ORIGIN.md`](../../packages/engine/ORIGIN.md) and in the `NOTICE`. ADR 0006's plan to track the upstream (decision 5) holds for those kernels: a fix in the upstream's `sdpaFastKernel` is compared and brought in; the runtime has no code from it.
 
-## Resultado (K-02)
+## Result (K-02)
 
-Medido nesta máquina, no Dawn do Node sobre D3D12 (RTX 4070 e Intel UHD), nas 344 requisições do corpus dourado da `P-04` **[MEDIDO: [relatório](../reports/motor-de-decisao.md)]**: pesos FP32 com máx. |Δp| de 1,5e-6 a 3,7e-6; FP16 com 7,6e-4 e top-1 de 100%; o artefato padrão com 9,1e-3 e top-1 de 99,42% — as tolerâncias de G1. Primeira visita com o artefato padrão: 20,64 MB com brotli (25,49 MB brutos).
+Measured on this machine, in Node's Dawn over D3D12 (RTX 4070 and Intel UHD), on the 344 requests of the `P-04` golden corpus **[MEASURED: [report](../reports/motor-de-decisao.md)]**: FP32 weights with max. |Δp| from 1.5e-6 to 3.7e-6; FP16 with 7.6e-4 and top-1 of 100%; the default artifact with 9.1e-3 and top-1 of 99.42% — the G1 tolerances. First visit with the default artifact: 20.64 MB with brotli (25.49 MB raw).
 
-## Alternativas consideradas
+## Alternatives considered
 
-| Alternativa | Por que não |
+| Alternative | Why not |
 |---|---|
-| O `Runtime` do upstream com remendos (teto do pool, readback mínimo) | continua alocando por operação; pesos em FP16 só com `shader-f16`; o critério “nenhum buffer nem bind group por decisão” dependeria das formas vistas |
-| Trazer os pacotes do upstream só como referência | nenhum uso no produto; a referência em CPU deste pacote cobre o elo, sobre os mesmos pesos do artefato |
-| Motor do zero em Rust e `wasm32` (`DP-01`, ramo b) | continua descartado: a memória do Wasm fica presa no iPhone **[MEDIDO]** |
+| The upstream `Runtime` with patches (pool ceiling, minimal readback) | keeps allocating per operation; FP16 weights only with `shader-f16`; the criterion "no buffer or bind group per decision" would depend on the shapes seen |
+| Bring the upstream packages only as a reference | no use in the product; this package's CPU reference covers the link, over the same artifact weights |
+| Engine from scratch in Rust and `wasm32` (`DP-01`, branch b) | remains discarded: Wasm memory stays stuck on the iPhone **[MEASURED]** |
 
-## Consequências
+## Consequences
 
-- A `K-03` e a `K-04` partem do que já está aqui (streaming e plano estático) e acrescentam a integridade por bloco e as medições de memória.
-- A metodologia (seção 6) troca o elo “backend CPU do fork” por “referência em CPU do motor”, com os mesmos limiares.
-- O motor é deste projeto (Apache-2.0); a linhagem e o trecho copiado ficam registrados em `ORIGIN.md` e no `NOTICE`.
+- `K-03` and `K-04` start from what is already here (streaming and static plan) and add block integrity and the memory measurements.
+- The methodology (section 6) swaps the "fork CPU backend" link for "engine CPU reference", with the same thresholds.
+- The engine belongs to this project (Apache-2.0); the lineage and the copied excerpt are recorded in `ORIGIN.md` and in the `NOTICE`.
 
-## Como reverter
+## How to revert
 
-Se o motor não cumprir o portão `G1` em desempenho, vale o pivô previsto no próprio G1 (motor de terceiros, mantendo contrato, catálogo e trilha C). O `Runtime` do upstream continua no npm, na versão registrada pela K-01.
+If the engine does not meet gate `G1` on performance, the pivot foreseen in G1 itself applies (third-party engine, keeping the contract, catalog and track C). The upstream `Runtime` remains on npm, in the version recorded by K-01.

@@ -1,4 +1,4 @@
-// The usage example of ROADMAP.md ("Padrão de uso e de chamada"), unchanged, compiled against
+// The usage example of ROADMAP.md ("Usage and calling pattern"), unchanged, compiled against
 // packages/core/types (global names). If this stops compiling, the declarations and the roadmap disagree.
 export {};
 

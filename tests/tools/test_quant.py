@@ -1,7 +1,7 @@
-"""A quantização da análise R-02 (tools/quant/): a grade de 8 bits do conversor, a de 4 bits e o GPTQ.
+"""The quantization of the R-02 analysis (tools/quant/): the converter's 8-bit grid, the 4-bit one and GPTQ.
 
-Só precisa de numpy, como a cartela do conversor (tests/tools/test_convert.py); a CI instala numpy,
-safetensors e tokenizers para os testes das ferramentas. Todo teste é determinístico.
+It only needs numpy, like the converter's test set (tests/tools/test_convert.py); CI installs numpy,
+safetensors and tokenizers for the tool tests. Every test is deterministic.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ EN_QUESTIONS = ROOT / "tools" / "eval-en" / "questions.json"
 
 
 class CalibrationSeparation(unittest.TestCase):
-    """Os dados de calibração da R-02 não podem vir do corpus nem da C-09: o conjunto decoraria."""
+    """R-02's calibration data cannot come from the corpus or from C-09: the set would memorize it."""
 
     def setUp(self):
         self.calibration = json.loads(CALIBRATION.read_text(encoding="utf-8"))["requests"]
@@ -39,7 +39,7 @@ class CalibrationSeparation(unittest.TestCase):
         self.evaluation = []
         for questions_path, decisions in ((QUESTIONS, DECISIONS), (EN_QUESTIONS, EN_DECISIONS)):
             if not questions_path.exists():
-                continue  # o inglês chegou depois (R-08); o teste vale para os conjuntos que existirem
+                continue  # English arrived later (R-08); the test applies to whatever sets exist
             questions = json.loads(questions_path.read_text(encoding="utf-8"))["questions"]
             self.evaluation += [q["prompt"] for q in questions.values()]
             for path in sorted(decisions.glob("*.json")):
@@ -57,9 +57,9 @@ class CalibrationSeparation(unittest.TestCase):
                 self.assertNotIn(request["question"]["prompt"], evaluation)
 
     def test_the_set_is_big_enough_to_fit_a_hessian(self):
-        # A maior matriz do encoder tem 1.152 colunas de entrada; o conjunto tem mais de mil palavras
-        # (2.142 tokens com o tokenizador do Laya, registrados no resultado de bench/results/) e a damp
-        # do GPTQ cobre a correlação que falta. Sem o tokenizador no repositório, o teste conta palavras.
+        # The encoder's largest matrix has 1,152 input columns; the set has more than a thousand words
+        # (2,142 tokens with the Laya tokenizer, recorded in the bench/results/ result) and GPTQ's damp
+        # covers the correlation that is missing. Without the tokenizer in the repository, the test counts words.
         self.assertGreater(sum(len(r["input"].split()) for r in self.calibration), 1000)
 
     def test_every_request_can_be_framed(self):
@@ -84,7 +84,7 @@ class Quantization(unittest.TestCase):
 
         rng = np.random.default_rng(0)
         table = rng.normal(0, 0.05, size=(12, 96)).astype(np.float32)
-        table[3] = 0  # linha nula: escala 0, códigos 0
+        table[3] = 0  # zero row: scale 0, codes 0
         codes, scale = self.quantize.quantize_q8(table)
         expected, expected_scale = convert.quantize_q8(table)
         self.assertTrue(np.array_equal(codes, expected))
@@ -113,7 +113,7 @@ class Quantization(unittest.TestCase):
         self.assertTrue(np.all(np.abs(back - table) <= step / 2 + 1e-7))
 
     def test_gptq_with_the_identity_hessian_is_the_plain_grid(self):
-        # Sem correlação entre as colunas, o GPTQ não tem erro a propagar: é a mesma grade de q8.
+        # With no correlation between the columns, GPTQ has no error to propagate: it is the same q8 grid.
         rng = np.random.default_rng(3)
         weight = rng.normal(0, 0.02, size=(16, 64)).astype(np.float32)
         gptq = self.quantize.gptq_int8(weight, np.eye(64))
@@ -121,7 +121,7 @@ class Quantization(unittest.TestCase):
         self.assertTrue(np.array_equal(gptq, plain))
 
     def test_gptq_compensates_the_error_the_activations_see(self):
-        # A prova do GPTQ: no erro que as ativações de calibração veem, ele bate a grade simples.
+        # GPTQ's proof: in the error that the calibration activations see, it beats the simple grid.
         rng = np.random.default_rng(4)
         weight = rng.normal(0, 0.02, size=(24, 96)).astype(np.float32)
         activations = rng.normal(0, 1, size=(512, 96)).astype(np.float32)
@@ -133,7 +133,7 @@ class Quantization(unittest.TestCase):
         error = lambda out: float(np.linalg.norm(activations @ out.T - truth))  # noqa: E731
         self.assertAlmostEqual(error(without), error(plain), places=4)
         self.assertLess(error(gptq), error(plain))
-        # A saída do GPTQ está na grade: cada valor é um código inteiro vezes a escala F16 do bloco.
+        # GPTQ's output lies on the grid: each value is an integer code times the block's F16 scale.
         _, scale = self.quantize.quantize_q8(weight)
         cell = np.repeat(scale.astype(np.float32), 32, axis=1)
         on_grid = np.rint(gptq / np.where(cell > 0, cell, 1)) * cell

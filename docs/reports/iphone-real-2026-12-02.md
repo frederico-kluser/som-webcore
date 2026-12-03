@@ -1,71 +1,71 @@
-# O Laya num iPhone real — 2026-12-02
+# Laya on a real iPhone — 2026-12-02
 
-**Rótulo: [MEDIDO] no servidor local; a decisão no aparelho é confirmada pelo dono.**
-O teste foi feito pelo dono, no iPhone dele, com a página servida pelo computador na rede local
-(`https://192.168.100.75:5173/`), a CA local instalada e confiada no aparelho, e o Laya multilíngue
-vindo do cache local do computador. O que este relatório mede é a **transferência**; os números do
-`decide()` no iPhone dependem da tela de diagnóstico (ver "O que falta").
+**Label: [MEASURED] on the local server; the decision on the device is confirmed by the owner.**
+The test was done by the owner, on his iPhone, with the page served by the computer on the local network
+(`https://192.168.100.75:5173/`), the local CA installed and trusted on the device, and the multilingual Laya
+coming from the computer's local cache. What this report measures is the **transfer**; the `decide()` numbers
+on the iPhone depend on the diagnostics screen (see "What is missing").
 
-## 1. Ambiente
+## 1. Environment
 
-- **Modelo:** Laya multilíngue (`laya-multilingual`), revisão `44240c3`, pesos
-  `model.safetensors` de 643 835 514 B + arquivos pequenos; total do catálogo **678 212 936 B**,
-  conferido por SHA-256 no servidor e de novo bloco a bloco pelo navegador.
-- **Rede:** Wi-Fi 2,4 GHz, computador e iPhone na mesma rede (`HUAWEI-2.4G-9Q2M`, 192.168.100.0/24).
-- **Servidor:** `npm run playground` (HTTPS com CA local em `~/.som-webcore/ca`; HTTP em
-  `localhost:5173`), sem espalhar o download (`--model-seconds 0`).
-- **Navegador:** Safari do iPhone, com WebGPU disponível (a página chegou ao estado `available` e
-  decidiu). Versão do iOS/Safari a confirmar na tela de diagnóstico.
+- **Model:** multilingual Laya (`laya-multilingual`), revision `44240c3`, weights
+  `model.safetensors` of 643,835,514 B + small files; catalog total **678,212,936 B**,
+  verified by SHA-256 on the server and again block by block by the browser.
+- **Network:** 2.4 GHz Wi-Fi, computer and iPhone on the same network (`HUAWEI-2.4G-9Q2M`, 192.168.100.0/24).
+- **Server:** `npm run playground` (HTTPS with a local CA in `~/.som-webcore/ca`; HTTP on
+  `localhost:5173`), without spreading the download (`--model-seconds 0`).
+- **Browser:** iPhone Safari, with WebGPU available (the page reached the `available` state and
+  decided). iOS/Safari version to be confirmed on the diagnostics screen.
 
-## 2. Medições no servidor (logs em tempo real)
+## 2. Measurements on the server (real-time logs)
 
-| Medida | Valor |
+| Measurement | Value |
 |---|---|
-| Bytes do catálogo | **678 212 936 B** (100% transferido) |
-| Requisições do modelo | **10** (5 partes de 128 MiB dos pesos + 5 arquivos pequenos) |
-| Retentativas / erros | **0 / 0** |
-| Início → 100% | ~4 min 30 s (primeira amostra às 04:50:5x já em 115,6 MB; 100% às **04:55:17**, horário local) |
-| Vazão média | **~2,5 MB/s** |
-| Requisições após 100% | **0** (a verificação e a decisão são no aparelho; por desenho não há rede no `decide()`) |
-| Conexão da página | SSE de recarga permaneceu aberta até o fim — a aba seguiu viva |
-| Erros no log do servidor | nenhum (só avisos do *file watcher* do Vite sobre diretórios temporários dos testes) |
+| Catalog bytes | **678,212,936 B** (100% transferred) |
+| Model requests | **10** (5 parts of 128 MiB of the weights + 5 small files) |
+| Retries / errors | **0 / 0** |
+| Start → 100% | ~4 min 30 s (first sample at 04:50:5x already at 115.6 MB; 100% at **04:55:17**, local time) |
+| Average throughput | **~2.5 MB/s** |
+| Requests after 100% | **0** (verification and decision are on the device; by design there is no network in `decide()`) |
+| Page connection | reload SSE stayed open until the end — the tab stayed alive |
+| Errors in the server log | none (only Vite *file watcher* warnings about the tests' temporary directories) |
 
-Esses números foram lidos do `stats` do servidor da demo (`/api/session`: `modelBytesSent`,
-`modelRequests`, `session`) e do log de acompanhamento contínuo gravado durante o teste.
+These numbers were read from the demo server's `stats` (`/api/session`: `modelBytesSent`,
+`modelRequests`, `session`) and from the continuous monitoring log recorded during the test.
 
-## 3. O que o dono confirmou
+## 3. What the owner confirmed
 
-> "funcionou […] parece que é um sucesso"
+> "it worked […] it seems to be a success"
 
-- o download de 678 MB concluiu no iPhone;
-- a página saiu do estado de download e chegou à decisão;
-- a decisão rodou **no aparelho** (Safari com WebGPU), sem servidor de decisão.
+- the 678 MB download completed on the iPhone;
+- the page left the download state and reached the decision;
+- the decision ran **on the device** (Safari with WebGPU), without a decision server.
 
-O print da interface em inglês em modo iPhone está em
-[`docs/figures/demo-iphone-english.png`](../figures/demo-iphone-english.png) — é da execução automática
-em modo iPhone (390×844, DPR 2, toque emulado), não do aparelho do dono; o print real fica pendente do
-item 4.
+The screenshot of the English interface in iPhone mode is in
+[`docs/figures/demo-iphone-english.png`](../figures/demo-iphone-english.png) — it is from the automatic run
+in iPhone mode (390×844, DPR 2, emulated touch), not from the owner's device; the real screenshot remains
+pending item 4.
 
-## 4. O que falta (e depende da tela do iPhone)
+## 4. What is missing (and depends on the iPhone screen)
 
-Para publicar a linha do iPhone nas tabelas do README e no relatório da `R-09`/`A-05`, faltam os
-campos que o próprio playground mostra no card de diagnóstico:
+To publish the iPhone row in the README tables and in the `R-09`/`A-05` report, the fields that the
+playground itself shows in the diagnostics card are missing:
 
-- versão do **iOS e do Safari**;
-- **tempo do `decide()`** (ms), **motor** (worker ou página), **faixa do aparelho/regra** (`ios`),
-  **GPU** vista pela página, SHA-256 dos pesos;
-- rótulos/confiança do resultado e, se possível, um **print** da tela para o README.
+- **iOS and Safari** version;
+- **`decide()` time** (ms), **engine** (worker or page), **device band/rule** (`ios`),
+  **GPU** as seen by the page, SHA-256 of the weights;
+- result labels/confidence and, if possible, a **screenshot** of the screen for the README.
 
-Enquanto isso, a linha da tabela fica com o que foi medido: download de 678,21 MB a ~2,5 MB/s,
-10 requisições, sem erro, e decisão executada no aparelho.
+In the meantime, the table row keeps what was measured: a 678.21 MB download at ~2.5 MB/s,
+10 requests, no error, and the decision executed on the device.
 
-## 5. Reproduzir
+## 5. Reproduce
 
 ```bash
-# no computador, na raiz do projeto
-npm run playground          # imprime https://<ip>:5173/ e o QR; a CA em http://<ip>:5174/ca.crt
-# no iPhone: instalar/confiar na CA, abrir o endereço ou ler o QR, tocar em "Download the model and decide"
+# on the computer, at the project root
+npm run playground          # prints https://<ip>:5173/ and the QR code; the CA at http://<ip>:5174/ca.crt
+# on the iPhone: install/trust the CA, open the address or read the QR code, tap "Download the model and decide"
 ```
 
-O servidor confere cada arquivo por SHA-256 no início e o navegador confere bloco a bloco; nada vai à
-internet quando o modelo já está no cache.
+The server checks each file by SHA-256 at the start and the browser checks block by block; nothing goes to the
+internet when the model is already in the cache.

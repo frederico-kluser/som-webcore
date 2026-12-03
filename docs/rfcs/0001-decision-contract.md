@@ -1,146 +1,146 @@
-# RFC-0001 — Contrato de decisão v0
+# RFC-0001 — Decision contract v0
 
-- **Estado:** aceita em 2026-12-01, por consenso preguiçoso ([governança](../../GOVERNANCE.md)), ao fim do período de comentários de 7 dias (regra antes da v0.5, [metodologia, seção 9](../METHODOLOGY.md#decisoes)) aberto no PR #39 em 2026-11-24 02:14 UTC. Nenhum comentário nem objeção; o dono fechou o PR #39 em 2026-11-30, sem comentário, ao apagar o ramo, e o texto voltou no PR seguinte com a verificação refeita no Acer ([ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md)); aceitação por delegação do dono.
-- **Atividade:** `P-02` do [roadmap](../../ROADMAP.md#m1).
-- **Implementação de referência:** [`packages/core`](../../packages/core) — tipos em [`packages/core/types/`](../../packages/core/types/index.d.ts), JSON Schema em [`packages/core/schema/questions.schema.json`](../../packages/core/schema/questions.schema.json).
-- **Superfície normativa:** [`docs/spec/decisions-api-surface.md`](../spec/decisions-api-surface.md) (`T-05`). Esta RFC não acrescenta nenhum nome a ela.
+- **Status:** accepted on 2026-12-01, by lazy consensus ([governance](../../GOVERNANCE.md)), at the end of the 7-day comment period (rule before v0.5, [methodology, section 9](../METHODOLOGY.md#decisoes)) opened in PR #39 on 2026-11-24 02:14 UTC. No comment or objection; the owner closed PR #39 on 2026-11-30, with no comment, when deleting the branch, and the text came back in the next PR with the verification redone on the Acer ([ADR 0007](../adr/0007-ambiente-de-teste-no-acer.md)); acceptance by delegation from the owner.
+- **Activity:** `P-02` of the [roadmap](../../ROADMAP.md#m1).
+- **Reference implementation:** [`packages/core`](../../packages/core) — types in [`packages/core/types/`](../../packages/core/types/index.d.ts), JSON Schema in [`packages/core/schema/questions.schema.json`](../../packages/core/schema/questions.schema.json).
+- **Normative surface:** [`docs/spec/decisions-api-surface.md`](../spec/decisions-api-surface.md) (`T-05`). This RFC does not add any name to it.
 
-**Fontes**, com as etiquetas da especificação: **I160** — o código do Chrome 160.0.8174.2 (`third_party/blink/renderer/modules/ai/decision_model.{idl,cc}`, `chrome/browser/ai/*`), o build de referência; **I157** — o mesmo no Chrome 157.0.8103.79; **RT** — as capturas da página de conformidade em `bench/results/2026-11-21-surface-*.json` (Chrome Canary 160.0.8174.2 no Windows e 160.0.8176.2 no macOS); **EX** — o explainer `explainers-by-googlers/decisions-api`, commit `5ce6e10a81f766efaec670282696c0c57ba2de50`; **CR** — o código do Chromium no commit `a9cb86f5` (Canary 160.0.8179.0), lido em 2026-11-23 e resumido em [O padrão na prática](../../ROADMAP.md#padrao-pratica) e na [pesquisa 03](../../research/03-modelos-maiores-sem-travas-de-memoria.md).
+**Sources**, with the specification labels: **I160** — the Chrome 160.0.8174.2 code (`third_party/blink/renderer/modules/ai/decision_model.{idl,cc}`, `chrome/browser/ai/*`), the reference build; **I157** — the same in Chrome 157.0.8103.79; **RT** — the compliance page captures in `bench/results/2026-11-21-surface-*.json` (Chrome Canary 160.0.8174.2 on Windows and 160.0.8176.2 on macOS); **EX** — the explainer `explainers-by-googlers/decisions-api`, commit `5ce6e10a81f766efaec670282696c0c57ba2de50`; **CR** — the Chromium code at commit `a9cb86f5` (Canary 160.0.8179.0), read on 2026-11-23 and summarized in [The standard in practice](../../ROADMAP.md#padrao-pratica) and in [research 03](../../research/03-modelos-maiores-sem-travas-de-memoria.md).
 
 ---
 
-## 1. Motivação
+## 1. Motivation
 
-A API pública deste projeto é a Decisions API do Chrome, sem nomes próprios ([Padrão de uso e de chamada](../../ROADMAP.md#padrao-chamada)). A `T-05` fixou a **forma**; falta fixar o **comportamento**: o que a biblioteca faz em volta da forma para que o mesmo código rode, sem mudar uma linha, sobre o `DecisionModel` nativo e sobre a biblioteca — validação, estados de disponibilidade, download com gesto do usuário, `monitor`, `preference`, erros, e o ciclo de vida da memória, que é onde a bancada do marco T falhou no iPhone ([ADR 0005](../adr/0005-replanejamento-capacidade-e-memoria.md)). Falta também dizer o que fica de fora da superfície (catálogo, orçamento, licenças) e como cada pergunta vira a entrada de cada formato de modelo.
+This project's public API is Chrome's Decisions API, with no proper names ([Usage and call standard](../../ROADMAP.md#padrao-chamada)). `T-05` fixed the **shape**; it remains to fix the **behavior**: what the library does around the shape so that the same code runs, without changing a line, on the native `DecisionModel` and on the library — validation, availability states, download with a user gesture, `monitor`, `preference`, errors, and the memory lifecycle, which is where the milestone T bench failed on the iPhone ([ADR 0005](../adr/0005-replanejamento-capacidade-e-memoria.md)). It also remains to say what stays outside the surface (catalog, budget, licenses) and how each question becomes the input of each model format.
 
-## 2. Proposta
+## 2. Proposal
 
-### 2.1 A superfície
+### 2.1 The surface
 
-A da especificação, sem acréscimos: `DecisionModel.availability()`, `DecisionModel.create()`, `decide()`, `destroy()` e `preference`; os dicionários, enums e o resultado indexado pelo `id` da pergunta. O módulo exporta `DecisionModel`: **o nativo, quando a página tem um** (a biblioteca nunca se instala por cima), e o da biblioteca nos outros casos. A aplicação escreve o mesmo código nos dois.
+The specification's, without additions: `DecisionModel.availability()`, `DecisionModel.create()`, `decide()`, `destroy()` and `preference`; the dictionaries, enums and the result indexed by the question's `id`. The module exports `DecisionModel`: **the native one, when the page has one** (the library never installs itself on top), and the library's otherwise. The application writes the same code in both.
 
-O **perfil de versão** é o Chrome 160 (I160): `score` com 2 a 11 níveis, `context` ignorado (o 157 o aceitava; o 160 o removeu e, como membro desconhecido de um dicionário WebIDL, ele é ignorado), e o `devTrialBackend` do Dev Trial convertido como o 160 converte — valor fora do enum é `TypeError`; `"language-model"` dá `"unavailable"`, porque a biblioteca não tem um modelo de linguagem; os outros três valores são atendidos pelo modelo da biblioteca. Nenhum dos dois membros entra nos tipos (especificação, seção 3).
+The **version profile** is Chrome 160 (I160): `score` with 2 to 11 levels, `context` ignored (157 accepted it; 160 removed it and, as an unknown member of a WebIDL dictionary, it is ignored), and the Dev Trial's `devTrialBackend` converted as 160 converts it — a value outside the enum is `TypeError`; `"language-model"` gives `"unavailable"`, because the library has no language model; the other three values are served by the library's model. Neither member enters the types (specification, section 3).
 
-### 2.2 O comportamento do Chrome
+### 2.2 Chrome's behavior
 
-| Comportamento | Regra | Fonte |
+| Behavior | Rule | Source |
 |---|---|---|
-| Conversão das opções | dicionários WebIDL, membros em ordem lexicográfica (os herdados primeiro): membro obrigatório ausente ou valor fora do enum é `TypeError` com o caminho (“Failed to read the 'type' property from 'DecisionModelQuestion': …”) | I160, RT |
-| Validação do esquema | a `ValidateQuestions` do Blink, com as mesmas mensagens: 1 a 16 perguntas; `id` e `prompt` não vazios (sem contar espaços); `id` único; `boolean` sem opções (lista vazia aceita); `choice` com 2 a 26 opções; `score` com 2 a 11 níveis quando houver opções (lista vazia conta); `label` não vazio e único na pergunta | I160 (`ValidateQuestions`), RT |
-| Prefixo das mensagens | `Failed to execute 'availability' on 'DecisionModel': ` (ou `'create'`, `'decide'`) | RT |
-| Idiomas | tag BCP 47 inválida é `RangeError` “Invalid language tag: …”; idioma que o modelo não cobre dá `"unavailable"`; o TS-Ettin declara só inglês, como o backend padrão do Chrome | I160, RT |
-| Modalidade | `expectedInputs[].type` diferente de `"text"`: `availability()` → `"unavailable"`; `create()` → `NotSupportedError` “Only 'text' expectedInputs modality is currently supported.” | I160, RT |
-| `availability()` | `questions` pode faltar; quatro estados: `"available"` (o degrau escolhido está verificado no cache local, sem rede), `"downloadable"` (cabe no aparelho e na política, mas não está no cache), `"downloading"` (download em curso), `"unavailable"` (nada cabe, idioma ou modalidade sem suporte) | I160, EX, RT |
-| `create()` sem gesto | com o modelo `"downloadable"` ou `"downloading"` e sem ativação transitória do usuário → `NotAllowedError` “Requires a user gesture when availability is "downloading" or "downloadable".”; nada é baixado. A ativação é lida no momento da chamada | I157, I160, RT |
-| `monitor` | o callback é chamado **antes** da verificação do gesto (RT: lista de eventos vazia na recusa); eventos `downloadprogress` com `total` = 1 e `loaded` de 0 a 1, crescentes, o primeiro 0 e o último 1, mesmo quando o modelo já estava no cache | RT |
-| `signal` | `create()` com sinal abortado rejeita com o `reason` do sinal; abortar durante o download desiste da espera dessa chamada, sem cancelar o download partilhado | EX; a mensagem do Chrome nesse caso não foi capturada |
-| `decide()` | entrada em branco → `TypeError` “DecisionModel.decide() input cannot be empty.”; sinal abortado ou sessão destruída → `AbortError` “signal is aborted without reason”, com o prefixo de `'decide'` | I160, RT |
-| Entrada grande demais | `QuotaExceededError`; nada é truncado. O limite é do modelo, em tokens (8.192 no TS-Ettin) | I160 (mapeamento de erros); CR: o backend padrão aceita até 8.192 caracteres |
-| `new DecisionModel()` | `TypeError` “Failed to construct 'DecisionModel': Illegal constructor”; `DecisionModel.length` 0; métodos e atributo enumeráveis; `Symbol.toStringTag` `"DecisionModel"` | RT |
-| Resultado | um decodificador para todos os modelos: notas negativas e NaN viram 0; o vetor é normalizado pela soma; `label` é a opção mais provável (a primeira no empate); `confidence` é a probabilidade dela; `expectedScore`, só em `score`, é Σ valor × p (valor = o rótulo numérico quando todos são números finitos, senão a posição 1…N); `boolean` tem os rótulos `"true"` e `"false"`; `score` sem opções, `"1"` a `"5"`; membros em ordem lexicográfica; números em float32 | I160 (`DecodeResult`, `SetScoreValues`), RT |
+| Option conversion | WebIDL dictionaries, members in lexicographic order (the inherited ones first): a missing required member or a value outside the enum is a `TypeError` with the path ("Failed to read the 'type' property from 'DecisionModelQuestion': …") | I160, RT |
+| Schema validation | Blink's `ValidateQuestions`, with the same messages: 1 to 16 questions; `id` and `prompt` non-empty (not counting spaces); unique `id`; `boolean` without options (empty list accepted); `choice` with 2 to 26 options; `score` with 2 to 11 levels when there are options (empty list counts); `label` non-empty and unique within the question | I160 (`ValidateQuestions`), RT |
+| Message prefix | `Failed to execute 'availability' on 'DecisionModel': ` (or `'create'`, `'decide'`) | RT |
+| Languages | an invalid BCP 47 tag is `RangeError` "Invalid language tag: …"; a language the model does not cover gives `"unavailable"`; TS-Ettin declares only English, like Chrome's default backend | I160, RT |
+| Modality | `expectedInputs[].type` other than `"text"`: `availability()` → `"unavailable"`; `create()` → `NotSupportedError` "Only 'text' expectedInputs modality is currently supported." | I160, RT |
+| `availability()` | `questions` may be missing; four states: `"available"` (the chosen tier is verified in the local cache, without network), `"downloadable"` (it fits the device and the policy, but is not in the cache), `"downloading"` (download in progress), `"unavailable"` (nothing fits, language or modality unsupported) | I160, EX, RT |
+| `create()` without a gesture | with the model `"downloadable"` or `"downloading"` and without transient user activation → `NotAllowedError` "Requires a user gesture when availability is "downloading" or "downloadable"."; nothing is downloaded. The activation is read at the time of the call | I157, I160, RT |
+| `monitor` | the callback is called **before** the gesture check (RT: empty event list on refusal); `downloadprogress` events with `total` = 1 and `loaded` from 0 to 1, increasing, the first 0 and the last 1, even when the model was already in the cache | RT |
+| `signal` | `create()` with an aborted signal rejects with the signal's `reason`; aborting during the download gives up waiting on that call, without canceling the shared download | EX; Chrome's message in that case was not captured |
+| `decide()` | blank input → `TypeError` "DecisionModel.decide() input cannot be empty."; aborted signal or destroyed session → `AbortError` "signal is aborted without reason", with the `'decide'` prefix | I160, RT |
+| Input too large | `QuotaExceededError`; nothing is truncated. The limit is the model's, in tokens (8,192 in TS-Ettin) | I160 (error mapping); CR: the default backend accepts up to 8,192 characters |
+| `new DecisionModel()` | `TypeError` "Failed to construct 'DecisionModel': Illegal constructor"; `DecisionModel.length` 0; methods and attribute enumerable; `Symbol.toStringTag` `"DecisionModel"` | RT |
+| Result | a decoder for all models: negative scores and NaN become 0; the vector is normalized by the sum; `label` is the most likely option (the first on a tie); `confidence` is its probability; `expectedScore`, only in `score`, is Σ value × p (value = the numeric label when all are finite numbers, otherwise the position 1…N); `boolean` has the labels `"true"` and `"false"`; `score` without options, `"1"` to `"5"`; members in lexicographic order; numbers in float32 | I160 (`DecodeResult`, `SetScoreValues`), RT |
 
-**API idêntica não quer dizer probabilidades idênticas.** As probabilidades dependem do modelo; a calibração (temperatura por tipo de pergunta e número de opções) é de cada modelo e acontece antes do decodificador.
+**An identical API does not mean identical probabilities.** The probabilities depend on the model; the calibration (temperature per question type and number of options) is each model's and happens before the decoder.
 
-### 2.3 Ciclo de vida da memória
+### 2.3 Memory lifecycle
 
-À moda do Chrome (CR): o backend padrão é um serviço único que atende a todas as sessões, e o modelo cai depois de 60 s ocioso. Na biblioteca:
+Chrome's way (CR): the default backend is a single service that serves all sessions, and the model goes away after 60 s idle. In the library:
 
-1. **Um modelo por página e por degrau**, partilhado por todas as sessões, com contagem de referências. A memória não cresce com o número de `create()`.
-2. **O esquema é traduzido uma vez, no `create()`** (tokenização das instruções e das opções); cada `decide()` acrescenta só a entrada e faz uma passada.
-3. **`destroy()` libera a sessão**; a última sessão a sair descarrega o modelo (GPU e memória do host). Uma sessão coletada sem `destroy()` também libera a sua parte (`FinalizationRegistry`).
-4. **Descarga por ociosidade**: sem decisão por `idleUnloadMs` (60.000 ms por padrão, como o Chrome), o modelo sai da GPU; também em `pagehide`. As sessões continuam válidas.
-5. **Voltar não exige rede**: o próximo `decide()` recarrega o modelo do cache local (OPFS, `A-02`; até lá, o cache HTTP), sem novo gesto — o modelo já está `"available"`.
-6. **Uma decisão de cada vez** por modelo; `destroy()` durante uma decisão faz essa decisão rejeitar com `AbortError` e adia a descarga até ela terminar.
+1. **One model per page and per tier**, shared by all sessions, with a reference count. Memory does not grow with the number of `create()` calls.
+2. **The schema is translated once, in `create()`** (tokenization of the instructions and the options); each `decide()` adds only the input and makes one pass.
+3. **`destroy()` releases the session**; the last session to leave unloads the model (GPU and host memory). A session collected without `destroy()` also releases its share (`FinalizationRegistry`).
+4. **Idle unload**: with no decision for `idleUnloadMs` (60,000 ms by default, like Chrome), the model leaves the GPU; also on `pagehide`. The sessions remain valid.
+5. **Coming back does not require network**: the next `decide()` reloads the model from the local cache (OPFS, `A-02`; until then, the HTTP cache), without a new gesture — the model is already `"available"`.
+6. **One decision at a time** per model; `destroy()` during a decision makes that decision reject with `AbortError` and postpones the unload until it finishes.
 
-Medir que a memória não cresce com o número de `create()` no motor de verdade é critério da `K-05` (critério global 10).
+Measuring that memory does not grow with the number of `create()` calls on the real engine is a criterion of `K-05` (global criterion 10).
 
 ### 2.4 `preference`
 
-O Chrome recebe `preference` e o devolve no atributo, mas nenhum backend o lê (CR). A biblioteca o usa para escolher o **degrau** (o modelo da escada da [trilha C](../../ROADMAP.md#trilha-c)):
+Chrome receives `preference` and returns it in the attribute, but no backend reads it (CR). The library uses it to choose the **tier** (the model of the [track C](../../ROADMAP.md#trilha-c) ladder):
 
-| Valor | Degrau escolhido |
+| Value | Chosen tier |
 |---|---|
-| `"speed"` | o menor degrau que cumpre o alvo de qualidade da pergunta |
-| `"capability"` | o maior degrau que cabe no orçamento de memória **medido** do aparelho (`C-01`) e na política de licenças |
-| `"auto"` (padrão) | a escolha por aparelho (`B-07`); enquanto um degrau estiver carregado na página, `"auto"` o reutiliza em vez de carregar um segundo modelo |
+| `"speed"` | the smallest tier that meets the question's quality target |
+| `"capability"` | the largest tier that fits the **measured** memory budget of the device (`C-01`) and the license policy |
+| `"auto"` (default) | the per-device choice (`B-07`); while a tier is loaded in the page, `"auto"` reuses it instead of loading a second model |
 
-Na PoC há um degrau só (TS-Ettin-17M), e os três valores dão o mesmo. Se o membro sair da implementação do Chrome, a escolha fica só no ponto de configuração — o código da aplicação não muda.
+In the PoC there is a single tier (TS-Ettin-17M), and the three values give the same. If the member leaves Chrome's implementation, the choice stays only in the configuration point — the application code does not change.
 
-### 2.5 O ponto de configuração separado
+### 2.5 The separate configuration point
 
-Tudo o que é nosso fica **fora** da superfície, numa função do módulo:
+Everything that is ours stays **outside** the surface, in a module function:
 
 ```js
 import { DecisionModel, configure } from "@som-web/core";
 
 configure({
-  catalog: "/models/catalog.json",  // padrão: o catálogo que vem com a biblioteca
-  downloadBudgetBytes: 30_000_000,  // padrão: nenhum nosso; vale o orçamento medido do aparelho
-  licenses: ["permissive"],         // padrão: só licenças permissivas (models/catalog.schema.json)
-  idleUnloadMs: 60_000,             // padrão: 60 s, como o Chrome
+  catalog: "/models/catalog.json",  // default: the catalog that comes with the library
+  downloadBudgetBytes: 30_000_000,  // default: none of ours; the device's measured budget applies
+  licenses: ["permissive"],         // default: only permissive licenses (models/catalog.schema.json)
+  idleUnloadMs: 60_000,             // default: 60 s, like Chrome
 });
 ```
 
-A chamada é opcional e única, antes do primeiro `availability()` ou `create()`. **Apagá-la não muda nenhuma outra linha**: valem os padrões. Chave desconhecida ou valor inválido é erro, para que um erro de digitação não caia num padrão em silêncio. Diagnóstico (motor, degrau, bytes) também fica fora da superfície.
+The call is optional and single, before the first `availability()` or `create()`. **Deleting it does not change any other line**: the defaults apply. An unknown key or an invalid value is an error, so that a typo does not silently fall back to a default. Diagnostics (engine, tier, bytes) also stay outside the surface.
 
-### 2.6 A interface interna de backend
+### 2.6 The internal backend interface
 
-O `DecisionModel` da biblioteca roda sobre um backend ([`types/backend.d.ts`](../../packages/core/types/backend.d.ts)), que a aplicação nunca vê: `languages`; `select({ preference, resident, config })` → `{ tier, availability }`; `load({ tier, onProgress })` → um modelo com `compile(pergunta)` (no `create()`), `score(compilados, entrada)` (notas não negativas na ordem das opções, já calibradas; erro de nome `QuotaExceededError` quando não cabe) e `unload()`. A `K-05` implementa o backend sobre o fork; a bancada já o liga aos motores do marco T (`engine=core-jh-webgpu`).
+The library's `DecisionModel` runs on a backend ([`types/backend.d.ts`](../../packages/core/types/backend.d.ts)), which the application never sees: `languages`; `select({ preference, resident, config })` → `{ tier, availability }`; `load({ tier, onProgress })` → a model with `compile(question)` (in `create()`), `score(compiled, input)` (non-negative scores in the order of the options, already calibrated; an error named `QuotaExceededError` when it does not fit) and `unload()`. `K-05` implements the backend over the fork; the bench already connects it to the milestone T engines (`engine=core-jh-webgpu`).
 
-## 3. Tradução para o formato de cada modelo
+## 3. Translation to each model's format
 
-A biblioteca traduz cada pergunta no `create()`, uma vez; o decodificador da seção 2.2 vale para todos.
+The library translates each question in `create()`, once; the decoder of section 2.2 applies to all.
 
-### 3.1 TS-Ettin (o `dinah.py` do checkpoint)
+### 3.1 TS-Ettin (the checkpoint's `dinah.py`)
 
-Igual à bancada ([`bench/spike-mobile/README.md`](../../bench/spike-mobile/README.md#tradução-para-o-ts-ettin), `engines/ts-ettin.js`, `reference/run_reference.py`). Cada pergunta vira uma sequência `[CLS] prompt [SEP] entrada [SEP] [OPT] opção₁ [OPT] opção₂ …`; cada opção é lida no seu `[OPT]`:
+Same as the bench ([`bench/spike-mobile/README.md`](../../bench/spike-mobile/README.md#translation-to-ts-ettin), `engines/ts-ettin.js`, `reference/run_reference.py`). Each question becomes a sequence `[CLS] prompt [SEP] input [SEP] [OPT] option₁ [OPT] option₂ …`; each option is read at its `[OPT]`:
 
-| Pergunta | `qtype` | Texto das opções | Rótulos no resultado |
+| Question | `qtype` | Option text | Labels in the result |
 |---|---|---|---|
-| `boolean` | `noul` (0) | `"The statement above is false."` e o próprio `prompt` | `"true"` (a opção do `prompt`), `"false"` |
-| `choice` | `choice` (1) | `description`, ou o `label` sem descrição | os `label` |
-| `score` | `score` (2) | `description` ou `label`; sem opções, `"1"` a `"5"` | os `label` |
+| `boolean` | `noul` (0) | `"The statement above is false."` and the `prompt` itself | `"true"` (the `prompt` option), `"false"` |
+| `choice` | `choice` (1) | `description`, or the `label` without a description | the `label`s |
+| `score` | `score` (2) | `description` or `label`; without options, `"1"` to `"5"` | the `label`s |
 
-Probabilidades: `softmax(logits / T)`, com `T = calibration.temperature[qtype][min(max(k, 2), 9) − 2]` do `config.json` (hoje 1,0 em toda parte: o cartão diz que o modelo não está calibrado). A cabeça de confiança (`conf_logit`) não é usada: o Chrome define `confidence` como a maior probabilidade. Sequência acima de `max_length` (8.192) → `QuotaExceededError`.
+Probabilities: `softmax(logits / T)`, with `T = calibration.temperature[qtype][min(max(k, 2), 9) − 2]` from `config.json` (today 1.0 everywhere: the card says the model is not calibrated). The confidence head (`conf_logit`) is not used: Chrome defines `confidence` as the highest probability. A sequence above `max_length` (8,192) → `QuotaExceededError`.
 
 ### 3.2 `decision-ai/option-reader@1`
 
-É o formato do manifesto `decision_ai.json` do repositório do TS-Ettin (SHA-256 `12dd0696…`, no [catálogo](../../models/catalog.json)), lido na revisão fixada em 2026-11-23 **[MEDIDO]**. Ele descreve o mesmo leitor de opções num grafo ONNX, e a tradução é a da seção 3.1, com os nomes do manifesto:
+It is the format of the `decision_ai.json` manifest of the TS-Ettin repository (SHA-256 `12dd0696…`, in the [catalog](../../models/catalog.json)), read at the revision pinned on 2026-11-23 **[MEASURED]**. It describes the same option reader in an ONNX graph, and the translation is that of section 3.1, with the manifest names:
 
-| Campo do manifesto | Valor no TS-Ettin-17M | Uso na tradução |
+| Manifest field | Value in TS-Ettin-17M | Use in the translation |
 |---|---|---|
-| `tokens` | `cls` `[CLS]`, `sep` `[SEP]`, `pad` `[PAD]`, `option` `[OPT]` | montagem da sequência |
+| `tokens` | `cls` `[CLS]`, `sep` `[SEP]`, `pad` `[PAD]`, `option` `[OPT]` | sequence assembly |
 | `question_types` | `noul` 0, `choice` 1, `score` 2 | `boolean` → `noul`; `choice` → `choice`; `score` → `score` |
-| `noul_false_default` | `"The statement above is false."` | a opção “falso” de uma pergunta `boolean` |
-| `max_length` · `pad_multiple` | 8.192 · 64 | limite (`QuotaExceededError`) e preenchimento do lote |
-| `inputs` | `ids`, `pad_mask`, `opt_positions`, `opt_mask`, `qtype` | o lote: IDs, máscara, posição de cada `[OPT]`, máscara das opções, tipo da pergunta |
-| `outputs` | `logits`, `conf_logit` | `logits` → probabilidades; `conf_logit` não é usado |
-| `files` · `sha256` | `onnx/model_8bit.onnx`, `tokenizer.json`, com os hashes | o que baixar e conferir |
+| `noul_false_default` | `"The statement above is false."` | the "false" option of a `boolean` question |
+| `max_length` · `pad_multiple` | 8,192 · 64 | limit (`QuotaExceededError`) and batch padding |
+| `inputs` | `ids`, `pad_mask`, `opt_positions`, `opt_mask`, `qtype` | the batch: IDs, mask, position of each `[OPT]`, option mask, question type |
+| `outputs` | `logits`, `conf_logit` | `logits` → probabilities; `conf_logit` is not used |
+| `files` · `sha256` | `onnx/model_8bit.onnx`, `tokenizer.json`, with the hashes | what to download and verify |
 
-O manifesto não traz a temperatura: um modelo desse formato sem `config.json` usa T = 1.
+The manifest does not carry the temperature: a model of this format without `config.json` uses T = 1.
 
-### 3.3 A API `/v1/systemone`
+### 3.3 The `/v1/systemone` API
 
-O contrato público dos modelos System One (a API da TypeSafe AI, que o `transformers serve` reproduz). Lido em `transformers` 5.24.0 (`cli/serving/systemone.py` e `decision/template_utils.py`) **[REPORTADO]**: a requisição é `{ model, state, questions: { nome: pergunta }, assets }`, com até 64 perguntas dos tipos `noul`, `choice` e `score`, cada uma com `instructions` e `criteria`.
+The public contract of the System One models (the TypeSafe AI API, which `transformers serve` reproduces). Read in `transformers` 5.24.0 (`cli/serving/systemone.py` and `decision/template_utils.py`) **[REPORTED]**: the request is `{ model, state, questions: { name: question }, assets }`, with up to 64 questions of the types `noul`, `choice` and `score`, each with `instructions` and `criteria`.
 
-| Decisions API | `/v1/systemone` | Volta para o resultado |
+| Decisions API | `/v1/systemone` | Back to the result |
 |---|---|---|
-| a entrada de `decide()` | `state` (texto) | — |
-| `id` | o nome da pergunta em `questions` | a chave do resultado |
-| `boolean`, `prompt` | `{ "type": "noul", "instructions": prompt }` | `noul` é P(verdadeiro): `probabilities` = `{ "true": noul, "false": 1 − noul }` |
-| `choice`, `prompt`, opções | `{ "type": "choice", "instructions": prompt, "criteria": { label: description ou null } }` | `probabilities` da resposta, já indexadas pelo `label` |
-| `score`, `prompt`, níveis | `{ "type": "score", "instructions": prompt, "criteria": [description ou label, …] }` (sem opções: `"1"` a `"5"`) | as chaves da resposta são posições em base 0 (`"0"`, `"1"`, …): a posição i volta para o i-ésimo `label` |
+| the input of `decide()` | `state` (text) | — |
+| `id` | the question name in `questions` | the result key |
+| `boolean`, `prompt` | `{ "type": "noul", "instructions": prompt }` | `noul` is P(true): `probabilities` = `{ "true": noul, "false": 1 − noul }` |
+| `choice`, `prompt`, options | `{ "type": "choice", "instructions": prompt, "criteria": { label: description or null } }` | the response's `probabilities`, already indexed by `label` |
+| `score`, `prompt`, levels | `{ "type": "score", "instructions": prompt, "criteria": [description or label, …] }` (without options: `"1"` to `"5"`) | the response keys are positions in base 0 (`"0"`, `"1"`, …): position i maps back to the i-th `label` |
 
-Os campos derivados da resposta — `choice`, `score` (média em base 0), `legend` e `confidence` (o excesso sobre a distribuição uniforme, não a maior probabilidade) — são descartados: `label`, `confidence` e `expectedScore` saem do decodificador da seção 2.2, para que o resultado seja o do Chrome.
+The fields derived from the response — `choice`, `score` (average in base 0), `legend` and `confidence` (the excess over the uniform distribution, not the highest probability) — are discarded: `label`, `confidence` and `expectedScore` come from the decoder of section 2.2, so that the result is Chrome's.
 
-## 4. Exemplos
+## 4. Examples
 
-O exemplo do roadmap e os quatro casos de uso do explainer compilam contra os tipos sem alteração ([`packages/core/types-check/`](../../packages/core/types-check/roadmap-example.ts)). Com o módulo e o ponto de configuração:
+The roadmap example and the four explainer use cases compile against the types without change ([`packages/core/types-check/`](../../packages/core/types-check/roadmap-example.ts)). With the module and the configuration point:
 
 ```js
 import { DecisionModel, configure } from "@som-web/core";
 
-configure({ licenses: ["permissive"] }); // opcional: apagar esta linha não muda as outras
+configure({ licenses: ["permissive"] }); // optional: deleting this line does not change the others
 
 const schema = {
   expectedInputs: [{ type: "text", languages: ["en"] }],
@@ -152,7 +152,7 @@ const schema = {
 };
 
 if ((await DecisionModel.availability(schema)) !== "unavailable") {
-  button.onclick = async () => {               // o gesto que o download exige
+  button.onclick = async () => {               // the gesture the download requires
     const model = await DecisionModel.create({
       ...schema,
       monitor(m) { m.addEventListener("downloadprogress", (e) => bar.value = e.loaded); },
@@ -164,50 +164,50 @@ if ((await DecisionModel.availability(schema)) !== "unavailable") {
 }
 ```
 
-## 5. Verificação
+## 5. Verification
 
-| O que | Como | Resultado |
+| What | How | Result |
 |---|---|---|
-| Os 72 resultados de validação iguais aos do Chrome | a página de conformidade (`bench/spike-mobile/surface.html`), **sem alteração**, sobre a biblioteca (`?engine=core-jh-webgpu`, Chrome Canary 160 sem a flag da API, no Mac mini) e `compare_surface.py` contra as capturas nativas do Canary 160 no macOS e no Windows | 72 comparados, **0 diferenças** nos dois **[MEDIDO: [`2026-11-23-surface-macmini-core-jh-webgpu-canary-160.json`](../../bench/results/2026-11-23-surface-macmini-core-jh-webgpu-canary-160.json)]** |
-| O mesmo no Acer (2026-11-30) | a mesma página, sem alteração, no Chrome Canary 160.0.8174.2 do Windows (D3D12, RTX 4070), perfil novo, sem a flag da API; `compare_surface.py` contra as capturas nativas do Canary 160 no Windows e no macOS | 72 comparados, **0 diferenças** nos dois; a sessão com gesto (`create()`, `decide()`, entrada vazia, sinal abortado, `destroy()`, `decide()` depois de `destroy()`) com os mesmos resultados, erros e mensagens da sessão nativa, e a mesma ordem e os mesmos tipos de membros no resultado **[MEDIDO: [`2026-11-30-surface-acer-core-jh-webgpu-canary-160.json`](../../bench/results/2026-11-30-surface-acer-core-jh-webgpu-canary-160.json)]** |
-| A sessão | a mesma captura: `create()` sem gesto recusado como no nativo; com gesto (clique pelo DevTools), `create()`, `decide()` com entrada vazia, sinal abortado, `destroy()` e `decide()` depois de `destroy()` com os mesmos erros e mensagens; membros e tipos do resultado iguais | igual **[MEDIDO]** |
-| Os mesmos casos em Node, antes e depois do download | `packages/core/test/conformance.test.js` repete cada caso das capturas nativas sobre a biblioteca, com um backend sem modelo | 72 + 72 iguais, na CI em Linux, macOS e Windows |
-| A página sobre a API nativa | as capturas do `T-05` e do `T-03` | [`2026-11-21-surface-macmini-chrome-canary-160.json`](../../bench/results/2026-11-21-surface-macmini-chrome-canary-160.json) e as demais |
-| Ciclo de vida, `preference`, cota, configuração, decodificador | `packages/core/test/{lifecycle,decode}.test.js` | na CI |
-| JSON Schema | `packages/core/test/schema.test.js`: para cada caso das capturas, “válido pelo esquema” = “aceito pelo Chrome”, salvo os 4 que JSON Schema não exprime | na CI |
-| Tipos | `tsc` sobre os exemplos do explainer e do roadmap | na CI (`npm run lint`) |
+| The 72 validation results equal to Chrome's | the compliance page (`bench/spike-mobile/surface.html`), **without change**, over the library (`?engine=core-jh-webgpu`, Chrome Canary 160 without the API flag, on the Mac mini) and `compare_surface.py` against the native captures of Canary 160 on macOS and on Windows | 72 compared, **0 differences** in both **[MEASURED: [`2026-11-23-surface-macmini-core-jh-webgpu-canary-160.json`](../../bench/results/2026-11-23-surface-macmini-core-jh-webgpu-canary-160.json)]** |
+| The same on the Acer (2026-11-30) | the same page, without change, in Chrome Canary 160.0.8174.2 on Windows (D3D12, RTX 4070), a new profile, without the API flag; `compare_surface.py` against the native captures of Canary 160 on Windows and on macOS | 72 compared, **0 differences** in both; the session with a gesture (`create()`, `decide()`, empty input, aborted signal, `destroy()`, `decide()` after `destroy()`) with the same results, errors and messages as the native session, and the same order and the same member types in the result **[MEASURED: [`2026-11-30-surface-acer-core-jh-webgpu-canary-160.json`](../../bench/results/2026-11-30-surface-acer-core-jh-webgpu-canary-160.json)]** |
+| The session | the same capture: `create()` without a gesture refused as in the native one; with a gesture (click through DevTools), `create()`, `decide()` with empty input, aborted signal, `destroy()` and `decide()` after `destroy()` with the same errors and messages; members and types of the result equal | equal **[MEASURED]** |
+| The same cases in Node, before and after the download | `packages/core/test/conformance.test.js` repeats each case from the native captures over the library, with a backend without a model | 72 + 72 equal, in CI on Linux, macOS and Windows |
+| The page over the native API | the captures of `T-05` and `T-03` | [`2026-11-21-surface-macmini-chrome-canary-160.json`](../../bench/results/2026-11-21-surface-macmini-chrome-canary-160.json) and the others |
+| Lifecycle, `preference`, quota, configuration, decoder | `packages/core/test/{lifecycle,decode}.test.js` | in CI |
+| JSON Schema | `packages/core/test/schema.test.js`: for each case in the captures, "valid by the schema" = "accepted by Chrome", except the 4 that JSON Schema does not express | in CI |
+| Types | `tsc` over the explainer and roadmap examples | in CI (`npm run lint`) |
 
-## 6. Alternativas consideradas
+## 6. Alternatives considered
 
-| Alternativa | Por que não |
+| Alternative | Why not |
 |---|---|
-| Superfície própria (`som.decide`, `SOM.load`) | contra a regra da API idêntica; o código da aplicação mudaria entre o nativo e a biblioteca |
-| Acompanhar o explainer, e não a implementação | a implementação é o que roda; o explainer não tem `preference` e já divergiu dela (especificação, seção 7) |
-| Devolver `expectedScore` e `score` lado a lado já agora, como sugere a [pesquisa 03](../../research/03-modelos-maiores-sem-travas-de-memoria.md) | o Chrome 160 não devolve `score`; o resultado deixaria de ser idêntico. Entra quando a implementação mudar (seção 8) |
-| Um Worker e um modelo por `create()`, como o polyfill do GoogleChromeLabs | cada sessão com a sua cópia do modelo: é a trava de memória que o projeto existe para evitar |
-| Truncar a entrada que não cabe | o Chrome responde com erro de cota no backend padrão; truncar em silêncio muda a resposta sem aviso |
-| Configuração dentro de `create()` (opções extras) | é um nome próprio na superfície; um membro desconhecido seria ignorado pelo nativo e mudaria o comportamento só na biblioteca |
+| Own surface (`som.decide`, `SOM.load`) | against the identical-API rule; the application code would change between the native one and the library |
+| Follow the explainer, not the implementation | the implementation is what runs; the explainer has no `preference` and has already diverged from it (specification, section 7) |
+| Return `expectedScore` and `score` side by side already now, as [research 03](../../research/03-modelos-maiores-sem-travas-de-memoria.md) suggests | Chrome 160 does not return `score`; the result would stop being identical. It enters when the implementation changes (section 8) |
+| A Worker and a model per `create()`, like the GoogleChromeLabs polyfill | each session with its own copy of the model: it is the memory lock the project exists to avoid |
+| Truncate the input that does not fit | Chrome responds with a quota error on the default backend; truncating silently changes the answer without warning |
+| Configuration inside `create()` (extra options) | it is a proper name on the surface; an unknown member would be ignored by the native one and would change behavior only in the library |
 
-## 7. Impacto
+## 7. Impact
 
-- **Compatibilidade:** é a primeira superfície pública do projeto; nada publicado quebra. O pacote continua privado até a `A-08`.
-- **Padronização:** a biblioteca vira uma segunda implementação da mesma superfície, em qualquer navegador com WebGPU, o que dá evidência para o explainer (`S-02`, `S-04`): as diferenças de comportamento que precisamos reproduzir (perfil de versão, `devTrialBackend`, `preference` sem efeito no Chrome) viram lacunas documentadas.
-- **Aplicações:** o mesmo código roda sobre o nativo e sobre a biblioteca; o que é nosso fica num ponto removível.
+- **Compatibility:** it is the project's first public surface; nothing published breaks. The package remains private until `A-08`.
+- **Standardization:** the library becomes a second implementation of the same surface, in any browser with WebGPU, which gives evidence for the explainer (`S-02`, `S-04`): the behavior differences we need to reproduce (version profile, `devTrialBackend`, `preference` with no effect in Chrome) become documented gaps.
+- **Applications:** the same code runs on the native one and on the library; what is ours stays in a removable point.
 
-## 8. Mudanças pendentes e a regra
+## 8. Pending changes and the rule
 
-**Regra:** a superfície só muda quando a implementação do Chrome mudar; a referência é um build fixado (hoje o 160) e a mudança entra por PR, com nova captura da página de conformidade.
+**Rule:** the surface only changes when Chrome's implementation changes; the reference is a pinned build (today 160) and the change enters by PR, with a new capture of the compliance page.
 
-Pendentes em 2026-11-23 **[REPORTADO]** ([O padrão na prática](../../ROADMAP.md#padrao-pratica), pesquisa 03):
+Pending on 2026-11-23 **[REPORTED]** ([The standard in practice](../../ROADMAP.md#padrao-pratica), research 03):
 
-- o **PR #8 do explainer** e o **CL 8788005** (abertos) renomeiam `expectedScore` para `score`, com 2 a 10 níveis em base 0 e obrigatórios; o polyfill do GoogleChromeLabs (2.1.2) já os segue e, por isso, difere do Chrome atual;
-- outros CLs: o Laya como backend (o `create()` dos `laya_*` falha até o CL 8797626), a pontuação de opções em grupo e a temperatura no backend de linguagem;
-- a **issue #9** mediu que tirar o `context` piorou os acertos (78/116 para 68/116), sem resposta.
+- the **explainer PR #8** and **CL 8788005** (open) rename `expectedScore` to `score`, with 2 to 10 levels in base 0 and required; the GoogleChromeLabs polyfill (2.1.2) already follows them and, therefore, differs from current Chrome;
+- other CLs: Laya as backend (the `create()` of `laya_*` fails until CL 8797626), group option scoring and temperature in the language backend;
+- **issue #9** measured that removing `context` made the hits worse (78/116 to 68/116), with no answer.
 
-## 9. Questões em aberto
+## 9. Open questions
 
-1. **Mensagens não capturadas:** `create()` com sinal abortado, com idioma sem suporte, com modelo `"unavailable"` e `QuotaExceededError` (o Chrome não o disparou na captura). A biblioteca usa o `reason` do sinal e mensagens próprias, listadas no código; quando houver captura, elas passam a ser as do Chrome.
-2. **Notas todas zero** no decodificador: não observado no Chrome; a biblioteca devolve a distribuição uniforme.
-3. **Workers:** o Chrome expõe a API a workers atrás de outra flag, sem teste nosso; a `K-05` roda o motor num Worker, mas a superfície exposta a workers fica para quando houver captura.
-4. **`downloading`:** com um modelo por página, o estado só aparece entre abas que partilham o cache; o comportamento entre abas fica para a `A-02` (OPFS).
-5. **`preference` com vários degraus:** dois `create()` com preferências que escolhem degraus diferentes carregariam dois modelos; a regra de `"auto"` reutilizar o residente evita o caso comum, e a `B-07` decide o resto.
+1. **Uncaptured messages:** `create()` with an aborted signal, with an unsupported language, with an `"unavailable"` model and `QuotaExceededError` (Chrome did not fire it in the capture). The library uses the signal's `reason` and its own messages, listed in the code; once there is a capture, they become Chrome's.
+2. **All-zero scores** in the decoder: not observed in Chrome; the library returns the uniform distribution.
+3. **Workers:** Chrome exposes the API to workers behind another flag, without a test of ours; `K-05` runs the engine in a Worker, but the surface exposed to workers is left for when there is a capture.
+4. **`downloading`:** with one model per page, the status only appears between tabs that share the cache; the behavior between tabs is left for `A-02` (OPFS).
+5. **`preference` with several tiers:** two `create()` calls with preferences that choose different tiers would load two models; the rule of `"auto"` reusing the resident one avoids the common case, and `B-07` decides the rest.

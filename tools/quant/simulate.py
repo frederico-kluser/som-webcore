@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
-"""A análise de quantização da atividade `R-02`: qual versão do Laya multilíngue o aparelho baixa e roda.
+"""The quantization analysis of activity `R-02`: which version of the multilingual Laya the device downloads and runs.
 
-Compara, com o MESMO enquadramento do oráculo (`tools/reference/laya.py`), as probabilidades de cada
-candidata contra as do F16 publicado (`tests/fixtures/laya-multilingual/reference.json`), nas 338
-requisições válidas do corpus dourado, e mede acurácia e ECE nos conjuntos de avaliação: a C-09
-(`tools/eval-ptbr/`) e, quando ele existe no ramo, o inglês da R-08 (`tools/eval-en/`). O caminho é o do
-relatório do Laya, seção 7: carregar o F16, quantizar e desarredondar os tensores para F32 e rodar o
-caminho F16 do modelo. A fidelidade da simulação é provada pela candidata (a): a 1 thread, ela reproduz o
-oráculo bit a bit; a 8 threads, o piso de medição fica em ~2e-5.
+Compares, with the SAME framing as the oracle (`tools/reference/laya.py`), the probabilities of each
+candidate against those of the published F16 (`tests/fixtures/laya-multilingual/reference.json`), on the 338
+valid requests of the golden corpus, and measures accuracy and ECE on the evaluation sets: the C-09
+(`tools/eval-ptbr/`) and, when it exists in the branch, the English one of R-08 (`tools/eval-en/`). The path is the
+Laya report's, section 7: load the F16, quantize and de-round the tensors to F32 and run the
+model's F16 path. The fidelity of the simulation is proven by candidate (a): at 1 thread, it reproduces the
+oracle bit for bit; at 8 threads, the measurement floor stays at ~2e-5.
 
-    .venv/Scripts/python.exe -I tools/quant/simulate.py                     # todas as candidatas, corpus inteiro
-    .venv/Scripts/python.exe -I tools/quant/simulate.py --limit 12 --candidates a,b   # uma olhada rápida
-    .venv/Scripts/python.exe -I tools/quant/simulate.py --no-residency      # sem o plano de GPU do motor
+    .venv/Scripts/python.exe -I tools/quant/simulate.py                     # every candidate, whole corpus
+    .venv/Scripts/python.exe -I tools/quant/simulate.py --limit 12 --candidates a,b   # a quick look
+    .venv/Scripts/python.exe -I tools/quant/simulate.py --no-residency      # without the engine's GPU plan
 
-Candidatas (`--candidates`):
+Candidates (`--candidates`):
 
-  a   F16 publicado: a base, sem quantização; valida o caminho de medição.
-  b   8 bits simétrico por bloco de 32: a grade de `tools/convert/convert.py` (tabela e matrizes).
-  d   8 bits calibrado: GPTQ por grupo de 32 nas matrizes e a tabela na grade de (b).
-  e   precisão mista: tabela de embeddings e atenção em F16, MLP em 8 bits (a grade de b).
-  f8  tabela de embeddings em 8 bits no host (fora da GPU, C-03), o resto F16.
-  f4  tabela de embeddings em 4 bits no host, o resto F16.
-  ep  variante extra: matrizes do encoder em 8 bits GPTQ e tabela em F16 — a tentativa de caber no
-      orçamento gastando menos download, e a que o formato do motor aceita sem mudança.
+  a   published F16: the baseline, no quantization; validates the measurement path.
+  b   symmetric 8 bits per block of 32: the grid of `tools/convert/convert.py` (table and matrices).
+  d   calibrated 8 bits: GPTQ per group of 32 on the matrices and the table on the grid of (b).
+  e   mixed precision: embedding table and attention in F16, MLP in 8 bits (b's grid).
+  f8  embedding table in 8 bits on the host (outside the GPU, C-03), the rest F16.
+  f4  embedding table in 4 bits on the host, the rest F16.
+  ep  extra variant: encoder matrices in 8-bit GPTQ and table in F16 — the attempt to fit the
+      budget spending less download, and the one the engine's format accepts without change.
 
-Só o relatório e a ADR decidem; este script mede. Nada aqui escreve pesos em disco.
+Only the report and the ADR decide; this script measures. Nothing here writes weights to disk.
 """
 
 from __future__ import annotations
@@ -59,27 +59,27 @@ C09_RESULTS = ROOT / "tools" / "eval-ptbr" / "results" / "laya-multilingual.json
 EN_RESULTS = ROOT / "tools" / "eval-en" / "results" / "laya-multilingual.json"
 RESULTS = ROOT / "bench" / "results"
 MODEL = "laya-multilingual"
-BLOCK = 32          # o bloco do formato q8 do motor (e de b, d, e, ep)
-NEAR_TIE = 0.01     # a margem do orçamento de variante (METHODOLOGY §6)
+BLOCK = 32          # the block of the engine's q8 format (and of b, d, e, ep)
+NEAR_TIE = 0.01     # the margin of the variant budget (METHODOLOGY §6)
 BUDGET = {"dpMax": 0.03, "top1Clear": 0.99, "margin": NEAR_TIE}
 
-# A política de cada candidata: o que vai em F16, o que vai em 8 bits e por qual quantização.
-#   emb: tabela de embeddings; attn: attn.Wqkv e attn.Wo; mlp: mlp.Wi e mlp.Wo, em cada camada.
+# The policy of each candidate: what goes in F16, what goes in 8 bits and by which quantization.
+#   emb: embedding table; attn: attn.Wqkv and attn.Wo; mlp: mlp.Wi and mlp.Wo, in each layer.
 CANDIDATES = {
-    "a": {"label": "F16 publicado (a base)", "emb": "f16", "attn": "f16", "mlp": "f16",
-          "about": "o arquivo publicado, sem quantização; valida o caminho de medição"},
-    "b": {"label": "8 bits simétrico por bloco de 32 (o conversor)", "emb": "q8", "attn": "q8", "mlp": "q8",
-          "about": "a grade de tools/convert/convert.py, já medida na C-04 e nesta análise"},
-    "d": {"label": "8 bits calibrado GPTQ, grupo de 32", "emb": "q8", "attn": "gptq", "mlp": "gptq",
-          "about": "GPTQ nas matrizes, calibrado fora do corpus e da C-09; a tabela fica na grade de (b)"},
-    "e": {"label": "Precisão mista: tabela e atenção em F16, MLP em 8 bits", "emb": "f16", "attn": "f16", "mlp": "q8",
-          "about": "os grupos que a C-04 mostrou sensíveis em F16, o resto na grade de (b)"},
-    "f8": {"label": "Tabela de embeddings em 8 bits no host, o resto F16", "emb": "q8", "attn": "f16", "mlp": "f16",
-           "about": "a tabela já fica fora da GPU (C-03): muda o download, não a memória da GPU"},
-    "f4": {"label": "Tabela de embeddings em 4 bits no host, o resto F16", "emb": "q4", "attn": "f16", "mlp": "f16",
-           "about": "como (f8), em 4 bits; o formato atual do motor não lê I4 (A-07 teria de estendê-lo)"},
-    "ep": {"label": "Matrizes do encoder em 8 bits GPTQ, tabela em F16 (extra)", "emb": "f16", "attn": "gptq", "mlp": "gptq",
-           "about": "a tentativa de caber no orçamento com menos download; o formato do motor já aceita"},
+    "a": {"label": "Published F16 (the baseline)", "emb": "f16", "attn": "f16", "mlp": "f16",
+          "about": "the published file, without quantization; validates the measurement path"},
+    "b": {"label": "Symmetric 8 bits per block of 32 (the converter)", "emb": "q8", "attn": "q8", "mlp": "q8",
+          "about": "the grid of tools/convert/convert.py, already measured in C-04 and in this analysis"},
+    "d": {"label": "Calibrated 8-bit GPTQ, group of 32", "emb": "q8", "attn": "gptq", "mlp": "gptq",
+          "about": "GPTQ on the matrices, calibrated outside the corpus and C-09; the table stays on the grid of (b)"},
+    "e": {"label": "Mixed precision: table and attention in F16, MLP in 8 bits", "emb": "f16", "attn": "f16", "mlp": "q8",
+          "about": "the groups C-04 showed to be sensitive in F16, the rest on the grid of (b)"},
+    "f8": {"label": "Embedding table in 8 bits on the host, the rest F16", "emb": "q8", "attn": "f16", "mlp": "f16",
+           "about": "the table already stays outside the GPU (C-03): it changes the download, not the GPU memory"},
+    "f4": {"label": "Embedding table in 4 bits on the host, the rest F16", "emb": "q4", "attn": "f16", "mlp": "f16",
+           "about": "like (f8), in 4 bits; the engine's current format does not read I4 (A-07 would have to extend it)"},
+    "ep": {"label": "Encoder matrices in 8-bit GPTQ, table in F16 (extra)", "emb": "f16", "attn": "gptq", "mlp": "gptq",
+           "about": "the attempt to fit the budget with less download; the engine's format already accepts it"},
 }
 ORDER = list(CANDIDATES)
 
@@ -93,7 +93,7 @@ _F16_CATALOG = None
 
 
 def english_evaluation():
-    """O conjunto da R-08 (`tools/eval-en/`), quando ele existe neste ramo; o mesmo `core` do pt-BR."""
+    """The R-08 set (`tools/eval-en/`), when it exists in this branch; the same `core` as pt-BR."""
     import importlib.util
 
     path = ROOT / "tools" / "eval-en" / "evaluate.py"
@@ -107,7 +107,7 @@ def english_evaluation():
 
 
 def evaluation_sets() -> list[tuple[str, object]]:
-    """Os conjuntos de avaliação medidos: a `C-09` (pt-BR) e, depois da R-08, o inglês."""
+    """The measured evaluation sets: `C-09` (pt-BR) and, after R-08, English."""
     sets = [("pt-BR", c09)]
     english = english_evaluation()
     if english is not None:
@@ -115,7 +115,7 @@ def evaluation_sets() -> list[tuple[str, object]]:
     return sets
 
 
-# ----------------------------------------------------------------------------- dados do projeto
+# ----------------------------------------------------------------------------- project data
 def load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -128,7 +128,7 @@ def ckpt():
 
 
 def corpus_items(tk, max_seq_len: int) -> list[dict]:
-    """As requisições válidas do corpus, enquadradas como o oráculo as enquadra."""
+    """The valid requests of the corpus, framed as the oracle frames them."""
     out = []
     for request in load_json(CORPUS)["requests"]:
         if not request.get("apiValid"):
@@ -142,7 +142,7 @@ def corpus_items(tk, max_seq_len: int) -> list[dict]:
 
 
 def eval_items(module, tk, max_seq_len: int) -> list[dict]:
-    """Os itens de um conjunto de avaliação (C-09 ou R-08), enquadrados como as ferramentas os enquadram."""
+    """The items of an evaluation set (C-09 or R-08), framed as the tools frame them."""
     out = []
     for item in module.items():
         question = item["question"]
@@ -154,7 +154,7 @@ def eval_items(module, tk, max_seq_len: int) -> list[dict]:
 
 
 def calibration_items(tk, max_seq_len: int) -> list[dict]:
-    """O conjunto de calibração próprio (fora do corpus e da C-09), no mesmo enquadramento."""
+    """The separate calibration set (outside the corpus and C-09), in the same framing."""
     out = []
     for request in load_json(CALIBRATION)["requests"]:
         question = request["question"]
@@ -171,9 +171,9 @@ def tokenizer():
     return ref.Tokenizer(AutoTokenizer.from_pretrained(str(ckpt().tokenizer)))
 
 
-# ----------------------------------------------------------------------------- o modelo
+# ----------------------------------------------------------------------------- the model
 def build_modules(state):
-    """O mesmo grafo de tools/reference/laya.py: o encoder do config, a cabeça e o scorer dos pesos."""
+    """The same graph as tools/reference/laya.py: the config's encoder, the head and the scorer from the weights."""
     import torch
     import torch.nn as nn
     from transformers import AutoConfig, AutoModel
@@ -197,14 +197,14 @@ def build_modules(state):
 
 
 def f16_state():
-    """Os pesos publicados em F16, como tensores torch (sem cópia em F32: a memória fica para o modelo)."""
+    """The published weights in F16, as torch tensors (no F32 copy: the memory stays for the model)."""
     from safetensors.torch import load_file
 
     return load_file(str(ckpt().weights))
 
 
 def f16_catalog() -> dict:
-    """Nome, forma e dtype de cada tensor do arquivo publicado, sem carregar o corpo."""
+    """Name, shape and dtype of every tensor of the published file, without loading the body."""
     global _F16_CATALOG
     if _F16_CATALOG is None:
         from safetensors import safe_open
@@ -218,9 +218,9 @@ def f16_catalog() -> dict:
     return _F16_CATALOG
 
 
-# ----------------------------------------------------------------------------- a medição
+# ----------------------------------------------------------------------------- the measurement
 def logits_of(modules, item: dict) -> list[float]:
-    """Uma requisição: o mesmo caminho do oráculo (encoder, type embedding, cabeça, scorer)."""
+    """One request: the same path as the oracle (encoder, type embedding, head, scorer)."""
     import torch
 
     encoder, head, type_emb, scorer = modules
@@ -233,7 +233,7 @@ def logits_of(modules, item: dict) -> list[float]:
 
 
 def predict(modules, items: list[dict], progress: str = "") -> list[dict]:
-    """As probabilidades de cada item, com a temperatura publicada (rl_agent_config.json)."""
+    """The probabilities of each item, with the published temperature (rl_agent_config.json)."""
     temperatures = [max(float(t), 1e-3) for t in load_json(ckpt().agent)["temperature"]]
     out = []
     started = time.time()
@@ -250,14 +250,14 @@ def predict(modules, items: list[dict], progress: str = "") -> list[dict]:
 
 
 def corpus_metrics(predictions: list[dict]) -> tuple[dict, list[dict]]:
-    """Δp contra o oráculo F16 por requisição e top-1 com a margem da referência ≥ 0,01."""
+    """Δp against the F16 oracle per request and top-1 with the reference margin ≥ 0.01."""
     fixture = {r["id"]: r for r in load_json(FIXTURE)["requests"]}
     rows = []
     for prediction in predictions:
         oracle = fixture[prediction["id"]]
         ref_p = oracle["probabilities"]
         cand_p = prediction["probs"]
-        labels = list(oracle["decision"]["probabilities"])  # as opções, na ordem da API
+        labels = list(oracle["decision"]["probabilities"])  # the options, in the API order
         dp = max(abs(a - b) for a, b in zip(cand_p, ref_p))
         ref_top = max(range(len(ref_p)), key=lambda i: (ref_p[i], -i))
         cand_top = max(range(len(cand_p)), key=lambda i: (cand_p[i], -i))
@@ -283,7 +283,7 @@ def corpus_metrics(predictions: list[dict]) -> tuple[dict, list[dict]]:
 
 
 def eval_metrics(module, predictions: list[dict], items: list[dict]) -> dict:
-    """Acurácia e ECE num conjunto de avaliação, pela própria avaliação (bootstrap, ECE, validação cruzada)."""
+    """Accuracy and ECE on an evaluation set, by the evaluation itself (bootstrap, ECE, cross-validation)."""
     run = {
         "model": MODEL, "revision": ckpt().provenance.get("revision", ""),
         "weightsSha256": ckpt().provenance.get("weightsSha256", ""),
@@ -301,9 +301,9 @@ def eval_metrics(module, predictions: list[dict], items: list[dict]) -> dict:
             "score": result.get("score")}
 
 
-# ----------------------------------------------------------------------------- a quantização
+# ----------------------------------------------------------------------------- the quantization
 def hessians_of(modules, items: list[dict]) -> dict:
-    """A Gram Σ x·xᵀ que cada matriz do encoder recebeu no conjunto de calibração (modelo F16)."""
+    """The Gram Σ x·xᵀ that each encoder matrix received on the calibration set (F16 model)."""
     import torch
 
     encoder = modules[0]
@@ -332,10 +332,10 @@ def hessians_of(modules, items: list[dict]) -> dict:
 
 
 def quantize_state(state, policy: dict, hessians: dict | None, cache: dict | None = None) -> tuple[dict, dict]:
-    """Aplica a política a uma cópia do estado F16 e devolve o estado em F32 quantizado e desarredondado."""
+    """Applies the policy to a copy of the F16 state and returns the quantized and de-rounded state in F32."""
     import torch
 
-    out = dict(state)  # cópia rasa: os tensores que ficam em F16 não são tocados
+    out = dict(state)  # shallow copy: the tensors that stay in F16 are not touched
     meta = {"method": {group: policy[group] for group in ("emb", "attn", "mlp")},
             "blocks": {}, "seconds": 0.0}
     started = time.time()
@@ -366,7 +366,7 @@ def quantize_state(state, policy: dict, hessians: dict | None, cache: dict | Non
     return out, meta
 
 
-# ----------------------------------------------------------------------------- tamanho do artefato
+# ----------------------------------------------------------------------------- artifact size
 def params(shape) -> int:
     return int(np.prod(shape)) if shape else 1
 
@@ -376,7 +376,7 @@ def is_matrix(name: str) -> bool:
 
 
 def artifact_sizes(policy: dict) -> dict:
-    """Soma dos bytes dos tensores que o artefato da candidata teria, como o conversor os grava."""
+    """Sum of the bytes of the tensors the candidate's artifact would have, as the converter writes them."""
     groups = {"table": 0, "tableScales": 0, "matrices": 0, "matrixScales": 0, "head": 0, "vectors": 0}
     for name, info in f16_catalog().items():
         if name.startswith("confidence."):
@@ -406,7 +406,7 @@ def artifact_sizes(policy: dict) -> dict:
 
 
 def artifact_file_size() -> dict:
-    """O tamanho do arquivo publicado e o do artefato q8 do conversor, quando estão no cache."""
+    """The size of the published file and that of the converter's q8 artifact, when they are in the cache."""
     sizes = {}
     catalog = load_json(ROOT / "models" / "catalog.json")
     weights = next(name for name in catalog["models"][0]["files"] if name.endswith("model.safetensors"))
@@ -417,13 +417,13 @@ def artifact_file_size() -> dict:
     manifest = cache_dir() / "derived" / entry["repo"] / entry["revision"] / "som" / MODEL / "q8.manifest.json"
     if manifest.exists():
         sizes["b"] = load_json(manifest)["size"]
-        sizes["d"] = sizes["b"]  # mesma forma e mesmos dtypes que (b); só os valores mudam
+        sizes["d"] = sizes["b"]  # same shape and same dtypes as (b); only the values change
     return sizes
 
 
-# ----------------------------------------------------------------------------- o plano de GPU do motor
+# ----------------------------------------------------------------------------- the engine's GPU plan
 def candidate_header(policy: dict) -> dict:
-    """Um cabeçalho safetensors com a forma que o artefato da candidata teria (para o plano do motor)."""
+    """A safetensors header with the shape the candidate's artifact would have (for the engine's plan)."""
     metadata = {"format": "som-weights", "formatVersion": "0", "variant": "sim", "model": MODEL,
                 "repo": ckpt().provenance.get("repo", ""), "revision": ckpt().provenance.get("revision", ""),
                 "sourceSha256": ckpt().provenance.get("weightsSha256", ""), "q8Block": str(BLOCK)}
@@ -452,7 +452,7 @@ def candidate_header(policy: dict) -> dict:
                                         "data_offsets": [offset, offset + 2 * params(scale_shape)]}
             offset += 2 * params(scale_shape)
             continue
-        # O resto como o conversor grava: matrizes em F16 e vetores em F32.
+        # The rest as the converter writes it: matrices in F16 and vectors in F32.
         if len(shape) >= 2:
             entries[name] = {"dtype": "F16", "shape": shape, "data_offsets": [offset, offset + 2 * params(shape)]}
             offset += 2 * params(shape)
@@ -464,7 +464,7 @@ def candidate_header(policy: dict) -> dict:
 
 
 def gpu_plan(workdir: Path) -> dict:
-    """A residência planejada pelo motor (packages/engine/src/residency.js) para cada cabeçalho."""
+    """The residency planned by the engine (packages/engine/src/residency.js) for each header."""
     from common import cache_dir, catalog_entry
 
     paths = {"a": ckpt().weights}
@@ -472,7 +472,7 @@ def gpu_plan(workdir: Path) -> dict:
     q8 = cache_dir() / "derived" / entry["repo"] / entry["revision"] / "som" / MODEL / "q8.safetensors"
     if q8.exists():
         paths["b"] = q8
-        paths["d"] = q8  # mesmo cabeçalho de (b): o plano de GPU é o mesmo
+        paths["d"] = q8  # same header as (b): the GPU plan is the same
     for key in ("f8", "ep"):
         if key in CANDIDATES:
             target = workdir / f"header-{key}.json"
@@ -483,44 +483,44 @@ def gpu_plan(workdir: Path) -> dict:
     try:
         done = subprocess.run(args, capture_output=True, text=True, timeout=300, check=False)
     except (OSError, subprocess.SubprocessError) as error:
-        return {"error": f"node não rodou o plano de GPU: {error}"}
+        return {"error": f"node did not run the GPU plan: {error}"}
     if done.returncode != 0:
         return {"error": (done.stderr or done.stdout).strip()[:2000]}
     return json.loads(done.stdout)
 
 
-# ----------------------------------------------------------------------------- validações
+# ----------------------------------------------------------------------------- validations
 def validation(state, args, candidates: dict) -> dict:
-    """As provas de que o caminho de medição está certo: (a) contra o oráculo e (b) contra a C-04."""
+    """The proofs that the measurement path is right: (a) against the oracle and (b) against C-04."""
     import torch
 
     out = {}
     tk = tokenizer()
     corpus = corpus_items(tk, ckpt().max_seq_len)
     if args.limit:
-        out["skipped"] = "modo rápido (--limit): a validação roda com o corpus inteiro"
+        out["skipped"] = "quick mode (--limit): the validation runs with the whole corpus"
         return out
     f16_floor = candidates["a"]["corpus"]["dp"]["max"] if "a" in candidates else None
     out["f16Threads"] = {"threads": args.threads, "maxDp": f16_floor,
-                         "note": "piso do caminho de medição nesta máquina; 4 ordens de grandeza abaixo do orçamento"}
+                         "note": "floor of the measurement path on this machine; 4 orders of magnitude below the budget"}
     if not args.no_threads1:
         started = time.time()
         torch.set_num_threads(1)
         modules = build_modules(state)
-        predictions = predict(modules, corpus, "validação a 1 thread")
+        predictions = predict(modules, corpus, "validation at 1 thread")
         summary, _ = corpus_metrics(predictions)
         del modules
         torch.set_num_threads(args.threads)
         out["f16Threads1"] = {"threads": 1, "maxDp": summary["dp"]["max"],
                               "dp": summary["dp"], "top1Clear": summary["top1Clear"], "clear": summary["clear"],
                               "seconds": round(time.time() - started, 1),
-                              "note": "a simulação do F16 reproduz o oráculo; é a prova do caminho de medição"}
+                              "note": "the F16 simulation reproduces the oracle; it is the proof of the measurement path"}
     if Q8_PARITY.exists():
         record = load_json(Q8_PARITY)
         out["q8EngineC04"] = {"source": Q8_PARITY.relative_to(ROOT).as_posix(),
                               "engineMaxDp": record["summary"]["maxDp"],
                               "engineTop1": record["summary"]["top1"],
-                              "note": "medido no motor com o artefato q8 (Dawn, RTX 4070); a simulação de (b) tem de chegar perto"}
+                              "note": "measured on the engine with the q8 artifact (Dawn, RTX 4070); the simulation of (b) has to come close"}
         if "b" in candidates:
             out["q8EngineC04"]["simulatedMaxDp"] = candidates["b"]["corpus"]["dp"]["max"]
             out["q8EngineC04"]["difference"] = abs(record["summary"]["maxDp"] - candidates["b"]["corpus"]["dp"]["max"])
@@ -532,11 +532,11 @@ def validation(state, args, candidates: dict) -> dict:
         out[f"evalBaseline:{name}"] = {"source": source.relative_to(ROOT).as_posix(),
                                        "recordedAccuracy": record["accuracy"], "simulatedAccuracy": ours["accuracy"],
                                        "recordedEce": record["ece"], "simulatedEce": ours["ece"],
-                                       "note": f"o F16 simulado tem de repetir a avaliação gravada ({recorded})"}
+                                       "note": f"the simulated F16 has to repeat the recorded evaluation ({recorded})"}
     return out
 
 
-# ----------------------------------------------------------------------------- a execução
+# ----------------------------------------------------------------------------- the run
 def run(args) -> dict:
     import torch
 
@@ -550,10 +550,10 @@ def run(args) -> dict:
     calibration = calibration_items(tk, max_seq_len)
     if args.limit:
         corpus = corpus[: args.limit]
-    print(f"corpus: {len(corpus)} requisições · "
-          + " · ".join(f"{e['name']}: {len(e['items'])} itens" for e in evaluations)
-          + f" · calibração: {len(calibration)} "
-          f"requisições ({sum(len(i['ids']) for i in calibration)} tokens)", file=sys.stderr)
+    print(f"corpus: {len(corpus)} requests · "
+          + " · ".join(f"{e['name']}: {len(e['items'])} items" for e in evaluations)
+          + f" · calibration: {len(calibration)} "
+          f"requests ({sum(len(i['ids']) for i in calibration)} tokens)", file=sys.stderr)
 
     state = f16_state()
     hessians = None
@@ -562,11 +562,11 @@ def run(args) -> dict:
         modules = build_modules(state)
         hessians = hessians_of(modules, calibration)
         del modules
-        print(f"calibração: Hessianas de {len(hessians)} matrizes em {time.time() - started:.0f} s", file=sys.stderr)
+        print(f"calibration: Hessians of {len(hessians)} matrices in {time.time() - started:.0f} s", file=sys.stderr)
 
     sizes = {key: artifact_sizes(CANDIDATES[key]) for key in args.candidates}
     files = artifact_file_size()
-    gptq_cache = {}  # as matrizes do GPTQ são as mesmas em d e ep: quantiza uma vez só
+    gptq_cache = {}  # GPTQ's matrices are the same in d and ep: quantize only once
     results = {}
     for key in args.candidates:
         started = time.time()
@@ -580,7 +580,7 @@ def run(args) -> dict:
         evaluation_metrics = {}
         seconds_eval = 0.0
         if args.limit:
-            evaluation_metrics = {name: {"skipped": "modo rápido (--limit)"} for name, _ in evaluation_sets()}
+            evaluation_metrics = {name: {"skipped": "quick mode (--limit)"} for name, _ in evaluation_sets()}
         else:
             for evaluation in evaluations:
                 started_eval = time.time()
@@ -596,9 +596,9 @@ def run(args) -> dict:
                   "top1ClearFraction": summary["top1ClearFraction"], "top1Budget": BUDGET["top1Clear"]}
         artifact = dict(size)
         artifact["downloadBytes"] = files.get(key, size["tensorBytes"])
-        artifact["downloadBasis"] = ("o arquivo publicado" if key == "a" else
-                                     "o artefato do conversor no cache" if key in files else
-                                     "soma dos tensores do artefato (o arquivo ainda não foi gerado)")
+        artifact["downloadBasis"] = ("the published file" if key == "a" else
+                                     "the converter's artifact in the cache" if key in files else
+                                     "sum of the artifact tensors (the file was not generated yet)")
         results[key] = {"label": CANDIDATES[key]["label"], "about": CANDIDATES[key]["about"],
                         "policy": {group: CANDIDATES[key][group] for group in ("emb", "attn", "mlp")},
                         "artifact": artifact, "gpu": {}, "corpus": summary, "corpusPerRequest": rows,
@@ -609,12 +609,12 @@ def run(args) -> dict:
                         "quantization": meta}
         pt = evaluation_metrics.get("pt-BR", {}).get("published", {})
         en = evaluation_metrics.get("en", {}).get("published", {})
-        print(f"  Δp mediana {summary['dp']['median']:.4g} · p99 {summary['dp']['p99']:.4g} · "
-              f"máx {summary['dp']['max']:.4g} · top-1 (margem ≥ 0,01) {summary['top1Clear']}/{summary['clear']} "
+        print(f"  Δp median {summary['dp']['median']:.4g} · p99 {summary['dp']['p99']:.4g} · "
+              f"max {summary['dp']['max']:.4g} · top-1 (margin ≥ 0.01) {summary['top1Clear']}/{summary['clear']} "
               f"({100 * (summary['top1ClearFraction'] or 0):.2f}%) · "
               f"pt-BR {pt.get('accuracy', float('nan')):.3f}/{pt.get('ece', float('nan')):.3f} · "
-              f"inglês {en.get('accuracy', float('nan')):.3f}/{en.get('ece', float('nan')):.3f} · "
-              f"dentro do orçamento: {budget['within']}", file=sys.stderr)
+              f"English {en.get('accuracy', float('nan')):.3f}/{en.get('ece', float('nan')):.3f} · "
+              f"within budget: {budget['within']}", file=sys.stderr)
 
     result = {"kind": "laya-quantizacao", "schemaVersion": 1, "date": args.date,
               "model": MODEL, "revision": ckpt().provenance.get("revision", ""),
@@ -630,8 +630,8 @@ def run(args) -> dict:
                               "tokens": sum(len(item["ids"]) for item in calibration),
                               "heldOut": ["tests/fixtures/corpus/corpus.json", "tools/eval-ptbr/decisions/",
                                           "tools/eval-en/decisions/"],
-                              "method": "Gram das ativações de cada matriz do encoder no modelo F16; "
-                                        "GPTQ sem realimentação entre camadas"},
+                              "method": "Gram of the encoder matrix activations in the F16 model; "
+                                        "GPTQ without feedback between layers"},
               "candidates": results, "verdict": {key: results[key]["budget"]["within"] for key in args.candidates}}
     if not args.limit:
         result["validation"] = validation(state, args, results)
@@ -640,18 +640,18 @@ def run(args) -> dict:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--candidates", default=",".join(ORDER), help=f"quais medir (padrão: {','.join(ORDER)})")
-    parser.add_argument("--threads", type=int, default=8, help="threads do PyTorch (padrão: 8)")
-    parser.add_argument("--limit", type=int, help="só as N primeiras requisições do corpus (uma olhada, não a medida)")
-    parser.add_argument("--date", default=dt.date.today().isoformat(), help="data do resultado (padrão: hoje)")
-    parser.add_argument("--out", type=Path, help="arquivo de saída (padrão: bench/results/<data>-laya-r02-quantizacao.json)")
-    parser.add_argument("--no-residency", action="store_true", help="não chama o plano de GPU do motor")
-    parser.add_argument("--no-threads1", action="store_true", help="não roda a validação do F16 a 1 thread")
+    parser.add_argument("--candidates", default=",".join(ORDER), help=f"which to measure (default: {','.join(ORDER)})")
+    parser.add_argument("--threads", type=int, default=8, help="PyTorch threads (default: 8)")
+    parser.add_argument("--limit", type=int, help="only the first N requests of the corpus (a look, not the measurement)")
+    parser.add_argument("--date", default=dt.date.today().isoformat(), help="date of the result (default: today)")
+    parser.add_argument("--out", type=Path, help="output file (default: bench/results/<date>-laya-r02-quantizacao.json)")
+    parser.add_argument("--no-residency", action="store_true", help="does not call the engine's GPU plan")
+    parser.add_argument("--no-threads1", action="store_true", help="does not run the F16 validation at 1 thread")
     args = parser.parse_args(argv)
     args.candidates = [c.strip() for c in args.candidates.split(",") if c.strip()]
     for key in args.candidates:
         if key not in CANDIDATES:
-            print(f"Erro: candidata desconhecida {key} — Solução: use {', '.join(ORDER)}", file=sys.stderr)
+            print(f"Error: unknown candidate {key} — Fix: use {', '.join(ORDER)}", file=sys.stderr)
             return 2
 
     import torch
@@ -663,7 +663,7 @@ def main(argv: list[str]) -> int:
                              "numpy": np.__version__, "transformers": __import__("transformers").__version__,
                              "machine": platform.node(), "system": platform.platform(),
                              "processor": platform.processor(), "threads": args.threads,
-                             "note": "simulação em CPU (PyTorch F32); não é a latência do navegador"}
+                             "note": "CPU simulation (PyTorch F32); it is not the browser's latency"}
     result["command"] = " ".join([".venv/Scripts/python.exe", "-I", "tools/quant/simulate.py"] + argv)
     if not args.no_residency:
         with TemporaryDirectory() as tmp:
@@ -673,7 +673,7 @@ def main(argv: list[str]) -> int:
             planned = plan.get(key) if isinstance(plan, dict) else None
             if isinstance(planned, dict) and "weights" in planned:
                 candidate["gpu"] = {"planned": planned,
-                                    "source": "packages/engine/src/residency.js (head laya), sobre o cabeçalho da candidata"}
+                                    "source": "packages/engine/src/residency.js (head laya), over the candidate's header"}
             elif isinstance(planned, dict) and "error" in planned:
                 candidate["gpu"] = {"error": planned["error"],
                                     "source": "packages/engine/src/residency.js (head laya)"}
@@ -681,9 +681,9 @@ def main(argv: list[str]) -> int:
                 size = result["candidates"][key]["artifact"]["breakdown"]
                 candidate["gpu"] = {"estimatedWeightsBytes": size["matrices"] + size["matrixScales"]
                                                           + size["head"] + size["vectors"],
-                                    "note": "o planejador do motor rejeita este formato (mistura de dtypes ou I4); "
-                                            "estimativa pela soma dos tensores que ficariam na GPU, com a tabela fora (C-03)",
-                                    "source": "soma dos tensores; A-07 mede quando o formato existir"}
+                                    "note": "the engine's planner rejects this format (mixed dtypes or I4); "
+                                            "estimate from the sum of the tensors that would stay on the GPU, with the table outside (C-03)",
+                                    "source": "sum of the tensors; A-07 measures when the format exists"}
     result["seconds"] = round(time.time() - started, 1)
     out = args.out or (RESULTS / f"{args.date}-laya-r02-quantizacao.json")
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -102,13 +102,13 @@ def main(argv: list[str]) -> int:
     known = {m["id"]: m for m in manifest["models"]}
     unknown = [m for m in args.models if m not in known]
     if unknown:
-        print(f"Erro: modelo desconhecido {unknown} — Solução: use um de {sorted(known)}", file=sys.stderr)
+        print(f"Error: unknown model {unknown} — Solution: use one of {sorted(known)}", file=sys.stderr)
         return 2
     errors = []
     for model_id in args.models or list(known):
         errors += fetch(known[model_id], set(args.only) if args.only else None)
     for error in errors:
-        print(f"Erro: {error} — Solução: confira a rede e a revisão fixada em models.json", file=sys.stderr)
+        print(f"Error: {error} — Solution: check the network and the pinned revision in models.json", file=sys.stderr)
     return 1 if errors else 0
 
 

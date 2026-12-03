@@ -1,96 +1,96 @@
-# RFC-0004 — A faixa do aparelho: a memória de cada modelo no catálogo e `memoryBudgetBytes`
+# RFC-0004 — The device band: each model's memory in the catalog and `memoryBudgetBytes`
 
-- **Estado:** aceita em 2026-12-01 pelo dono, único mantenedor, que encerrou antes do prazo o período de comentários aberto no PR #71 (iria até 2026-12-08) para integrar o trabalho pendente. Nenhuma objeção tinha sido registrada. Com um único mantenedor, ele decide e registra o motivo ([governança](../../GOVERNANCE.md)); a decisão pode ser reaberta com evidência nova.
-- **Atividade:** `C-08` do [roadmap](../../ROADMAP.md).
-- **Implementação de referência:** o mesmo PR. O motor tem [`residency.js`](../../packages/engine/src/residency.js). A biblioteca tem [`band.js`](../../packages/core/src/band.js), [`catalog.js`](../../packages/core/src/catalog.js) e `config.js`. O catálogo ganha [`catalog.schema.json`](../../models/catalog.schema.json) e [`catalog.json`](../../models/catalog.json). Medidas: [relatório](../reports/faixa-do-aparelho.md).
-- **Superfície da Decisions API:** nenhum nome novo ([`decisions-api-surface.md`](../spec/decisions-api-surface.md)). O que muda está fora dela: o esquema do catálogo e o `configure()` da biblioteca (RFC-0001, seção 2.5). Por isso esta RFC.
+- **Status:** accepted on 2026-12-01 by the owner, sole maintainer, who closed the comment period opened in PR #71 (it would run until 2026-12-08) ahead of time to integrate the pending work. No objection had been recorded. With a single maintainer, he decides and records the reason ([governance](../../GOVERNANCE.md)); the decision can be reopened with new evidence.
+- **Activity:** `C-08` of the [roadmap](../../ROADMAP.md).
+- **Reference implementation:** the same PR. The engine has [`residency.js`](../../packages/engine/src/residency.js). The library has [`band.js`](../../packages/core/src/band.js), [`catalog.js`](../../packages/core/src/catalog.js) and `config.js`. The catalog gains [`catalog.schema.json`](../../models/catalog.schema.json) and [`catalog.json`](../../models/catalog.json). Measurements: [report](../reports/faixa-do-aparelho.md).
+- **Decisions API surface:** no new name ([`decisions-api-surface.md`](../spec/decisions-api-surface.md)). What changes is outside it: the catalog schema and the library's `configure()` (RFC-0001, section 2.5). Hence this RFC.
 
-## 1. Motivação
+## 1. Motivation
 
-Com `preference: "capability"`, a aplicação pede o modelo mais forte que o aparelho comporta (RFC-0001). Para isso, a biblioteca precisa saber duas coisas antes de baixar ou carregar qualquer coisa:
-- quanto cada modelo ocupa na GPU;
-- quanto este aparelho comporta.
+With `preference: "capability"`, the application asks for the strongest model the device can hold (RFC-0001). For that, the library needs to know two things before downloading or loading anything:
+- how much each model occupies on the GPU;
+- how much this device can hold.
 
-Hoje ela não sabe nenhuma das duas. No iPhone, o Laya em inglês (~770 MB na GPU) passaria do que a aba aguenta, e a aba morreria sem aviso ([C-01](../reports/orcamento-memoria.md)). Sondar alocando não serve: no iOS, a sonda é o que mata a aba. A [`A-04`](../reports/recuperacao-de-falhas.md) recupera depois da queda; esta RFC evita a queda.
+Today it knows neither. On the iPhone, the English Laya (~770 MB on the GPU) would exceed what the tab can hold, and the tab would die without warning ([C-01](../reports/orcamento-memoria.md)). Probing by allocating does not work: on iOS, the probe is what kills the tab. [`A-04`](../reports/recuperacao-de-falhas.md) recovers after the crash; this RFC avoids the crash.
 
-## 2. Proposta
+## 2. Proposal
 
-### 2.1 A memória de cada modelo, no catálogo
+### 2.1 Each model's memory, in the catalog
 
-Um campo **opcional** `memory` por modelo no esquema do catálogo, por variante de pesos. Os números são bytes, como o motor aloca:
+An **optional** `memory` field per model in the catalog schema, per weights variant. The numbers are bytes, as the engine allocates:
 
-| Campo | O que é |
+| Field | What it is |
 |---|---|
-| `weights` | as matrizes, as normas e a cabeça de decisão, sem a tabela de embeddings |
-| `table` | a tabela de embeddings (e as suas escalas), na GPU a menos que fique fora dela (C-03) |
-| `token` | a arena por token de sequência, com a tabela na GPU |
-| `row` | por token a mais, com a tabela fora da GPU (as linhas da sequência) |
-| `fixed` | os buffers feitos uma vez |
+| `weights` | the matrices, the norms and the decision head, without the embedding table |
+| `table` | the embedding table (and its scales), on the GPU unless it stays out of it (C-03) |
+| `token` | the per-sequence-token arena, with the table on the GPU |
+| `row` | per extra token, with the table out of the GPU (the sequence rows) |
+| `fixed` | the buffers made once |
 
 ```json
 "memory": {
   "variants": {
     "original": { "weights": 250323712, "table": 393216000, "token": 35588, "row": 1536, "fixed": 201856 }
   },
-  "source": "calculado por packages/engine/src/residency.js …; conferido byte a byte no Dawn …"
+  "source": "calculated by packages/engine/src/residency.js …; verified byte by byte in Dawn …"
 }
 ```
 
-O catálogo de execução (o que a biblioteca baixa, `scripts/runtime-catalog.mjs`) leva o `memory` da variante servida, sem `variants`. Os números saem dos planos do próprio motor (`residency()`) e são conferidos byte a byte contra o que o encoder aloca: no Dawn, num teste que a CI roda, e no pico de GPU medido no navegador.
+The runtime catalog (what the library downloads, `scripts/runtime-catalog.mjs`) carries the `memory` of the served variant, without `variants`. The numbers come from the engine's own plans (`residency()`) and are verified byte by byte against what the encoder allocates: in Dawn, in a test that CI runs, and at the GPU peak measured in the browser.
 
-### 2.2 A faixa do aparelho
+### 2.2 The device band
 
-A faixa é o que um modelo pode ocupar na GPU deste aparelho. Ela é decidida **sem alocar nada**:
+The band is what a model can occupy on this device's GPU. It is decided **without allocating anything**:
 
-| Aparelho | Faixa |
+| Device | Band |
 |---|---|
-| iPhone e iPad | 400 MiB |
-| Android | um quarto de `navigator.deviceMemory` (512 MiB sem ele) |
-| Computador | metade de `navigator.deviceMemory` (1,5 GiB sem ele) |
+| iPhone and iPad | 400 MiB |
+| Android | a quarter of `navigator.deviceMemory` (512 MiB without it) |
+| Computer | half of `navigator.deviceMemory` (1.5 GiB without it) |
 
-As justificativas, com os rótulos de evidência, estão no [relatório](../reports/faixa-do-aparelho.md), seção 2.
+The justifications, with the evidence labels, are in the [report](../reports/faixa-do-aparelho.md), section 2.
 
 ### 2.3 `configure({ memoryBudgetBytes })`
 
-Uma chave **opcional** no ponto de configuração da biblioteca (RFC-0001, seção 2.5): os bytes de GPU que um modelo pode ocupar. Ela vale no lugar da faixa do aparelho, para a aplicação que sabe mais (um aplicativo instalado num aparelho conhecido, um teste). Valor inválido é `RangeError`, como as outras chaves.
+An **optional** key in the library's configuration point (RFC-0001, section 2.5): the GPU bytes a model can occupy. It applies instead of the device band, for the application that knows more (an app installed on a known device, a test). An invalid value is `RangeError`, like the other keys.
 
 ```js
-configure({ memoryBudgetBytes: 800 * 1024 * 1024 }); // este iPhone aguenta ~1,7 GiB na aba (C-01)
+configure({ memoryBudgetBytes: 800 * 1024 * 1024 }); // this iPhone holds ~1.7 GiB in the tab (C-01)
 ```
 
-### 2.4 O comportamento
+### 2.4 The behavior
 
-- **A escolha** (`preference`) considera só os modelos que cabem na faixa com uma decisão típica (512 tokens). A tabela de embeddings conta fora da GPU onde o navegador tem OPFS. Um modelo sem `memory` no catálogo não é limitado pela faixa.
-- **`availability()`** responde pelo modelo da faixa: `"available"` só com ele verificado no armazenamento local; `"unavailable"` se nenhum couber.
-- **Uma sequência** fica limitada ao que a faixa deixa de espaço. Uma entrada mais longa é `QuotaExceededError`, como uma entrada acima do limite do modelo: a arena nunca leva o modelo além da faixa.
-- **Nenhum nome de modelo** aparece na superfície. O modelo escolhido e a faixa aparecem só nos diagnósticos (`band`).
+- **The choice** (`preference`) considers only the models that fit the band with a typical decision (512 tokens). The embedding table counts out of the GPU where the browser has OPFS. A model without `memory` in the catalog is not limited by the band.
+- **`availability()`** answers for the band's model: `"available"` only with it verified in the local storage; `"unavailable"` if none fits.
+- **A sequence** is limited to what the band leaves free. A longer input is `QuotaExceededError`, like an input above the model's limit: the arena never takes the model beyond the band.
+- **No model name** appears on the surface. The chosen model and the band appear only in the diagnostics (`band`).
 
-## 3. Exemplos
+## 3. Examples
 
-Os mesmos três modelos do catálogo, o mesmo código de aplicação ([relatório](../reports/faixa-do-aparelho.md), seção 3):
+The same three models from the catalog, the same application code ([report](../reports/faixa-do-aparelho.md), section 3):
 
-| Aparelho | `preference: "capability"`, em inglês | `"speed"` |
+| Device | `preference: "capability"`, in English | `"speed"` |
 |---|---|---|
-| Computador (Canary, `deviceMemory` 32) | Laya em inglês | TS-Ettin-17M |
-| iPhone (perfil emulado) | Laya multilíngue, até 4.549 tokens | TS-Ettin-17M |
-| Android (emulador, `deviceMemory` 4) | Laya em inglês, até 5.703 tokens | TS-Ettin-17M |
+| Computer (Canary, `deviceMemory` 32) | English Laya | TS-Ettin-17M |
+| iPhone (emulated profile) | multilingual Laya, up to 4,549 tokens | TS-Ettin-17M |
+| Android (emulator, `deviceMemory` 4) | English Laya, up to 5,703 tokens | TS-Ettin-17M |
 
-## 4. Alternativas
+## 4. Alternatives
 
-- **Sondar alocando.** No iOS, a sonda mata a aba, sem `GPUOutOfMemoryError` e sem `device.lost` ([C-01](../reports/orcamento-memoria.md)). Recusada.
-- **Medir na primeira carga e lembrar.** Também mata a aba na primeira vez. A `A-04` já faz isso como recuperação; não serve como regra.
-- **Calcular a memória na biblioteca, a partir da configuração e do cabeçalho dos pesos.** Isso exige baixar o cabeçalho antes de escolher. `availability()` não faz rede. Recusada.
-- **Só o tamanho do arquivo de pesos.** Erra por quase metade no Laya multilíngue, cuja tabela (393 MB) fica fora da GPU, e ignora a arena, que cresce com a sequência.
-- **Um teto fixo de tokens.** A faixa varia de 400 MiB a vários GiB; um teto fixo ou desperdiça o computador, ou não protege o iPhone.
+- **Probing by allocating.** On iOS, the probe kills the tab, without `GPUOutOfMemoryError` and without `device.lost` ([C-01](../reports/orcamento-memoria.md)). Refused.
+- **Measure on the first load and remember.** It also kills the tab the first time. `A-04` already does that as recovery; it does not work as a rule.
+- **Compute the memory in the library, from the configuration and the weights header.** That requires downloading the header before choosing. `availability()` does not use the network. Refused.
+- **Only the weights file size.** It is off by almost half on the multilingual Laya, whose table (393 MB) stays out of the GPU, and it ignores the arena, which grows with the sequence.
+- **A fixed token cap.** The band varies from 400 MiB to several GiB; a fixed cap either wastes the computer or does not protect the iPhone.
 
-## 5. Compatibilidade e padronização
+## 5. Compatibility and standardization
 
-- **Aditiva.** Catálogos sem `memory` continuam válidos (`fetch_model.py --check`), e os seus modelos não são limitados pela faixa. A aplicação sem `configure()` não muda uma linha.
-- **O que muda no comportamento é o objetivo:** num aparelho pequeno, `"capability"` passa a escolher um modelo menor, em vez de um que derrubaria a aba.
-- **Padronização:** o explainer da Decisions API deixa a escolha do modelo ao navegador. Esta RFC é como a biblioteca faz essa escolha, sem nada novo na superfície.
+- **Additive.** Catalogs without `memory` remain valid (`fetch_model.py --check`), and their models are not limited by the band. The application without `configure()` does not change a line.
+- **What changes in behavior is the goal:** on a small device, `"capability"` starts choosing a smaller model, instead of one that would bring the tab down.
+- **Standardization:** the Decisions API explainer leaves the model choice to the browser. This RFC is how the library makes that choice, with nothing new on the surface.
 
-## 6. Questões em aberto
+## 6. Open questions
 
-- **A faixa de cada iPhone.** Os 400 MiB valem para qualquer iPhone; o aparelho medido aguenta ~800 MiB. Medir mais aparelhos espera o laboratório no Mac mini e os aparelhos, que não são usados agora.
-- **A faixa do Android num celular de verdade**, para trocar a hipótese de um quarto da RAM por uma medida.
-- **512 tokens como a decisão típica da escolha.** Vem do corpus de paridade. Um corpus de produção pode pedir outro número.
+- **Each iPhone's band.** The 400 MiB apply to any iPhone; the measured device holds ~800 MiB. Measuring more devices waits for the Mac mini lab and the devices, which are not used now.
+- **The Android band on a real phone**, to replace the one-quarter-of-RAM hypothesis with a measurement.
+- **512 tokens as the typical decision of the choice.** It comes from the parity corpus. A production corpus may ask for another number.

@@ -34,7 +34,7 @@ const synthetic = opt('synthetic', '');
 const cache = process.env.SOM_MODEL_CACHE
   ?? (process.platform === 'win32' ? join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local'), 'som-webcore', 'models') : join(homedir(), '.cache', 'som-webcore', 'models'));
 const fail = (/** @type {string} */ what, /** @type {string} */ how) => {
-  console.error(`Erro: ${what} — Solução: ${how}`);
+  console.error(`Error: ${what} — Fix: ${how}`);
   process.exit(1);
 };
 const sha256 = (/** @type {string} */ path) => createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -51,7 +51,7 @@ const jsOnly = (/** @type {string} */ from) => /** @param {string} src */ (src) 
 cpSync(join(ROOT, 'packages', 'core', 'src'), join(out, 'vendor', 'core'), { recursive: true, filter: jsOnly(join(ROOT, 'packages', 'core', 'src')) });
 cpSync(join(ROOT, 'packages', 'engine', 'src'), join(out, 'vendor', 'engine'), { recursive: true, filter: jsOnly(join(ROOT, 'packages', 'engine', 'src')) });
 const tokenizers = join(ROOT, 'node_modules', '@huggingface', 'tokenizers');
-if (!existsSync(join(tokenizers, 'dist', 'tokenizers.min.mjs'))) fail('@huggingface/tokenizers não instalado', 'rode npm ci na raiz');
+  if (!existsSync(join(tokenizers, 'dist', 'tokenizers.min.mjs'))) fail('@huggingface/tokenizers is not installed', 'run npm ci at the repository root');
 mkdirSync(join(out, 'vendor', 'tokenizers'), { recursive: true });
 copyFileSync(join(tokenizers, 'dist', 'tokenizers.min.mjs'), join(out, 'vendor', 'tokenizers', 'tokenizers.min.mjs'));
 copyFileSync(join(tokenizers, 'LICENSE'), join(out, 'vendor', 'tokenizers', 'LICENSE'));
@@ -70,7 +70,7 @@ if (synthetic) {
   const { syntheticCatalog } = await import(pathToFileURL(join(ROOT, 'scripts', 'synthetic-model.mjs')).href);
   const dir = resolve(synthetic);
   for (const name of ['config.json', 'rl_agent_config.json', 'tokenizer/tokenizer.json', 'tokenizer/tokenizer_config.json', 'model.safetensors', 'model.manifest.json']) {
-    if (!existsSync(join(dir, name))) fail(`${join(dir, name)} não existe`, 'rode python3 tools/synthetic/generate.py --out <pasta>');
+  if (!existsSync(join(dir, name))) fail(`${join(dir, name)} does not exist`, 'run python3 tools/synthetic/generate.py --out <folder>');
   }
   const expected = JSON.parse(readFileSync(join(ROOT, 'tools', 'synthetic', 'expected.json'), 'utf8'));
   const prefix = `laya-synthetic/${expected.revision}/`;
@@ -92,11 +92,11 @@ if (synthetic) {
     // GitHub Pages); the site carries only this project's block manifest of the weights.
     const at = `https://huggingface.co/${source.repo}/resolve/${source.revision}/`;
     for (const f of [m.files.config, m.files.agentConfig, m.files.tokenizer, m.files.tokenizerConfig, m.files.weights]) {
-      if (!f || !String(f.url).startsWith(at)) fail(`${m.id}: ${f?.url} não aponta para ${at}`, 'gere o catálogo com scripts/runtime-catalog.mjs --layout site');
+  if (!f || !String(f.url).startsWith(at)) fail(`${m.id}: ${f?.url} does not point to ${at}`, 'generate the catalog with scripts/runtime-catalog.mjs --layout site');
     }
     const from = join(ROOT, 'models', 'manifests', m.id, source.revision, 'original.manifest.json');
     const got = sha256(from);
-    if (got !== m.files.weights.manifest.sha256) fail(`${from}: SHA-256 ${got}, o catálogo diz ${m.files.weights.manifest.sha256}`, 'gere o manifesto de novo (tools/convert/manifest.py)');
+    if (got !== m.files.weights.manifest.sha256) fail(`${from}: SHA-256 ${got}, the catalog says ${m.files.weights.manifest.sha256}`, 'generate the manifest again (tools/convert/manifest.py)');
     const to = join(out, 'models', ...m.files.weights.manifest.url.split('/'));
     mkdirSync(dirname(to), { recursive: true });
     copyFileSync(from, to);
@@ -105,4 +105,4 @@ if (synthetic) {
 }
 
 const count = (/** @type {string} */ dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).length;
-console.log(`site: ${out} — ${count(out)} arquivos; modelo ${synthetic ? 'sintético' : 'Laya multilíngue'}, ${(bytes / 1e6).toFixed(2)} MB conferidos por SHA-256`);
+  console.log(`site: ${out} — ${count(out)} files; model ${synthetic ? 'synthetic' : 'multilingual Laya'}, ${(bytes / 1e6).toFixed(2)} MB verified by SHA-256`);

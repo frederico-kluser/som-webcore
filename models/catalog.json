@@ -5,7 +5,7 @@
   "models": [
     {
       "id": "laya-multilingual",
-      "name": "Laya (multilíngue)",
+      "name": "Laya (multilingual)",
       "repo": "convaiinnovations/laya",
       "revision": "44240c3b14f06c5559c20adeb61eb6aa89fa2007",
       "revisionDate": "2026-11-30",
@@ -19,7 +19,7 @@
         "maxTokens": 8192,
         "parameters": 321710593,
         "embeddingParameters": 196608000,
-        "source": "multilingual/encoder/config.json na revisão fixada (max_position_embeddings para maxTokens: o backend laya do Chromium aceita até a maior assinatura seq_N, 8.192, em laya_model.cc; o laya-multilingual foi treinado com max_len 1024, multilingual/rl_agent_config.json); parâmetros somados das formas dos tensores do encoder, da cabeça (2 camadas), de type_emb e do scorer no cabeçalho de model.safetensors (sem act_head), lido em 2026-12-01"
+          "source": "multilingual/encoder/config.json at the pinned revision (max_position_embeddings for maxTokens: Chromium's laya backend accepts up to the largest seq_N signature, 8,192, in laya_model.cc; laya-multilingual was trained with max_len 1024, multilingual/rl_agent_config.json); parameters summed from the encoder tensor shapes, the head (2 layers), type_emb and the scorer in the model.safetensors header (without act_head), read on 2026-12-01"
       },
       "memory": {
         "variants": {
@@ -33,7 +33,7 @@
             "layers": 22
           }
         },
-        "source": "calculado por packages/engine/src/residency.js (os mesmos planos do motor: planWeights e planLayaHead) sobre a configuração e o cabeçalho do arquivo de pesos na revisão fixada; conferido byte a byte contra o que o encoder aloca no Dawn (packages/engine/test/residency.webgpu.js), 2026-12-01"
+          "source": "computed by packages/engine/src/residency.js (the engine's own plans: planWeights and planLayaHead) over the pinned revision's configuration and weights-file header; checked byte by byte against what the encoder allocates in Dawn (packages/engine/test/residency.webgpu.js), 2026-12-01"
       },
       "files": {
         "multilingual/encoder/config.json": {
@@ -82,7 +82,7 @@
       "license": {
         "spdx": "Apache-2.0",
         "category": "permissive",
-        "source": "cartão do modelo (README.md, metadado license: apache-2.0; etiqueta commercial-use) na revisão fixada; o repositório não traz arquivo LICENSE"
+          "source": "model card (README.md, license metadata: apache-2.0; commercial-use tag) at the pinned revision; the repository carries no LICENSE file"
       },
       "provenance": [
         {
@@ -90,20 +90,20 @@
           "relation": "base_model (o encoder)",
           "license": "MIT",
           "revisionChecked": "c5955035435e2bf121cde7f3c8863ef52ff35d82",
-          "source": "multilingual/rl_agent_config.json (encoder) na revisão fixada e API do Hugging Face, 2026-12-01"
+          "source": "multilingual/rl_agent_config.json (encoder) at the pinned revision and the Hugging Face API, 2026-12-01"
         }
       ],
       "calibration": {
         "status": "uncalibrated",
-        "detail": "temperatura 1,0 nos três tipos e nenhuma por número de opções (multilingual/rl_agent_config.json: temperature [1, 1, 1], temperature_by_options vazio); o cartão avisa que o modelo sai superconfiante (ECE média 0,314 como publicado)",
-        "source": "multilingual/rl_agent_config.json na revisão fixada"
+          "detail": "temperature 1.0 in the three types and none by number of options (multilingual/rl_agent_config.json: temperature [1, 1, 1], empty temperature_by_options); the model card warns that the model comes out overconfident (mean ECE 0.314 as published)",
+          "source": "multilingual/rl_agent_config.json at the pinned revision"
       },
       "languages": {
         "declared": [
           "mul"
         ],
-        "note": "o cartão declara 100+ idiomas, sem lista; o encoder é o mmBERT-base; o corpus de paridade deste projeto cobre inglês e português",
-        "source": "README.md na revisão fixada (tabela dos checkpoints: laya-multilingual, mmBERT-base, 100+ languages)"
+          "note": "the card declares 100+ languages, without a list; the encoder is mmBERT-base; this project's parity corpus covers English and Portuguese",
+          "source": "README.md at the pinned revision (checkpoint table: laya-multilingual, mmBERT-base, 100+ languages)"
       },
       "questionTypes": {
         "boolean": "noul",
@@ -112,14 +112,14 @@
       },
       "quality": [
         {
-          "metric": "ECE média como publicado (sem reajustar as temperaturas); 0,106 depois de reajustar uma por (tipo, número de opções)",
+          "metric": "mean ECE as published (without readjusting the temperatures); 0.106 after readjusting one per (type, number of options)",
           "value": 0.314,
-          "label": "REPORTADO",
-          "source": "README.md na revisão fixada, limitações (Ships over-confident)",
+          "label": "REPORTED",
+          "source": "README.md at the pinned revision, limitations (Ships over-confident)",
           "date": "2026-11-30"
         }
       ],
-      "attribution": "Laya multilíngue, de convaiinnovations (Apache-2.0), com o encoder jhu-clsp/mmBERT-base (MIT); “From Laya to Vega: Open Non-Autoregressive Decision Models with Calibrated Probabilities” (Preprints 2026, doi:10.20944/preprints202611.0781.v1)."
+      "attribution": "Multilingual Laya, by convaiinnovations (Apache-2.0), with the jhu-clsp/mmBERT-base encoder (MIT); “From Laya to Vega: Open Non-Autoregressive Decision Models with Calibrated Probabilities” (Preprints 2026, doi:10.20944/preprints202611.0781.v1)."
     }
   ]
 }

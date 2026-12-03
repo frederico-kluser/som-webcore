@@ -1,673 +1,673 @@
-[ERRATA — auditoria de 2026-11-21] Este relatório foi produzido com assistência de IA e contém
-afirmações incorretas ou não verificáveis. As correções, com fonte primária, estão em
-research/ERRATA.md; os trechos afetados estão marcados abaixo com [ERRATA E-nn]. O texto original
-foi preservado: leia as marcações antes de usar qualquer número ou estrutura deste documento.
+[ERRATA — 2026-11-21 audit] This report was produced with AI assistance and contains
+incorrect or unverifiable claims. The corrections, with primary sources, are in
+research/ERRATA.md; the affected passages are marked below with [ERRATA E-nn]. The original
+text has been preserved: read the markings before using any number or structure in this document.
 
 
 ===== PAGE 1 =====
-Arquitetura de Runtime Bare-Metal em
-wgpu e WGSL Puro para System One
+Bare-Metal Runtime Architecture in
+wgpu and Pure WGSL for System One
 Models (SOM)
-O desenho de um motor de inferência bare-metal para System One Models (SOM) exige
-abandonar a arquitetura orientada a loops autorregressivos e KV-Caches dinâmicos dos
-motores de LLMs tradicionais1. Como um SOM opera exclusivamente em passada única
-não-autorregressiva (Single Forward-Pass) para avaliar um contexto (State) contra múltiplas
-perguntas tipadas (Choice, Score e Noul) sem gerar tokens de texto3, todo o grafo
-computacional possui dimensões estáticas e conhecidas no instante do dispatch2. Esta
-propriedade física permite compilar um runtime em Rust puro + wgpu + bytemuck +
-Compute Shaders WGSL escritos à mão que pré-aloca 100% da memória de vídeo (VRAM)
-na inicialização, elimina alocações por inferência e submete todas as 16 a 28 camadas do
-modelo, cabeças de pontuação e calibração probabilística dentro de um único
-wgpu::CommandEncoder e um único wgpu::ComputePass com uma única chamada
+Designing a bare-metal inference engine for System One Models (SOM) requires
+abandoning the architecture oriented toward autoregressive loops and the dynamic KV-Caches of
+traditional LLM engines1. Because a SOM operates exclusively in a single
+non-autoregressive pass (Single Forward-Pass) to evaluate a context (State) against multiple
+typed questions (Choice, Score and Noul) without generating text tokens3, the entire
+computational graph has static dimensions known at dispatch time2. This
+physical property allows compiling a runtime in pure Rust + wgpu + bytemuck +
+hand-written WGSL Compute Shaders that pre-allocates 100% of video memory (VRAM)
+at initialization, eliminates allocations per inference and submits all 16 to 28 layers of the
+model, the scoring heads and the probabilistic calibration inside a single
+wgpu::CommandEncoder and a single wgpu::ComputePass with a single call to
 queue.submit()2.
-A viabilidade física em dispositivos móveis, navegadores (Wasm32/WebGPU) e servidores
-nativos (Vulkan, Metal, DirectX 12) divide o catálogo de modelos abertos em duas classes
-estritas6. Modelos baseados em encoders bidirecionais compactos e arquiteturas híbridas —
-especificamente Von 1.3 (wfzyx/von, 395M)5, LiquidAI d1-omni-600M (587M total, 381M no
-tronco textual)8, Laya (convaiinnovations/laya, 322M–421M)12 e Kev-0.8B
-(jaredpalmer/kev, 800M)10 — ocupam entre 172 MB e 426 MB quando quantizados em 4 bits
-(Q4_K) ou 8 bits (Q8_0), executando em 7,4 ms a 60 ms em GPUs integradas e móveis2. Em
-contrapartida, adaptações System One sobre decoders densos pesados, como Bespoke
-Nimble (9B e 27B) e Kev (4B, 9B e 27B), exigem de 16 GB a 55 GB de VRAM10, sendo inviáveis
-para execução in-browser ou on-device em telemóveis e computadores comuns6.
-Para atingir performance no limite do silício sem dependências de frameworks de Machine
-Learning, o motor deve bifurcar a sua inicialização em dois perfis de hardware detetados via
-Adapter::features() e Adapter::limits()6. No Perfil 1 (Browser WebGPU / Wasm32), o limite de
-maxStorageBufferBindingSize (128 MiB por defeito na especificação W3C) e o teto de 4 GiB de
-memória linear do Wasm32 são contornados através de streaming direto da Origin Private File
-System (OPFS) para 2 a 3 Slabs de VRAM alinhados a 256 bytes, percorrendo todas as camadas
-do modelo via Dynamic Storage Buffer Offsets e acelerando produtos escalares quantizados
-com dot4I8Packed e reduções em registos com subgroupAdd6. No Perfil 2 (wgpu Nativo /
-wgpu-hal), o runtime ativa Features::MAPPABLE_PRIMARY_BUFFERS para zero-copy real em
-arquiteturas de memória unificada (Apple Silicon, APUs AMD/Intel, SoCs Android),
-Features::PUSH_CONSTANTS para injeção de metadados nos registos de comando, Bindless
-Storage Arrays (Features::BUFFER_BINDING_ARRAY) sobre um único bloco monolítico de
-VRAM e passthrough de shaders nativos (SPIRV_SHADER_PASSTHROUGH / MSL) para acesso
+Physical viability on mobile devices, browsers (Wasm32/WebGPU) and native
+servers (Vulkan, Metal, DirectX 12) splits the catalog of open models into two strict
+classes6. Models based on compact bidirectional encoders and hybrid architectures —
+specifically Von 1.3 (wfzyx/von, 395M)5, LiquidAI d1-omni-600M (587M total, 381M in
+the text trunk)8, Laya (convaiinnovations/laya, 322M–421M)12 and Kev-0.8B
+(jaredpalmer/kev, 800M)10 — occupy between 172 MB and 426 MB when quantized to 4 bits
+(Q4_K) or 8 bits (Q8_0), running in 7.4 ms to 60 ms on integrated and mobile GPUs2. In
+contrast, System One adaptations on top of heavy dense decoders, such as Bespoke
+Nimble (9B and 27B) and Kev (4B, 9B and 27B), require 16 GB to 55 GB of VRAM10, being unviable
+for in-browser or on-device execution on ordinary phones and computers6.
+To achieve performance at the limit of the silicon without dependencies on Machine
+Learning frameworks, the engine must fork its initialization into two hardware profiles detected via
+Adapter::features() and Adapter::limits()6. In Profile 1 (Browser WebGPU / Wasm32), the limit of
+maxStorageBufferBindingSize (128 MiB by default in the W3C specification) and the 4 GiB ceiling of
+Wasm32 linear memory are bypassed through direct streaming from the Origin Private File
+System (OPFS) into 2 to 3 VRAM Slabs aligned to 256 bytes, traversing all the layers
+of the model via Dynamic Storage Buffer Offsets and accelerating quantized dot products
+with dot4I8Packed and in-register reductions with subgroupAdd6. In Profile 2 (Native wgpu /
+wgpu-hal), the runtime enables Features::MAPPABLE_PRIMARY_BUFFERS for true zero-copy on
+unified-memory architectures (Apple Silicon, AMD/Intel APUs, Android SoCs),
+Features::PUSH_CONSTANTS for injecting metadata into the command registers, Bindless
+Storage Arrays (Features::BUFFER_BINDING_ARRAY) over a single monolithic VRAM
+block and native shader passthrough (SPIRV_SHADER_PASSTHROUGH / MSL) for direct
 
 ===== PAGE 2 =====
-direto a Tensor Cores (VK_KHR_cooperative_matrix) e instruções simdgroup_matrix19.
-PILAR 1: Catálogo de SOMs Open-Source e Viabilidade
-Física (Mobile & Desktop)
-A transição de LLMs geradores de texto para System One Models substitui a decodificação
-sequencial de tokens pela extração direta de distribuições de probabilidade sobre um espaço
-de decisão fechado e tipado1. Enquanto o modelo proprietário de referência Jev (jev-1.14.0 da
-TypeSafe AI) estabeleceu o contrato de API /v1/systemone com as primitivas Choice (1 a 255
-opções), Score (2 a 10 níveis ordenados) e Noul (probabilidade binária entre 0 e 1 sem campo
-de confiança separado)25, a comunidade open-source desenvolveu arquiteturas nativas que
-operam em passada única5.
-1. Modelos SOM Nativos Open-Source
-Von (wfzyx/von — 395M Parâmetros)
-O Von (congelado e arquivado na versão von-1.3.0, com pesos idênticos ao von-1.2 sob o hash
-SHA 5df8185a4f2327ad0a7cd117cc4f701ac557b9ae) é um SOM puramente
-não-autorregressivo construído sobre o backbone answerdotai/ModernBERT-large somado
-a uma cabeça leve de pontuação denominada Option-Marker (option_marker.pt)5. Embora a
-versão inicial von-1.0 fosse um classificador NLI derivado de tasksource/ModernBERT-large-nli
-com 134 cabeças de classificação e temperatura escalar fixa (T = 1,0367 para Noul e T = 1,1692
-para Choice)1, a arquitetura a partir do von-1.2/1.3 introduziu o mecanismo Option-Marker com
-atenção invariante à ordem5.
-A arquitetura interna do backbone ModernBERT-large utilizado pelo Von possui exatamente 28
-camadas (num_hidden_layers = 28), dimensão oculta H = 1024 (hidden_size = 1024), 16 cabeças
-de atenção (num_attention_heads = 16, dimensão por cabeça D = 64), dimensão intermediária
-da FFN I = 2624 (intermediate_size = 2624, que se expande para 2 × I = 5248 na projeção de
-entrada da porta GeGLU) e vocabulário BPE de V = 50.368 tokens (mask_token_id = 4 ou
-50284, pad_token_id = 50283, janela máxima de contexto de 8.192 tokens)7. Todas as projeções
-lineares (Wqkv, Wo na atenção; Wi, Wo na MLP) e todas as camadas LayerNorm (ε = 1e-5)
-operam com bias = False (zero vetores de bias em todo o backbone)35. Crucialmente para a
-implementação em WGSL, o ModernBERT aplica Pre-Norm, mas a Camada 0 omite a
-normalização pré-atenção (layer_0.attn_norm = None), pois o tensor já sai normalizado de
-embed_norm(tok_embeddings(ids))35. Nas camadas 1 a 27, o fluxo aplica normalização
-pré-atenção seguida de conexão residual e normalização pré-MLP seguida de GeGLU e
-conexão residual, finalizando no topo do encoder com final_norm(x)35. Em cada camada,
-mlp.Wi projeta de 1024 para 5248 canais, dividindo o tensor em duas metades x_val e gate de
-dimensão 2624 e calculando                                       antes de projetar de volta para 1024 via
+access to Tensor Cores (VK_KHR_cooperative_matrix) and simdgroup_matrix instructions19.
+PILLAR 1: Open-Source SOM Catalog and
+Physical Viability (Mobile & Desktop)
+The transition from text-generating LLMs to System One Models replaces the sequential
+decoding of tokens with the direct extraction of probability distributions over a closed and
+typed decision space1. While the proprietary reference model Jev (jev-1.14.0 from
+TypeSafe AI) established the /v1/systemone API contract with the Choice (1 to 255
+options), Score (2 to 10 ordered levels) and Noul (binary probability between 0 and 1 with no separate
+confidence field)25 primitives, the open-source community developed native architectures that
+operate in a single pass5.
+1. Native Open-Source SOM Models
+Von (wfzyx/von — 395M Parameters)
+Von (frozen and archived at version von-1.3.0, with weights identical to von-1.2 under the
+SHA hash 5df8185a4f2327ad0a7cd117cc4f701ac557b9ae) is a purely
+non-autoregressive SOM built on the answerdotai/ModernBERT-large backbone plus
+a lightweight scoring head called Option-Marker (option_marker.pt)5. Although the
+initial version von-1.0 was an NLI classifier derived from tasksource/ModernBERT-large-nli
+with 134 classification heads and a fixed scalar temperature (T = 1.0367 for Noul and T = 1.1692
+for Choice)1, the architecture from von-1.2/1.3 onward introduced the Option-Marker mechanism with
+order-invariant attention5.
+The internal architecture of the ModernBERT-large backbone used by Von has exactly 28
+layers (num_hidden_layers = 28), hidden dimension H = 1024 (hidden_size = 1024), 16 attention
+heads (num_attention_heads = 16, per-head dimension D = 64), intermediate
+FFN dimension I = 2624 (intermediate_size = 2624, which expands to 2 × I = 5248 in the input
+projection of the GeGLU gate) and BPE vocabulary of V = 50,368 tokens (mask_token_id = 4 or
+50284, pad_token_id = 50283, maximum context window of 8,192 tokens)7. All linear
+projections (Wqkv, Wo in attention; Wi, Wo in the MLP) and all LayerNorm layers (ε = 1e-5)
+operate with bias = False (zero bias vectors throughout the backbone)35. Crucially for the
+WGSL implementation, ModernBERT applies Pre-Norm, but Layer 0 omits the pre-
+attention normalization (layer_0.attn_norm = None), since the tensor already comes out
+normalized from embed_norm(tok_embeddings(ids))35. In layers 1 to 27, the flow applies pre-
+attention normalization followed by a residual connection and pre-MLP normalization followed by GeGLU and
+a residual connection, finishing at the top of the encoder with final_norm(x)35. In each layer,
+mlp.Wi projects from 1024 to 5248 channels, splitting the tensor into two halves x_val and gate of
+dimension 2624 and computing                                       before projecting back to 1024 via
 mlp.Wo32.
-O mecanismo de atenção do ModernBERT alterna camadas globais e locais com RoPE duplo7.
-A cada bloco de 3 camadas (global_attn_every_n_layers = 3), 1 camada executa atenção
-bidirecional global completa (                                          , ou seja, camadas 0, 3, 6, 9, 12,
+The ModernBERT attention mechanism alternates global and local layers with dual RoPE7.
+In each block of 3 layers (global_attn_every_n_layers = 3), 1 layer performs full global
+bidirectional attention (                                          , that is, layers 0, 3, 6, 9, 12,
 
 ===== PAGE 3 =====
-15, 18, 21, 24, 27 — totalizando 10 camadas globais) e 2 camadas executam atenção local por
-janela deslizante (                                       — totalizando 18 camadas locais)7. Nas
-camadas locais (local_attention = 128), um token na posição i só atende a tokens na posição j se
-                   , enxergando no máximo 129 posições inclusivas2. As camadas globais aplicam
-Rotary Position Embeddings (RoPE) com frequência base global_rope_theta = 160000.0,
-enquanto as camadas locais aplicam local_rope_theta = 10000.02.
-O layout exato de tokens e o mecanismo de invariância à ordem do Von (implementados em
-src/von/models/option_marker.py e src/von/backends/option_marker_backend.py) operam em
-quatro etapas sequenciais28:
-  1.   Empacotamento da Sequência (Pack): O texto de entrada tem dígitos numéricos
-       separados caractere a caractere (split_digits: "2026" passa a "2 0 2 6") para evitar
-       distorções de magnitude no BPE, e literais [MASK] ou [SEP] no texto do utilizador são
-       neutralizados com zero-width joiners (_neutralise)31. O State e a instrução da pergunta
-       formam o prefixo compartilhado (premissa), seguido pelo delimitador [SEP] e pelas K
-       opções candidatas, cada uma precedida pelo seu próprio token [MASK]: [CLS]
-       <Premissa: State + Question> [SEP] [MASK] <Opção 0> [MASK] <Opção 1> ... [MASK]
-       <Opção K-1> [SEP]7.
-  2.   Máscara de Atenção e Reset de Position IDs (independent_options: true) [ERRATA E-06: específico do Von; TS-Ettin e Crivo usam atenção conjunta]: Quando a
-       flag independent_options: true de marker_calibration.json está ativa, os tokens
-       pertencentes a qualquer opção candidata só podem atender aos tokens da premissa
-       compartilhada e aos tokens da própria opção, sendo estritamente mascarados (-∞)
-       contra todas as outras opções e contra o [SEP] final da sequência5. Simultaneamente, os
-       Position IDs reiniciam a contagem imediatamente após o fim da premissa para cada
-       opção5. Se a premissa ocupa L_prem tokens (posições 0 até L_prem - 1), o token [MASK]
-       de todas as opções recebe exatamente pos_id = L_prem, o primeiro token descritivo de
-       cada opção recebe L_prem + 1, e assim sucessivamente31. Isso garante que as distâncias
-       relativas do RoPE sejam idênticas independentemente da posição da opção na
-       sequência, reduzindo a taxa de inversão de resposta sob permutação no benchmark
-       JevBench Hard de 49,5% (no von-1.1) para 0% (no von-1.2/1.3)5.
-  3.   Extração e Cabeça OptionMarkerScorer (option_marker.pt): Após a passada única
-       pelas 28 camadas do ModernBERT, o runtime recolhe apenas os K vetores de estado
-       oculto finais (de dimensão 1024) nas posições exatas dos tokens [MASK]7. A cabeça
-       OptionMarkerScorer (cujos pesos residem em option_marker.pt) aplica uma pequena
-       rede MLP (normalização seguida de projeção linear, ativação GELU e projeção escalar
-       para 1 logit) sobre cada vetor extraído, gerando o vetor de logits brutos
+15, 18, 21, 24, 27 — totaling 10 global layers) and 2 layers perform local attention per
+sliding window (                                       — totaling 18 local layers)7. In the
+local layers (local_attention = 128), a token at position i only attends to tokens at position j if
+                   , seeing at most 129 inclusive positions2. Global layers apply
+Rotary Position Embeddings (RoPE) with base frequency global_rope_theta = 160000.0,
+while local layers apply local_rope_theta = 10000.02.
+The exact token layout and Von's order-invariance mechanism (implemented in
+src/von/models/option_marker.py and src/von/backends/option_marker_backend.py) operate in
+four sequential steps28:
+  1.   Sequence Packing (Pack): The input text has numeric digits
+       separated character by character (split_digits: "2026" becomes "2 0 2 6") to avoid
+       magnitude distortions in the BPE, and [MASK] or [SEP] literals in the user text are
+       neutralized with zero-width joiners (_neutralise)31. The State and the question instruction
+       form the shared prefix (premise), followed by the [SEP] delimiter and by the K
+       candidate options, each preceded by its own [MASK] token: [CLS]
+       <Premise: State + Question> [SEP] [MASK] <Option 0> [MASK] <Option 1> ... [MASK]
+       <Option K-1> [SEP]7.
+  2.   Attention Mask and Position ID Reset (independent_options: true) [ERRATA E-06: Von-specific; TS-Ettin and Crivo use joint attention]: When the
+       independent_options: true flag of marker_calibration.json is active, the tokens
+       belonging to any candidate option can only attend to the tokens of the shared
+       premise and to the tokens of the option itself, being strictly masked (-∞)
+       against all other options and against the final [SEP] of the sequence5. Simultaneously, the
+       Position IDs restart the count immediately after the end of the premise for each
+       option5. If the premise occupies L_prem tokens (positions 0 through L_prem - 1), the token [MASK]
+       of all options receives exactly pos_id = L_prem, the first descriptive token of
+       each option receives L_prem + 1, and so on31. This guarantees that the relative
+       RoPE distances are identical regardless of the option's position in the
+       sequence, reducing the answer-inversion rate under permutation in the JevBench
+       Hard benchmark from 49.5% (in von-1.1) to 0% (in von-1.2/1.3)5.
+  3.   Extraction and OptionMarkerScorer Head (option_marker.pt): After the single pass
+       through the 28 ModernBERT layers, the runtime collects only the K final hidden-state
+       vectors (of dimension 1024) at the exact positions of the [MASK] tokens7. The
+       OptionMarkerScorer head (whose weights reside in option_marker.pt) applies a small
+       MLP network (normalization followed by a linear projection, GELU activation and scalar projection
+       to 1 logit) to each extracted vector, generating the raw-logits vector
 
                                          2.
-  4.   Equações Exatas do marker_calibration.json: Em vez de uma temperatura estática, o
-       Von calcula uma temperatura dinâmica condicionada pela entrada a partir da distribuição
-       bruta                                7. Primeiro, calcula-se a entropia de Shannon normalizada
+  4.   Exact Equations of marker_calibration.json: Instead of a static temperature, the
+       Von computes an input-conditioned dynamic temperature from the raw
+       distribution                                7. First, the normalized Shannon entropy is computed
 
 ===== PAGE 4 =====
-                              dos logits brutos7:
+                              of the raw logits7:
 
 
 
 
 
 
-       Em seguida, aplica-se a equação linear de temperatura condicionada definida em
-       marker_calibration.json, usando os coeficientes de fábrica ajustados no von-1.2/1.3 (bias
-       = 2.0151, peso de entropia                              , peso de comprimento
-                                e peso de número de opções                                  )7:
+       Next, the input-conditioned linear temperature equation defined in
+       marker_calibration.json is applied, using the factory coefficients fitted in von-1.2/1.3 (bias
+       = 2.0151, entropy weight                              , length weight
+                                and number-of-options weight                                  )7:
 
 
 
 
 
-       As probabilidades calibradas finais são obtidas por                                        1. Para a
-       primitiva Choice, a confiança reportada (confidence) é definida pela diferença entre a
-       maior e a segunda maior probabilidade calibrada (                                                 )1. Para
-       a primitiva Noul (julgamento binário com framing dual positivo/negativo para anular viés
-       de negação lexical1), quando o modo padrão --noul-decision band está ativo, a
+       The final calibrated probabilities are obtained by                                        1. For the
+       Choice primitive, the reported confidence (confidence) is defined by the difference between the
+       largest and the second-largest calibrated probability (                                                 )1. For
+       the Noul primitive (binary judgment with dual positive/negative framing to cancel lexical
+       negation bias1), when the default --noul-decision band mode is active, the
 
-       probabilidade posterior                         sofre um mapeamento linear por partes para
-       evitar a banda de abstenção de 0,2 a 0,8 do JevBench v1.55:
-
-
+       posterior probability                         undergoes a piecewise-linear mapping to
+       avoid the 0.2 to 0.8 abstention band of JevBench v1.55:
 
 
 
 
-       Se invocado com --noul-decision raw, o motor retorna diretamente a probabilidade
-       posterior calibrada        sem o banding5.
-LiquidAI d1-omni-600M (587M Parâmetros Totais / 381M Tronco Textual)
-Lançado em outubro de 2026 como o sucessor oficial recomendado pela equipa do Von para
-novos projetos11, o LiquidAI/d1-omni-600M é um SOM multimodal de passada única com
-587M parâmetros totais, subdivididos em três módulos que partilham o mesmo tronco de
-decisão8. O primeiro módulo é o Tronco Compartilhado e Cabeça de Decisão
-(LFM2.5-Encoder-350M + Decision Head — 381M parâmetros), baseado na arquitetura
-híbrida Liquid Foundation Model 2.5 (LiquidAI/LFM2.5-350M-Base convertida em encoder
-bidirecional)8. Possui 16 camadas (num_hidden_layers = 16), dimensão oculta H = 1024
-(hidden_size = 1024), vocabulário de V = 65.536 tokens e janela de contexto de 16.384 tokens8.
-Das 16 camadas, 10 camadas são blocos de convolução curta duplamente controlada
-(LFM2ShortConv) e 6 camadas são blocos de Grouped Query Attention (LFM2Attention),
-intercaladas segundo a lista full_attn_idxs do config.json40. O segundo módulo é a Torre de
+
+
+       If invoked with --noul-decision raw, the engine returns directly the
+       calibrated posterior probability        without banding5.
+LiquidAI d1-omni-600M (587M Total Parameters / 381M Text Trunk)
+Released in October 2026 as the official successor recommended by the Von team for
+new projects11, LiquidAI/d1-omni-600M is a single-pass multimodal SOM with
+587M total parameters, subdivided into three modules that share the same decision
+trunk8. The first module is the Shared Trunk and Decision Head
+(LFM2.5-Encoder-350M + Decision Head — 381M parameters), based on the hybrid
+Liquid Foundation Model 2.5 architecture (LiquidAI/LFM2.5-350M-Base converted into a bidirectional
+encoder)8. It has 16 layers (num_hidden_layers = 16), hidden dimension H = 1024
+(hidden_size = 1024), vocabulary of V = 65,536 tokens and context window of 16,384 tokens8.
+Of the 16 layers, 10 layers are doubly gated short convolution blocks
+(LFM2ShortConv) and 6 layers are Grouped Query Attention blocks (LFM2Attention),
+interleaved according to the full_attn_idxs list in config.json40. The second module is the
 
 ===== PAGE 5 =====
-Visão (94M parâmetros), composta por um encoder visual SigLIP2 (dimensão oculta 768
-expandida para 3072 na MLP com GELU tanh e LayerNorm) acoplado a um projetor espacial
-(pixel_unshuffle com fator de downsample + 2 camadas lineares com projector_hidden_size =
-2560 [ERRATA E-09: o valor correto é 2048] para 1024) herdado do LFM2.5-VL-450M, que converte cada crop de imagem em 256
-embeddings de prefixo de shape [1, 256, 1024]8. O terceiro módulo é a Torre de Áudio (112M
-parâmetros), que combina um pré-processador Log-Mel (128 bins via convolução com kernels
-DFT) com um encoder FastConformer de 17 camadas e adaptador linear, convertendo até 30
-segundos de áudio mono a 16 kHz num embedding de prefixo [1, P, 1024] a cada 80 ms de fala8.
-Para implementar o tronco LFM2.5-Encoder-350M do d1-omni-600M em WGSL puro, o
-engenheiro de compiladores precisa codificar quatro operadores fundamentais extraídos de
+Vision Tower (94M parameters), composed of a SigLIP2 visual encoder (hidden dimension 768
+expanded to 3072 in the MLP with GELU tanh and LayerNorm) coupled to a spatial projector
+(pixel_unshuffle with a downsample factor + 2 linear layers with projector_hidden_size =
+2560 [ERRATA E-09: the correct value is 2048] to 1024) inherited from LFM2.5-VL-450M, which converts each image crop into 256
+prefix embeddings of shape [1, 256, 1024]8. The third module is the Audio Tower (112M
+parameters), which combines a Log-Mel preprocessor (128 bins via convolution with DFT
+kernels) with a 17-layer FastConformer encoder and a linear adapter, converting up to 30
+seconds of mono audio at 16 kHz into a prefix embedding [1, P, 1024] every 80 ms of speech8.
+To implement the LFM2.5-Encoder-350M trunk of d1-omni-600M in pure WGSL, the
+compiler engineer needs to encode four fundamental operators extracted from
 modeling_lfm2.py43:
-  ●    LFM2RMSNorm com Reescrita FP16-Safe: A normalização padrão calcula
-                                        com ε = 1e-5 ou 1e-643. Contudo, as ativações internas do
-       d1-omni-600M sofrem overflow severo em f16 (excedendo 65.504) em 36 das 50
-       camadas de normalização do grafo de decisão, 13 das 25 da torre de visão e 31 das 87 do
-       encoder de áudio15. Conforme documentado na conversão oficial d1-omni-600M-LiteRT,
-       sem reescrever essas camadas escalando a entrada por uma potência de dois e o
-       epsilon proporcionalmente (ou forçando a redução de quadrados em f32 estrito nos
-       registos antes da divisão), a execução em FP16_WITH_FP32_ACCUM no Samsung Galaxy
-       S26 altera as probabilidades de decisão em até 0,86515.
-  ●    Bloco LFM2ShortConv (10 camadas): Recebe o tensor normalizado por
-       operator_norm(x) de shape [B, T, 1024]43. Aplica uma projeção linear in_proj (1024 para
-       3072, sem bias) que é dividida em três tensores B, C e x_in de shape [B, T, 1024]43. Calcula
-       a primeira porta multiplicativa elemento a elemento                                 43. Em seguida,
-       aplica uma convolução 1D depthwise (groups = 1024, kernel size L_cache = 3) ao longo
-       da dimensão de sequência T sobre Bx, multiplica o resultado pela segunda porta
-                                      e projeta de volta via out_proj (1024 para 1024) antes de somar
-       à conexão residual43.
-  ●    Bloco LFM2Attention (6 camadas GQA com QK-Norm): Projeta Q (1024 para 1024, 16
-       cabeças de D = 64), K (1024 para 512, 8 cabeças KV de D = 64) e V (1024 para 512, 8
-       cabeças KV de D = 64)41. Diferente do ModernBERT, o LFM2 aplica q_layernorm e
-       k_layernorm (LFM2RMSNorm de dimensão D = 64) por cabeça sobre Q e K antes de
-       aplicar o RoPE43. Na atenção bidirecional do encoder, cada grupo de 2 cabeças de
-       Query partilha 1 cabeça de Key/Value (num_key_value_groups = 2), finalizando com
-       out_proj (1024 para 1024)43.
-  ●    Bloco LFM2MLP (16 camadas SwiGLU): Após ffn_norm(h), executa
+  ●    LFM2RMSNorm with FP16-Safe Rewrite: The default normalization computes
+                                        with ε = 1e-5 or 1e-643. However, the internal activations of
+       d1-omni-600M suffer severe overflow in f16 (exceeding 65,504) in 36 of the 50
+       normalization layers of the decision graph, 13 of the 25 in the vision tower and 31 of the 87 in the
+       audio encoder15. As documented in the official d1-omni-600M-LiteRT conversion,
+       without rewriting these layers by scaling the input by a power of two and the
+       epsilon proportionally (or forcing the sum of squares reduction in strict f32 in the
+       registers before the division), execution in FP16_WITH_FP32_ACCUM on the Samsung Galaxy
+       S26 changes the decision probabilities by up to 0.86515.
+  ●    LFM2ShortConv Block (10 layers): Receives the tensor normalized by
+       operator_norm(x) of shape [B, T, 1024]43. Applies a linear projection in_proj (1024 to
+       3072, without bias) that is split into three tensors B, C and x_in of shape [B, T, 1024]43. Computes
+       the first multiplicative gate element by element                                 43. Then,
+       applies a 1D depthwise convolution (groups = 1024, kernel size L_cache = 3) along
+       the sequence dimension T over Bx, multiplies the result by the second gate
+                                      and projects back via out_proj (1024 to 1024) before adding
+       to the residual connection43.
+  ●    LFM2Attention Block (6 GQA layers with QK-Norm): Projects Q (1024 to 1024, 16
+       heads of D = 64), K (1024 to 512, 8 KV heads of D = 64) and V (1024 to 512, 8
+       KV heads of D = 64)41. Unlike ModernBERT, LFM2 applies q_layernorm and
+       k_layernorm (LFM2RMSNorm of dimension D = 64) per head over Q and K before
+       applying RoPE43. In the encoder's bidirectional attention, each group of 2 Query
+       heads shares 1 Key/Value head (num_key_value_groups = 2), finishing with
+       out_proj (1024 to 1024)43.
+  ●    LFM2MLP Block (16 SwiGLU layers): After ffn_norm(h), it executes
 
-                                                  43. No config.json do LFM2-350M, intermediate_size
-       = 6656 com auto_adjust_ff_dim = True, o que ajusta a dimensão efetiva das matrizes w1,
-       w3 e w2 para ff_dim = int(2 * 6656 / 3) alinhado a múltiplos (4608), resultando em 14,16M
-       parâmetros de MLP por camada e 354,46M parâmetros no tronco base (~381M com a
+                                                  43. In the LFM2-350M config.json, intermediate_size
+       = 6656 with auto_adjust_ff_dim = True, which adjusts the effective dimension of the w1,
+       w3 and w2 matrices to ff_dim = int(2 * 6656 / 3) aligned to multiples (4608), resulting in 14.16M
+       MLP parameters per layer and 354.46M parameters in the base trunk (~381M with the
 
 ===== PAGE 6 =====
-       cabeça de decisão)8.
-Quanto à precisão e custo de VRAM do d1-omni-600M, a Liquid AI recomenda evitar bfloat16
-(que altera a resposta vencedora em 0,8% dos casos de texto e 1,7% de áudio) e executar em
-float16 (com acumulação float32) ou Q8_08. Na versão WebGPU/ONNX
-(onnx-community/d1-omni-600M-ONNX), o grafo de decisão textual completo (embeddings +
-tronco + cabeça) ocupa 410 MB em 8 bits (Q8_0) e 240 MB em 4 bits (Q4)14. Para
-requisições multimodais, a torre de visão deve ser mantida em FP16 (190 MB) (pois quantizá-la
-para 8 bits desvia as probabilidades em até 0,08), enquanto o encoder de áudio funciona em 8
-bits (170 MB) desde que a tabela embed_tokens seja mantida em FP16 (130 MB) (totalizando
-670 MB para a stack completa de voz + decisão em WebGPU, que executa em 50 ms para
-áudio + 60 ms por pergunta num Apple M3 Pro)14.
-Laya, Kev e Nimble (Análise de Viabilidade em Passada Única)
-Entre as restantes famílias open-source do ecossistema System One, apenas o Laya e a
-variante 0.8B do Kev cumprem os requisitos físicos para execução local leve10. O Laya
-(convaiinnovations/laya), desenvolvido pela Convai Innovations sob licença Apache 2.0, é um
-SOM verdadeiro de passada única disponível em três checkpoints principais: laya (Inglês, 421M
-parâmetros, ~808 MB em disco), laya-typed-decisions (Inglês ajustado com RLCD, 421M
-parâmetros) e laya-multilingual (100+ idiomas, 322M parâmetros, ~647 MB em disco)12. O
-checkpoint em inglês combina o backbone ModernBERT-large (395M) com uma cabeça de
-decisão de 26M parâmetros construída de raiz: um embedding de tipo de pergunta (type_emb
-para choice, score, noul), 2 camadas Transformer de decisão (que usam ativação ReLU nas
-suas FFNs internas por herança de nn.TransformerEncoderLayer), um OptionMarkerScorer (
-                                                                          ) e uma cabeça de
-ação/escalonamento (act_head que consome 4 features: probabilidade Top-1, margem Top-1
-menos Top-2, entropia normalizada e número de opções K)2. O checkpoint multilingue
-substitui o backbone pelo mmBERT-base (22 camadas, H = 768, vocabulário de 256.000
-tokens, contexto até 8.192 via RoPE), sendo 2,2× mais rápido (32,8 ms numa GPU T4 e 7,4 ms a
-13,4 ms num Apple M3 Max via Metal)2.
-Por sua vez, a família Kev (jaredpalmer/kev — 0.8B, 4B, 9B, 27B) acopla um adaptador LoRA
-de rank-16 e uma cabeça de ponteiro (pointer head) sobre modelos Qwen3.5 e Qwen3.810.
-Embora opere em passada única de prefill (comparando o estado oculto do token de decisão
-com os tokens das opções na pointer head sem geração autorregressiva)10, as variantes
-Kev-4B, Kev-9B (19,59 GiB em BF16 / 5,6–6,7 GB em nvfp4) e Kev-27B (51 GB a 55,56 GiB) são
-motores pesados desenhados para GPUs de servidor (L40S, H100, H200, B200) ou Macs de
-32–128 GB10, devendo ser descartados para execução leve. Apenas o Kev-0.8B
-(Qwen3.5-0.8B-Base, T = 2,35) é viável localmente em hardware modesto, exigindo ~1,5 GB de
-VRAM em precisão reduzida (~3,28 GiB residente em MXFP8)10. Já o Bespoke Nimble
-(bespokelabs/Bespoke-Nimble-9B e v4.1-27B) utiliza Qwen3.5-9B (e 27B no v4-max/v4.1)
-com LoRA rank-16, pontuando códigos de token único para cada opção candidata10. Mesmo
-em Q8_0, o Bespoke-Nimble-9B exige 9,53 GB de pesos e 16 GB+ de RAM/VRAM (~18 GB
-em BF16, requerendo 64 GB de RAM no Mac para fusão de pesos)10, sendo integralmente
+       decision head)8.
+As for the precision and VRAM cost of d1-omni-600M, Liquid AI recommends avoiding bfloat16
+(which changes the winning answer in 0.8% of text cases and 1.7% of audio cases) and running in
+float16 (with float32 accumulation) or Q8_08. In the WebGPU/ONNX version
+(onnx-community/d1-omni-600M-ONNX), the complete textual decision graph (embeddings +
+trunk + head) occupies 410 MB in 8 bits (Q8_0) and 240 MB in 4 bits (Q4)14. For
+multimodal requests, the vision tower should be kept in FP16 (190 MB) (since quantizing it
+to 8 bits shifts the probabilities by up to 0.08), while the audio encoder works in 8
+bits (170 MB) as long as the embed_tokens table is kept in FP16 (130 MB) (totaling
+670 MB for the complete voice + decision stack in WebGPU, which runs in 50 ms for
+audio + 60 ms per question on an Apple M3 Pro)14.
+Laya, Kev and Nimble (Single-Pass Viability Analysis)
+Among the remaining open-source families in the System One ecosystem, only Laya and the
+0.8B variant of Kev meet the physical requirements for lightweight local execution10. Laya
+(convaiinnovations/laya), developed by Convai Innovations under the Apache 2.0 license, is a
+true single-pass SOM available in three main checkpoints: laya (English, 421M
+parameters, ~808 MB on disk), laya-typed-decisions (English fine-tuned with RLCD, 421M
+parameters) and laya-multilingual (100+ languages, 322M parameters, ~647 MB on disk)12. The
+English checkpoint combines the ModernBERT-large backbone (395M) with a 26M-parameter
+decision head built from scratch: a question-type embedding (type_emb
+for choice, score, noul), 2 decision Transformer layers (which use ReLU activation in
+their internal FFNs by inheritance from nn.TransformerEncoderLayer), an OptionMarkerScorer (
+                                                                          ) and an
+action/escalation head (act_head that consumes 4 features: Top-1 probability, Top-1 minus
+Top-2 margin, normalized entropy and number of options K)2. The multilingual checkpoint
+replaces the backbone with mmBERT-base (22 layers, H = 768, vocabulary of 256,000
+tokens, context up to 8,192 via RoPE), being 2.2× faster (32.8 ms on a T4 GPU and 7.4 ms to
+13.4 ms on an Apple M3 Max via Metal)2.
+In turn, the Kev family (jaredpalmer/kev — 0.8B, 4B, 9B, 27B) couples a rank-16 LoRA
+adapter and a pointer head on top of Qwen3.5 and Qwen3.8 models10.
+Although it operates in a single prefill pass (comparing the hidden state of the decision token
+with the option tokens in the pointer head without autoregressive generation)10, the
+Kev-4B, Kev-9B (19.59 GiB in BF16 / 5.6–6.7 GB in nvfp4) and Kev-27B (51 GB to 55.56 GiB) variants are
+heavy engines designed for server GPUs (L40S, H100, H200, B200) or Macs with
+32–128 GB10, and should be discarded for lightweight execution. Only Kev-0.8B
+(Qwen3.5-0.8B-Base, T = 2.35) is viable locally on modest hardware, requiring ~1.5 GB of
+VRAM in reduced precision (~3.28 GiB resident in MXFP8)10. Meanwhile, Bespoke Nimble
+(bespokelabs/Bespoke-Nimble-9B and v4.1-27B) uses Qwen3.5-9B (and 27B in v4-max/v4.1)
+with rank-16 LoRA, scoring single-token codes for each candidate option10. Even
+in Q8_0, Bespoke-Nimble-9B requires 9.53 GB of weights and 16 GB+ of RAM/VRAM (~18 GB
+in BF16, requiring 64 GB of RAM on the Mac for weight fusion)10, being entirely
 
 ===== PAGE 7 =====
-descartado para o nosso runtime bare-metal móvel/browser.
-2. Backbones Encoder Puros para SOM Customizado (100M a 400M)
-Quando desenhamos um SOM customizado (acoplando uma cabeça OptionMarkerScorer de
-~1M parâmetros sobre um encoder pré-treinado), os candidatos de estado da arte entre 100M
-e 400M parâmetros são o ModernBERT-base (149M)50, a suíte Ettin-Encoder
-(jhu-clsp/ettin-encoder-150m e 400m)52 e a família DeBERTa-v3
-(microsoft/deberta-v3-base e large)54. A suíte Ettin (treinada em 2 biliões de tokens abertos
-pela Johns Hopkins CLSP) utiliza exatamente a mesma arquitetura topológica do ModernBERT [ERRATA E-01/E-02/E-03: com diferenças que importam — RoPE local θ = 160.000 (não 10.000), contexto de 7.999 tokens e licença MIT]
-(22 camadas com H = 768, I = 1152, 12 cabeças na versão 150M; 28 camadas com H = 1024, I =
-2624, 16 cabeças na versão 400M; vocabulário de 50.368 tokens, RoPE e GeGLU sem bias),
-superando o ModernBERT em benchmarks GLUE (88,9 vs. 88,4 no Base; 90,8 vs. 90,4 no Large)
-e já servindo de base para SOMs abertos como o openjev-flash (ettin150m-nli) e mola-150m34.
-Para avaliar rigorosamente a execução em WGSL para um passo único de N = 1.024 tokens (1
-MAC = 2 FLOPs), calculamos os FLOPs exatos por camada. Em ModernBERT / Ettin (GeGLU +
-RoPE + Atenção Híbrida), cada camada executa as projeções lineares Wqkv (                              FLOPs),
-Wo (             FLOPs), mlp.Wi (              FLOPs, pois projeta para 2I) e mlp.Wo (
-FLOPs), totalizando                              FLOPs lineares por camada16. Na atenção, uma
+discarded for our bare-metal mobile/browser runtime.
+2. Pure Encoder Backbones for a Custom SOM (100M to 400M)
+When we design a custom SOM (coupling an OptionMarkerScorer head of
+~1M parameters onto a pre-trained encoder), the state-of-the-art candidates between 100M
+and 400M parameters are ModernBERT-base (149M)50, the Ettin-Encoder suite
+(jhu-clsp/ettin-encoder-150m and 400m)52 and the DeBERTa-v3 family
+(microsoft/deberta-v3-base and large)54. The Ettin suite (trained on 2 billion open tokens
+by Johns Hopkins CLSP) uses exactly the same topological architecture as ModernBERT [ERRATA E-01/E-02/E-03: with differences that matter — local RoPE θ = 160,000 (not 10,000), 7,999-token context and MIT license]
+(22 layers with H = 768, I = 1152, 12 heads in the 150M version; 28 layers with H = 1024, I =
+2624, 16 heads in the 400M version; vocabulary of 50,368 tokens, RoPE and GeGLU without bias),
+surpassing ModernBERT on GLUE benchmarks (88.9 vs. 88.4 on Base; 90.8 vs. 90.4 on Large)
+and already serving as a base for open SOMs such as openjev-flash (ettin150m-nli) and mola-150m34.
+To rigorously evaluate WGSL execution for a single pass of N = 1,024 tokens (1
+MAC = 2 FLOPs), we compute the exact FLOPs per layer. In ModernBERT / Ettin (GeGLU +
+RoPE + Hybrid Attention), each layer performs the linear projections Wqkv (                              FLOPs),
+Wo (             FLOPs), mlp.Wi (              FLOPs, since it projects to 2I) and mlp.Wo (
+FLOPs), totaling                              linear FLOPs per layer16. In attention, a
 
-camada global executa                  FLOPs (            e       ), enquanto uma camada local com
-janela W = 128 executa apenas                     FLOPs16. Em DeBERTa-v3 (FFN Padrão +
+global layer performs                  FLOPs (            and       ), while a local layer with
+window W = 128 performs only                     FLOPs16. In DeBERTa-v3 (Standard FFN +
 
-Disentangled Relative Attention), cada camada executa 4 projeções de atenção (
-FLOPs) e 2 projeções FFN com I = 4H (                   FLOPs), além de projetar a matriz de
-embeddings posicionais relativos (                        posições) via            e           (
-FLOPs)16. Na atenção desemaranhada (pos_att_type = ["p2c", "c2p"]), além do termo
+Disentangled Relative Attention), each layer performs 4 attention projections (
+FLOPs) and 2 FFN projections with I = 4H (                   FLOPs), besides projecting the matrix of
+relative positional embeddings (                        positions) via            and           (
+FLOPs)16. In disentangled attention (pos_att_type = ["p2c", "c2p"]), in addition to the
 
-conteúdo-conteúdo (                  FLOPs), o shader precisa calcular os produtos
-conteúdo-posição (               ) e posição-conteúdo (               ) (                FLOPs) seguidos
-de um gather indireto de complexidade quadrática sobre índices de distância relativa
-antes do softmax16.
+content-content term (                  FLOPs), the shader must compute the
+content-position (               ) and position-content (               ) (                FLOPs) followed
+by an indirect gather of quadratic complexity over relative distance indices
+before the softmax16.
 
 ===== PAGE 8 =====
 
 
 ===== PAGE 9 =====
-A Tabela 1 consolida a parametrização interna exata, o custo computacional para 1.024 tokens
-e a pegada de memória nos formatos FP16 (2,0 bytes/parâmetro), Q8_0 (bloco de 32 pesos
-int8 + 1 escala f16 = 34 bytes / 32 parâmetros = 1,0625 bytes/parâmetro) e Q4_K (super-block
-de 256 pesos de 4 bits + escalas/mínimos = 144 bytes / 256 parâmetros = 0,5625
-bytes/parâmetro)16. (Nota sobre DeBERTa-v3-large: a configuração padrão de 24 camadas
-possui H = 1024, I = 4096 e 16 cabeças com ~304M parâmetros no tronco e ~434M totais
-incluindo a tabela SentencePiece de 128k tokens, embora existam variantes de ~900M com H =
-1536 em alguns repositórios16).
+Table 1 consolidates the exact internal parameterization, the computational cost for 1,024 tokens
+and the memory footprint in the FP16 (2.0 bytes/parameter), Q8_0 (block of 32 int8 weights
++ 1 f16 scale = 34 bytes / 32 parameters = 1.0625 bytes/parameter) and Q4_K (super-block
+of 256 4-bit weights + scales/minimums = 144 bytes / 256 parameters = 0.5625
+bytes/parameter)16 formats. (Note on DeBERTa-v3-large: the default configuration of 24 layers
+has H = 1024, I = 4096 and 16 heads with ~304M parameters in the trunk and ~434M totals
+including the 128k-token SentencePiece table, although variants of ~900M with H =
+1536 exist in some repositories16).
 
-  Modelo        Camad         H / I /       Parâme        FLOPs         Footpri       Footpri        Footpri
-  /             as (L) e      Cabeça        tros          @ 1.024       nt FP16       nt INT8        nt INT4
-  Backbo        Topolo        s             Totais        Tokens        (MB)          Q8_0           Q4_K
-  ne            gia de                      (Tronco       (Linear                     (MB)           (MB)
-                Atençã                      )             + Attn)
-                o
+  Model         Layer         H / I /       Total         FLOPs         Footpri       Footpri        Footpri
+  /             s (L) and     Head          Parame        @ 1,024       nt FP16       nt INT8        nt INT4
+  Backbo        Attentio      s             ters          Tokens        (MB)          Q8_0           Q4_K
+  ne            n                           (Trunk        (Linear                     (MB)           (MB)
+                Topolog                     )             + Attn)
+                y
 
 
-  Moder         22 (8         768 /         149,01M       257,30        284,22        150,99         79,94
-  nBERT-        Globais       1152          (110,33       GFLOP         MB            MB             MB
+  Moder         22 (8         768 /         149.01M       257.30        284.22        150.99         79.94
+  nBERT-        Global        1152          (110.33       GFLOP         MB            MB             MB
   base /        + 14          (GeGLU        M)            s
-  Ettin-15      Locais        ) / 12                      (225,89
-  0M            W=128)                                    + 31,41)
+  Ettin-15      Local         ) / 12                      (225.89
+  0M            W=128)                                    + 31.41)
 
-  DeBER         12 (12        768 /         183,83        246,42        350,63        186,27         98,61
-  Ta-v3-        Globais       3072          M             GFLOP         MB            MB             MB
-  base          Disenta       (GELU) /      (85,06        s
-                ngled         12            M)            (188,44
-                c2p+p2                                    + 57,98)
+  DeBER         12 (12        768 /         183.83        246.42        350.63        186.27         98.61
+  Ta-v3-        Global        3072          M             GFLOP         MB            MB             MB
+  base          Disenta       (GELU) /      (85.06        s
+                ngled         12            M)            (188.44
+                c2p+p2                                    + 57.98)
                 c)
 
 
-  Laya-M        22 (8         768 /         321,94        257,30        614,05        326,21         172,70
-  ultiling      Globais       1152          M             GFLOP         MB            MB             MB
-  ual           + 14          (GeGLU        (125,33       s
-  (mmBE         Locais)       ) / 12        M)            (225,89
-  RT-bas        + 2                                       + 31,41)
+  Laya-M        22 (8         768 /         321.94        257.30        614.05        326.21         172.70
+  ultiling      Global        1152          M             GFLOP         MB            MB             MB
+  ual           + 14          (GeGLU        (125.33       s
+  (mmBE         Local)        ) / 12        M)            (225.89
+  RT-bas        + 2                                       + 31.41)
   e)            Head
 
 
-  LiquidA       16 (10        1024 /        381,00        614,29        726,70        386,06         204,38
+  LiquidA       16 (10        1024 /        381.00        614.29        726.70        386.06         204.38
   I             ShortC        4608          M             GFLOP         MB            MB             MB
-  d1-omn        onv K=3       (SwiGL        (313,89       s
-  i-600M        + 6           U) / 16       M)            (549,86
-  (Tronco       GQA                                       + 64,42)
+  d1-omn        onv K=3       (SwiGL        (313.89       s
+  i-600M        + 6           U) / 16       M)            (549.86
+  (Tronco       GQA                                       + 64.42)
 
 ===== PAGE 10 =====
-  Texto)        Nkv=8)
+  Text)         Nkv=8)
 
 
-  LiquidA       16            1024 /        587,00        614,29        1.119,61       594,79        314,89
-  I             Tronco        4608          M             GFLOP         MB             MB            MB
-  d1-omn        +             (SwiGL        (519,89       s (+
-  i-600M        SigLIP2       U) / 16       M)            prefixo
-  (Multi        + 17                                      mídia)
+  LiquidA       16            1024 /        587.00        614.29        1,119.61       594.79        314.89
+  I             Trunk         4608          M             GFLOP         MB             MB            MB
+  d1-omn        +             (SwiGL        (519.89       s (+
+  i-600M        SigLIP2       U) / 16       M)            media
+  (Multi        + 17                                      prefix)
   modal)        FastCo
                 nformer
 
-  Von-1.3       28 (10        1024 /        395,83        755,38        754,99         401,09        212,34
-  /             Globais       2624          M             GFLOP         MB             MB            MB
-  Moder         + 18          (GeGLU        (343,20       s
-  nBERT-        Locais        ) / 16        M)            (702,76
-  large /       W=128)                                    + 52,61)
+  Von-1.3       28 (10        1024 /        395.83        755.38        754.99         401.09        212.34
+  /             Global        2624          M             GFLOP         MB             MB            MB
+  Moder         + 18          (GeGLU        (343.20       s
+  nBERT-        Local         ) / 16        M)            (702.76
+  large /       W=128)                                    + 52.61)
   Ettin-4
   00M
 
 
-  Laya-E        28 (10        1024 /        420,78        755,38        802,58         426,37        225,72
-  nglish        Globais       2624          M             GFLOP         MB             MB            MB
-  (convai       + 18          (GeGLU        (369,20       s (+
-  innovat       Locais)       ) / 16        M)            ~18,5
+  Laya-E        28 (10        1024 /        420.78        755.38        802.58         426.37        225.72
+  nglish        Global        2624          M             GFLOP         MB             MB            MB
+  (convai       + 18          (GeGLU        (369.20       s (+
+  innovat       Local)        ) / 16        M)            ~18.5
   ions/la       + 2                                       Head)
   ya)           Head
 
 
-  DeBER         24 (24        1024 /        434,01        824,63        827,81         439,78        232,82
-  Ta-v3-l       Globais       4096          M             GFLOP         MB             MB            MB
-  arge          Disenta       (GELU) /      (302,31       s
-                ngled         16            M)            (670,01
+  DeBER         24 (24        1024 /        434.01        824.63        827.81         439.78        232.82
+  Ta-v3-l       Global        4096          M             GFLOP         MB             MB            MB
+  arge          Disenta       (GELU) /      (302.31       s
+                ngled         16            M)            (670.01
                 c2p+p2                                    +
-                c)                                        154,62)
+                c)                                        154.62)
 
 
 
-A comparação direta demonstra por que razão o DeBERTa-v3 deve ser preterido em favor
-do ModernBERT / Ettin em WGSL. Embora o DeBERTa-v3-base tenha apenas 85,06M
-parâmetros nas suas 12 camadas Transformer, o seu vocabulário SentencePiece de 128.100
-tokens infla a tabela de embeddings para 98,77M parâmetros (53,7% do peso total do
-modelo, contra apenas 38,68M no ModernBERT-base)16. Mais grave ainda no nível do
-compilador GPU: a atenção desemaranhada do DeBERTa-v3 exige construir matrizes de
-distância relativa i - j e executar leituras indexadas não-coalescidas (c2p e p2c gathers) para
-cada par (i, j) da matriz N × N16. Isso impede a fusão limpa num único loop de registos estilo
+The direct comparison demonstrates why DeBERTa-v3 should be passed over in favor
+of ModernBERT / Ettin in WGSL. Although DeBERTa-v3-base has only 85.06M
+parameters in its 12 Transformer layers, its 128,100-token SentencePiece vocabulary
+inflates the embedding table to 98.77M parameters (53.7% of the model's total weight,
+against only 38.68M in ModernBERT-base)16. Even more serious at the level of the
+GPU compiler: DeBERTa-v3's disentangled attention requires building relative
+distance matrices i - j and executing non-coalesced indexed reads (c2p and p2c gathers) for
+each (i, j) pair of the N × N matrix16. This prevents clean fusion into a single register loop in the style of
 
 ===== PAGE 11 =====
-FlashAttention-2, gerando bank conflicts na memória partilhada (var<workgroup>) e elevando o
-custo de atenção no modelo Large para 154,62 GFLOPs (quase 3× os 52,61 GFLOPs da atenção
-híbrida do ModernBERT-large / Von-1.3)16.
-3. Matriz de Limites de Dispositivos (Celular vs. PC no Browser e
-Nativo)
-Diferente de LLMs autorregressivos (onde cada token gerado lê 100% dos pesos da VRAM
-para multiplicar por um vetor M = 1, sendo puramente limitados por memory bandwidth), um
-SOM processa entre 128 e 2.048 tokens simultaneamente num único forward pass1. Para
-sequências de 128 ou mais tokens, as projeções lineares tornam-se multiplicações
-matriz-matriz densas (GEMM, compute-bound), enquanto a leitura inicial de pesos, as
-camadas de normalização, as convoluções curtas (LFM2ShortConv) e o passo de atenção em
-sequências curtas permanecem memory-bandwidth bound6.
+FlashAttention-2, generating bank conflicts in shared memory (var<workgroup>) and raising the
+attention cost in the Large model to 154.62 GFLOPs (almost 3× the 52.61 GFLOPs of the hybrid
+attention of ModernBERT-large / Von-1.3)16.
+3. Device Limits Matrix (Phone vs. PC in Browser and
+Native)
+Unlike autoregressive LLMs (where each generated token reads 100% of the weights from VRAM
+to multiply by a vector M = 1, being purely limited by memory bandwidth), a
+SOM processes between 128 and 2,048 tokens simultaneously in a single forward pass1. For
+sequences of 128 or more tokens, the linear projections become dense matrix-matrix
+multiplications (GEMM, compute-bound), while the initial weight read, the
+normalization layers, the short convolutions (LFM2ShortConv) and the attention step on
+short sequences remain memory-bandwidth bound6.
 
 ===== PAGE 12 =====
 
 
 ===== PAGE 13 =====
-A Tabela 2 especifica os limites operacionais de memória, banda física estimada por classe de
-arquitetura e tetos da API WebGPU / Nativa nos três perfis de hardware alvo6.
+Table 2 specifies the operational memory limits, the physical bandwidth estimated per architecture
+class and the WebGPU / Native API ceilings in the three target hardware profiles6.
 
-  Categoria de          Banda de               Orçamento de           Limites de            Desempenho
-  Dispositivo           Memória                VRAM                   Buffer                Medido em
-                        Física                 (Browser Tab           (maxBufferSiz         SOMs (Von /
-                        (Estimativa de         vs. Nativo)            e /                   Laya /
-                        Arquitetura)                                  maxStorageB           d1-omni)
-                                                                      ufferBindingSi
-                                                                      ze)
+  Device                Physical               VRAM                   Buffer                Performance
+  Category              Memory                 Budget                 Limits                Measured in
+                        Bandwidth              (Browser Tab           (maxBufferSize        SOMs (Von /
+                        (Architecture          vs. Native)            /                     Laya /
+                        Estimate)                                     maxStorage            d1-omni)
+                                                                      BufferBinding
+                                                                      Size)
 
 
   (a) Mobile            25–50 GB/s             Browser Tab:           WebGPU Spec           d1-omni-600
-  Browser &             (LPDDR4X/5             ~1,5 a 2,0 GB          Default: 256          M (Galaxy
-  Nativo (Safari        intermediário)         máximo antes           MiB / 128 MiB6.       S26):
-  iOS / Chrome          a 68–85 GB/s           de o processo
-  Android em            (LPDDR5X               da aba sofrer          Adapter               • L128 (1
-  celulares             flagship)              OOM kill6.             Mobile:               pergunta):
-  intermediários                                                      Geralmente            42,0 ms (GPU
-  e topo de                                    Nativo: 2,0 a          256 MiB a 512         FP16) / 29,6 ms
-  gama, ex:                                    4,0 GB                 MiB por               (NPU)15.
-  Galaxy S26)                                  partilhados            binding.
-                                               (UMA).                                       • L256: 75,4
+  Browser &             (LPDDR4X/5             ~1.5 to 2.0 GB         Default: 256          M (Galaxy
+  Native (Safari        mid-range)             maximum before         MiB / 128 MiB6.       S26):
+  iOS / Chrome          to 68–85 GB/s          the tab process
+  Android on            (LPDDR5X               suffers an             Adapter               • L128 (1
+  mid-range             flagship)              OOM kill6.             Mobile:               question):
+  phones                                                              Typically             42.0 ms (GPU
+  and high-end,                                Native: 2.0 to         256 MiB to 512        FP16) / 29.6 ms
+  e.g., Galaxy                                 4.0 GB                 MiB per               (NPU)15.
+  S26)                                         shared                 binding.
+                                               (UMA).                                       • L256: 75.4
                                                                                             ms (GPU
                                                                                             FP16)15.
 
-                                                                                            • L1024: 324,3
+                                                                                            • L1024: 324.3
                                                                                             ms (GPU
                                                                                             FP16)15.
 
                                                                                             • L4096:
-                                                                                            Abortado na
-                                                                                            GPU móvel por
-                                                                                            limite de
-                                                                                            memória15.
+                                                                                            Aborted on the
+                                                                                            mobile GPU due
+                                                                                            to the memory
+                                                                                            limit15.
 
-  (b) Notebooks         68–120 GB/s            Browser Tab            WebGPU c/             Von-1.3
+  (b) Laptops           68–120 GB/s            Browser Tab            WebGPU w/             Von-1.3
   iGPU / Apple          (M1/M3 base /          (Chrome                requiredLimit         (395M): ~18
-  Silicon UMA           DDR5                   macOS                  s: Até 1–2 GiB        ms em Apple
-  (Apple                dual-channel)          Metal): 3,0 a          no                    Silicon MPS
-  M1/M3/M4,             a 273–546              4,0 GB por             Metal/Vulkan.         (~200 ms no
-  Intel Iris Xe /       GB/s (M3               aba6.                                        M1 base em
+  Silicon UMA           DDR5                   macOS                  s: Up to 1–2 GiB      ms on Apple
+  (Apple                dual-channel)          Metal): 3.0 to         on                    Silicon MPS
+  M1/M3/M4,             to 273–546             4.0 GB per             Metal/Vulkan.         (~200 ms on
+  Intel Iris Xe /       GB/s (M3               tab6.                                        the base M1 in
 
 ===== PAGE 14 =====
-  Arc, AMD              Pro/Max, M4                                  Nativo                FP32)1.
-  Radeon                Max)                  Nativo UMA:            (wgpu):
-  780M/890M)                                  60% a 75% da           maxBufferSize         Laya
-                                              RAM unificada          até 4 GiB+6.          (421M/322M
-                                              (ex: 10–12 GB                                no M3 Max):
-                                              num Mac de 16                                13,4 ms (EN) e
-                                              GB)2.                                        7,4 ms (Multi)2.
+  Arc, AMD              Pro/Max, M4                                  Native                FP32)1.
+  Radeon                Max)                  Native UMA:            (wgpu):
+  780M/890M)                                  60% to 75% of          maxBufferSize         Laya
+                                              unified RAM            up to 4 GiB+6.        (421M/322M
+                                              (e.g., 10–12 GB                              on M3 Max):
+                                              on a Mac with 16                             13.4 ms (EN) and
+                                              GB)2.                                        7.4 ms (Multi)2.
 
                                                                                            d1-omni-600
-                                                                                           M: 60 ms no
+                                                                                           M: 60 ms on
                                                                                            Chrome
                                                                                            WebGPU (M3
-                                                                                           Pro)14 e 11,5
-                                                                                           ms (L128) a
-                                                                                           69,3 ms
-                                                                                           (L1024) no M4
+                                                                                           Pro)14 and 11.5
+                                                                                           ms (L128) to
+                                                                                           69.3 ms
+                                                                                           (L1024) on M4
                                                                                            Max Metal15.
 
   (c) Desktops          300–504               Browser Tab            D3D12 /               Von-1.3 (395M
-  c/ GPU                GB/s (Gama            (Chrome                Vulkan                em NVIDIA
-  Dedicada              média / T4 /          Windows                Desktop:              A10G): 23,0
-  (NVIDIA RTX           A10G) a 1.008         D3D12 / Linux          maxBufferSize         ms p50 no
-  3060–4090,            GB/s (RTX             Vulkan): ~4,0          até 4 GiB, mas        JevBench v1.4
-  A10G, Tesla T4,       4090                  GB por                 maxStorageBu          e 32,8 ms p50
-  AMD RX 7900           GDDR6X)               buffer/aba             fferBindingSize       no Decision
-  XTX)                                        (limita modelos        travado em ~2         Index5.
-                                              a ≤7–8B q4f16          GiB
-                                              em GPUs de 8           (INT32_MAX =          Laya (em
-                                              GB)6.                  2.147.483.647         Tesla T4): 32,8
-                                                                     bytes) devido         ms (Multi) e
-                                              Nativo: 8 GB a         ao limite de          39,5 ms (EN)
-                                              24 GB                  SRV raw-buffer        para 1
-                                              dedicados.             do D3D126.            pergunta; 332
-                                                                                           perguntas/s
-                                                                                           em batch12.
+  w/ GPU                GB/s (mid-range       (Chrome                Vulkan                on NVIDIA
+  Dedicated             / T4 /                Windows                Desktop:              A10G): 23.0
+  (NVIDIA RTX           A10G) to 1,008        D3D12 / Linux          maxBufferSize         ms p50 on
+  3060–4090,            GB/s (RTX             Vulkan): ~4.0          up to 4 GiB, but      JevBench v1.4
+  A10G, Tesla T4,       4090                  GB per                 maxStorageBu          and 32.8 ms p50
+  AMD RX 7900           GDDR6X)               buffer/tab             fferBindingSize       on Decision
+  XTX)                                        (limits models         locked at ~2          Index5.
+                                              to ≤7–8B q4f16         GiB
+                                              on 8 GB                (INT32_MAX =          Laya (on
+                                              GPUs)6.                2,147,483,647         Tesla T4): 32.8
+                                                                     bytes) due to         ms (Multi) and
+                                              Native: 8 GB to        the D3D12 raw-        39.5 ms (EN)
+                                              24 GB                  buffer SRV            for 1
+                                              dedicated.             limit6.               question; 332
+                                                                                           questions/s
+                                                                                           in batch12.
 
-[ERRATA E-53] (Nota de calibração de fontes: Os limites de memória WebGPU e tetos por aba de navegador
-provêm de análises técnicas da arquitetura W3C/Dawn/ORT Web6, e as latências de
-d1-omni-600M, Von e Laya provêm dos relatórios de benchmark das respetivas equipas de
-engenharia e repositórios Hugging Face5; as faixas de largura de banda física em GB/s nas
-colunas de hardware refletem as especificações padrão da indústria para memórias
-LPDDR4X/5X, Unified Memory Apple Silicon e GDDR6/6X, uma vez que os documentos focam
+[ERRATA E-53] (Source calibration note: The WebGPU memory limits and per-browser-tab ceilings
+come from technical analyses of the W3C/Dawn/ORT Web architecture6, and the latencies of
+d1-omni-600M, Von and Laya come from the benchmark reports of the respective engineering
+teams and Hugging Face repositories5; the physical bandwidth ranges in GB/s in the
+hardware columns reflect the industry-standard specifications for LPDDR4X/5X memories,
+Apple Silicon Unified Memory and GDDR6/6X, since the documents focus
 
 ===== PAGE 15 =====
-em limites de VRAM e tempos de execução).
-PILAR 2: Arquitetura Bare-Metal wgpu — COM Limites
-vs. SEM Limites de Browser
-Um motor bare-metal de produção não pode nivelar o hardware pelo denominador comum
-mais baixo em todas as plataformas, nem falhar quando executado num navegador restrito. Na
-inicialização do runtime (SomEngine::init), inspecionamos adapter.features() e adapter.limits()
-para instanciar um de dois perfis de agendamento e memória6:
-RuntimeProfile::BrowserConstrained (Perfil 1), selecionado quando compilado para
-wasm32-unknown-unknown ou quando o adaptador não expõe extensões nativas
-(Features::PUSH_CONSTANTS, Features::MAPPABLE_PRIMARY_BUFFERS), e
-RuntimeProfile::NativeUnconstrained (Perfil 2), selecionado em binários nativos sobre
-Vulkan, Metal ou DirectX 12 quando as features de acesso direto ao hardware estão presentes9.
-1. PERFIL 1: COM LIMITES DO BROWSER (W3C WebGPU Spec +
+on VRAM limits and execution times).
+PILLAR 2: Bare-Metal wgpu Architecture — WITH Limits
+vs. WITHOUT Browser Limits
+A production bare-metal engine cannot level the hardware down to the lowest common
+denominator on all platforms, nor fail when running in a restricted browser. At
+runtime initialization (SomEngine::init), we inspect adapter.features() and adapter.limits()
+to instantiate one of two scheduling and memory profiles6:
+RuntimeProfile::BrowserConstrained (Profile 1), selected when compiled for
+wasm32-unknown-unknown or when the adapter does not expose native extensions
+(Features::PUSH_CONSTANTS, Features::MAPPABLE_PRIMARY_BUFFERS), and
+RuntimeProfile::NativeUnconstrained (Profile 2), selected in native binaries on
+Vulkan, Metal or DirectX 12 when the direct hardware access features are present9.
+1. PROFILE 1: WITH BROWSER LIMITS (W3C WebGPU Spec +
 Wasm32)
-Arena Allocator Estático com Dynamic Storage Offsets
-Na especificação base do W3C WebGPU, o limite padrão maxStorageBufferBindingSize é de
-apenas 128 MiB (134.217.728 bytes) e maxBufferSize é 256 MiB (268.435.456 bytes)6. Mesmo
-solicitando os limites superiores do adaptador via requiredLimits em request_device(),
-dispositivos móveis e drivers D3D12 impõem tetos rígidos por binding6. Além disso, o limite
-padrão de maxStorageBuffersPerShaderStage na WebGPU é de apenas 8 buffers por estágio
-de shader. Se criarmos um wgpu::BindGroup separado para cada uma das 28 camadas do
-Von-1.3, teremos 28 objetos de estado de descritor validados pelo navegador a cada passo; se
-tentarmos ligar o modelo inteiro num único StorageBuffer, violaremos o limite de 128 MiB (já
-que o Von-1.3 ocupa 212,34 MB em Q4_K e 401,09 MB em Q8_0)6.
-A solução zero-bloat consiste num Static Slab Arena Allocator com Dynamic Storage Buffer
-Offsets implementado em quatro passos:
-  1.  Particionamento em 2 a 3 Slabs Físicos: Dividimos os pesos das 28 camadas do
-      Transformer em S blocos contíguos (wgpu::Buffer com BufferUsages::STORAGE |
-      BufferUsages::COPY_DST), onde cada Slab contém um subconjunto fixo de camadas. No
-      Von-1.3 em Q4_K, os 343,20M parâmetros do tronco ocupam ~184,1 MB: alocamos o
-      Slab A com as camadas 0 a 13 ocupando ~92,05 MB e o Slab B com as camadas 14 a 27
-      ocupando ~92,05 MB, enquanto os embeddings e a cabeça de decisão ficam no Slab 0
-      Estático de ~28,2 MB6. Em Q8_0 (401,09 MB), usamos 3 Slabs de ~115 MB (camadas 0–9,
-      10–19 e 20–27)16.
-  2.  Alinhamento Físico Estrito a 256 Bytes: A WebGPU exige que qualquer offset dinâmico
-      passado em set_bind_group seja múltiplo exato de min_storage_buffer_offset_alignment
-      (256 bytes). No nosso empacotador .sombin, o bloco de pesos completo de cada
-      camada l (LayerWeightBlock, contendo attn_norm, Wqkv, Wo, mlp_norm, Wi, Wo
-      concatenados e alinhados internamente a 256 bytes) tem um tamanho total
-      arredondado para cima ao próximo múltiplo de 256 bytes:
+Static Arena Allocator with Dynamic Storage Offsets
+In the W3C WebGPU base specification, the default maxStorageBufferBindingSize limit is
+only 128 MiB (134,217,728 bytes) and maxBufferSize is 256 MiB (268,435,456 bytes)6. Even
+requesting the adapter's higher limits via requiredLimits in request_device(),
+mobile devices and D3D12 drivers impose hard per-binding ceilings6. Moreover, the default
+limit of maxStorageBuffersPerShaderStage in WebGPU is only 8 buffers per shader
+stage. If we create a separate wgpu::BindGroup for each of the 28 layers of
+Von-1.3, we will have 28 descriptor state objects validated by the browser at each step; if
+we try to bind the entire model in a single StorageBuffer, we will violate the 128 MiB limit (since
+Von-1.3 occupies 212.34 MB in Q4_K and 401.09 MB in Q8_0)6.
+The zero-bloat solution consists of a Static Slab Arena Allocator with Dynamic Storage Buffer
+Offsets implemented in four steps:
+  1.  Partitioning into 2 to 3 Physical Slabs: We divide the weights of the 28 Transformer
+      layers into S contiguous blocks (wgpu::Buffer with BufferUsages::STORAGE |
+      BufferUsages::COPY_DST), where each Slab contains a fixed subset of layers. In
+      Von-1.3 in Q4_K, the 343.20M trunk parameters occupy ~184.1 MB: we allocate
+      Slab A with layers 0 to 13 occupying ~92.05 MB and Slab B with layers 14 to 27
+      occupying ~92.05 MB, while the embeddings and the decision head stay in Static
+      Slab 0 of ~28.2 MB6. In Q8_0 (401.09 MB), we use 3 Slabs of ~115 MB (layers 0–9,
+      10–19 and 20–27)16.
+  2.  Strict 256-Byte Physical Alignment: WebGPU requires that any dynamic offset
+      passed in set_bind_group be an exact multiple of min_storage_buffer_offset_alignment
+      (256 bytes). In our .sombin packer, the complete weight block of each
+      layer l (LayerWeightBlock, containing attn_norm, Wqkv, Wo, mlp_norm, Wi, Wo
+      concatenated and internally aligned to 256 bytes) has a total size
+      rounded up to the next multiple of 256 bytes:
 
 ===== PAGE 16 =====
-  3.   Um Único BindGroupLayout com has_dynamic_offset: true: Criamos o
-       BindGroupLayout do Grupo 1 com BufferBindingType::Storage { read_only: true },
-       has_dynamic_offset: true e min_binding_size: NonZeroU64::new(layer_stride) (ex: ~6,58
-       MB por camada em Q4_K, muito abaixo do limite de 128 MiB)6. Instanciamos apenas 1
-       BindGroup por Slab na inicialização (bindando a janela base 0..layer_stride do respetivo
+  3.   A Single BindGroupLayout with has_dynamic_offset: true: We create the
+       BindGroupLayout of Group 1 with BufferBindingType::Storage { read_only: true },
+       has_dynamic_offset: true and min_binding_size: NonZeroU64::new(layer_stride) (e.g., ~6.58
+       MB per layer in Q4_K, far below the 128 MiB limit)6. We instantiate only 1
+       BindGroup per Slab at initialization (binding the base window 0..layer_stride of the respective
        Slab).
-  4.   Travessia de Camadas sem Troca de Descritores: Durante a gravação do
-       ComputePass, para executar a camada l residente no Slab s com índice local k = l -
-       l_start(s), invocamos apenas cpass.set_bind_group(1, &engine.slab_bind_groups[s], &[(k
-       as u32) * (engine.layer_stride as u32)]). O navegador apenas soma o offset dinâmico ao
-       ponteiro base do registo de descritor na GPU, sem qualquer alocação ou revalidação de
-       tabela de recursos.
-Intrinsics Nativos do Padrão WGSL (Sem Extensões Proprietárias)
-Para atingir velocidade nativa dentro do browser, os nossos kernels WGSL combinam as
-instruções padronizadas do W3C WebGPU para produto escalar inteiro empacotado, meia
-precisão e subgrupos6.
-Em primeiro lugar, ativamos a aceleração 4× INT8 via dot4I8Packed e dot4U8Packed
-(requires packed_4x8_integer_dot_product;)20. Introduzida na especificação core do WGSL
-(Chrome 123+, tint:1497), a diretiva requires packed_4x8_integer_dot_product; expõe as
-instruções de hardware DP4a (dot4I8Packed(a: u32, b: u32) -> i32 e dot4U8Packed(a: u32, b:
-u32) -> u32), além das funções auxiliares de empacotamento pack4xI8, pack4xI8Clamp e
-unpack4xI820. Nos nossos kernels Q8_0 e Q4_K, quantizamos dinamicamente o bloco de
-ativação de entrada x em blocos de 32 valores para int8 empacotados em 8 palavras u32
-(usando pack4xI8Clamp) na memória partilhada var<workgroup>, mantendo uma escala f32
-por bloco20. Para pesos Q8_0, cada bloco de 32 pesos já reside na VRAM como 8 palavras u32:
-o loop interno executa 8 chamadas acc_i32 += dot4I8Packed(act_u32[j], weight_u32[j]); e
-acumula no registo f32 multiplicando por scale_act * scale_weight20. Para pesos Q4_K,
-extraímos os nibbles inferiores e superiores de 4 bits usando máscaras bit-a-bit ((w_packed &
-0x0F0F0F0Fu) e ((w_packed >> 4u) & 0x0F0F0F0Fu)) e passamos diretamente ao
-dot4I8Packed / dot4U8Packed sem nunca desempacotar para f32 na memória20.
-Em segundo lugar, combinamos enable f16; e enable subgroups; [ERRATA E-52]6. O uso de enable f16; reduz
-pela metade o consumo de registos (VGPRs) e de memória partilhada (var<workgroup>) para
-matrizes de atenção, enquanto enable subgroups; (Chrome 134+) disponibiliza subgroupAdd,
-subgroupMax, subgroupBroadcastFirst e subgroupShuffleXor, gerando ganhos medidos de
-2,3× a 2,9× em multiplicações matriz-vetor e reduções sobre implementações sem
-subgrupos6. Com subgroupAdd e subgroupMax, o cálculo da média e variância no
-LayerNorm/RMSNorm e o máximo e soma no Softmax ocorrem nos registos da wavefront/warp
-(32 ou 64 threads), exigindo apenas uma escrita por subgrupo na memória partilhada para
+  4.   Layer Traversal without Descriptor Swaps: While recording the
+       ComputePass, to execute layer l resident in Slab s with local index k = l -
+       l_start(s), we only invoke cpass.set_bind_group(1, &engine.slab_bind_groups[s], &[(k
+       as u32) * (engine.layer_stride as u32)]). The browser only adds the dynamic offset to the
+       base pointer of the descriptor register on the GPU, without any allocation or revalidation of
+       the resource table.
+Native WGSL Standard Intrinsics (No Proprietary Extensions)
+To achieve native speed inside the browser, our WGSL kernels combine the
+standardized W3C WebGPU instructions for packed integer dot product, half
+precision and subgroups6.
+First, we enable 4× INT8 acceleration via dot4I8Packed and dot4U8Packed
+(requires packed_4x8_integer_dot_product;)20. Introduced in the WGSL core specification
+(Chrome 123+, tint:1497), the directive requires packed_4x8_integer_dot_product; exposes the
+DP4a hardware instructions (dot4I8Packed(a: u32, b: u32) -> i32 and dot4U8Packed(a: u32, b:
+u32) -> u32), in addition to the helper packing functions pack4xI8, pack4xI8Clamp and
+unpack4xI820. In our Q8_0 and Q4_K kernels, we dynamically quantize the activation
+block of input x into blocks of 32 values to int8 packed into 8 u32 words
+(using pack4xI8Clamp) in shared memory var<workgroup>, keeping one f32 scale
+per block20. For Q8_0 weights, each block of 32 weights already resides in VRAM as 8 u32 words:
+the inner loop executes 8 calls acc_i32 += dot4I8Packed(act_u32[j], weight_u32[j]); and
+accumulates in the f32 register by multiplying by scale_act * scale_weight20. For Q4_K weights,
+we extract the lower and upper 4-bit nibbles using bitwise masks ((w_packed &
+0x0F0F0F0Fu) and ((w_packed >> 4u) & 0x0F0F0F0Fu)) and pass them directly to
+dot4I8Packed / dot4U8Packed without ever unpacking to f32 in memory20.
+Second, we combine enable f16; and enable subgroups; [ERRATA E-52]6. The use of enable f16; halves
+the consumption of registers (VGPRs) and shared memory (var<workgroup>) for
+attention matrices, while enable subgroups; (Chrome 134+) provides subgroupAdd,
+subgroupMax, subgroupBroadcastFirst and subgroupShuffleXor, yielding measured gains of
+2.3× to 2.9× in matrix-vector multiplications and reductions over implementations without
+subgroups6. With subgroupAdd and subgroupMax, the mean and variance computation in
+LayerNorm/RMSNorm and the max and sum in Softmax occur in the registers of the wavefront/warp
+(32 or 64 threads), requiring only one write per subgroup to shared memory to
 
 ===== PAGE 17 =====
-reduzir entre subgrupos.
-Na escrita destes shaders, é crítico contornar três erratas reais de hardware e compilador
-documentadas em produção:
-  ●   Bug de Driver AMD RDNA1/D3D12 em subgroupMax(vec4<f16>) (Issue #34078): Em
-      GPUs AMD Radeon (RDNA1/Navi 10 sobre D3D12), chamar subgroupMax(abs(v)) onde v é
-      um vetor vec4<f16> ou vec2<f16> corrompe metade das escalas de quantização
-      (reduzindo apenas as lanes pares do subgrupo e gerando 29% de erro de
-      dequantização)65. Nos nossos shaders WGSL, nunca invocamos subgroupMax ou
-      subgroupAdd sobre tipos vetoriais vec4<f16>. Reduzimos primeiro os 4 componentes
-      dentro da própria thread (in-lane: let local_max_f16 = max(max(abs(v.x), abs(v.y)),
-      max(abs(v.z), abs(v.w)));) e convertemos para escalar f32 antes da operação cruzada de
-      subgrupo (let block_max_f32 = subgroupMax(f32(local_max_f16));), reduzindo o erro de
-      dequantização para 0 blocos errados65.
-  ●   Bug de -INF em simd_max(half) em GPUs AMD sobre Metal (Issue #19563): Ao testar
-      máscaras de atenção contendo -∞ em f16 (-65504.0h / 0xFC00), simd_max(half) /
-      subgroupMax em f16 retorna valores incorretos em arquiteturas RDNA sob Metal67. A
-      redução do máximo do Softmax na FlashAttention deve sempre converter o acumulador
-      de score para f32 antes de chamar subgroupMax(score_f32)67.
-  ●   Divergência da Diretiva enable subgroups; entre Naga Nativo e Dawn/Firefox
-      (Issues #5555 e #8202): Enquanto os browsers baseados em Chromium (Dawn) e
-      Firefox WebGPU exigem enable subgroups; no topo do ficheiro .wgsl, o parser naga
-      usado pelo wgpu nativo rejeita a declaração enable subgroups; (exigindo omitir a linha no
-      shader WGSL mesmo quando Features::SUBGROUP está ativo no wgpu nativo)68. O
-      nosso carregador de shaders em Rust resolve isto removendo ou mantendo a linha
-      enable subgroups; em tempo de carregamento consoante cfg!(target_arch =
+reduce between subgroups.
+When writing these shaders, it is critical to work around three real hardware and compiler errata
+documented in production:
+  ●   AMD RDNA1/D3D12 Driver Bug on subgroupMax(vec4<f16>) (Issue #34078): On
+      AMD Radeon GPUs (RDNA1/Navi 10 over D3D12), calling subgroupMax(abs(v)) where v is
+      a vec4<f16> or vec2<f16> vector corrupts half of the quantization scales
+      (reducing only the even lanes of the subgroup and generating 29% dequantization
+      error)65. In our WGSL shaders, we never invoke subgroupMax or
+      subgroupAdd on vec4<f16> vector types. We first reduce the 4 components
+      inside the thread itself (in-lane: let local_max_f16 = max(max(abs(v.x), abs(v.y)),
+      max(abs(v.z), abs(v.w)));) and convert to an f32 scalar before the cross-subgroup
+      operation (let block_max_f32 = subgroupMax(f32(local_max_f16));), reducing the
+      dequantization error to 0 wrong blocks65.
+  ●   -INF Bug in simd_max(half) on AMD GPUs over Metal (Issue #19563): When testing
+      attention masks containing -∞ in f16 (-65504.0h / 0xFC00), simd_max(half) /
+      subgroupMax on f16 returns incorrect values on RDNA architectures under Metal67. The
+      Softmax max reduction in FlashAttention must always convert the score
+      accumulator to f32 before calling subgroupMax(score_f32)67.
+  ●   Divergence of the enable subgroups; Directive between Native Naga and Dawn/Firefox
+      (Issues #5555 and #8202): While Chromium-based browsers (Dawn) and
+      Firefox WebGPU require enable subgroups; at the top of the .wgsl file, the naga parser
+      used by native wgpu rejects the enable subgroups; declaration (requiring the line to be omitted from the
+      WGSL shader even when Features::SUBGROUP is active in native wgpu)68. Our
+      Rust shader loader solves this by removing or keeping the line
+      enable subgroups; at load time depending on cfg!(target_arch =
       "wasm32")68.
-[ERRATA E-51] Streaming Direto para VRAM no Wasm32 (Contornando as Paredes de 2 GB e 4
-GB)
-No navegador, o motor enfrenta duas barreiras severas de memória da CPU: o Chrome limita
-qualquer alocação de ArrayBuffer em JavaScript a 0x7fe00000 (~2 GiB), fazendo com que
-fetch().arrayBuffer() falhe em ficheiros grandes, e o WebAssembly 1.0 (wasm32) utiliza
-ponteiros de 32 bits, impondo um teto rígido de 4 GiB de memória linear para todo o módulo
-Wasm6. Se carregarmos um ficheiro de pesos na RAM do Wasm antes de o copiar para a GPU,
-duplicamos o consumo de memória da aba e causamos crash em dispositivos móveis (cujo
-orçamento total por aba é de ~2 GB)6.
-Para obter Zero-RAM-Spike no Wasm32, o nosso carregador implementa Direct-to-VRAM
-Streaming via OPFS em quatro passos6:
-  1.   Ingestão em Chunks para OPFS: Na primeira execução, o ficheiro .sombin é
-       descarregado via ReadableStream (response.body.getReader()) em fragmentos (chunks)
-       de 8 MiB e gravado diretamente na Origin Private File System (OPFS) através de
-       FileSystemSyncAccessHandle.write() num Web Worker (que é 2× a 4× mais rápido em
-       leituras frias que o IndexedDB e evita a penalidade de inflação de quota de 7 MB por
+[ERRATA E-51] Direct VRAM Streaming in Wasm32 (Working Around the 2 GB and 4
+GB Walls)
+In the browser, the engine faces two severe CPU memory barriers: Chrome limits
+any ArrayBuffer allocation in JavaScript to 0x7fe00000 (~2 GiB), causing
+fetch().arrayBuffer() to fail on large files, and WebAssembly 1.0 (wasm32) uses
+32-bit pointers, imposing a hard 4 GiB ceiling of linear memory for the entire Wasm
+module6. If we load a weights file into the Wasm RAM before copying it to the GPU,
+we double the tab's memory consumption and cause a crash on mobile devices (whose
+total budget per tab is ~2 GB)6.
+To achieve Zero-RAM-Spike in Wasm32, our loader implements Direct-to-VRAM
+Streaming via OPFS in four steps6:
+  1.   Chunked Ingestion to OPFS: On the first execution, the .sombin file is
+       downloaded via ReadableStream (response.body.getReader()) in fragments (chunks)
+       of 8 MiB and written directly to the Origin Private File System (OPFS) through
+       FileSystemSyncAccessHandle.write() in a Web Worker (which is 2× to 4× faster on
+       cold reads than IndexedDB and avoids the 7 MB quota inflation penalty per
 
 ===== PAGE 18 =====
-       resposta opaca da Cache API)6.
-  2.   Alocação de Slabs Desmapeados na GPU: Durante a inicialização do SomEngine no
-       Wasm32, alocamos os Slabs wgpu::Buffer vazios na VRAM com BufferUsages::STORAGE |
-       BufferUsages::COPY_DST e mapped_at_creation: false6.
-  3.   Upload por Janela Deslizante de 8 MiB: Mantemos um único buffer de staging
-       reutilizável de 8 MiB na heap linear do Wasm32, lemos o ficheiro .sombin da OPFS em
-       janelas sequenciais de 8 MiB para esse buffer reutilizável e invocamos imediatamente
+       opaque Cache API response)6.
+  2.   Allocating Unmapped Slabs on the GPU: During SomEngine initialization in
+       Wasm32, we allocate empty wgpu::Buffer Slabs in VRAM with BufferUsages::STORAGE |
+       BufferUsages::COPY_DST and mapped_at_creation: false6.
+  3.   8 MiB Sliding-Window Upload: We keep a single reusable 8 MiB staging buffer
+       in the Wasm32 linear heap, read the .sombin file from OPFS in
+       sequential 8 MiB windows into that reusable buffer and immediately invoke
        queue.write_buffer(&slab_buffer, slab_offset, &chunk_slice)6.
-  4.   Orquestração Leve no Wasm: Dessa forma, os pesos de 200 MB a 800 MB transitam
-       diretamente do disco (OPFS) para os buffers da GPU, enquanto o módulo Wasm32 retém
-       apenas handles leves (~150 bytes por buffer) e mantém o consumo de memória linear
-       abaixo de 16 MiB durante todo o ciclo de vida da aplicação [ERRATA E-50]6.
-2. PERFIL 2: SEM LIMITES DO BROWSER (wgpu Nativo em Vulkan,
-Metal e DirectX 12)
-Quando o motor executa nativamente em desktops, servidores ou dispositivos móveis (via
-compilação nativa para iOS/macOS Metal, Android/Linux Vulkan ou Windows D3D12),
-removemos todas as restrições do sandbox web9.
-Zero-Copy Real em Memória Unificada (UMA) via
-Features::MAPPABLE_PRIMARY_BUFFERS e wgpu-hal
-Em arquiteturas de Memória Unificada (UMA) — Apple Silicon (M1 a M5), APUs AMD Ryzen AI,
-Intel Core Ultra e SoCs móveis Qualcomm Snapdragon / MediaTek Dimensity — a CPU e a GPU
-partilham os mesmos bancos físicos de DRAM6. Na WebGPU padrão, um buffer com
-BufferUsages::STORAGE não pode ter BufferUsages::MAP_READ ou MAP_WRITE, obrigando o
-motor a alocar buffers de staging redundantes e emitir comandos de cópia DMA
+  4.   Lightweight Orchestration in Wasm: This way, the 200 MB to 800 MB weights travel
+       directly from disk (OPFS) to the GPU buffers, while the Wasm32 module retains
+       only lightweight handles (~150 bytes per buffer) and keeps linear memory consumption
+       below 16 MiB throughout the entire application lifecycle [ERRATA E-50]6.
+2. PROFILE 2: WITHOUT BROWSER LIMITS (Native wgpu on Vulkan,
+Metal and DirectX 12)
+When the engine runs natively on desktops, servers or mobile devices (via
+native compilation for iOS/macOS Metal, Android/Linux Vulkan or Windows D3D12),
+we remove all the web sandbox restrictions9.
+True Zero-Copy in Unified Memory (UMA) via
+Features::MAPPABLE_PRIMARY_BUFFERS and wgpu-hal
+In Unified Memory (UMA) architectures — Apple Silicon (M1 to M5), AMD Ryzen AI APUs,
+Intel Core Ultra and Qualcomm Snapdragon / MediaTek Dimensity mobile SoCs — the CPU and GPU
+share the same physical DRAM banks6. In standard WebGPU, a buffer with
+BufferUsages::STORAGE cannot have BufferUsages::MAP_READ or MAP_WRITE, forcing the
+engine to allocate redundant staging buffers and emit DMA copy commands
 (encoder.copy_buffer_to_buffer())19.
-No Perfil 2, verificamos se o dispositivo possui memória unificada
-(adapter.get_info().device_type == DeviceType::IntegratedGpu ou backend Metal em
-aarch64-apple-darwin/ios) e ativamos wgpu::Features::MAPPABLE_PRIMARY_BUFFERS19.
-Para o ficheiro de pesos .sombin, fazemos mmap alinhado a páginas do sistema operativo e
-usamos wgpu-hal (como newBufferWithBytesNoCopy com MTLResourceStorageModeShared
-no Metal ou VK_EXT_external_memory_host no Vulkan) para expor o ponteiro virtual do mmap
-diretamente à GPU sem cópia de inicialização67. Para a entrada de tokens e leitura de decisões,
-alocamos o InputTokenBuffer com BufferUsages::STORAGE | BufferUsages::MAP_WRITE e o
-DecisionOutputBuffer (64–256 bytes) com BufferUsages::STORAGE |
-BufferUsages::MAP_READ19. A CPU escreve os IDs dos tokens e metadados diretamente no
-ponteiro mapeado do InputTokenBuffer, submete o CommandEncoder com zero chamadas
-copy_buffer_to_buffer e, após a conclusão da fila (device.poll(Maintain::Wait)), lê o
-DecisionPacket diretamente do ponteiro físico partilhado da GPU19. (Nota de segurança: em
-GPUs dedicadas PCIe onde device_type == DiscreteGpu, MAPPABLE_PRIMARY_BUFFERS é
-desativado nos buffers de armazenamento principais para não degradar severamente a
-performance forçando leituras da GPU através do barramento PCIe19).
+In Profile 2, we check whether the device has unified memory
+(adapter.get_info().device_type == DeviceType::IntegratedGpu or the Metal backend on
+aarch64-apple-darwin/ios) and enable wgpu::Features::MAPPABLE_PRIMARY_BUFFERS19.
+For the .sombin weights file, we mmap aligned to operating system pages and
+use wgpu-hal (such as newBufferWithBytesNoCopy with MTLResourceStorageModeShared
+on Metal or VK_EXT_external_memory_host on Vulkan) to expose the virtual pointer of the mmap
+directly to the GPU without an initialization copy67. For token input and decision readout,
+we allocate the InputTokenBuffer with BufferUsages::STORAGE | BufferUsages::MAP_WRITE and the
+DecisionOutputBuffer (64–256 bytes) with BufferUsages::STORAGE |
+BufferUsages::MAP_READ19. The CPU writes the token IDs and metadata directly to the
+mapped pointer of the InputTokenBuffer, submits the CommandEncoder with zero
+copy_buffer_to_buffer calls and, after the queue completes (device.poll(Maintain::Wait)), reads the
+DecisionPacket directly from the shared physical pointer of the GPU19. (Security note: on
+PCIe dedicated GPUs where device_type == DiscreteGpu, MAPPABLE_PRIMARY_BUFFERS is
+disabled on the main storage buffers so as not to severely degrade
+performance by forcing GPU reads through the PCIe bus19).
 
 ===== PAGE 19 =====
 Push Constants / Immediates (Features::PUSH_CONSTANTS)
-Em vez de gravar e sincronizar UniformBuffers para passar hiperparâmetros dinâmicos a cada
-dispatch (o que exige alinhamento de 256 bytes e consome slots de BindGroup), o Perfil 2 ativa
-wgpu::Features::PUSH_CONSTANTS com Limits { max_push_constant_size: 128, .. }19. [ERRATA E-35: no wgpu 30 o recurso chama-se IMMEDIATES]
-No shader WGSL, declaramos uma estrutura imediata de 32 bytes alojada diretamente nos
-registos do processador de comandos da GPU24:
+Instead of recording and synchronizing UniformBuffers to pass dynamic hyperparameters to each
+dispatch (which requires 256-byte alignment and consumes BindGroup slots), Profile 2 enables
+wgpu::Features::PUSH_CONSTANTS with Limits { max_push_constant_size: 128, .. }19. [ERRATA E-35: in wgpu 30 the feature is called IMMEDIATES]
+In the WGSL shader, we declare a 32-byte immediate structure hosted directly in the
+command processor registers of the GPU24:
 
 
 
@@ -675,56 +675,56 @@ registos do processador de comandos da GPU24:
 
      Code snippet
      struct LayerPushConstants {
-         layer_idx: u32,          // Índice da camada atual (0..27)
-         seq_len: u32,            // Número total de tokens empacotados (N)
-         state_len: u32,          // Comprimento do prefixo compartilhado (premissa)
-         num_options: u32,        // Número de candidatos K
-         is_global_layer: u32,    // 1u se (layer_idx % 3 == 0), 0u se local sliding window
-         rope_theta: f32,         // 160000.0 para global, 10000.0 para local
-         norm_eps: f32,           // 1e-5 para ModernBERT, escalado para LFM2.5
-         weight_base_offset: u32, // Offset em palavras u32 dentro do Slab monolítico
+         layer_idx: u32,          // Current layer index (0..27)
+         seq_len: u32,            // Total number of packed tokens (N)
+         state_len: u32,          // Length of the shared prefix (premise)
+         num_options: u32,        // Number of candidates K
+         is_global_layer: u32,    // 1u if (layer_idx % 3 == 0), 0u if local sliding window
+         rope_theta: f32,         // 160000.0 for global, 10000.0 for local
+         norm_eps: f32,           // 1e-5 for ModernBERT, scaled for LFM2.5
+         weight_base_offset: u32, // Offset in u32 words inside the monolithic Slab
      };
      var<push_constant> pc: LayerPushConstants;
 
-No lado do Rust, dentro do loop de gravação das 28 camadas no ComputePass, injetamos os
-32 bytes com custo zero de memória via cpass.set_push_constants(0,
+On the Rust side, inside the recording loop of the 28 layers in the ComputePass, we inject the
+32 bytes at zero memory cost via cpass.set_push_constants(0,
 bytemuck::bytes_of(&pc_struct))19.
 Single Monolithic Slab + Bindless (Features::BUFFER_BINDING_ARRAY)
-Em Vulkan, Metal (MSL 2.2+) e DirectX 12 nativos, requisitamos max_buffer_size até 4 GiB e
-max_storage_buffer_binding_size até 2 GiB (ou usamos Features::BUFFER_BINDING_ARRAY |
-Features::STORAGE_RESOURCE_BINDING_ARRAY)6. Isso permite alocar 100% dos pesos do
-modelo num único wgpu::Buffer monolítico (ou num binding_array<storage, N> indexado
-diretamente por pc.layer_idx no shader WGSL: var<storage, read> layer_weights:
-binding_array<LayerWeights, 28>;)19. Dessa forma, vinculamos o BindGroup 0 uma única vez
-no início do ComputePass e nunca mais tocamos na tabela de descritores durante toda a
-execução das 28 camadas.
-SPIR-V / Metal Passthrough para Matrizes Cooperativas
-(VK_KHR_cooperative_matrix e simdgroup_matrix)
-O WGSL padrão não expõe instruções nativas de multiplicação matricial por blocos de
-hardware (Tensor Cores da NVIDIA, WMMA da AMD RDNA3 e simdgroup_matrix da Apple) sem
-extensões específicas de backend6. No Perfil 2, o wgpu fornece
-wgpu::Features::SPIRV_SHADER_PASSTHROUGH e a estrutura
+On native Vulkan, Metal (MSL 2.2+) and DirectX 12, we request max_buffer_size up to 4 GiB and
+max_storage_buffer_binding_size up to 2 GiB (or we use Features::BUFFER_BINDING_ARRAY |
+Features::STORAGE_RESOURCE_BINDING_ARRAY)6. This allows allocating 100% of the model
+weights in a single monolithic wgpu::Buffer (or in a binding_array<storage, N> indexed
+directly by pc.layer_idx in the WGSL shader: var<storage, read> layer_weights:
+binding_array<LayerWeights, 28>;)19. This way, we bind BindGroup 0 only once
+at the start of the ComputePass and never touch the descriptor table again during the
+execution of the 28 layers.
+SPIR-V / Metal Passthrough for Cooperative Matrices
+(VK_KHR_cooperative_matrix and simdgroup_matrix)
+Standard WGSL does not expose native hardware block matrix multiplication
+instructions (NVIDIA Tensor Cores, AMD RDNA3 WMMA and Apple simdgroup_matrix) without
+backend-specific extensions6. In Profile 2, wgpu provides
+wgpu::Features::SPIRV_SHADER_PASSTHROUGH and the structure
 
 ===== PAGE 20 =====
-wgpu::CooperativeMatrixProperties para inspecionar e injetar binários SPIR-V pré-compilados
-diretamente no driver Vulkan sem passar pela validação restritiva do naga, além de permitir
-injeção de kernels MSL nativos no Metal via wgpu-hal19. No caminho Vulkan
-(SPIRV_SHADER_PASSTHROUGH), compilamos os kernels de GEMM e FlashAttention
-(mul_mm_cm2.comp e flash_attn_cm2.comp portados do ggml-vulkan) com glslc ativando
-GL_KHR_cooperative_matrix e carregamos os bytes SPIR-V via unsafe {
-device.create_shader_module_spirv(&ShaderModuleDescriptorSpirV { ... }) }19. No caminho
-Apple Metal (simdgroup_matrix), em GPUs da família Apple7+ (M1 a M5), os kernels nativos
-utilizam simdgroup_half8x8 e simdgroup_multiply_accumulate (como em kernel_mul_mm do
-ggml-metal.metal), multiplicando submatrizes 8 × 8 em registos de hardware num único ciclo
-de instrução de simdgroup23.
-PILAR 3: Otimizações Extremas que a Comunidade
-Ignorou (Foco Exclusivo em SOM)
-Grande parte dos projetos open-source atuais tenta servir SOMs reaproveitando motores
-desenhados para LLMs autorregressivos (como vLLM, SGLang ou llama.cpp em modo
-servidor)8. Isso introduz um desperdício severo: alocadores de PagedAttention para
-KV-Caches que nunca crescem, samplers de vocabulário e sincronizações CPU↔GPU a cada
-camada. Num motor construído especificamente para a física não-autorregressiva de um
-SOM, implementamos quatro otimizações estruturais.
+wgpu::CooperativeMatrixProperties to inspect and inject precompiled SPIR-V binaries
+directly into the Vulkan driver without going through naga's restrictive validation, in addition to allowing
+injection of native MSL kernels into Metal via wgpu-hal19. On the Vulkan path
+(SPIRV_SHADER_PASSTHROUGH), we compile the GEMM and FlashAttention kernels
+(mul_mm_cm2.comp and flash_attn_cm2.comp ported from ggml-vulkan) with glslc enabling
+GL_KHR_cooperative_matrix and load the SPIR-V bytes via unsafe {
+device.create_shader_module_spirv(&ShaderModuleDescriptorSpirV { ... }) }19. On the
+Apple Metal path (simdgroup_matrix), on Apple7+ family GPUs (M1 to M5), the native kernels
+use simdgroup_half8x8 and simdgroup_multiply_accumulate (as in kernel_mul_mm of
+ggml-metal.metal), multiplying 8 × 8 submatrices in hardware registers in a single
+simdgroup instruction cycle23.
+PILLAR 3: Extreme Optimizations the Community
+Ignored (Exclusive Focus on SOM)
+Most current open-source projects try to serve SOMs by reusing engines
+designed for autoregressive LLMs (such as vLLM, SGLang or llama.cpp in server
+mode)8. This introduces severe waste: PagedAttention allocators for
+KV-Caches that never grow, vocabulary samplers and CPU↔GPU synchronizations at each
+layer. In an engine built specifically for the non-autoregressive physics of a
+SOM, we implement four structural optimizations.
 
 
 
@@ -748,27 +748,27 @@ SOM, implementamos quatro otimizações estruturais.
 
 
 
-1. Single-Command-Encoder Full-Forward Execution (Zero Overhead
-de CPU)
-Em qualquer runtime de LLM, a CPU precisa intervir a cada token gerado para atualizar
-ponteiros do KV-Cache, verificar critérios de paragem (EOS) e agendar a próxima iteração.
+1. Single-Command-Encoder Full-Forward Execution (Zero CPU
+Overhead)
+In any LLM runtime, the CPU must intervene at each generated token to update
+KV-Cache pointers, check stopping criteria (EOS) and schedule the next iteration.
 
 ===== PAGE 21 =====
-Num SOM, o número de passos é exatamente 1 e todas as dimensões (comprimento total da
-sequência N, comprimento do estado state_len e número de opções K) são fixas desde o
-microssegundo zero da requisição1.
-Além disso, na especificação WebGPU e no wgpu, não é necessário encerrar um
-ComputePass entre dispatches de compute shaders que leem e escrevem nos mesmos
-buffers de armazenamento (StorageBuffers). Os drivers Vulkan, Metal, D3D12 e
-Dawn/WebGPU inserem automaticamente barreiras de memória de pipeline entre chamadas
-cpass.dispatch_workgroups() consecutivas dentro do mesmo ComputePass sempre que um
-buffer transita de escrita para leitura.
-Portanto, o nosso motor grava todas as 28 camadas do Encoder + Cabeça
-OptionMarkerScorer + Calibração de Temperatura dentro de um único
-wgpu::CommandEncoder e um único wgpu::ComputePass [o README adota 3 submissões; ver README §3.5], usando apenas dois buffers de
-ativação em esquema Ping-Pong (act_buf_a e act_buf_b, cada um de tamanho N_max * H * 4
-bytes = 8192 × 1024 × 4 = 32 MiB, mais um buffer de espaço de trabalho QKV de 8192 × 3072 × 2
-= 48 MiB em f16)35:
+In a SOM, the number of steps is exactly 1 and all dimensions (total sequence
+length N, state length state_len and number of options K) are fixed from
+microsecond zero of the request1.
+Moreover, in the WebGPU specification and in wgpu, it is not necessary to end a
+ComputePass between compute shader dispatches that read from and write to the same
+storage buffers (StorageBuffers). The Vulkan, Metal, D3D12 and
+Dawn/WebGPU drivers automatically insert pipeline memory barriers between consecutive
+cpass.dispatch_workgroups() calls within the same ComputePass whenever a
+buffer transitions from write to read.
+Therefore, our engine records all 28 layers of the Encoder + OptionMarkerScorer
+Head + Temperature Calibration inside a single
+wgpu::CommandEncoder and a single wgpu::ComputePass [the README adopts 3 submissions; see README §3.5], using only two
+activation buffers in a Ping-Pong scheme (act_buf_a and act_buf_b, each of size N_max * H * 4
+bytes = 8192 × 1024 × 4 = 32 MiB, plus a QKV workspace buffer of 8192 × 3072 × 2
+= 48 MiB in f16)35:
 
 
 
@@ -787,16 +787,16 @@ bytes = 8192 × 1024 × 4 = 32 MiB, mais um buffer de espaço de trabalho QKV de
              timestamp_writes: None,
          });
 
-         // BindGroup 0 (Estático): Embeddings, Tabelas RoPE, Pesos da Head e Calibração
+         // BindGroup 0 (Static): Embeddings, RoPE Tables, Head Weights and Calibration
          cpass.set_bind_group(0, &self.static_bind_group, &[]);
 
-         // 1. Kernel 1: Embedding Lookup + Embed LayerNorm + Position ID Reset -> escreve em
+         // 1. Kernel 1: Embedding Lookup + Embed LayerNorm + Position ID Reset -> writes to
      act_buf_a
          cpass.set_pipeline(&self.pipe_embed_norm);
          cpass.set_bind_group(2, &self.ping_pong_bg_even, &[]);
          cpass.dispatch_workgroups(seq_len, 1, 1);
 
-         // 2. Loop de 28 Camadas do ModernBERT (Zero intervenção da CPU durante a execução!)
+         // 2. ModernBERT 28-Layer Loop (Zero CPU intervention during execution!)
 
 ===== PAGE 22 =====
           let tile_m_groups = (seq_len + 63) / 64;
@@ -804,319 +804,319 @@ bytes = 8192 × 1024 × 4 = 32 MiB, mais um buffer de espaço de trabalho QKV de
               let slab_idx = self.layer_to_slab[layer_idx];
               let dynamic_offset = self.layer_to_dynamic_offset[layer_idx];
 
-              // Aponta o BindGroup 1 para a fatia de 256B da camada atual
+              // Points BindGroup 1 to the 256B slice of the current layer
               cpass.set_bind_group(1, &self.slab_bind_groups[slab_idx], &[dynamic_offset]);
               cpass.set_bind_group(2, &self.ping_pong_bg_even, &[]);
 
-              // 2a. Kernel 2: Pre-Attn Norm (omitida na layer 0) + QKV Gemm Quantizado + RoPE In-Place
+              // 2a. Kernel 2: Pre-Attn Norm (omitted on layer 0) + Quantized QKV Gemm + RoPE In-Place
               cpass.set_pipeline(&self.pipe_qkv_rope[layer_idx]);
               cpass.dispatch_workgroups(tile_m_groups, (3 * self.hidden_size) / 64, 1);
 
-              // 2b. Kernel 3: Block-Diagonal Order-Invariant FlashAttention-2 (Híbrida Local/Global)
+              // 2b. Kernel 3: Block-Diagonal Order-Invariant FlashAttention-2 (Hybrid Local/Global)
               cpass.set_pipeline(&self.pipe_flash_attn);
               cpass.dispatch_workgroups((seq_len + 31) / 32, self.num_heads, 1);
 
-              // 2c. Kernel 4: Attn Output Wo + Residual + MLP LayerNorm -> escreve norm em act_buf_b e
-      atualiza act_buf_a
+              // 2c. Kernel 4: Attn Output Wo + Residual + MLP LayerNorm -> writes norm to act_buf_b and
+      updates act_buf_a
               cpass.set_pipeline(&self.pipe_wo_res_mlpnorm);
               cpass.dispatch_workgroups(tile_m_groups, self.hidden_size / 64, 1);
 
-              // 2d. Kernel 5: Fused GeGLU (Wi -> GELU(x)*gate -> Wo + Residual) -> atualiza act_buf_a
+              // 2d. Kernel 5: Fused GeGLU (Wi -> GELU(x)*gate -> Wo + Residual) -> updates act_buf_a
               cpass.set_pipeline(&self.pipe_fused_geglu);
               cpass.dispatch_workgroups(tile_m_groups, self.hidden_size / 64, 1);
           }
 
-          // 3. Kernel 6: Final Norm + [MASK] Gather + OptionMarkerScorer + Calibração -> 64-byte
+          // 3. Kernel 6: Final Norm + [MASK] Gather + OptionMarkerScorer + Calibration -> 64-byte
       DecisionPacket
           cpass.set_pipeline(&self.pipe_calibrate_readout);
           cpass.set_bind_group(2, &self.ping_pong_bg_even, &[]);
           cpass.dispatch_workgroups(1, 1, 1);
       }
 
-Após fechar cpass, no Perfil 1 adicionamos uma única instrução
+After closing cpass, in Profile 1 we add a single instruction
 encoder.copy_buffer_to_buffer(&self.decision_gpu_buf, 0, &self.decision_staging_buf, 0, 256)
-(omitida no Perfil 2 UMA) e chamamos self.queue.submit(std::iter::once(encoder.finish()))19.
-O overhead de validação do wgpu e de agendamento do driver reduz-se a uma única
-submissão de fila por requisição.
-2. Unpadded Sequence Packing + Block-Diagonal FlashAttention-2 em
+(omitted in Profile 2 UMA) and call self.queue.submit(std::iter::once(encoder.finish()))19.
+The wgpu validation and driver scheduling overhead is reduced to a single
+queue submission per request.
+2. Unpadded Sequence Packing + Block-Diagonal FlashAttention-2 in
 WGSL
-Num SOM, avaliar múltiplas opções ou múltiplas perguntas com padding desperdiça largura de
+In a SOM, evaluating multiple options or multiple questions with padding wastes
 
 ===== PAGE 23 =====
-banda e distorce o custo quadrático da atenção1. Ao concatenarmos todas as K opções
-candidatas (ou N perguntas) após o State sem qualquer token [PAD] ([State: 0..state_len] +
-[Opção 1: start_1..end_1] + ... + [Opção K: start_K..end_K], representado por offsets cumulativos
-cu_seqlens)31, o nosso kernel de FlashAttention-2 Bidirecional em WGSL aplica
-simultaneamente o isolamento de máscara em bloco diagonal e o reset de posições do RoPE
-on-the-fly nos registos da GPU7.
-Para cada token i da sequência empacotada (de 0 a N - 1), pré-calculamos na CPU a partir dos
-offsets cumulativos cu_seqlens (em menos de 1 microssegundo ao montar o array de tokens)
-um par vec2<u32>(option_id, effective_pos_id) no vetor token_meta: se i < state_len (o token
-pertence ao State compartilhado), definimos option_id = 0u e effective_pos_id = i; se i >=
-state_len e pertence à opção/pergunta candidata m (de 1 a K) que começa no índice
-cu_seqlens[m], definimos option_id = m e effective_pos_id = state_len + (i - cu_seqlens[m])7.
-O kernel de RoPE lê effective_pos_id diretamente deste vetor, garantindo matematicamente o
-Position ID Reset exigido por independent_options: true sem precisar de reordenar tensores7.
-No kernel flash_attn_block_diag.wgsl, um workgroup processa um bloco de consultas Q_tile de
-32 tokens para uma cabeça de atenção, iterando sobre blocos de chaves e valores K_tile, V_tile
-de 32 tokens ao longo da sequência. Para um par de índices (i, j) (onde i é a linha de Query com
-opt_i = token_meta[i].x e pos_i = token_meta[i].y, e j é a coluna de Key com opt_j =
-token_meta[j].x e pos_j = token_meta[j].y), a condição booleana de visibilidade exata nos
-registos é7:
+bandwidth and distorts the quadratic cost of attention1. When we concatenate all K
+candidate options (or N questions) after the State without any [PAD] token ([State: 0..state_len] +
+[Option 1: start_1..end_1] + ... + [Option K: start_K..end_K], represented by cumulative offsets
+cu_seqlens)31, our Bidirectional FlashAttention-2 kernel in WGSL applies
+simultaneously the block-diagonal mask isolation and the RoPE position reset
+on the fly in the GPU registers7.
+For each token i of the packed sequence (from 0 to N - 1), we precompute on the CPU from the
+cumulative offsets cu_seqlens (in less than 1 microsecond when assembling the token array)
+a vec2<u32>(option_id, effective_pos_id) pair in the token_meta vector: if i < state_len (the token
+belongs to the shared State), we define option_id = 0u and effective_pos_id = i; if i >=
+state_len and it belongs to the candidate option/question m (from 1 to K) that starts at index
+cu_seqlens[m], we define option_id = m and effective_pos_id = state_len + (i - cu_seqlens[m])7.
+The RoPE kernel reads effective_pos_id directly from this vector, mathematically guaranteeing the
+Position ID Reset required by independent_options: true without needing to reorder tensors7.
+In the flash_attn_block_diag.wgsl kernel, a workgroup processes a Q_tile query block of
+32 tokens for one attention head, iterating over K_tile, V_tile key and value blocks
+of 32 tokens along the sequence. For an index pair (i, j) (where i is the Query row with
+opt_i = token_meta[i].x and pos_i = token_meta[i].y, and j is the Key column with opt_j =
+token_meta[j].x and pos_j = token_meta[j].y), the exact visibility boolean condition in the
+registers is7:
 
 
 
 
 
       Code snippet
-      // 1. Isolamento Bloco-Diagonal:
-      // - Se opt_i == 0u (State): enxerga apenas o próprio State (opt_j == 0u)
-      // - Se opt_i > 0u (Opção/Pergunta m): enxerga o State (opt_j == 0u) E a si mesma (opt_j ==
+      // 1. Block-Diagonal Isolation:
+      // - If opt_i == 0u (State): sees only the State itself (opt_j == 0u)
+      // - If opt_i > 0u (Option/Question m): sees the State (opt_j == 0u) AND itself (opt_j ==
       opt_i)
       let diag_visible: bool = (opt_j == 0u) || (opt_i == opt_j);
 
-      // 2. Janela Deslizante Local vs. Global (ModernBERT):
-      // Nas camadas locais (is_global == 0u), a distância efetiva |pos_i - pos_j| <= 64
+      // 2. Local vs. Global Sliding Window (ModernBERT):
+      // In local layers (is_global == 0u), the effective distance |pos_i - pos_j| <= 64
       let dist: u32 = select(pos_j - pos_i, pos_i - pos_j, pos_i >= pos_j);
       let win_visible: bool = (params.is_global_layer == 1u) || (dist <= 64u);
 
       let is_valid: bool = diag_visible && win_visible;
       let score_masked: f32 = select(-3.402823e+38, raw_dot * params.scale, is_valid);
 
-Adicionalmente, aplicamos Tile Skipping (salto de blocos inteiros em tempo constante):
-antes mesmo de carregar o bloco K_tile da VRAM para a var<workgroup>, o workgroup verifica
-os metadados [j_start, j_end] do bloco de 32 colunas. Se j_start >= state_len e o intervalo de
+Additionally, we apply Tile Skipping (skipping entire blocks in constant time):
+even before loading the K_tile block from VRAM into var<workgroup>, the workgroup checks
+the metadata [j_start, j_end] of the 32-column block. If j_start >= state_len and the interval of
 
 ===== PAGE 24 =====
-opt_id do bloco de chaves não tem interseção com o intervalo de opt_id do bloco de consultas
-(`opt_k_max < opt_q_min |
-| opt_k_min > opt_q_max), **o *workgroup* executa continue; imediatamente**, saltando 100%
-das leituras de VRAM e multiplicações matriciais entre opções ou perguntas diferentes.
-Analogamente, nas 18 camadas de atenção local (is_global_layer == 0u), se o bloco K_tileestá
-inteiramente fora do raio de ±64 posições depos_i, o *workgroup* salta o bloco com continue;.
-Com isso, avaliar 50 a 255 opções num Choice` tem custo de atenção linear em K em vez de
-quadrático7.
-3. Megakernel Fusion para Encoder (GeGLU + Residual + LayerNorm)
-Numa camada do ModernBERT-large com N = 1024, H = 1024 e I = 2624, executar a FFN GeGLU
-de forma separada exige: (1) ler x e gravar mlp_norm(x) na VRAM; (2) ler mlp_norm(x) e gravar a
-matriz intermediária [1024, 5248] de Wi(x) (21,5 MB em FP32 / 10,75 MB em FP16) na VRAM; (3)
-ler [1024, 5248], aplicar GELU(x_val) * gate e gravar [1024, 2624] na VRAM; e (4) ler [1024, 2624],
-multiplicar por Wo e somar à conexão residual35. Essas leituras e escritas intermediárias na
-VRAM consomem dezenas de megabytes de tráfego por camada.
-Para eliminar esse gargalo, implementamos duas fusões de Megakernel usando
-var<workgroup> e registos de thread. A primeira fusão (04_wo_res_mlpnorm.wgsl) calcula a
-projeção de saída da atenção                                             e mantém a linha resultante de
-dimensão H = 1024 nos registos do workgroup (1 workgroup de 256 threads por token t, onde
-cada thread calcula 4 elementos de H = 1024). Sem ir à VRAM, cada thread lê os 4 elementos
-correspondentes do buffer residual act_buf_a, soma                                       , grava
-atualizado em act_buf_a, e imediatamente nos mesmos registos executa a redução de média
-e variância via subgroupAdd + var<workgroup> smem_red: array<vec2<f32>, 8>, multiplicando
-por mlp_norm.weight (e quantizando on-the-fly para int8 empacotado quando o kernel
-seguinte usa DP4a) para gravar em act_buf_b.
-A segunda fusão (05_fused_geglu_ffn.wgsl — Epilogue Fusion da Porta GeGLU) evita
-materializar o tensor [N, 5248] na VRAM. Organizamos os pesos de mlp.Wi no ficheiro .sombin
-em pares de linhas intercaladas (w_val_k, w_gate_k) para cada canal intermediário k (de 0 a I - 1,
-com I = 2624). Cada thread calcula simultaneamente o produto escalar de v = dot(x_norm,
-w_val_k) e g = dot(x_norm, w_gate_k) em registos, aplica a equação da GELU e a multiplicação
-pela porta diretamente nos registos:
+opt_id of the key block does not intersect the opt_id interval of the query block
+(`opt_k_max < opt_q_min ||
+|| opt_k_min > opt_q_max), **the *workgroup* executes continue; immediately**, skipping 100%
+of the VRAM reads and matrix multiplications between different options or questions.
+Likewise, in the 18 local attention layers (is_global_layer == 0u), if the K_tile block is
+entirely outside the ±64 radius after pos_i, the *workgroup* skips the block with continue;.
+As a result, evaluating 50 to 255 options in a Choice` has an attention cost linear in K instead of
+quadratic7.
+3. Megakernel Fusion for the Encoder (GeGLU + Residual + LayerNorm)
+In a ModernBERT-large layer with N = 1024, H = 1024 and I = 2624, executing the GeGLU FFN
+separately requires: (1) reading x and writing mlp_norm(x) to VRAM; (2) reading mlp_norm(x) and writing the
+intermediate matrix [1024, 5248] of Wi(x) (21.5 MB in FP32 / 10.75 MB in FP16) to VRAM; (3)
+reading [1024, 5248], applying GELU(x_val) * gate and writing [1024, 2624] to VRAM; and (4) reading [1024, 2624],
+multiplying by Wo and adding to the residual connection35. These intermediate reads and writes in
+VRAM consume tens of megabytes of traffic per layer.
+To eliminate this bottleneck, we implement two Megakernel fusions using
+var<workgroup> and thread registers. The first fusion (04_wo_res_mlpnorm.wgsl) computes the
+attention output projection                                             and keeps the resulting row of
+dimension H = 1024 in the workgroup registers (1 workgroup of 256 threads per token t, where
+each thread computes 4 elements of H = 1024). Without going to VRAM, each thread reads the 4
+corresponding elements of the residual buffer act_buf_a, adds                                       , writes
+the updated value to act_buf_a, and immediately in the same registers performs the mean and
+variance reduction via subgroupAdd + var<workgroup> smem_red: array<vec2<f32>, 8>, multiplying
+by mlp_norm.weight (and quantizing on the fly to packed int8 when the next kernel
+uses DP4a) to write to act_buf_b.
+The second fusion (05_fused_geglu_ffn.wgsl — GeGLU Gate Epilogue Fusion) avoids
+materializing the [N, 5248] tensor in VRAM. We organize the mlp.Wi weights in the .sombin file
+into interleaved row pairs (w_val_k, w_gate_k) for each intermediate channel k (from 0 to I - 1,
+with I = 2624). Each thread simultaneously computes the dot product of v = dot(x_norm,
+w_val_k) and g = dot(x_norm, w_gate_k) in registers, applies the GELU equation and the
+gate multiplication directly in the registers:
 
 
 
 
 
-e armazena o resultado ativado em var<workgroup> (ou num buffer compacto quantizado em
-8 bits [N, 2624]) para redução imediata contra mlp.Wo com adição residual in-place sobre
-act_buf_a, cortando o tráfego de memória da FFN em mais de dois terços.
+and stores the activated result in var<workgroup> (or in a compact 8-bit quantized
+buffer [N, 2624]) for immediate reduction against mlp.Wo with in-place residual addition over
+act_buf_a, cutting the FFN memory traffic by more than two thirds.
 4. In-Shader Calibration & 64-Byte Micro-Readback
-Em motores convencionais, a GPU transfere todo o tensor de saída do encoder ([N, H] = 1024 ×
-1024 × 4 = 4 MiB) de volta para a CPU para que o código host extraia os tokens [MASK],
+In conventional engines, the GPU transfers the entire encoder output tensor ([N, H] = 1024 ×
+1024 × 4 = 4 MiB) back to the CPU so that the host code can extract the [MASK] tokens,
 
 ===== PAGE 25 =====
-execute a cabeça de classificação e aplique o Softmax e a calibração. No browser (WebGPU),
-mapear e copiar megabytes de VRAM a cada chamada run() introduz ~15 ms de latência de
-transferência e IPC entre o processo GPU do navegador e a thread Wasm6.
-No nosso runtime, o 6.º e último Compute Shader (06_calibrate_readout.wgsl) é
-despachado com apenas dispatch_workgroups(1, 1, 1) (1 workgroup de 256 threads) no final do
-ComputePass e executa todo o pós-processamento em f32 estrito em quatro passos7:
-  1.   Coleta Seletiva ([MASK] Gather) e final_norm: O kernel lê apenas o array
-       mask_positions: array<u32, 256> contendo os índices exatos dos K tokens [MASK] (onde
-       K ≤ 255)7. Ignorando os outros ~1.000 tokens da sequência, o workgroup aplica
-       final_norm apenas sobre os K vetores de dimensão 1024 nas posições [MASK]31.
-  2.   Execução da Cabeça OptionMarkerScorer (option_marker.pt): O workgroup
-       multiplica os K vetores pelos pesos da cabeça (LayerNorm → Linear → GELU → Linear),
-       produzindo os K logits brutos                           em memória partilhada var<workgroup>
+execute the classification head and apply Softmax and calibration. In the browser (WebGPU),
+mapping and copying megabytes of VRAM on every run() call introduces ~15 ms of transfer
+and IPC latency between the browser's GPU process and the Wasm6 thread.
+In our runtime, the 6th and last Compute Shader (06_calibrate_readout.wgsl) is
+dispatched with only dispatch_workgroups(1, 1, 1) (1 workgroup of 256 threads) at the end of the
+ComputePass and runs all the post-processing in strict f32 in four steps7:
+  1.   Selective Gathering ([MASK] Gather) and final_norm: The kernel reads only the array
+       mask_positions: array<u32, 256> containing the exact indices of the K [MASK] tokens (where
+       K ≤ 255)7. Ignoring the other ~1,000 tokens of the sequence, the workgroup applies
+       final_norm only over the K vectors of dimension 1024 at the [MASK] positions31.
+  2.   Execution of the OptionMarkerScorer Head (option_marker.pt): The workgroup
+       multiplies the K vectors by the head weights (LayerNorm → Linear → GELU → Linear),
+       producing the K raw logits                              in shared memory var<workgroup>
        smem_logits: array<f32, 256>2.
-  3.   LogSumExp Estável, Entropia de Shannon e Temperatura Dinâmica
-       marker_calibration.json: A thread principal (ou primeiro subgrupo) calcula
-                                 , obtém as probabilidades brutas                                           ,
-       calcula a entropia normalizada
-                                                                                         e avalia a equação
-       exata de temperatura do Von em f327:
+  3.   Stable LogSumExp, Shannon Entropy and Dynamic Temperature
+       marker_calibration.json: The main thread (or first subgroup) computes
+                                 , obtains the raw probabilities                                            ,
+       computes the normalized entropy
+                                                                                         and evaluates the
+       exact temperature equation from Von in f327:
 
 
 
 
 
 
-  4.   Cálculo das Primitivas (Choice, Score, Noul) e Micro-Readback de 64–256 Bytes: O
-       shader aplica a temperatura calibrada                                            , encontra o índice
-       vencedor winning_idx (           ) e o segundo colocado (            ) para extrair
+  4.   Computation of the Primitives (Choice, Score, Noul) and 64–256-Byte Micro-Readback: The
+       shader applies the calibrated temperature                                            , finds the winning
+       index winning_idx (           ) and the runner-up (            ) to extract
 
-                                             1, calcula o valor esperado contínuo para Score (
+                                             1, computes the continuous expected value for Score (
 
-                                         )1 e aplica a equação de banding do Noul (
+                                         )1 and applies the Noul banding equation (
 
-                                         se               , ou                                   se
-                    )5. Por fim, a thread 0 escreve a estrutura DecisionPacket na VRAM. Quando a
-       aplicação requer a decisão agregada e até 8 probabilidades candidatas, o buffer lido de
-       volta pela CPU tem exatamente 64 bytes (1 cache line da CPU!), ou 256 bytes para até
-       56 candidatos (extensível a 1.056 bytes se retornar o vetor completo de 255
-       probabilidades f32).
-PILAR 4: Engenharia Reversa — De Onde Copiar os
+                                         if               , or                                   if
+                    )5. Finally, thread 0 writes the DecisionPacket structure to VRAM. When the
+       application requests the aggregated decision and up to 8 candidate probabilities, the buffer read
+       back by the CPU has exactly 64 bytes (1 CPU cache line!), or 256 bytes for up to
+       56 candidates (extensible to 1,056 bytes if it returns the full vector of 255
+       f32 probabilities).
+PILLAR 4: Reverse Engineering — Where to Copy the
 
 ===== PAGE 26 =====
-Melhores Kernels e Padrões (Sem Importar
-Dependências)
-Para escrever os nossos 6 shaders WGSL e o agendador Rust sem instalar nenhum pacote
-externo de ML, devemos estudar e traduzir diretamente os algoritmos contidos nos ficheiros
-específicos detalhados na Tabela 3.
+Best Kernels and Patterns (Without Importing
+Dependencies)
+To write our 6 WGSL shaders and the Rust scheduler without installing any external ML
+package, we must study and translate directly the algorithms contained in the specific
+files detailed in Table 3.
 
-  Repositório / Projeto Alvo          Diretórios e Ficheiros               Algoritmos e Padrões
-                                      Exatos para Estudo                   Técnicos a Extrair para o
-                                                                           Nosso Motor
+  Target Repository / Project         Exact Directories and Files          Technical Algorithms and
+                                      for Study                            Patterns to Extract for
+                                                                           Our Engine
 
 
-  ggml-org/llama.cpp                  •                                    Decomposição exata de
-  (ggml-webgpu)                       ggml/src/ggml-webgpu/wg              register tiling em WGSL;
+  ggml-org/llama.cpp                  •                                    Exact decomposition of
+  (ggml-webgpu)                       ggml/src/ggml-webgpu/wg              register tiling in WGSL;
                                       sl-shaders/mul_mat.wgsl              helper
                                                                            compute_2d_workgroups()
-                                      • mul_mat_reg_tile.wgsl e            para dividir dispatches
-                                      mul_mat_subgroup_matrix.             grandes em coordenadas
-                                      wgsl                                 2D (X, Y) respeitando o
-                                                                           limite de 65.535
-                                      • mul_mat.tmpl.wgsl e                workgroups da WebGPU
-                                      flash_attn.wgsl                      com checagem batch_idx
+                                      • mul_mat_reg_tile.wgsl and          to split large dispatches
+                                      mul_mat_subgroup_matrix.             into 2D coordinates
+                                      wgsl                                 (X, Y) respecting the
+                                                                           WebGPU limit of 65,535
+                                      • mul_mat.tmpl.wgsl and              workgroups with batch_idx
+                                      flash_attn.wgsl                      checking
                                                                            (PR #19965)75;
-                                      • rms_norm.wgsl,                     FlashAttention simplificada
-                                      rms_norm_mul.wgsl,                   em WGSL (PR #26134)76;
-                                      row_norm.wgsl                        portas GLU com modo
-                                                                           INPLACE (glu.wgsl)77; e
-                                      • rope.tmpl.wgsl, glu.wgsl,          convoluções curtas
-                                      ssm_conv.wgsl,                       depthwise (ssm_conv.wgsl /
+                                      • rms_norm.wgsl,                     simplified FlashAttention
+                                      rms_norm_mul.wgsl,                   in WGSL (PR #26134)76;
+                                      row_norm.wgsl                        GLU gates with INPLACE
+                                                                           mode (glu.wgsl)77; and
+                                      • rope.tmpl.wgsl, glu.wgsl,          short depthwise
+                                      ssm_conv.wgsl,                       convolutions (ssm_conv.wgsl /
                                       conv2d_dw.wgsl                       conv2d_dw.wgsl, PR
-                                                                           #25847) para o bloco
-                                                                           LFM2ShortConv do
+                                                                           #25847) for the
+                                                                           LFM2ShortConv block of
                                                                            d1-omni-600M76.
 
-  ggml-org/llama.cpp                  •                                    Aritmética bit-a-bit exata
-  (ggml-vulkan)                       ggml/src/ggml-vulkan/vulka           de desempacotamento de
-                                      n-shaders/mul_mat_vec_q4             super-blocos block_q4_K
-                                      _k.comp                              (256 pesos, escalas de 6
-                                                                           bits empacotadas em 12
-                                      • mul_mat_vec_q8_0.comp,             bytes scales[12], d e dmin
-                                      mul_mat_vec_base.glsl,               em f16) e blocos
-                                      mul_mm.comp                          block_q8_0 (32 pesos int8 +
+  ggml-org/llama.cpp                  •                                    Exact bit-by-bit arithmetic
+  (ggml-vulkan)                       ggml/src/ggml-vulkan/vulka           for unpacking
+                                      n-shaders/mul_mat_vec_q4             block_q4_K super-blocks
+                                      _k.comp                              (256 weights, 6-bit scales
+                                                                           packed into 12 bytes
+                                      • mul_mat_vec_q8_0.comp,             scales[12], d and dmin in
+                                      mul_mat_vec_base.glsl,               f16) and block_q8_0 blocks
+                                      mul_mm.comp                          (32 int8 weights +
 
 ===== PAGE 27 =====
-                                                                            d em f16)22; online softmax
-                                      • flash_attn.comp,                    com block mask skipping e
-                                      flash_attn_mask_opt.comp,             coopmat222; redução
-                                      flash_attn_cm2.comp                   simultânea de soma e soma
-                                                                            de quadrados (vec2(sum_x,
-                                      • norm.comp,                          sum_x2)) em norm.comp
+                                                                            d in f16)22; online softmax
+                                      • flash_attn.comp,                    with block mask skipping and
+                                      flash_attn_mask_opt.comp,             coopmat222; simultaneous
+                                      flash_attn_cm2.comp                   reduction of sum and sum
+                                                                            of squares (vec2(sum_x,
+                                      • norm.comp,                          sum_x2)) in norm.comp
                                       rms_norm.comp,                        (var = sum_x2 / KX - mean *
-                                      rope_neox.comp,                       mean)84; e rotação RoPE
-                                      rope_funcs.glsl                       NeoX85.
+                                      rope_neox.comp,                       mean)84; and NeoX RoPE
+                                      rope_funcs.glsl                       rotation85.
 
 
-ggml-org/llama.cpp                    •                                     Reduções otimizadas de
-(ggml-metal)                          ggml/src/ggml-metal/ggml-             simd_sum / simd_max,
-                                      metal.metal                           matrizes cooperativas
-                                                                            simdgroup_half8x8 para
-                                      • Kernels: kernel_mul_mm,             passthrough Metal no Perfil
-                                      kernel_mul_mv_q4_K_f32,               2, e a correção crítica de
-                                      kernel_mul_mv_q8_0_f32,               cast if
+ggml-org/llama.cpp                    •                                     Optimized simd_sum /
+(ggml-metal)                          ggml/src/ggml-metal/ggml-             simd_max reductions,
+                                      metal.metal                           cooperative simdgroup_half8x8
+                                                                            matrices for Metal
+                                      • Kernels: kernel_mul_mm,             passthrough in Profile 2, and
+                                      kernel_mul_mv_q4_K_f32,               the critical cast fix
+                                      kernel_mul_mv_q8_0_f32,               if
                                       kernel_flash_attn_ext,                (simd_max(float(sm[tiisg]))
-                                      kernel_flash_attn_ext_vec             <= -65504.0f) na linha 6078
-                                                                            para evitar o bug de -INF
-                                                                            em half nas GPUs AMD
+                                      kernel_flash_attn_ext_vec             <= -65504.0f) at line 6078
+                                                                            to avoid the -INF bug in
+                                                                            half on AMD GPUs
                                                                             RDNA23.
 
-wfzyx/von e                           •                                     Os 4 passos do
+wfzyx/von and                         •                                     The 4 steps of
 NandhaKishorM/laya                    src/von/models/option_mar             Option-Marker, split_digits
-                                      ker.py                                (separação de dígitos
-                                                                            numéricos), _neutralise
-                                      •                                     (proteção contra spoofing
-                                      src/von/backends/option_m             de [MASK]/[SEP] via
-                                      arker_backend.py                      zero-width joiners),
-                                                                            máscara
-                                      • src/von/server.py,                  independent_options
-                                      src/von/api.py,                       (excluindo o [SEP] final da
-                                      src/von/types.py                      última opção), reset de
-                                                                            position_ids após o prefixo,
-                                      • laya_mlx/model.py e                 truncamento pelo meio
-                                      laya_mlx/common.py (no                (60% head / 40% tail) para
-                                      Laya)                                 estados >8.192 tokens e
-                                                                            matemática de
+                                      ker.py                                (separation of numeric
+                                                                            digits), _neutralise
+                                      •                                     (protection against
+                                      src/von/backends/option_m             spoofing of [MASK]/[SEP]
+                                      arker_backend.py                      via zero-width joiners),
+                                                                            independent_options
+                                      • src/von/server.py,                  mask (excluding the
+                                      src/von/api.py,                       final [SEP] of the last
+                                      src/von/types.py                      option), reset of
+                                                                            position_ids after the prefix,
+                                      • laya_mlx/model.py and               middle truncation
+                                      laya_mlx/common.py (in                (60% head / 40% tail) for
+                                      Laya)                                 states >8,192 tokens and
+                                                                            the math of
                                                                             marker_calibration.json2.
 
-FL33TW00D/ratchet e                   •                                     Layout binário alinhado
+FL33TW00D/ratchet and                 •                                     Aligned binary layout
 
 ===== PAGE 28 =====
-  microsoft/onnxruntime               crates/ratchet-core/src/qua          para WebGPU de Q8_0
-                                      nt.rs e                              (Q8_0F/Q8_0H) e Q4_0 em
-                                      crates/ratchet-core/src/gpu          Rust puro e deteção de
-                                      /                                    memória in-place no
-                                                                           Ratchet58; e kernels WGSL
+  microsoft/onnxruntime               crates/ratchet-core/src/qua          for WebGPU of Q8_0
+                                      nt.rs and                            (Q8_0F/Q8_0H) and Q4_0 in
+                                      crates/ratchet-core/src/gpu          pure Rust and in-place
+                                      /                                    memory detection in
+                                                                           Ratchet58; and WGSL kernels
                                       •                                    BlockwiseMatMulNBits32,
-                                      onnxruntime/core/providers           DP4AMatMulQuantize e
+                                      onnxruntime/core/providers           DP4AMatMulQuantize and
                                       /webgpu/ (C++ WebGPU                 DP4A SmallM tiling (PR
-                                      EP)                                  #27910) no ONNX Runtime
-                                                                           combinando dot4I8Packed,
+                                      EP)                                  #27910) in ONNX Runtime
+                                                                           combining dot4I8Packed,
                                       •                                    pack4x8snorm/pack4xI8Cla
                                       js/web/lib/wasm/jsep/webg            mp,
                                       pu/ops/matmulnbits.ts                subgroupAdd/subgroupMa
-                                                                           x (com redução in-lane
-                                      •                                    escalar f32 do issue
-                                      dp4a_quantize.wgsl.templat           #34078) e
+                                                                           x (with in-lane scalar f32
+                                      •                                    reduction from issue
+                                      dp4a_quantize.wgsl.templat           #34078) and
                                       e                                    workgroupUniformLoad6.
-                                                                           (Nota: webgpu-matrix é
-                                                                           apenas uma biblioteca
-                                                                           utilitária de matrizes de
-                                                                           câmara 3D4x4, não
-                                                                           possuindo kernels de
-                                                                           quantização ML).
+                                                                           (Note: webgpu-matrix is
+                                                                           only a utility library
+                                                                           of 3D 4x4 camera
+                                                                           matrices; it does not
+                                                                           have any ML quantization
+                                                                           kernels).
 
-  gfx-rs/wgpu e                       •                                    Uso de Dynamic Offsets,
-  google/dawn                         wgpu/examples/features/sr            conversão segura de
-                                      c/uniform_values/                    structs Rust com
-                                                                           bytemuck::Pod para
+  gfx-rs/wgpu and                     •                                    Use of Dynamic Offsets,
+  google/dawn                         wgpu/examples/features/sr            safe conversion of
+                                      c/uniform_values/                    Rust structs with
+                                                                           bytemuck::Pod for
                                       •                                    set_push_constants,
-                                      wgpu::PipelineCompilation            especialização de
-                                      Options e issue #8556                constantes de compilação
-                                      (Immediates)                         override via
+                                      wgpu::PipelineCompilation            specialization of
+                                      Options and issue #8556              override compilation
+                                      (Immediates)                         constants via
                                                                            PipelineCompilationOptions
-                                      •                                    ::constants71 e sintaxe
-                                      dawn/test/tint/builtins/gen/li       canónica de dot4I8Packed
-                                      teral/dot4I8Packed/                  e
+                                      •                                    ::constants71 and canonical
+                                      dawn/test/tint/builtins/gen/li       dot4I8Packed syntax
+                                      teral/dot4I8Packed/                  and
                                                                            workgroupUniformLoad(&s
-                                      •                                    hared_var) no compilador
+                                      •                                    hared_var) in the compiler
                                       dawn/test/tint/builtins/gen/v        tint20.
                                       ar/workgroupUniformLoad/
-PILAR 5: Especificação do Formato Binário Próprio e
+PILLAR 5: Specification of the Proprietary Binary Format and
 
 ===== PAGE 29 =====
-Blueprint de Código
-Para codificar o motor imediatamente sem depender de safetensors, protobuf (que falha
-acima de 2 GB por usar offsets int32 com sinal6) ou parsers JSON em runtime, especificamos o
-formato binário zero-parse .sombin, o layout exato de BindGroups em wgpu e os 6 Compute
-Shaders WGSL completos.
-1. Formato de Arquivo .sombin (Zero-Parse, Alinhado a 256 Bytes)
-O ficheiro .sombin é construído offline por um script conversor que lê model.safetensors,
-option_marker.pt e marker_calibration.json do Von ou Laya, funde as matrizes e quantiza os
-pesos para Q8_0 ou Q4_K2. Todo o ficheiro respeita um alinhamento estrito de página de
-256 bytes (wgpu::COPY_BUFFER_ALIGNMENT e min_storage_buffer_offset_alignment),
-permitindo mmap direto no nativo ou queue.write_buffer direto em fatias no browser6:
+Code Blueprint
+To code the engine immediately without depending on safetensors, protobuf (which fails
+above 2 GB for using signed int32 offsets6) or JSON parsers at runtime, we specify the
+zero-parse .sombin binary format, the exact BindGroup layout in wgpu and the 6 complete
+WGSL Compute Shaders.
+1. .sombin File Format (Zero-Parse, 256-Byte Aligned)
+The .sombin file is built offline by a converter script that reads model.safetensors,
+option_marker.pt and marker_calibration.json from Von or Laya, merges the matrices and quantizes the
+weights to Q8_0 or Q4_K2. The whole file respects a strict page alignment of
+256 bytes (wgpu::COPY_BUFFER_ALIGNMENT and min_storage_buffer_offset_alignment),
+allowing direct mmap on native or direct queue.write_buffer in slices in the browser6:
 
 
 
@@ -1125,8 +1125,8 @@ permitindo mmap direto no nativo ou queue.write_buffer direto em fatias no brows
       Rust
       use bytemuck::{Pod, Zeroable};
 
-      /// Cabeçalho Zero-Parse de 256 bytes exatos no offset 0x0000 do ficheiro .sombin
-      /// [ERRATA E-30: este struct ocupa 264 bytes em repr(C) — 512 com align(256) — e não aceita Pod]
+      /// Exact 256-byte zero-parse header at offset 0x0000 of the .sombin file
+      /// [ERRATA E-30: this struct occupies 264 bytes in repr(C) — 512 with align(256) — and does not accept Pod]
       #[repr(C, align(256))]
       #[derive(Clone, Copy, Debug, Pod, Zeroable)]
       pub struct SomBinHeader {
@@ -1143,16 +1143,16 @@ permitindo mmap direto no nativo ou queue.write_buffer direto em fatias no brows
           pub head_dim: u32,                  // 64
           pub vocab_size: u32,                // 50368 (ModernBERT) ou 65536 (d1-omni)
           pub max_seq_len: u32,               // 8192 (ModernBERT) ou 16384 (d1-omni)
-          pub local_attn_window: u32,         // 128 (±64 posições inclusivas = 129)
-          pub global_attn_every_n: u32,       // 3 (camadas 0, 3, 6... são globais)
+          pub local_attn_window: u32,         // 128 (±64 inclusive positions = 129)
+          pub global_attn_every_n: u32,       // 3 (layers 0, 3, 6... are global)
           pub global_rope_theta: f32,         // 160000.0
           pub local_rope_theta: f32,          // 10000.0 [ERRATA E-01: 160000.0 em Ettin e mmBERT]
           pub norm_eps: f32,                  // 1e-5
 
-          // Parâmetros embutidos do marker_calibration.json (Von 1.3)
+          // Embedded parameters from marker_calibration.json (Von 1.3)
 
 ===== PAGE 30 =====
-          pub independent_options: u32,       // 1 = true (isola opções + reseta position_ids)
+          pub independent_options: u32,       // 1 = true (isolates options + resets position_ids)
           pub calib_bias: f32,                // 2.0151
           pub calib_w_entropy: f32,           // -3.2369
           pub calib_w_log_tokens: f32,        // 11.4916
@@ -1161,34 +1161,34 @@ permitindo mmap direto no nativo ou queue.write_buffer direto em fatias no brows
           pub calib_t_max: f32,               // 12.0
           pub noul_band_mode: u32,            // 1 = band (0.8 + 0.1*(p-0.5)), 0 = raw posterior
 
-          // Geometria dos Slabs (Todos os offsets e tamanhos são múltiplos exatos de 256 bytes!)
-          pub static_slab_offset: u64,        // Offset da Secção 1 (Embeddings + FinalNorm +
+          // Slab geometry (all offsets and sizes are exact multiples of 256 bytes!)
+          pub static_slab_offset: u64,        // Offset of Section 1 (Embeddings + FinalNorm +
       OptionMarkerHead)
-          pub static_slab_size: u64,          // Tamanho total em bytes do Slab Estático
-          pub layer_stride_bytes: u64,        // Bytes exatos de 1 camada Transformer (alinhado a 256B)
+          pub static_slab_size: u64,          // Total size in bytes of the Static Slab
+          pub layer_stride_bytes: u64,        // Exact bytes of 1 Transformer layer (aligned to 256B)
           pub num_weight_slabs: u32,          // 1 (Nativo), 2 (Q4_K Browser), ou 3 (Q8_0 Browser)
-          pub layers_per_slab: [u32; 4],      // Ex: [14, 14, 0, 0] para 28 camadas em 2 Slabs
-          pub slab_file_offsets: [u64; 4],    // Offset no ficheiro .sombin onde começa cada Slab de
-      camadas
+          pub layers_per_slab: [u32; 4],      // E.g.: [14, 14, 0, 0] for 28 layers in 2 Slabs
+          pub slab_file_offsets: [u64; 4],    // Offset in the .sombin file where each Slab of
+      layers
           pub slab_byte_sizes: [u64; 4],      // Tamanho em bytes de cada Slab (sempre <= 128 MiB no
       Perfil 1)
-          pub reserved: [u8; 44],             // Padding até fechar exatamente 256 bytes
+          pub reserved: [u8; 44],             // Padding up to exactly 256 bytes
       }
 
-Dentro de cada Slab de camadas, cada camada ocupa exatamente layer_stride_bytes (múltiplo
-de 256 bytes), com os sub-tensores dispostos em offsets constantes de compilação (override
-no WGSL) alinhados a 256 bytes: [Offset 0] attn_norm.weight (H * 4 bytes em f32, preenchido
-com 1.0f na Camada 0); [Offset A] attn.Wqkv.weight ([3*H, H] quantizado); [Offset B]
-attn.Wo.weight ([H, H] quantizado); [Offset C] mlp_norm.weight (H * 4 bytes em f32); [Offset D]
-mlp.Wi.weight ([2*I, H] com linhas (val, gate) intercaladas e quantizadas); e [Offset E]
-mlp.Wo.weight ([H, I] quantizado)35.
-2. Assinatura dos BindGroups e Pipelines no wgpu
-O motor cria exatamente 3 BindGroupLayouts, respeitando o limite estrito de até 8
-StorageBuffers por estágio de shader do Perfil 1 (WebGPU Browser):
-  Grupo                Nome e               Binding              Tipo                  has_dynam            Conteúdo
-                       Propósito                                 (wgpu::Bin            ic_offset            Físico e
-                                                                 dingType)                                  Alinhamen
-                                                                                                            to
+Inside each layer Slab, each layer occupies exactly layer_stride_bytes (a multiple
+of 256 bytes), with the sub-tensors arranged at compile-time constant offsets (override
+in WGSL) aligned to 256 bytes: [Offset 0] attn_norm.weight (H * 4 bytes in f32, filled
+with 1.0f in Layer 0); [Offset A] attn.Wqkv.weight ([3*H, H] quantized); [Offset B]
+attn.Wo.weight ([H, H] quantized); [Offset C] mlp_norm.weight (H * 4 bytes in f32); [Offset D]
+mlp.Wi.weight ([2*I, H] with interleaved and quantized (val, gate) rows); and [Offset E]
+mlp.Wo.weight ([H, I] quantized)35.
+2. BindGroup and Pipeline Signatures in wgpu
+The engine creates exactly 3 BindGroupLayouts, respecting the strict limit of up to 8
+StorageBuffers per shader stage in Profile 1 (WebGPU Browser):
+  Group                Name and             Binding              Type                  has_dynam            Physical
+                       Purpose                                   (wgpu::Bin            ic_offset            Content and
+                                                                 dingType)                                  Alignmen
+                                                                                                            t
 
 
   @group(0)            Static               @binding(0           Uniform (64           false                GlobalUnifo
@@ -1197,28 +1197,28 @@ StorageBuffers por estágio de shader do Perfil 1 (WebGPU Browser):
 
 ===== PAGE 31 =====
                    Context                                                                      state_len,
-                   (Vinculado 1                                                                 num_option
-                   única vez                                                                    s,
-                   no início do                                                                 noul_band_
-                   ComputePa                                                                    mode e
-                   ss)                                                                          coeficiente
-                                                                                                s de
+                   (Bound 1 single                                                              num_option
+                   time at the                                                                  s,
+                   beginning of the                                                             noul_band_
+                   ComputePa                                                                    mode and
+                   ss)                                                                          coefficient
+                                                                                                s of
                                                                                                 marker_cali
                                                                                                 bration.json
                                                                                                 .
 
 
                                       @binding(1)         Storage {          false              Slab 0
-                                                          read_only:                            Estático:
+                                                          read_only:                            Static:
                                                           true }                                tok_embed
                                                                                                 dings ([V, H]
-                                                                                                em
+                                                                                                in
                                                                                                 Q8_0/FP16),
                                                                                                 embed_nor
                                                                                                 m.weight,
                                                                                                 final_norm.
-                                                                                                weight e
-                                                                                                pesos de
+                                                                                                weight and
+                                                                                                weights of
                                                                                                 option_mar
                                                                                                 ker.pt
                                                                                                 (head_norm
@@ -1227,9 +1227,9 @@ StorageBuffers por estágio de shader do Perfil 1 (WebGPU Browser):
                                                                                                 head_w2,
                                                                                                 head_b2).
 
-                                      @binding(2)         Storage {          false              Buffer de
-                                                          read_only:                            Entrada da
-                                                          true }                                Requisição
+                                      @binding(2)         Storage {          false              Buffer for
+                                                          read_only:                            the Request
+                                                          true }                                Input
                                                                                                 :
                                                                                                 input_token
                                                                                                 s:
@@ -1243,105 +1243,105 @@ StorageBuffers por estágio de shader do Perfil 1 (WebGPU Browser):
                                                                                                 u32>>
                                                                                                 (opt_id,
                                                                                                 effective_p
-                                                                                                os_id) e
+                                                                                                os_id) and
                                                                                                 mask_indic
                                                                                                 es:
                                                                                                 array<u32,
                                                                                                 256>
-                                                                                                (posições
-                                                                                                dos
+                                                                                                (positions
+                                                                                                of the
                                                                                                 [MASK]).
 
 
-@group(1)          Layer              @binding(0         Storage {           true               Janela de
-                   Weight             )                  read_only:                             tamanho
+@group(1)          Layer              @binding(0         Storage {           true               Window of
+                   Weight             )                  read_only:                             size
                    Window                                true }                                 layer_stride
-                   (Atualizado                                                                  _bytes
-                   a cada                                                                       sobre o
-                   camada via                                                                   Slab de
-                   dynamic_of                                                                   pesos atual
+                   (Updated                                                                     _bytes
+                   at each                                                                      over the
+                   layer via                                                                    Slab of
+                   dynamic_of                                                                   current weights
                    fset)                                                                        (slab_buffer
                                                                                                 s[s]).
-                                                                                                Contém
+                                                                                                Contains
                                                                                                 attn_norm,
                                                                                                 Wqkv, Wo,
                                                                                                 mlp_norm,
-                                                                                                Wi e Wo da
-                                                                                                camada l.
+                                                                                                Wi and Wo of
+                                                                                                layer l.
 
-                                      @binding(1)        Uniform             true               (Usado no
-                                                         (256 bytes                             Perfil 1
-                                                         stride)                                quando
+                                      @binding(1)        Uniform             true               (Used in
+                                                         (256 bytes                             Profile 1
+                                                         stride)                                when
                                                                                                 PUSH_CON
-                                                                                                STANTS não
-                                                                                                existe):
+                                                                                                STANTS does not
+                                                                                                exist):
                                                                                                 LayerMetaU
-                                                                                                niform com
+                                                                                                niform with
                                                                                                 layer_idx,
                                                                                                 is_global_la
-                                                                                                yer e
+                                                                                                yer and
                                                                                                 rope_theta
                                                                                                 (28
 
 ===== PAGE 33 =====
-                                                                                                    entradas
-                                                                                                    alinhadas a
+                                                                                                    entries
+                                                                                                    aligned to
                                                                                                     256 bytes).
 
 
 @group(2)           Activation          @binding(0          Storage {           false               act_buf_a:
                     Ping-Pong           )                   read_only:                              array<f32>
                     & Readout                               false }                                 ([N, H] —
-                    Arena                                                                           Tensor
+                    Arena                                                                           main
                                                                                                     residual
-                                                                                                    principal do
+                                                                                                    Tensor of the
                                                                                                     Transforme
                                                                                                     r).
 
                                         @binding(1)         Storage {           false               act_buf_b:
                                                             read_only:                              array<f32>
                                                             false }                                 ([N, H] —
-                                                                                                    Tensor
-                                                                                                    normalizad
-                                                                                                    o / saída da
-                                                                                                    atenção).
+                                                                                                    normalized
+                                                                                                    Tensor /
+                                                                                                    attention
+                                                                                                    output).
 
 
                                         @binding(2)         Storage {           false               qkv_worksp
                                                             read_only:                              ace:
                                                             false }                                 array<f32>
                                                                                                     ([N, 3*H]
-                                                                                                    para Q, K e
+                                                                                                    for Q, K and
                                                                                                     V
-                                                                                                    rotacionado
-                                                                                                    s).
+                                                                                                    rotated
+                                                                                                    rotated
 
 
                                         @binding(3)         Storage {           false               decision_ou
                                                             read_only:                              t:
                                                             false }                                 DecisionPa
                                                                                                     cket (Buffer
-                                                                                                    de 64 a 256
-                                                                                                    bytes para
+                                                                                                    of 64 to 256
+                                                                                                    bytes for
+                                                                                                    immediate
                                                                                                     Micro-Read
                                                                                                     back
-                                                                                                    imediato
-                                                                                                    pela CPU).
+                                                                                                    by the CPU).
 
 ===== PAGE 34 =====
-3. Lista e Blueprint dos 6 Compute Shaders WGSL Necessários
-A Tabela 4 resume a assinatura exata (bindings, @workgroup_size, entradas e saídas) dos
-únicos 6 ficheiros .wgsl necessários para executar um SOM completo do início ao fim, seguida
-do blueprint de código WGSL dos kernels.
-  Ficheiro              @workgroup_            Grid de                Bindings Lidos         Bindings
-  Shader .wgsl          size                   Dispatch (X, Y,        (Entradas)             Escritos
-                                               Z)                                            (Saídas)
+3. List and Blueprint of the 6 Required WGSL Compute Shaders
+Table 4 summarizes the exact signature (bindings, @workgroup_size, inputs and outputs) of the
+only 6 .wgsl files needed to run a complete SOM from start to end, followed
+by the WGSL code blueprint of the kernels.
+  Shader                @workgroup_            Dispatch               Bindings Read          Bindings
+  File .wgsl            size                   Grid (X, Y,            (Inputs)               Written
+                                               Z)                                            (Outputs)
 
 
   01_embed_no           (256, 1, 1)            (seq_len, 1, 1)        G0:B0                  G2:B0
   rm_pack.wgsl                                                        (globals),             (act_buf_a [N,
-                                                                      G0:B1                  H] inicializado
-                                                                      (tok_embeddin          e normalizado)
+                                                                      G0:B1                  H] initialized
+                                                                      (tok_embeddin          and normalized)
                                                                       gs,
                                                                       embed_norm),
                                                                       G0:B2
@@ -1350,38 +1350,38 @@ do blueprint de código WGSL dos kernels.
 
   02_qkv_rope_          (16, 16, 1)            ((N+63)/64,            G0:B0, G0:B2           G2:B2
   quant.wgsl                                   3*H/64, 1)             (token_meta),          (qkv_workspac
-                                                                      G1:B0                  e [N, 3*H] com
-                                                                      (attn_norm,            Q e K
-                                                                      Wqkv), G1:B1           rotacionados
-                                                                      (layer_meta),          por RoPE c/
-                                                                      G2:B0                  reset de
-                                                                      (act_buf_a)            posição)
+                                                                      G1:B0                  e [N, 3*H] with
+                                                                      (attn_norm,            Q and K
+                                                                      Wqkv), G1:B1           rotated
+                                                                      (layer_meta),          by RoPE w/
+                                                                      G2:B0                  position
+                                                                      (act_buf_a)            reset)
 
 
   03_flash_attn         (32, 4, 1)             ((N+31)/32,            G0:B0, G0:B2           G2:B1
   _block_diag.w                                num_heads, 1)          (token_meta),          (act_buf_b [N,
-  gsl                                                                 G1:B1                  H] saída da
-                                                                      (is_global_layer       atenção
-                                                                      ), G2:B2               bloco-diagonal
+  gsl                                                                 G1:B1                  H] output of
+                                                                      (is_global_layer       block-diagonal
+                                                                      ), G2:B2               attention
                                                                       (qkv_workspac          )
                                                                       e)
 
   04_wo_res_ml          (256, 1, 1)            (seq_len, 1, 1)        G0:B0, G1:B0           G2:B0
   pnorm.wgsl                                                          (attn.Wo,              (act_buf_a
-                                                                      mlp_norm),             atualizado c/
-                                                                      G2:B0                  residual h) e
+                                                                      mlp_norm),             updated w/
+                                                                      G2:B0                  residual h) and
                                                                       (act_buf_a),           G2:B1
 
 ===== PAGE 35 =====
                                                                        G2:B1                   (act_buf_b
-                                                                       (act_buf_b)             com
+                                                                       (act_buf_b)             with
                                                                                                mlp_norm(h))
 
 
   05_fused_geg           (256, 1, 1)            (seq_len, 1, 1)        G0:B0, G1:B0            G2:B0
   lu_ffn.wgsl                                                          (mlp.Wi                 (act_buf_a
-                                                                       intercalado,            atualizado
-                                                                       mlp.Wo), G2:B1          in-place com h
+                                                                       interleaved,            updated
+                                                                       mlp.Wo), G2:B1          in-place with h
                                                                        (act_buf_b),            +
                                                                        G2:B0                   Wo(GeGLU(Wi
                                                                        (act_buf_a)             (act_buf_b))))
@@ -1389,17 +1389,17 @@ do blueprint de código WGSL dos kernels.
   06_calibrate_r         (256, 1, 1)            (1, 1, 1)              G0:B0                   G2:B3
   eadout.wgsl                                                          (calib_*), G0:B1        (decision_out:
                                                                        (final_norm,            DecisionPacket
-                                                                       option_marker)          de 64 bytes
-                                                                       , G0:B2                 para leitura da
+                                                                       option_marker)          of 64 bytes
+                                                                       , G0:B2                 for reading by the
                                                                        (mask_indices),         CPU)
                                                                        G2:B0
                                                                        (act_buf_a)
 
 
 
-Blueprint WGSL — Shader 1 (01_embed_norm_pack.wgsl)
-Realiza o gather de embeddings quantizados/FP16 e aplica embed_norm usando redução
-subgroupAdd em f32 estrito e workgroupUniformLoad35:
+WGSL Blueprint — Shader 1 (01_embed_norm_pack.wgsl)
+Performs the gather of quantized/FP16 embeddings and applies embed_norm using a
+subgroupAdd reduction in strict f32 and workgroupUniformLoad35:
 
 
 
@@ -1445,7 +1445,7 @@ fn main(
     let p1 = unpack2x16float(static_weights[base_idx + 1u]);
     let local_vals = vec4<f32>(p0.x, p0.y, p1.x, p1.y);
 
-    // Redução in-lane seguida de subgroupAdd escalar f32 (evita bug vetorial f16 em
+    // In-lane reduction followed by scalar f32 subgroupAdd (avoids the f16 vector bug on
 RDNA1)
     let thread_sum = local_vals.x + local_vals.y + local_vals.z + local_vals.w;
     let thread_sq  = dot(local_vals, local_vals);
@@ -1483,10 +1483,10 @@ RDNA1)
           act_buf_a[out_base + 3u] = out_vals.w;
       }
 
-Blueprint WGSL — Shader 2 (02_qkv_rope_quant.wgsl)
-Executa attn_norm (omitida quando layer_meta.layer_idx == 0u35), quantiza o tile de ativação
-para int8 empacotado, multiplica por Wqkv com dot4I8Packed20 e aplica o RoPE com base
-dupla (160.000 global / 10.000 local) usando o effective_pos_id reiniciado após o State7:
+WGSL Blueprint — Shader 2 (02_qkv_rope_quant.wgsl)
+Runs attn_norm (omitted when layer_meta.layer_idx == 0u35), quantizes the activation tile
+to packed int8, multiplies by Wqkv with dot4I8Packed20 and applies RoPE with a dual
+base (160,000 global / 10,000 local) using the effective_pos_id reset after the State7:
 
 
 
@@ -1536,14 +1536,14 @@ dupla (160.000 global / 10.000 local) usando o effective_pos_id reiniciado após
       @compute @workgroup_size(16, 16, 1)
       fn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(local_invocation_id) lid:
       vec3<u32>) {
-          // Tile GEMM (64 tokens x 64 canais QKV) usando dot_block_q8_0 + apply_rope_pair no
-      epílogo
-          // Lê effective_pos = req_inputs[globals.seq_len + token_row * 2u + 1u]
+          // GEMM tile (64 tokens x 64 QKV channels) using dot_block_q8_0 + apply_rope_pair in the
+      epilogue
+          // Reads effective_pos = req_inputs[globals.seq_len + token_row * 2u + 1u]
       }
 
-Blueprint WGSL — Shader 3 (03_flash_attn_block_diag.wgsl)
-Implementa a FlashAttention-2 bidirecional com Tile Skipping bloco-diagonal e janela
-deslizante inclusiva de ±64 posições7:
+WGSL Blueprint — Shader 3 (03_flash_attn_block_diag.wgsl)
+Implements bidirectional FlashAttention-2 with block-diagonal Tile Skipping and an inclusive
+sliding window of ±64 positions7:
 
 
 
@@ -1619,7 +1619,7 @@ vec3<u32>) {
                       let win_ok = (layer_meta.is_global_layer == 1u) || (dist <= 64u);
 
                       if (diag_ok && win_ok) {
-                          // Atualização Online Softmax em f32 estrito sobre smem_k e smem_v
+                          // Strict-f32 online softmax update over smem_k and smem_v
                       }
                   }
               }
@@ -1627,10 +1627,10 @@ vec3<u32>) {
           }
       }
 
-Blueprint WGSL — Shaders 4 e 5 (04_wo_res_mlpnorm.wgsl e
+WGSL Blueprint — Shaders 4 and 5 (04_wo_res_mlpnorm.wgsl and
 05_fused_geglu_ffn.wgsl)
-Executam a fusão pós-atenção (Wo + adição residual + mlp_norm) e a FFN GeGLU fundida (Wi
-intercalado + GELU(v) * g nos registos + Wo + adição residual)35:
+They perform the post-attention fusion (Wo + residual addition + mlp_norm) and the fused
+GeGLU FFN (interleaved Wi + GELU(v) * g in the registers + Wo + residual addition)35:
 
 
 
@@ -1653,14 +1653,14 @@ intercalado + GELU(v) * g nos registos + Wo + adição residual)35:
       act_buf_b
       //
       // Em 05_fused_geglu_ffn.wgsl:
-      // 1. Para cada canal intermediário k (0..2624), calcula v = dot(act_buf_b, Wi_val[k]) e g =
+      // 1. For each intermediate channel k (0..2624), computes v = dot(act_buf_b, Wi_val[k]) and g =
       dot(act_buf_b, Wi_gate[k])
       // 2. Aplica geglu_k = fast_gelu(v) * g nos registos / var<workgroup>
       // 3. Multiplica por Wo e soma in-place em act_buf_a[token_pos * HIDDEN_SIZE + ...]
 
-Blueprint WGSL — Shader 6 (06_calibrate_readout.wgsl)
-Executa a coleta seletiva dos tokens [MASK], a cabeça OptionMarkerScorer, a equação
-dinâmica do marker_calibration.json e o preenchimento do DecisionPacket de 64 bytes7:
+WGSL Blueprint — Shader 6 (06_calibrate_readout.wgsl)
+Performs the selective collection of the [MASK] tokens, the OptionMarkerScorer head, the
+dynamic equation of marker_calibration.json and the filling of the 64-byte DecisionPacket7:
 
 
 
@@ -1673,12 +1673,12 @@ dinâmica do marker_calibration.json e o preenchimento do DecisionPacket de 64 b
       override NORM_EPS: f32 = 1e-5;
 
       struct DecisionPacket {
-          winning_option: u32,          // 0x00: Índice vencedor para Choice (argmax)
-          num_options: u32,             // 0x04: K opções avaliadas
-          confidence: f32,              // 0x08: p_top1 - p_top2 (confiança calibrada)
-          calibrated_temperature: f32,  // 0x0C: Temperatura T calculada em tempo real
-          noul_probability: f32,        // 0x10: Probabilidade P(true) calibrada (com ou sem banding)
-          expected_score: f32,          // 0x14: Valor esperado contínuo sum(m * p_m) para Score
+          winning_option: u32,          // 0x00: Winning index for Choice (argmax)
+          num_options: u32,             // 0x04: K options evaluated
+          confidence: f32,              // 0x08: p_top1 - p_top2 (calibrated confidence)
+          calibrated_temperature: f32,  // 0x0C: Temperature T computed in real time
+          noul_probability: f32,        // 0x10: Calibrated P(true) probability (with or without banding)
+          expected_score: f32,          // 0x14: Continuous expected value sum(m * p_m) for Score
           normalized_entropy: f32,      // 0x18: Entropia de Shannon normalizada H_norm
           top1_prob: f32,               // 0x1C: Maior probabilidade calibrada p_(1)
           top8_probs: array<f32, 8>,    // 0x20..0x40: Primeiras 8 probabilidades (Fecha 64 bytes
@@ -1701,17 +1701,17 @@ fn main(@builtin(local_invocation_id) lid: vec3<u32>) {
     let K = globals.num_options;
     let mask_table_offset = globals.seq_len * 3u;
 
-    // 1. Coleta seletiva apenas dos K tokens [MASK], aplica final_norm +
+    // 1. Selective gathering of only the K [MASK] tokens, applies final_norm +
 OptionMarkerScorer MLP
     for (var m: u32 = 0u; m < K; m = m + 1u) {
         let mask_tok_pos = req_inputs[mask_table_offset + m];
-        // As 256 threads cooperam para normalizar act_buf_a[mask_tok_pos * 1024 .. +1024]
-        // e projetar pela cabeça OptionMarkerScorer (Linear -> GELU -> Linear -> escalar
+        // The 256 threads cooperate to normalize act_buf_a[mask_tok_pos * 1024 .. +1024]
+        // and project through the OptionMarkerScorer head (Linear -> GELU -> Linear -> scalar
 z_m)
     }
     workgroupBarrier();
 
-    // 2. Thread 0 executa LogSumExp, Entropia de Shannon e Calibração em f32 estrito
+    // 2. Thread 0 runs LogSumExp, Shannon entropy and calibration in strict f32
     if (tid == 0u) {
         var max_z: f32 = -3.402823e+38;
         for (var m: u32 = 0u; m < K; m = m + 1u) {
@@ -1735,7 +1735,7 @@ z_m)
         }
         let h_norm = select(0.0, entropy / log(f32(K)), K > 1u);
 
-        // Equação exata do marker_calibration.json (Von 1.3):
+        // Exact equation of marker_calibration.json (Von 1.3):
         let log10_state = log(max(f32(globals.state_len), 1.0)) / 2.302585093;
         let t_raw = globals.calib_bias
                   + globals.calib_w_h * h_norm
@@ -1791,10 +1791,10 @@ z_m)
          }
      }
 
-Com esta arquitetura de 6 shaders e o formato .sombin, o binário compilado em Rust puro
-mantém-se enxuto, carrega diretamente via OPFS (no browser) ou mmap (no nativo) e executa
-decisões estruturadas completas (Choice, Score e Noul) numa única submissão de comando à
-GPU2.
+With this architecture of 6 shaders and the .sombin format, the binary compiled in pure Rust
+stays lean, loads directly via OPFS (in the browser) or mmap (on native) and runs
+complete structured decisions (Choice, Score and Noul) in a single command submission to
+the GPU2.
 
 Works cited
 

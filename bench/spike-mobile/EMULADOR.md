@@ -1,132 +1,132 @@
-# Emulador Android para o marco T
+# Android emulator for milestone T
 
-Como subir o aparelho virtual, servir a página do computador para o Chrome dele e recolher o resultado — com os comandos exatos usados em 2026-11-21 (atividade `T-07` do [roadmap](../../ROADMAP.md#mt)). Todo o resto do marco T usa este procedimento.
+How to start the virtual device, serve the computer's page to its Chrome and collect the result — with the exact commands used on 2026-11-21 (`T-07` activity of the [roadmap](../../ROADMAP.md#mt)). The rest of milestone T uses this procedure.
 
-> **O que o emulador mede.** Se funciona no Chrome para Android, quanto baixa, quanta memória usa, e a comparação entre motores no mesmo ambiente. **Não** mede latência de celular: o processador é o do computador (x86_64) e a GPU é emulada. Toda latência medida aqui é indicativa.
+> **What the emulator measures.** Whether it works in Chrome for Android, how much it downloads, how much memory it uses, and the comparison between engines in the same environment. It does **not** measure phone latency: the processor is the computer's (x86_64) and the GPU is emulated. Every latency measured here is indicative.
 >
-> **No Mac mini** (arm64), o mesmo procedimento com as ferramentas do SDK, um aparelho virtual dedicado e os resultados da `T-08`: [MACMINI.md, seção 7](MACMINI.md#7-emulador-android-no-mac-t-08).
+> **On the Mac mini** (arm64), the same procedure with the SDK tools, a dedicated virtual device and the `T-08` results: [MACMINI.md, section 7](MACMINI.md#7-android-emulator-on-the-mac-t-08).
 
-## 1. Ambiente registrado
+## 1. Registered environment
 
-| Item | Valor **[MEDIDO em 2026-11-21]** |
+| Item | Value **[MEASURED on 2026-11-21]** |
 |---|---|
-| Computador | Windows 11 Home 10.0.26200; aceleração WHPX |
-| Emulador | Android Emulator 37.2.13.0 (build 16740729) |
-| Aparelho virtual | `jev_playstore_36` (Pixel 6, `google_apis_playstore`, x86_64, 4 GB de RAM) |
-| Imagem | `google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys` |
+| Computer | Windows 11 Home 10.0.26200; WHPX acceleration |
+| Emulator | Android Emulator 37.2.13.0 (build 16740729) |
+| Virtual device | `jev_playstore_36` (Pixel 6, `google_apis_playstore`, x86_64, 4 GB of RAM) |
+| Image | `google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.D1/13818094:user/release-keys` |
 | Android | 16 (API 36) |
-| Chrome | **133.0.6943.137**, o que vem na imagem |
-| Núcleos e memória vistos pela página | `hardwareConcurrency` 4; `deviceMemory` 4 |
+| Chrome | **133.0.6943.137**, the one that comes in the image |
+| Cores and memory seen by the page | `hardwareConcurrency` 4; `deviceMemory` 4 |
 
-**O Chrome não foi atualizado.** A Play Store pede uma conta Google, e o aparelho virtual não tem nenhuma (`dumpsys account` → `Accounts: 0`); entrar com a conta do dono exige a credencial dele. Fica como **pendência externa**: com uma conta no emulador, atualizar o Chrome pela Play Store e repetir as medições. Até lá, os resultados valem para o Chrome 133.
+**Chrome was not updated.** The Play Store asks for a Google account, and the virtual device has none (`dumpsys account` → `Accounts: 0`); signing in with the owner's account requires his credential. It stays an **external pending item**: with an account on the emulator, update Chrome through the Play Store and repeat the measurements. Until then, the results apply to Chrome 133.
 
-## 2. Preparar (uma vez)
+## 2. Prepare (once)
 
-A imagem de sistema do Android 36 tinha sido removida do SDK; os aparelhos virtuais continuavam lá. Reinstalação, como a skill `android-agent-skill` prevê:
+The Android 36 system image had been removed from the SDK; the virtual devices were still there. Reinstallation, as the `android-agent-skill` skill expects:
 
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.13.21-hotspot"
 & "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat" --install "system-images;android-36;google_apis_playstore;x86_64"
 ```
 
-No computador, na raiz do repositório:
+On the computer, at the repository root:
 
 ```bash
-python bench/spike-mobile/fetch-models.py     # modelos fixados, conferidos por SHA-256 (só para a página de teste)
+python bench/spike-mobile/fetch-models.py     # pinned models, verified by SHA-256 (test page only)
 cd bench/spike-mobile && npm ci --ignore-scripts && cd -
-node bench/spike-mobile/serve.mjs              # http://localhost:8377 — deixe rodando
+node bench/spike-mobile/serve.mjs              # http://localhost:8377 — leave it running
 ```
 
-## 3. Subir o emulador
+## 3. Start the emulator
 
-**GPU por software** (a configuração do aparelho, `hw.gpu.mode=swiftshader_indirect`) — é o padrão da skill quando não há janela:
+**Software GPU** (the device configuration, `hw.gpu.mode=swiftshader_indirect`) — it is the skill's default when there is no window:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\Agent-Skills\android-agent-skill\scripts\android.ps1" avd start -Name jev_playstore_36
 ```
 
-A skill executa `emulator -avd jev_playstore_36 -port 5554 -no-boot-anim -no-snapshot -accel on -netfast -no-metrics -no-audio -no-window -gpu swiftshader_indirect` e espera `sys.boot_completed=1`.
+The skill runs `emulator -avd jev_playstore_36 -port 5554 -no-boot-anim -no-snapshot -accel on -netfast -no-metrics -no-audio -no-window -gpu swiftshader_indirect` and waits for `sys.boot_completed=1`.
 
-**GPU do computador** (`-gpu host`), com janela:
+**The computer's GPU** (`-gpu host`), with a window:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\Agent-Skills\android-agent-skill\scripts\android.ps1" avd stop
 & "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd jev_playstore_36 -port 5554 -no-boot-anim -no-snapshot -accel on -netfast -no-metrics -no-audio -gpu host
 ```
 
-## 4. Abrir uma página e recolher o resultado
+## 4. Open a page and collect the result
 
 ```bash
-export MSYS_NO_PATHCONV=1   # só no Git Bash: impede que /data/local/tmp vire um caminho do Windows
+export MSYS_NO_PATHCONV=1   # Git Bash only: prevents /data/local/tmp from becoming a Windows path
 node bench/spike-mobile/run-android.mjs --result 2026-11-21-emulador-probe-swiftshader-sem-flags \
      --path "/probe.html?name=2026-11-21-emulador-probe-swiftshader-sem-flags" --flags ""
 ```
 
-O `run-android.mjs`:
+`run-android.mjs`:
 
-1. apaga os dados do Chrome (`pm clear com.android.chrome`; `--keep-data` desliga): o Chrome do Android **restaura as abas da sessão anterior**, e em 2026-11-21 páginas de execuções antigas voltaram a rodar ao lado da execução medida, regravaram resultados antigos e se acumularam até o Android do emulador parar de responder. Com os dados apagados, cada execução é também uma primeira visita de verdade (sem cache);
-2. marca o Chrome como app de depuração (`am set-debug-app --persistent com.android.chrome`), o que faz o Chrome ler `/data/local/tmp/chrome-command-line`;
-3. grava nesse arquivo `--disable-fre --no-default-browser-check --no-first-run` (pula a tela de boas-vindas) e as flags pedidas em `--flags`;
-4. faz `adb reverse tcp:8377 tcp:8377`: no emulador, `http://localhost:8377` é o servidor do computador — e `localhost` é **contexto seguro**, que a Decisions API e o isolamento de origem exigem (`10.0.2.2` não seria);
-5. reinicia o Chrome e abre a página com `am start -a android.intent.action.VIEW`;
-6. espera a página postar o JSON em `bench/results/` e acrescenta `device` (imagem, versão do Chrome, flags, linha de comando do emulador) e `androidMemory` (PSS de cada processo do Chrome, de `dumpsys meminfo --package com.android.chrome`, a cada 5 s). Se a página não postar no prazo, grava a falha com a última etapa que ela reportou.
+1. clears the Chrome data (`pm clear com.android.chrome`; `--keep-data` turns this off): Android Chrome **restores the previous session's tabs**, and on 2026-11-21 pages from old runs started running again next to the measured run, re-recorded old results and piled up until the emulator's Android stopped responding. With the data cleared, every run is also a real first visit (no cache);
+2. marks Chrome as a debugging app (`am set-debug-app --persistent com.android.chrome`), which makes Chrome read `/data/local/tmp/chrome-command-line`;
+3. writes to that file `--disable-fre --no-default-browser-check --no-first-run` (skips the welcome screen) and the flags requested in `--flags`;
+4. runs `adb reverse tcp:8377 tcp:8377`: in the emulator, `http://localhost:8377` is the computer's server — and `localhost` is a **secure context**, which the Decisions API and origin isolation require (`10.0.2.2` would not be);
+5. restarts Chrome and opens the page with `am start -a android.intent.action.VIEW`;
+6. waits for the page to post the JSON to `bench/results/` and adds `device` (image, Chrome version, flags, emulator command line) and `androidMemory` (PSS of each Chrome process, from `dumpsys meminfo --package com.android.chrome`, every 5 s). If the page does not post in time, it records the failure with the last step the page reported.
 
-A amostragem é só do Chrome e espaçada para pesar pouco no aparelho durante a medição.
+Sampling covers Chrome only and is spaced out to weigh little on the device during the measurement.
 
-O aviso de notificações que o Chrome mostra não impede a página de rodar. Para fechá-lo: `android.ps1 ui dump -Text` e `android.ps1 tap <x> <y>` em “No thanks”.
+The notification notice Chrome shows does not stop the page from running. To close it: `android.ps1 ui dump -Text` and `android.ps1 tap <x> <y>` on “No thanks”.
 
-**Conferir as flags em uso.** Pelo protocolo de depuração do Chrome no aparelho:
+**Check the flags in use.** Through Chrome's debugging protocol on the device:
 
 ```bash
 adb -s emulator-5554 forward tcp:9223 localabstract:chrome_devtools_remote
-# abra chrome://version numa aba nova via http://127.0.0.1:9223/json/new?chrome://version e leia "Command Line"
+# open chrome://version in a new tab via http://127.0.0.1:9223/json/new?chrome://version and read "Command Line"
 ```
 
-Em 2026-11-21 a linha de comando mostrou `--enable-unsafe-webgpu --enable-features=Vulkan` quando essas flags foram pedidas.
+On 2026-11-21 the command line showed `--enable-unsafe-webgpu --enable-features=Vulkan` when those flags were requested.
 
-## 5. Resultados
+## 5. Results
 
-Página [`probe.html`](probe.html), quatro configurações, uma execução cada **[MEDIDO]**:
+Page [`probe.html`](probe.html), four configurations, one run each **[MEASURED]**:
 
-| GPU do emulador | Flags do Chrome | `navigator.gpu` | `requestAdapter()` | Arquivo |
+| Emulator GPU | Chrome flags | `navigator.gpu` | `requestAdapter()` | File |
 |---|---|---|---|---|
-| `swiftshader_indirect` | nenhuma | existe | `null` (alto desempenho e baixo consumo) | [`…-swiftshader-sem-flags.json`](../results/2026-11-21-emulador-probe-swiftshader-sem-flags.json) |
-| `swiftshader_indirect` | `--enable-unsafe-webgpu --enable-features=Vulkan` | existe | `null` | [`…-swiftshader-flags-webgpu.json`](../results/2026-11-21-emulador-probe-swiftshader-flags-webgpu.json) |
-| `host` | nenhuma | existe | `null` | [`…-gpuhost-sem-flags.json`](../results/2026-11-21-emulador-probe-gpuhost-sem-flags.json) |
-| `host` | `--enable-unsafe-webgpu --enable-features=Vulkan` | existe | `null` | [`…-gpuhost-flags-webgpu.json`](../results/2026-11-21-emulador-probe-gpuhost-flags-webgpu.json) |
+| `swiftshader_indirect` | none | exists | `null` (high performance and low power) | [`…-swiftshader-sem-flags.json`](../results/2026-11-21-emulador-probe-swiftshader-sem-flags.json) |
+| `swiftshader_indirect` | `--enable-unsafe-webgpu --enable-features=Vulkan` | exists | `null` | [`…-swiftshader-flags-webgpu.json`](../results/2026-11-21-emulador-probe-swiftshader-flags-webgpu.json) |
+| `host` | none | exists | `null` | [`…-gpuhost-sem-flags.json`](../results/2026-11-21-emulador-probe-gpuhost-sem-flags.json) |
+| `host` | `--enable-unsafe-webgpu --enable-features=Vulkan` | exists | `null` | [`…-gpuhost-flags-webgpu.json`](../results/2026-11-21-emulador-probe-gpuhost-flags-webgpu.json) |
 
-**Não há WebGPU no Chrome deste emulador**, em nenhuma das quatro configurações. O caminho WebGPU só pode ser avaliado em aparelho real (ou no desktop).
+**There is no WebGPU in this emulator's Chrome**, in any of the four configurations. The WebGPU path can only be evaluated on a real device (or on the desktop).
 
-WebAssembly, nas quatro: SIMD **sim**, SIMD relaxado **sim**, JSPI **não**, `Float16Array` **não**. Threads só com a página isolada (`?coi=1`, que faz o `serve.mjs` mandar COOP e COEP): [`…-swiftshader-coi.json`](../results/2026-11-21-emulador-probe-swiftshader-coi.json) mostra `crossOriginIsolated: true`, `SharedArrayBuffer` e threads.
+WebAssembly, in all four: SIMD **yes**, relaxed SIMD **yes**, JSPI **no**, `Float16Array` **no**. Threads only with the page isolated (`?coi=1`, which makes `serve.mjs` send COOP and COEP): [`…-swiftshader-coi.json`](../results/2026-11-21-emulador-probe-swiftshader-coi.json) shows `crossOriginIsolated: true`, `SharedArrayBuffer` and threads.
 
-**Confira a GPU em uso antes de medir.** O `avd start` da skill reaproveita um emulador que já esteja ligado — mesmo que tenha sido aberto com outra GPU. Desde 2026-11-21 o `run-android.mjs` grava em cada resultado a linha de comando do processo do emulador (`device.emulatorCommandLine`, com o `-gpu` usado), e a página registra o renderizador WebGL (`environment.webgl`): com GPU por software ele é “Android Emulator OpenGL ES Translator (Google SwiftShader)”.
+**Check the GPU in use before measuring.** The skill's `avd start` reuses an emulator that is already running — even if it was opened with another GPU. Since 2026-11-21 `run-android.mjs` records in each result the command line of the emulator process (`device.emulatorCommandLine`, with the `-gpu` used), and the page records the WebGL renderer (`environment.webgl`): with a software GPU it is “Android Emulator OpenGL ES Translator (Google SwiftShader)”.
 
-## 6. Repetição
+## 6. Repetition
 
-Seguindo só este arquivo, uma segunda execução — emulador reiniciado pela skill (linha de comando com `-no-window -gpu swiftshader_indirect`; renderizador WebGL SwiftShader) e a mesma sonda — chegou ao mesmo resultado: [`2026-11-21-emulador-probe-repeticao.json`](../results/2026-11-21-emulador-probe-repeticao.json).
+Following only this file, a second run — emulator restarted by the skill (command line with `-no-window -gpu swiftshader_indirect`; SwiftShader WebGL renderer) and the same probe — reached the same result: [`2026-11-21-emulador-probe-repeticao.json`](../results/2026-11-21-emulador-probe-repeticao.json).
 
-## 7. WebGPU no emulador: Chromium x86-64 e GPU do host
+## 7. WebGPU in the emulator: Chromium x86-64 and host GPU
 
-Acrescentado em 2026-11-30 ([ADR 0007](../../docs/adr/0007-ambiente-de-teste-no-acer.md)). A seção 5 continua certa para o **Chrome 133 da imagem**; com um Chromium atual e a GPU do computador, o emulador desta máquina **tem WebGPU**.
+Added on 2026-11-30 ([ADR 0007](../../docs/adr/0007-ambiente-de-teste-no-acer.md)). Section 5 remains correct for the **image's Chrome 133**; with a current Chromium and the computer's GPU, this machine's emulator **has WebGPU**.
 
-**1. O navegador.** O build oficial de desenvolvimento do Chromium para Android x86_64 sai a cada revisão no bucket público `chromium-browser-snapshots`, prefixo `AndroidDesktop_x64` (o prefixo `Android_Arm64` é ARM e o `Android`, ARM de 32 bits). Revisão usada: **1757859** (Chromium **160.0.8195.0**, de 2026-11-30; `REVISIONS` traz o Dawn `edffdfe2e088` e o ANGLE `bd9c87d854be`).
+**1. The browser.** The official Chromium development build for Android x86_64 comes out with every revision in the public `chromium-browser-snapshots` bucket, prefix `AndroidDesktop_x64` (the `Android_Arm64` prefix is ARM and `Android`, 32-bit ARM). Revision used: **1757859** (Chromium **160.0.8195.0**, from 2026-11-30; `REVISIONS` has Dawn `edffdfe2e088` and ANGLE `bd9c87d854be`).
 
 ```bash
-R=1757859   # ou: curl -s https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/LAST_CHANGE
+R=1757859   # or: curl -s https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/LAST_CHANGE
 curl -sO "https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/$R/chrome-android-desktop.zip"
 unzip -o chrome-android-desktop.zip chrome-android-desktop/apks/ChromePublic.apk
-adb -s emulator-5554 install -r -g chrome-android-desktop/apks/ChromePublic.apk   # pacote org.chromium.chrome, ABI x86_64
+adb -s emulator-5554 install -r -g chrome-android-desktop/apks/ChromePublic.apk   # package org.chromium.chrome, ABI x86_64
 ```
 
-**2. O emulador com a GPU do host e Vulkan**, com janela (o modo usado nesta medição):
+**2. The emulator with the host GPU and Vulkan**, with a window (the mode used in this measurement):
 
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd jev_playstore_36 -port 5554 -no-boot-anim -no-snapshot -accel on -netfast -no-metrics -no-audio -gpu host -feature Vulkan,GLDirectMem
 ```
 
-O log do emulador confirma a GPU: `Selecting Vulkan device: NVIDIA GeForce RTX 4070 Laptop GPU` e `guestVulkanMaxApiVersion: 1.3.0`. Se o emulador parar numa janela de consentimento de relatórios de falha (de uma sessão antiga), a preferência fica em `HKCU\Software\Android Open Source Project\Emulator\set\crashReportPreference` (`2` = nunca enviar, sem perguntar).
+The emulator log confirms the GPU: `Selecting Vulkan device: NVIDIA GeForce RTX 4070 Laptop GPU` and `guestVulkanMaxApiVersion: 1.3.0`. If the emulator stops on a crash report consent window (from an old session), the preference is in `HKCU\Software\Android Open Source Project\Emulator\set\crashReportPreference` (`2` = never send, without asking).
 
-**3. A página**, pelo mesmo executor, com `--package`:
+**3. The page**, through the same runner, with `--package`:
 
 ```bash
 export MSYS_NO_PATHCONV=1
@@ -136,27 +136,27 @@ node bench/spike-mobile/run-android.mjs --package org.chromium.chrome \
      --flags "--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist"
 ```
 
-**Resultados** **[MEDIDO em 2026-11-30]**:
+**Results** **[MEASURED on 2026-11-30]**:
 
-| Chromium | GPU do emulador | Flags | `requestAdapter()` | `requestDevice()` | Arquivo |
+| Chromium | Emulator GPU | Flags | `requestAdapter()` | `requestDevice()` | File |
 |---|---|---|---|---|---|
-| 160.0.8195.0 x86_64 | `host` (Vulkan 1.3, RTX 4070) | nenhuma | `null` | — | [`…-gpuhost-sem-flags.json`](../results/2026-11-30-emulador-chromium160-gpuhost-sem-flags.json) |
-| 160.0.8195.0 x86_64 | `host` (Vulkan 1.3, RTX 4070) | `--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist` | `nvidia` / `lovelace`, nos dois `powerPreference` | sim | [`…-gpuhost-flags-webgpu.json`](../results/2026-11-30-emulador-chromium160-gpuhost-flags-webgpu.json) |
+| 160.0.8195.0 x86_64 | `host` (Vulkan 1.3, RTX 4070) | none | `null` | — | [`…-gpuhost-sem-flags.json`](../results/2026-11-30-emulador-chromium160-gpuhost-sem-flags.json) |
+| 160.0.8195.0 x86_64 | `host` (Vulkan 1.3, RTX 4070) | `--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist` | `nvidia` / `lovelace`, in both `powerPreference` | yes | [`…-gpuhost-flags-webgpu.json`](../results/2026-11-30-emulador-chromium160-gpuhost-flags-webgpu.json) |
 
-Sem flags não há adaptador; a causa provável é a lista de bloqueio de GPUs do Chrome, que o guia da WebGPU manda contornar com `enable-unsafe-webgpu` e `ignore-gpu-blocklist` **[REPORTADO: [WebGPU troubleshooting](https://developer.chrome.com/docs/web-platform/webgpu/troubleshooting-tips), consultado em 2026-11-30]**. Com elas, o adaptador traz `shader-f16`, `subgroups`, `timestamp-query`, `maxBufferSize` de 4.294.967.292 B e `maxStorageBufferBindingSize` de 2.147.483.644 B. O WebGL do mesmo Chromium é `ANGLE (NVIDIA, Vulkan 1.3.0 …)`. WebAssembly: SIMD, SIMD relaxado e JSPI sim; threads só com isolamento de origem.
+Without flags there is no adapter; the likely cause is Chrome's GPU blocklist, which the WebGPU guide says to work around with `enable-unsafe-webgpu` and `ignore-gpu-blocklist` **[REPORTED: [WebGPU troubleshooting](https://developer.chrome.com/docs/web-platform/webgpu/troubleshooting-tips), consulted on 2026-11-30]**. With them, the adapter brings `shader-f16`, `subgroups`, `timestamp-query`, a `maxBufferSize` of 4,294,967,292 B and a `maxStorageBufferBindingSize` of 2,147,483,644 B. WebGL on the same Chromium is `ANGLE (NVIDIA, Vulkan 1.3.0 …)`. WebAssembly: SIMD, relaxed SIMD and JSPI yes; threads only with origin isolation.
 
-**Um motor de verdade:** a página de teste com o `@johnhenry` em WebGPU (`f32`, TS-Ettin-17M) rodou 66 decisões de primeira passada e 120 quentes: p50 **6,85 ms**, p95 16,8 ms — [`2026-11-30-emulador-chromium160-gpuhost-jh-webgpu-f32-17m.json`](../results/2026-11-30-emulador-chromium160-gpuhost-jh-webgpu-f32-17m.json).
+**A real engine:** the test page with `@johnhenry` on WebGPU (`f32`, TS-Ettin-17M) ran 66 first-pass decisions and 120 warm ones: p50 **6.85 ms**, p95 16.8 ms — [`2026-11-30-emulador-chromium160-gpuhost-jh-webgpu-f32-17m.json`](../results/2026-11-30-emulador-chromium160-gpuhost-jh-webgpu-f32-17m.json).
 
-**O que isto mede e o que não mede.** É o Chrome para Android de verdade (o mesmo código do navegador, as mesmas regras de memória do Android, o Dawn sobre Vulkan), numa GPU de desktop: serve para saber se funciona, quanto baixa, quanta memória os processos usam (PSS) e para comparar motores. **Não** é latência de celular: o processador é x86 e a GPU é uma RTX 4070. Nenhum aparelho Android tem esta GPU; os limites e recursos de um celular são emulados à parte (o perfil do aparelho, [ADR 0007](../../docs/adr/0007-ambiente-de-teste-no-acer.md), decisão 4).
+**What this measures and what it does not measure.** It is real Chrome for Android (the same browser code, the same Android memory rules, Dawn on Vulkan), on a desktop GPU: it serves to know whether it works, how much it downloads, how much memory the processes use (PSS) and to compare engines. It is **not** phone latency: the processor is x86 and the GPU is an RTX 4070. No Android device has this GPU; a phone's limits and capabilities are emulated separately (the device profile, [ADR 0007](../../docs/adr/0007-ambiente-de-teste-no-acer.md), decision 4).
 
-## 8. O laboratório de aparelho no emulador
+## 8. The device lab in the emulator
 
-Acrescentado em 2026-11-30 (`P-11`). O laboratório (`lab/`) roda inteiro nesta máquina, no navegador do emulador, sem o Mac mini: `lab/run-lab-android.mjs` sobe o `serve.mjs` em modo laboratório em `127.0.0.1` (o aparelho chega por `adb reverse`, e `http://localhost` é contexto seguro, sem certificado), põe o cookie do laboratório pelo protocolo de depuração (o token, feito só para a sessão, não aparece em URL, histórico nem linha de comando), abre `lab.html?auto=1` e, quando um passo mostra o botão `#go` (o download do modelo exige gesto), clica nele com ativação do usuário — o lugar do toque do dono. O PSS dos processos do navegador fica em `bench/results/<sessão>-android.json`, por passo.
+Added on 2026-11-30 (`P-11`). The lab (`lab/`) runs entirely on this machine, in the emulator's browser, without the Mac mini: `lab/run-lab-android.mjs` starts `serve.mjs` in lab mode on `127.0.0.1` (the device reaches it through `adb reverse`, and `http://localhost` is a secure context, without a certificate), sets the lab cookie through the debugging protocol (the token, made only for the session, does not appear in the URL, history or command line), opens `lab.html?auto=1` and, when a step shows the `#go` button (the model download requires a gesture), clicks it with user activation — the place of the owner's tap. The PSS of the browser processes is in `bench/results/<session>-android.json`, per step.
 
 ```bash
 node bench/spike-mobile/lab/run-lab-android.mjs --perfil harness --package org.chromium.chrome \
      --flags "--enable-unsafe-webgpu --enable-features=Vulkan --ignore-gpu-blocklist"
-python3 bench/spike-mobile/lab/analyze.py <sessão>
+python3 bench/spike-mobile/lab/analyze.py <session>
 ```
 
-O perfil `harness` roda o [harness de benchmark](../harness/README.md) com a biblioteca e com o ONNX Runtime Web (Wasm); `--apenas <tag>` e os outros perfis valem como no Mac.
+The `harness` profile runs the [benchmark harness](../harness/README.md) with the library and with ONNX Runtime Web (Wasm); `--apenas <tag>` and the other profiles apply as on the Mac.

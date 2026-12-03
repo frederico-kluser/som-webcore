@@ -1,14 +1,14 @@
-# A ferramenta de avaliação dos conjuntos de decisão (`C-09` e `R-08`)
+# The decision-set evaluation tool (`C-09` and `R-08`)
 
-Uma implementação só, `core.py`, para os dois idiomas. Cada idioma tem o seu diretório de dados e um `evaluate.py` fino que declara o `Language` e delega:
+A single implementation, `core.py`, for both languages. Each language has its own data directory and a thin `evaluate.py` that declares the `Language` and delegates:
 
-| Diretório | O que tem | Atividade |
+| Directory | What it has | Activity |
 |---|---|---|
-| [`eval-ptbr/`](../eval-ptbr/) | o conjunto em português do Brasil e as respostas gravadas | `C-09` |
-| [`eval-en/`](../eval-en/) | o conjunto em inglês e as respostas gravadas | `R-08` |
+| [`eval-ptbr/`](../eval-ptbr/) | the Brazilian Portuguese set and the recorded answers | `C-09` |
+| [`eval-en/`](../eval-en/) | the English set and the recorded answers | `R-08` |
 
-A separação veio na `R-08`: a lógica (enquadramento do Chrome pelo oráculo, temperaturas publicadas e ajustadas, validação cruzada, *bootstrap*, o `--reuse` e o `--review`) ficou toda em `core.py`, sem cópia. O `evaluate.py` de cada idioma vira declaração de dados — `Language(code, name, activity, kind, directory, models, frozen, bench)` — e a CLI continua a mesma dos dois lados.
+The split came in `R-08`: the logic (Chrome framing by the oracle, published and fitted temperatures, cross-validation, *bootstrap*, `--reuse` and `--review`) all stayed in `core.py`, without copies. Each language's `evaluate.py` becomes a data declaration — `Language(code, name, activity, kind, directory, models, frozen, bench)` — and the CLI remains the same on both sides.
 
-**Para acrescentar um idioma:** crie `tools/eval-<idioma>/` com `questions.json` e `decisions/*.json` (na forma que o `core.py` lê), um `evaluate.py` de dez linhas que declare o `Language` e delegue, e o teste em `tests/tools/`. Nenhuma conta nova.
+**To add a language:** create `tools/eval-<language>/` with `questions.json` and `decisions/*.json` (in the shape that `core.py` reads), a ten-line `evaluate.py` that declares the `Language` and delegates, and the test in `tests/tools/`. No new computation.
 
-Os resultados gravados ficam em `results/` de cada idioma, no formato `{kind, items, run, metrics}`; as respostas valem pelo par (pergunta, texto), então mudar um gabarito não pede o modelo. Com `--bench`, a medição também grava o resultado bruto datado em `bench/results/`, com o ambiente declarado.
+The recorded results are in each language's `results/`, in the format `{kind, items, run, metrics}`; the answers are valid by the pair (question, text), so changing a ground truth does not require the model. With `--bench`, the measurement also records the dated raw result in `bench/results/`, with the declared environment.

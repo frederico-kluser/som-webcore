@@ -247,7 +247,7 @@ export function readShare(hash) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The presets: the four themes of C-09 (atendimento, saúde, comércio e mensagens informais) in pt-BR
+// The presets: the four themes of C-09 (customer support, healthcare, commerce and casual messages) in pt-BR
 // and in English. Every preset has the three question types, the explicit options score requires,
 // and a sample input the visitor can decide right away.
 

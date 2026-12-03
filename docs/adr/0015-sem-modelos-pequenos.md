@@ -1,44 +1,44 @@
-# ADR 0015 — Sem modelos pequenos: só o Laya multilíngue
+# ADR 0015 — No small models: only the multilingual Laya
 
-- **Data:** 2026-12-01
-- **Estado:** aceita: decisão do dono. A implementação é a atividade `R-01` do [roadmap](../../ROADMAP.md#o-que-falta).
-- **Substitui:** o item 4 da [ADR 0014](0014-so-o-laya-multilingue.md), que mantinha o TS-Ettin-17M.
+- **Date:** 2026-12-01
+- **Status:** accepted: decision of the owner. The implementation is activity `R-01` of the [roadmap](../../ROADMAP.md#o-que-falta).
+- **Supersedes:** item 4 of [ADR 0014](0014-so-o-laya-multilingue.md), which kept TS-Ettin-17M.
 
-## Contexto
+## Context
 
-Na `v0.2.0`, o catálogo tem dois modelos:
-- **o Laya multilíngue:** 644 MB, mmBERT-base, 100+ idiomas;
-- **o TS-Ettin-17M:** 22 MB, só inglês.
+In `v0.2.0`, the catalog has two models:
+- **the multilingual Laya:** 644 MB, mmBERT-base, 100+ languages;
+- **TS-Ettin-17M:** 22 MB, English only.
 
-A [ADR 0014](0014-so-o-laya-multilingue.md) tirou o Laya em inglês e manteve o TS-Ettin por dois motivos:
-- é o modelo da CI: ele roda no adaptador WebGPU por software em segundos;
-- é o degrau pequeno em inglês para aparelhos fracos.
+[ADR 0014](0014-so-o-laya-multilingue.md) removed English Laya and kept TS-Ettin for two reasons:
+- it is the CI model: it runs on the software WebGPU adapter in seconds;
+- it is the small English step for weak devices.
 
-## Decisão
+## Decision
 
-O dono decidiu, em 2026-12-01: **“só teremos a Laya multi language, não quero os modelos pequenos mais.”**
+The owner decided, on 2026-12-01: **"we will only have the Laya multi language, I don't want the small models anymore."**
 
-1. **O produto tem um modelo só, o Laya multilíngue.** O TS-Ettin-17M sai do catálogo, da biblioteca, da demo e da documentação de uso. Nenhum outro modelo pequeno entra no lugar dele.
-2. **Para ficar menor, o caminho é quantizar o próprio Laya.** A análise da versão quantizada a usar no aparelho é a atividade `R-02`, e a implementação, a `A-07`.
-3. **A CI precisa de um modelo de teste que rode por software.** Ele será um **Laya sintético minúsculo**:
-   - a mesma arquitetura (mmBERT com a cabeça de decisão tipada), com poucas camadas e vocabulário reduzido;
-   - pesos aleatórios gerados de forma determinística, conferidos contra o oráculo PyTorch;
-   - nunca entra no catálogo nem é oferecido a ninguém. Ele serve só para testar o motor.
-4. **Onde o Laya não couber**, a biblioteca roda fora do núcleo ([C-07](../reports/fora-do-nucleo.md)). Se nem assim couber, responde `"unavailable"`, como a Decisions API manda. Não há mais um modelo menor para descer.
+1. **The product has a single model, the multilingual Laya.** TS-Ettin-17M leaves the catalog, the library, the demo and the usage documentation. No other small model comes in its place.
+2. **To get smaller, the path is to quantize Laya itself.** The analysis of the quantized version to use on the device is activity `R-02`, and the implementation, `A-07`.
+3. **CI needs a test model that runs in software.** It will be a **tiny synthetic Laya**:
+   - the same architecture (mmBERT with the typed decision head), with few layers and a reduced vocabulary;
+   - random weights generated deterministically, checked against the PyTorch oracle;
+   - it never enters the catalog nor is offered to anyone. It serves only to test the engine.
+4. **Where Laya does not fit**, the library runs out of core ([C-07](../reports/fora-do-nucleo.md)). If it does not fit even then, it answers `"unavailable"`, as the Decisions API requires. There is no longer a smaller model to step down to.
 
-## Consequências
+## Consequences
 
-- **A atividade `R-01` faz a troca.** Ela cobre:
-  - o catálogo e as escolhas por `preference`;
-  - a demo e o oráculo;
-  - o corpus dourado, que passa a uma pasta neutra;
-  - as fixtures e a CI com o modelo sintético.
+- **Activity `R-01` makes the swap.** It covers:
+  - the catalog and the choices by `preference`;
+  - the demo and the oracle;
+  - the golden corpus, which moves to a neutral folder;
+  - the fixtures and CI with the synthetic model.
 
-  Até ela entrar, a `v0.2.0` continua com o TS-Ettin.
-- **`preference` com um modelo só:** `"speed"`, `"auto"` e `"capability"` escolhem o mesmo Laya. A diferença passa a ser como ele roda: inteiro ou fora do núcleo, e, depois da `A-07`, F16 ou quantizado. A `R-01` documenta isso.
-- **O que perde o sentido sai do roadmap como descartado:**
-  - a escada de modelos;
-  - o microbenchmark para escolher degrau;
-  - o seletor e o *upgrade* de degrau.
-- **Aparelhos fracos:** a primeira decisão fica mais pesada. Sem o modelo de 22 MB, todo aparelho baixa o Laya (644 MB, ou menos quantizado), e a primeira decisão depende desse download. O progresso do download (`R-03`, `R-04`) e o armazenamento compartilhado entre sites ([ADR 0012](0012-modelo-compartilhado-entre-sites.md)) ganham peso.
-- **As medidas do TS-Ettin ficam como registro:** os relatórios, os resultados em `bench/results/` e a matriz de navegadores.
+  Until it lands, `v0.2.0` continues with TS-Ettin.
+- **`preference` with a single model:** `"speed"`, `"auto"` and `"capability"` pick the same Laya. The difference becomes how it runs: whole or out of core, and, after `A-07`, F16 or quantized. `R-01` documents this.
+- **What loses meaning leaves the roadmap as discarded:**
+  - the model ladder;
+  - the microbenchmark for choosing a step;
+  - the step selector and *upgrade*.
+- **Weak devices:** the first decision becomes heavier. Without the 22 MB model, every device downloads Laya (644 MB, or less if quantized), and the first decision depends on that download. Download progress (`R-03`, `R-04`) and cross-site shared storage ([ADR 0012](0012-modelo-compartilhado-entre-sites.md)) gain weight.
+- **TS-Ettin's measurements stay as a record:** the reports, the results in `bench/results/` and the browser matrix.

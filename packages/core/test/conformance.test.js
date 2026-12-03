@@ -4,7 +4,7 @@
 //   - before the download (Chrome Canary 160, fresh model): the library with a model that is not cached;
 //   - after the download: the library with a cached model.
 // The capture is Chrome 160.0.8174.2. The "score" cases changed in 160.0.8195.0 (RFC-0003): those are
-// compared with the Chromium source instead, labelled [REPORTADO] (helpers/chrome-160-8195.js).
+// compared with the Chromium source instead, labelled [REPORTED] (helpers/chrome-160-8195.js).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -104,7 +104,7 @@ test('the 72 validation outcomes match Chrome before the model download', async 
   const DecisionModel = createDecisionModelClass(fakeBackend({ availability: 'downloadable' }), { hasActivation: () => false });
   const { compared, fromSource, diffs } = await replay(BEFORE, DecisionModel);
   assert.equal(compared, 72);
-  assert.equal(fromSource, 9, 'the 5 score cases (their 9 recorded outcomes) come from the source, [REPORTADO]');
+  assert.equal(fromSource, 9, 'the 5 score cases (their 9 recorded outcomes) come from the source, [REPORTED]');
   assert.deepEqual(diffs, []);
 });
 
@@ -114,7 +114,7 @@ test('the 72 validation outcomes match Chrome after the model download', async (
   (await DecisionModel.create({ questions: [{ id: 'q', type: 'boolean', prompt: 'warm up' }] })).destroy(); // the download
   const { compared, fromSource, diffs } = await replay(AFTER, DecisionModel);
   assert.equal(compared, 72);
-  assert.equal(fromSource, 9, 'the 5 score cases (their 9 recorded outcomes) come from the source, [REPORTADO]');
+  assert.equal(fromSource, 9, 'the 5 score cases (their 9 recorded outcomes) come from the source, [REPORTED]');
   assert.deepEqual(diffs, []);
 });
 

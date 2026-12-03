@@ -58,7 +58,7 @@ def quantize_q8(table):
 
     rows, cols = table.shape
     if cols % Q8_BLOCK:
-        raise OracleError(f"a largura {cols} não é múltipla de {Q8_BLOCK}", "use outro bloco para este modelo")
+        raise OracleError(f"the width {cols} is not a multiple of {Q8_BLOCK}", "use another block for this model")
     blocks = table.astype(np.float32).reshape(rows, cols // Q8_BLOCK, Q8_BLOCK)
     absmax = np.abs(blocks).max(axis=2)
     scale16 = (absmax / np.float32(127.0)).astype(np.float16)
@@ -113,15 +113,15 @@ def weights_file(entry: dict) -> str:
     """The checkpoint's weights file: model.safetensors, or multilingual/model.safetensors."""
     names = [name for name, f in entry["files"].items() if f.get("role") == "weights" and name.endswith(".safetensors")]
     if len(names) != 1:
-        raise OracleError(f"{entry['id']}: {len(names)} arquivos de pesos safetensors no catálogo", "a conversão precisa de exatamente um")
+        raise OracleError(f"{entry['id']}: {len(names)} safetensors weights files in the catalog", "the conversion needs exactly one")
     return names[0]
 
 
 def convert(entry: dict, variant: str) -> tuple[bytes, dict]:
     if not is_laya(entry):
-        raise OracleError(f"{entry['id']}: não é um Laya", "só o Laya está no catálogo (ADR 0014/0015)")
+        raise OracleError(f"{entry['id']}: not a Laya", "only the Laya is in the catalog (ADR 0014/0015)")
     if variant != "q8":
-        raise OracleError(f"{entry['id']}: a variante {variant} não existe para o Laya", "use --variant q8 (o original é o arquivo publicado)")
+        raise OracleError(f"{entry['id']}: the {variant} variant does not exist for the Laya", "use --variant q8 (the original is the published file)")
     import numpy as np
     from safetensors.numpy import load, load_file
 
@@ -141,7 +141,7 @@ def convert(entry: dict, variant: str) -> tuple[bytes, dict]:
             tensors[name] = value if value.ndim >= 2 else value.astype(np.float32)
     for name, value in tensors.items():
         if value.nbytes % 4:
-            raise OracleError(f"{name} tem {value.nbytes} bytes, não múltiplo de 4", "o leitor escreve na GPU em palavras de 4 bytes")
+            raise OracleError(f"{name} has {value.nbytes} bytes, not a multiple of 4", "the reader writes to the GPU in 4-byte words")
     metadata = {
         "format": FORMAT,
         "formatVersion": str(FORMAT_VERSION),
@@ -156,7 +156,7 @@ def convert(entry: dict, variant: str) -> tuple[bytes, dict]:
     check = load(data)  # the reference reader accepts the file and gives back every tensor, bit for bit
     for name, value in tensors.items():
         if check[name].dtype != value.dtype or not np.array_equal(check[name], value):
-            raise OracleError(f"{name} não volta igual do arquivo", "confira o serializador em tools/convert/convert.py")
+            raise OracleError(f"{name} does not come back identical from the file", "check the serializer in tools/convert/convert.py")
     blocks = [hashlib.sha256(data[i:i + MANIFEST_BLOCK]).hexdigest() for i in range(0, len(data), MANIFEST_BLOCK)]
     manifest = {
         "format": FORMAT,
@@ -183,9 +183,9 @@ def output_dir(entry: dict) -> Path:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", default="laya-multilingual", help="id em models/catalog.json")
-    parser.add_argument("--variant", choices=VARIANTS, action="append", help="variante (padrão: q8)")
-    parser.add_argument("--out", type=Path, help="pasta de saída (padrão: o cache de modelos, em derived/)")
+    parser.add_argument("--model", default="laya-multilingual", help="id in models/catalog.json")
+    parser.add_argument("--variant", choices=VARIANTS, action="append", help="variant (default: q8)")
+    parser.add_argument("--out", type=Path, help="output folder (default: the model cache, under derived/)")
     args = parser.parse_args(argv)
     try:
         entry = catalog_entry(args.model)
@@ -197,7 +197,7 @@ def main(argv: list[str]) -> int:
             (target / f"{variant}.manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
             check = sha256_file(target / manifest["file"])
             if check != manifest["sha256"]:
-                raise OracleError(f"{manifest['file']} gravado com hash diferente", "confira o disco e repita")
+                raise OracleError(f"{manifest['file']} written with a different hash", "check the disk and try again")
             print(f"{variant:6s} {manifest['size']:>10,d} B  sha256={manifest['sha256'][:16]}…  {target / manifest['file']}")
     except OracleError as error:
         print(error, file=sys.stderr)

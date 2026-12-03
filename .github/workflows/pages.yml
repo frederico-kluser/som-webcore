@@ -1,13 +1,13 @@
 # =============================================================================
-# Pages — a demo pública (P-13) no GitHub Pages
+# Pages — the public demo (P-13) on GitHub Pages
 #
-# Constrói o site com examples/decision-demo/build.mjs: a página, a biblioteca e o
-# motor como módulos ES, o tokenizer e o modelo fixado, convertido aqui mesmo (os
-# pesos nunca entram no git) e conferido por SHA-256 arquivo a arquivo. Publica a
-# partir de main. O catálogo fica em models/catalog.json do site, a URL padrão da
-# biblioteca (packages/core/src/catalog.js).
+# Builds the site with examples/decision-demo/build.mjs: the page, the library and the
+# engine as ES modules, the tokenizer and the pinned model, converted right here (the
+# weights never enter git) and checked by SHA-256 file by file. Publishes from main.
+# The catalog is at the site's models/catalog.json, the library's default URL
+# (packages/core/src/catalog.js).
 #
-# Actions fixadas por SHA (bash C:/Users/kluse/.dsh/skills/opensource-project/scripts/oss-pin-actions.sh).
+# Actions pinned by SHA (bash C:/Users/kluse/.dsh/skills/opensource-project/scripts/oss-pin-actions.sh).
 # =============================================================================
 
 name: Pages
@@ -30,7 +30,7 @@ on:
 permissions:
   contents: read
 
-# Uma publicação por vez; a que está rodando termina.
+# One publication at a time; the one that is running finishes.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -44,7 +44,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Node (versão do .nvmrc)
+      - name: Node (version from .nvmrc)
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc

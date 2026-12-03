@@ -37,17 +37,17 @@ def main(argv: list[str]) -> int:
     scale_f16 = "--scale-f16" in argv
     argv = [a for a in argv if a not in ("--matmul8", "--scale-f16")]
     if len(argv) != 1:
-        print("Erro: uso inválido — Solução: requantize_onnx.py <model id> [--group G]", file=sys.stderr)
+        print("Error: invalid usage — Solution: requantize_onnx.py <model id> [--group G]", file=sys.stderr)
         return 2
     manifest = json.loads((HERE.parent / "models.json").read_text(encoding="utf-8"))
     entry = next((m for m in manifest["models"] if m["id"] == argv[0]), None)
     if entry is None:
-        print(f"Erro: modelo desconhecido {argv[0]}", file=sys.stderr)
+        print(f"Error: unknown model {argv[0]}", file=sys.stderr)
         return 2
     derived = cache_dir() / "derived" / entry["repo"] / entry["revision"]
     source = derived / "model_fp32.onnx"
     if not source.exists():
-        print(f"Erro: {source} ausente — Solução: rode export_onnx.py {entry['id']} antes", file=sys.stderr)
+        print(f"Error: {source} missing — Solution: run export_onnx.py {entry['id']} first", file=sys.stderr)
         return 1
 
     import numpy as np
@@ -68,7 +68,7 @@ def main(argv: list[str]) -> int:
     table = next(t for t in graph.initializer if list(t.dims) == [vocab, hidden] and t.data_type == TensorProto.FLOAT)
     users = [n for n in graph.node if table.name in n.input]
     if len(users) != 1 or users[0].op_type != "Gather" or users[0].input[0] != table.name:
-        print(f"Erro: a tabela {table.name} não é usada só por um Gather ({[n.op_type for n in users]})", file=sys.stderr)
+        print(f"Error: table {table.name} is not used only by a Gather ({[n.op_type for n in users]})", file=sys.stderr)
         return 1
     gather = users[0]
 
@@ -76,7 +76,7 @@ def main(argv: list[str]) -> int:
     w = numpy_helper.to_array(table).astype(np.float32)
     g = group or hidden
     if hidden % g:
-        print(f"Erro: hidden {hidden} não é múltiplo do grupo {g}", file=sys.stderr)
+        print(f"Error: hidden {hidden} is not a multiple of the group {g}", file=sys.stderr)
         return 2
     blocks = w.reshape(vocab, hidden // g, g)
     scale = np.maximum(np.abs(blocks).max(axis=2), 1e-12) / 127.0          # [vocab, hidden/g]

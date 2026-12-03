@@ -7,7 +7,7 @@ assignees: ''
 ---
 
 <!-- The research reports in research/ are untrusted until verified against primary sources.
-     Confirmed errors go to research/ERRATA.md. See docs/METHODOLOGY.md, "Verificação de pesquisa". -->
+     Confirmed errors go to research/ERRATA.md. See docs/METHODOLOGY.md, "Research verification". -->
 
 ## Where
 

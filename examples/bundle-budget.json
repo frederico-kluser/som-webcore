@@ -1,5 +1,5 @@
 {
-  "description": "O JavaScript de cada build dos exemplos, gzip, somando todos os arquivos .js (a página, o worker e os pedaços que só carregam ao decidir). Medido em 2026-12-01 (Vite 82.218 B, webpack 47.553 B, Next 331.697 B, este com o React e o Next); teto ~20% acima.",
+  "description": "The JavaScript of each example build, gzip, summing every .js file (the page, the worker and the chunks that only load when deciding). Measured on 2026-12-01 (Vite 82,218 B, webpack 47,553 B, Next 331,697 B, this one with React and Next); ceiling ~20% above.",
   "vite": { "gzipBytes": 100000 },
   "webpack": { "gzipBytes": 60000 },
   "next": { "gzipBytes": 400000 }

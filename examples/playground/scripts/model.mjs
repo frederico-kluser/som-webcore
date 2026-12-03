@@ -64,7 +64,7 @@ async function sha256File(path) {
  */
 export async function prepareModel({ synthetic = false, cache = modelCache(), catalogFile, log = () => {} }) {
   if (!existsSync(cache)) {
-    throw new Error(`o cache local de modelos não existe em ${displayCache(cache)} — Solução: rode "python tools/fetch_model.py" (baixa uma vez; depois o cache serve)`);
+    throw new Error(`the local model cache does not exist at ${displayCache(cache)} — Solution: run "python tools/fetch_model.py" (it downloads once; after that the cache serves)`);
   }
   /** @type {any} */
   let catalog;
@@ -74,14 +74,14 @@ export async function prepareModel({ synthetic = false, cache = modelCache(), ca
     const expected = JSON.parse(readFileSync(join(ROOT, 'tools', 'synthetic', 'expected.json'), 'utf8'));
     const base = `synthetic/laya-synthetic/${expected.revision}/`;
     catalog = await syntheticModel.syntheticCatalog({ base });
-    source = 'cache local (Laya sintético de teste, R-01)';
+    source = 'local cache (synthetic test Laya, R-01)';
   } else {
     execFileSync(process.execPath, [join(ROOT, 'scripts', 'runtime-catalog.mjs'), '--out', catalogFile, '--layout', 'cache'], {
       stdio: ['ignore', 'inherit', 'inherit'],
       env: { ...process.env, SOM_MODEL_CACHE: cache },
     });
     catalog = JSON.parse(readFileSync(catalogFile, 'utf8'));
-    source = 'cache local (catálogo de execução, layout cache)';
+    source = 'local cache (runtime catalog, cache layout)';
   }
 
   const cacheRoot = resolve(cache);
@@ -91,7 +91,7 @@ export async function prepareModel({ synthetic = false, cache = modelCache(), ca
   const models = [];
   let bytes = 0;
   const started = Date.now();
-  log(`conferindo ${catalog.models.length} modelo(s) do cache por SHA-256…`);
+  log(`verifying ${catalog.models.length} model(s) of the cache by SHA-256…`);
   for (const model of catalog.models) {
     let modelBytes = 0;
     let weightsSha256 = '';
@@ -99,20 +99,20 @@ export async function prepareModel({ synthetic = false, cache = modelCache(), ca
       const rel = String(file.url).replace(/^\/+/, '');
       const path = resolve(cacheRoot, ...rel.split('/'));
       if (path !== cacheRoot && !path.startsWith(cacheRoot + sep)) {
-        throw new Error(`o catálogo aponta para fora do cache: ${file.url} — Solução: regenere com node scripts/runtime-catalog.mjs --layout cache`);
+        throw new Error(`the catalog points outside the cache: ${file.url} — Solution: regenerate with node scripts/runtime-catalog.mjs --layout cache`);
       }
       if (!existsSync(path)) {
-        throw new Error(`falta ${rel} no cache local ${displayCache(cacheRoot)} — Solução: ${synthetic
-          ? 'rode "python tools/synthetic/generate.py" (o Laya sintético de teste)'
-          : 'rode "python tools/fetch_model.py" (baixa uma vez; depois o cache serve)'}`);
+        throw new Error(`missing ${rel} in the local cache ${displayCache(cacheRoot)} — Solution: ${synthetic
+          ? 'run "python tools/synthetic/generate.py" (the synthetic test Laya)'
+          : 'run "python tools/fetch_model.py" (it downloads once; after that the cache serves)'}`);
       }
       const stat = statSync(path);
       if (stat.size !== file.size) {
-        throw new Error(`${rel} tem ${stat.size} B, o catálogo diz ${file.size} B — Solução: apague o arquivo e rode "python tools/fetch_model.py"`);
+        throw new Error(`${rel} has ${stat.size} B, the catalog says ${file.size} B — Solution: delete the file and run "python tools/fetch_model.py"`);
       }
       const digest = await sha256File(path);
       if (digest !== file.sha256) {
-        throw new Error(`${rel}: SHA-256 ${digest}, o catálogo diz ${file.sha256} — Solução: apague o arquivo e rode "python tools/fetch_model.py"`);
+        throw new Error(`${rel}: SHA-256 ${digest}, the catalog says ${file.sha256} — Solution: delete the file and run "python tools/fetch_model.py"`);
       }
       // The same URL the catalog publishes, served under /models/.
       files.set(rel, { path, size: file.size });
@@ -131,7 +131,7 @@ export async function prepareModel({ synthetic = false, cache = modelCache(), ca
     bytes += modelBytes;
   }
   const elapsedMs = Date.now() - started;
-  log(`modelo do cache local conferido por SHA-256: ${models.map((m) => `${m.label} (${(m.bytes / 1e6).toFixed(1)} MB)`).join(', ')} em ${elapsedMs} ms`);
+  log(`local cache model verified by SHA-256: ${models.map((m) => `${m.label} (${(m.bytes / 1e6).toFixed(1)} MB)`).join(', ')} in ${elapsedMs} ms`);
 
   return { catalog, files, bytes, models, cache: cacheRoot, cacheDisplay: displayCache(cacheRoot) };
 }

@@ -1,48 +1,48 @@
-# ADR 0011 — Regra máxima: rodar no navegador modelos de decisão System One, como o Laya; a latência não é portão
+# ADR 0011 — Top rule: run System One decision models in the browser, like Laya; latency is not a gate
 
-- **Data:** 2026-11-30
-- **Estado:** aceita — decisão do dono, 2026-11-30; atualizada em 2026-12-01 e **corrigida pelo dono no mesmo dia: só modelos System One, por enquanto só o Laya, nada de LLM** ([correção](#correcao-do-dono-2026-12-01))
-- **Decidido pelo dono.** Nas palavras dele: “a latência não é problema, não é problema pra mim demorar até um segundo; o que eu quero é rodar modelos como laya e lfm3 — essa é a regra máxima, e não a latência”.
+- **Date:** 2026-11-30
+- **Status:** accepted — decision of the owner, 2026-11-30; updated on 2026-12-01 and **corrected by the owner on the same day: only System One models, for now only Laya, no LLM** ([correction](#correcao-do-dono-2026-12-01))
+- **Decided by the owner.** In his words: "latency is not a problem, it is not a problem for me to take up to a second; what I want is to run models like laya and lfm3 — that is the top rule, not latency".
 
-## Contexto
+## Context
 
-Até aqui, o roadmap media o sucesso pela latência: o portão `GT` e o `G1` pedem p95 quente ≤ 150 ms no iPhone, e a `A-03` pedia p50 ≤ 150 ms. O `G1` decidiu seguir com o motor próprio em WebGPU ([ADR 0009](0009-g1-seguir.md)), que roda o TS-Ettin-17M em 7 a 16 ms no computador. A bifurcação `DC-01` — que família de modelos mais fortes portar para o motor — estava aberta.
+Until now, the roadmap measured success by latency: gate `GT` and `G1` ask for warm p95 ≤ 150 ms on the iPhone, and `A-03` asked for p50 ≤ 150 ms. `G1` decided to go ahead with the project's own WebGPU engine ([ADR 0009](0009-g1-seguir.md)), which runs TS-Ettin-17M in 7 to 16 ms on the computer. Fork `DC-01` — which family of stronger models to port to the engine — was open.
 
-O dono fixou a prioridade do projeto: **capacidade de modelo, não latência**. Os dois modelos que ele nomeou:
+The owner set the project's priority: **model capacity, not latency**. The two models he named:
 
-- **Laya** — o modelo de decisão de pesos abertos da ConvAI Innovations (Apache-2.0; “From Laya to Vega”, Preprints 2026): um encoder ModernBERT com uma cabeça de decisão tipada (duas camadas de transformer e um pontuador sobre o marcador de cada opção), numa variante em inglês (ModernBERT-large, 421M de parâmetros, treinada com 512 tokens) e numa multilíngue (mmBERT-base, ~322M, 1.024 tokens, 100+ idiomas); arquivos de 0,6 a 0,8 GB em F16. O Chromium o adotou como backend `laya` da Decisions API: o modelo do Hugging Face reempacotado em TFLite com pesos int8, na CPU (LiteRT/XNNPACK), só no computador (CL 8600368, de 2026-11-09, e CL 8797626, de 2026-11-24). Cartão, configuração e código do Chromium lidos na fonte em 2026-12-01. É a família que o motor já executa.
-- **LFM3** — *(leitura errada, corrigida pelo dono em 2026-12-01: ver [a correção](#correcao-do-dono-2026-12-01); o texto fica como registro)* segundo fontes de terceiros **[REPORTADO]**, a família de modelos de pesos abertos da Liquid AI (lançada em 2026-10-27), na faixa de 2B parâmetros: o LFM3-1.7B tem 1,73B de parâmetros e 24 camadas híbridas (13 de convolução curta com porta, 5 de atenção com janela, 6 de atenção global), vocabulário de 128 mil tokens, ~1 GB em 4 bits; licença LFM Open License v1.0. É um decodificador: decide pela probabilidade das opções na saída, como o backend `language_model` do Chrome.
+- **Laya** — the open-weights decision model from ConvAI Innovations (Apache-2.0; "From Laya to Vega", Preprints 2026): a ModernBERT encoder with a typed decision head (two transformer layers and a scorer over each option's token), in an English variant (ModernBERT-large, 421M parameters, trained with 512 tokens) and in a multilingual one (mmBERT-base, ~322M, 1,024 tokens, 100+ languages); files of 0.6 to 0.8 GB in F16. Chromium adopted it as the `laya` backend of the Decisions API: the Hugging Face model repackaged in TFLite with int8 weights, on the CPU (LiteRT/XNNPACK), desktop only (CL 8600368, of 2026-11-09, and CL 8797626, of 2026-11-24). Card, configuration and Chromium code read at the source on 2026-12-01. It is the family the engine already runs.
+- **LFM3** — *(misreading, corrected by the owner on 2026-12-01: see [the correction](#correcao-do-dono-2026-12-01); the text stays as a record)* according to third-party sources **[REPORTED]**, the open-weights model family from Liquid AI (released on 2026-10-27), in the 2B-parameter band: LFM3-1.7B has 1.73B parameters and 24 hybrid layers (13 gated short-convolution, 5 windowed-attention, 6 global-attention), a vocabulary of 128 thousand tokens, ~1 GB in 4 bits; LFM Open License v1.0. It is a decoder: it decides by the probability of the options at the output, like Chrome's `language_model` backend.
 
-## Decisão
+## Decision
 
-1. **Regra máxima.** O objetivo do projeto é **rodar no navegador modelos como o Laya e o LFM3**. Ela fica acima de toda meta de latência e está escrita no `README.md`, no `CLAUDE.md` e no `AGENTS.md`.
-2. **Latência: até 1 s por decisão é aceitável — e, desde a atualização de 2026-12-01 (abaixo), passar de 1 s também.** As metas de 150 ms (`GT`, `G1`, `A-03`) deixam de decidir: um modelo mais forte que roda certo vence um menor e mais rápido. A latência continua sendo medida e publicada, com 1 s como linha de referência.
-3. **A `DC-01` fica respondida pelo dono:** portar o **Laya** e o **LFM3**. Primeiro o Laya — o motor já roda ModernBERT; falta escalar para o ModernBERT-large e o mmBERT-base e ligar a cabeça do Laya —; depois o LFM3, que pede kernels novos (convolução curta com porta, decodificador, pesos de 4 bits) e a pontuação das opções pela saída do modelo.
-4. **Nenhum critério de correção se afrouxa:** paridade com a implementação de referência de cada modelo (no Laya, a rede publicada com o enquadramento do backend `laya` do Chromium: sequência, opções booleanas e uma temperatura por tipo de pergunta), nas tolerâncias de G1, conferida por SHA-256 e sem rede durante `decide()`.
+1. **Top rule.** The project's goal is **to run models like Laya and LFM3 in the browser**. It sits above every latency target and is written in `README.md`, `CLAUDE.md` and `AGENTS.md`.
+2. **Latency: up to 1 s per decision is acceptable — and, since the 2026-12-01 update (below), going over 1 s too.** The 150 ms targets (`GT`, `G1`, `A-03`) stop deciding: a stronger model that runs correctly beats a smaller and faster one. Latency continues to be measured and published, with 1 s as the reference line.
+3. **`DC-01` is answered by the owner:** port **Laya** and **LFM3**. Laya first — the engine already runs ModernBERT; what remains is scaling to ModernBERT-large and mmBERT-base and wiring Laya's head —; then LFM3, which asks for new kernels (gated short convolution, decoder, 4-bit weights) and scoring the options from the model output.
+4. **No correctness criterion is relaxed:** parity with each model's reference implementation (for Laya, the published network with the framing of the Chromium `laya` backend: sequence, boolean options and one temperature per question type), within G1's tolerances, checked by SHA-256 and with no network during `decide()`.
 
-## Consequências
+## Consequences
 
-- O roadmap é replanejado num PR seguinte, depois que os PRs abertos do M1 entrarem: a `DC-01` passa a `feito` (decidida pelo dono), entram as atividades de porte do Laya e do LFM3 com prompts, e as metas de latência passam a ser medidas de referência (1 s), não portões.
-- **Downloads de 0,4 a 1,2 GB** tornam o armazenamento de produção (`A-02`: OPFS, download retomável, quota) pré-requisito dos modelos novos.
-- **Memória:** o teto medido da aba do iPhone (~1,6 GB de GPU, [orçamento de memória](../reports/orcamento-memoria.md)) limita que variantes cabem no celular; o computador cabe o LFM3 em 4 bits. O motor escolhe a faixa pelo aparelho (`preference`, catálogo).
-- **Licenças:** o Laya é Apache-2.0 (cartão do modelo); a do LFM3 (LFM Open License v1.0) tem condições próprias — o catálogo a classifica, e a política padrão de licenças da biblioteca (`['permissive']`) pode exigir que a aplicação a aceite explicitamente.
+- The roadmap is replanned in a following PR, after M1's open PRs land: `DC-01` becomes `done` (decided by the owner), the Laya and LFM3 port activities with prompts come in, and the latency targets become reference measurements (1 s), not gates.
+- **Downloads of 0.4 to 1.2 GB** make production storage (`A-02`: OPFS, resumable download, quota) a prerequisite of the new models.
+- **Memory:** the measured cap of the iPhone tab (~1.6 GB of GPU, [memory budget](../reports/orcamento-memoria.md)) limits which variants fit on the phone; the computer fits LFM3 in 4 bits. The engine picks the band by device (`preference`, catalog).
+- **Licenses:** Laya is Apache-2.0 (model card); LFM3's (LFM Open License v1.0) has its own conditions — the catalog classifies it, and the library's default license policy (`['permissive']`) may require the application to accept it explicitly.
 
-## Atualização do dono (2026-12-01)
+## Owner update (2026-12-01)
 
-No dia seguinte, com o Laya já rodando no motor, o dono foi além do limite de 1 s. Nas palavras dele: “não importa passar de 1 s; o importante é rodar o Laya pra validarmos a ideia, mesmo que demore mais que um segundo — anote isso também”.
+The next day, with Laya already running in the engine, the owner went beyond the 1 s limit. In his words: "it doesn't matter if it goes over 1 s; the important thing is to run Laya so we can validate the idea, even if it takes more than a second — write that down too".
 
-- **Nenhum teto de latência bloqueia** o porte, os testes ou a publicação do Laya (e do LFM3): uma decisão de mais de 1 s num aparelho é um dado a medir e publicar, não uma falha.
-- **A prioridade é validar a ideia:** o Laya rodando certo no navegador — paridade com a referência, pesos conferidos, nenhuma rede em `decide()` — antes de qualquer otimização de velocidade.
-- A otimização continua bem-vinda, depois: ela amplia os aparelhos e os tamanhos de entrada em que a experiência é boa, mas não decide se um modelo entra.
+- **No latency ceiling blocks** the port, the tests or the publication of Laya (and LFM3): a decision of more than 1 s on a device is a datum to measure and publish, not a failure.
+- **The priority is to validate the idea:** Laya running correctly in the browser — parity with the reference, checked weights, no network in `decide()` — before any speed optimization.
+- Optimization is still welcome, later: it broadens the devices and input sizes where the experience is good, but it does not decide whether a model comes in.
 
 <a id="correcao-do-dono-2026-12-01"></a>
 
-## Correção do dono (2026-12-01): só modelos System One; por enquanto, só o Laya
+## Owner correction (2026-12-01): only System One models; for now, only Laya
 
-Com o LFM3-1.7B já rodando no motor numa ramificação, o dono corrigiu o rumo. Nas palavras dele: “do LFM3 é o d1-omni-2b; não quero rodar LLM agora, vamos deixar isso claro: são só modelos de System One Model; pode ser apenas o Laya por enquanto; cancele os demais”.
+With LFM3-1.7B already running in the engine on a branch, the owner corrected the course. In his words: "from LFM3 it's d1-omni-2b; I don't want to run an LLM now, let's make this clear: it's only System One Model models; it can be only Laya for now; cancel the others".
 
-- **Só modelos System One.** O projeto roda modelos de decisão que respondem às perguntas numa só passada, com probabilidades, sem gerar texto — o Laya, e os d1 da Liquid AI, que segundo ela “não produzem tokens: produzem uma resposta numa só passada” **[REPORTADO: [Open d1](https://www.liquid.ai/blog/d1-open), Liquid AI, 2026-10-07]**. **LLMs não rodam agora**, nem pela pontuação das letras das opções que o backend `language-model` do Chrome usa.
-- **O LFM3 do dono é o d1-Omni-2B**, o modelo de decisão da Liquid AI sobre o LFM3-Omni-2B — o “LFM3 para decisão” do [dossiê de 2026-11-25](../reports/pesquisa-lfm3-decisao.md) —, e não o LFM3-1.7B, o modelo de linguagem que a seção de contexto acima descreve. Fica para depois.
-- **Por enquanto, só o Laya.** As outras atividades de modelo do roadmap ficam canceladas: `C-05` (EmbeddingGemma) e `C-06` (LFM3 e decodificadores). A `DC-01` fica respondida assim: (a) o Laya.
-- **O porte do LFM3-1.7B foi cancelado antes de entrar no `main`.** Ele chegou a rodar no motor (paridade com o oráculo em 338 requisições, na RTX 4070), numa ramificação local que não foi publicada; nada dele entra no projeto.
-- O resto desta ADR vale como está: a latência é medida e publicada, nunca portão; a correção não se afrouxa.
+- **Only System One models.** The project runs decision models that answer the questions in a single pass, with probabilities, without generating text — Laya, and Liquid AI's d1, which according to them "do not produce tokens: they produce an answer in a single pass" **[REPORTED: [Open d1](https://www.liquid.ai/blog/d1-open), Liquid AI, 2026-10-07]**. **LLMs do not run now**, not even by scoring the option letters that Chrome's `language-model` backend uses.
+- **The owner's LFM3 is d1-Omni-2B**, Liquid AI's decision model on top of LFM3-Omni-2B — the "LFM3 for decision" of the [2026-11-25 dossier](../reports/pesquisa-lfm3-decisao.md) —, and not LFM3-1.7B, the language model that the context section above describes. It stays for later.
+- **For now, only Laya.** The other model activities of the roadmap are canceled: `C-05` (EmbeddingGemma) and `C-06` (LFM3 and decoders). `DC-01` is answered thus: (a) Laya.
+- **The LFM3-1.7B port was canceled before entering `main`.** It did run in the engine (parity with the oracle in 338 requests, on the RTX 4070), on a local branch that was not published; nothing of it enters the project.
+- The rest of this ADR stands as it is: latency is measured and published, never a gate; correctness is not relaxed.

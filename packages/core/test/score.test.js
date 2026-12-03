@@ -1,5 +1,5 @@
 // RFC-0003: a "score" question requires explicit options (2 to 11 levels), in availability() and in
-// create(), with the message of Chrome 160.0.8195 ([REPORTADO]; helpers/chrome-160-8195.js). The
+// create(), with the message of Chrome 160.0.8195 ([REPORTED]; helpers/chrome-160-8195.js). The
 // result's score (Σ i·pᵢ over the 0-based positions) is tested in decode.test.js and conformance.test.js.
 
 import assert from 'node:assert/strict';

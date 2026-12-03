@@ -25,16 +25,16 @@ from run_reference import NOUL_FALSE_DEFAULT, cache_dir, compile_question, load_
 
 def main(argv: list[str]) -> int:
     if len(argv) != 1:
-        print("Erro: uso inválido — Solução: export_onnx.py <model id>", file=sys.stderr)
+        print("Error: invalid usage — Solution: export_onnx.py <model id>", file=sys.stderr)
         return 2
     manifest = json.loads((HERE.parent / "models.json").read_text(encoding="utf-8"))
     entry = next((m for m in manifest["models"] if m["id"] == argv[0]), None)
     if entry is None:
-        print(f"Erro: modelo desconhecido {argv[0]} — Solução: use um id de models.json", file=sys.stderr)
+        print(f"Error: unknown model {argv[0]} — Solution: use an id from models.json", file=sys.stderr)
         return 2
     directory = cache_dir() / entry["repo"] / entry["revision"]
     if sha256(directory / "model.safetensors") != entry["files"]["model.safetensors"]["sha256"]:
-        print("Erro: pesos com hash diferente — Solução: fetch-models.py", file=sys.stderr)
+        print("Error: weights with a different hash — Solution: fetch-models.py", file=sys.stderr)
         return 1
 
     import numpy as np

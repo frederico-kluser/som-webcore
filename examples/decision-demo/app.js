@@ -14,45 +14,45 @@ const setState = (/** @type {string} */ state, /** @type {string} */ text) => {
   status.textContent = text;
 };
 
-/** Examples in Portuguese and in English: the model is multilingual (ADR 0014). */
+/** Examples in English and in Portuguese: the model is multilingual (ADR 0014). */
 const PRESETS = [
   {
-    name: 'Atendimento: pedido de reembolso',
+    name: 'Customer support: refund request',
+    input: 'I was charged twice for my last purchase and I need this resolved today, otherwise I am cancelling my account.',
+    questions: [
+      { type: 'boolean', prompt: 'Is the customer asking for a refund?' },
+      { type: 'choice', prompt: 'What is the message mainly about?', options: [['billing', 'Charges, invoices or refunds'], ['delivery', 'Shipping time or tracking'], ['account', 'Login, password, profile or sign-up'], ['other', 'Anything else']] },
+      { type: 'score', prompt: 'From 1 (low) to 5 (high), how urgent is the message?' },
+    ],
+  },
+  {
+    name: 'Product review',
+    input: 'The headphones sound great and the battery lasts all week, but the ear pads started peeling after a month.',
+    questions: [
+      { type: 'choice', prompt: 'What is the overall sentiment of the review?', options: [['positive', ''], ['negative', ''], ['mixed', 'Both good and bad points']] },
+      { type: 'boolean', prompt: 'Does the review mention a quality problem?' },
+      { type: 'score', prompt: 'From 1 (terrible) to 5 (excellent), how would the reviewer rate it?' },
+    ],
+  },
+  {
+    name: 'Calendar: meeting request',
+    input: 'Can we move Thursday\'s meeting to next week? Something urgent came up with the launch.',
+    questions: [
+      { type: 'boolean', prompt: 'Does the sender want to reschedule a meeting?' },
+      { type: 'choice', prompt: 'Which reply fits best?', options: [['accept', 'Agree to the change'], ['propose', 'Suggest another time'], ['decline', 'Keep the original time']] },
+    ],
+  },
+  {
+    name: 'Portuguese: support ticket',
     input: 'Fui cobrado duas vezes na última compra e preciso resolver isso hoje, senão vou cancelar a minha conta.',
     questions: [
       { type: 'boolean', prompt: 'O cliente pede reembolso?' },
-      { type: 'choice', prompt: 'Qual é o assunto da mensagem?', options: [['pagamento', 'Cobrança, fatura ou estorno'], ['entrega', 'Prazo, rastreio ou extravio'], ['conta', 'Login, senha, perfil ou cadastro'], ['outro', 'Qualquer outro assunto']] },
-      { type: 'score', prompt: 'De 1 (baixa) a 5 (alta), qual é a urgência da mensagem?' },
-    ],
-  },
-  {
-    name: 'Avaliação de produto',
-    input: 'O fone tem um som ótimo e a bateria dura a semana toda, mas as almofadas começaram a descascar em um mês.',
-    questions: [
-      { type: 'choice', prompt: 'Qual é o sentimento geral da avaliação?', options: [['positivo', ''], ['negativo', ''], ['misto', 'Pontos bons e ruins']] },
-      { type: 'boolean', prompt: 'A avaliação menciona um problema de qualidade?' },
-      { type: 'score', prompt: 'De 1 (péssimo) a 5 (ótimo), que nota o avaliador daria?' },
-    ],
-  },
-  {
-    name: 'Agenda: pedido de reunião',
-    input: 'Podemos passar a reunião de quinta para a semana que vem? Apareceu algo urgente com o lançamento.',
-    questions: [
-      { type: 'boolean', prompt: 'O remetente quer remarcar uma reunião?' },
-      { type: 'choice', prompt: 'Qual resposta serve melhor?', options: [['aceitar', 'Concordar com a mudança'], ['propor', 'Sugerir outro horário'], ['recusar', 'Manter o horário original']] },
-    ],
-  },
-  {
-    name: 'English: support ticket',
-    input: 'I was charged twice for my last order and I need this fixed today.',
-    questions: [
-      { type: 'boolean', prompt: 'Does the customer ask for a refund?' },
-      { type: 'choice', prompt: 'What is the message mainly about?', options: [['billing', 'Charges, invoices or refunds'], ['delivery', 'Shipping time or tracking'], ['other', 'Anything else']] },
+      { type: 'choice', prompt: 'Qual é o assunto da mensagem?', options: [['pagamento', 'Cobrança, fatura ou estorno'], ['entrega', 'Prazo, rastreio ou extravio'], ['outro', 'Qualquer outro assunto']] },
     ],
   },
 ];
 
-const TYPE_NAMES = { boolean: 'sim ou não', choice: 'escolha', score: 'nota de 1 a 5' };
+const TYPE_NAMES = { boolean: 'yes or no', choice: 'choice', score: 'score from 1 to 5' };
 /** RFC-0003: a score question needs its explicit levels; there is no default "1"–"5" scale. */
 const SCORE_LEVELS = ['1', '2', '3', '4', '5'];
 /** @type {{ type: string, prompt: string, options?: string[][] }[]} */
@@ -69,7 +69,7 @@ function renderQuestions() {
     const prompt = document.createElement('input');
     prompt.type = 'text';
     prompt.value = q.prompt;
-    prompt.setAttribute('aria-label', `Pergunta ${index + 1}`);
+    prompt.setAttribute('aria-label', `Question ${index + 1}`);
     prompt.addEventListener('input', () => {
       q.prompt = prompt.value;
       changed();
@@ -88,7 +88,7 @@ function renderQuestions() {
       const options = document.createElement('textarea');
       options.rows = Math.max(2, (q.options ?? []).length);
       options.value = (q.options ?? []).map(([label, description]) => (description ? `${label}: ${description}` : label)).join('\n');
-      options.setAttribute('aria-label', `Opções da pergunta ${index + 1}, uma por linha (rótulo: descrição)`);
+      options.setAttribute('aria-label', `Options for question ${index + 1}, one per line (label: description)`);
       options.addEventListener('input', () => {
         q.options = options.value.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
           const at = line.indexOf(':');
@@ -97,7 +97,7 @@ function renderQuestions() {
         changed();
       });
       const hint = document.createElement('small');
-      hint.textContent = 'Uma opção por linha: rótulo, ou rótulo: descrição.';
+      hint.textContent = 'One option per line: label, or label: description.';
       card.append(options, hint);
     }
     card.append(remove);
@@ -139,7 +139,7 @@ let busy = false;
 
 /** The questions changed: the next decision needs a new session. */
 function changed() {
-  $('results').replaceChildren(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'As respostas aparecem aqui.' }));
+  $('results').replaceChildren(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'The answers appear here.' }));
 }
 
 /**
@@ -155,17 +155,17 @@ async function sessionFor(gesture) {
   session = null;
   const availability = await DecisionModel.availability(options);
   if (availability === 'unavailable') {
-    setState('unavailable', 'O modelo não está disponível neste aparelho (é preciso WebGPU).');
+    setState('unavailable', 'The model is not available on this device (WebGPU is required).');
     return null;
   }
   if ((availability === 'downloadable' || availability === 'downloading') && !gesture) {
-    setState('needs-download', 'O modelo ainda não está neste aparelho: toque em “Baixar o modelo”.');
+    setState('needs-download', 'The model is not on this device yet: tap “Download the model”.');
     $('download').hidden = false;
     return null;
   }
   const progress = /** @type {HTMLProgressElement} */ ($('progress'));
   if (availability !== 'available') {
-    setState('downloading', 'Baixando o modelo…');
+    setState('downloading', 'Downloading the model…');
     progress.hidden = false;
   }
   session = await DecisionModel.create({
@@ -173,7 +173,7 @@ async function sessionFor(gesture) {
     monitor(m) {
       m.addEventListener('downloadprogress', (/** @type {any} */ e) => {
         progress.value = e.loaded;
-        if (availability !== 'available') status.textContent = `Baixando o modelo… ${Math.round(e.loaded * 100)}%`;
+        if (availability !== 'available') status.textContent = `Downloading the model… ${Math.round(e.loaded * 100)}%`;
       });
     },
   });
@@ -197,18 +197,18 @@ function showResults(result) {
     title.textContent = q.prompt;
     const main = document.createElement('p');
     main.className = 'pick';
-    const label = q.type === 'boolean' ? (r.label === 'true' ? 'sim' : 'não') : r.label;
+    const label = q.type === 'boolean' ? (r.label === 'true' ? 'yes' : 'no') : r.label;
     // RFC-0003: the API's score is 0-based (0 … 4); the demo shows it on the 1–5 scale of its options.
     main.textContent = q.type === 'score' && typeof r.score === 'number'
-      ? `${label} (nível esperado ${(r.score + 1).toFixed(2)} de ${SCORE_LEVELS.length}) · confiança ${(r.confidence * 100).toFixed(0)}%`
-      : `${label} · confiança ${(r.confidence * 100).toFixed(0)}%`;
+      ? `${label} (expected level ${(r.score + 1).toFixed(2)} of ${SCORE_LEVELS.length}) · confidence ${(r.confidence * 100).toFixed(0)}%`
+      : `${label} · confidence ${(r.confidence * 100).toFixed(0)}%`;
     const bars = document.createElement('div');
     bars.className = 'bars';
     for (const [name, p] of Object.entries(/** @type {Record<string, number>} */ (r.probabilities))) {
       const row = document.createElement('div');
       row.className = 'bar';
       const tag = document.createElement('span');
-      tag.textContent = q.type === 'boolean' ? (name === 'true' ? 'sim' : 'não') : name;
+      tag.textContent = q.type === 'boolean' ? (name === 'true' ? 'yes' : 'no') : name;
       const meter = document.createElement('meter');
       meter.min = 0;
       meter.max = 1;
@@ -231,18 +231,18 @@ async function decide(gesture) {
   try {
     const model = await sessionFor(gesture);
     if (!model) return;
-    setState('deciding', 'Decidindo…');
+    setState('deciding', 'Deciding…');
     const input = /** @type {HTMLTextAreaElement} */ ($('input')).value;
     const t0 = performance.now();
     const result = await model.decide(input);
     const ms = performance.now() - t0;
     showResults(result);
     document.body.dataset.decisions = String(Number(document.body.dataset.decisions ?? 0) + 1);
-    $('timing').textContent = `Decidido em ${ms.toFixed(0)} ms, neste aparelho.`;
-    setState('decided', 'Pronto. Mude o texto ou as perguntas e decida de novo.');
+    $('timing').textContent = `Decided in ${ms.toFixed(0)} ms, on this device.`;
+    setState('decided', 'Ready. Change the text or the questions and decide again.');
   } catch (error) {
     const e = /** @type {any} */ (error);
-    setState('error', `${e?.name ?? 'Erro'}: ${e?.message ?? e}`);
+    setState('error', `${e?.name ?? 'Error'}: ${e?.message ?? e}`);
   } finally {
     busy = false;
     /** @type {HTMLButtonElement} */ ($('decide')).disabled = false;
@@ -257,7 +257,7 @@ function addQuestion(/** @type {string} */ type) {
 
 async function main() {
   if (!('DecisionModel' in globalThis)) {
-    setState('unavailable', 'Este navegador não tem a Decisions API e a biblioteca não carregou.');
+    setState('unavailable', 'This browser does not have the Decisions API and the library did not load.');
     return;
   }
   const presets = /** @type {HTMLSelectElement} */ ($('presets'));
@@ -275,21 +275,21 @@ async function main() {
 
 /** The state of the chosen model on this device: ready, to download, or unavailable. */
 async function refresh() {
-  $('download').textContent = `Baixar o modelo (${SIZE}) e decidir`;
+  $('download').textContent = `Download the model (${SIZE}) and decide`;
   const availability = await DecisionModel.availability(schema());
   if (availability === 'unavailable') {
     /** @type {HTMLButtonElement} */ ($('decide')).disabled = true;
     $('download').hidden = true;
-    setState('unavailable', 'O modelo não está disponível neste aparelho (é preciso WebGPU).');
+    setState('unavailable', 'The model is not available on this device (WebGPU is required).');
     return;
   }
   /** @type {HTMLButtonElement} */ ($('decide')).disabled = false;
   if (availability === 'available') {
     $('download').hidden = true;
-    setState('ready', 'Modelo neste aparelho. Toque em “Decidir”.');
+    setState('ready', 'Model on this device. Tap “Decide”.');
   } else {
     $('download').hidden = false;
-    setState('needs-download', 'O modelo ainda não está neste aparelho: toque em “Baixar o modelo”.');
+    setState('needs-download', 'The model is not on this device yet: tap “Download the model”.');
   }
 }
 

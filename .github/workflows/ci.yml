@@ -1,18 +1,18 @@
 # =============================================================================
 # CI — som-webcore (frederico-kluser/som-webcore)
 #
-# O job `build` é o status check exigido pelo ruleset de `main` (o `context` é o
-# nome do job: não o renomeie). Ele valida o contrato de documentação, o catálogo
-# de modelos e as mensagens de commit, e só passa se os jobs de código passarem:
+# The `build` job is the status check required by the `main` ruleset (the `context` is
+# the job name: do not rename it). It validates the documentation contract, the model
+# catalog and the commit messages, and only passes if the code jobs pass:
 #
-#   code    lint (ESLint + tsc) e testes unitários em Node, em Linux, macOS e Windows;
-#   webgpu  paridade WebGPU no Dawn sobre um adaptador de software (lavapipe, Vulkan
-#           na CPU), validação de todo WGSL pelo Tint e o motor com o Laya sintético de teste
-#           (R-01) contra o oráculo — sem adaptador ou sem modelo, falha. Os 644 MB do modelo
-#           de produto não entram na CI de cada PR: a rotina agendada da R-10
-#           (.github/workflows/agendado.yml) é que os roda.
+#   code    lint (ESLint + tsc) and unit tests in Node, on Linux, macOS and Windows;
+#   webgpu  WebGPU parity on Dawn over a software adapter (lavapipe, Vulkan on the CPU),
+#           validation of every WGSL by Tint and the engine with the synthetic test Laya
+#           (R-01) against the oracle — without an adapter or without a model, it fails. The
+#           644 MB of the product model do not enter each PR's CI: the R-10 scheduled routine
+#           (.github/workflows/agendado.yml) is what runs them.
 #
-# Actions fixadas por SHA. Se atualizar uma action, troque o SHA e o comentário
+# Actions pinned by SHA. If you update an action, change the SHA and the comment
 # (bash C:/Users/kluse/.dsh/skills/opensource-project/scripts/oss-pin-actions.sh).
 # =============================================================================
 
@@ -24,11 +24,11 @@ on:
       - "main"
   pull_request:
 
-# Privilégio mínimo: o CI só precisa de ler o repositório.
+# Least privilege: CI only needs to read the repository.
 permissions:
   contents: read
 
-# Evita corridas duplicadas no mesmo PR/ramo.
+# Avoids duplicate runs on the same PR/branch.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -46,7 +46,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Node (versão do .nvmrc)
+      - name: Node (version from .nvmrc)
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
@@ -91,7 +91,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Node (versão do .nvmrc)
+      - name: Node (version from .nvmrc)
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
@@ -152,18 +152,19 @@ jobs:
           node examples/test-bundlers.mjs --browser stable --timeout 300
           --flags "--headless=new --no-sandbox --enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-features=Vulkan --use-angle=swiftshader"
 
-      # A demo local com o playground (R-05, R-06 e R-07): `npm run playground` com o Laya sintético,
-      # no Chrome do runner em SwiftShader. O teste sobe o servidor (localhost em HTTP, rede em HTTPS
-      # com a CA local), confere o QR code no terminal e na página e baixa o modelo do cache local sem
-      # nenhuma requisição externa. O download é servido ao longo de ~4 s para passar pelos quatro
-      # estados de availability(): a porcentagem/snapshot da R-04 bate com os bytes servidos, cada
-      # estado tem o seu componente e a sua animação, prefers-reduced-motion é respeitado, o aria-live
-      # não inunda, um reload no meio retoma do que está guardado e o estado "unavailable" aparece com
-      # a WebGPU escondida. Na mesma página e no mesmo modelo, a R-07 monta um esquema pelo editor
-      # (boolean, choice e score), confere as mensagens reais da API, decide e confere a forma do
-      # resultado (probabilidades somando 1, label/confiança e score = Σ i·pᵢ), o diagnóstico, e o
-      # exportar/importar e o link do esquema. O modelo de produto (644 MB) fica para os testes locais.
-      - name: Playground local (R-05, R-06 e R-07; Chrome, Laya sintético)
+      # The local demo with the playground (R-05, R-06 and R-07): `npm run playground` with the
+      # synthetic Laya, in the runner's Chrome under SwiftShader. The test starts the server
+      # (localhost on HTTP, network on HTTPS with the local CA), checks the QR code in the terminal
+      # and on the page, and downloads the model from the local cache without any external request.
+      # The download is served over ~4 s to go through the four availability() states: the R-04
+      # percentage/snapshot matches the served bytes, each state has its own component and its own
+      # animation, prefers-reduced-motion is respected, aria-live does not flood, a reload in the
+      # middle resumes from what is stored, and the "unavailable" state appears with WebGPU hidden.
+      # On the same page and the same model, R-07 builds a schema through the editor (boolean,
+      # choice and score), checks the real API messages, decides and checks the shape of the result
+      # (probabilities summing to 1, label/confidence and score = Σ i·pᵢ), the diagnostics, and
+      # export/import and the schema link. The product model (644 MB) is left for the local tests.
+      - name: Local playground (R-05, R-06 and R-07; Chrome, synthetic Laya)
         env:
           NEXT_TELEMETRY_DISABLED: "1"
         run: >-
@@ -175,7 +176,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [code, webgpu]
-    # Roda mesmo se um job de código falhar: um check obrigatório "skipped" contaria como verde.
+    # Runs even if a code job fails: a required "skipped" check would count as green.
     if: ${{ always() }}
     steps:
       - name: Checkout
@@ -211,11 +212,11 @@ jobs:
           event = os.environ.get("EVENT_NAME", "").strip()
           before = os.environ.get("PUSH_BEFORE", "").strip()
           if base:
-              # No CI de um PR, valida os commits que o PR introduz (o histórico já integrado em
-              # main não pode ser reescrito; um título antigo longo não deve bloquear PRs novos).
+              # In a PR's CI, validates the commits the PR introduces (the history already merged
+              # into main cannot be rewritten; an old long title must not block new PRs).
               args = ["git", "log", "--pretty=tformat:%s", "--no-merges", f"origin/{base}..HEAD"]
           elif event == "push" and before and set(before) != {"0"}:
-              # Em push para main (ex.: após squash merge), valida apenas os commits desse push.
+              # On a push to main (e.g.: after a squash merge), validates only that push's commits.
               args = ["git", "log", "--pretty=tformat:%s", "--no-merges", f"{before}..HEAD"]
           else:
               args = ["git", "log", "--pretty=tformat:%s", "-n", "1", "HEAD"]
@@ -232,7 +233,7 @@ jobs:
                   continue
               normalized = re.sub(r"\s+\(#\d+\)$", "", subject)
               if not header.match(normalized) or len(normalized) > 72:
-                  print("ERRO: mensagem fora de Conventional Commits:", subject)
+                  print("ERROR: message outside Conventional Commits:", subject)
                   bad = 1
               else:
                   print("OK  :", subject)
@@ -246,6 +247,6 @@ jobs:
         run: |
           echo "code: $CODE · webgpu: $WEBGPU"
           if [ "$CODE" != "success" ] || [ "$WEBGPU" != "success" ]; then
-            echo "Erro: um job de código não passou — Solução: veja os jobs code e webgpu deste run."
+            echo "Error: a code job did not pass — Solution: see the code and webgpu jobs of this run."
             exit 1
           fi

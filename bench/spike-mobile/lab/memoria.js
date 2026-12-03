@@ -51,7 +51,7 @@ function newReport(epoch = undefined) {
   kind: "device-lab-memoria", schemaVersion: 1, experiment: EXP, variant: VARIANT, status: "running", outcome: null, erro: null, resumo: null,
   startedAt: new Date().toISOString(), page: location.pathname + location.search, params: Object.fromEntries(params),
   epoch: epoch !== undefined ? epoch : params.get("epoch") !== null ? { n: Number(params.get("epoch")), reason: params.get("epocamotivo"), before: (params.get("antes") || "").split(",").filter(Boolean) } : null,
-  aparelho: PHONE ? "celular" : "desktop", teto: null, environment: null, steps: [], phases: {}, timings: {},
+  aparelho: PHONE ? "phone" : "desktop", teto: null, environment: null, steps: [], phases: {}, timings: {},
   ledger: lab ? { method: "lab/hook.js (WebGPU and WebAssembly prototypes wrapped)", start: lab.ledger.snapshot(32) } : null,
   };
 }
@@ -112,10 +112,10 @@ function capFor(kind) {
   const given = params.get("teto");
   if (given !== null && given !== "") {
     const value = Number(given);
-    return value > 0 ? { bytes: value * MiB, motivo: `parâmetro teto=${given} MiB` } : { bytes: null, motivo: "parâmetro teto=0: sem teto" };
+    return value > 0 ? { bytes: value * MiB, motivo: `teto parameter=${given} MiB` } : { bytes: null, motivo: "teto parameter=0: no cap" };
   }
   const bytes = (PHONE ? PHONE_CAP : DESKTOP_CAP)[kind];
-  return { bytes, motivo: PHONE ? (bytes ? `padrão de celular (${kind})` : "celular: sem teto, até falhar ou morrer") : `padrão de desktop (${kind}), para o Mac mini continuar saudável` };
+  return { bytes, motivo: PHONE ? (bytes ? `phone default (${kind})` : "phone: no cap, until it fails or dies") : `desktop default (${kind}), so the Mac mini stays healthy` };
 }
 
 let adapterCache = null;
@@ -158,7 +158,7 @@ async function getDevice(wanted = {}) {
   let adapter = adapterCache;
   adapterCache = null;
   if (!adapter) adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
-  if (!adapter) throw new Error("WebGPU indisponível: requestAdapter() devolveu null ou navigator.gpu não existe");
+  if (!adapter) throw new Error("WebGPU unavailable: requestAdapter() returned null or navigator.gpu does not exist");
   const requiredLimits = {};
   for (const [key, value] of Object.entries(wanted)) if (adapter.limits[key] !== undefined) requiredLimits[key] = Math.min(value, adapter.limits[key]);
   const device = await adapter.requestDevice({ requiredLimits });
@@ -180,7 +180,7 @@ async function gpuRamp() {
   report.teto = cap;
   let held = null;
   if (VARIANT === "ab256" || VARIANT === "wasm256") {
-    mark({ fase: "pre", MiB: 256 }, { announce: true, text: `comprometendo 256 MiB antes da rampa (${VARIANT})` });
+    mark({ fase: "pre", MiB: 256 }, { announce: true, text: `committing 256 MiB before the ramp (${VARIANT})` });
     const started = performance.now();
     const descriptor = VARIANT === "wasm256" ? { initial: 4096, maximum: 4096 } : null;
     try {
@@ -196,7 +196,7 @@ async function gpuRamp() {
       report.phases.pre = { kind: VARIANT, bytes: 256 * MiB, descriptor, ms: round(performance.now() - started) };
     } catch (error) {
       report.phases.pre = { kind: VARIANT, descriptor, error: errorText(error), ms: round(performance.now() - started) };
-      return { outcome: "erro", erro: `não comprometeu os 256 MiB (${VARIANT}): ${errorText(error)}`, resumo: `${VARIANT}: a pré-alocação falhou (${errorText(error)})` };
+      return { outcome: "erro", erro: `did not commit the 256 MiB (${VARIANT}): ${errorText(error)}`, resumo: `${VARIANT}: the pre-allocation failed (${errorText(error)})` };
     }
     checkpoint();
   }
@@ -207,7 +207,7 @@ async function gpuRamp() {
   for (let i = 0; ; i++) {
     if (cap.bytes && total + STEP > cap.bytes) { stop = "teto"; break; }
     if (rec.lost) { stop = "lost"; break; }
-    mark({ fase: "gpu", i, confirmadoMiB: mibOf(total), alvoMiB: mibOf(total + STEP) }, { announce: i % 4 === 0, text: `GPU passo ${i}: ${mibOf(total)} → ${mibOf(total + STEP)} MiB` });
+    mark({ fase: "gpu", i, confirmadoMiB: mibOf(total), alvoMiB: mibOf(total + STEP) }, { announce: i % 4 === 0, text: `GPU step ${i}: ${mibOf(total)} → ${mibOf(total + STEP)} MiB` });
     status(`GPU: ${mibOf(total)} MiB`);
     device.pushErrorScope("out-of-memory");
     device.pushErrorScope("validation");
@@ -244,10 +244,10 @@ async function gpuRamp() {
   for (const buffer of buffers) buffer.destroy();
   device.destroy();
   held = null;
-  const pre = report.phases.pre ? ` depois de ${VARIANT === "ab256" ? "256 MiB num ArrayBuffer" : "256 MiB numa memória Wasm"}` : "";
-  if (stop === "teto") return { outcome: "completou", resumo: `chegou ao teto de ${mibOf(cap.bytes)} MiB de GPU${pre} sem falhar` };
-  if (stop === "lost") return { outcome: "erro", erro: `device lost: ${rec.lost.reason} ${rec.lost.message}`, resumo: `dispositivo perdido com ${mibOf(total)} MiB de GPU${pre}` };
-  return { outcome: "erro", erro: report.erro, resumo: `${mibOf(total)} MiB de GPU funcionaram${pre}; o passo seguinte deu ${report.erro}` };
+  const pre = report.phases.pre ? ` after ${VARIANT === "ab256" ? "256 MiB in an ArrayBuffer" : "256 MiB in a Wasm memory"}` : "";
+  if (stop === "teto") return { outcome: "completou", resumo: `reached the ${mibOf(cap.bytes)} MiB GPU cap${pre} without failing` };
+  if (stop === "lost") return { outcome: "erro", erro: `device lost: ${rec.lost.reason} ${rec.lost.message}`, resumo: `device lost with ${mibOf(total)} MiB of GPU${pre}` };
+  return { outcome: "erro", erro: report.erro, resumo: `${mibOf(total)} MiB of GPU worked${pre}; the next step gave ${report.erro}` };
 }
 
 // The same with ArrayBuffers on the host.
@@ -260,7 +260,7 @@ async function hostRamp() {
   let stop = null;
   for (let i = 0; ; i++) {
     if (cap.bytes && total + STEP > cap.bytes) { stop = "teto"; break; }
-    mark({ fase: "host", i, confirmadoMiB: mibOf(total), alvoMiB: mibOf(total + STEP) }, { announce: i % 4 === 0, text: `host passo ${i}: ${mibOf(total)} → ${mibOf(total + STEP)} MiB` });
+    mark({ fase: "host", i, confirmadoMiB: mibOf(total), alvoMiB: mibOf(total + STEP) }, { announce: i % 4 === 0, text: `host step ${i}: ${mibOf(total)} → ${mibOf(total + STEP)} MiB` });
     status(`host: ${mibOf(total)} MiB`);
     const t0 = performance.now();
     try {
@@ -280,8 +280,8 @@ async function hostRamp() {
     if (i % 4 === 3) await sleep(0);
   }
   keep.length = 0;
-  if (stop === "teto") return { outcome: "completou", resumo: `chegou ao teto de ${mibOf(cap.bytes)} MiB de ArrayBuffer sem falhar` };
-  return { outcome: "erro", erro: report.erro, resumo: `${mibOf(total)} MiB de ArrayBuffer funcionaram; o passo seguinte deu ${report.erro}` };
+  if (stop === "teto") return { outcome: "completou", resumo: `reached the ${mibOf(cap.bytes)} MiB ArrayBuffer cap without failing` };
+  return { outcome: "erro", erro: report.erro, resumo: `${mibOf(total)} MiB of ArrayBuffer worked; the next step gave ${report.erro}` };
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -298,7 +298,7 @@ function countMemories(descriptor, label, max = 16) {
   const attempts = [];
   let error = null;
   for (let k = 1; k <= max; k++) {
-    mark({ fase: label, k }, { ledger: k === 1, text: `${label}: memória ${k} de até ${max} (${held.length} criadas)` });
+    mark({ fase: label, k }, { ledger: k === 1, text: `${label}: memory ${k} of up to ${max} (${held.length} created)` });
     const t0 = performance.now();
     try {
       held.push(new WebAssembly.Memory(descriptor));
@@ -338,23 +338,23 @@ async function waitUntil(t0, seconds) {
 
 async function slots() {
   const descriptor = VARIANTS[VARIANT];
-  if (!descriptor) return { outcome: "erro", erro: `variante desconhecida: ${VARIANT}`, resumo: `variante desconhecida ${VARIANT}` };
+  if (!descriptor) return { outcome: "erro", erro: `unknown variant: ${VARIANT}`, resumo: `unknown variant ${VARIANT}` };
   report.descriptor = descriptor;
-  mark({ fase: "contagem", k: 0 }, { announce: true, text: `vagas ${VARIANT}: contando até 16 memórias ${JSON.stringify(descriptor)}` });
-  const first = countMemories(descriptor, "contagem");
+  mark({ fase: "contagem", k: 0 }, { announce: true, text: `slots ${VARIANT}: counting up to 16 memories ${JSON.stringify(descriptor)}` });
+  const first = countMemories(descriptor, "count");
   report.contagem = strip(first);
   checkpoint();
   // With this variant's memories still held: how many of ONNX Runtime's still fit.
   if (VARIANT !== "ort") {
-    const ort = countMemories(VARIANTS.ort, "ort-com-estas-presas", 4);
+    const ort = countMemories(VARIANTS.ort, "ort-with-these-held", 4);
     report.ortComEstasPresas = strip(ort);
     ort.held.length = 0;
     checkpoint();
   }
   if (VARIANT === "ort") await release(first);
   first.held.length = 0;
-  const tail = first.error ? `; a ${first.ok + 1}ª deu ${first.error}` : ` (o máximo testado, sem erro)`;
-  return { outcome: first.error ? "erro" : "completou", erro: first.error, resumo: `${VARIANT}: ${first.ok} memória(s)${tail}` };
+  const tail = first.error ? `; the ${first.ok + 1}th gave ${first.error}` : ` (the tested maximum, no error)`;
+  return { outcome: first.error ? "erro" : "completou", erro: first.error, resumo: `${VARIANT}: ${first.ok} memory(ies)${tail}` };
 }
 
 // X2, after exhausting ONNX Runtime's slots.
@@ -363,19 +363,19 @@ async function release(first) {
   report.liberacao = out;
   first.held.length = 0;
   const t0 = performance.now();
-  out.pressao.push(await pressure("logo depois de soltar as referências"));
+  out.pressao.push(await pressure("right after dropping the references"));
   for (const seconds of [1, 10, 60]) {
     await waitUntil(t0, seconds);
-    status(`liberação: ${seconds} s`);
-    mark({ fase: `liberacao-${seconds}s` }, { announce: true, text: `vagas ort: nova contagem ${seconds} s depois de soltar` });
-    const count = countMemories(VARIANTS.ort, `liberacao-${seconds}s`);
+    status(`release: ${seconds} s`);
+    mark({ fase: `liberacao-${seconds}s` }, { announce: true, text: `ort slots: new count ${seconds} s after dropping` });
+    const count = countMemories(VARIANTS.ort, `release-${seconds}s`);
     out.semReferencias.push({ seconds, ...strip(count) });
     count.held.length = 0;
-    out.pressao.push(await pressure(`depois da contagem de ${seconds} s`));
+    out.pressao.push(await pressure(`after the ${seconds} s count`));
     checkpoint();
   }
   // Worker variant: create in a dedicated Worker, terminate it, count in the page.
-  mark({ fase: "worker" }, { announce: true, text: "vagas ort: memórias num Worker, terminate() e nova contagem na página" });
+  mark({ fase: "worker" }, { announce: true, text: "ort slots: memories in a Worker, terminate() and a new count on the page" });
   status("Worker…");
   const worker = new Worker(scriptUrl("/lab/wasm-worker.js"));
   const inWorker = await new Promise((resolve) => {
@@ -389,10 +389,10 @@ async function release(first) {
   const afterTerminate = [];
   for (const seconds of [0, 1, 10]) {
     await waitUntil(t1, seconds);
-    const count = countMemories(VARIANTS.ort, `pagina-apos-terminate-${seconds}s`);
+    const count = countMemories(VARIANTS.ort, `page-after-terminate-${seconds}s`);
     afterTerminate.push({ seconds, ...strip(count) });
     count.held.length = 0;
-    out.pressao.push(await pressure(`depois da contagem de ${seconds} s após terminate()`));
+    out.pressao.push(await pressure(`after the ${seconds} s count after terminate()`));
   }
   out.worker = { noWorker: inWorker, paginaAposTerminate: afterTerminate };
   checkpoint();
@@ -401,17 +401,17 @@ async function release(first) {
 // X2: the next lab step (a same-site navigation) counts again.
 async function slotsAfterNavigation() {
   report.descriptor = VARIANTS.ort;
-  mark({ fase: "apos-navegacao" }, { announce: true, text: "vagas ort: contagem depois da navegação" });
-  const first = countMemories(VARIANTS.ort, "apos-navegacao");
+  mark({ fase: "apos-navegacao" }, { announce: true, text: "ort slots: count after navigation" });
+  const first = countMemories(VARIANTS.ort, "after-navigation");
   report.contagem = strip(first);
   first.held.length = 0;
-  const p = await pressure("depois da contagem");
+  const p = await pressure("after the count");
   checkpoint();
   await sleep(10000);
-  const second = countMemories(VARIANTS.ort, "apos-navegacao-10s");
+  const second = countMemories(VARIANTS.ort, "after-navigation-10s");
   report.contagem10s = { ...strip(second), pressao: p };
   second.held.length = 0;
-  return { outcome: "completou", resumo: `depois da navegação: ${first.ok} memória(s) ort${first.error ? ` (${first.error})` : ""}; 10 s e pressão depois: ${second.ok}` };
+  return { outcome: "completou", resumo: `after navigation: ${first.ok} ort memory(ies)${first.error ? ` (${first.error})` : ""}; 10 s and pressure after: ${second.ok}` };
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -426,8 +426,8 @@ async function gpuWrites() {
   const make = (d) => Array.from({ length: SLOTS }, () => d.createBuffer({ size: GROUP, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }));
   let buffers = make(device);
   // Phase 1, awaiting the queue every 64 MiB: the safe throughput, measured first.
-  mark({ fase: "com-espera", MiB: 0 }, { announce: true, text: `writeBuffer com espera a cada 64 MiB, até ${mibOf(volume)} MiB` });
-  status("writeBuffer com espera…");
+  mark({ fase: "com-espera", MiB: 0 }, { announce: true, text: `writeBuffer with a wait every 64 MiB, up to ${mibOf(volume)} MiB` });
+  status("writeBuffer with a wait…");
   let written = 0;
   let waitMs = 0;
   let callMs = 0;
@@ -440,7 +440,7 @@ async function gpuWrites() {
     callMs += performance.now() - tc;
     written += CHUNK;
     if (written % GROUP === 0) {
-      if (written % GiB === 0) mark({ fase: "com-espera", MiB: mibOf(written) }, { announce: true, text: `com espera: ${mibOf(written)} MiB` });
+      if (written % GiB === 0) mark({ fase: "com-espera", MiB: mibOf(written) }, { announce: true, text: `with a wait: ${mibOf(written)} MiB` });
       const tw = performance.now();
       await device.queue.onSubmittedWorkDone();
       waitMs += performance.now() - tw;
@@ -457,8 +457,8 @@ async function gpuWrites() {
   }
   // Phase 2, without awaiting: everything queued, a marker every 64 MiB and a turn of the event loop
   // (so device.lost can arrive), then one wait for the queue to drain.
-  mark({ fase: "sem-espera", MiB: 0 }, { announce: true, text: `writeBuffer SEM espera, até ${mibOf(volume)} MiB` });
-  status("writeBuffer sem espera…");
+  mark({ fase: "sem-espera", MiB: 0 }, { announce: true, text: `writeBuffer WITHOUT waiting, up to ${mibOf(volume)} MiB` });
+  status("writeBuffer without waiting…");
   written = 0;
   callMs = 0;
   const tB = performance.now();
@@ -468,13 +468,13 @@ async function gpuWrites() {
     callMs += performance.now() - tc;
     written += CHUNK;
     if (written % GROUP === 0) {
-      mark({ fase: "sem-espera", enfileiradoMiB: mibOf(written) }, { announce: written % GiB === 0, ledger: false, text: `sem espera: ${mibOf(written)} MiB enfileirados` });
+      mark({ fase: "sem-espera", enfileiradoMiB: mibOf(written) }, { announce: written % GiB === 0, ledger: false, text: `without waiting: ${mibOf(written)} MiB enqueued` });
       await sleep(0);
       if (rec.lost) break;
     }
   }
   const enqueueMs = performance.now() - tB;
-  mark({ fase: "drenando", enfileiradoMiB: mibOf(written) }, { announce: true, text: `drenando a fila (${mibOf(written)} MiB)` });
+  mark({ fase: "drenando", enfileiradoMiB: mibOf(written) }, { announce: true, text: `draining the queue (${mibOf(written)} MiB)` });
   const tD = performance.now();
   await device.queue.onSubmittedWorkDone();
   const drainMs = performance.now() - tD;
@@ -486,8 +486,8 @@ async function gpuWrites() {
   for (const buffer of buffers) buffer.destroy();
   device.destroy();
   const lost = report.phases.comEspera.lost || report.phases.semEspera.lost;
-  if (lost && lost.reason !== "destroyed") return { outcome: "erro", erro: `device lost: ${lost.reason} ${lost.message}`, resumo: `dispositivo perdido (${lost.reason}) com writeBuffer em voo` };
-  return { outcome: "completou", resumo: `com espera ${report.phases.comEspera.mbps} MB/s; sem espera ${mibOf(written)} MiB enfileirados a ${report.phases.semEspera.mbpsEnfileirar} MB/s, drenados em ${round(drainMs, 0)} ms; sem perda do dispositivo` };
+  if (lost && lost.reason !== "destroyed") return { outcome: "erro", erro: `device lost: ${lost.reason} ${lost.message}`, resumo: `device lost (${lost.reason}) with writeBuffer in flight` };
+  return { outcome: "completou", resumo: `with a wait ${report.phases.comEspera.mbps} MB/s; without waiting ${mibOf(written)} MiB enqueued at ${report.phases.semEspera.mbpsEnfileirar} MB/s, drained in ${round(drainMs, 0)} ms; no device loss` };
 }
 
 function stats(values) {
@@ -647,8 +647,8 @@ async function opfsStreaming() {
       const name = fileName(mib);
       const bytes = mib * MiB;
       const entry = (report.phases[`${mib}MiB`] = {});
-      mark({ fase: "escrita", mib }, { announce: true, text: `OPFS: escrevendo ${mib} MiB` });
-      status(`OPFS: escrevendo ${mib} MiB`);
+      mark({ fase: "escrita", mib }, { announce: true, text: `OPFS: writing ${mib} MiB` });
+      status(`OPFS: writing ${mib} MiB`);
       entry.escrita = await rpc({ cmd: "write", name, bytes, chunk: CHUNK });
       entry.escrita.mbps = mbps(bytes, entry.escrita.ms);
       checkpoint();
@@ -656,24 +656,24 @@ async function opfsStreaming() {
       const ring = Array.from({ length: 3 }, () => device.createBuffer({ size: GROUP, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }));
       entry.anel = { slabs: 3, slabMiB: 64, kernel: !!kernel, passes: [] };
       for (let pass = 1; pass <= 3; pass++) {
-        mark({ fase: "anel", mib, pass }, { announce: true, text: `OPFS → GPU: anel 3 × 64 MiB, passada ${pass} de ${mib} MiB` });
-        status(`anel: passada ${pass} de ${mib} MiB`);
-        const result = await streamPass({ rpc, name, bytes, device, rec, kernel, label: `anel-${mib}-${pass}`, mode, target: (at) => ({ buffer: ring[Math.floor(at / GROUP) % 3], offset: at % GROUP }) });
+        mark({ fase: "anel", mib, pass }, { announce: true, text: `OPFS → GPU: ring 3 × 64 MiB, pass ${pass} of ${mib} MiB` });
+        status(`ring: pass ${pass} of ${mib} MiB`);
+        const result = await streamPass({ rpc, name, bytes, device, rec, kernel, label: `ring-${mib}-${pass}`, mode, target: (at) => ({ buffer: ring[Math.floor(at / GROUP) % 3], offset: at % GROUP }) });
         entry.anel.passes.push({ pass, ...result, mbpsPassada: mbps(bytes, result.wallMs) });
         checkpoint();
       }
       for (const buffer of ring) buffer.destroy();
       // (i) resident: slabs of up to 256 MiB covering the whole file.
       const slabSize = Math.min(256 * MiB, device.limits.maxBufferSize);
-      mark({ fase: "placas", mib }, { announce: true, text: `OPFS → GPU: ${Math.ceil(bytes / slabSize)} placa(s) de ${mibOf(slabSize)} MiB cobrindo ${mib} MiB` });
-      status(`placas: ${mib} MiB residentes`);
+      mark({ fase: "placas", mib }, { announce: true, text: `OPFS → GPU: ${Math.ceil(bytes / slabSize)} slab(s) of ${mibOf(slabSize)} MiB covering ${mib} MiB` });
+      status(`slabs: ${mib} MiB resident`);
       const slabs = Array.from({ length: Math.ceil(bytes / slabSize) }, () => device.createBuffer({ size: slabSize, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }));
-      entry.placas = { slabMiB: mibOf(slabSize), slabs: slabs.length, ...(await streamPass({ rpc, name, bytes, device, rec, kernel: null, label: `placas-${mib}`, mode, target: (at) => ({ buffer: slabs[Math.floor(at / slabSize)], offset: at % slabSize }) })) };
+      entry.placas = { slabMiB: mibOf(slabSize), slabs: slabs.length, ...(await streamPass({ rpc, name, bytes, device, rec, kernel: null, label: `slabs-${mib}`, mode, target: (at) => ({ buffer: slabs[Math.floor(at / slabSize)], offset: at % slabSize }) })) };
       for (const buffer of slabs) buffer.destroy();
       entry.removido = await rpc({ cmd: "remove", name });
       checkpoint();
       const passes = entry.anel.passes.map((p) => p.mbpsPassada);
-      summary.push(`${mib} MiB: escrita ${entry.escrita.mbps} MB/s (${entry.escrita.path.split(" ")[0]}); anel ${passes.join("/")} MB/s por passada; placas ${entry.placas.mbps.pontaAPonta} MB/s ponta a ponta`);
+      summary.push(`${mib} MiB: write ${entry.escrita.mbps} MB/s (${entry.escrita.path.split(" ")[0]}); ring ${passes.join("/")} MB/s per pass; slabs ${entry.placas.mbps.pontaAPonta} MB/s end to end`);
     }
   } finally {
     for (const mib of sizesMiB()) { try { await rpc({ cmd: "remove", name: fileName(mib) }); } catch { /* gone */ } }
@@ -683,7 +683,7 @@ async function opfsStreaming() {
   }
   const bad = Object.values(report.phases).flatMap((p) => (p && p.anel ? p.anel.passes : [])).filter((p) => p.kernel && !p.kernel.confere);
   report.phases.kernelConfere = bad.length === 0;
-  return { outcome: "completou", resumo: summary.join(" · ") + (bad.length ? ` · ATENÇÃO: ${bad.length} passada(s) com soma do kernel diferente` : "") };
+  return { outcome: "completou", resumo: summary.join(" · ") + (bad.length ? ` · WARNING: ${bad.length} pass(es) with a different kernel sum` : "") };
 }
 
 // Today's path: the whole file in one Uint8Array (engines/fetch.js over a blob: URL of the OPFS file:
@@ -698,26 +698,26 @@ async function opfsMonolithic() {
       const name = fileName(mib);
       const bytes = mib * MiB;
       const entry = (report.phases[`${mib}MiB`] = {});
-      mark({ fase: "escrita", mib }, { announce: true, text: `monolítico: escrevendo ${mib} MiB no OPFS` });
-      status(`escrevendo ${mib} MiB`);
+      mark({ fase: "escrita", mib }, { announce: true, text: `monolithic: writing ${mib} MiB to OPFS` });
+      status(`writing ${mib} MiB`);
       entry.escrita = await rpc({ cmd: "write", name, bytes, chunk: CHUNK });
       checkpoint();
       const dir = await navigator.storage.getDirectory();
       const file = await (await dir.getFileHandle(name)).getFile();
       const url = URL.createObjectURL(file);
-      mark({ fase: "monolitico-leitura", mib }, { announce: true, text: `monolítico: o arquivo inteiro de ${mib} MiB num Uint8Array (engines/fetch.js)` });
-      status(`lendo ${mib} MiB inteiros`);
+      mark({ fase: "monolitico-leitura", mib }, { announce: true, text: `monolithic: the whole ${mib} MiB file in one Uint8Array (engines/fetch.js)` });
+      status(`reading all ${mib} MiB`);
       const t0 = performance.now();
       let whole = await createFetcher().fetchResource(url, "bytes");
       const readMs = performance.now() - t0;
       URL.revokeObjectURL(url);
-      entry.leitura = { bytes: whole.length, ms: round(readMs), mbps: mbps(whole.length, readMs), via: "engines/fetch.js (fetch de blob: URL, pedaços e uma cópia concatenada)" };
+      entry.leitura = { bytes: whole.length, ms: round(readMs), mbps: mbps(whole.length, readMs), via: "engines/fetch.js (fetch of a blob: URL, chunks and one concatenated copy)" };
       checkpoint();
       const slabSize = Math.min(256 * MiB, device.limits.maxBufferSize);
       const slabs = [];
       const t1 = performance.now();
       for (let offset = 0, i = 0; offset < bytes; offset += slabSize, i++) {
-        mark({ fase: "monolitico-envio", mib, placa: i }, { announce: true, text: `monolítico: writeBuffer da placa ${i} (${mibOf(Math.min(slabSize, bytes - offset))} MiB)` });
+        mark({ fase: "monolitico-envio", mib, placa: i }, { announce: true, text: `monolithic: writeBuffer of slab ${i} (${mibOf(Math.min(slabSize, bytes - offset))} MiB)` });
         const slab = device.createBuffer({ size: slabSize, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
         slabs.push(slab);
         device.queue.writeBuffer(slab, 0, whole, offset, Math.min(slabSize, bytes - offset));
@@ -731,14 +731,14 @@ async function opfsMonolithic() {
       whole = null;
       entry.removido = await rpc({ cmd: "remove", name });
       checkpoint();
-      summary.push(`${mib} MiB: leitura inteira ${entry.leitura.mbps} MB/s, envio ${entry.envio.mbps} MB/s, ponta a ponta ${entry.pontaAPonta.mbps} MB/s`);
+      summary.push(`${mib} MiB: whole read ${entry.leitura.mbps} MB/s, upload ${entry.envio.mbps} MB/s, end to end ${entry.pontaAPonta.mbps} MB/s`);
     }
   } finally {
     for (const mib of sizesMiB()) { try { await rpc({ cmd: "remove", name: fileName(mib) }); } catch { /* gone */ } }
     device.destroy();
     worker.terminate();
   }
-  return { outcome: "completou", resumo: `sobreviveu: ${summary.join(" · ")}` };
+  return { outcome: "completou", resumo: `survived: ${summary.join(" · ")}` };
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -749,7 +749,7 @@ const EXPERIMENTS = {
 
 async function post() {
   const name = params.get("name");
-  if (!name) { log("sem ?name=: resultado só na página"); $("log").textContent = JSON.stringify(report, null, 2); return; }
+  if (!name) { log("no ?name=: result only on the page"); $("log").textContent = JSON.stringify(report, null, 2); return; }
   const response = await fetch(`/api/results?name=${encodeURIComponent(name)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(report) });
   document.title = response.ok ? "posted" : "post failed";
 }
@@ -775,16 +775,16 @@ async function execute() {
   try {
     report.environment = await describe();
     checkpoint();
-    if (!run) throw new Error(`experimento desconhecido: ${EXP} (${Object.keys(EXPERIMENTS).join(", ")})`);
-    log(`começou: ${EXP}${VARIANT ? ` ${VARIANT}` : ""}`);
+    if (!run) throw new Error(`unknown experiment: ${EXP} (${Object.keys(EXPERIMENTS).join(", ")})`);
+    log(`started: ${EXP}${VARIANT ? ` ${VARIANT}` : ""}`);
     const result = await run();
     Object.assign(report, result);
   } catch (error) {
     // Not a failure of the lab: what the platform said, verbatim (a missing API is a result too).
     report.outcome = "erro";
     report.erro = errorText(error);
-    report.resumo = `erro: ${report.erro}`;
-    log(`erro: ${report.erro}`);
+    report.resumo = `error: ${report.erro}`;
+    log(`error: ${report.erro}`);
   }
   report.status = "ok";
   report.timings.totalMs = round(performance.now() - started);
@@ -795,7 +795,7 @@ async function execute() {
     report.lastMarker = lab.lastMarker();
   }
   status(`${report.outcome}: ${report.resumo ?? ""}`);
-  log(`fim: ${report.outcome} — ${report.resumo ?? ""}`);
+  log(`end: ${report.outcome} — ${report.resumo ?? ""}`);
 }
 
 if (document.body?.dataset.modo === "etapa") main();

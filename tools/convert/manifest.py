@@ -33,7 +33,7 @@ def weights_of(entry: dict) -> str:
     """The model's one weights file (model.safetensors, or multilingual/model.safetensors)."""
     names = [name for name, f in entry["files"].items() if f["role"] == "weights" and name.endswith(".safetensors")]
     if len(names) != 1:
-        raise OracleError(f"{entry['id']}: {len(names)} arquivos de pesos safetensors no catálogo", "o manifesto precisa de exatamente um")
+        raise OracleError(f"{entry['id']}: {len(names)} safetensors weights files in the catalog", "the manifest needs exactly one")
     return names[0]
 
 
@@ -51,7 +51,7 @@ def manifest_of(entry: dict) -> dict:
             size += len(block)
     pin = entry["files"][weights]
     if size != pin["size"] or whole.hexdigest() != pin["sha256"]:
-        raise OracleError(f"{path} não confere com o catálogo", f"python3 tools/fetch_model.py {entry['id']}")
+        raise OracleError(f"{path} does not match the catalog", f"python3 tools/fetch_model.py {entry['id']}")
     return {
         "format": FORMAT,
         "formatVersion": FORMAT_VERSION,
@@ -68,8 +68,8 @@ def manifest_of(entry: dict) -> dict:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", required=True, help="id em models/catalog.json")
-    parser.add_argument("--out", type=Path, help="pasta de saída (padrão: o cache de modelos, em derived/)")
+    parser.add_argument("--model", required=True, help="id in models/catalog.json")
+    parser.add_argument("--out", type=Path, help="output folder (default: the model cache, under derived/)")
     args = parser.parse_args(argv)
     try:
         entry = catalog_entry(args.model)
@@ -81,7 +81,7 @@ def main(argv: list[str]) -> int:
     target.mkdir(parents=True, exist_ok=True)
     out = target / "original.manifest.json"
     out.write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
-    print(f"{entry['id']}: {manifest['size']:,} B, {len(manifest['blocks'])} blocos de {MANIFEST_BLOCK} B → {out}")
+    print(f"{entry['id']}: {manifest['size']:,} B, {len(manifest['blocks'])} blocks of {MANIFEST_BLOCK} B → {out}")
     return 0
 
 

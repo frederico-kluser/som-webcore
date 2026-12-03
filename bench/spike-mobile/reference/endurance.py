@@ -31,7 +31,7 @@ def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__, file=sys.stderr)
         return 2
-    print("| Execução | Motor | Variante | Estado | Decisões ok / pedidas | Falhas | Heap JS início → fim (MB) | Diferença (MiB) | Sem crescimento (≤ 1 MiB)? | Heap preciso? | PSS máx. (MB) | p50 / p95 (ms) |")
+    print("| Run | Engine | Variant | Status | Decisions ok / asked | Failures | JS heap start → end (MB) | Difference (MiB) | No growth (≤ 1 MiB)? | Precise heap? | PSS max (MB) | p50 / p95 (ms) |")
     print("|---|---|---|---|---:|---:|---|---:|---|---|---:|---:|")
     for path in map(Path, argv):
         run = json.loads(path.read_text(encoding="utf-8"))
@@ -44,13 +44,13 @@ def main(argv: list[str]) -> int:
         if start_heap is not None and end_heap is not None:
             diff = (end_heap - start_heap) / MIB
             heap = f"{start_heap / MB:.2f} → {end_heap / MB:.2f}"
-            verdict = "sim" if end_heap <= start_heap + MIB else "**não**"
+            verdict = "yes" if end_heap <= start_heap + MIB else "**no**"
             diff_cell = f"{diff:+.2f}"
         else:
-            heap, verdict, diff_cell = "—", "não medido", "—"
+            heap, verdict, diff_cell = "—", "not measured", "—"
         # Android runner: device.chromeFlags (a string); desktop runner: browser.flags (a list).
         flags = ((run.get("device") or {}).get("chromeFlags") or "") + " " + " ".join((run.get("browser") or {}).get("flags") or [])
-        precise = "sim" if "--enable-precise-memory-info" in flags else "não registrado"
+        precise = "yes" if "--enable-precise-memory-info" in flags else "not recorded"
         samples = (run.get("androidMemory") or {}).get("samples") or []
         pss = max((sum(s["pss"].values()) for s in samples), default=None)
         status = run.get("status", "—")

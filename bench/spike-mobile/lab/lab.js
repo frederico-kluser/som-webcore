@@ -172,9 +172,9 @@ function enterEpoch(step) {
 }
 // Why the current process does not suit a step, or null.
 function unmet(step, epoch) {
-  if (step.precisa === "novo" && epoch.used) return `precisa de um processo novo do navegador (neste já rodaram: ${epoch.steps.filter((id) => !(state.steps.find((s) => s.id === id) || {}).limpa).join(", ")})`;
-  if (step.precisa === "limpo" && epoch.residuo) return `precisa de um processo sem memória presa (neste já rodaram: ${epoch.steps.join(", ")})`;
-  if (isOrt(step) && APPLE_MOBILE && epoch.ort >= 3) return `o ONNX Runtime já iniciou ${epoch.ort} vezes neste processo do Safari, e a 4ª falha com "Out of memory"`;
+  if (step.precisa === "novo" && epoch.used) return `needs a fresh browser process (already ran in this one: ${epoch.steps.filter((id) => !(state.steps.find((s) => s.id === id) || {}).limpa).join(", ")})`;
+  if (step.precisa === "limpo" && epoch.residuo) return `needs a process without stuck memory (already ran in this one: ${epoch.steps.join(", ")})`;
+  if (isOrt(step) && APPLE_MOBILE && epoch.ort >= 3) return `ONNX Runtime has already started ${epoch.ort} times in this Safari process, and the 4th fails with "Out of memory"`;
   return null;
 }
 // The next step to run, a crash-expected step to run first, or a restart.
@@ -186,7 +186,7 @@ function pickNext() {
       const before = state.steps.find((s) => s.id === step.depois);
       if (before && before.status === "pending") continue; // runs after its predecessor
       if (epoch.steps[epoch.steps.length - 1] === step.depois && before && before.status === "posted") return { step };
-      Object.assign(step, { status: "skipped", note: `pulada: precisa rodar logo depois de ${step.depois}, no mesmo processo (${before ? before.status : "ausente"})` });
+      Object.assign(step, { status: "skipped", note: `skipped: it must run right after ${step.depois}, in the same process (${before ? before.status : "absent"})` });
       continue;
     }
     const why = unmet(step, epoch);
@@ -201,20 +201,20 @@ function pickNext() {
 
 function render() {
   const epoch = state.epochs ? currentEpoch() : null;
-  $("session").textContent = `sessão ${state.session} · perfil ${state.profile} · ${state.label}${epoch ? ` · processo ${epoch.n}` : ""}`;
+  $("session").textContent = `session ${state.session} · profile ${state.profile} · ${state.label}${epoch ? ` · process ${epoch.n}` : ""}`;
   const steps = state.steps || [];
   const done = steps.filter((s) => !["pending", "running"].includes(s.status)).length;
   $("steps").innerHTML = steps.map((s) => `<li class="${s.status}">${escapeHtml(s.id)} — ${s.status}${s.epoch !== undefined ? ` · p${s.epoch}` : ""}${s.note ? ` (${escapeHtml(String(s.note).slice(0, 160))})` : ""}</li>`).join("");
-  if (state.done) $("status").textContent = `Pronto: ${done}/${steps.length} etapas. Pode fechar.`;
-  else if (current) $("status").textContent = `Etapa ${steps.indexOf(current.step) + 1}/${steps.length}: ${current.step.id}`;
+  if (state.done) $("status").textContent = `Ready: ${done}/${steps.length} steps. You can close.`;
+  else if (current) $("status").textContent = `Step ${steps.indexOf(current.step) + 1}/${steps.length}: ${current.step.id}`;
 }
 
 async function keepAwake() {
   try {
-    if (!("wakeLock" in navigator)) { log("sem Wake Lock: mantenha a tela ligada"); return; }
+    if (!("wakeLock" in navigator)) { log("no Wake Lock: keep the screen on"); return; }
     wakeLock = await navigator.wakeLock.request("screen");
-    wakeLock.addEventListener("release", () => log("wake lock liberado"));
-    log("tela mantida ligada (wake lock)");
+    wakeLock.addEventListener("release", () => log("wake lock released"));
+    log("screen kept on (wake lock)");
   } catch (error) {
     log(`wake lock: ${error.name} ${error.message}`);
   }
@@ -254,7 +254,7 @@ async function postFailure(step, name, message, kind = "Timeout", evidence = {},
     ? {
       ...(evidence.partial || {}), kind: "device-lab-memoria", schemaVersion: 1, experiment: url.searchParams.get("exp"), variant: url.searchParams.get("variante"),
       params: Object.fromEntries(url.searchParams), status: crashed ? "crashed" : "failed", erro: crashed ? null : message,
-      resumo: crashed ? `morreu${marker ? ` — último marcador: ${marker.text}` : " (sem marcador)"}` : message, ...common,
+      resumo: crashed ? `morreu${marker ? ` — last marker: ${marker.text}` : " (no marker)"}` : message, ...common,
     }
     : {
       kind: url.pathname === "/probe.html" ? "environment-probe" : "spike-mobile-run", schemaVersion: 1, status: "failed", config: Object.fromEntries(url.searchParams),
@@ -290,7 +290,7 @@ const FIXED_URL = `${location.origin}/lab/lab.html`;
 async function confirmRestart(reason) {
   const asked = state.needsRestart ?? null;
   delete state.needsRestart;
-  newEpoch(`reinício: ${reason}`, { asked });
+  newEpoch(`restart: ${reason}`, { asked });
   (state.restarts ??= []).push({ at: new Date().toISOString(), reason, before: asked?.step ?? null, why: asked?.reason ?? null });
   await save();
 }
@@ -298,16 +298,16 @@ function askForRestart() {
   running = false;
   const asked = state.needsRestart || {};
   const next = asked.step ?? state.steps.find((s) => s.status === "pending")?.id ?? "?";
-  const why = asked.reason ?? "o Safari ficou sem memória para o Wasm";
-  log(`antes de ${next}: feche o Safari e abra ${FIXED_URL} (${why})`);
+  const why = asked.reason ?? "Safari ran out of memory for Wasm";
+  log(`before ${next}: close Safari and open ${FIXED_URL} (${why})`);
   console.warn(`[lab] Safari restart needed before ${next}: ${why}`);
-  $("status").textContent = `Feche o Safari (deslize-o para cima no seletor de apps), abra-o de novo em ${FIXED_URL} e toque em Continuar. Motivo: ${why}.`;
+  $("status").textContent = `Close Safari (swipe it up in the app switcher), open it again at ${FIXED_URL} and tap Continue. Reason: ${why}.`;
   const button = $("start");
-  button.textContent = "Já fechei e reabri o Safari: continuar";
+  button.textContent = "I already closed and reopened Safari: continue";
   button.hidden = false;
   button.onclick = async () => {
     button.hidden = true;
-    await confirmRestart("o dono fechou e reabriu o Safari");
+    await confirmRestart("the owner closed and reopened Safari");
     run();
   };
 }
@@ -317,7 +317,7 @@ async function requestRestart(step, why) {
   await save();
   render();
   if (state.auto && state.restartable) {
-    $("status").textContent = `Aguardando o executor reabrir o navegador antes de ${step.id} (${why}).`;
+    $("status").textContent = `Waiting for the runner to reopen the browser before ${step.id} (${why}).`;
     console.warn(`[lab] browser restart requested before ${step.id}: ${why}`);
     return;
   }
@@ -338,41 +338,41 @@ async function settleRunningStep() {
     // The page posted and then its process died (on the way back): the measurement stands, the
     // process is new.
     if (crashedByReload) {
-      step.note = `${step.note ? `${step.note}; ` : ""}o processo caiu depois de postar`;
-      newEpoch(`queda em ${step.id} (depois de postar)`);
+      step.note = `${step.note ? `${step.note}; ` : ""}the process died after posting`;
+      newEpoch(`crash in ${step.id} (after posting)`);
     }
     if (!isMemoria(step) && posted.status === "failed" && outOfMemory(posted.fatal) && (step.oom ?? 0) + 1 < MAX_OOM) {
       step.oom = (step.oom ?? 0) + 1;
       (step.previous ??= []).push({ outcome: step.outcome, note: step.note, startedAt: step.startedAt, endedAt: now, epoch: step.epoch });
-      Object.assign(step, { status: "pending", outcome: null, note: "sem memória no processo do Safari: repete depois de reabrir o Safari" });
-      state.needsRestart = { at: now, step: step.id, reason: "o Safari ficou sem memória para o Wasm (RangeError: Out of memory)" };
+      Object.assign(step, { status: "pending", outcome: null, note: "out of memory in the Safari process: repeat after reopening Safari" });
+      state.needsRestart = { at: now, step: step.id, reason: "Safari ran out of memory for Wasm (RangeError: Out of memory)" };
     }
   } else if (params.get("labtimedout") === step.id) {
     const message = `the page did not post a result within ${step.timeout ?? 420} s (device lab)`;
-    try { await postFailure(step, name, message, "Timeout", await crashEvidence(step)); } catch (error) { log(`falha ao gravar o tempo esgotado: ${error.message}`); }
-    Object.assign(step, { status: "timeout", note: `sem resultado em ${step.timeout ?? 420} s`, endedAt: now });
+    try { await postFailure(step, name, message, "Timeout", await crashEvidence(step)); } catch (error) { log(`failed to write the timeout: ${error.message}`); }
+    Object.assign(step, { status: "timeout", note: `no result in ${step.timeout ?? 420} s`, endedAt: now });
   } else if (crashedByReload || isMemoria(step) || step.cai) {
     // lab/hook.js saw the step page come back as a reload: Safari reloads a page whose web process
     // crashed. Running it again would crash again (ONNX Runtime WebGPU on the iPhone, 2026-11-22; the
     // memory pages die on purpose). A memory page or a crash-expected step that comes back with no
     // result and no reload is taken as a crash too (Safari can show its error page instead of
     // reloading); the epoch says it was inferred.
-    const how = crashedByReload ? "o Safari recarregou a página (processo novo)" : "voltou sem resultado nem recarga (queda inferida)";
+    const how = crashedByReload ? "Safari reloaded the page (new process)" : "came back without a result or a reload (inferred crash)";
     const message = `Safari's web process died during this step: ${how} (device lab)`;
     const evidence = await crashEvidence(step);
-    try { await postFailure(step, name, message, "Crash", evidence, how); } catch (error) { log(`falha ao gravar a queda: ${error.message}`); }
+    try { await postFailure(step, name, message, "Crash", evidence, how); } catch (error) { log(`failed to write the crash: ${error.message}`); }
     Object.assign(step, {
       status: "crashed", outcome: "morreu", endedAt: now,
-      note: `o processo do Safari caiu; não repetida${evidence.marker ? ` — último marcador: ${evidence.marker.text}` : ""}`,
+      note: `the Safari process died; not retried${evidence.marker ? ` — last marker: ${evidence.marker.text}` : ""}`,
       lastMarker: evidence.marker ? { n: evidence.marker.n, at: evidence.marker.at, text: evidence.marker.text, data: evidence.marker.data } : null,
     });
-    newEpoch(`${crashedByReload ? "queda" : "queda inferida"} em ${step.id}`, { inferred: !crashedByReload });
+    newEpoch(`${crashedByReload ? "crash" : "inferred crash"} in ${step.id}`, { inferred: !crashedByReload });
   } else {
     // Neither a result nor the time limit: the page was left by hand, or it crashed without a reload.
     const retry = (step.attempts ?? 1) < 2;
     Object.assign(step, retry
-      ? { status: "pending", note: "voltou sem resultado; repetindo" }
-      : { status: "interrupted", note: "voltou sem resultado duas vezes", endedAt: now });
+      ? { status: "pending", note: "came back without a result; retrying" }
+      : { status: "interrupted", note: "came back without a result twice", endedAt: now });
     console.warn(`[lab] step ${step.id} came back without a result`);
   }
   log(`${step.id}: ${step.status}${step.outcome ? ` (${step.outcome})` : ""}`);
@@ -400,7 +400,7 @@ async function cleanupOpfs() {
       try { await root.removeEntry(name); removed.push(name); } catch { /* not there */ }
     }
     if (removed.length) {
-      log(`OPFS: removidos ${removed.join(", ")} (sobras de uma etapa que caiu)`);
+      log(`OPFS: removed ${removed.join(", ")} (leftovers from a step that crashed)`);
       (state.opfsCleanup ??= []).push({ at: new Date().toISOString(), removed });
     }
   } catch { /* no OPFS */ }
@@ -408,9 +408,9 @@ async function cleanupOpfs() {
 
 function startReason() {
   if (state.firstEpochReason) return state.firstEpochReason;
-  if (state.auto && state.restartable) return "início: navegador aberto pelo executor";
-  if (state.auto) return "início automático (processo não verificado)";
-  return "início";
+  if (state.auto && state.restartable) return "start: browser opened by the runner";
+  if (state.auto) return "automatic start (process not verified)";
+  return "start";
 }
 
 async function run() {
@@ -436,7 +436,7 @@ async function run() {
     step.attempts = (step.attempts ?? 0) + 1;
     await save();
     render();
-    log(`etapa ${step.id} (processo ${step.epoch})${next.aheadOf ? ` — antes de ${next.aheadOf}, para ganhar um processo novo se cair` : ""}${next.unverified ? ` — sem processo novo (modo automático): ${next.unverified}` : ""}`);
+    log(`step ${step.id} (process ${step.epoch})${next.aheadOf ? ` — before ${next.aheadOf}, to get a fresh process if it crashes` : ""}${next.unverified ? ` — no fresh process (automatic mode): ${next.unverified}` : ""}`);
     if (step.kind !== "env") {
       window.__somLab?.flush();
       await sleep(400);
@@ -455,7 +455,7 @@ async function run() {
   await save();
   running = false;
   render();
-  log("pronto");
+  log("ready");
   try { await wakeLock?.release(); } catch { /* already released */ }
 }
 
@@ -483,30 +483,30 @@ async function main() {
   if (state.done) return;
   if (state.needsRestart) {
     if (params.get("reaberto")) {
-      await confirmRestart("o executor fechou e reabriu o navegador");
+      await confirmRestart("the runner closed and reopened the browser");
     } else if (state.auto && !state.restartable) {
       // Automatic runs that cannot restart the browser (the simulator) go on, and say so in the steps.
       delete state.needsRestart;
       await save();
     } else if (state.auto && state.restartable) {
-      $("status").textContent = `Aguardando o executor reabrir o navegador (${state.needsRestart.reason ?? ""}).`;
+      $("status").textContent = `Waiting for the runner to reopen the browser (${state.needsRestart.reason ?? ""}).`;
       return;
     } else { askForRestart(); return; }
   }
   if (state.auto || continueRun) { run(); return; }
   const resume = state.steps.some((s) => s.status !== "pending");
-  $("status").textContent = resume ? "Toque para continuar" : "Toque para começar";
+  $("status").textContent = resume ? "Tap to continue" : "Tap to start";
   if (state.profile === "memoria" && !resume) {
     $("aviso").hidden = false;
-    $("start").textContent = "Já fechei e reabri o Safari: começar";
-    $("start2").textContent = "Começar sem reabrir o Safari";
+    $("start").textContent = "I already closed and reopened Safari: start";
+    $("start2").textContent = "Start without reopening Safari";
     $("start").hidden = false;
     $("start2").hidden = false;
-    $("start").addEventListener("click", () => { state.firstEpochReason = "início: o dono fechou e reabriu o Safari"; run(); }, { once: true });
-    $("start2").addEventListener("click", () => { state.firstEpochReason = "início sem reabrir o Safari (processo não verificado)"; run(); }, { once: true });
+    $("start").addEventListener("click", () => { state.firstEpochReason = "start: the owner closed and reopened Safari"; run(); }, { once: true });
+    $("start2").addEventListener("click", () => { state.firstEpochReason = "start without reopening Safari (process not verified)"; run(); }, { once: true });
     return;
   }
-  $("start").textContent = resume ? "Continuar" : "Começar";
+  $("start").textContent = resume ? "Continue" : "Start";
   $("start").hidden = false;
   $("start").addEventListener("click", () => run(), { once: true });
 }
@@ -647,6 +647,6 @@ async function webgpuCompute() {
 }
 
 main().catch((error) => {
-  $("status").textContent = `Erro: ${error.message}`;
+  $("status").textContent = `Error: ${error.message}`;
   console.error(error);
 });

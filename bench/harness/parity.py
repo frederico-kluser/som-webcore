@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
-        print("Erro: faltam argumentos — Solução: parity.py <resultado.json> <modelo> [<modelo> ...]", file=sys.stderr)
+        print("Error: missing arguments — Solution: parity.py <result.json> <model> [<model> ...]", file=sys.stderr)
         return 2
     run = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
     refs = {}
@@ -44,7 +44,7 @@ def main(argv: list[str]) -> int:
             p = list(res["probabilities"].values())
             q = ref["probabilities"]
             if len(p) != len(q):
-                print(f"{key}: {len(p)} opções, o oráculo tem {len(q)}")
+                print(f"{key}: {len(p)} options, the oracle has {len(q)}")
                 bad += 1
                 continue
             dp = max(abs(x - y) for x, y in zip(p, q))
@@ -56,11 +56,11 @@ def main(argv: list[str]) -> int:
             if ref["margin"] >= 0.01:
                 clear += 1
                 top1_clear += same
-    print(f"{Path(argv[0]).name}: respostas {statuses}; {n} perguntas comparadas {models}; sem referência {missing}; "
-          f"Δp máximo {max_dp:.3g} ({worst}); top-1 {top1}/{n}; com margem ≥ 0,01 {top1_clear}/{clear}")
+    print(f"{Path(argv[0]).name}: answers {statuses}; {n} questions compared {models}; no reference {missing}; "
+          f"max Δp {max_dp:.3g} ({worst}); top-1 {top1}/{n}; with margin ≥ 0.01 {top1_clear}/{clear}")
     warm = run.get("latency", {}).get("warm", {})
     if warm:
-        print(f"decide() quente: p50 {warm.get('p50')} ms, p95 {warm.get('p95')} ms, n {warm.get('n')}")
+        print(f"warm decide(): p50 {warm.get('p50')} ms, p95 {warm.get('p95')} ms, n {warm.get('n')}")
     return 1 if bad else 0
 
 

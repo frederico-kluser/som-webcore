@@ -67,11 +67,11 @@ const iphone = argv.includes('--iphone');
 /** How long the model download is spread over (serve.mjs --model-seconds), so the states are visible. */
 const modelSeconds = Number(opt('seconds', '4'));
 const fail = (/** @type {string} */ what, /** @type {string} */ how) => {
-  console.error(`Erro: ${what} — Solução: ${how}`);
+  console.error(`Error: ${what} — Solution: ${how}`);
   process.exit(1);
 };
-if (!['synthetic', 'real'].includes(modelKind)) fail(`--model inválido: ${modelKind}`, 'use --model synthetic ou --model real');
-if (!Number.isFinite(modelSeconds) || modelSeconds <= 0) fail(`--seconds inválido: ${opt('seconds')}`, 'passe um número de segundos > 0');
+if (!['synthetic', 'real'].includes(modelKind)) fail(`invalid --model: ${modelKind}`, 'use --model synthetic or --model real');
+if (!Number.isFinite(modelSeconds) || modelSeconds <= 0) fail(`invalid --seconds: ${opt('seconds')}`, 'pass a number of seconds > 0');
 
 /** The user agent a current iPhone Safari presents; the page does not sniff it, this is for the records. */
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -109,7 +109,7 @@ const BROWSERS = {
 };
 const browserOption = opt('browser', process.platform === 'win32' ? 'canary' : 'stable');
 const exe = BROWSERS[/** @type {keyof typeof BROWSERS} */ (browserOption)] ?? browserOption;
-if (!existsSync(exe)) fail(`navegador não encontrado: ${exe}`, 'passe --browser canary|stable|<caminho>');
+if (!existsSync(exe)) fail(`browser not found: ${exe}`, 'pass --browser canary|stable|<path>');
 const defaultFlags = process.platform === 'win32'
   ? ['--headless=new', '--enable-unsafe-webgpu', '--ignore-gpu-blocklist']
   : ['--headless=new', '--no-sandbox', '--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan', '--use-angle=swiftshader'];
@@ -241,11 +241,11 @@ async function startServer(temp) {
     if (existsSync(sessionFile) && statSync(sessionFile).size > 0) {
       return { child, session: JSON.parse(readFileSync(sessionFile, 'utf8')), stdout: () => stdout, stderr: () => stderr, startupMs: Date.now() - started };
     }
-    if (child.exitCode !== null) fail(`o servidor terminou antes de ouvir: ${stderr.trim() || stdout.trim()}`, 'rode node examples/playground/scripts/serve.mjs à mão para ver o erro');
+    if (child.exitCode !== null) fail(`the server exited before listening: ${stderr.trim() || stdout.trim()}`, 'run node examples/playground/scripts/serve.mjs by hand to see the error');
     await sleep(100);
   }
   child.kill();
-  fail('o servidor não ficou pronto em 120 s', 'veja a saída do servidor');
+  fail('the server was not ready in 120 s', 'check the server output');
 }
 
 /**
@@ -338,7 +338,7 @@ async function openPage(cdp, url, label, options = {}) {
         if (value) return value;
         await sleep(interval);
       }
-      throw new Error(`tempo esgotado esperando por ${what} (último valor: ${JSON.stringify(value)})`);
+      throw new Error(`timed out waiting for ${what} (last value: ${JSON.stringify(value)})`);
     },
     close: () => cdp.send('Target.closeTarget', { targetId }).catch(() => {}),
   };
@@ -468,7 +468,7 @@ async function pressEnter(page) {
 async function setField(page, selector, value) {
   const result = await page.evaluate(`(() => {
     const el = document.querySelector(${JSON.stringify(selector)});
-    if (!el) throw new Error('campo ausente: ' + ${JSON.stringify(selector)});
+    if (!el) throw new Error('missing field: ' + ${JSON.stringify(selector)});
     const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype
       : el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(value)});
@@ -476,7 +476,7 @@ async function setField(page, selector, value) {
     el.dispatchEvent(new Event('change', { bubbles: true }));
     return el.value;
   })()`);
-  if (result !== value) throw new Error(`não consegui escrever em ${selector}: ${JSON.stringify(result)}`);
+  if (result !== value) throw new Error(`could not write to ${selector}: ${JSON.stringify(result)}`);
   return result;
 }
 
@@ -484,8 +484,8 @@ async function setField(page, selector, value) {
 async function click(page, selector) {
   return page.evaluate(`(() => {
     const el = document.querySelector(${JSON.stringify(selector)});
-    if (!el) throw new Error('elemento ausente: ' + ${JSON.stringify(selector)});
-    if (el.disabled) throw new Error('elemento desabilitado: ' + ${JSON.stringify(selector)});
+    if (!el) throw new Error('missing element: ' + ${JSON.stringify(selector)});
+    if (el.disabled) throw new Error('disabled element: ' + ${JSON.stringify(selector)});
     el.click();
     return true;
   })()`);
@@ -577,7 +577,7 @@ async function untilPlayground(page, done, what) {
     if (snapshot && done(snapshot)) return snapshot;
     await sleep(120);
   }
-  throw new Error(`tempo esgotado esperando por ${what} (último estado: ${JSON.stringify(snapshot)?.slice(0, 1200)})`);
+  throw new Error(`timed out waiting for ${what} (last state: ${JSON.stringify(snapshot)?.slice(0, 1200)})`);
 }
 
 async function main() {
@@ -628,17 +628,17 @@ async function main() {
       smallBytes: files.smallBytes,
       rateBytesPerSecond: session.serve?.bytesPerSecond ?? null,
     };
-    check('R-06: o servidor espalha o download (--model-seconds), para os estados serem observáveis', session.serve?.modelSeconds === modelSeconds && session.serve?.bytesPerSecond > 0, session.serve);
+    check('R-06: the server spreads the download (--model-seconds), so the states are observable', session.serve?.modelSeconds === modelSeconds && session.serve?.bytesPerSecond > 0, session.serve);
 
     // 1. The session the server publishes: two addresses, the QR, the local CA and the model of the cache.
-    check('session: computador em http://localhost', /^http:\/\/localhost:\d+\/$/.test(session.urls.localhost), session.urls.localhost);
-    check('session: rede em https://<ip>:<porta>', /^https:\/\/\d+\.\d+\.\d+\.\d+:\d+\/$/.test(session.urls.lan), session.urls.lan);
-    check('session: o QR é o endereço HTTPS da rede', session.qr?.url === session.urls.lan && session.qr?.svg === '/api/qr.svg', session.qr);
-    check('session: CA local fora do repositório', Boolean(session.ca) && !session.ca.path.includes(ROOT), session.ca?.path);
-    check('session: a CA tem impressão digital SHA-256', /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(session.ca?.fingerprint ?? ''), session.ca?.fingerprint);
-    check('modelo: vem do cache local', /cache local/.test(session.model.source), session.model.source);
-    check('modelo: conferido por SHA-256', session.model.verified?.sha256 === true && session.model.verified.files >= 6, session.model.verified);
-    check('modelo: bytes > 0', session.model.bytes > 0, session.model.bytes);
+    check('session: computer at http://localhost', /^http:\/\/localhost:\d+\/$/.test(session.urls.localhost), session.urls.localhost);
+    check('session: network at https://<ip>:<port>', /^https:\/\/\d+\.\d+\.\d+\.\d+:\d+\/$/.test(session.urls.lan), session.urls.lan);
+    check('session: the QR code is the HTTPS address of the network', session.qr?.url === session.urls.lan && session.qr?.svg === '/api/qr.svg', session.qr);
+    check('session: local CA outside the repository', Boolean(session.ca) && !session.ca.path.includes(ROOT), session.ca?.path);
+    check('session: the CA has a SHA-256 fingerprint', /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(session.ca?.fingerprint ?? ''), session.ca?.fingerprint);
+    check('model: comes from the local cache', /local cache/.test(session.model.source), session.model.source);
+    check('model: verified by SHA-256', session.model.verified?.sha256 === true && session.model.verified.files >= 6, session.model.verified);
+    check('model: bytes > 0', session.model.bytes > 0, session.model.bytes);
     result.server.model.files = session.model.files;
     if (captureDir) {
       mkdirSync(captureDir, { recursive: true });
@@ -649,19 +649,19 @@ async function main() {
 
     // 2. The terminal: the address of the HTTPS page and a scannable QR code (half blocks, white on black).
     const stdout = server.stdout();
-    check('terminal: imprime o endereço da rede', stdout.includes(session.urls.lan), session.urls.lan);
-    check('terminal: imprime o QR code', /[\u2580\u2584\u2588]/.test(stdout), 'half-block characters found');
+    check('terminal: prints the network address', stdout.includes(session.urls.lan), session.urls.lan);
+    check('terminal: prints the QR code', /[\u2580\u2584\u2588]/.test(stdout), 'half-block characters found');
 
     // 3. The CA over plain HTTP (the only way a phone can fetch it before trusting it).
     const caResponse = await fetch(session.urls.ca);
     const caBody = await caResponse.text();
-    check('CA: servida em http para o celular', caResponse.status === 200 && caBody.includes('BEGIN CERTIFICATE'), `${caResponse.status} ${caResponse.headers.get('content-type')}`);
+    check('CA: served over http for the phone', caResponse.status === 200 && caBody.includes('BEGIN CERTIFICATE'), `${caResponse.status} ${caResponse.headers.get('content-type')}`);
 
     // 4. The TLS listener: the HTTPS page answers with the certificate of the local CA.
     const httpsSession = await httpsJson(`${session.urls.lan}api/session`);
-    check('HTTPS: /api/session responde', httpsSession.status === 200 && httpsSession.body.kind === 'playground-session', httpsSession.status);
+    check('HTTPS: /api/session responds', httpsSession.status === 200 && httpsSession.body.kind === 'playground-session', httpsSession.status);
     const httpsPage = await httpsText(session.urls.lan);
-    check('HTTPS: a página responde', httpsPage.status === 200 && httpsPage.body.includes('local demo'), httpsPage.status);
+    check('HTTPS: the page responds', httpsPage.status === 200 && httpsPage.body.includes('local demo'), httpsPage.status);
 
     // 5. The browser: the page on localhost, the same code over Chrome's own WebGPU.
     const profile = join(temp, 'chrome-profile');
@@ -676,7 +676,7 @@ async function main() {
         await sleep(200);
       }
     }
-    if (!version) throw new Error('o navegador não abriu o protocolo de depuração');
+    if (!version) throw new Error('the browser did not open the DevTools protocol');
     result.browser = version.Browser;
     cdp = await connect(version.webSocketDebuggerUrl);
 
@@ -686,13 +686,13 @@ async function main() {
     contexts.push(downloadContext);
     const page = await openPage(cdp, session.urls.localhost, 'download', { browserContextId: downloadContext });
     const pageStarted = Date.now();
-    const initial = await page.waitFor(READY_EXPRESSION, { what: 'a página pronta (estado, QR code e endereço)' });
-    check('página: contexto seguro em localhost', initial.secure === true, initial.secure);
-    check('página: WebGPU presente', initial.webgpu === 'object', initial.webgpu);
-    check('página: o QR code carregou na página', initial.qr > 0, `${initial.qr} px`);
-    check('página: o endereço da rede é o do servidor', initial.lan === session.urls.lan, initial.lan);
-    check('página: o estado inicial é "downloadable" (nada guardado)', initial.state === 'downloadable', initial.state);
-    check('página: o idioma declarado é inglês (lang="en")', initial.lang === 'en', initial.lang);
+    const initial = await page.waitFor(READY_EXPRESSION, { what: 'the page ready (state, QR code and address)' });
+    check('page: secure context on localhost', initial.secure === true, initial.secure);
+    check('page: WebGPU present', initial.webgpu === 'object', initial.webgpu);
+    check('page: the QR code loaded in the page', initial.qr > 0, `${initial.qr} px`);
+    check('page: the network address is the server address', initial.lan === session.urls.lan, initial.lan);
+    check('page: the initial state is "downloadable" (nothing stored)', initial.state === 'downloadable', initial.state);
+    check('page: the declared language is English (lang="en")', initial.lang === 'en', initial.lang);
     result.page = { initial, pageMs: Date.now() - pageStarted };
     await screenshot(page, 'pagina-inicial-390x844');
     const ui = await page.evaluate(`(() => {
@@ -726,24 +726,24 @@ async function main() {
         headingOrder,
       };
     })()`);
-    check('R-06: o estado "downloadable" tem o seu componente', ui?.component === 'downloadable', ui?.component);
-    check('R-06: cada estado de availability() tem a sua animação', Boolean(ui?.animation) && ui.animation !== 'none', ui?.animation);
-    check('R-06: o botão do download é um <button> operável pelo teclado', ui?.focus?.tag === 'BUTTON' && ui.focus.disabled === false && ui.focus.tabIndex >= 0, ui?.focus);
-    check('R-06: o foco é visível (contorno de 3 px)', ui?.focus?.focused === true && ui.focus.outlineStyle !== 'none' && parseFloat(ui.focus.outlineWidth) > 0, ui?.focus);
-    check('R-06: o progresso tem uma região aria-live dedicada', ui?.announcer?.role === 'status' && ui.announcer.live === 'polite' && ui.announcer.atomic === 'true', ui?.announcer);
-    check('R-06: a mensagem de estado da página também é anunciada', ui?.statusLive === 'polite', ui?.statusLive);
+    check('R-06: the "downloadable" state has its component', ui?.component === 'downloadable', ui?.component);
+    check('R-06: every availability() state has its animation', Boolean(ui?.animation) && ui.animation !== 'none', ui?.animation);
+    check('R-06: the download button is a <button> operable by the keyboard', ui?.focus?.tag === 'BUTTON' && ui.focus.disabled === false && ui.focus.tabIndex >= 0, ui?.focus);
+    check('R-06: the focus is visible (3 px outline)', ui?.focus?.focused === true && ui.focus.outlineStyle !== 'none' && parseFloat(ui.focus.outlineWidth) > 0, ui?.focus);
+    check('R-06: the progress has a dedicated aria-live region', ui?.announcer?.role === 'status' && ui.announcer.live === 'polite' && ui.announcer.atomic === 'true', ui?.announcer);
+    check('R-06: the page status message is announced too', ui?.statusLive === 'polite', ui?.statusLive);
     // The UX pass: the primary action is the first thing after the title, with the message field it
     // acts on; the page is in English; the advanced JSON is behind a disclosure; the trust panel says
     // where the data stays; the numbered order is 1 decide, 2 questions, 3 answers.
     const leftoverPt = ['Baixar o modelo', 'Decidir de novo', 'Copiar link do esquema', 'Exportar', 'Importar', 'Adicionar pergunta', 'Adicionar opção', 'Conferindo o esquema', 'Histórico desta sessão', 'Nenhuma pergunta', 'O modelo', 'Perguntas —'];
     const foundPt = leftoverPt.filter((text) => (ui?.body ?? '').includes(text));
-    check('UX: a interface visível está em inglês (sem texto de interface em pt-BR)', foundPt.length === 0, foundPt);
-    check('UX: o botão principal vem antes do campo de texto e na primeira tela', ui?.primaryBeforeInput === true && ui?.primaryAboveFold === true, { before: ui?.primaryBeforeInput, aboveFold: ui?.primaryAboveFold });
-    check('UX: o cartão principal junta o estado do modelo e a mensagem', ui?.decideCardHasModel === true, ui?.decideCardHasModel);
-    check('UX: a página numera os passos (decidir, perguntas, respostas)', Array.isArray(ui?.steps) && ui.steps.join(',') === '1,2,3', ui?.steps);
-    check('UX: o painel de confiança diz o que não sai do aparelho', /never leave/.test(ui?.trust ?? ''), ui?.trust);
-    check('UX: o JSON avançado está atrás de uma divulgação', ui?.jsonDisclosure === true, ui?.jsonDisclosure);
-    check('UX: a ordem dos títulos é a da tarefa (decidir → perguntas → respostas)', Array.isArray(ui?.headingOrder) && ui.headingOrder[1] === '1 Decide a message' && ui.headingOrder[2] === '2 Questions' && ui.headingOrder[3] === '3 Answers', ui?.headingOrder);
+    check('UX: the visible interface is in English (no pt-BR interface text)', foundPt.length === 0, foundPt);
+    check('UX: the primary button comes before the text field and above the fold', ui?.primaryBeforeInput === true && ui?.primaryAboveFold === true, { before: ui?.primaryBeforeInput, aboveFold: ui?.primaryAboveFold });
+    check('UX: the main card joins the model state and the message', ui?.decideCardHasModel === true, ui?.decideCardHasModel);
+    check('UX: the page numbers the steps (decide, questions, answers)', Array.isArray(ui?.steps) && ui.steps.join(',') === '1,2,3', ui?.steps);
+    check('UX: the trust panel says what never leaves the device', /never leave/.test(ui?.trust ?? ''), ui?.trust);
+    check('UX: the advanced JSON is behind a disclosure', ui?.jsonDisclosure === true, ui?.jsonDisclosure);
+    check('UX: the heading order follows the task (decide → questions → answers)', Array.isArray(ui?.headingOrder) && ui.headingOrder[1] === '1 Decide a message' && ui.headingOrder[2] === '2 Questions' && ui.headingOrder[3] === '3 Answers', ui?.headingOrder);
     result.page.ui = { component: ui?.component, animation: ui?.animation, focus: ui?.focus, announcer: ui?.announcer, hierarchy: { primaryBeforeInput: ui?.primaryBeforeInput, primaryAboveFold: ui?.primaryAboveFold, steps: ui?.steps } };
 
     // The gesture: focus the button and press Enter, the way a keyboard user starts the download.
@@ -758,7 +758,7 @@ async function main() {
     } else {
       result.page.keyboard = { activation: 'enter' };
     }
-    check('R-06: o download começa pelo teclado (Enter no botão focado)', result.page.keyboard.activation === 'enter', result.page.keyboard);
+    check('R-06: the download starts from the keyboard (Enter on the focused button)', result.page.keyboard.activation === 'enter', result.page.keyboard);
 
     /** @type {any} */
     let reducedMotion = null;
@@ -803,12 +803,12 @@ async function main() {
     });
 
     const decided = samples.at(-1) ?? null;
-    check('R-06: o download passa pelo estado "downloading"', samples.some((sample) => sample.component === 'downloading'), samples.map((sample) => sample.component).filter(Boolean).slice(0, 12));
+    check('R-06: the download goes through the "downloading" state', samples.some((sample) => sample.component === 'downloading'), samples.map((sample) => sample.component).filter(Boolean).slice(0, 12));
     const intermediate = samples.filter((sample) => sample.component === 'downloading' && sample.loaded !== null && sample.loaded > 0 && sample.loaded < sample.total);
-    check('R-06: o download é visto a meio (0 < bytes < total)', intermediate.length > 0, intermediate.slice(0, 3));
-    check('R-06: o download termina no estado "available"', decided?.component === 'available' || decided?.phase === 'decided', decided?.component);
-    check('decisão: o modelo rodou no aparelho', decided?.phase === 'decided', decided?.phase);
-    check('decisão: a saída tem os rótulos e a confiança', /refund: \w+ \(\d\.\d\d\)/.test(decided?.out ?? ''), decided?.out);
+    check('R-06: the download is seen midway (0 < bytes < total)', intermediate.length > 0, intermediate.slice(0, 3));
+    check('R-06: the download ends in the "available" state', decided?.component === 'available' || decided?.phase === 'decided', decided?.component);
+    check('decision: the model ran on the device', decided?.phase === 'decided', decided?.phase);
+    check('decision: the output has the labels and the confidence', /refund: \w+ \(\d\.\d\d\)/.test(decided?.out ?? ''), decided?.out);
     const finalPage = await page.evaluate(`(() => ({
       component: document.querySelector('[data-download-component]')?.dataset.downloadComponent ?? null,
       animation: (() => { const node = document.querySelector('[data-download-component]'); return node ? getComputedStyle(node).animationName : null; })(),
@@ -830,33 +830,33 @@ async function main() {
     const wrongPercent = shown.filter((sample) => sample.pct !== Math.floor(sample.barFraction * 100));
     const notFromSnapshot = samples.filter((sample) => sample.component === 'downloading' && sample.fraction !== null && sample.barFraction !== null && Math.abs(sample.fraction - sample.barFraction) > 1e-9);
     const wrongText = shown.filter((sample) => sample.pctText !== `${sample.pct}%`);
-    check('R-06: a porcentagem mostrada é a fração de downloadProgress() (nada estimado)', wrongPercent.length === 0 && notFromSnapshot.length === 0 && wrongText.length === 0, { wrongPercent: wrongPercent.slice(0, 3), notFromSnapshot: notFromSnapshot.slice(0, 3), wrongText: wrongText.slice(0, 3) });
+    check('R-06: the percentage shown is the fraction of downloadProgress() (nothing estimated)', wrongPercent.length === 0 && notFromSnapshot.length === 0 && wrongText.length === 0, { wrongPercent: wrongPercent.slice(0, 3), notFromSnapshot: notFromSnapshot.slice(0, 3), wrongText: wrongText.slice(0, 3) });
     const withBytes = samples.filter((sample) => sample.component === 'downloading' && sample.loaded !== null && sample.total !== null);
     const wrongBytes = withBytes.filter((sample) => sample.bytesText !== `${formatBytes(sample.loaded)} of ${formatBytes(sample.total)}`);
-    check('R-06: os bytes na tela são os bytes do snapshot', withBytes.length > 0 && wrongBytes.length === 0, wrongBytes.slice(0, 3));
+    check('R-06: the bytes on screen are the bytes of the snapshot', withBytes.length > 0 && wrongBytes.length === 0, wrongBytes.slice(0, 3));
     const withRate = samples.filter((sample) => sample.component === 'downloading' && sample.rate !== null && sample.remainingMs !== null);
     const wrongRate = withRate.filter((sample) => sample.rateText === null || sample.rateText === 'calculating…' || sample.remainingText === null || sample.remainingText === 'calculating…' || !/\/s/.test(sample.valueText ?? '') || !/left/.test(sample.valueText ?? ''));
-    check('R-06: a velocidade e o tempo restante são os da R-04 (e aparecem)', withRate.length > 0 && wrongRate.length === 0, { samples: withRate.length, wrong: wrongRate.slice(0, 3) });
+    check('R-06: the speed and the time left are the ones of R-04 (and they show)', withRate.length > 0 && wrongRate.length === 0, { samples: withRate.length, wrong: wrongRate.slice(0, 3) });
     const ahead = shown.filter((sample) => sample.loaded !== null && sample.sent !== null && sample.loaded > sample.sent);
-    check('R-06: a página nunca mostra mais bytes do que o servidor enviou', ahead.length === 0, ahead.slice(0, 3));
-    check('R-06: o servidor nunca enviou mais que o modelo inteiro', samples.every((sample) => sample.sent === null || sample.sent <= session.model.bytes), samples.filter((sample) => sample.sent !== null && sample.sent > session.model.bytes).slice(0, 3));
-    check('R-06: os bytes mostrados chegam ao total do modelo', finalPage.progress?.bytes?.loaded === session.model.bytes && finalPage.progress?.bytes?.total === session.model.bytes, finalPage.progress?.bytes);
-    check('R-06: 100% quando o servidor serviu exatamente todos os bytes', finalStats.stats.modelBytesSent === session.model.bytes && finalPage.progress?.fraction === 1, { sent: finalStats.stats.modelBytesSent, total: session.model.bytes, fraction: finalPage.progress?.fraction });
-    check('R-06: cada arquivo do modelo foi baixado uma vez (o download inteiro)', finalStats.stats.modelRequests === files.expectedRequests, { requests: finalStats.stats.modelRequests, expected: files.expectedRequests });
+    check('R-06: the page never shows more bytes than the server sent', ahead.length === 0, ahead.slice(0, 3));
+    check('R-06: the server never sent more than the whole model', samples.every((sample) => sample.sent === null || sample.sent <= session.model.bytes), samples.filter((sample) => sample.sent !== null && sample.sent > session.model.bytes).slice(0, 3));
+    check('R-06: the bytes shown reach the total of the model', finalPage.progress?.bytes?.loaded === session.model.bytes && finalPage.progress?.bytes?.total === session.model.bytes, finalPage.progress?.bytes);
+    check('R-06: 100% when the server served exactly every byte', finalStats.stats.modelBytesSent === session.model.bytes && finalPage.progress?.fraction === 1, { sent: finalStats.stats.modelBytesSent, total: session.model.bytes, fraction: finalPage.progress?.fraction });
+    check('R-06: every model file was downloaded once (the whole download)', finalStats.stats.modelRequests === files.expectedRequests, { requests: finalStats.stats.modelRequests, expected: files.expectedRequests });
     const fractions = finalPage.history.filter((snapshot) => snapshot.state === 'downloading').map((snapshot) => snapshot.fraction);
-    check('R-06: o progresso de watchDownloadProgress() nunca anda para trás', fractions.every((fraction, i) => i === 0 || fraction >= fractions[i - 1]), fractions);
+    check('R-06: the progress of watchDownloadProgress() never goes back', fractions.every((fraction, i) => i === 0 || fraction >= fractions[i - 1]), fractions);
 
     // The screen reader: a few announcements, all different, ending with the completion.
     const announcements = finalPage.announcements;
-    check('R-06: o leitor de tela é avisado sem inundação', announcements.length >= 2 && announcements.length <= 12, announcements);
-    check('R-06: os anúncios não se repetem', new Set(announcements).size === announcements.length, announcements);
-    check('R-06: o último anúncio é a conclusão do download', announcements.at(-1) === 'Model download complete.', announcements.at(-1));
-    check('R-06: a região aria-live da página é a mesma que anunciou', finalPage.announceNode.live === 'polite', finalPage.announceNode);
+    check('R-06: the screen reader is told without a flood', announcements.length >= 2 && announcements.length <= 12, announcements);
+    check('R-06: the announcements do not repeat', new Set(announcements).size === announcements.length, announcements);
+    check('R-06: the last announcement is the download completion', announcements.at(-1) === 'Model download complete.', announcements.at(-1));
+    check('R-06: the page aria-live region is the one that announced', finalPage.announceNode.live === 'polite', finalPage.announceNode);
 
     // R-06: the animation of the available state, and the reduced-motion reading gathered mid-download.
-    check('R-06: o estado "available" tem o seu componente e a sua animação', finalPage.component === 'available' && Boolean(finalPage.animation) && finalPage.animation !== 'none', { component: finalPage.component, animation: finalPage.animation });
-    check('R-06: sem prefers-reduced-motion, o progresso é animado', reducedMotion !== null && reducedMotion.moving !== 'none', reducedMotion);
-    check('R-06: com prefers-reduced-motion, nada se move (o progresso continua legível)', reducedMotion !== null && reducedMotion.frozen.animation === 'none' && reducedMotion.frozen.dotAnimation === 'none' && reducedMotion.frozen.sheenAnimation === 'none' && reducedMotion.frozen.fillTransition === '0s' && reducedMotion.frozen.pct !== null && /%/.test(reducedMotion.frozen.valueText ?? ''), reducedMotion);
+    check('R-06: the "available" state has its component and its animation', finalPage.component === 'available' && Boolean(finalPage.animation) && finalPage.animation !== 'none', { component: finalPage.component, animation: finalPage.animation });
+    check('R-06: without prefers-reduced-motion, the progress is animated', reducedMotion !== null && reducedMotion.moving !== 'none', reducedMotion);
+    check('R-06: with prefers-reduced-motion, nothing moves (the progress stays readable)', reducedMotion !== null && reducedMotion.frozen.animation === 'none' && reducedMotion.frozen.dotAnimation === 'none' && reducedMotion.frozen.sheenAnimation === 'none' && reducedMotion.frozen.fillTransition === '0s' && reducedMotion.frozen.pct !== null && /%/.test(reducedMotion.frozen.valueText ?? ''), reducedMotion);
     result.page.reducedMotion = reducedMotion;
     result.page.history = finalPage.history;
     result.page.announcements = announcements;
@@ -881,59 +881,59 @@ async function main() {
     const localOrigin = new URL(session.urls.localhost).origin;
     const external = page.requests.filter((/** @type {string} */ url) => /^https?:/.test(url) && new URL(url).origin !== localOrigin);
     const origins = new Set(page.requests.filter((/** @type {string} */ url) => /^https?:/.test(url)).map((/** @type {string} */ url) => new URL(url).origin));
-    check('rede: todas as requisições são do próprio servidor', external.length === 0, [...origins]);
-    check('rede: nenhuma requisição ao Hugging Face', !page.requests.some((/** @type {string} */ url) => /^https?:\/\/([^/]*\.)?(huggingface\.co|hf\.co)\//i.test(url)), page.requests.filter((/** @type {string} */ url) => /^https?:\/\/([^/]*\.)?(huggingface\.co|hf\.co)\//i.test(url)));
-    check('modelo: servido do cache local, sem rede', finalStats.stats.modelBytes >= session.model.bytes * 0.9, { requests: finalStats.stats.modelRequests, bytes: finalStats.stats.modelBytes, expected: session.model.bytes });
+    check('network: every request is to the server itself', external.length === 0, [...origins]);
+    check('network: no request to Hugging Face', !page.requests.some((/** @type {string} */ url) => /^https?:\/\/([^/]*\.)?(huggingface\.co|hf\.co)\//i.test(url)), page.requests.filter((/** @type {string} */ url) => /^https?:\/\/([^/]*\.)?(huggingface\.co|hf\.co)\//i.test(url)));
+    check('model: served from the local cache, no network', finalStats.stats.modelBytes >= session.model.bytes * 0.9, { requests: finalStats.stats.modelRequests, bytes: finalStats.stats.modelBytes, expected: session.model.bytes });
     result.stats = finalStats.stats;
     result.network = { requests: page.requests.length, origins: [...origins] };
 
     // 9. The engine runs in the library's worker and the page starts under the strict CSP.
     const workerList = [...page.workers];
-    check('motor: roda no worker da biblioteca', workerList.some((w) => w.includes('som-decisions')), workerList);
+    check('engine: runs in the library worker', workerList.some((w) => w.includes('som-decisions')), workerList);
     const cspViolations = page.logs.filter((line) => /Content Security Policy/i.test(line));
-    check('CSP: nenhuma violação na página', cspViolations.length === 0, cspViolations);
-    check('página: nenhuma exceção', page.exceptions.length === 0, page.exceptions);
+    check('CSP: no violation in the page', cspViolations.length === 0, cspViolations);
+    check('page: no exception', page.exceptions.length === 0, page.exceptions);
     result.page.workers = workerList;
 
     // 9b. R-07, the playground of the Decisions API: the editor (boolean, choice and score, in pt-BR
     //     and in English), the API's own validation messages, a schema built through the page, the
     //     decision's shape (probabilities summing 1, score = Σ i·pᵢ), the diagnostic, the
     //     export/import and the share link — on the model already downloaded, without a new one.
-    const opening = await untilPlayground(page, (snapshot) => snapshot.valid === true && snapshot.cards.length === 3, 'o playground pronto (editor e modelo)');
+    const opening = await untilPlayground(page, (snapshot) => snapshot.valid === true && snapshot.cards.length === 3, 'the playground ready (editor and model)');
     /** The decisions already in the history before R-07 (R-06 made one on this page). */
     const decisionsBefore = opening.decisions;
-    check('R-07: a página abre com o exemplo de atendimento (pt-BR)', opening.presetId === 'atendimento' && opening.languages.includes('pt') && opening.cards.length === 3, { presetId: opening.presetId, languages: opening.languages, questions: opening.cards.length });
-    check('R-07: o exemplo tem os três tipos de pergunta', ['boolean', 'choice', 'score'].every((type) => opening.cards.some((card) => card.type === type)), opening.cards.map((card) => card.type));
-    check('R-07: o esquema do exemplo é válido na API', opening.valid === true && opening.message === '', { valid: opening.valid, message: opening.message });
+    check('R-07: the page opens with the customer support example (pt-BR)', opening.presetId === 'atendimento' && opening.languages.includes('pt') && opening.cards.length === 3, { presetId: opening.presetId, languages: opening.languages, questions: opening.cards.length });
+    check('R-07: the example has the three question types', ['boolean', 'choice', 'score'].every((type) => opening.cards.some((card) => card.type === type)), opening.cards.map((card) => card.type));
+    check('R-07: the schema of the example is valid in the API', opening.valid === true && opening.message === '', { valid: opening.valid, message: opening.message });
     result.r07 = {
       activity: 'R-07',
-      label: 'Playground da Decisions API: o editor de perguntas, a validação da API, o resultado com o diagnóstico, o export/import e o link',
+      label: 'Decisions API playground: the question editor, the API validation, the result with the diagnostic, the export/import and the link',
       initial: { presetId: opening.presetId, questions: opening.cards.length, types: opening.cards.map((card) => card.type) },
     };
     await screenshot(page, 'playground-editor', { full: true });
 
     // The presets in English and in pt-BR fill the editor (the four themes of C-09, both languages).
     await setField(page, '#preset', 'support');
-    const english = await untilPlayground(page, (snapshot) => snapshot.presetId === 'support' && snapshot.valid === true, 'o exemplo em inglês');
-    check('R-07: os exemplos em inglês preenchem o editor', english.languages.includes('en') && english.cards.length === 3 && /refund/i.test(english.cards.map((card) => card.prompt).join(' ')), { languages: english.languages, prompts: english.cards.map((card) => card.prompt) });
+    const english = await untilPlayground(page, (snapshot) => snapshot.presetId === 'support' && snapshot.valid === true, 'the English example');
+    check('R-07: the English examples fill the editor', english.languages.includes('en') && english.cards.length === 3 && /refund/i.test(english.cards.map((card) => card.prompt).join(' ')), { languages: english.languages, prompts: english.cards.map((card) => card.prompt) });
     await setField(page, '#preset', 'saude');
-    const health = await untilPlayground(page, (snapshot) => snapshot.presetId === 'saude' && snapshot.valid === true, 'o exemplo de saúde em pt-BR');
-    check('R-07: os exemplos em pt-BR preenchem o editor', health.languages.includes('pt') && health.cards.length === 4 && health.cards.some((card) => card.type === 'score'), { languages: health.languages, questions: health.cards.length });
+    const health = await untilPlayground(page, (snapshot) => snapshot.presetId === 'saude' && snapshot.valid === true, 'the pt-BR healthcare example');
+    check('R-07: the pt-BR examples fill the editor', health.languages.includes('pt') && health.cards.length === 4 && health.cards.some((card) => card.type === 'score'), { languages: health.languages, questions: health.cards.length });
     await setField(page, '#preset', 'atendimento');
-    await untilPlayground(page, (snapshot) => snapshot.presetId === 'atendimento' && snapshot.valid === true, 'o exemplo de atendimento de volta');
+    await untilPlayground(page, (snapshot) => snapshot.presetId === 'atendimento' && snapshot.valid === true, 'the customer support example back');
 
     // The validation messages are the API's: the same text, Chrome's prefix and all.
     await setField(page, '[data-question-index="1"] [data-field="id"]', 'refund');
-    const duplicate = await untilPlayground(page, (snapshot) => snapshot.valid === false && snapshot.validationNode?.valid === 'false', 'a recusa de id repetido');
-    check('R-07: id repetido — a mensagem real da API na tela', duplicate.validationNode.text.includes("Failed to execute 'availability' on 'DecisionModel': Duplicate DecisionModelQuestion id: 'refund'."), duplicate.validationNode);
+    const duplicate = await untilPlayground(page, (snapshot) => snapshot.valid === false && snapshot.validationNode?.valid === 'false', 'the refusal of a duplicate id');
+    check('R-07: duplicate id — the real API message on screen', duplicate.validationNode.text.includes("Failed to execute 'availability' on 'DecisionModel': Duplicate DecisionModelQuestion id: 'refund'."), duplicate.validationNode);
     await setField(page, '[data-question-index="1"] [data-field="id"]', 'topic');
-    await untilPlayground(page, (snapshot) => snapshot.valid === true, 'o esquema válido de novo');
+    await untilPlayground(page, (snapshot) => snapshot.valid === true, 'the valid schema again');
 
     await setField(page, '[data-question-index="0"] [data-field="prompt"]', '');
-    const blankPrompt = await untilPlayground(page, (snapshot) => snapshot.valid === false, 'a recusa de prompt vazio');
-    check('R-07: prompt vazio — a mensagem real da API na tela', blankPrompt.validationNode.text.includes("Failed to execute 'availability' on 'DecisionModel': Each DecisionModelQuestion must have a non-empty prompt."), blankPrompt.validationNode);
+    const blankPrompt = await untilPlayground(page, (snapshot) => snapshot.valid === false, 'the refusal of a blank prompt');
+    check('R-07: blank prompt — the real API message on screen', blankPrompt.validationNode.text.includes("Failed to execute 'availability' on 'DecisionModel': Each DecisionModelQuestion must have a non-empty prompt."), blankPrompt.validationNode);
     await setField(page, '[data-question-index="0"] [data-field="prompt"]', 'O cliente está pedindo reembolso?');
-    await untilPlayground(page, (snapshot) => snapshot.valid === true, 'o esquema válido de novo');
+    await untilPlayground(page, (snapshot) => snapshot.valid === true, 'the valid schema again');
 
     // Removing options below the API's minimum is refused with the message of each type.
     let cards = (await page.evaluate(PLAYGROUND_EXPRESSION)).cards;
@@ -941,20 +941,20 @@ async function main() {
       await click(page, '[data-question-index="1"] [data-action="remove-option"]');
       cards = (await page.evaluate(PLAYGROUND_EXPRESSION)).cards;
     }
-    const fewChoice = await untilPlayground(page, (snapshot) => snapshot.valid === false, 'a recusa de choice com 1 opção');
-    check('R-07: choice exige 2 a 26 opções — a mensagem real da API', fewChoice.validationNode.text.includes('Choice DecisionModelQuestion requires between 2 and 26 options.'), fewChoice.validationNode);
+    const fewChoice = await untilPlayground(page, (snapshot) => snapshot.valid === false, 'the refusal of a choice with 1 option');
+    check('R-07: choice requires 2 to 26 options — the real API message', fewChoice.validationNode.text.includes('Choice DecisionModelQuestion requires between 2 and 26 options.'), fewChoice.validationNode);
     await setField(page, '#preset', 'atendimento');
-    await untilPlayground(page, (snapshot) => snapshot.presetId === 'atendimento' && snapshot.valid === true, 'o exemplo de volta');
+    await untilPlayground(page, (snapshot) => snapshot.presetId === 'atendimento' && snapshot.valid === true, 'the example back');
 
     cards = (await page.evaluate(PLAYGROUND_EXPRESSION)).cards;
     while ((cards.find((card) => card.index === 2)?.options.length ?? 0) > 1) {
       await click(page, '[data-question-index="2"] [data-action="remove-option"]');
       cards = (await page.evaluate(PLAYGROUND_EXPRESSION)).cards;
     }
-    const fewLevels = await untilPlayground(page, (snapshot) => snapshot.valid === false, 'a recusa de score com 1 nível');
-    check('R-07: score exige 2 a 11 níveis explícitos — a mensagem real da API', fewLevels.validationNode.text.includes('Score DecisionModelQuestion requires between 2 and 11 levels.'), fewLevels.validationNode);
+    const fewLevels = await untilPlayground(page, (snapshot) => snapshot.valid === false, 'the refusal of a score with 1 level');
+    check('R-07: score requires 2 to 11 explicit levels — the real API message', fewLevels.validationNode.text.includes('Score DecisionModelQuestion requires between 2 and 11 levels.'), fewLevels.validationNode);
     await setField(page, '#preset', 'atendimento');
-    await untilPlayground(page, (snapshot) => snapshot.presetId === 'atendimento' && snapshot.valid === true, 'o exemplo de volta');
+    await untilPlayground(page, (snapshot) => snapshot.presetId === 'atendimento' && snapshot.valid === true, 'the example back');
 
     // The API's limit on the number of questions, through an imported JSON.
     const seventeen = JSON.stringify({
@@ -965,14 +965,14 @@ async function main() {
     });
     await setField(page, '#json', seventeen);
     await click(page, '#import');
-    const tooMany = await untilPlayground(page, (snapshot) => snapshot.jsonStatus.includes('at most 16 questions per schema'), 'a recusa de 17 perguntas');
-    check('R-07: importar valida com a API (17 perguntas recusadas)', tooMany.jsonStatus.includes('DecisionModel supports at most 16 questions per schema.') && tooMany.cards.length === 3, { status: tooMany.jsonStatus, questions: tooMany.cards.length });
+    const tooMany = await untilPlayground(page, (snapshot) => snapshot.jsonStatus.includes('at most 16 questions per schema'), 'the refusal of 17 questions');
+    check('R-07: import validates with the API (17 questions refused)', tooMany.jsonStatus.includes('DecisionModel supports at most 16 questions per schema.') && tooMany.cards.length === 3, { status: tooMany.jsonStatus, questions: tooMany.cards.length });
 
     // The editor builds the schema of the test: a new boolean question, a new option in the choice
     // question and a reorder — all through the page's own controls.
     await setField(page, '#new-question-type', 'boolean');
     await click(page, '#add-question');
-    const added = await untilPlayground(page, (snapshot) => snapshot.cards.length === 4, 'a pergunta nova no editor');
+    const added = await untilPlayground(page, (snapshot) => snapshot.cards.length === 4, 'the new question in the editor');
     await setField(page, '[data-question-index="3"] [data-field="id"]', 'urgente');
     await setField(page, '[data-question-index="3"] [data-field="prompt"]', 'A mensagem pede resposta imediata?');
     const beforeOptions = added.cards.find((card) => card.index === 1)?.options.length ?? 0;
@@ -980,19 +980,19 @@ async function main() {
     await setField(page, `[data-question-index="1"] [data-option-index="${beforeOptions}"] [data-field="label"]`, 'assinatura');
     await setField(page, `[data-question-index="1"] [data-option-index="${beforeOptions}"] [data-field="description"]`, 'cobrança da assinatura');
     await click(page, '[data-question-index="3"] [data-action="move-question-up"]');
-    const built = await untilPlayground(page, (snapshot) => snapshot.valid === true && snapshot.cards.length === 4, 'o esquema montado válido');
-    check('R-07: o editor monta o esquema (pergunta nova, opção nova e reordenação)', built.cards.length === 4 && built.cards[2].id === 'urgente' && built.cards[1].options.some((option) => option.label === 'assinatura') && built.cards[2].type === 'boolean', { cards: built.cards.map((card) => ({ id: card.id, type: card.type, options: card.options.length })) });
+    const built = await untilPlayground(page, (snapshot) => snapshot.valid === true && snapshot.cards.length === 4, 'the built schema valid');
+    check('R-07: the editor builds the schema (new question, new option and a reorder)', built.cards.length === 4 && built.cards[2].id === 'urgente' && built.cards[1].options.some((option) => option.label === 'assinatura') && built.cards[2].type === 'boolean', { cards: built.cards.map((card) => ({ id: card.id, type: card.type, options: card.options.length })) });
 
     // Decide the text with the schema just built: the result shape is the contract of RFC-0001/0003.
     const decisionText = 'Fui cobrado duas vezes e a assinatura continua sendo cobrada; preciso de resposta hoje.';
     await setField(page, '#input', decisionText);
     await click(page, '#decide');
-    const afterDecision = await untilPlayground(page, (snapshot) => snapshot.decisions > decisionsBefore, 'a decisão do esquema montado');
+    const afterDecision = await untilPlayground(page, (snapshot) => snapshot.decisions > decisionsBefore, 'the decision of the built schema');
     const entry = await page.evaluate('globalThis.__playground.decisions.at(-1)');
     const resultQuestions = entry.questions;
-    check('R-07: o resultado tem uma decisão por pergunta', Array.isArray(resultQuestions) && resultQuestions.length === 4 && resultQuestions.every((question) => entry.result[question.id]), Object.keys(entry.result));
+    check('R-07: the result has one decision per question', Array.isArray(resultQuestions) && resultQuestions.length === 4 && resultQuestions.every((question) => entry.result[question.id]), Object.keys(entry.result));
     const sums = resultQuestions.map((question) => Object.values(entry.result[question.id].probabilities).reduce((total, probability) => total + probability, 0));
-    check('R-07: as probabilidades de cada pergunta somam 1', sums.length === 4 && sums.every((sum) => Math.abs(sum - 1) <= 1e-4), sums);
+    check('R-07: the probabilities of each question sum to 1', sums.length === 4 && sums.every((sum) => Math.abs(sum - 1) <= 1e-4), sums);
     const shape = resultQuestions.every((question) => {
       const decision = entry.result[question.id];
       const probabilities = decision.probabilities;
@@ -1001,75 +1001,75 @@ async function main() {
       const top = labels.reduce((best, label) => (probabilities[label] > probabilities[best] ? label : best), labels[0]);
       return labels.length === optionCount && Math.abs(decision.confidence - probabilities[decision.label]) <= 1e-6 && probabilities[decision.label] >= probabilities[top] - 1e-9 && (question.type !== 'boolean' || (labels.includes('true') && labels.includes('false')));
     });
-    check('R-07: label é a opção mais provável e confidence é a probabilidade dela', shape, entry.result);
+    check('R-07: label is the most likely option and confidence is its probability', shape, entry.result);
     const scoreQuestion = resultQuestions.find((question) => question.type === 'score');
     const scoreDecision = entry.result[scoreQuestion.id];
     const expectedScore = Object.entries(scoreDecision.probabilities).reduce((total, [, probability], index) => total + index * probability, 0);
-    check('R-07: o score é Σ i·pᵢ nas posições 0-based (RFC-0003)', typeof scoreDecision.score === 'number' && Math.abs(scoreDecision.score - expectedScore) <= 1e-4, { score: scoreDecision.score, expected: expectedScore });
-    check('R-07: o score tem 2 a 11 níveis explícitos no esquema', scoreQuestion.options.length >= 2 && scoreQuestion.options.length <= 11, scoreQuestion.options.length);
+    check('R-07: the score is Σ i·pᵢ over the 0-based positions (RFC-0003)', typeof scoreDecision.score === 'number' && Math.abs(scoreDecision.score - expectedScore) <= 1e-4, { score: scoreDecision.score, expected: expectedScore });
+    check('R-07: the score has 2 to 11 explicit levels in the schema', scoreQuestion.options.length >= 2 && scoreQuestion.options.length <= 11, scoreQuestion.options.length);
 
     // What the page shows: the bars, the label, the confidence, the score, the time and the diagnostic.
-    check('R-07: a tela mostra as barras, o rótulo e a confiança', afterDecision.answers.length === 4 && afterDecision.answers.every((answer) => answer.bars >= 2 && answer.label !== '' && /%$/.test(answer.confidence)), afterDecision.answers);
+    check('R-07: the screen shows the bars, the label and the confidence', afterDecision.answers.length === 4 && afterDecision.answers.every((answer) => answer.bars >= 2 && answer.label !== '' && /%$/.test(answer.confidence)), afterDecision.answers);
     const scoreAnswer = afterDecision.answers.find((answer) => answer.type === 'score');
-    check('R-07: a tela mostra o score da pergunta de pontuação', scoreAnswer !== undefined && scoreAnswer.score !== '—' && Math.abs(Number(String(scoreAnswer.score).replace(',', '.')) - scoreDecision.score) < 0.01, scoreAnswer);
-    check('R-07: o tempo da decisão é medido e mostrado', entry.elapsedMs > 0 && afterDecision.timing.includes(`Decision in ${formatMs(entry.elapsedMs)}`), { elapsedMs: entry.elapsedMs, timing: afterDecision.timing });
-    check('R-07: a saída da página tem os ids do esquema montado', afterDecision.out.includes('urgente:') && afterDecision.out.includes('refund:'), afterDecision.out);
+    check('R-07: the screen shows the score of the score question', scoreAnswer !== undefined && scoreAnswer.score !== '—' && Math.abs(Number(String(scoreAnswer.score).replace(',', '.')) - scoreDecision.score) < 0.01, scoreAnswer);
+    check('R-07: the decision time is measured and shown', entry.elapsedMs > 0 && afterDecision.timing.includes(`Decision in ${formatMs(entry.elapsedMs)}`), { elapsedMs: entry.elapsedMs, timing: afterDecision.timing });
+    check('R-07: the page output has the ids of the built schema', afterDecision.out.includes('urgente:') && afterDecision.out.includes('refund:'), afterDecision.out);
     const diagnostic = afterDecision.diagnostic;
     const model = session.model.models[0];
-    check('R-07: o diagnóstico traz availability(), o modelo e a variante', diagnostic?.availability === 'available' && diagnostic.model?.id === model.id && diagnostic.model?.tier === model.tier, diagnostic);
-    check('R-07: o diagnóstico diz onde o motor rodou', ['worker', 'page'].includes(diagnostic?.where) && afterDecision.diagnosticText.includes(diagnostic.where === 'worker' ? 'engine worker' : 'the page'), { where: diagnostic?.where, text: afterDecision.diagnosticText });
-    check('R-07: a faixa do aparelho vem da biblioteca (bytes e regra)', diagnostic?.band?.bytes > 0 && typeof diagnostic.band.rule === 'string' && afterDecision.diagnosticText.includes('Device band'), diagnostic?.band);
-    check('R-07: o adaptador de GPU aparece quando a página o vê', diagnostic?.gpu === null || (typeof diagnostic?.gpu === 'object' && afterDecision.diagnosticText.includes('GPU')), diagnostic?.gpu);
+    check('R-07: the diagnostic carries availability(), the model and the variant', diagnostic?.availability === 'available' && diagnostic.model?.id === model.id && diagnostic.model?.tier === model.tier, diagnostic);
+    check('R-07: the diagnostic says where the engine ran', ['worker', 'page'].includes(diagnostic?.where) && afterDecision.diagnosticText.includes(diagnostic.where === 'worker' ? 'engine worker' : 'the page'), { where: diagnostic?.where, text: afterDecision.diagnosticText });
+    check('R-07: the device band comes from the library (bytes and rule)', diagnostic?.band?.bytes > 0 && typeof diagnostic.band.rule === 'string' && afterDecision.diagnosticText.includes('Device band'), diagnostic?.band);
+    check('R-07: the GPU adapter shows up when the page sees it', diagnostic?.gpu === null || (typeof diagnostic?.gpu === 'object' && afterDecision.diagnosticText.includes('GPU')), diagnostic?.gpu);
     const diagnosticDisclosure = await page.evaluate(`Boolean(document.querySelector('#diagnostic')?.closest('details'))`);
-    check('UX: o diagnóstico técnico está atrás de uma divulgação', diagnosticDisclosure === true, diagnosticDisclosure);
+    check('UX: the technical diagnostic is behind a disclosure', diagnosticDisclosure === true, diagnosticDisclosure);
     await screenshot(page, 'playground-resultado', { full: true });
 
     // Export and import: the document of the editor, validated by the API on the way in, faithful on
     // the way back (schema, input and the decisions of the session).
     const editorBefore = await page.evaluate(PLAYGROUND_EXPRESSION);
     await click(page, '#export');
-    const exported = await untilPlayground(page, (snapshot) => snapshot.json.length > 0, 'o JSON exportado');
+    const exported = await untilPlayground(page, (snapshot) => snapshot.json.length > 0, 'the exported JSON');
     const exportedDoc = JSON.parse(exported.json);
-    check('R-07: exportar traz o esquema, a entrada e as decisões', exportedDoc.schemaVersion === 1 && JSON.stringify(exportedDoc.questions) === JSON.stringify(editorBefore.questions) && exportedDoc.input === editorBefore.input && exportedDoc.results.length === decisionsBefore + 1, { questions: exportedDoc.questions?.length, input: exportedDoc.input, results: exportedDoc.results?.length });
-    check('R-07: o JSON do esquema não tem as chaves internas do editor', exportedDoc.questions.every((question) => !('key' in question) && (question.type === 'boolean' || (question.options ?? []).every((option) => !('key' in option)))), exportedDoc.questions.map((question) => Object.keys(question)));
+    check('R-07: export brings the schema, the input and the decisions', exportedDoc.schemaVersion === 1 && JSON.stringify(exportedDoc.questions) === JSON.stringify(editorBefore.questions) && exportedDoc.input === editorBefore.input && exportedDoc.results.length === decisionsBefore + 1, { questions: exportedDoc.questions?.length, input: exportedDoc.input, results: exportedDoc.results?.length });
+    check('R-07: the schema JSON has no editor internal keys', exportedDoc.questions.every((question) => !('key' in question) && (question.type === 'boolean' || (question.options ?? []).every((option) => !('key' in option)))), exportedDoc.questions.map((question) => Object.keys(question)));
 
     await click(page, '#add-question');
-    const mutated = await untilPlayground(page, (snapshot) => snapshot.cards.length === 5, 'a pergunta extra antes de importar');
-    check('R-07: o editor continua editável depois de exportar', mutated.cards.length === 5, mutated.cards.length);
+    const mutated = await untilPlayground(page, (snapshot) => snapshot.cards.length === 5, 'the extra question before importing');
+    check('R-07: the editor stays editable after exporting', mutated.cards.length === 5, mutated.cards.length);
     await click(page, '#import');
-    const imported = await untilPlayground(page, (snapshot) => snapshot.source === 'import' && snapshot.cards.length === 4 && snapshot.valid === true, 'o JSON importado');
-    check('R-07: importar restaura o esquema, a entrada e as decisões', JSON.stringify(imported.questions) === JSON.stringify(exportedDoc.questions) && imported.input === exportedDoc.input && imported.decisions === decisionsBefore + 1, { questions: imported.questions?.length, input: imported.input, decisions: imported.decisions });
+    const imported = await untilPlayground(page, (snapshot) => snapshot.source === 'import' && snapshot.cards.length === 4 && snapshot.valid === true, 'the imported JSON');
+    check('R-07: import restores the schema, the input and the decisions', JSON.stringify(imported.questions) === JSON.stringify(exportedDoc.questions) && imported.input === exportedDoc.input && imported.decisions === decisionsBefore + 1, { questions: imported.questions?.length, input: imported.input, decisions: imported.decisions });
     await click(page, '#export');
-    const exportedAgain = await untilPlayground(page, (snapshot) => snapshot.json.length > 0, 'o JSON exportado de novo');
-    check('R-07: exportar de novo dá exatamente o mesmo JSON (ida e volta fiel)', exportedAgain.json === exported.json, { antes: exported.json.length, depois: exportedAgain.json.length });
+    const exportedAgain = await untilPlayground(page, (snapshot) => snapshot.json.length > 0, 'the exported JSON again');
+    check('R-07: exporting again gives exactly the same JSON (faithful round trip)', exportedAgain.json === exported.json, { antes: exported.json.length, depois: exportedAgain.json.length });
     await screenshot(page, 'playground-export-import', { full: true });
 
-    await setField(page, '#json', 'isto não é JSON');
+    await setField(page, '#json', 'this is not JSON');
     await click(page, '#import');
-    const brokenJson = await untilPlayground(page, (snapshot) => snapshot.jsonStatus.startsWith('Error:'), 'a recusa de JSON inválido');
-    check('R-07: importar recusa JSON inválido com a solução', brokenJson.jsonStatus.includes('Invalid JSON') && brokenJson.cards.length === 4, brokenJson.jsonStatus);
+    const brokenJson = await untilPlayground(page, (snapshot) => snapshot.jsonStatus.startsWith('Error:'), 'the refusal of invalid JSON');
+    check('R-07: import refuses invalid JSON with the fix', brokenJson.jsonStatus.includes('Invalid JSON') && brokenJson.cards.length === 4, brokenJson.jsonStatus);
 
     // The share link: the schema and the input in the hash of the page — no server, and a fresh page
     // of the same browser context (the model is already in the local storage) restores and decides.
     await click(page, '#share');
-    const sharedLink = await untilPlayground(page, (snapshot) => snapshot.hash.startsWith('#s='), 'o link do esquema no #');
-    check('R-07: o link do esquema vai no # da página (nada a servidor)', sharedLink.hash.length > 40 && !sharedLink.hash.includes('http'), sharedLink.hash.slice(0, 120));
+    const sharedLink = await untilPlayground(page, (snapshot) => snapshot.hash.startsWith('#s='), 'the schema link in the #');
+    check('R-07: the schema link goes in the page # (nothing to a server)', sharedLink.hash.length > 40 && !sharedLink.hash.includes('http'), sharedLink.hash.slice(0, 120));
     const sharedPage = await openPage(cdp, `${session.urls.localhost}${sharedLink.hash}`, 'share', { browserContextId: downloadContext });
-    const sharedView = await untilPlayground(sharedPage, (snapshot) => snapshot.source === 'url' && snapshot.cards.length === 4 && snapshot.valid === true, 'o esquema restaurado do link');
-    check('R-07: abrir o link restaura o esquema e o texto', JSON.stringify(sharedView.questions) === JSON.stringify(exportedDoc.questions) && sharedView.input === exportedDoc.input, { questions: sharedView.questions?.length, input: sharedView.input });
+    const sharedView = await untilPlayground(sharedPage, (snapshot) => snapshot.source === 'url' && snapshot.cards.length === 4 && snapshot.valid === true, 'the schema restored from the link');
+    check('R-07: opening the link restores the schema and the text', JSON.stringify(sharedView.questions) === JSON.stringify(exportedDoc.questions) && sharedView.input === exportedDoc.input, { questions: sharedView.questions?.length, input: sharedView.input });
     await sharedPage.waitFor(`(() => {
       const phase = globalThis.__playground?.state?.phase;
       return phase === 'available' || phase === 'downloadable' ? phase : null;
-    })()`, { what: 'a página do link pronta para decidir' });
+    })()`, { what: 'the link page ready to decide' });
     await sharedPage.evaluate(`(() => {
       const button = document.querySelector('#decide') ?? document.querySelector('#download');
-      if (!button) throw new Error('sem botão para decidir');
+      if (!button) throw new Error('no button to decide');
       button.click();
       return button.id;
     })()`);
-    const sharedDecided = await untilPlayground(sharedPage, (snapshot) => snapshot.decisions >= 1, 'a decisão na página do link');
-    check('R-07: a página do link decide o texto com o mesmo esquema', sharedDecided.answers.length === 4 && sharedDecided.out.includes('urgente:'), { out: sharedDecided.out });
-    check('R-07: a página do link não tem exceção nem violação de CSP', sharedPage.exceptions.length === 0 && sharedPage.logs.filter((line) => /Content Security Policy/i.test(line)).length === 0, { exceptions: sharedPage.exceptions, logs: sharedPage.logs.slice(-5) });
+    const sharedDecided = await untilPlayground(sharedPage, (snapshot) => snapshot.decisions >= 1, 'the decision in the link page');
+    check('R-07: the link page decides the text with the same schema', sharedDecided.answers.length === 4 && sharedDecided.out.includes('urgente:'), { out: sharedDecided.out });
+    check('R-07: the link page has no exception and no CSP violation', sharedPage.exceptions.length === 0 && sharedPage.logs.filter((line) => /Content Security Policy/i.test(line)).length === 0, { exceptions: sharedPage.exceptions, logs: sharedPage.logs.slice(-5) });
     await sharedPage.close();
 
     result.r07 = {
@@ -1098,7 +1098,7 @@ async function main() {
     const resumeContext = await freshContext(cdp);
     contexts.push(resumeContext);
     const resumePage = await openPage(cdp, session.urls.localhost, 'resume', { browserContextId: resumeContext });
-    await resumePage.waitFor(READY_EXPRESSION, { what: 'a segunda página pronta' });
+    await resumePage.waitFor(READY_EXPRESSION, { what: 'the second page ready' });
     // Where to reload: right after the small files are stored (the synthetic weights are a single
     // block, so the page only reports again when that whole file is written); with a weights file kept
     // in parts (the product model), after the first part is committed, so the resume skips it.
@@ -1117,7 +1117,7 @@ async function main() {
       else break;
       await sleep(100);
     }
-    check('retomada: o download chega a guardar parte do modelo', reached !== null, { reloadAt, samples: reloadSamples.slice(-6) });
+    check('resume: the download gets to store part of the model', reached !== null, { reloadAt, samples: reloadSamples.slice(-6) });
     const beforeReload = await serverStats(session);
     const requestsBeforeReload = resumePage.requests.length;
     result.resume = { reloadAtBytes: reloadAt, reached: { loaded: reached?.loaded, total: reached?.total, pct: reached?.pct }, beforeReload: beforeReload.stats };
@@ -1129,36 +1129,36 @@ async function main() {
       const hint = document.querySelector('[data-resume-hint="true"]') !== null;
       if (!state || !['downloadable', 'available', 'unavailable', 'error'].includes(state)) return null;
       return { state, hint, status: document.querySelector('#status')?.textContent ?? '' };
-    })()`, { what: 'a página recarregada' });
-    check('retomada: recarregar no meio devolve a página ao estado "downloadable"', reloaded.state === 'downloadable', reloaded);
-    check('retomada: a página avisa que vai retomar o que já está guardado', reloaded.hint === true, reloaded);
+    })()`, { what: 'the reloaded page' });
+    check('resume: reloading midway brings the page back to the "downloadable" state', reloaded.state === 'downloadable', reloaded);
+    check('resume: the page says it will resume from what is already stored', reloaded.hint === true, reloaded);
     const resumeClickedAt = (await serverStats(session)).stats.modelBytesSent;
     await resumePage.evaluate(`document.querySelector('#download').click()`, true);
     const resumeSamples = await sampleUntil(resumePage, session, (sample) => sample.phase === 'decided' || sample.phase === 'error', { interval: 120 });
     const resumeDecided = resumeSamples.at(-1) ?? null;
-    check('retomada: o download retomado termina em "available" e decide', resumeDecided?.phase === 'decided' && (resumeDecided.component === 'available' || resumeDecided.component === undefined), resumeDecided?.phase);
+    check('resume: the resumed download ends in "available" and decides', resumeDecided?.phase === 'decided' && (resumeDecided.component === 'available' || resumeDecided.component === undefined), resumeDecided?.phase);
     const resumeFinal = await resumePage.evaluate(`(() => ({
       progress: globalThis.__playground?.progress ?? null,
       announcements: globalThis.__playground?.announcements ?? [],
       out: (document.querySelector('#out')?.textContent ?? '').trim(),
       component: document.querySelector('[data-download-component]')?.dataset.downloadComponent ?? null,
     }))()`);
-    check('retomada: a decisão roda depois do download retomado', /refund: \w+ \(\d\.\d\d\)/.test(resumeFinal.out ?? ''), resumeFinal.out);
+    check('resume: the decision runs after the resumed download', /refund: \w+ \(\d\.\d\d\)/.test(resumeFinal.out ?? ''), resumeFinal.out);
     const afterResume = await serverStats(session);
     const downloadingResume = resumeSamples.filter((sample) => sample.component === 'downloading' && sample.loaded !== null);
     const resumedFromStored = downloadingResume.filter((sample) => sample.loaded >= files.smallBytes && sample.loaded < session.model.bytes);
-    check('retomada: o progresso mostra os bytes já guardados, não um download do zero', resumedFromStored.length > 0, { smallBytes: files.smallBytes, samples: downloadingResume.slice(0, 4) });
+    check('resume: the progress shows the stored bytes, not a download from zero', resumedFromStored.length > 0, { smallBytes: files.smallBytes, samples: downloadingResume.slice(0, 4) });
     const firstResumeLoaded = resumedFromStored.length ? resumedFromStored[0].loaded : null;
-    check('retomada: o download retomado completa o modelo', resumeFinal.progress?.bytes?.loaded === session.model.bytes && resumeFinal.progress?.fraction === 1, resumeFinal.progress?.bytes);
+    check('resume: the resumed download completes the model', resumeFinal.progress?.bytes?.loaded === session.model.bytes && resumeFinal.progress?.fraction === 1, resumeFinal.progress?.bytes);
     const requestsAfterReload = resumePage.requests.slice(requestsBeforeReload);
     const smallUrls = files.small.map((/** @type {any} */ file) => file.url);
     const smallRefetched = requestsAfterReload.filter((/** @type {string} */ url) => smallUrls.some((small) => url.endsWith(small)));
-    check('retomada: os arquivos já guardados não são baixados de novo', smallRefetched.length === 0, smallRefetched);
-    check('retomada: o arquivo grande é pedido de novo (só o que faltava)', requestsAfterReload.some((/** @type {string} */ url) => url.endsWith(files.weights.url)), requestsAfterReload.filter((/** @type {string} */ url) => url.includes('/models/')).slice(0, 6));
+    check('resume: the stored files are not downloaded again', smallRefetched.length === 0, smallRefetched);
+    check('resume: the large file is requested again (only what was missing)', requestsAfterReload.some((/** @type {string} */ url) => url.endsWith(files.weights.url)), requestsAfterReload.filter((/** @type {string} */ url) => url.includes('/models/')).slice(0, 6));
     const resumedBytes = afterResume.stats.modelBytesSent - resumeClickedAt;
-    check('retomada: o servidor não reenvia o que já estava guardado', resumedBytes > 0 && resumedBytes <= session.model.bytes - files.smallBytes + 512 * 1024, { resumedBytes, remaining: session.model.bytes - files.smallBytes, ...result.resume.beforeReload });
+    check('resume: the server does not resend what was already stored', resumedBytes > 0 && resumedBytes <= session.model.bytes - files.smallBytes + 512 * 1024, { resumedBytes, remaining: session.model.bytes - files.smallBytes, ...result.resume.beforeReload });
     if (files.weightsParts > 1) {
-      check('retomada: o download retoma depois das partes já guardadas', resumedBytes < session.model.bytes - files.smallBytes - 1024 * 1024, { resumedBytes, remaining: session.model.bytes - files.smallBytes, parts: files.weightsParts });
+      check('resume: the download resumes after the stored parts', resumedBytes < session.model.bytes - files.smallBytes - 1024 * 1024, { resumedBytes, remaining: session.model.bytes - files.smallBytes, parts: files.weightsParts });
     }
     result.resume = {
       ...result.resume,
@@ -1191,11 +1191,11 @@ async function main() {
         buttons: node.querySelectorAll('button').length,
         status: document.querySelector('#status')?.textContent ?? '',
       };
-    })()`, { what: 'o estado "unavailable" (WebGPU escondida)' });
-    check('R-06: o estado "unavailable" tem o seu componente', unavailable.component === 'unavailable', unavailable.component);
-    check('R-06: o estado "unavailable" tem a sua animação', Boolean(unavailable.animation) && unavailable.animation !== 'none', unavailable.animation);
-    check('R-06: o motivo (sem WebGPU) e o que fazer aparecem', /WebGPU/.test(unavailable.reason) && unavailable.steps.length >= 1, unavailable);
-    check('R-06: sem WebGPU não há botão de download', unavailable.buttons === 0, unavailable.buttons);
+    })()`, { what: 'the "unavailable" state (WebGPU hidden)' });
+    check('R-06: the "unavailable" state has its component', unavailable.component === 'unavailable', unavailable.component);
+    check('R-06: the "unavailable" state has its animation', Boolean(unavailable.animation) && unavailable.animation !== 'none', unavailable.animation);
+    check('R-06: the reason (no WebGPU) and what to do show up', /WebGPU/.test(unavailable.reason) && unavailable.steps.length >= 1, unavailable);
+    check('R-06: without WebGPU there is no download button', unavailable.buttons === 0, unavailable.buttons);
     result.unavailable = unavailable;
     await unavailablePage.close();
     await disposeContext(cdp, unavailableContext);
@@ -1208,11 +1208,11 @@ async function main() {
       const qr = document.querySelector('#qr-img')?.naturalWidth ?? 0;
       if (!state || !['downloadable', 'available', 'unavailable', 'error'].includes(state) || !qr) return null;
       return { state, secure: isSecureContext, qr, title: document.title };
-    })()`, { what: 'a página sobre HTTPS' });
-    check('HTTPS: a página pode decidir pela rede', ['downloadable', 'available'].includes(lanInitial.state), { state: lanInitial.state, logs: lanPage.logs.slice(-8), exceptions: lanPage.exceptions });
-    check('HTTPS: a página é contexto seguro', lanInitial.secure === true, lanInitial.secure);
-    check('HTTPS: a página mostra o QR code', lanInitial.qr > 0, `${lanInitial.qr} px`);
-    check('HTTPS: nenhuma violação de CSP', lanPage.logs.filter((line) => /Content Security Policy/i.test(line)).length === 0, lanPage.logs.filter((line) => /Content Security Policy/i.test(line)));
+    })()`, { what: 'the page over HTTPS' });
+    check('HTTPS: the page can decide over the network', ['downloadable', 'available'].includes(lanInitial.state), { state: lanInitial.state, logs: lanPage.logs.slice(-8), exceptions: lanPage.exceptions });
+    check('HTTPS: the page is a secure context', lanInitial.secure === true, lanInitial.secure);
+    check('HTTPS: the page shows the QR code', lanInitial.qr > 0, `${lanInitial.qr} px`);
+    check('HTTPS: no CSP violation', lanPage.logs.filter((line) => /Content Security Policy/i.test(line)).length === 0, lanPage.logs.filter((line) => /Content Security Policy/i.test(line)));
     result.page.lan = lanInitial;
     await screenshot(lanPage, 'https-na-rede', { full: true });
     await lanPage.close();
@@ -1225,11 +1225,11 @@ async function main() {
       const iphoneContext = await freshContext(cdp);
       contexts.push(iphoneContext);
       const iphonePage = await openPage(cdp, session.urls.lan, 'iphone', { browserContextId: iphoneContext, iphone: true });
-      const ready = await iphonePage.waitFor(READY_EXPRESSION, { what: 'a página no iPhone (HTTPS da rede)' });
-      check('iPhone: contexto seguro no HTTPS da rede', ready.secure === true, ready.secure);
-      check('iPhone: WebGPU presente na página', ready.webgpu === 'object', ready.webgpu);
-      check('iPhone: o QR code carregou', ready.qr > 0, `${ready.qr} px`);
-      check('iPhone: o estado inicial é "downloadable"', ready.state === 'downloadable', ready.state);
+      const ready = await iphonePage.waitFor(READY_EXPRESSION, { what: 'the page on the iPhone (network HTTPS)' });
+      check('iPhone: secure context on the network HTTPS', ready.secure === true, ready.secure);
+      check('iPhone: WebGPU present in the page', ready.webgpu === 'object', ready.webgpu);
+      check('iPhone: the QR code loaded', ready.qr > 0, `${ready.qr} px`);
+      check('iPhone: the initial state is "downloadable"', ready.state === 'downloadable', ready.state);
       const viewport = await iphonePage.evaluate(`(() => ({
         width: innerWidth, height: innerHeight, dpr: devicePixelRatio,
         ua: navigator.userAgent, touch: navigator.maxTouchPoints ?? 0,
@@ -1237,12 +1237,12 @@ async function main() {
         scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth,
         title: document.title, lang: document.documentElement.lang || null,
       }))()`);
-      check('iPhone: viewport de 390×844 com DPR 3', viewport.width === 390 && viewport.height === 844 && viewport.dpr === 3, viewport);
-      check('iPhone: a página declara inglês (lang="en")', viewport.lang === 'en', viewport.lang);
-      check('iPhone: meta viewport com width=device-width', /width=device-width/.test(viewport.meta ?? ''), viewport.meta);
-      check('iPhone: user agent de iPhone Safari', /iPhone/.test(viewport.ua) && /Safari/.test(viewport.ua), viewport.ua);
-      check('iPhone: toque emulado (maxTouchPoints > 0)', Number(viewport.touch) > 0, viewport.touch);
-      check('iPhone: nenhuma rolagem horizontal', viewport.scrollWidth <= viewport.clientWidth + 1, { scrollWidth: viewport.scrollWidth, clientWidth: viewport.clientWidth });
+      check('iPhone: viewport of 390×844 with DPR 3', viewport.width === 390 && viewport.height === 844 && viewport.dpr === 3, viewport);
+      check('iPhone: the page declares English (lang="en")', viewport.lang === 'en', viewport.lang);
+      check('iPhone: meta viewport with width=device-width', /width=device-width/.test(viewport.meta ?? ''), viewport.meta);
+      check('iPhone: iPhone Safari user agent', /iPhone/.test(viewport.ua) && /Safari/.test(viewport.ua), viewport.ua);
+      check('iPhone: emulated touch (maxTouchPoints > 0)', Number(viewport.touch) > 0, viewport.touch);
+      check('iPhone: no horizontal scrolling', viewport.scrollWidth <= viewport.clientWidth + 1, { scrollWidth: viewport.scrollWidth, clientWidth: viewport.clientWidth });
       const layout = await iphonePage.evaluate(`(() => {
         const rect = (selector) => { const el = document.querySelector(selector); if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height), visible: r.width > 0 && r.height > 0 }; };
         const buttons = [...document.querySelectorAll('button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).map((b) => { const r = b.getBoundingClientRect(); return { text: b.textContent.trim().slice(0, 40), width: Math.round(r.width), height: Math.round(r.height) }; });
@@ -1254,14 +1254,14 @@ async function main() {
           overflow: [...document.querySelectorAll('main *')].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).slice(0, 6).map((el) => el.tagName + '.' + String(el.className).slice(0, 40)),
         };
       })()`);
-      check('iPhone: o QR code é grande o bastante para ler na tela', layout.qr !== null && layout.qr.width >= 120 && layout.qr.height >= 120, layout.qr);
-      check('iPhone: o endereço da rede aparece na página', layout.lan !== null && layout.lan.visible === true, layout.lan);
-      check('iPhone: o botão principal tem alvo de toque ≥ 44 px', layout.primary !== null && layout.primary.height >= 44 && layout.primary.width >= 44, layout.primary);
-      check('iPhone: o botão principal está na primeira tela', layout.primary !== null && layout.primary.y + layout.primary.height <= 844, layout.primary);
-      check('iPhone: todos os botões visíveis têm alvo de toque ≥ 44×44 px', layout.buttons.length > 0 && layout.buttons.every((button) => button.width >= 44 && button.height >= 44), layout.buttons);
-      check('iPhone: o conteúdo central não vaza da tela', layout.main !== null && layout.main.x >= 0 && layout.main.width <= 390, layout.main);
-      check('iPhone: nenhum elemento fora da viewport', layout.overflow.length === 0, layout.overflow);
-      check('iPhone: o texto base tem pelo menos 14 px', layout.fontSize >= 14, layout.fontSize);
+      check('iPhone: the QR code is large enough to read on screen', layout.qr !== null && layout.qr.width >= 120 && layout.qr.height >= 120, layout.qr);
+      check('iPhone: the network address shows in the page', layout.lan !== null && layout.lan.visible === true, layout.lan);
+      check('iPhone: the primary button has a touch target ≥ 44 px', layout.primary !== null && layout.primary.height >= 44 && layout.primary.width >= 44, layout.primary);
+      check('iPhone: the primary button is above the fold', layout.primary !== null && layout.primary.y + layout.primary.height <= 844, layout.primary);
+      check('iPhone: every visible button has a touch target ≥ 44×44 px', layout.buttons.length > 0 && layout.buttons.every((button) => button.width >= 44 && button.height >= 44), layout.buttons);
+      check('iPhone: the centered content does not overflow the screen', layout.main !== null && layout.main.x >= 0 && layout.main.width <= 390, layout.main);
+      check('iPhone: no element outside the viewport', layout.overflow.length === 0, layout.overflow);
+      check('iPhone: the base text is at least 14 px', layout.fontSize >= 14, layout.fontSize);
       result.iphone = { viewport, layout };
       await screenshot(iphonePage, 'iphone-inicial');
       await tap(iphonePage, '#download');
@@ -1286,28 +1286,28 @@ async function main() {
         if (iphoneLast?.phase === 'decided' || iphoneLast?.phase === 'error') break;
         await sleep(150);
       }
-      check('iPhone: o toque começa o download, visto em curso', iphoneDownloading, iphoneLast);
-      check('iPhone: a decisão roda no iPhone emulado', iphoneLast?.phase === 'decided', iphoneLast?.phase);
-      check('iPhone: a saída da decisão aparece na tela', /refund: \w+ \(\d\.\d\d\)/.test(iphoneLast?.out ?? ''), iphoneLast?.out);
+      check('iPhone: the tap starts the download, seen in flight', iphoneDownloading, iphoneLast);
+      check('iPhone: the decision runs on the emulated iPhone', iphoneLast?.phase === 'decided', iphoneLast?.phase);
+      check('iPhone: the decision output shows on screen', /refund: \w+ \(\d\.\d\d\)/.test(iphoneLast?.out ?? ''), iphoneLast?.out);
       const iphoneFinal = await iphonePage.evaluate(`(() => ({ progress: globalThis.__playground?.progress ?? null, out: (document.querySelector('#out')?.textContent ?? '').trim(), secure: isSecureContext, scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth, elapsedMs: globalThis.__playground?.state?.elapsedMs ?? null }))()`);
-      check('iPhone: o progresso chega a 1 (modelo guardado)', iphoneFinal.progress?.fraction === 1, iphoneFinal.progress?.fraction);
-      check('iPhone: a página continua sem rolagem horizontal depois da decisão', iphoneFinal.scrollWidth <= iphoneFinal.clientWidth + 1, iphoneFinal);
+      check('iPhone: the progress reaches 1 (model stored)', iphoneFinal.progress?.fraction === 1, iphoneFinal.progress?.fraction);
+      check('iPhone: the page stays free of horizontal scrolling after the decision', iphoneFinal.scrollWidth <= iphoneFinal.clientWidth + 1, iphoneFinal);
       result.iphone.decision = { elapsedMs: iphoneFinal.elapsedMs, out: iphoneFinal.out, progress: iphoneFinal.progress };
       await iphonePage.evaluate(`document.querySelector('#out')?.scrollIntoView({ block: 'center' })`);
       await sleep(250);
       await screenshot(iphonePage, 'iphone-decisao');
       await setField(iphonePage, '#preset', 'support');
-      const iphonePlayground = await untilPlayground(iphonePage, (snapshot) => snapshot.presetId === 'support' && snapshot.valid === true, 'o exemplo em inglês no iPhone');
-      check('iPhone: o exemplo em inglês preenche o editor no iPhone', iphonePlayground.languages.includes('en') && iphonePlayground.cards.length === 3, { languages: iphonePlayground.languages, cards: iphonePlayground.cards.length });
+      const iphonePlayground = await untilPlayground(iphonePage, (snapshot) => snapshot.presetId === 'support' && snapshot.valid === true, 'the English example on the iPhone');
+      check('iPhone: the English example fills the editor on the iPhone', iphonePlayground.languages.includes('en') && iphonePlayground.cards.length === 3, { languages: iphonePlayground.languages, cards: iphonePlayground.cards.length });
       await iphonePage.evaluate(`document.querySelector('.editor-toolbar')?.scrollIntoView({ block: 'start' })`);
       await sleep(250);
       await screenshot(iphonePage, 'iphone-playground');
       await iphonePage.send('Emulation.setDeviceMetricsOverride', IPHONE_LANDSCAPE);
       await sleep(350);
       const landscape = await iphonePage.evaluate(`(() => ({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio, scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth, qr: (() => { const r = document.querySelector('#qr-img')?.getBoundingClientRect(); return r ? { width: Math.round(r.width), height: Math.round(r.height) } : null; })() }))()`);
-      check('iPhone deitado: viewport de 844×390 com DPR 3', landscape.width === 844 && landscape.height === 390 && landscape.dpr === 3, landscape);
-      check('iPhone deitado: sem rolagem horizontal', landscape.scrollWidth <= landscape.clientWidth + 1, landscape);
-      check('iPhone deitado: o QR continua na tela', landscape.qr !== null && landscape.qr.width > 0, landscape.qr);
+      check('landscape iPhone: viewport of 844×390 with DPR 3', landscape.width === 844 && landscape.height === 390 && landscape.dpr === 3, landscape);
+      check('landscape iPhone: no horizontal scrolling', landscape.scrollWidth <= landscape.clientWidth + 1, landscape);
+      check('landscape iPhone: the QR code stays on screen', landscape.qr !== null && landscape.qr.width > 0, landscape.qr);
       await screenshot(iphonePage, 'iphone-deitado');
       await iphonePage.send('Emulation.setDeviceMetricsOverride', IPHONE_VIEWPORT);
       result.iphone.landscape = landscape;
@@ -1317,20 +1317,20 @@ async function main() {
 
     result.status = checks.kind;
     result.finishedAt = new Date().toISOString();
-    console.log(`resultado: ${checks.checks.length} verificações, ${checks.checks.filter((c) => !c.ok).length} falha(s)`);
+    console.log(`result: ${checks.checks.length} checks, ${checks.checks.filter((c) => !c.ok).length} failure(s)`);
   } catch (error) {
     result.status = 'failed';
     result.error = String(/** @type {Error} */ (error)?.message ?? error);
     result.finishedAt = new Date().toISOString();
-    console.error(`Erro: ${result.error}`);
-    if (server) console.error(`servidor (stderr): ${server.stderr().slice(-2000)}`);
-    if (error instanceof CheckFailure) console.error(`verificação que falhou: ${error.check}`);
+    console.error(`Error: ${result.error}`);
+    if (server) console.error(`server (stderr): ${server.stderr().slice(-2000)}`);
+    if (error instanceof CheckFailure) console.error(`failed check: ${error.check}`);
   } finally {
     result.checks = checks.checks;
     result.captures = captures;
     if (resultName) {
       writeFileSync(join(RESULTS, resultName.endsWith('.json') ? resultName : `${resultName}.json`), `${JSON.stringify(result, null, 1)}\n`);
-      console.log(`resultado gravado: ${join(RESULTS, resultName.endsWith('.json') ? resultName : `${resultName}.json`)}`);
+      console.log(`result saved: ${join(RESULTS, resultName.endsWith('.json') ? resultName : `${resultName}.json`)}`);
     }
     cdp?.close();
     browser?.kill();
@@ -1339,7 +1339,7 @@ async function main() {
     rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
   if (result.status !== 'ok') process.exit(1);
-  console.log(`OK: demo local (${modelKind}) — estados do download, animações, acessibilidade, retomada e o playground (R-07) verdes`);
+  console.log(`OK: local demo (${modelKind}) — download states, animations, accessibility, resume and the playground (R-07) green`);
 }
 
 // The synthetic model comes from the cache of R-01: run the generator when it is missing (the CI does
@@ -1348,7 +1348,7 @@ if (modelKind === 'synthetic') {
   const { synthetic } = await import(pathToFileURL(join(ROOT, 'scripts', 'synthetic-model.mjs')).href);
   const model = synthetic();
   if (model.reason) {
-    fail(`o Laya sintético de teste não está no cache (${model.reason})`, 'rode python3 tools/synthetic/generate.py (R-01)');
+    fail(`the synthetic test Laya is not in the cache (${model.reason})`, 'run python3 tools/synthetic/generate.py (R-01)');
   }
 }
 await main();

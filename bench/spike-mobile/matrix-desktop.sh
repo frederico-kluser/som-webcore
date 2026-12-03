@@ -4,7 +4,7 @@
 # Usage: bash bench/spike-mobile/matrix-desktop.sh [configs...]   (config = "browser engine variant model")
 # PREFIX tags the machine in the file names (default "desktop"; on the Mac mini, "desktop-macmini").
 # The browser version comes from the installed app on macOS; elsewhere it is 157 (stable) and
-# 160 (Canary), the versions of the development machine (ROADMAP, "Ambiente verificado").
+# 160 (Canary), the versions of the development machine (ROADMAP, "Verified environment").
 set -u
 HERE="$(cd "$(dirname "$0")" && (pwd -W 2>/dev/null || pwd))"
 DATE="$(date +%F)"

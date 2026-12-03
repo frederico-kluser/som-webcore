@@ -83,7 +83,7 @@ def row(path: Path) -> str:
     # The engine loaded weights, but Resource Timing has no entry for them (seen on 2026-11-21 in 4
     # @johnhenry runs in Chrome 133 on the emulator): the total would leave the weights out.
     weights_missing = bool(info.get("modelBytes")) and "weights" not in ((run.get("bytes") or {}).get("byCategory") or {})
-    first_visit = fmt(bytes_ / MB if bytes_ else None, 2) + (" ⚠ sem o registro dos pesos" if weights_missing else "")
+    first_visit = fmt(bytes_ / MB if bytes_ else None, 2) + (" ⚠ without the weights entry" if weights_missing else "")
     short, long_ = warm_by_length(run, model)
     split = "—"
     if short:
@@ -92,7 +92,7 @@ def row(path: Path) -> str:
             split += f" · {fmt(quantile(long_, 0.5))} / {fmt(quantile(long_, 0.95))}"
     return " | ".join([
         # The native engine runs the browser's own model; the page's `model` parameter does not apply.
-        f"`{path.stem}`", cfg.get("engine", "—"), str(variant), "o do navegador" if cfg.get("engine") == "native" else model, run.get("status", "—"),
+        f"`{path.stem}`", cfg.get("engine", "—"), str(variant), "the browser's own" if cfg.get("engine") == "native" else model, run.get("status", "—"),
         fmt((run.get("timings") or {}).get("firstAnswerMs"), 0), fmt(first.get("p50")),
         f"{fmt(warm.get('p50'))} / {fmt(warm.get('p95'))} / {fmt(warm.get('p99'))}", split,
         first_visit, fmt(heap / MB if heap else None), fmt(pss / MB if pss else None, 0),
@@ -104,7 +104,7 @@ def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__, file=sys.stderr)
         return 2
-    print("| Execução | Motor | Variante | Modelo | Estado | 1ª resposta (ms) | 1ª passada p50 (ms) | Quente p50 / p95 / p99 (ms) | Quente p50 / p95: ≤ 128 tokens · > 128 (ms) | 1ª visita (MB) | Heap JS máx. (MB) | Memória máx. (MB; PSS no Android, RSS no simulador iOS) | máx. \\|Δp\\| · top-1 | Falha |")
+    print("| Run | Engine | Variant | Model | Status | 1st response (ms) | 1st pass p50 (ms) | Warm p50 / p95 / p99 (ms) | Warm p50 / p95: ≤ 128 tokens · > 128 (ms) | 1st visit (MB) | JS heap max (MB) | Memory max (MB; PSS on Android, RSS in the iOS simulator) | max \\|Δp\\| · top-1 | Failure |")
     print("|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|")
     for p in argv:
         print("| " + row(Path(p)) + " |")

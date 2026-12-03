@@ -1,47 +1,47 @@
-# ADR 0007 — Ambiente de teste: tudo no Acer, com WebGPU no emulador Android e o perfil do iPhone emulado
+# ADR 0007 — Test environment: everything on the Acer, with WebGPU in the Android emulator and the emulated iPhone profile
 
-- **Data:** 2026-11-30
-- **Estado:** aceita
-- **Gatilho:** instrução do dono em 2026-11-30 — «pra rodar e testar faça nessa máquina com a skill android-agent-skill, onde irá usar ela pra emular o navegador, e faremos todos os testes aqui usando a GPU»; «NÃO USE O MAC MINI — faça tudo aqui, e o que o emulador Android não oferecer, pesquise como emular»; «não me peça nada, tem permissão pra tudo, faça o necessário até terminar o projeto».
-- **Substitui:** a regra comum dos prompts «desenvolver no Acer; rodar e testar no Mac mini» ([roadmap, prompts](../../ROADMAP.md#prompts)) e o laboratório de aparelho como único caminho para os critérios do iPhone.
-- **Complementa:** [ADR 0002](0002-dt-01-seguir-com-o-emulador.md) (o emulador basta para o marco T) e [ADR 0005](0005-replanejamento-capacidade-e-memoria.md) (sem travas de memória).
-- **Substituída parcialmente por:** [ADR 0018](0018-bancada-mac-mini.md) — o Mac mini voltou a ser a bancada do Safari/WebKit em 2026-12-02, por decisão do dono; o resto desta ADR continua em vigor.
+- **Date:** 2026-11-30
+- **Status:** accepted
+- **Trigger:** owner's instruction on 2026-11-30 — «to run and test, do it on this machine with the android-agent-skill, where you will use it to emulate the browser, and we will do all the tests here using the GPU»; «DO NOT USE THE MAC MINI — do everything here, and whatever the Android emulator does not offer, research how to emulate»; «don't ask me for anything, you have permission for everything, do what is necessary until you finish the project».
+- **Supersedes:** the common rule of the prompts «develop on the Acer; run and test on the Mac mini» ([roadmap, prompts](../../ROADMAP.md#prompts)) and the device laboratory as the only path to the iPhone criteria.
+- **Complements:** [ADR 0002](0002-dt-01-seguir-com-o-emulador.md) (the emulator suffices for milestone T) and [ADR 0005](0005-replanejamento-capacidade-e-memoria.md) (without memory constraints).
+- **Partially superseded by:** [ADR 0018](0018-bancada-mac-mini.md) — the Mac mini became the Safari/WebKit bench again on 2026-12-02, by decision of the owner; the rest of this ADR remains in force.
 
-## Contexto
+## Context
 
-Até aqui o projeto se desenvolvia no Acer e rodava no Mac mini: o emulador Android arm64, o simulador de iOS e o laboratório que mediu o iPhone do dono ([orçamento de memória](../reports/orcamento-memoria.md)). Na `T-07`, o Chrome 133 do emulador do Acer não oferecia WebGPU em nenhuma configuração ([EMULADOR.md, seção 5](../../bench/spike-mobile/EMULADOR.md#5-resultados)). Vários critérios do M1 e da trilha C pedem medidas no iPhone pelo laboratório (`K-03`, `K-04`, `P-11`, `P-14`, `C-02`, portão `G1`).
+Until now the project was developed on the Acer and ran on the Mac mini: the arm64 Android emulator, the iOS simulator and the laboratory that measured the owner's iPhone ([memory budget](../reports/orcamento-memoria.md)). In `T-07`, the Chrome 133 of the Acer emulator did not offer WebGPU in any configuration ([EMULADOR.md, section 5](../../bench/spike-mobile/EMULADOR.md#5-results)). Several criteria of M1 and of track C ask for measurements on the iPhone through the laboratory (`K-03`, `K-04`, `P-11`, `P-14`, `C-02`, gate `G1`).
 
-## Evidência nova (2026-11-30)
+## New evidence (2026-11-30)
 
-- **WebGPU no emulador Android desta máquina** **[MEDIDO]**. Com o emulador 37.2.13 iniciado com `-gpu host -feature Vulkan,GLDirectMem`, o Android 16 do `jev_playstore_36` recebe Vulkan 1.3 pela RTX 4070 (gfxstream). O Chromium **160.0.8195.0 x86_64** — build oficial de desenvolvimento `AndroidDesktop_x64`, revisão 1757859, instalado por `adb install` — entrega adaptador `nvidia`/`lovelace` e dispositivo, com `shader-f16` e `subgroups`, quando aberto com `--enable-unsafe-webgpu --ignore-gpu-blocklist`; sem essas flags não há adaptador (lista de bloqueio do Android). O motor `@johnhenry` em WebGPU rodou nele 120 decisões quentes com p50 de 6,85 ms — latência de emulador, indicativa. Dados: [`2026-11-30-emulador-chromium160-gpuhost-*.json`](../../bench/results/); procedimento: [EMULADOR.md, seção 7](../../bench/spike-mobile/EMULADOR.md#7-webgpu-no-emulador-chromium-x86-64-e-gpu-do-host).
-- **WebKit com WebGPU só existe nas plataformas da Apple.** Num comentário de quem mantém a WebGPU do WebKit, “navigator.gpu requires macOS Tahoe, iOS 26, visionOS 26 or later”, e o commit 301759@main passou a esconder a opção nos sistemas mais antigos **[REPORTADO: [WebKit bug 299237](https://bugs.webkit.org/show_bug.cgi?id=299237), consultado em 2026-11-30]**. Sem Mac, não há Safari nem WebKit com WebGPU para rodar aqui; se o WebKit do Playwright no Windows expõe `navigator.gpu` fica para a matriz da `A-05`.
-- **O que o iPhone tem, já medido pelo laboratório** **[MEDIDO: `bench/results/2026-11-23-iphone-2011-sonda.json` e [orçamento de memória](../reports/orcamento-memoria.md)]**: adaptador `apple` com `shader-f16` e sem `subgroups`; `maxBufferSize` e `maxStorageBufferBindingSize` de 1 GiB; `maxComputeWorkgroupStorageSize` de 32.768 B; a aba morre sem aviso quando GPU, `ArrayBuffer` e Wasm somam ~1,7–2,0 GiB (GPU sozinha: 1.664 MiB confirmados); só três memórias Wasm compartilhadas de máximo grande por processo.
+- **WebGPU in this machine's Android emulator** **[MEASURED]**. With emulator 37.2.13 started with `-gpu host -feature Vulkan,GLDirectMem`, Android 16 from `jev_playstore_36` receives Vulkan 1.3 through the RTX 4070 (gfxstream). Chromium **160.0.8195.0 x86_64** — official development build `AndroidDesktop_x64`, revision 1757859, installed via `adb install` — delivers an `nvidia`/`lovelace` adapter and device, with `shader-f16` and `subgroups`, when opened with `--enable-unsafe-webgpu --ignore-gpu-blocklist`; without those flags there is no adapter (Android blocklist). The `@johnhenry` engine on WebGPU ran 120 warm decisions on it with a p50 of 6.85 ms — emulator latency, indicative. Data: [`2026-11-30-emulador-chromium160-gpuhost-*.json`](../../bench/results/); procedure: [EMULADOR.md, section 7](../../bench/spike-mobile/EMULADOR.md#7-webgpu-in-the-emulator-chromium-x86-64-and-host-gpu).
+- **WebKit with WebGPU exists only on Apple platforms.** In a comment by the WebKit WebGPU maintainer, "navigator.gpu requires macOS Tahoe, iOS 26, visionOS 26 or later", and commit 301759@main went on to hide the option on older systems **[REPORTED: [WebKit bug 299237](https://bugs.webkit.org/show_bug.cgi?id=299237), consulted on 2026-11-30]**. Without a Mac, there is no Safari or WebKit with WebGPU to run here; whether Playwright's WebKit on Windows exposes `navigator.gpu` is left to the `A-05` matrix.
+- **What the iPhone has, already measured by the laboratory** **[MEASURED: `bench/results/2026-11-23-iphone-2011-sonda.json` and [memory budget](../reports/orcamento-memoria.md)]**: `apple` adapter with `shader-f16` and without `subgroups`; `maxBufferSize` and `maxStorageBufferBindingSize` of 1 GiB; `maxComputeWorkgroupStorageSize` of 32,768 B; the tab dies without warning when GPU, `ArrayBuffer` and Wasm add up to ~1.7–2.0 GiB (GPU alone: 1,664 MiB confirmed); only three shared Wasm memories of large maximum per process.
 
-## Decisão
+## Decision
 
-1. **Tudo roda no Acer.** O Mac mini não é usado. O laboratório de aparelho (`som-webcore-device-lab`) fica no repositório, fora do caminho de execução, até o dono dizer o contrário.
-2. **Android:** o emulador `jev_playstore_36` com `-gpu host` e o Chromium x86_64 de revisão fixada, pelo `run-android.mjs --package org.chromium.chrome`. Mede se funciona, a memória (PSS por processo), o caminho WebGPU e a comparação entre motores; a latência é indicativa (CPU x86 e GPU de desktop).
-3. **Desktop:** Chrome estável e Canary nesta máquina (Windows, D3D12, RTX 4070 e Intel UHD) e o Dawn no Node (`webgpu` 0.6.2) sobre D3D12; na CI, o lavapipe.
-4. **iPhone: perfil emulado, não navegador.** O motor roda no Chromium (desktop e emulador) sob o que o iPhone tem, medido: dispositivo pedido só com os limites e os recursos do adaptador do iPhone (1 GiB de buffer e de binding, sem `subgroups`, 32 KiB de memória de *workgroup*), e um livro-caixa de memória (GPU, `ArrayBuffer` e Wasm) com o teto da aba medido na `C-01` (1.664 MiB de GPU) — passar dele reprova a execução, como o iPhone mataria a aba. O mesmo mecanismo emula o piso de 128 MiB de binding de ~26% dos Android **[REPORTADO]**. Os números saem como **[MEDIDO, perfil emulado do iPhone]**, nunca como medida de iPhone.
-5. **Nenhum critério se afrouxa.** Cada critério que diz “no iPhone” continua no roadmap como está e é relatado em duas linhas: perfil emulado (cumpre ou não) e iPhone real (**não medido**, pendência externa) — como o critério de latência do `GT` na [ADR 0002](0002-dt-01-seguir-com-o-emulador.md).
-6. **Bifurcações e portões por delegação do dono.** O agente segue os passos 1 a 3 do [protocolo](../../ROADMAP.md#bifurcacoes) — parar, reunir a evidência, apresentar os ramos com uma recomendação — e decide, registrando na ADR “decidido por delegação do dono (2026-11-30)”, como na ADR 0002. Continuam com o dono: falar fora do repositório (issues e PRs em projetos de terceiros, grupos de padronização: `S-04`, `S-06`), credenciais e contas pessoais (conta Google, token do npm) e a revisão humana do gabarito em português (`C-09`).
+1. **Everything runs on the Acer.** The Mac mini is not used. The device laboratory (`som-webcore-device-lab`) stays in the repository, off the execution path, until the owner says otherwise.
+2. **Android:** the `jev_playstore_36` emulator with `-gpu host` and the x86_64 Chromium of pinned revision, through `run-android.mjs --package org.chromium.chrome`. It measures whether it works, the memory (PSS per process), the WebGPU path and the comparison between engines; the latency is indicative (x86 CPU and desktop GPU).
+3. **Desktop:** stable Chrome and Canary on this machine (Windows, D3D12, RTX 4070 and Intel UHD) and Dawn in Node (`webgpu` 0.6.2) over D3D12; in CI, lavapipe.
+4. **iPhone: emulated profile, not a browser.** The engine runs in Chromium (desktop and emulator) under what the iPhone has, measured: device requested only with the limits and features of the iPhone adapter (1 GiB buffer and binding, no `subgroups`, 32 KiB of *workgroup* memory), and a memory ledger (GPU, `ArrayBuffer` and Wasm) with the tab ceiling measured in `C-01` (1,664 MiB of GPU) — going over it fails the run, as the iPhone would kill the tab. The same mechanism emulates the 128 MiB binding floor of ~26% of Androids **[REPORTED]**. The numbers come out as **[MEASURED, emulated iPhone profile]**, never as an iPhone measurement.
+5. **No criterion is loosened.** Each criterion that says "on the iPhone" stays in the roadmap as it is and is reported in two lines: emulated profile (meets it or not) and real iPhone (**not measured**, external pending item) — like the `GT` latency criterion in [ADR 0002](0002-dt-01-seguir-com-o-emulador.md).
+6. **Forks and gates by delegation of the owner.** The agent follows steps 1 to 3 of the [protocol](../../ROADMAP.md#bifurcacoes) — stop, gather the evidence, present the branches with a recommendation — and decides, recording in the ADR "decided by delegation of the owner (2026-11-30)", as in ADR 0002. Still with the owner: speaking outside the repository (issues and PRs in third-party projects, standardization groups: `S-04`, `S-06`), credentials and personal accounts (Google account, npm token) and the human review of the ground truth in Portuguese (`C-09`).
 
-## Alternativas consideradas
+## Alternatives considered
 
-| Alternativa | Por que não |
+| Alternative | Why not |
 |---|---|
-| Continuar a rodar no Mac mini | instrução explícita do dono |
-| Atualizar o Chrome do emulador pela Play Store | exige a conta Google do dono; o Chromium oficial de desenvolvimento tem o mesmo motor, sem conta |
-| Playwright WebKit no Windows como “iPhone” | serve para o motor de JS e a superfície da API (vai à matriz da `A-05`), mas não tem WebGPU; não substitui o perfil do iPhone |
-| Tratar o perfil emulado como medida de iPhone | contraria a metodologia: rótulo e ambiente têm de dizer o que foi medido |
+| Continue running on the Mac mini | explicit instruction from the owner |
+| Update the emulator's Chrome through the Play Store | requires the owner's Google account; the official development Chromium has the same engine, without an account |
+| Playwright WebKit on Windows as "iPhone" | serves for the JS engine and the API surface (goes to the `A-05` matrix), but has no WebGPU; does not replace the iPhone profile |
+| Treat the emulated profile as an iPhone measurement | goes against the methodology: the label and the environment must say what was measured |
 
-## Consequências
+## Consequences
 
-- O `ROADMAP.md` troca a regra comum dos prompts, a linha da GPU do emulador e a do Chrome em “Ambiente verificado” e o risco 16.
-- `run-android.mjs` ganha `--package`; o `EMULADOR.md` ganha a seção 7.
-- O perfil do iPhone (limites, recursos, teto de memória) vira dado versionado do harness (`P-11`), lido pelos testes de memória da `K-03` e da `K-04`.
-- As medidas de aparelho real (iPhone, Android com GPU Adreno ou Mali) ficam como pendências externas em cada relatório.
+- `ROADMAP.md` changes the common rule of the prompts, the emulator GPU line and the Chrome line in "Verified environment" and risk 16.
+- `run-android.mjs` gains `--package`; `EMULADOR.md` gains section 7.
+- The iPhone profile (limits, features, memory ceiling) becomes versioned harness data (`P-11`), read by the memory tests of `K-03` and `K-04`.
+- The real-device measurements (iPhone, Android with Adreno or Mali GPU) remain as external pending items in each report.
 
-## Como reverter
+## How to revert
 
-Com um aparelho real disponível (ou o Mac mini de volta, por instrução do dono), as medidas do laboratório complementam as do perfil emulado e entram numa nova ADR; os critérios “no iPhone” passam de “não medido” a cumpre ou não cumpre.
+With a real device available (or the Mac mini back, by instruction of the owner), the laboratory measurements complement those of the emulated profile and enter a new ADR; the "on the iPhone" criteria go from "not measured" to meets or does not meet.

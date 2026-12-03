@@ -1,43 +1,43 @@
-# ADR 0009 — G1: seguir com o motor próprio
+# ADR 0009 — G1: proceed with our own engine
 
-- **Data:** 2026-12-01
-- **Estado:** aceita — 2026-12-01, depois de concluída a `P-14`
-- **Bifurcação:** portão `G1` do [roadmap](../../ROADMAP.md#g1) — seguir, iterar ou pivotar
-- **Decidido por delegação do dono** ([roadmap, bifurcações](../../ROADMAP.md#bifurcacoes); [ADR 0007](0007-ambiente-de-teste-no-acer.md)).
+- **Date:** 2026-12-01
+- **Status:** accepted — 2026-12-01, after `P-14` was concluded
+- **Fork:** gate `G1` from the [roadmap](../../ROADMAP.md#g1) — proceed, iterate or pivot
+- **Decided by delegation of the owner** ([roadmap, forks](../../ROADMAP.md#bifurcacoes); [ADR 0007](0007-ambiente-de-teste-no-acer.md)).
 
-## Contexto
+## Context
 
-O `G1` fecha o marco M1 (prova de conceito): o motor próprio em WebGPU, atrás do `DecisionModel` da biblioteca, decide certo, sem prender memória, e é competitivo com o ONNX Runtime Web? Os critérios foram fixados em 2026-11-23 ([ADR 0005](0005-replanejamento-capacidade-e-memoria.md)), antes de qualquer medição da PoC, e não foram afrouxados.
+`G1` closes milestone M1 (proof of concept): does our own engine on WebGPU, behind the library's `DecisionModel`, decide correctly, without locking up memory, and is it competitive with ONNX Runtime Web? The criteria were fixed on 2026-11-23 ([ADR 0005](0005-replanejamento-capacidade-e-memoria.md)), before any PoC measurement, and were not loosened.
 
-## Evidência
+## Evidence
 
-O [relatório da PoC](../reports/poc-v0.1.0.md) traz a conclusão por critério, com os dados brutos em `bench/results/`. Em resumo **[MEDIDO]**:
+The [PoC report](../reports/poc-v0.1.0.md) brings the conclusion per criterion, with the raw data in `bench/results/`. In summary **[MEASURED]**:
 
-- **Funcionais:** os três tipos de pergunta, de 2 a 16 opções, até 1.056 tokens, pelo `DecisionModel` no Chrome estável 158; paridade dentro de todas as tolerâncias no corpus dourado de 344 requisições (FP32 1,5e-6; FP16 7,6e-4; o artefato de 8 bits 9,1e-3 com top-1 de 99,42%); a superfície igual à do Chrome em 72 de 72 casos; zero requisições de rede em `decide()`.
-- **Memória:** pico de heap na carga ≤ 9,7 MiB (limite 24 MiB); 1.000 decisões dentro de 0,044 MiB, sem buffer novo; GPU a zero depois de `destroy()`; no perfil do iPhone emulado, 5 páginas × 20 sessões sem memória Wasm e com 33,6 MB de GPU contra o teto de 1.664 MiB.
-- **Desempenho, contra o ONNX Runtime Web 1.31.1 WebGPU `fp32` na mesma máquina:** p50 de 0,19× (RTX 4070, Chrome estável e Canary) e 0,36× (Intel UHD); código de 0,08 MB contra 4,37 MB (1,8%); primeira decisão com o modelo guardado de 0,54 s contra 1,43 a 1,48 s; pior frame de 4 a 12 ms com o motor num worker.
-- **Engenharia:** CI verde nos três sistemas e no adaptador de software; do clone à demo local em 48 s.
+- **Functional:** the three question types, from 2 to 16 options, up to 1,056 tokens, through the `DecisionModel` in stable Chrome 158; parity within all tolerances on the 344-request golden corpus (FP32 1.5e-6; FP16 7.6e-4; the 8-bit artifact 9.1e-3 with top-1 of 99.42%); the surface equal to Chrome's in 72 of 72 cases; zero network requests in `decide()`.
+- **Memory:** heap peak on load ≤ 9.7 MiB (limit 24 MiB); 1,000 decisions within 0.044 MiB, without a new buffer; GPU at zero after `destroy()`; in the emulated iPhone profile, 5 pages × 20 sessions without Wasm memory and with 33.6 MB of GPU against the 1,664 MiB ceiling.
+- **Performance, against ONNX Runtime Web 1.31.1 WebGPU `fp32` on the same machine:** p50 of 0.19× (RTX 4070, stable Chrome and Canary) and 0.36× (Intel UHD); 0.08 MB of code against 4.37 MB (1.8%); first decision with the cached model 0.54 s against 1.43 to 1.48 s; worst frame of 4 to 12 ms with the engine in a worker.
+- **Engineering:** green CI on the three systems and on the software adapter; from clone to local demo in 48 s.
 
-**O que não se sabe:** o iPhone real (latência — o critério de p95 ≤ 150 ms —, travas e memória no Safari), o Chrome do Mac (Metal) e um Android com GPU de celular; e quanto o baseline mudaria com outro provedor do ONNX Runtime (o WebGPU da 1.31.1 desvia até 4,8e-2 da referência).
+**What is not known:** the real iPhone (latency — the p95 ≤ 150 ms criterion —, freezes and memory in Safari), Chrome on the Mac (Metal) and an Android with a phone GPU; and how much the baseline would change with another ONNX Runtime provider (the 1.31.1 WebGPU deviates up to 4.8e-2 from the reference).
 
-## Ramos
+## Branches
 
-| Ramo | O que seria feito | Esforço | Risco | O que se perde |
+| Branch | What would be done | Effort | Risk | What is lost |
 |---|---|---|---|---|
-| **Seguir** | fechar o M1 com a release `v0.1.0` (`P-15`) e abrir o M2 (ciclo de vida no worker, cache OPFS, formato de pesos v1, o caminho sem WebGPU, a escada de modelos da trilha C) | o do M2, já planejado | a latência e as travas no iPhone real continuam pendentes; uma surpresa lá obriga a revisitar | nada |
-| **Iterar** | uma rodada de otimização de até 2 semanas antes de reavaliar | até 2 semanas | nenhum, além do atraso | 2 semanas sem ganho de critério: o p50 já está abaixo de 1× o do baseline |
-| **Pivotar** | trocar o motor pelo de terceiros, mantendo contrato, catálogo, trilha C e padronização | refazer o roadmap a partir do `G1` | o motor de terceiros tem 55× o código, 3 a 5× a latência e um desvio de paridade no WebGPU | o motor próprio e a vantagem medida |
+| **Proceed** | close M1 with the `v0.1.0` release (`P-15`) and open M2 (worker lifecycle, OPFS cache, weight format v1, the path without WebGPU, the track C model ladder) | that of M2, already planned | latency and freezes on the real iPhone remain pending; a surprise there forces a revisit | nothing |
+| **Iterate** | an optimization round of up to 2 weeks before re-evaluating | up to 2 weeks | none, beyond the delay | 2 weeks with no criterion gain: the p50 is already below 1× the baseline's |
+| **Pivot** | replace the engine with the third-party one, keeping the contract, catalog, track C and standardization | redo the roadmap from `G1` | the third-party engine has 55× the code, 3 to 5× the latency and a parity deviation on WebGPU | our own engine and the measured advantage |
 
-## Critério aplicado
+## Criterion applied
 
-As regras de G1: **seguir** exige p50 ≤ 2× o do baseline em WebGPU/FP32 **e** uma vantagem estrutural (bundle ≤ 50% **ou** primeira decisão com pesos em cache ≤ a do baseline); **iterar** vale para p50 entre 2× e 4× com causa corrigível; **pivotar**, se a paridade não fechar ou o p50 continuar acima de 2× depois da iteração. O p50 ficou entre 0,19× e 0,36×, e as duas vantagens estruturais foram medidas; a paridade fechou.
+The G1 rules: **proceed** requires p50 ≤ 2× the baseline's on WebGPU/FP32 **and** a structural advantage (bundle ≤ 50% **or** first decision with cached weights ≤ the baseline's); **iterate** applies to a p50 between 2× and 4× with a fixable cause; **pivot**, if parity does not close or the p50 stays above 2× after the iteration. The p50 came out between 0.19× and 0.36×, and both structural advantages were measured; parity closed.
 
-## Decisão
+## Decision
 
-**Seguir.** O `G1` passa a `feito`; o M1 fecha com a `P-15` (release `v0.1.0`); o M2 abre. Não há atividades dos ramos iterar e pivotar no grafo, então nada passa a `descartada`.
+**Proceed.** `G1` becomes `done`; M1 closes with `P-15` (release `v0.1.0`); M2 opens. There are no activities of the iterate and pivot branches in the graph, so nothing becomes `discarded`.
 
-## Consequências
+## Consequences
 
-- Os critérios do G1 que pedem o iPhone, o Mac ou um Android real ficam registrados como **não medidos**, pendências externas: entram como medida quando houver aparelho ou o Mac mini voltar, por instrução do dono ([ADR 0007](0007-ambiente-de-teste-no-acer.md)), sem reabrir este portão — a menos que o iPhone reprove o p95 de 150 ms, o que reabre a questão.
-- O desvio de paridade do provedor WebGPU do ONNX Runtime 1.31.1 fica registrado no [relatório da P-12](../reports/baseline-ort.md#3-a-paridade-do-webgpu-do-onnx-runtime); relatá-lo ao projeto é falar fora do repositório e fica com o dono.
-- Os prompts das atividades que o `G1` desbloqueia entram no roadmap, como o protocolo pede.
+- The G1 criteria that ask for the iPhone, the Mac or a real Android are recorded as **not measured**, external pending items: they come in as measurement when there is a device or the Mac mini returns, by instruction of the owner ([ADR 0007](0007-ambiente-de-teste-no-acer.md)), without reopening this gate — unless the iPhone fails the 150 ms p95, which reopens the question.
+- The parity deviation of the ONNX Runtime 1.31.1 WebGPU provider is recorded in the [P-12 report](../reports/baseline-ort.md#3-the-webgpu-parity-of-onnx-runtime); reporting it to the project means speaking outside the repository and is left to the owner.
+- The prompts of the activities that `G1` unblocks enter the roadmap, as the protocol asks.

@@ -1,5 +1,5 @@
 {
-  "name": "Ramos de Release Protegidos",
+  "name": "Protected Release Branches",
   "target": "branch",
   "enforcement": "active",
   "conditions": {

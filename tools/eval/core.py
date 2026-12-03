@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
-"""A ferramenta de avaliação dos conjuntos de decisão (C-09 e R-08): a lógica comum aos idiomas.
+"""The evaluation tool for the decision sets (C-09 and R-08): the logic common to the languages.
 
-Cada idioma tem o seu diretório — `tools/eval-ptbr/` e `tools/eval-en/` — com as perguntas
-(`questions.json`), os textos e os gabaritos (`decisions/*.json`) e as respostas gravadas
-(`results/`). Este módulo é a implementação única: os `evaluate.py` de cada idioma só declaram o
-`Language` e delegam, para o pt-BR continuar a funcionar como na C-09 e o inglês entrar na R-08 sem
-duplicar código.
+Each language has its own directory — `tools/eval-ptbr/` and `tools/eval-en/` — with the questions
+(`questions.json`), the texts and the ground truths (`decisions/*.json`) and the recorded answers
+(`results/`). This module is the single implementation: each language's `evaluate.py` only declares the
+`Language` and delegates, so that pt-BR keeps working as in C-09 and English enters in R-08 without
+duplicating code.
 
-Cada item é enquadrado como o backend `laya` do Chrome enquadra uma pergunta da Decisions API, pela
-implementação de referência (`tools/reference/laya.py`: o mesmo prefixo, as mesmas opções, o mesmo
-corte). O modelo é o da revisão fixada, conferido por SHA-256. Medidas:
+Each item is framed as Chrome's `laya` backend frames a Decisions API question, by the reference
+implementation (`tools/reference/laya.py`: the same prefix, the same options, the same
+cut). The model is the one of the pinned revision, checked by SHA-256. Measurements:
 
-- acurácia (o rótulo mais provável contra o gabarito), no total, por tipo e por tema, com intervalo
-  de confiança de 95% por *bootstrap*;
-- calibração com as temperaturas publicadas (rl_agent_config.json): ECE em 10 faixas de confiança,
-  log-verossimilhança negativa (NLL) e Brier;
-- temperaturas ajustadas por (tipo, número de opções), medidas em validação cruzada de 5 partes, para
-  não medir no que se ajustou; e as temperaturas ajustadas no conjunto inteiro, para publicar;
-- nas perguntas `score`, também o acerto com tolerância de um nível e o erro médio do nível esperado.
+- accuracy (the most likely label against the ground truth), overall, by type and by theme, with a 95%
+  confidence interval by *bootstrap*;
+- calibration with the published temperatures (rl_agent_config.json): ECE in 10 confidence bands,
+  negative log-likelihood (NLL) and Brier;
+- temperatures fitted per (type, number of options), measured in 5-fold cross-validation, so as
+  not to measure on what was fitted; and the temperatures fitted on the whole set, to publish;
+- in `score` questions, also the hit with one-level tolerance and the mean error of the expected level.
 
-O gabarito só vale depois da revisão do dono (campo `revisado` dos itens; `ambiguo` tira um item da
-medida). Até lá, os números são provisórios. As respostas gravadas valem pelo texto: cada uma leva a
-chave do par (pergunta, texto), e um texto mudado pede rodar o modelo de novo.
+The ground truth is only valid after the owner's review (`revisado` field of the items; `ambiguo` removes an item from the
+measure). Until then, the numbers are provisional. The recorded answers are worth by the text: each one carries the
+key of the pair (question, text), and a changed text requires running the model again.
 """
 from __future__ import annotations
 
@@ -50,16 +50,16 @@ class EvalError(Exception):
 
 @dataclass(frozen=True)
 class Language:
-    """Um conjunto de avaliação: o diretório de dados, os modelos que se medem e o rótulo do relatório."""
+    """An evaluation set: the data directory, the models measured and the report's label."""
 
-    code: str  # o id curto: "pt-br" ou "en"
-    name: str  # como o idioma aparece no texto: "pt-BR" ou "inglês"
-    activity: str  # a atividade do ROADMAP que fez o conjunto: "C-09" ou "R-08"
-    kind: str  # o kind dos resultados gravados: "eval-ptbr" ou "eval-en"
+    code: str  # the short id: "pt-br" or "en"
+    name: str  # how the language appears in the text: "pt-BR" or "English"
+    activity: str  # the ROADMAP activity that made the set: "C-09" or "R-08"
+    kind: str  # the kind of the recorded results: "eval-ptbr" or "eval-en"
     directory: Path
     models: tuple[str, ...]
     frozen: tuple[str, ...] = ()
-    # O sufixo do arquivo datado em bench/results/ (`--bench`): None desliga a gravação bruta.
+    # The suffix of the dated file in bench/results/ (`--bench`): None turns off the raw recording.
     bench: str | None = None
 
     @property
@@ -82,7 +82,7 @@ class Language:
 
 
 def key_of(q: str, text: str) -> str:
-    """A chave de uma resposta gravada: o par (pergunta, texto), não a posição do item."""
+    """The key of a recorded answer: the pair (question, text), not the item's position."""
     return hashlib.sha256(f"{q}\n{text}".encode("utf-8")).hexdigest()[:16]
 
 
@@ -107,7 +107,7 @@ def out_of(lang: Language, model: str) -> Path:
 
 
 def dataset_sha256(lang: Language) -> str:
-    """O SHA-256 do conjunto inteiro: as perguntas e os textos, com o caminho de cada arquivo no hash."""
+    """The SHA-256 of the whole set: the questions and the texts, with each file's path in the hash."""
     digest = hashlib.sha256()
     for path in [lang.questions_path, *sorted(lang.decisions_dir.glob("*.json"))]:
         digest.update(lang.rel(path).encode("utf-8") + b"\0")
@@ -116,7 +116,7 @@ def dataset_sha256(lang: Language) -> str:
 
 
 def bench_report(lang: Language, result: dict, run: dict) -> dict:
-    """Os resultados brutos datados para bench/results/: o ambiente declarado e a medição inteira."""
+    """The dated raw results for bench/results/: the declared environment and the whole measurement."""
     import platform
 
     source = lang.out_of(run["model"])
@@ -159,7 +159,7 @@ def run_model(lang: Language, dataset: list[dict], model: str) -> dict:
 
     torch.set_num_threads(8)
     torch.set_grad_enabled(False)
-    # O checkpoint da revisão fixada, com todos os arquivos conferidos por SHA-256 (tools/reference/laya.py).
+    # The checkpoint of the pinned revision, with every file checked by SHA-256 (tools/reference/laya.py).
     ckpt = ref.checkpoint_of(model)
     agent = json.loads(ckpt.agent.read_text(encoding="utf-8"))
     max_seq_len = ckpt.max_seq_len
@@ -200,7 +200,7 @@ def nll(rows: list[dict], t: float) -> float:
 
 
 def fit_temperature(rows: list[dict]) -> float:
-    """A temperatura que minimiza a NLL, por busca da seção áurea em log T ∈ [log 0,05; log 20]."""
+    """The temperature that minimizes the NLL, by golden-section search in log T ∈ [log 0.05; log 20]."""
     lo, hi = math.log(0.05), math.log(20.0)
     g = (math.sqrt(5) - 1) / 2
     a, b = hi - g * (hi - lo), lo + g * (hi - lo)
@@ -222,7 +222,7 @@ def argmax(p: list[float]) -> int:
 
 
 def metrics(rows: list[dict], temps) -> dict:
-    """Acurácia, ECE, NLL e Brier, com as temperaturas `temps(row)`."""
+    """Accuracy, ECE, NLL and Brier, with the temperatures `temps(row)`."""
     if not rows:
         return {}
     probs = [softmax(r["logits"], temps(r)) for r in rows]
@@ -248,13 +248,13 @@ def group_key(r: dict) -> str:
 
 
 def rows_of(lang: Language, dataset: list[dict], run: dict) -> list[dict]:
-    """As respostas gravadas de cada item medido, na ordem do conjunto, com o gabarito na ordem das opções."""
+    """The recorded answers of each measured item, in the set order, with the ground truth in the options order."""
     by_key = {row["key"]: row for row in run["rows"]}
     measured = [it for it in dataset if not it["ambiguo"]]
     missing = [it["id"] for it in measured if it["key"] not in by_key]
     if missing:
-        raise EvalError(f"{len(missing)} item(ns) sem resposta gravada, por texto novo ou mudado ({', '.join(missing[:5])}"
-                        f"{', …' if len(missing) > 5 else ''}) — Solução: rode evaluate.py --model {run['model']} sem --reuse, para o modelo responder de novo")
+        raise EvalError(f"{len(missing)} item(s) without a recorded answer, by a new or changed text ({', '.join(missing[:5])}"
+                        f"{', …' if len(missing) > 5 else ''}) — Fix: run evaluate.py --model {run['model']} without --reuse, so the model answers again")
     rows = []
     for it in measured:
         labels = labels_of(it["question"])
@@ -271,7 +271,7 @@ def evaluate(lang: Language, dataset: list[dict], run: dict) -> dict:
     result["published"]["eceCI95"] = bootstrap(rows, published, "ece")
     result["byType"] = {t: metrics([r for r in rows if r["type"] == t], published) for t in ("boolean", "choice", "score")}
     result["byTema"] = {t: metrics([r for r in rows if r["tema"] == t], published) for t in sorted({r["tema"] for r in rows})}
-    # Temperaturas por (tipo, número de opções), em validação cruzada: ajustadas em 4 partes, medidas na quinta.
+    # Temperatures per (type, number of options), in cross-validation: fitted on 4 parts, measured on the fifth.
     rnd = random.Random(11)
     order = list(range(len(rows)))
     rnd.shuffle(order)
@@ -287,7 +287,7 @@ def evaluate(lang: Language, dataset: list[dict], run: dict) -> dict:
     result["crossValidated"] = metrics(rows, cv)
     result["crossValidated"]["eceCI95"] = bootstrap(rows, cv, "ece")
     result["temperatures"] = {g: round(fit_temperature([r for r in rows if group_key(r) == g]), 4) for g in sorted({group_key(r) for r in rows})}
-    # As perguntas score: tolerância de um nível e o nível esperado (Σ i·p, com os níveis 1 a 5).
+    # The score questions: one-level tolerance and the expected level (Σ i·p, with levels 1 to 5).
     score = [r for r in rows if r["type"] == "score"]
     if score:
         probs = [softmax(r["logits"], published(r)) for r in score]
@@ -303,7 +303,7 @@ def evaluate(lang: Language, dataset: list[dict], run: dict) -> dict:
 
 
 def compare(lang: Language, dataset: list[dict], a: dict, b: dict, seed: int = 5) -> dict:
-    """A diferença de acurácia entre dois modelos nos mesmos itens: bootstrap pareado e o teste exato de McNemar."""
+    """The accuracy difference between two models on the same items: paired bootstrap and McNemar's exact test."""
     ok_a = [argmax(r["logits"]) == r["gold"] for r in rows_of(lang, dataset, a)]
     ok_b = [argmax(r["logits"]) == r["gold"] for r in rows_of(lang, dataset, b)]
     n = len(ok_a)
@@ -318,38 +318,38 @@ def compare(lang: Language, dataset: list[dict], a: dict, b: dict, seed: int = 5
 
 
 def review(lang: Language, dataset: list[dict]) -> str:
-    """O conjunto em Markdown, pergunta a pergunta, com o gabarito e sem as respostas do modelo."""
+    """The set in Markdown, question by question, with the ground truth and without the model's answers."""
     directory = lang.rel(lang.directory)
-    out = [f"# Revisão do gabarito em {lang.name} ({lang.activity})", "",
-           f"Sem as respostas do modelo, de propósito. Corrija o `gold` em `{directory}/decisions/*.json`, marque "
-           '`"revisado": true` e, num item ambíguo, `"ambiguo": true`.', ""]
+    out = [f"# Ground-truth review in {lang.name} ({lang.activity})", "",
+           f"Without the model's answers, on purpose. Fix the `gold` in `{directory}/decisions/*.json`, mark "
+           '`"revisado": true` and, for an ambiguous item, `"ambiguo": true`.', ""]
     for q in dict.fromkeys(it["q"] for it in dataset):
         group = [it for it in dataset if it["q"] == q]
         question = group[0]["question"]
         options = " · ".join(labels_of(question)) if question["type"] != "score" else " · ".join(
             f"{o['label']}{' (' + o['description'] + ')' if o.get('description') else ''}" for o in question["options"])
-        out += [f"## `{q}` ({question['type']}): {question['prompt']}", "", f"Opções: {options}", "",
-                "| Item | Texto | Gabarito | Revisado |", "|---|---|---|---|"]
-        out += [f"| {it['id']} | {it['input'].replace('|', '/')} | {it['gold']} | {'sim' if it['revisado'] else ''}"
-                f"{' (ambíguo)' if it['ambiguo'] else ''} |" for it in group]
+        out += [f"## `{q}` ({question['type']}): {question['prompt']}", "", f"Options: {options}", "",
+                "| Item | Text | Gold | Reviewed |", "|---|---|---|---|"]
+        out += [f"| {it['id']} | {it['input'].replace('|', '/')} | {it['gold']} | {'yes' if it['revisado'] else ''}"
+                f"{' (ambiguous)' if it['ambiguo'] else ''} |" for it in group]
         out.append("")
     return "\n".join(out)
 
 
 def main(lang: Language, argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description=f"A avaliação em {lang.name} ({lang.activity}): o Laya sobre as decisões de {lang.rel(lang.decisions_dir)}/.",
+        description=f"The evaluation in {lang.name} ({lang.activity}): the Laya over the decisions of {lang.rel(lang.decisions_dir)}/.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=("As respostas gravadas valem pelo par (pergunta, texto): mudar um gabarito não pede o modelo; mudar um texto "
-                "pede rodar sem --reuse. O gabarito só vale depois da revisão do dono: até lá, os números são provisórios."),
+        epilog=("The recorded answers are worth by the pair (question, text): changing a ground truth does not need the model; changing a text "
+                "needs running without --reuse. The ground truth is only valid after the owner's review: until then, the numbers are provisional."),
     )
-    parser.add_argument("--model", choices=lang.models, default=lang.models[0], help="o Laya a medir (padrão: %(default)s)")
+    parser.add_argument("--model", choices=lang.models, default=lang.models[0], help="the Laya to measure (default: %(default)s)")
     parser.add_argument("--bench", action="store_true",
-                        help="também grava os resultados brutos datados em bench/results/ (com o ambiente declarado)")
+                        help="also records the dated raw results in bench/results/ (with the declared environment)")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--reuse", action="store_true", help="mede sobre as respostas já gravadas, sem rodar o modelo")
-    mode.add_argument("--review", action="store_true", help="imprime o conjunto em Markdown para revisar, sem as respostas do modelo")
-    mode.add_argument("--compare", action="store_true", help="compara a acurácia de dois modelos nos mesmos itens, sobre as respostas gravadas")
+    mode.add_argument("--reuse", action="store_true", help="measures over the already recorded answers, without running the model")
+    mode.add_argument("--review", action="store_true", help="prints the set in Markdown to review, without the model's answers")
+    mode.add_argument("--compare", action="store_true", help="compares the accuracy of two models on the same items, over the recorded answers")
     args = parser.parse_args(argv)
     dataset = items(lang)
     if args.review:
@@ -361,41 +361,41 @@ def main(lang: Language, argv: list[str]) -> int:
             runs = [json.loads(out_of(lang, m).read_text(encoding="utf-8"))["run"] for m in lang.models]
             c = compare(lang, dataset, *runs)
         except FileNotFoundError:
-            print(f"Erro: faltam as respostas gravadas de um dos modelos do conjunto em {lang.name} — "
-                  f"Solução: rode evaluate.py --model <modelo> para cada um", file=sys.stderr)
+            print(f"Error: missing the recorded answers of one of the models of the set in {lang.name} — "
+                  f"Fix: run evaluate.py --model <model> for each one", file=sys.stderr)
             return 1
         except EvalError as error:
-            print(f"Erro: {error}", file=sys.stderr)
+            print(f"Error: {error}", file=sys.stderr)
             return 1
-        print(f"{lang.models[0]} − {lang.models[1]}, nos mesmos {c['n']} itens: {100 * c['difference']:+.1f} pontos de acurácia "
-              f"(IC 95%, bootstrap pareado: {100 * c['differenceCI95'][0]:+.1f} a {100 * c['differenceCI95'][1]:+.1f}); "
-              f"só o primeiro acerta {c['onlyA']}, só o segundo {c['onlyB']}; McNemar exato p = {c['mcnemarP']:.2g}")
+        print(f"{lang.models[0]} − {lang.models[1]}, on the same {c['n']} items: {100 * c['difference']:+.1f} accuracy points "
+              f"(95% CI, paired bootstrap: {100 * c['differenceCI95'][0]:+.1f} to {100 * c['differenceCI95'][1]:+.1f}); "
+              f"only the first is right {c['onlyA']}, only the second {c['onlyB']}; exact McNemar p = {c['mcnemarP']:.2g}")
         return 0
     out = out_of(lang, args.model)
     try:
         if args.model in lang.frozen and not args.reuse:
-            raise EvalError(f"o {args.model} saiu do catálogo (ADR 0014) e não roda mais — Solução: use --reuse, que mede de novo as respostas gravadas")
+            raise EvalError(f"the {args.model} left the catalog (ADR 0014) and no longer runs — Fix: use --reuse, which measures the recorded answers again")
         if args.reuse and not out.exists():
-            raise EvalError(f"não há respostas gravadas ({lang.rel(out)}) — Solução: rode sem --reuse")
+            raise EvalError(f"there are no recorded answers ({lang.rel(out)}) — Fix: run without --reuse")
         run = json.loads(out.read_text(encoding="utf-8"))["run"] if args.reuse else run_model(lang, dataset, args.model)
         result = evaluate(lang, dataset, run)
     except EvalError as error:
-        print(f"Erro: {error}", file=sys.stderr)
+        print(f"Error: {error}", file=sys.stderr)
         return 1
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"kind": lang.kind, "items": len(dataset), "run": run, "metrics": result}, ensure_ascii=False, indent=1) + "\n",
                    encoding="utf-8", newline="\n")
     if args.bench:
         if not lang.bench:
-            print(f"Erro: o conjunto em {lang.name} não declara um arquivo de bench — Solução: acrescente `bench` ao Language", file=sys.stderr)
+            print(f"Error: the set in {lang.name} does not declare a bench file — Fix: add `bench` to the Language", file=sys.stderr)
             return 1
         report = bench_report(lang, result, run)
         bench_path = ROOT / "bench" / "results" / f"{report['date']}-{lang.bench}.json"
         bench_path.parent.mkdir(parents=True, exist_ok=True)
         bench_path.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-        print(f"resultados brutos: {lang.rel(bench_path)}", file=sys.stderr)
+        print(f"raw results: {lang.rel(bench_path)}", file=sys.stderr)
     p = result["published"]
-    print(f"{args.model} ({lang.name}): {p['n']} decisões medidas de {len(dataset)} ({result['reviewed']} com gabarito revisto, "
-          f"{result['ambiguous']} ambíguas); acurácia {p['accuracy']:.3f} [{p['accuracyCI95'][0]:.3f}, {p['accuracyCI95'][1]:.3f}]; "
-          f"ECE {p['ece']:.3f} com as temperaturas publicadas, {result['crossValidated']['ece']:.3f} com as ajustadas (validação cruzada)")
+    print(f"{args.model} ({lang.name}): {p['n']} decisions measured out of {len(dataset)} ({result['reviewed']} with a reviewed ground truth, "
+          f"{result['ambiguous']} ambiguous); accuracy {p['accuracy']:.3f} [{p['accuracyCI95'][0]:.3f}, {p['accuracyCI95'][1]:.3f}]; "
+          f"ECE {p['ece']:.3f} with the published temperatures, {result['crossValidated']['ece']:.3f} with the fitted ones (cross-validation)")
     return 0

@@ -1,6 +1,6 @@
 // What a model holds on the GPU (C-08, src/residency.js), against what the encoder allocates, in Node
 // with Dawn: the weights to the byte, the arena per token at the capacity it grew to, and the fixed
-// buffers. The synthetic Laya (R-01) is the CI's model; the real Laya multilíngue is checked where its
+// buffers. The synthetic Laya (R-01) is the CI's model; the real multilingual Laya is checked where its
 // 644 MB are in the model cache (otherwise the test always skips).
 
 import assert from 'node:assert/strict';

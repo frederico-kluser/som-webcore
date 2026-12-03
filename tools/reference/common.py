@@ -4,7 +4,7 @@ question and Chrome's result decoder.
 The schema side is the one fixed in RFC-0003: the result labels in the API's order and the id of each
 question — what Chrome's decoder needs. Every "score" question carries its explicit options (2 to 11
 levels); there is no default "1"-"5" scale. The model-specific framings live in each oracle
-(tools/reference/laya.py: the laya backend's `[CLS] <tipo> question: …` sequence):
+(tools/reference/laya.py: the laya backend's `[CLS] <type> question: …` sequence):
 
   boolean -> labels "true" (the prompt) then "false"
   choice  -> one label per option
@@ -34,7 +34,7 @@ class OracleError(Exception):
     """An error with the project's message format: what happened and what to do."""
 
     def __init__(self, what: str, how: str):
-        super().__init__(f"Erro: {what} — Solução: {how}")
+        super().__init__(f"Error: {what} — Fix: {how}")
 
 
 def cache_dir() -> Path:
@@ -63,7 +63,7 @@ def catalog_entry(model_id: str) -> dict:
     for entry in catalog["models"]:
         if entry["id"] == model_id:
             return entry
-    raise OracleError(f"modelo desconhecido {model_id}", "use um id de models/catalog.json")
+    raise OracleError(f"unknown model {model_id}", "use an id from models/catalog.json")
 
 
 def model_dir(entry: dict, files) -> Path:
@@ -72,10 +72,10 @@ def model_dir(entry: dict, files) -> Path:
     for name in files:
         pin = entry["files"].get(name)
         if pin is None:
-            raise OracleError(f"{name} não está no catálogo de {entry['id']}", "acrescente o arquivo e o hash a models/catalog.json")
+            raise OracleError(f"{name} is not in the catalog of {entry['id']}", "add the file and its hash to models/catalog.json")
         path = directory / name
         if not path.exists() or path.stat().st_size != pin["size"] or sha256_file(path) != pin["sha256"]:
-            raise OracleError(f"{name} ausente ou com hash diferente em {directory}", f"python3 tools/fetch_model.py {entry['id']}")
+            raise OracleError(f"{name} missing or with a different hash in {directory}", f"python3 tools/fetch_model.py {entry['id']}")
     return directory
 
 

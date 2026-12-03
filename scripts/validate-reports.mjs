@@ -26,7 +26,7 @@ for (const name of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
   try {
     report = JSON.parse(readFileSync(join(dir, name), 'utf8'));
   } catch (error) {
-    console.error(`Erro: ${name} não é JSON (${/** @type {Error} */ (error).message}) — Solução: regrave o resultado`);
+    console.error(`Error: ${name} is not JSON (${/** @type {Error} */ (error).message}) — Solution: rerun the report`);
     bad += 1;
     continue;
   }
@@ -38,12 +38,12 @@ for (const name of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
   if (!candidate) continue;
   if (!validate(JSON.parse(JSON.stringify(candidate)))) {
     bad += 1;
-    console.error(`Erro: ${name} (${kind}) não valida contra bench/schema/report.schema.json — Solução: ${ajv.errorsText(validate.errors)}`);
+    console.error(`Error: ${name} (${kind}) does not validate against bench/schema/report.schema.json — Solution: ${ajv.errorsText(validate.errors)}`);
   }
 }
 const summary = Object.entries(counts).map(([k, n]) => `${k}: ${n}`).join(', ');
 if (bad) {
-  console.error(`${bad} relatório(s) inválido(s) · ${summary}`);
+  console.error(`${bad} invalid report(s) · ${summary}`);
   process.exit(1);
 }
-console.log(`OK: relatórios válidos (som-bench-report e spike-mobile-run convertidos) · ${summary}`);
+console.log(`OK: valid reports (som-bench-report and converted spike-mobile-run) · ${summary}`);

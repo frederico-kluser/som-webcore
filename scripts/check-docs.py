@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Contrato de documentação do SOM WebCore.
+"""Documentation contract of SOM WebCore.
 
-Valida, sem dependências externas:
-  - links e imagens locais (arquivos e âncoras);
-  - blocos de código balanceados;
-  - tabelas Markdown com número de colunas consistente;
-  - âncoras e seções obrigatórias do README;
-  - figuras e fontes de pesquisa presentes;
-  - ausência de placeholders e de segredos óbvios.
+Validates, with no external dependencies:
+  - local links and images (files and anchors);
+  - balanced code blocks;
+  - Markdown tables with a consistent number of columns;
+  - the README's mandatory anchors and sections;
+  - presence of the figures and research sources;
+  - absence of placeholders and obvious secrets.
 
-Uso:
+Usage:
   python3 scripts/check-docs.py [--strict]
 
-Exit codes: 0 ok · 1 falha de contrato · 2 uso inválido.
+Exit codes: 0 ok · 1 contract failure · 2 invalid usage.
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ REQUIRED_ANCHORS = [
 ]
 
 REQUIRED_PHRASES = [
-    "Condicionais Abstratas",
+    "Abstract Conditionals",
     "JEV",
     "WebGPU",
     "Wasm32",
@@ -89,13 +89,13 @@ REQUIRED_PHRASES = [
 
 PLACEHOLDERS = [
     "<PIN_SHA>",
-    "PARTE-2",
-    "PARTE-3",
-    "PARTE-4",
-    "PARTE-5",
-    "PARTE-6",
-    "PARTE-7",
-    "PARTE-8",
+    "PART-2",
+    "PART-3",
+    "PART-4",
+    "PART-5",
+    "PART-6",
+    "PART-7",
+    "PART-8",
     "REFERENCIAS-COMPLETAS",
     "Example entry",
     "TODO:",
@@ -124,7 +124,7 @@ def strip_fences(text: str) -> str:
 
 
 def heading_slug(heading: str) -> str:
-    # Aproximação conservadora do slug do GitHub.
+    # Conservative approximation of GitHub's slug.
     text = re.sub(r"<[^>]+>", "", heading)
     text = re.sub(r"[`*_~]", "", text).strip().lower()
     text = text.replace(" ", "-")
@@ -145,7 +145,7 @@ def collect_anchors(text: str) -> set[str]:
 def check_fences(text: str, rel: str, errors: list[str]) -> None:
     count = sum(1 for line in text.splitlines() if line.lstrip().startswith("```"))
     if count % 2:
-        errors.append(f"{rel}: blocos de código desbalanceados ({count} cercas)")
+        errors.append(f"{rel}: unbalanced code blocks ({count} fences)")
 
 
 def check_tables(text: str, rel: str, errors: list[str]) -> None:
@@ -159,8 +159,8 @@ def check_tables(text: str, rel: str, errors: list[str]) -> None:
         counts = [ln.count("|") for ln in block]
         if len(set(counts)) > 1:
             errors.append(
-                f"{rel}: tabela com colunas inconsistentes nas linhas "
-                f"{block[0]!r} … (contagens: {counts})"
+                f"{rel}: table with inconsistent columns in the lines "
+                f"{block[0]!r} … (counts: {counts})"
             )
         block.clear()
 
@@ -173,8 +173,8 @@ def check_tables(text: str, rel: str, errors: list[str]) -> None:
 
 
 def check_links(text: str, rel: str, anchors: set[str], errors: list[str]) -> None:
-    # Links relativos resolvem-se a partir da pasta do próprio documento (como no GitHub),
-    # não da raiz do repositório.
+    # Relative links resolve from the document's own folder (as on GitHub),
+    # not from the repository root.
     base = (ROOT / rel).parent
     clean = strip_fences(text)
     targets = LINK_RE.findall(clean) + HTML_SRC_RE.findall(clean)
@@ -182,7 +182,7 @@ def check_links(text: str, rel: str, anchors: set[str], errors: list[str]) -> No
         if raw.startswith(("http://", "https://", "mailto:", "data:", "#")):
             if raw.startswith("#"):
                 if raw[1:] and raw[1:] not in anchors:
-                    errors.append(f"{rel}: âncora interna quebrada: {raw}")
+                    errors.append(f"{rel}: broken internal anchor: {raw}")
             continue
         path_part = unquote(raw.split("#", 1)[0].split("?", 1)[0])
         if not path_part:
@@ -191,26 +191,26 @@ def check_links(text: str, rel: str, anchors: set[str], errors: list[str]) -> No
         try:
             candidate.relative_to(ROOT)
         except ValueError:
-            errors.append(f"{rel}: link escapa da raiz: {raw}")
+            errors.append(f"{rel}: link escapes the root: {raw}")
             continue
         if not candidate.exists():
-            errors.append(f"{rel}: link local inexistente: {raw}")
+            errors.append(f"{rel}: missing local link: {raw}")
             continue
-        # Âncora noutro documento Markdown do repositório: tem de existir lá.
+        # Anchor in another Markdown document of the repository: it has to exist there.
         fragment = raw.split("#", 1)[1] if "#" in raw else ""
         if fragment and candidate.suffix.lower() == ".md":
             if fragment not in collect_anchors(read(candidate)):
-                errors.append(f"{rel}: âncora inexistente em {path_part}: #{fragment}")
+                errors.append(f"{rel}: missing anchor in {path_part}: #{fragment}")
 
 
 def check_placeholders(text: str, rel: str, errors: list[str]) -> None:
     for token in PLACEHOLDERS:
         if token in text:
-            errors.append(f"{rel}: placeholder proibido encontrado: {token}")
+            errors.append(f"{rel}: forbidden placeholder found: {token}")
 
 
 def check_secrets(text: str, rel: str, errors: list[str]) -> None:
-    # Padrões óbvios; não é um scanner exaustivo.
+    # Obvious patterns; not an exhaustive scanner.
     patterns = [
         r"ghp_[A-Za-z0-9]{20,}",
         r"github_pat_[A-Za-z0-9_]{20,}",
@@ -219,26 +219,26 @@ def check_secrets(text: str, rel: str, errors: list[str]) -> None:
     ]
     for pattern in patterns:
         if re.search(pattern, text):
-            errors.append(f"{rel}: possível segredo detectado (padrão {pattern})")
+            errors.append(f"{rel}: possible secret detected (pattern {pattern})")
 
 
 def check_readme(text: str, errors: list[str]) -> None:
     anchors = collect_anchors(text)
     for anchor in REQUIRED_ANCHORS:
         if anchor not in anchors:
-            errors.append(f"README: âncora obrigatória ausente: #{anchor}")
+            errors.append(f"README: missing mandatory anchor: #{anchor}")
     for phrase in REQUIRED_PHRASES:
         if phrase not in text:
-            errors.append(f"README: frase obrigatória ausente: {phrase!r}")
+            errors.append(f"README: missing mandatory phrase: {phrase!r}")
     if len(text) < 80_000:
-        errors.append(f"README: conteúdo suspeitamente curto ({len(text)} caracteres)")
+        errors.append(f"README: suspiciously short content ({len(text)} characters)")
     if text.count("docs/figures/") < 5:
-        errors.append("README: menos de 5 referências às figuras")
+        errors.append("README: fewer than 5 references to the figures")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--strict", action="store_true", help="trata avisos como erros")
+    parser.add_argument("--strict", action="store_true", help="treat warnings as errors")
     args = parser.parse_args()
 
     errors: list[str] = []
@@ -246,11 +246,11 @@ def main() -> int:
 
     for rel in REQUIRED_FILES:
         if not (ROOT / rel).exists():
-            errors.append(f"arquivo obrigatório ausente: {rel}")
+            errors.append(f"missing mandatory file: {rel}")
 
     for path in MD_FILES:
         if not path.exists():
-            errors.append(f"documento ausente: {path.relative_to(ROOT)}")
+            errors.append(f"missing document: {path.relative_to(ROOT)}")
             continue
         text = read(path)
         rel = str(path.relative_to(ROOT))
@@ -264,13 +264,13 @@ def main() -> int:
     if README.exists():
         check_readme(read(README), errors)
 
-    # Símbolos e diagramas mínimos que o README promete.
+    # Minimal symbols and diagrams that the README promises.
     readme = read(README) if README.exists() else ""
     for needle in ["flowchart LR", "sequenceDiagram", "DecisionPacket", "`.sombin`"]:
         if needle not in readme:
-            warnings.append(f"README: elemento esperado não encontrado: {needle!r}")
+            warnings.append(f"README: expected element not found: {needle!r}")
 
-    # O roadmap é um DAG: valida IDs, dependências, ciclos e blocos gerados.
+    # The roadmap is a DAG: validate IDs, dependencies, cycles and generated blocks.
     roadmap_check = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "roadmap.py"), "check"],
         capture_output=True,
@@ -282,7 +282,7 @@ def main() -> int:
     )
     print(roadmap_check.stdout.strip())
     if roadmap_check.returncode != 0:
-        errors.append("ROADMAP.md: DAG inválido ou blocos gerados desatualizados (ver mensagens acima)")
+        errors.append("ROADMAP.md: invalid DAG or outdated generated blocks (see messages above)")
 
     for warning in warnings:
         print(f"WARN  {warning}")
@@ -290,9 +290,9 @@ def main() -> int:
         print(f"ERROR {error}")
 
     if errors or (args.strict and warnings):
-        print(f"\nFALHA: {len(errors)} erro(s), {len(warnings)} aviso(s)")
+        print(f"\nFAILURE: {len(errors)} error(s), {len(warnings)} warning(s)")
         return 1
-    print(f"OK: documentação válida ({len(MD_FILES)} ficheiros, {len(warnings)} aviso(s))")
+    print(f"OK: valid documentation ({len(MD_FILES)} files, {len(warnings)} warning(s))")
     return 0
 
 

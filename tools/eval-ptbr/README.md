@@ -1,32 +1,32 @@
-# Avaliação em pt-BR (`C-09`)
+# Evaluation in pt-BR (`C-09`)
 
-O conjunto de decisões em português do Brasil e a avaliação do Laya multilíngue sobre ele. O relatório está em [`docs/reports/avaliacao-ptbr.md`](../../docs/reports/avaliacao-ptbr.md).
+The Brazilian Portuguese decision set and the evaluation of the multilingual Laya on it. The report is in [`docs/reports/avaliacao-ptbr.md`](../../docs/reports/avaliacao-ptbr.md).
 
-A implementação é compartilhada com a avaliação em inglês (`R-08`) em [`tools/eval/core.py`](../eval/core.py); este diretório é o conjunto em pt-BR e o `evaluate.py` daqui só declara os dados e delega. Os comandos e o comportamento são os mesmos da `C-09`.
+The implementation is shared with the English evaluation (`R-08`) in [`tools/eval/core.py`](../eval/core.py); this directory is the pt-BR set and the `evaluate.py` here only declares the data and delegates. The commands and the behavior are the same as `C-09`'s.
 
-## O conjunto
+## The set
 
-- **311 decisões tipadas**: 105 `boolean`, 131 `choice` (4 a 8 opções) e 75 `score` (5 níveis), em quatro temas:
-  - atendimento ao cliente;
-  - saúde (triagem e agendamento);
-  - comércio (avaliações de produtos);
-  - mensagens informais.
-- [`questions.json`](questions.json) traz as perguntas, no formato da Decisions API ([RFC-0001](../../docs/rfcs/0001-decision-contract.md)). [`decisions/`](decisions/) traz os textos e os gabaritos, um arquivo por tema.
-- **Escrito para este projeto**, sem textos de terceiros. Licença: Apache-2.0, como o repositório.
+- **311 typed decisions**: 105 `boolean`, 131 `choice` (4 to 8 options) and 75 `score` (5 levels), in four themes:
+  - customer support;
+  - health (triage and scheduling);
+  - commerce (product reviews);
+  - informal messages.
+- [`questions.json`](questions.json) carries the questions, in the Decisions API format ([RFC-0001](../../docs/rfcs/0001-decision-contract.md)). [`decisions/`](decisions/) carries the texts and the ground truths, one file per theme.
+- **Written for this project**, with no third-party texts. License: Apache-2.0, like the repository.
 
-## A revisão do dono
+## The owner's review
 
-O gabarito só vale depois da revisão do dono (`ROADMAP.md`, `C-09`). Até lá, os números do relatório são **provisórios**. Para revisar:
-1. gere a folha de revisão, que traz o conjunto sem as respostas do modelo. Saber o que o modelo disse puxaria a revisão para ele, por isso não abra o arquivo de resultados antes de terminar:
+The ground truth is only valid after the owner's review (`ROADMAP.md`, `C-09`). Until then, the report's numbers are **provisional**. To review:
+1. generate the review sheet, which brings the set without the model's answers. Knowing what the model said would pull the review toward it, so do not open the results file before finishing:
 
    ```bash
    python3 tools/eval-ptbr/evaluate.py --review > revisao.md
    ```
 
-2. em `decisions/*.json`, corrija o `gold` quando o gabarito estiver errado;
-3. marque `"ambiguo": true` num item ambíguo. **Não apague o item**: os números dos itens (`saude-013`) são a posição deles no arquivo;
-4. marque `"revisado": true` em cada item conferido;
-5. meça de novo os dois Laya sobre as respostas já gravadas, sem rodar o modelo:
+2. in `decisions/*.json`, fix `gold` when the ground truth is wrong;
+3. mark `"ambiguo": true` on an ambiguous item. **Do not delete the item**: the item numbers (`saude-013`) are their position in the file;
+4. mark `"revisado": true` on each item checked;
+5. measure the two Layas again over the already recorded answers, without running the model:
 
    ```bash
    python3 tools/eval-ptbr/evaluate.py --reuse
@@ -34,18 +34,18 @@ O gabarito só vale depois da revisão do dono (`ROADMAP.md`, `C-09`). Até lá,
    python3 tools/eval-ptbr/evaluate.py --compare
    ```
 
-Cada resposta gravada vale pelo par (pergunta, texto). Mudar um gabarito não pede o modelo; mudar um texto ou acrescentar um item pede rodar sem `--reuse`. O teste [`tests/tools/test_eval_ptbr.py`](../../tests/tools/test_eval_ptbr.py) roda na CI e confere:
-- o conjunto: gabaritos entre as opções, textos sem repetição, perguntas válidas;
-- os números gravados, contra o conjunto e as respostas.
+Each recorded answer is valid for the pair (question, text). Changing a ground truth does not require the model; changing a text or adding an item requires running without `--reuse`. The test [`tests/tools/test_eval_ptbr.py`](../../tests/tools/test_eval_ptbr.py) runs in CI and checks:
+- the set: ground truths among the options, texts without repetition, valid questions;
+- the recorded numbers, against the set and the answers.
 
-## A avaliação
+## The evaluation
 
 ```bash
-.venv/Scripts/python.exe -I tools/eval-ptbr/evaluate.py                    # o Laya multilíngue (CPU, ~30 s)
-python3 tools/eval-ptbr/evaluate.py --model laya-en --reuse                # o Laya em inglês, das respostas gravadas
-python3 tools/eval-ptbr/evaluate.py --compare                              # a diferença de acurácia, nos mesmos itens
+.venv/Scripts/python.exe -I tools/eval-ptbr/evaluate.py                    # the multilingual Laya (CPU, ~30 s)
+python3 tools/eval-ptbr/evaluate.py --model laya-en --reuse                # the English Laya, from the recorded answers
+python3 tools/eval-ptbr/evaluate.py --compare                              # the accuracy difference, on the same items
 ```
 
-O Laya em inglês saiu do catálogo depois desta comparação ([ADR 0014](../../docs/adr/0014-so-o-laya-multilingue.md)): as respostas dele ficam gravadas, como evidência, e não se roda mais o modelo.
+The English Laya left the catalog after this comparison ([ADR 0014](../../docs/adr/0014-so-o-laya-multilingue.md)): its answers stay recorded, as evidence, and the model is no longer run.
 
-Cada item é enquadrado como o backend `laya` do Chrome enquadra uma pergunta, pela implementação de referência ([`tools/reference/laya.py`](../reference/laya.py)). Os pesos vêm da revisão fixada, conferidos por SHA-256. As respostas e as medidas ficam em [`results/`](results/), um arquivo por modelo.
+Each item is framed the way Chrome's `laya` backend frames a question, by the reference implementation ([`tools/reference/laya.py`](../reference/laya.py)). The weights come from the pinned revision, verified by SHA-256. The answers and the measures are in [`results/`](results/), one file per model.

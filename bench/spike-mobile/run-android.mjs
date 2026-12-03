@@ -44,9 +44,9 @@ const timeout = Number(opt("timeout", "900")) * 1000;
 const sampleEvery = Number(opt("sample", "5")) * 1000;
 const CHROME = opt("package", "com.android.chrome");
 
-function fail(what, how) { console.error(`Erro: ${what} — Solução: ${how}`); process.exit(1); }
-if (!path || !resultName) fail("faltam --path ou --result", "passe o caminho da página e o nome do arquivo de resultado");
-if (!existsSync(ADB)) fail(`adb não encontrado em ${ADB}`, "instale o platform-tools ou defina ANDROID_HOME");
+function fail(what, how) { console.error(`Error: ${what} — Solution: ${how}`); process.exit(1); }
+if (!path || !resultName) fail("missing --path or --result", "pass the page path and the result file name");
+if (!existsSync(ADB)) fail(`adb not found at ${ADB}`, "install the platform-tools or set ANDROID_HOME");
 
 const adb = (...args) => execFileSync(ADB, ["-s", serial, ...args], { encoding: "utf8", timeout: 60000 }).trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -170,7 +170,7 @@ const clickSelector = opt("click", "");
 if (ok && clickSelector) {
   const targets = await devtoolsTargets();
   const target = ownPage(targets);
-  if (!target) fail("a página não apareceu no protocolo de depuração", "confira o adb forward e o pacote do navegador");
+  if (!target) fail("the page did not show up in the debugging protocol", "check the adb forward and the browser package");
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener("open", r, { once: true }));
   const clicked = new Promise((r) => ws.addEventListener("message", r, { once: true }));
@@ -193,7 +193,7 @@ if (ok && clickSelector) {
 }
 if (!ok) {
   await writeTimeoutResult({ resultFile, resultName, pageUrl: url, seconds: timeout / 1000, port, runner: "run-android.mjs" });
-  console.error(`Erro: a página não postou o resultado em ${timeout / 1000} s — Solução: veja a tela do emulador (android ui dump -Text); a falha foi gravada em ${resultFile}`);
+  console.error(`Error: the page did not post its result in ${timeout / 1000} s — Solution: see the emulator screen (android ui dump -Text); the failure was written to ${resultFile}`);
 }
 
 // With --keep-data, no page is left for the next start to restore (and run again).

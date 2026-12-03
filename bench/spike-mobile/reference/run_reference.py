@@ -123,21 +123,21 @@ def main(argv: list[str]) -> int:
         onnx_file = argv[i + 1] if i + 1 < len(argv) else None
         argv = argv[:i] + argv[i + 2:]
         if not onnx_file:
-            print("Erro: --onnx sem arquivo — Solução: --onnx onnx/model_int8.onnx", file=sys.stderr)
+            print("Error: --onnx without a file — Solution: --onnx onnx/model_int8.onnx", file=sys.stderr)
             return 2
     if len(argv) != 1:
-        print("Erro: uso inválido — Solução: run_reference.py <model id de models.json> [--onnx <arquivo>]", file=sys.stderr)
+        print("Error: invalid usage — Solution: run_reference.py <model id from models.json> [--onnx <file>]", file=sys.stderr)
         return 2
     manifest = json.loads((SPIKE / "models.json").read_text(encoding="utf-8"))
     entry = next((m for m in manifest["models"] if m["id"] == argv[0]), None)
     if entry is None:
-        print(f"Erro: modelo desconhecido {argv[0]} — Solução: use um id de models.json", file=sys.stderr)
+        print(f"Error: unknown model {argv[0]} — Solution: use an id from models.json", file=sys.stderr)
         return 2
     directory = cache_dir() / entry["repo"] / entry["revision"]
     for name in ("config.json", "model.safetensors", "tokenizer.json", "dinah.py"):
         pin = entry["files"][name]
         if not (directory / name).exists() or sha256(directory / name) != pin["sha256"]:
-            print(f"Erro: {name} ausente ou com hash diferente em {directory} — Solução: python bench/spike-mobile/fetch-models.py {entry['id']}", file=sys.stderr)
+            print(f"Error: {name} missing or with a different hash in {directory} — Solution: python bench/spike-mobile/fetch-models.py {entry['id']}", file=sys.stderr)
             return 1
 
     import numpy as np
@@ -190,13 +190,13 @@ def run_native_onnx(dinah, directory: Path, entry: dict, onnx_file: str) -> int:
         # its SHA-256 goes into the output instead.
         path = cache_dir() / "derived" / entry["repo"] / entry["revision"] / onnx_file[len("derived/"):]
         if not path.exists():
-            print(f"Erro: {path} ausente — Solução: gere-o com export_onnx.py ou requantize_onnx.py", file=sys.stderr)
+            print(f"Error: {path} missing — Solution: generate it with export_onnx.py or requantize_onnx.py", file=sys.stderr)
             return 1
     else:
         path = directory / onnx_file
         pin = entry["files"].get(onnx_file)
         if pin is None or sha256(path) != pin["sha256"]:
-            print(f"Erro: {onnx_file} ausente ou com hash diferente — Solução: fetch-models.py {entry['id']}", file=sys.stderr)
+            print(f"Error: {onnx_file} missing or with a different hash — Solution: fetch-models.py {entry['id']}", file=sys.stderr)
             return 1
     codec = dinah._Base(directory)  # tokenizer, calibration and batching only
     options = ort.SessionOptions()

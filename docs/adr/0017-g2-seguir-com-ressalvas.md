@@ -1,51 +1,51 @@
-# ADR 0017 — G2: seguir com ressalvas
+# ADR 0017 — G2: proceed with caveats
 
-- **Data:** 2026-12-02
-- **Estado:** aceita — 2026-12-02
-- **Bifurcação:** portão `G2` do [roadmap](../../ROADMAP.md#g2) — seguir, iterar ou pivotar
-- **Decidido por delegação do dono** ([roadmap, bifurcações](../../ROADMAP.md#bifurcacoes)); a decisão do dono está registada no `reports/plano-fechamento-2026-12-02.md` (fora do repositório, por ser um relatório local).
+- **Date:** 2026-12-02
+- **Status:** accepted — 2026-12-02
+- **Fork:** gate `G2` of the [roadmap](../../ROADMAP.md#g2) — proceed, iterate or pivot
+- **Decided by delegation from the owner** ([roadmap, forks](../../ROADMAP.md#bifurcacoes)); the owner's decision is recorded in `reports/plano-fechamento-2026-12-02.md` (outside the repository, as it is a local report).
 
-## Contexto
+## Context
 
-O `G2` fecha o M2 (alpha): há evidência suficiente para crescer? Os critérios foram escritos no [roadmap](../../ROADMAP.md#g2) e incluem paridade nas três engines, segunda visita sem rede, `device.lost`, memória, npm publicado e ≥ 6 combinações com ≥ 2 celulares reais. Em 2026-12-02 o dono decidiu: o Safari do macOS é medido no Mac mini; o Android fica **só no emulador**; o npm fica **adiado**; a evidência funcional do iPhone real é aceite. Este ADR aplica os critérios com essas decisões — sem os reinterpretar em silêncio.
+`G2` closes M2 (alpha): is there enough evidence to grow? The criteria were written in the [roadmap](../../ROADMAP.md#g2) and include parity in the three engines, second visit without network, `device.lost`, memory, published npm and ≥ 6 combinations with ≥ 2 real phones. On 2026-12-02 the owner decided: macOS Safari is measured on the Mac mini; Android stays **only in the emulator**; npm stays **postponed**; the functional evidence from the real iPhone is accepted. This ADR applies the criteria with those decisions — without silently reinterpreting them.
 
-## Evidência
+## Evidence
 
-O [relatório alpha](../reports/alpha.md) traz a matriz de seis combinações e os dados brutos; a [matriz de compatibilidade](../reports/compat-matrix.md) tem a paridade e os tempos. Em resumo **[MEDIDO]**:
+The [alpha report](../reports/alpha.md) brings the six-combination matrix and the raw data; the [compatibility matrix](../reports/compat-matrix.md) has the parity and the times. In summary **[MEASURED]**:
 
-- **Seis combinações:** Chrome estável, Edge, Chrome Canary e Firefox no Acer; Chromium 160 no emulador Android; Safari 27.2 no Mac mini. Paridade de 7,22e-6 a 1,73e-5 e top-1 156/156 em todas.
-- **Safari do macOS:** paridade de 7,22e-6, p50/p95 de 198/757 ms e 269,5 MB de GPU viva; a sonda confirma WebGPU sobre Metal ([resultado bruto](../../bench/results/2026-12-02-a05-sonda-safari-macmini.json)).
-- **iPhone real:** a demo local correu de ponta a ponta (678,21 MB, decisão no aparelho), sem paridade/tempos no iOS.
-- **Segunda visita, `device.lost` e OPFS:** cobertos pela `A-02` e pela `A-04` no Canary, no emulador e no Firefox; não repetidos no Safari/iOS nesta rodada.
-- **npm:** adiado por decisão do dono; a biblioteca não está instalável por `npm install`.
-- **Modelo de ameaças:** publicado ([`docs/guides/security.md`](../guides/security.md)); nenhuma issue aberta em 2026-12-02.
+- **Six combinations:** stable Chrome, Edge, Chrome Canary and Firefox on the Acer; Chromium 160 in the Android emulator; Safari 27.2 on the Mac mini. Parity from 7.22e-6 to 1.73e-5 and top-1 156/156 in all.
+- **macOS Safari:** parity of 7.22e-6, p50/p95 of 198/757 ms and 269.5 MB of live GPU; the probe confirms WebGPU over Metal ([raw result](../../bench/results/2026-12-02-a05-sonda-safari-macmini.json)).
+- **Real iPhone:** the local demo ran end to end (678.21 MB, decision on the device), without parity/times on iOS.
+- **Second visit, `device.lost` and OPFS:** covered by `A-02` and `A-04` in Canary, in the emulator and in Firefox; not repeated in Safari/iOS in this round.
+- **npm:** postponed by the owner's decision; the library is not installable through `npm install`.
+- **Threat model:** published ([`docs/guides/security.md`](../guides/security.md)); no open issue on 2026-12-02.
 
-## Decisão
+## Decision
 
-**Seguir, com ressalvas.** O `G2` passa a `feito`; o M3 abre. As ressalvas, aceites pelo dono:
+**Proceed, with caveats.** `G2` becomes `done`; M3 opens. The caveats, accepted by the owner:
 
-1. **Sem Android físico** neste ciclo (`C-10` continua em curso e a lacuna fica escrita).
-2. **Sem npm publicado** (`R-13` fica adiada; não bloqueia o M3).
-3. **iOS sem paridade/tempos** — só a evidência funcional do iPhone do dono.
-4. **20 sessões no iPhone real** não medidas; o perfil emulado cobre o teste.
+1. **No physical Android** in this cycle (`C-10` is still in progress and the gap is written down).
+2. **No published npm** (`R-13` is postponed; it does not block M3).
+3. **iOS without parity/times** — only the functional evidence from the owner's iPhone.
+4. **20 sessions on the real iPhone** not measured; the emulated profile covers the test.
 
-## Critério aplicado
+## Criterion applied
 
-| Critério do G2 | Estado |
+| G2 criterion | Status |
 |---|---|
-| Paridade no Chromium (Windows, Android emulado e físico), WebKit (macOS e iOS) e Gecko | **parcial** — Android físico e iOS medido só funcionalmente |
-| Segunda visita sem rede | **cumprido** no Canary/emulador/Firefox; não repetido no Safari/iOS |
-| `device.lost` forçado | **cumprido** no Canary e no emulador (A-04) |
-| Pesos nunca materializados inteiros | **cumprido** (OPFS, blocos de 4 MiB; testes da A-02) |
-| Sem travas de memória no iPhone (20 sessões) | **parcial** — 2 sessões por execução; 20 no perfil emulado |
-| Pacote npm publicado | **não cumprido** — adiado por decisão do dono |
-| Progresso do download e demo local num celular real | **cumprido** no iPhone do dono |
-| ≥ 6 combinações, ≥ 2 celulares reais, modelo de ameaças, sem P0 | **6 combinações e modelo de ameaças cumpridos; 1 celular real (iPhone); sem P0** |
+| Parity in Chromium (Windows, emulated and physical Android), WebKit (macOS and iOS) and Gecko | **partial** — physical Android and iOS measured only functionally |
+| Second visit without network | **met** in Canary/emulator/Firefox; not repeated in Safari/iOS |
+| `device.lost` forced | **met** in Canary and in the emulator (A-04) |
+| Weights never materialized whole | **met** (OPFS, 4 MiB blocks; A-02 tests) |
+| No memory lock-ups on the iPhone (20 sessions) | **partial** — 2 sessions per run; 20 in the emulated profile |
+| Published npm package | **not met** — postponed by the owner's decision |
+| Download progress and local demo on a real phone | **met** on the owner's iPhone |
+| ≥ 6 combinations, ≥ 2 real phones, threat model, no P0 | **6 combinations and threat model met; 1 real phone (iPhone); no P0** |
 
-## Consequências
+## Consequences
 
-- O M3 abre; as atividades do M3 ficam disponíveis no roadmap.
-- `R-13` continua aberta como dependência adiada; o `publish.yml` e os `package.json` ficam prontos para quando o dono retomar.
-- `C-10` continua em curso; a `G3` vai precisar de uma decisão sobre manter ou não a exigência de Android físico.
-- A paridade/tempos no Safari do iOS podem ser medidas quando houver automação no iPhone ou um segundo aparelho; não reabrem este portão por si só.
-- Nenhuma atividade é descartada por este ADR.
+- M3 opens; M3's activities become available in the roadmap.
+- `R-13` stays open as a postponed dependency; `publish.yml` and the `package.json` files stay ready for when the owner resumes.
+- `C-10` is still in progress; `G3` will need a decision on whether to keep the physical Android requirement.
+- The parity/times on iOS Safari can be measured when there is automation on the iPhone or a second device; they do not reopen this gate on their own.
+- No activity is discarded by this ADR.

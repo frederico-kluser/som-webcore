@@ -91,8 +91,8 @@ class DatasetTest(unittest.TestCase):
                          next(f["sha256"] for n, f in entry["files"].items() if n.endswith("model.safetensors")))
         result = ev.evaluate(self.dataset, committed["run"])  # raises when an item has no recorded answer
         stored = committed["metrics"]
-        # As mesmas tolerâncias do teste do pt-BR: as contas são as mesmas, mas a libm (exp/log) muda
-        # nos últimos bits entre plataformas, e a CI roda em Linux.
+        # The same tolerances as the pt-BR test: the math is the same, but libm (exp/log) changes
+        # in the last bits between platforms, and CI runs on Linux.
         for block in ("published", "crossValidated", "byType", "byTema", "score", "temperatures"):
             self.assert_metrics(result[block], stored[block], block)
         self.assertEqual(result["truncated"], 0)
@@ -100,7 +100,7 @@ class DatasetTest(unittest.TestCase):
         self.assertEqual(result["ambiguous"], 1)  # one item is out of the measure, by design
 
     def assert_metrics(self, got, want, where: str) -> None:
-        """Compara números com 9 casas e o resto exatamente, descendo em dicionários e listas."""
+        """Compares numbers with 9 decimals and everything else exactly, descending into dictionaries and lists."""
         if isinstance(got, dict):
             self.assertEqual(set(got), set(want), where)
             for key in got:
@@ -126,7 +126,7 @@ class DatasetTest(unittest.TestCase):
 
     def test_review_sheet_carries_every_item_and_no_answer(self):
         sheet = ev.review(self.dataset)
-        self.assertIn("Revisão do gabarito em inglês (R-08)", sheet)
+        self.assertIn("Ground-truth review in English (R-08)", sheet)
         self.assertNotIn("logits", sheet)
         for it in self.dataset:
             self.assertIn(f"| {it['id']} |", sheet)
@@ -134,7 +134,7 @@ class DatasetTest(unittest.TestCase):
 
 class OneImplementationTest(unittest.TestCase):
     def test_both_languages_use_the_same_core(self):
-        # Os dois `evaluate.py` importam o mesmo módulo: as funções são os mesmos objetos, não cópias.
+        # Both `evaluate.py` import the same module: the functions are the same objects, not copies.
         self.assertIs(ev.core, ptbr.core)
         self.assertEqual(ev.core.__file__, ptbr.core.__file__)
         for name in ("key_of", "labels_of", "softmax", "nll", "fit_temperature", "argmax", "metrics", "bootstrap", "EvalError"):

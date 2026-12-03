@@ -1,5 +1,5 @@
 {
-  "name": "Convenção de Nomes de Ramificação",
+  "name": "Branch Name Convention",
   "target": "branch",
   "enforcement": "active",
   "conditions": {

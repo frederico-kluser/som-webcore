@@ -1,80 +1,80 @@
-# As decisões do Laya multilíngue em inglês (`R-08`)
+# The multilingual Laya's decisions in English (`R-08`)
 
-Atividade `R-08` do [roadmap](../../ROADMAP.md): a qualidade das decisões em inglês do Laya multilíngue, num conjunto com gabarito, e as temperaturas que calibram o modelo nesse idioma. **Em curso:** o conjunto e a avaliação estão prontos, e o gabarito espera a revisão do dono. Até lá, todo número aqui é **[MEDIDO, provisório: gabarito não revisado]**. Medido em 2026-12-01 nesta máquina. Rótulos como na [metodologia](../METHODOLOGY.md#rotulos).
+Activity `R-08` of the [roadmap](../../ROADMAP.md): the quality of the multilingual Laya's decisions in English, on a set with ground truth, and the temperatures that calibrate the model in that language. **In progress:** the set and the evaluation are ready, and the ground truth awaits the owner's review. Until then, every number here is **[MEASURED, provisional: ground truth not reviewed]**. Measured on 2026-12-01 on this machine. Labels as in the [methodology](../METHODOLOGY.md#rotulos).
 
-**O candidato.** Pela [regra máxima](../adr/0011-regra-maxima-laya-e-lfm3.md), só o Laya, e em todos os idiomas só o multilíngue ([ADR 0014](../adr/0014-so-o-laya-multilingue.md)). O Laya em inglês saiu do catálogo e não é medido aqui: as respostas dele no conjunto em português ficam gravadas como evidência da [avaliação da `C-09`](avaliacao-ptbr.md).
+**The candidate.** By the [top rule](../adr/0011-regra-maxima-laya-e-lfm3.md), only Laya, and in every language only the multilingual one ([ADR 0014](../adr/0014-so-o-laya-multilingue.md)). The English Laya left the catalog and is not measured here: its answers on the Portuguese set are recorded as evidence of the [`C-09` evaluation](avaliacao-ptbr.md).
 
-## 1. O conjunto
+## 1. The set
 
 [`tools/eval-en/`](../../tools/eval-en/):
-- **311 decisões tipadas**, escritas para este projeto (licença Apache-2.0, declarada no cabeçalho de [`questions.json`](../../tools/eval-en/questions.json) e de cada arquivo de tema):
+- **311 typed decisions**, written for this project (Apache-2.0 license, declared in the header of [`questions.json`](../../tools/eval-en/questions.json) and of each topic file):
   - 105 `boolean`;
-  - 131 `choice`, de 4 a 8 opções;
-  - 75 `score`, de 5 níveis.
-- **Quatro temas:** atendimento ao cliente (75), saúde (78), comércio (65) e mensagens informais, com gíria e abreviações (93).
-- **Os mesmos temas e os mesmos números de itens por pergunta da `C-09`**, para as duas línguas serem comparáveis em desenho. Os textos são escritos diretamente em inglês, não são tradução do conjunto em português: nenhum texto de terceiros entrou, e não há corpus de domínio público.
-- **Os gabaritos** foram escritos junto com os textos, antes de o modelo rodar, e não foram mudados depois de ver as respostas dele.
-- **A revisão** é do dono, sem olhar as respostas do modelo (o [README](../../tools/eval-en/README.md) diz como). Um item ambíguo sai da medida sem sair do arquivo.
-- **Na CI**, [`tests/tools/test_eval_en.py`](../../tests/tools/test_eval_en.py) confere o conjunto, a licença declarada e os números gravados contra ele.
+  - 131 `choice`, from 4 to 8 options;
+  - 75 `score`, of 5 levels.
+- **Four topics:** customer service (75), health (78), commerce (65) and informal messages, with slang and abbreviations (93).
+- **The same topics and the same item counts per question as `C-09`**, so that the two languages are comparable in design. The texts are written directly in English, they are not a translation of the Portuguese set: no third-party text entered, and there is no public-domain corpus.
+- **The ground truths** were written together with the texts, before the model ran, and were not changed after seeing its answers.
+- **The review** is the owner's, without looking at the model's answers (the [README](../../tools/eval-en/README.md) says how). An ambiguous item leaves the measurement without leaving the file.
+- **In CI**, [`tests/tools/test_eval_en.py`](../../tests/tools/test_eval_en.py) checks the set, the declared license and the recorded numbers against it.
 
-## 2. O modelo e a medição
+## 2. The model and the measurement
 
-O modelo da revisão fixada (`laya-multilingual`, revisão `44240c3`), enquadrado como o backend `laya` do Chrome, pela implementação de referência (PyTorch, CPU, FP32). Os pesos são conferidos por SHA-256 contra o catálogo (`9d628fd9…`). As 311 decisões levaram 31,1 s. Nenhuma entrada passou do limite de tokens (a maior tem 99 tokens, contra 8.192 do modelo). Resultado: [`results/laya-multilingual.json`](../../tools/eval-en/results/laya-multilingual.json), com as respostas de cada item; os resultados brutos datados, com o ambiente declarado, em [`bench/results/2026-12-01-avaliacao-en.json`](../../bench/results/2026-12-01-avaliacao-en.json).
+The model of the pinned revision (`laya-multilingual`, revision `44240c3`), framed as Chrome's `laya` backend, by the reference implementation (PyTorch, CPU, FP32). The weights are verified by SHA-256 against the catalog (`9d628fd9…`). The 311 decisions took 31.1 s. No input went over the token limit (the largest has 99 tokens, against the model's 8,192). Result: [`results/laya-multilingual.json`](../../tools/eval-en/results/laya-multilingual.json), with the answers for each item; the dated raw results, with the environment declared, in [`bench/results/2026-12-01-avaliacao-en.json`](../../bench/results/2026-12-01-avaliacao-en.json).
 
-A medição é a da `C-09`, agora numa implementação só para os dois idiomas ([`tools/eval/core.py`](../../tools/eval/core.py), extraído nesta atividade): acurácia, ECE em 10 faixas de confiança, NLL e Brier com as temperaturas publicadas; temperaturas ajustadas por (tipo, número de opções) em validação cruzada de 5 partes, para não medir no que se ajustou; IC 95% por *bootstrap* (1.000 reamostragens). O `evaluate.py` do pt-BR continua igual e devolve os mesmos números gravados da `C-09`.
+The measurement is `C-09`'s, now in a single implementation for the two languages ([`tools/eval/core.py`](../../tools/eval/core.py), extracted in this activity): accuracy, ECE over 10 confidence bins, NLL and Brier with the published temperatures; temperatures fitted by (type, number of options) in 5-fold cross-validation, so as not to measure on what was fitted; 95% CI by *bootstrap* (1,000 resamples). The pt-BR `evaluate.py` stays the same and returns the same recorded numbers from `C-09`.
 
-## 3. Os números do inglês
+## 3. The English numbers
 
-O modelo é superconfiante com as temperaturas publicadas, que valem 1 nos três tipos: a confiança média é 0,790 para 64,0% de acerto. Uma temperatura por (tipo, número de opções) baixa o ECE para 0,053, medido em validação cruzada; a acurácia não muda, porque a temperatura não troca a opção mais provável.
+The model is overconfident with the published temperatures, which are 1 in all three types: the mean confidence is 0.790 for 64.0% accuracy. One temperature per (type, number of options) lowers the ECE to 0.053, measured in cross-validation; the accuracy does not change, because the temperature does not swap the most likely option.
 
-| | Acurácia | ECE | NLL | Confiança média |
+| | Accuracy | ECE | NLL | Mean confidence |
 |---|---|---|---|---|
-| **Tudo** (311), temperaturas publicadas | **64,0%** (IC 95%: 58,8–69,5%) | 0,156 (IC 95%: 0,129–0,219) | 1,097 | 0,790 |
-| Tudo, temperaturas ajustadas (validação cruzada de 5 partes) | 64,0% | **0,053** (IC 95%: 0,044–0,114) | 0,890 | 0,639 |
+| **Everything** (311), published temperatures | **64.0%** (95% CI: 58.8–69.5%) | 0.156 (95% CI: 0.129–0.219) | 1.097 | 0.790 |
+| Everything, fitted temperatures (5-fold cross-validation) | 64.0% | **0.053** (95% CI: 0.044–0.114) | 0.890 | 0.639 |
 
-| | n | Acurácia | ECE | NLL | Confiança média |
+| | n | Accuracy | ECE | NLL | Mean confidence |
 |---|---|---|---|---|---|
-| `boolean` | 105 | 73,3% | 0,168 | 0,685 | 0,894 |
-| `choice` (4 a 8 opções) | 131 | 70,2% | 0,155 | 0,901 | 0,812 |
-| `score` (5 níveis) | 75 | 40,0% exato; **76,0% a um nível** | 0,237 | 2,018 | 0,608 |
+| `boolean` | 105 | 73.3% | 0.168 | 0.685 | 0.894 |
+| `choice` (4 to 8 options) | 131 | 70.2% | 0.155 | 0.901 | 0.812 |
+| `score` (5 levels) | 75 | 40.0% exact; **76.0% one level away** | 0.237 | 2.018 | 0.608 |
 
-| Tema | n | Acurácia | ECE |
+| Topic | n | Accuracy | ECE |
 |---|---|---|---|
-| informais | 93 | **73,1%** | 0,228 |
-| atendimento | 75 | 69,3% | 0,081 |
-| saúde | 78 | 60,3% | 0,178 |
-| comércio | 65 | 49,2% | 0,315 |
+| informal | 93 | **73.1%** | 0.228 |
+| service | 75 | 69.3% | 0.081 |
+| health | 78 | 60.3% | 0.178 |
+| commerce | 65 | 49.2% | 0.315 |
 
-- **Nas `score`**, o nível exato acerta 40,0%, mas 76,0% das respostas ficam a um nível do gabarito. O erro médio do nível esperado (Σ i·p) é 1,00.
-- **O tema mais fraco no inglês é o comércio** (49,2%), 12,3 pontos abaixo do mesmo tema em pt-BR. Os conjuntos são diferentes, o gabarito é provisório, e a diferença tanto pode ser do conjunto quanto do modelo: a revisão do dono é que decide. É também o tema com o maior ECE (0,315).
+- **On `score`**, the exact level is right 40.0%, but 76.0% of the answers stay one level away from the ground truth. The mean error of the expected level (Σ i·p) is 1.00.
+- **The weakest topic in English is commerce** (49.2%), 12.3 points below the same topic in pt-BR. The sets are different, the ground truth is provisional, and the difference may be the set's or the model's: the owner's review is what decides. It is also the topic with the highest ECE (0.315).
 
-**As temperaturas do Laya multilíngue em inglês**, ajustadas no conjunto inteiro, para usar depois da revisão do dono:
+**The temperatures of the multilingual Laya in English**, fitted on the whole set, to be used after the owner's review:
 
-| Tipo / opções | `boolean`/2 | `choice`/4 | `choice`/5 | `choice`/6 | `choice`/7 | `choice`/8 | `score`/5 |
+| Type / options | `boolean`/2 | `choice`/4 | `choice`/5 | `choice`/6 | `choice`/7 | `choice`/8 | `score`/5 |
 |---|---|---|---|---|---|---|---|
-| T | 2,78 | 1,45 | 2,18 | 1,93 | 1,19 | 0,90 | 4,11 |
+| T | 2.78 | 1.45 | 2.18 | 1.93 | 1.19 | 0.90 | 4.11 |
 
-## 4. A comparação com a `C-09`
+## 4. The comparison with `C-09`
 
-A `C-09` mediu o mesmo modelo no conjunto em português, com o mesmo desenho (os mesmos temas e o mesmo número de itens por pergunta) e o mesmo caminho. Como os itens são diferentes, a comparação é descritiva: os intervalos de confiança se sobrepõem, e não há teste pareado possível entre dois conjuntos distintos.
+`C-09` measured the same model on the Portuguese set, with the same design (the same topics and the same item counts per question) and the same path. Since the items are different, the comparison is descriptive: the confidence intervals overlap, and there is no possible paired test between two distinct sets.
 
-| Conjunto | Acurácia | ECE, temperaturas publicadas | ECE, ajustadas (validação cruzada) | NLL, ajustadas | `boolean` / `choice` / `score` |
+| Set | Accuracy | ECE, published temperatures | ECE, fitted (cross-validation) | NLL, fitted | `boolean` / `choice` / `score` |
 |---|---|---|---|---|---|
-| pt-BR (`C-09`) | **65,3%** (59,8–70,4%) | 0,152 (0,112–0,202) | 0,064 (0,045–0,121) | **0,847** | 74,3% / 72,5% / 40,0% |
-| inglês (`R-08`) | 64,0% (58,8–69,5%) | **0,156** (0,129–0,219) | **0,053** (0,044–0,114) | 0,890 | 73,3% / 70,2% / 40,0% |
+| pt-BR (`C-09`) | **65.3%** (59.8–70.4%) | 0.152 (0.112–0.202) | 0.064 (0.045–0.121) | **0.847** | 74.3% / 72.5% / 40.0% |
+| English (`R-08`) | 64.0% (58.8–69.5%) | **0.156** (0.129–0.219) | **0.053** (0.044–0.114) | 0.890 | 73.3% / 70.2% / 40.0% |
 
-| Tipo / opções | `boolean`/2 | `choice`/4 | `choice`/5 | `choice`/6 | `choice`/7 | `choice`/8 | `score`/5 |
+| Type / options | `boolean`/2 | `choice`/4 | `choice`/5 | `choice`/6 | `choice`/7 | `choice`/8 | `score`/5 |
 |---|---|---|---|---|---|---|---|
-| pt-BR (`C-09`) | 2,27 | 0,49 | 2,49 | 2,33 | 1,10 | 1,33 | 3,02 |
-| inglês (`R-08`) | 2,78 | 1,45 | 2,18 | 1,93 | 1,19 | 0,90 | 4,11 |
+| pt-BR (`C-09`) | 2.27 | 0.49 | 2.49 | 2.33 | 1.10 | 1.33 | 3.02 |
+| English (`R-08`) | 2.78 | 1.45 | 2.18 | 1.93 | 1.19 | 0.90 | 4.11 |
 
-- **A acurácia é a mesma dentro do intervalo:** 65,3% em pt-BR contra 64,0% em inglês, com IC que se sobrepõem em quase toda a faixa. O que muda é o tema mais fraco de cada conjunto (comércio em inglês, 49,2%; saúde em pt-BR, 62,8%).
-- **O ajuste de temperatura é parecido nos dois idiomas**, na mesma ordem de grandeza, e o `score` pede a maior temperatura nos dois — o tipo mais superconfiante como publicado. O inglês pede temperatura maior nas `boolean` e nas `choice`/4; o pt-BR, nas `choice`/6, `choice`/8 e `score`.
-- O próprio cartão do modelo avisa, nos conjuntos dele, ECE média de 0,314 como publicado e 0,106 com uma temperatura por (tipo, número de opções) **[REPORTADO: cartão do modelo na revisão fixada, consultado em 2026-12-01](https://huggingface.co/convaiinnovations/laya/blob/44240c3b14f06c5559c20adeb61eb6aa89fa2007/README.md)**. Aqui, no conjunto do projeto, foram 0,156 e 0,053. Números de conjuntos diferentes não se comparam (metodologia, seção 2): o cartão é contexto, não meta.
+- **The accuracy is the same within the interval:** 65.3% in pt-BR against 64.0% in English, with CIs that overlap over almost the whole range. What changes is the weakest topic of each set (commerce in English, 49.2%; health in pt-BR, 62.8%).
+- **The temperature fit is similar in both languages**, in the same order of magnitude, and `score` asks for the highest temperature in both — the most overconfident type as published. English asks for a higher temperature on the `boolean` and on `choice`/4; pt-BR, on `choice`/6, `choice`/8 and `score`.
+- The model card itself warns, on its own sets, of a mean ECE of 0.314 as published and 0.106 with one temperature per (type, number of options) **[REPORTED: model card at the pinned revision, consulted on 2026-12-01](https://huggingface.co/convaiinnovations/laya/blob/44240c3b14f06c5559c20adeb61eb6aa89fa2007/README.md)**. Here, on the project's set, they were 0.156 and 0.053. Numbers from different sets do not compare (methodology, section 2): the card is context, not a target.
 
-## 5. O que fica
+## 5. What remains
 
-- **A revisão do gabarito pelo dono.** Os números mudam com ela: `evaluate.py --reuse` mede de novo sem rodar o modelo. Até a revisão, todo número deste relatório é provisório.
-- **Usar as temperaturas na biblioteca.** Hoje a biblioteca, como o Chrome, usa as publicadas. Trocá-las pelas medidas na `C-09` e aqui é decisão da [`R-11`](../../ROADMAP.md#o-que-falta), com ADR: a comparação com o Chrome, que usa as publicadas, fica registrada.
-- **Outros idiomas.** A `X-02` reaproveita a ferramenta generalizada nesta atividade: um diretório de dados por idioma e o mesmo `tools/eval/core.py`, sem duplicar código.
-- **A `C-10`**, o relatório de capacidade, junta esta avaliação com a `C-07` e a `C-08`.
+- **The owner's review of the ground truth.** The numbers change with it: `evaluate.py --reuse` measures again without running the model. Until the review, every number in this report is provisional.
+- **Using the temperatures in the library.** Today the library, like Chrome, uses the published ones. Replacing them with the ones measured in `C-09` and here is a decision of [`R-11`](../../ROADMAP.md#o-que-falta), with an ADR: the comparison with Chrome, which uses the published ones, is recorded.
+- **Other languages.** `X-02` reuses the tool generalized in this activity: one data directory per language and the same `tools/eval/core.py`, without duplicating code.
+- **`C-10`**, the capacity report, joins this evaluation with `C-07` and `C-08`.

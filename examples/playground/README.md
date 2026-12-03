@@ -1,436 +1,436 @@
-# Demo local — o playground da Decisions API (`R-05`, `R-06`, `R-07`)
+# Local demo — the Decisions API playground (`R-05`, `R-06`, `R-07`)
 
-A demo do projeto que sobe com **um comando** e abre no computador e no celular:
-`npm run playground`, na raiz do repositório. Ela mostra o endereço e um **QR code** no
-terminal e na página, serve o **modelo do cache local** (nunca do Hugging Face) e decide
-uma mensagem no aparelho, pela GPU, com o `DecisionModel` da biblioteca — só o Laya
-multilíngue ([ADR 0014](../../docs/adr/0014-so-o-laya-multilingue.md)).
+The project's demo that comes up with **one command** and opens on the computer and on the phone:
+`npm run playground`, at the repository root. It shows the address and a **QR code** in the
+terminal and on the page, serves the **local-cache model** (never from Hugging Face) and decides
+a message on the device, on the GPU, with the library's `DecisionModel` — only the multilingual
+Laya ([ADR 0014](../../docs/adr/0014-so-o-laya-multilingue.md)).
 
-> **A interface da página é em inglês.** O `html lang="en"`, os rótulos, as mensagens de estado, o
-> diagnóstico e a formatação dos números (`Intl.NumberFormat('en')`) estão em inglês. A documentação
-> continua em pt-BR, e os **exemplos de perguntas** (presets pt-BR e inglês) são dados: os enunciados
-> e as opções em pt-BR não foram traduzidos. A auditoria de UX com o framework `uxui-evaluator`
-> (antes/depois, com os *findings* por princípio) está em
+> **The page interface is in English.** The `html lang="en"`, the labels, the state messages, the
+> diagnostics and the number formatting (`Intl.NumberFormat('en')`) are in English, and so is the
+> documentation. The **question examples** (pt-BR and English presets) are data: the pt-BR
+> prompts and options are kept in Portuguese on purpose, as multilingual input. The UX audit with the `uxui-evaluator` framework
+> (before/after, with the *findings* per principle) is in
 > [`docs/reports/ux-playground.md`](../../docs/reports/ux-playground.md).
 
-A `R-06` põe o download do modelo na tela: **um componente para cada estado de
-`availability()`** (`unavailable`, `downloadable`, `downloading` e `available`), cada um com
-a sua animação, com a porcentagem, os bytes, a velocidade e o tempo restante vindos de
-`downloadProgress()`/`watchDownloadProgress()` da `R-04` — nada estimado pela página. O
-leitor de tela é avisado por `aria-live` sem inundação, `prefers-reduced-motion` desliga o
-movimento, e recarregar a página no meio do download retoma do que já está guardado.
+`R-06` puts the model download on the screen: **one component for each state of
+`availability()`** (`unavailable`, `downloadable`, `downloading` and `available`), each with
+its own animation, with the percentage, the bytes, the speed and the time remaining coming from
+`downloadProgress()`/`watchDownloadProgress()` of `R-04` — nothing estimated by the page. The
+screen reader is notified through `aria-live` without flooding, `prefers-reduced-motion` turns the
+motion off, and reloading the page in the middle of the download resumes from what is already stored.
 
-A `R-07` transforma a página no **playground da Decisions API**: um editor de perguntas
-(`boolean`, `choice` e `score`) com as validações da API na tela e exemplos prontos em pt-BR e em
-inglês, a decisão de um texto com as barras de probabilidade, o `label`, a `confidence`, o
-`score`, o tempo e o diagnóstico do motor, o histórico da sessão, e o exportar/importar e o link
-do esquema — tudo no aparelho, sem servidor de decisão (o servidor da demo só serve o modelo, a
-página e as APIs de sessão).
+`R-07` turns the page into the **Decisions API playground**: a question editor
+(`boolean`, `choice` and `score`) with the API validations on screen and ready-made examples in pt-BR and in
+English, the decision of a text with the probability bars, the `label`, the `confidence`, the
+`score`, the time and the engine diagnostics, the session history, and export/import and the schema
+link — all on the device, with no decision server (the demo server only serves the model, the
+page and the session APIs).
 
-A página segue a ordem da tarefa: **1 Decide a message** (o estado do modelo, o botão principal e a
-mensagem no mesmo cartão, logo abaixo do título), **2 Questions** (o editor) e **3 Answers** (as
-probabilidades e o histórico). Os endereços e o QR code, que são secundários, ficam no fim; o JSON
-avançado, os limites da API e o diagnóstico técnico ficam em divulgações (`<details>`).
-
-```text
-npm ci                      # na raiz (instala também o playground, que é um workspace)
-python3 tools/fetch_model.py  # uma vez, se o cache local de modelos ainda estiver vazio
-npm run playground          # a demo em http://localhost:5173/ e no IP da rede, com QR code
-npm run playground -- --model-seconds 30   # o mesmo, com o download espalhado por ~30 s (ver as animações)
-```
-
-O `python3` é `python` no Windows (o projeto usa o venv, quando houver). Com o cache cheio,
-nada é baixado da rede: o servidor monta o catálogo de execução a partir do cache e confere
-cada arquivo por SHA-256; o navegador confere de novo, arquivo a arquivo e bloco a bloco.
-
-## O que aparece
+The page follows the task order: **1 Decide a message** (the model state, the main button and the
+message in the same card, right below the title), **2 Questions** (the editor) and **3 Answers** (the
+probabilities and the history). The addresses and the QR code, which are secondary, are at the end; the
+advanced JSON, the API limits and the technical diagnostics are in disclosures (`<details>`).
 
 ```text
-  computador      http://localhost:5173/          (contexto seguro)
-  celular (rede)  https://192.168.100.75:5173/          ← QR code
-  CA local        http://192.168.100.75:5174/ca.crt
-  modelo          Laya multilingual (laya-multilingual), 678.2 MB — cache local, SHA-256 conferido
-  certificados    ~/.som-webcore/ca (fora do repositório)
-
-  <QR code no terminal>
+npm ci                      # at the root (also installs the playground, which is a workspace)
+python3 tools/fetch_model.py  # once, if the local model cache is still empty
+npm run playground          # the demo at http://localhost:5173/ and on the network IP, with a QR code
+npm run playground -- --model-seconds 30   # the same, with the download spread over ~30 s (to see the animations)
 ```
 
-A página mostra o estado do modelo (`availability()`: `unavailable`, `downloadable`, `downloading`
-ou `available`), o botão que pede o gesto do download, a **mensagem**, o **editor de perguntas** e a
-**decisão** do texto com as probabilidades, a confiança, o `score`, o tempo e o diagnóstico; os dois
-endereços e o mesmo QR code ficam no fim, para abrir a demo em outro aparelho. O código de decisão
-da página usa só a Decisions API: onde o navegador tem o `DecisionModel` nativo, é ele que roda.
+`python3` is `python` on Windows (the project uses the venv, when there is one). With the cache
+full, nothing is downloaded from the network: the server builds the runtime catalog from the cache and
+checks each file by SHA-256; the browser checks again, file by file and block by block.
 
-## Os estados do download (R-06)
+## What appears
 
-Cada estado de `availability()` tem o seu componente em `src/download/`, com um texto e uma
-animação próprios. As animações são **CSS** (`transform` e `opacity`, trabalho do compositor,
-não da thread principal — a página não precisa de biblioteca de animação):
+```text
+  computer        http://localhost:5173/          (secure context)
+  phone (network) https://192.168.100.75:5173/          ← QR code
+  local CA        http://192.168.100.75:5174/ca.crt
+  model           Laya multilingual (laya-multilingual), 678.2 MB — local cache, SHA-256 checked
+  certificates    ~/.som-webcore/ca (outside the repository)
 
-| Componente | O que mostra | Animação |
+  <QR code in the terminal>
+```
+
+The page shows the model state (`availability()`: `unavailable`, `downloadable`, `downloading`
+or `available`), the button that asks for the download gesture, the **message**, the **question editor** and the
+**decision** of the text with the probabilities, the confidence, the `score`, the time and the diagnostics; the two
+addresses and the same QR code are at the end, to open the demo on another device. The page's decision code
+uses only the Decisions API: where the browser has the native `DecisionModel`, that is what runs.
+
+## The download states (R-06)
+
+Each state of `availability()` has its component in `src/download/`, with its own text and
+animation. The animations are **CSS** (`transform` and `opacity`, compositor work,
+not main-thread work — the page needs no animation library):
+
+| Component | What it shows | Animation |
 |---|---|---|
-| `UnavailableState` | o motivo (sem WebGPU, sem adaptador, contexto não seguro) e o que fazer | entrada suave do cartão |
-| `DownloadableState` | o botão que **pede o gesto** do usuário, como o Chrome exige, e o tamanho do modelo do catálogo | seta que pulsa devagar |
-| `DownloadingState` | porcentagem, bytes, velocidade e tempo restante do retrato da RFC-0006, com a barra de progresso | barra que preenche, brilho a passar, ponto pulsante |
-| `AvailableState` | o modelo pronto, conferido por SHA-256, e o botão de decidir de novo | entrada do cartão e "✓" a aparecer |
+| `UnavailableState` | the reason (no WebGPU, no adapter, insecure context) and what to do | smooth card entrance |
+| `DownloadableState` | the button that **asks for the user's gesture**, as Chrome requires, and the size of the catalog model | slowly pulsing arrow |
+| `DownloadingState` | percentage, bytes, speed and time remaining from the RFC-0006 snapshot, with the progress bar | bar that fills, shimmer passing, pulsing dot |
+| `AvailableState` | the model ready, verified by SHA-256, and the button to decide again | card entrance and "✓" appearing |
 
-- **Onde estão os números.** A página consulta `downloadProgress()` ao abrir e chama
-  `watchDownloadProgress()` a cada 150 ms enquanto baixa (`src/decision.js`); a porcentagem, os
-  bytes, a velocidade e o tempo restante são os campos desse retrato (`src/format.js` só os
-  formata em inglês, com `Intl.NumberFormat('en')`). Numa página com o `DecisionModel` nativo, o
-  `monitor` do `create()` é o
-  `observeDownload` da biblioteca, e as frações do navegador alimentam os mesmos métodos.
-- **Acessibilidade.** O progresso é uma `role="progressbar"` com `aria-valuenow` e
-  `aria-valuetext` (porcentagem, bytes, velocidade e tempo restante), e um `aria-live="polite"`
-  dedicado anuncia as mudanças de estado e cada 10% — nunca a cada amostra. O botão é um
-  `<button>` de verdade: chega-se por Tab, aciona-se com Enter/Espaço, e o foco tem contorno de 3 px.
-- **`prefers-reduced-motion: reduce`.** A folha de estilo desliga todas as animações e
-  transições; a barra fica na posição certa e os números continuam legíveis e anunciados.
-- **Retomada.** Recarregar no meio do download devolve a página ao estado `downloadable`, com o
-  aviso de que o que já está guardado continua guardado; no clique seguinte, o progresso começa
-  nos bytes que o armazenamento do navegador já tem (o store da biblioteca retoma; a página só
-  mostra). O teste E2E confere que os arquivos já guardados não são baixados de novo.
-- **Para ver as animações com calma:** `npm run playground -- --model-seconds 30` serve o
-  modelo espalhado por ~30 s (padrão: sem limite, na velocidade do disco/servidor). No modelo de
-  produto (678 MB), 30 s dá ~22 MB/s; no sintético, ~65 kB/s.
+- **Where the numbers are.** The page calls `downloadProgress()` on open and calls
+  `watchDownloadProgress()` every 150 ms while downloading (`src/decision.js`); the percentage, the
+  bytes, the speed and the time remaining are the fields of that snapshot (`src/format.js` only
+  formats them in English, with `Intl.NumberFormat('en')`). On a page with the native `DecisionModel`, the
+  `monitor` of `create()` is the
+  library's `observeDownload`, and the browser's fractions feed the same methods.
+- **Accessibility.** The progress is a `role="progressbar"` with `aria-valuenow` and
+  `aria-valuetext` (percentage, bytes, speed and time remaining), and a dedicated `aria-live="polite"`
+  announces the state changes and every 10% — never every sample. The button is a real
+  `<button>`: it is reached by Tab, triggered with Enter/Space, and the focus has a 3 px outline.
+- **`prefers-reduced-motion: reduce`.** The stylesheet turns off all animations and
+  transitions; the bar stays in the right position and the numbers remain readable and announced.
+- **Resumption.** Reloading in the middle of the download returns the page to the `downloadable` state, with the
+  notice that what is already stored stays stored; on the next click, the progress starts
+  at the bytes the browser storage already has (the library's store resumes; the page only
+  shows). The E2E test checks that files already stored are not downloaded again.
+- **To watch the animations calmly:** `npm run playground -- --model-seconds 30` serves the
+  model spread over ~30 s (default: no limit, at disk/server speed). On the product model
+  (678 MB), 30 s gives ~22 MB/s; on the synthetic one, ~65 kB/s.
 
-## O playground (R-07)
+## The playground (R-07)
 
-O cartão **1 Decide a message** traz o estado do modelo, o botão principal e a mensagem; o cartão
-**2 Questions** é o editor do esquema da Decisions API; o cartão **3 Answers** mostra a decisão
-com esse esquema. Tudo o que a página mostra vem da API ou do motor; a página só formata.
+The **1 Decide a message** card brings the model state, the main button and the message; the
+**2 Questions** card is the editor of the Decisions API schema; the **3 Answers** card shows the decision
+with that schema. Everything the page shows comes from the API or the engine; the page only formats.
 
-### O editor de perguntas
+### The question editor
 
-- **Os três tipos da API.** `boolean` (sem opções: as respostas são `"true"` e `"false"`, como no
-  Chrome), `choice` (2 a 26 opções) e `score` (2 a 11 níveis **explícitos**; a escala padrão
-  `"1"`–`"5"` saiu com a `A-12`). Cada opção tem `label` e `description` (opcional).
-- **Adicionar, remover e reordenar** perguntas e opções, com botões de verdade (⇅, ×), todos
-  operáveis pelo teclado.
-- **As validações da API na tela, com as mensagens reais.** A linha de validação chama
-  `DecisionModel.availability()` com o esquema sendo editado a cada 250 ms (debounce) — a mesma
-  `ValidateQuestions` do Chrome — e mostra a mensagem tal como a biblioteca a devolve, com o
-  prefixo `Failed to execute 'availability' on 'DecisionModel': …`: até 16 perguntas, `id` e
-  `prompt` não vazios, `id` único, `label` não vazio e único na pergunta, `choice` 2–26, `score`
-  2–11. Nada é reimplementado: a última palavra é da API, e o `create()` valida de novo.
-- **Um limite do modelo, dito na tela.** A API aceita `choice` com até 26 opções, mas o **Laya
-  pontua até 16 opções por pergunta**; acima disso o `create()` recusa com `NotSupportedError`
-  (o erro é da biblioteca, não inventado pela página).
-- **Exemplos prontos em pt-BR e em inglês**, os quatro temas da `C-09` (atendimento, saúde,
-  comércio e mensagens informais) nas duas línguas; cada exemplo preenche o esquema, o texto e
-  os idiomas de `expectedInputs`. O padrão, "Atendimento", traz a pergunta `refund` da `R-05`.
+- **The API's three types.** `boolean` (no options: the answers are `"true"` and `"false"`, as in
+  Chrome), `choice` (2 to 26 options) and `score` (2 to 11 **explicit** levels; the default scale
+  `"1"`–`"5"` left with `A-12`). Each option has `label` and `description` (optional).
+- **Add, remove and reorder** questions and options, with real buttons (⇅, ×), all
+  operable from the keyboard.
+- **The API validations on screen, with the real messages.** The validation line calls
+  `DecisionModel.availability()` with the schema being edited every 250 ms (debounce) — the same
+  `ValidateQuestions` as Chrome — and shows the message exactly as the library returns it, with the
+  prefix `Failed to execute 'availability' on 'DecisionModel': …`: up to 16 questions, `id` and
+  `prompt` not empty, `id` unique, `label` not empty and unique in the question, `choice` 2–26, `score`
+  2–11. Nothing is reimplemented: the last word is the API's, and `create()` validates again.
+- **A model limit, stated on screen.** The API accepts `choice` with up to 26 options, but the **Laya
+  scores up to 16 options per question**; above that, `create()` refuses with `NotSupportedError`
+  (the error is the library's, not invented by the page).
+- **Ready-made examples in pt-BR and in English**, the four themes of `C-09` (customer service, health,
+  commerce and informal messages) in both languages; each example fills the schema, the text and
+  the languages of `expectedInputs`. The default, "Atendimento", brings the `refund` question of `R-05`.
 
-### O resultado e o diagnóstico
+### The result and the diagnostics
 
-- **Por pergunta:** as barras de probabilidade de cada opção, a opção escolhida (`label`) e a
-  `confidence` (a probabilidade dela), com os números que a API devolveu.
-- **O `score`** das perguntas de pontuação: Σ i·pᵢ sobre as posições **em base 0** (RFC-0003), com
-  os rótulos só de exibição — é o que o Chrome 160 devolve.
-- **O tempo da decisão**, medido com `performance.now()` em volta do `decide()`.
-- **O diagnóstico**, fora da Decisions API: `availability()`, o modelo e a variante do catálogo
-  (`laya-multilingual/original`, `laya-synthetic/f16`), o SHA-256 dos pesos, **onde o motor rodou**
-  (`defaultBackend.diagnostics().where`: `worker` do motor ou a `página`), a faixa do aparelho e a
-  regra que a decidiu, os degraus fora do núcleo e o adaptador de GPU quando a página o vê. Num
-  navegador com o `DecisionModel` nativo, a página diz que é a API nativa em vez de inventar.
+- **Per question:** the probability bars of each option, the chosen option (`label`) and the
+  `confidence` (its probability), with the numbers the API returned.
+- **The `score`** of the score questions: Σ i·pᵢ over the positions **base 0** (RFC-0003), with
+  the labels for display only — it is what Chrome 160 returns.
+- **The decision time**, measured with `performance.now()` around `decide()`.
+- **The diagnostics**, outside the Decisions API: `availability()`, the catalog model and variant
+  (`laya-multilingual/original`, `laya-synthetic/f16`), the SHA-256 of the weights, **where the engine ran**
+  (`defaultBackend.diagnostics().where`: the engine `worker` or the `page`), the device band and the
+  rule that decided it, the out-of-core steps and the GPU adapter when the page sees it. In a
+  browser with the native `DecisionModel`, the page says that it is the native API instead of inventing.
 
-### Histórico, exportar, importar e o link
+### History, export, import and the link
 
-- **Histórico da sessão:** cada decisão do playground, com o texto, o tempo e as respostas; só na
-  aba, sem armazenamento nem rede.
-- **Exportar** preenche um JSON com o documento: `schemaVersion`, `name`, `expectedInputs`,
-  `questions`, `input` e as `results` da sessão. Sem chaves internas do editor; descrições vazias
-  ficam de fora.
-- **Importar** lê o JSON do campo, confere a forma e **valida o esquema pela API** antes de aplicar;
-  um esquema inválido é recusado com a mensagem da API (+ a solução, no caso de JSON quebrado).
-  Exportar → importar → exportar dá exatamente o mesmo texto.
-- **Copiar link do esquema** põe o documento (esquema e texto, sem os resultados) no `#` da própria
-  página (`#s=…`) e copia a URL: abrir o link restaura o esquema e o texto e já se pode decidir. O
-  link é local (não há servidor de esquema) e pode ficar longo com muitas perguntas.
+- **Session history:** each playground decision, with the text, the time and the answers; only in the
+  tab, with no storage or network.
+- **Export** fills a JSON with the document: `schemaVersion`, `name`, `expectedInputs`,
+  `questions`, `input` and the session's `results`. With no internal editor keys; empty descriptions
+  are left out.
+- **Import** reads the JSON from the field, checks the shape and **validates the schema through the API** before applying;
+  an invalid schema is refused with the API's message (+ the solution, in the case of broken JSON).
+  Export → import → export gives exactly the same text.
+- **Copy schema link** puts the document (schema and text, without the results) in the page's own `#`
+  (`#s=…`) and copies the URL: opening the link restores the schema and the text, and one can already decide. The
+  link is local (there is no schema server) and can get long with many questions.
 
-O playground também é acessível: os campos têm rótulo, as validações são uma região `role="status"`
-`aria-live="polite"`, os botões são `<button>` de verdade e o foco é visível. A hierarquia e as
-escolhas de UX foram auditadas e registradas em
+The playground is also accessible: the fields have labels, the validations are a `role="status"`
+`aria-live="polite"` region, the buttons are real `<button>`s and the focus is visible. The hierarchy and the
+UX choices were audited and recorded in
 [`docs/reports/ux-playground.md`](../../docs/reports/ux-playground.md).
 
-### Interface, hierarquia e transparência (UX)
+### Interface, hierarchy and transparency (UX)
 
-A interface é em inglês e a página foi reorganizada para a ordem da tarefa:
+The interface is in English and the page was reorganized into the task order:
 
-- **Um CTA primário por cartão.** O botão do download/decisão é o único preenchido no primeiro
-  cartão, logo abaixo do título e antes do campo de texto; os demais controles são secundários
-  (contorno), e o cartão principal tem borda de destaque.
-- **Divulgação progressiva.** O JSON avançado, os limites da API e o diagnóstico técnico ficam em
-  `<details>`; a tela inicial mostra o estado do modelo, a mensagem e os passos 1–2–3.
-- **Transparência de IA.** Um painel de confiança, ao lado do botão, diz que a mensagem e as
-  perguntas não saem do aparelho, que o download é único e que os pesos são conferidos por SHA-256;
-  a explicação "How does Laya decide?" diz que o modelo devolve probabilidades, não texto.
-- **Linguagem simples.** Os rótulos técnicos (`availability()`, `worker`, faixa, fora do núcleo)
-  ficam no diagnóstico; a superfície principal fala em "message", "questions", "answers" e
+- **One primary CTA per card.** The download/decision button is the only filled one in the first
+  card, right below the title and before the text field; the other controls are secondary
+  (outline), and the main card has a highlighted border.
+- **Progressive disclosure.** The advanced JSON, the API limits and the technical diagnostics are in
+  `<details>`; the initial screen shows the model state, the message and steps 1–2–3.
+- **AI transparency.** A trust panel, next to the button, says that the message and the
+  questions do not leave the device, that the download happens once and that the weights are verified by SHA-256;
+  the explanation "How does Laya decide?" says that the model returns probabilities, not text.
+- **Plain language.** The technical labels (`availability()`, `worker`, band, out of core)
+  stay in the diagnostics; the main surface speaks of "message", "questions", "answers" and
   "confidence".
-- **Estados de feedback.** O estado do download tem um componente por fase, o vazio das respostas e
-  do histórico tem texto próprio, e o erro do servidor e o da importação são regiões visíveis
+- **Feedback states.** The download state has one component per phase, the empty answers and
+  history have their own text, and the server error and the import error are visible regions
   (`role="alert"`/`role="status"`).
 
-## O computador
+## The computer
 
-Abra <http://localhost:5173/>. `http://localhost` já é **contexto seguro**, então a WebGPU e
-a Decisions API funcionam sem certificado. O servidor escuta em `127.0.0.1` (HTTP) e no
-endereço da rede local (HTTPS), no mesmo porto.
+Open <http://localhost:5173/>. `http://localhost` is already a **secure context**, so WebGPU and
+the Decisions API work without a certificate. The server listens on `127.0.0.1` (HTTP) and on the
+local network address (HTTPS), on the same port.
 
-## O celular
+## The phone
 
-São dois caminhos; **não use o Mac mini**.
+There are two paths; **do not use the Mac mini**.
 
-### Android por USB — sem certificado (`adb reverse`)
+### Android over USB — no certificate (`adb reverse`)
 
-1. No celular, ative as opções de desenvolvedor e a depuração USB
-   (`Configurações → Sobre o telefone → toque 7× em "Número da versão"`; depois
-   `Configurações → Sistema → Opções do desenvolvedor → Depuração USB`).
-2. Conecte o cabo e confirme o computador. No computador:
-   `adb reverse tcp:5173 tcp:5173` (use o porto que o servidor mostrou, se mudou com `--port`).
-3. No celular, abra `http://localhost:5173` no Chrome (ou Edge). `localhost` também é
-   contexto seguro: a página abre sem aviso de certificado e a WebGPU funciona, quando o
-   aparelho tem WebGPU (Chrome recente com Vulkan).
+1. On the phone, enable developer options and USB debugging
+   (`Settings → About phone → tap 7× on "Build number"`; then
+   `Settings → System → Developer options → USB debugging`).
+2. Connect the cable and confirm the computer. On the computer:
+   `adb reverse tcp:5173 tcp:5173` (use the port the server showed, if it changed with `--port`).
+3. On the phone, open `http://localhost:5173` in Chrome (or Edge). `localhost` is also a
+   secure context: the page opens without a certificate warning and WebGPU works, when the
+   device has WebGPU (a recent Chrome with Vulkan).
 
-### Android ou iPhone pela rede — HTTPS com a CA local
+### Android or iPhone over the network — HTTPS with the local CA
 
-O QR code leva ao endereço **HTTPS** da rede (`https://<ip>:5173/`). Para o navegador
-confiar nele, o aparelho precisa confiar na **CA local** que o servidor gerou — ela fica em
-`~/.som-webcore/ca` (fora do repositório, nunca no git; `SOM_PLAYGROUND_CA` muda o diretório).
+The QR code leads to the network's **HTTPS** address (`https://<ip>:5173/`). For the browser
+to trust it, the device must trust the **local CA** that the server generated — it lives in
+`~/.som-webcore/ca` (outside the repository, never in git; `SOM_PLAYGROUND_CA` changes the directory).
 
-1. No computador, rode `npm run playground` e pegue o endereço **CA local**
+1. On the computer, run `npm run playground` and get the **local CA** address
    (`http://<ip>:5174/ca.crt`).
-2. **Android:** no celular, abra esse endereço no Chrome e baixe o `ca.crt`.
-   Depois, `Configurações → Segurança → Criptografia e credenciais → Instalar um certificado
-   → Certificado de CA` (Android 14+: `Segurança → Mais configurações → Criptografia e
-   credenciais → Instalar certificado → Certificado de CA`), escolha o arquivo baixado e
-   confirme os avisos ("Ainda instalar", quando aparecer). O Chrome do Android confia em
-   certificados de CA instalados pelo usuário.
-3. **iPhone (Safari):** abra o mesmo endereço da CA e permita o download do perfil; depois
-   `Ajustes → Geral → VPN e Gerenciamento de Dispositivos → SOM WebCore local development CA
-   → Instalar` (com a senha do aparelho) e, para confiar de verdade,
-   `Ajustes → Geral → Sobre → Ajustes de Confiança de Certificados → ative` a CA.
-   O iPhone precisa do Safari 26 (WebGPU); sem WebGPU a página diz que o modelo não roda ali.
-4. Leia o QR code (ou abra o endereço HTTPS) — a página abre sem aviso de certificado, em
-   contexto seguro.
+2. **Android:** on the phone, open that address in Chrome and download `ca.crt`.
+   Then, `Settings → Security → Encryption & credentials → Install a certificate
+   → CA certificate` (Android 14+: `Security → More settings → Encryption &
+   credentials → Install certificate → CA certificate`), choose the downloaded file and
+   confirm the warnings ("Install anyway", when it appears). Android Chrome trusts
+   CA certificates installed by the user.
+3. **iPhone (Safari):** open the same CA address and allow the profile download; then
+   `Settings → General → VPN & Device Management → SOM WebCore local development CA
+   → Install` (with the device passcode) and, to actually trust it,
+   `Settings → General → About → Certificate Trust Settings → turn on` the CA.
+   The iPhone needs Safari 26 (WebGPU); without WebGPU the page says that the model does not run there.
+4. Read the QR code (or open the HTTPS address) — the page opens without a certificate warning, in
+   a secure context.
 
-**Remover a confiança depois:**
+**Removing the trust afterward:**
 
-- **Android:** `Configurações → Segurança → Criptografia e credenciais → Certificados de
-  usuário → SOM WebCore local development CA → Remover` (Android 14+: pelo mesmo caminho de
-  "Mais configurações de segurança"). Apague também o `ca.crt` baixado.
-- **iPhone:** `Ajustes → Geral → VPN e Gerenciamento de Dispositivos → SOM WebCore local
-  development CA → Remover Perfil`; em `Ajustes → Geral → Sobre → Ajustes de Confiança de
-  Certificados`, a CA some junto com o perfil. Apague o arquivo baixado.
-- **No computador:** apague `~/.som-webcore/ca`. O servidor recria a CA e o certificado na
-  próxima execução (`localhost` continua funcionando sem eles).
+- **Android:** `Settings → Security → Encryption & credentials → User
+  certificates → SOM WebCore local development CA → Remove` (Android 14+: through the same
+  "More security settings" path). Also delete the downloaded `ca.crt`.
+- **iPhone:** `Settings → General → VPN & Device Management → SOM WebCore local
+  development CA → Remove Profile`; in `Settings → General → About → Certificate Trust
+  Settings`, the CA disappears with the profile. Delete the downloaded file.
+- **On the computer:** delete `~/.som-webcore/ca`. The server recreates the CA and the certificate on the
+  next run (`localhost` keeps working without them).
 
-O certificado do servidor é renovado sozinho quando o IP da rede local muda ou quando está
-perto de expirar; a CA só é recriada se você apagar o diretório.
+The server certificate is renewed by itself when the local network IP changes or when it is
+close to expiring; the CA is only recreated if you delete the directory.
 
-## O modelo e o cache local
+## The model and the local cache
 
-- O cache é o mesmo da bancada: `tools/fetch_model.py --where` imprime o diretório
-  (`~/.cache/som-webcore/models`; no Windows `%LOCALAPPDATA%\som-webcore\models`).
-  `SOM_MODEL_CACHE` aponta para outro lugar. Para baixar (uma vez) o modelo fixado:
+- The cache is the same as the bench's: `tools/fetch_model.py --where` prints the directory
+  (`~/.cache/som-webcore/models`; on Windows `%LOCALAPPDATA%\som-webcore\models`).
+  `SOM_MODEL_CACHE` points elsewhere. To download (once) the pinned model:
   `python3 tools/fetch_model.py`.
-- Na subida, o servidor gera o **catálogo de execução** com
-  `node scripts/runtime-catalog.mjs --out <tmp> --layout cache`, confere **tamanho e SHA-256
-  de cada arquivo** contra `models/catalog.json` e serve tudo em `/models/` (com `Range`,
-  para o download retomar). O navegador recebe o mesmo catálogo e confere de novo, bloco a
-  bloco, antes da GPU.
-- Com o cache completo, **nenhuma requisição sai da máquina** — nem antes, nem durante
-  `decide()`. É o que o teste E2E confere: todas as requisições da página e do worker são
-  do próprio servidor, e o contador de bytes do servidor bate com o tamanho do modelo.
-- Um arquivo ausente ou corrompido é um **erro com a solução** ("rode `python3
-  tools/fetch_model.py`"), nunca um download silencioso.
-- `--synthetic` serve o **Laya sintético de teste** da CI (`R-01`, 1,9 MB,
-  `python3 tools/synthetic/generate.py`), no lugar do modelo de produto: é o que o teste
-  automatizado usa sem os 644 MB.
+- On startup, the server generates the **runtime catalog** with
+  `node scripts/runtime-catalog.mjs --out <tmp> --layout cache`, checks **size and SHA-256
+  of each file** against `models/catalog.json` and serves everything under `/models/` (with `Range`,
+  so that the download resumes). The browser receives the same catalog and checks again, block by
+  block, before the GPU.
+- With the cache complete, **no request leaves the machine** — neither before nor during
+  `decide()`. That is what the E2E test checks: all requests from the page and from the worker are
+  to the server itself, and the server's byte counter matches the model's size.
+- A missing or corrupted file is an **error with the solution** ("run `python3
+  tools/fetch_model.py`"), never a silent download.
+- `--synthetic` serves the CI's **synthetic test Laya** (`R-01`, 1.9 MB,
+  `python3 tools/synthetic/generate.py`), in place of the product model: it is what the automated
+  test uses without the 644 MB.
 
-## Opções
+## Options
 
 ```text
-npm run playground -- [opções]
+npm run playground -- [options]
 
-  --port <n>          porta do computador (HTTP) e da rede (HTTPS); 0 = livre (padrão 5173)
-  --ca-port <n>       porta HTTP que serve a CA local (padrão: a porta da demo + 1)
-  --lan-ip <ip>       endereço da rede local (padrão: o primeiro IPv4 privado desta máquina)
-  --no-https          só localhost: sem certificado, sem rede local e sem QR code (CI)
-  --synthetic         serve o Laya sintético de teste (R-01) em vez do modelo de produto
-  --model-seconds <s> serve o modelo espalhado por ~s segundos, para ver as animações (0 = sem limite)
-  --session-file <f>  grava o estado do servidor em JSON quando estiver ouvindo (testes)
+  --port <n>          computer (HTTP) and network (HTTPS) port; 0 = free (default 5173)
+  --ca-port <n>       HTTP port that serves the local CA (default: the demo port + 1)
+  --lan-ip <ip>       local network address (default: the first private IPv4 of this machine)
+  --no-https          localhost only: no certificate, no local network and no QR code (CI)
+  --synthetic         serves the synthetic test Laya (R-01) instead of the product model
+  --model-seconds <s> serves the model spread over ~s seconds, to see the animations (0 = no limit)
+  --session-file <f>  writes the server state to JSON while it is listening (tests)
 ```
 
-## Testes e evidências
+## Tests and evidence
 
-### iPhone: viewport, toque e capturas
+### iPhone: viewport, touch and screenshots
 
-O teste E2E tem um modo **iPhone** (`--iphone`) que abre a mesma página no endereço HTTPS da rede
-como o Safari do celular a vê: viewport de **390×844** CSS px, **DPR 3**, toque emulado e o *user
-agent* do iPhone. Ele confere o layout (sem rolagem horizontal, QR legível, texto base ≥ 14 px),
-os **alvos de toque de pelo menos 44×44 px** (a página ganhou uma regra `@media (pointer: coarse)`
-para os botões pequenos do editor), o download iniciado por um **toque** de verdade (eventos
-`Input.dispatchTouchEvent`), a decisão na tela, o editor no iPhone e a rotação para **844×390**.
+The E2E test has an **iPhone** mode (`--iphone`) that opens the same page at the network HTTPS address
+as the phone's Safari sees it: viewport of **390×844** CSS px, **DPR 3**, emulated touch and the iPhone
+*user agent*. It checks the layout (no horizontal scrolling, legible QR, base text ≥ 14 px),
+the **touch targets of at least 44×44 px** (the page gained a `@media (pointer: coarse)`
+rule for the editor's small buttons), the download started by a real **touch** (`Input.dispatchTouchEvent`
+events), the decision on screen, the editor on the iPhone and the rotation to **844×390**.
 
 ```bash
-# 142 verificações com o modelo de produto (141 com o sintético) e 13 capturas de tela
+# 142 checks with the product model (141 with the synthetic one) and 13 screenshots
 npm run capturas:playground
 
-# ou à mão, com qualquer combinação:
+# or by hand, with any combination:
 node examples/playground/test/local.mjs --model real --iphone --seconds 6 \
      --capture bench/resultados-visuais --result 2026-12-02-playground-iphone
 ```
 
-As capturas vão para `bench/resultados-visuais/` (PNGs e o QR em SVG; fora do git) e o JSON fica em
-[`bench/results/`](../../bench/results/). O resultado no iPhone emulado: 142 verificações, 0 falha,
-decisão em ~2,5 s e o diagnóstico com a faixa do aparelho que o navegador informa nesta máquina
-(`desktop-device-memory`, 17,2 GB).
+The screenshots go to `bench/resultados-visuais/` (PNGs and the QR in SVG; outside git) and the JSON stays in
+[`bench/results/`](../../bench/results/). The result on the emulated iPhone: 142 checks, 0 failures,
+decision in ~2.5 s and the diagnostics with the device band that the browser reports on this machine
+(`desktop-device-memory`, 17.2 GB).
 
-**No iPhone de verdade** (o teste que só o dono pode fazer): mesmo Wi-Fi do computador, instalar e
-confiar na CA local (passos abaixo), abrir `https://<ip>:5173/` ou ler o QR da página, e conferir no
-diagnóstico a faixa do aparelho, a GPU e o tempo. A WebGPU no Safari exige **iOS/Safari 26 ou mais
-novo**; sem ela, a página mostra o estado `unavailable` com o motivo, sem travar.
+**On a real iPhone** (the test only the owner can do): same Wi-Fi as the computer, install and
+trust the local CA (steps below), open `https://<ip>:5173/` or read the page's QR, and check in the
+diagnostics the device band, the GPU and the time. WebGPU in Safari requires **iOS/Safari 26 or
+newer**; without it, the page shows the `unavailable` state with the reason, without freezing.
 
-- `npm test` na raiz roda também os testes de `examples/playground/`: o QR code (matriz,
-  terminal e SVG), os números do download e do resultado (`format.test.js`: bytes, velocidade,
-  tempo restante, porcentagem, anúncios do `aria-live`, probabilidade, `score`, tempo e os rótulos
-  `yes`/`no`, todos formatados em inglês) e o
-  esquema do playground (`schema.test.js`: os 8 exemplos pt-BR/inglês passam na validação da
-  biblioteca, a ida e volta do JSON é fiel, o link volta igual e as mensagens mostradas são
-  exatamente as da API, com o prefixo do Chrome).
-- `npm run test:e2e --workspace som-webcore-playground` (ou
-  `node examples/playground/test/local.mjs`) sobe o servidor com a CA e o modelo sintético,
-  abre a página no Chrome pelo protocolo de depuração e confere as dezenas de coisas da `R-05`
-  (QR no terminal e na página, HTTPS na rede, modelo do cache servido sem rede, motor no worker
-  da biblioteca, CSP sem violação, decisão com rótulos e confiança), as da `R-06`:
-  - o download é servido ao longo de ~4 s (`--seconds`) e passa por `downloadable`,
-    `downloading` e `available`, cada estado com o seu componente e a sua animação;
-  - a porcentagem, os bytes, a velocidade e o tempo restante na tela são os de
-    `downloadProgress()`/`watchDownloadProgress()`; a página nunca mostra mais bytes do que o
-    servidor enviou, e chega a 100% quando o servidor serviu exatamente o modelo uma vez;
-  - com `prefers-reduced-motion: reduce` (emulado pelo protocolo) nada se move e o progresso
-    continua legível; o `aria-live` anuncia as mudanças de estado e cada 10% (no máximo 11
-    mensagens), nunca a cada amostra; o botão do download é acionado pelo teclado (Enter);
-  - recarregar no meio do download devolve `downloadable` com o aviso de retomada; o clique
-    seguinte retoma dos bytes guardados, e os arquivos já guardados não são pedidos de novo;
-  - o estado `unavailable` é aberto com a WebGPU escondida da página e dos workers, e mostra o
-    motivo e o que fazer;
-  e as da `R-07`, na mesma página e sem baixar o modelo de novo:
-  - o editor abre com o exemplo de atendimento (pt-BR, 3 perguntas, os três tipos); os exemplos
-    em inglês e em pt-BR preenchem o editor;
-  - a interface está em inglês (`lang="en"`, sem texto de interface em pt-BR na página), o botão
-    principal vem antes do campo de texto e na primeira tela, os passos são 1–2–3 e o JSON, os
-    limites da API e o diagnóstico estão em divulgações (`<details>`);
-  - as validações visíveis são as da API, com o prefixo e o texto do Chrome: `id` repetido,
-    `prompt` vazio, `choice` com 1 opção, `score` com 1 nível e o limite de 16 perguntas na
-    importação;
-  - um esquema montado pelo editor (pergunta nova, opção nova com descrição e uma reordenação)
-    decide: uma decisão por pergunta, probabilidades somando 1, `label`/`confidence` coerentes e
-    `score` = Σ i·pᵢ em base 0; as barras, o `score`, o tempo e o diagnóstico (motor, modelo,
-    variante, faixa, GPU) aparecem na tela com os números do resultado;
-  - exportar → importar → exportar dá o mesmo JSON, a importação valida pela API (e recusa JSON
-    inválido com a solução), e abrir o link `#s=…` numa página nova restaura o esquema e decide.
-  `--model real` usa o modelo de produto (678 MB; a retomada pula as partes de 128 MB já
-  gravadas) e `--result <nome>` grava o JSON em `bench/results/`.
-- As evidências da `R-05` estão em
+- `npm test` at the root also runs the tests of `examples/playground/`: the QR code (matrix,
+  terminal and SVG), the download and result numbers (`format.test.js`: bytes, speed,
+  time remaining, percentage, `aria-live` announcements, probability, `score`, time and the
+  `yes`/`no` labels, all formatted in English) and the
+  playground schema (`schema.test.js`: the 8 pt-BR/English examples pass the library's
+  validation, the JSON round trip is faithful, the link comes back the same and the messages shown are
+  exactly the API's, with Chrome's prefix).
+- `npm run test:e2e --workspace som-webcore-playground` (or
+  `node examples/playground/test/local.mjs`) starts the server with the CA and the synthetic model,
+  opens the page in Chrome through the debugging protocol and checks the dozens of things of `R-05`
+  (QR in the terminal and on the page, HTTPS on the network, model from the cache served without network, engine in the library's
+  worker, CSP without violation, decision with labels and confidence), those of `R-06`:
+  - the download is served over ~4 s (`--seconds`) and goes through `downloadable`,
+    `downloading` and `available`, each state with its component and its animation;
+  - the percentage, the bytes, the speed and the time remaining on screen are those of
+    `downloadProgress()`/`watchDownloadProgress()`; the page never shows more bytes than the
+    server sent, and reaches 100% when the server served exactly the model once;
+  - with `prefers-reduced-motion: reduce` (emulated by the protocol) nothing moves and the progress
+    remains legible; the `aria-live` announces the state changes and every 10% (at most 11
+    messages), never every sample; the download button is triggered by the keyboard (Enter);
+  - reloading in the middle of the download returns `downloadable` with the resumption notice; the next click
+    resumes from the stored bytes, and files already stored are not requested again;
+  - the `unavailable` state is opened with WebGPU hidden from the page and from the workers, and shows the
+    reason and what to do;
+  and those of `R-07`, on the same page and without downloading the model again:
+  - the editor opens with the customer-service example (pt-BR, 3 questions, the three types); the
+    English and pt-BR examples fill the editor;
+  - the interface is in English (`lang="en"`, with no pt-BR interface text on the page), the main button
+    comes before the text field and on the first screen, the steps are 1–2–3 and the JSON, the
+    API limits and the diagnostics are in disclosures (`<details>`);
+  - the visible validations are the API's, with Chrome's prefix and text: repeated `id`,
+    empty `prompt`, `choice` with 1 option, `score` with 1 level and the 16-question limit on
+    import;
+  - a schema built by the editor (new question, new option with a description and a reordering)
+    decides: one decision per question, probabilities summing to 1, coherent `label`/`confidence` and
+    `score` = Σ i·pᵢ base 0; the bars, the `score`, the time and the diagnostics (engine, model,
+    variant, band, GPU) appear on screen with the result's numbers;
+  - export → import → export gives the same JSON, the import validates through the API (and refuses
+    invalid JSON with the solution), and opening the `#s=…` link on a new page restores the schema and decides.
+  `--model real` uses the product model (678 MB; resumption skips the 128 MB parts already
+  written) and `--result <name>` writes the JSON to `bench/results/`.
+- The `R-05` evidence is in
   [`bench/results/2026-12-01-playground-chrome-canary-laya-multilingue.json`](../../bench/results/2026-12-01-playground-chrome-canary-laya-multilingue.json)
-  (Chrome 160 no computador, GPU Intel, modelo de produto: download do cache local em
-  ~6 s, decisão em ~1,3 s) e
+  (Chrome 160 on the computer, Intel GPU, product model: download from the local cache in
+  ~6 s, decision in ~1.3 s) and
   [`bench/results/2026-12-01-playground-android-chromium160-laya-multilingue.json`](../../bench/results/2026-12-01-playground-android-chromium160-laya-multilingue.json)
-  (emulador Android 16, Chromium 160 com a GPU do computador, por `adb reverse`).
-- As evidências da `R-06` estão em
+  (Android 16 emulator, Chromium 160 with the computer's GPU, through `adb reverse`).
+- The `R-06` evidence is in
   [`bench/results/2026-12-01-playground-r06-chrome-canary-laya-sintetico.json`](../../bench/results/2026-12-01-playground-r06-chrome-canary-laya-sintetico.json)
-  (o mesmo caminho da CI: os quatro estados do Laya sintético, 2 anúncios do leitor de tela,
-  retomada a partir dos 36 078 B dos arquivos pequenos) e
+  (the same CI path: the synthetic Laya's four states, 2 screen-reader announcements,
+  resumption from the 36,078 B of the small files) and
   [`bench/results/2026-12-01-playground-r06-chrome-canary-laya-multilingue.json`](../../bench/results/2026-12-01-playground-r06-chrome-canary-laya-multilingue.json)
-  (modelo de produto: 11 anúncios nas dezenas do download, `prefers-reduced-motion` a 10% com
-  a velocidade e o tempo restante legíveis; o download é interrompido a 26% e o clique seguinte
-  retoma dos 181 MB já guardados, sem baixar de novo os arquivos pequenos nem a parte de 128 MB
-  já gravada).
-- As evidências da `R-07` estão em
+  (product model: 11 announcements across the dozens of the download, `prefers-reduced-motion` at 10% with
+  the speed and the time remaining legible; the download is interrupted at 26% and the next click
+  resumes from the 181 MB already stored, without downloading the small files again nor the 128 MB part
+  already written).
+- The `R-07` evidence is in
   [`bench/results/2026-12-01-playground-r07-chrome-canary-laya-sintetico.json`](../../bench/results/2026-12-01-playground-r07-chrome-canary-laya-sintetico.json)
-  (o mesmo caminho da CI: as 34 verificações do playground, o esquema montado pelo editor, o
-  `score` calculado a partir das probabilidades, as mensagens reais da API e a ida e volta do
-  JSON) e
+  (the same CI path: the playground's 34 checks, the schema built by the editor, the
+  `score` computed from the probabilities, the API's real messages and the JSON
+  round trip) and
   [`bench/results/2026-12-01-playground-r07-chrome-canary-laya-multilingue.json`](../../bench/results/2026-12-01-playground-r07-chrome-canary-laya-multilingue.json)
-  (modelo de produto: o mesmo roteiro, com o diagnóstico completo, incluindo a GPU do aparelho).
-- A evidência do **iPhone emulado** está em
+  (product model: the same script, with the full diagnostics, including the device's GPU).
+- The **emulated iPhone** evidence is in
   [`bench/results/2026-12-02-playground-iphone.json`](../../bench/results/2026-12-02-playground-iphone.json)
-  (modelo de produto, HTTPS da rede, viewport 390×844/DPR 3 com toque: 131 verificações, 0 falha,
-  a decisão em ~2,5 s e as 13 capturas em `bench/resultados-visuais/`).
-- A evidência da **interface em inglês e da auditoria de UX** está em
+  (product model, network HTTPS, viewport 390×844/DPR 3 with touch: 131 checks, 0 failures,
+  the decision in ~2.5 s and the 13 screenshots in `bench/resultados-visuais/`).
+- The evidence of the **English interface and the UX audit** is in
   [`bench/results/2026-12-02-playground-en.json`](../../bench/results/2026-12-02-playground-en.json)
-  (modelo de produto, HTTPS da rede, iPhone emulado, 142 verificações, 0 falha, as capturas em
-  `bench/resultados-visuais-en/`, fora do git). Os scores da auditoria `uxui-evaluator`
-  (antes 67, depois 91, com os achados por princípio) estão em
+  (product model, network HTTPS, emulated iPhone, 142 checks, 0 failures, the screenshots in
+  `bench/resultados-visuais-en/`, outside git). The `uxui-evaluator` audit scores
+  (67 before, 91 after, with the findings per principle) are in
   [`docs/reports/ux-playground.md`](../../docs/reports/ux-playground.md).
 
-## Estrutura
+## Structure
 
 ```text
 examples/playground/
-├── index.html            a página (Vite + React)
-├── vite.config.mjs       o build e o transformador; o servidor de dev é o serve.mjs
+├── index.html            the page (Vite + React)
+├── vite.config.mjs       the build and the transformer; the dev server is serve.mjs
 ├── src/
-│   ├── App.jsx           o layout em três passos (decidir, perguntas, respostas), os
-│   │                     endereços/QR no fim e o painel de confiança
-│   ├── decision.js       availability()/create()/decide(), o progresso da R-04
-│   │                     (downloadProgress() ao abrir e watchDownloadProgress() durante)
-│   │                     e o diagnóstico da decisão (R-07)
-│   ├── schema.js         os exemplos pt-BR/inglês, o documento JSON, o link e a validação
-│   │                     feita pela própria API (R-07)
-│   ├── QuestionEditor.jsx o editor de perguntas boolean, choice e score (R-07)
-│   ├── JsonTools.jsx     exportar, importar e o link do esquema (R-07)
-│   ├── download/         um componente por estado de availability() (R-06)
-│   │   ├── DownloadStatus.jsx    escolhe o componente do estado atual
-│   │   ├── UnavailableState.jsx  o motivo e o que fazer
-│   │   ├── DownloadableState.jsx o botão do gesto do usuário
-│   │   ├── DownloadingState.jsx  porcentagem, bytes, velocidade e tempo restante
-│   │   ├── AvailableState.jsx    o modelo pronto
-│   │   ├── CheckingState.jsx     a página ainda perguntando
-│   │   └── ErrorState.jsx        a falha da própria página
-│   ├── format.js         os números do download e do resultado em inglês (Intl.NumberFormat('en'))
-│   │                     e os anúncios do aria-live
-│   ├── Result.jsx        as respostas, o score e o diagnóstico (R-07)
-│   ├── History.jsx       as decisões da sessão (R-07)
-│   ├── api.js            /api/session, /api/reload e o diagnóstico do gpu
-│   └── style.css         o visual sóbrio do site de demonstração do projeto, com um CTA
-│                         primário por cartão, passos numerados e as divulgações
+│   ├── App.jsx           the three-step layout (decide, questions, answers), the
+│   │                     addresses/QR at the end and the trust panel
+│   ├── decision.js       availability()/create()/decide(), the R-04 progress
+│   │                     (downloadProgress() on open and watchDownloadProgress() during)
+│   │                     and the decision diagnostics (R-07)
+│   ├── schema.js         the pt-BR/English examples, the JSON document, the link and the validation
+│   │                     done by the API itself (R-07)
+│   ├── QuestionEditor.jsx the boolean, choice and score question editor (R-07)
+│   ├── JsonTools.jsx     export, import and the schema link (R-07)
+│   ├── download/         one component per availability() state (R-06)
+│   │   ├── DownloadStatus.jsx    chooses the component of the current state
+│   │   ├── UnavailableState.jsx  the reason and what to do
+│   │   ├── DownloadableState.jsx the user-gesture button
+│   │   ├── DownloadingState.jsx  percentage, bytes, speed and time remaining
+│   │   ├── AvailableState.jsx    the model ready
+│   │   ├── CheckingState.jsx     the page still asking
+│   │   └── ErrorState.jsx        the page's own failure
+│   ├── format.js         the download and result numbers in English (Intl.NumberFormat('en'))
+│   │                     and the aria-live announcements
+│   ├── Result.jsx        the answers, the score and the diagnostics (R-07)
+│   ├── History.jsx       the session's decisions (R-07)
+│   ├── api.js            /api/session, /api/reload and the gpu diagnostics
+│   └── style.css         the sober look of the project's demo site, with one primary
+│                         CTA per card, numbered steps and the disclosures
 ├── scripts/
-│   ├── serve.mjs         o servidor: HTTP em localhost, HTTPS na rede, CA no HTTP, /models,
-│   │                     /api/session, /api/qr.svg, /api/reload (SSE) e /api/results
-│   ├── certificates.mjs  a CA e o certificado do servidor (node-forge), fora do repositório
-│   ├── model.mjs         o catálogo de execução do cache e a conferência por SHA-256
-│   └── qr.mjs            o QR code no terminal e em SVG
+│   ├── serve.mjs         the server: HTTP on localhost, HTTPS on the network, CA over HTTP, /models,
+│   │                     /api/session, /api/qr.svg, /api/reload (SSE) and /api/results
+│   ├── certificates.mjs  the CA and the server certificate (node-forge), outside the repository
+│   ├── model.mjs         the runtime catalog from the cache and the SHA-256 check
+│   └── qr.mjs            the QR code in the terminal and in SVG
 ├── public/favicon.svg
 └── test/
-    ├── format.test.js    os números e os anúncios (npm test)
-    ├── schema.test.js    o esquema: exemplos, ida e volta do JSON e as mensagens da API (npm test)
-    ├── qr.test.js        o QR code (npm test)
-    └── local.mjs         o teste E2E no Chrome (npm run test:e2e)
+    ├── format.test.js    the numbers and the announcements (npm test)
+    ├── schema.test.js    the schema: examples, JSON round trip and the API messages (npm test)
+    ├── qr.test.js        the QR code (npm test)
+    └── local.mjs         the E2E test in Chrome (npm run test:e2e)
 ```
 
-## Segurança e limites
+## Security and limits
 
-- O servidor escuta só nesta máquina e na rede local; o modo é **ferramenta de
-  desenvolvimento**, não produção. `npm run playground` não usa `npm publish` nem nada da
-  conta do dono.
-- `--model-seconds` só **espaça** a resposta do servidor local (um temporizador entre os pedaços
-  do arquivo): o navegador baixa o mesmo modelo, do mesmo jeito, e o contador de bytes enviados
-  fica em `/api/session` (`stats.modelBytesSent`). É uma ajuda de demonstração e de teste, não
-  um modo de produção.
-- A página roda sob a CSP estrita de [`docs/guides/security.md`](../../docs/guides/security.md),
-  com `style-src 'unsafe-inline'` apenas porque o Vite injeta o CSS no modo de
-  desenvolvimento (um build de produção usa arquivos); as violações de CSP são zero no teste.
-- O cliente HMR do Vite não é servo: o `@vite/client` servido pelo demo é um módulo sem
-  WebSocket (a página recarrega por SSE, `/api/reload`), e o worker da biblioteca o importa
-  sem abrir conexão nenhuma.
-- Nenhum certificado ou chave entra no git: a CA e o certificado do servidor vivem em
-  `~/.som-webcore/ca`; o teste E2E usa um diretório temporário.
-- O playground não tem servidor próprio: o esquema, o JSON exportado, o histórico da sessão e o
-  link `#s=…` ficam na aba (o link guarda o documento no `#` da URL e pode ficar longo com muitas
-  perguntas). O servidor da demo só publica a página, o catálogo e o modelo do cache; nenhuma
-  requisição leva o texto ou as perguntas para fora da máquina.
-- O emulador mede o Chrome para Android de verdade, mas **não** a latência de um celular: o
-  processador é x86 e a GPU é a do computador (`bench/spike-mobile/EMULADOR.md`).
+- The server listens only on this machine and on the local network; the mode is a **development
+  tool**, not production. `npm run playground` does not use `npm publish` or anything from the owner's
+  account.
+- `--model-seconds` only **spaces out** the local server's response (a timer between the file's pieces):
+  the browser downloads the same model, in the same way, and the sent-bytes counter
+  is in `/api/session` (`stats.modelBytesSent`). It is a demo and test aid, not
+  a production mode.
+- The page runs under the strict CSP of [`docs/guides/security.md`](../../docs/guides/security.md),
+  with `style-src 'unsafe-inline'` only because Vite injects the CSS in
+  development mode (a production build uses files); CSP violations are zero in the test.
+- The Vite HMR client is not a server: the `@vite/client` served by the demo is a module without
+  WebSocket (the page reloads through SSE, `/api/reload`), and the library's worker imports it
+  without opening any connection.
+- No certificate or key enters git: the CA and the server certificate live in
+  `~/.som-webcore/ca`; the E2E test uses a temporary directory.
+- The playground has no server of its own: the schema, the exported JSON, the session history and the
+  `#s=…` link stay in the tab (the link keeps the document in the URL's `#` and can get long with many
+  questions). The demo server only publishes the page, the catalog and the model from the cache; no
+  request takes the text or the questions off the machine.
+- The emulator measures real Chrome for Android, but **not** a phone's latency: the
+  processor is x86 and the GPU is the computer's (`bench/spike-mobile/EMULADOR.md`).

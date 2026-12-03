@@ -47,9 +47,9 @@ const sampleEvery = Number(opt("sample", "5")) * 1000;
 const ATTEMPTS = 3;
 const START_WAIT = 60000;
 
-function fail(what, how) { console.error(`Erro: ${what} — Solução: ${how}`); process.exit(1); }
-if (process.platform !== "darwin") fail("o simulador de iOS só existe no macOS", "rode no Mac mini (MACMINI.md)");
-if (!path || !resultName) fail("faltam --path ou --result", "passe o caminho da página e o nome do arquivo de resultado");
+function fail(what, how) { console.error(`Error: ${what} — Solution: ${how}`); process.exit(1); }
+if (process.platform !== "darwin") fail("the iOS Simulator only exists on macOS", "run it on the Mac mini (MACMINI.md)");
+if (!path || !resultName) fail("missing --path or --result", "pass the page path and the result file name");
 
 const run = (cmd, args, ms = 120000) => execFileSync(cmd, args, { encoding: "utf8", timeout: ms }).trim();
 const simctl = (...args) => run("xcrun", ["simctl", ...args], 300000);
@@ -60,7 +60,7 @@ const mtime = () => (existsSync(resultFile) ? statSync(resultFile).mtimeMs : 0);
 // Runtime: the one given, else the newest iOS runtime.
 const runtimes = JSON.parse(simctl("list", "runtimes", "-j")).runtimes.filter((r) => r.isAvailable !== false && r.identifier.includes("iOS"));
 const runtime = runtimes.find((r) => r.identifier === opt("runtime")) ?? runtimes.sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }))[0];
-if (!runtime) fail("nenhum runtime de iOS instalado", "instale um pelo Xcode");
+if (!runtime) fail("no iOS runtime installed", "install one through Xcode");
 
 // Device: reuse the dedicated one, or create it (never touches the owner's other simulators).
 function findDevice() {
@@ -72,7 +72,7 @@ if (!device) {
   simctl("create", deviceName, deviceType, runtime.identifier);
   device = findDevice();
 }
-if (!device) fail(`não foi possível criar o simulador ${deviceName}`, "confira o tipo de aparelho e o runtime");
+if (!device) fail(`could not create the simulator ${deviceName}`, "check the device type and the runtime");
 const udid = device.udid;
 
 function prepare(erase) {
@@ -179,8 +179,8 @@ if (started) {
 if (!ok) {
   const reason = started ? null : `Safari never started the page: ${ATTEMPTS} attempts (erase, boot, open the page), none reported back within ${START_WAIT / 1000} s`;
   await writeTimeoutResult({ resultFile, resultName, pageUrl: url, seconds: timeout / 1000, port, runner: "run-ios.mjs", reason });
-  const what = started ? `a página não postou o resultado em ${timeout / 1000} s` : `o Safari não iniciou a página em ${ATTEMPTS} tentativas`;
-  console.error(`Erro: ${what} — Solução: veja o simulador (simctl io … screenshot em /tmp); a falha foi gravada em ${resultFile}`);
+  const what = started ? `the page did not post its result in ${timeout / 1000} s` : `Safari did not start the page in ${ATTEMPTS} attempts`;
+  console.error(`Error: ${what} — Solution: see the simulator (simctl io … screenshot in /tmp); the failure was written to ${resultFile}`);
 }
 
 const data = JSON.parse(readFileSync(resultFile, "utf8"));

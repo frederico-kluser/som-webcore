@@ -1,160 +1,160 @@
-# O Laya quantizado (`R-02`)
+# The quantized Laya (`R-02`)
 
-Atividade `R-02` do [roadmap](../../ROADMAP.md): **qual versão do Laya multilíngue o aparelho baixa e roda**. A [ADR 0015](../adr/0015-sem-modelos-pequenos.md) tirou o modelo pequeno do catálogo e deixou uma saída para o tamanho do download: quantizar o próprio Laya. Esta análise mede as candidatas contra o oráculo F16, no corpus dourado e no conjunto da `C-09`, e a decisão está na [ADR 0016](../adr/0016-manter-f16-na-r-02.md).
+Activity `R-02` of the [roadmap](../../ROADMAP.md): **which version of the multilingual Laya the device downloads and runs**. [ADR 0015](../adr/0015-sem-modelos-pequenos.md) removed the small model from the catalog and left a way out for the download size: quantizing the Laya itself. This analysis measures the candidates against the F16 oracle, on the golden corpus and on the `C-09` set, and the decision is in [ADR 0016](../adr/0016-manter-f16-na-r-02.md).
 
-**Resultado em uma linha:** nenhuma candidata cabe no orçamento de variante da [metodologia](../METHODOLOGY.md#paridade) (`Δp ≤ 0,03` e top-1 ≥ 99% com margem ≥ 0,01). A que chega mais perto é a tabela de embeddings em 8 bits com o resto em F16 (`f8`: máximo 0,049), seguida da precisão mista (`e`: 0,063); o GPTQ melhora o máximo e o top-1, mas não o suficiente. **A decisão mantém a F16** e o orçamento não muda — mudá-lo é decisão do dono, não do agente.
+**One-line result:** no candidate fits the variant budget of the [methodology](../METHODOLOGY.md#paridade) (`Δp ≤ 0.03` and top-1 ≥ 99% with a margin ≥ 0.01). The closest is the embeddings table in 8 bits with the rest in F16 (`f8`: maximum 0.049), followed by mixed precision (`e`: 0.063); GPTQ improves the maximum and the top-1, but not enough. **The decision keeps F16** and the budget does not change — changing it is the owner's decision, not the agent's.
 
-Rótulos como na [metodologia](../METHODOLOGY.md#rotulos). Tudo aqui foi **[MEDIDO]** nesta máquina em 2026-12-01, em simulação PyTorch CPU (não é a latência do navegador), salvo o que leva outro rótulo. Dados brutos: [`bench/results/2026-12-01-laya-r02-quantizacao.json`](../../bench/results/2026-12-01-laya-r02-quantizacao.json). Ferramentas: [`tools/quant/`](../../tools/quant/).
+Labels as in the [methodology](../METHODOLOGY.md#rotulos). Everything here was **[MEASURED]** on this machine on 2026-12-01, in a PyTorch CPU simulation (not browser latency), except what carries another label. Raw data: [`bench/results/2026-12-01-laya-r02-quantizacao.json`](../../bench/results/2026-12-01-laya-r02-quantizacao.json). Tools: [`tools/quant/`](../../tools/quant/).
 
-## 1. A pergunta, o orçamento e o que conta como "cabe"
+## 1. The question, the budget and what counts as "fits"
 
-O orçamento de uma variante quantizada ([metodologia, seção 6](../METHODOLOGY.md#paridade)) é:
+The budget of a quantized variant ([methodology, section 6](../METHODOLOGY.md#paridade)) is:
 
-- **`Δp ≤ 0,03`**, onde `Δp` é a maior diferença absoluta de probabilidade por opção numa requisição, contra o oráculo F16; o número do orçamento é o **máximo** das 338 requisições do corpus;
-- **top-1 ≥ 99%** nas requisições em que a margem do oráculo é ≥ 0,01 (a "margem da referência"); nos quase-empates o top-1 não é critério.
+- **`Δp ≤ 0.03`**, where `Δp` is the largest absolute probability difference per option in a request, against the F16 oracle; the budget number is the **maximum** over the 338 requests of the corpus;
+- **top-1 ≥ 99%** on the requests where the oracle's margin is ≥ 0.01 (the "reference margin"); on near-ties the top-1 is not a criterion.
 
-As 338 requisições são as válidas do corpus dourado (`tests/fixtures/corpus/corpus.json`: 344 no arquivo, 338 com `apiValid`), as mesmas do oráculo [`tests/fixtures/laya-multilingual/reference.json`](../../tests/fixtures/laya-multilingual/reference.json). O top-1 é contado sobre as **326** requisições com margem da referência ≥ 0,01 (12 quase-empates saem do denominador; a referência tem 12 `nearTies` no manifesto das fixtures). As 338 entram no `Δp`.
+The 338 requests are the valid ones of the golden corpus (`tests/fixtures/corpus/corpus.json`: 344 in the file, 338 with `apiValid`), the same ones as the oracle [`tests/fixtures/laya-multilingual/reference.json`](../../tests/fixtures/laya-multilingual/reference.json). The top-1 is counted over the **326** requests with reference margin ≥ 0.01 (12 near-ties leave the denominator; the reference has 12 `nearTies` in the fixtures manifest). All 338 enter the `Δp`.
 
-A `C-09` é o conjunto de 311 decisões em português ([`tools/eval-ptbr/`](../../tools/eval-ptbr/)); acurácia e ECE são os da própria avaliação. **Os números da `C-09` são provisórios:** o gabarito ainda não foi revisto pelo dono (0 itens `revisado`, 0 `ambiguo` no resultado), como o [relatório da `C-09`](avaliacao-ptbr.md) diz. Um empate de acurácia dentro do intervalo de confiança não é ganho.
+`C-09` is the set of 311 decisions in Portuguese ([`tools/eval-ptbr/`](../../tools/eval-ptbr/)); accuracy and ECE are those of the evaluation itself. **The `C-09` numbers are provisional:** the ground truth has not yet been reviewed by the owner (0 items `revisado`, 0 `ambiguo` in the result), as the [`C-09` report](avaliacao-ptbr.md) says. An accuracy tie within the confidence interval is not a gain.
 
-## 2. Como cada número foi obtido
+## 2. How each number was obtained
 
-**O caminho de medição é o do oráculo.** O script [`tools/quant/simulate.py`](../../tools/quant/simulate.py) carrega o F16 publicado (revisão e SHA-256 conferidos pelo catálogo), aplica a quantização candidata nos tensores, desarredonda-os para F32 e roda o **mesmo grafo e o mesmo enquadramento** de [`tools/reference/laya.py`](../../tools/reference/laya.py): o encoder do `config.json`, a cabeça e o scorer dos pesos, a mesma sequência `[CLS] <tipo> question: … [MASK] <opção>…`, a temperatura publicada do `rl_agent_config.json` (1,0 nos três tipos) e a softmax do oráculo. É a mesma simulação que a `C-04` usou para localizar o erro por grupo de tensores ([relatório do Laya](laya-no-navegador.md), seção 7).
+**The measurement path is the oracle's.** The script [`tools/quant/simulate.py`](../../tools/quant/simulate.py) loads the published F16 (revision and SHA-256 verified by the catalog), applies the candidate quantization to the tensors, de-rounds them to F32 and runs the **same graph and the same framing** as [`tools/reference/laya.py`](../../tools/reference/laya.py): the encoder from `config.json`, the head and the scorer from the weights, the same sequence `[CLS] <type> question: … [MASK] <option>…`, the published temperature from `rl_agent_config.json` (1.0 in the three types) and the oracle's softmax. It is the same simulation that `C-04` used to locate the error per tensor group ([Laya report](laya-no-navegador.md), section 7).
 
-**Quatro provas de que o caminho está certo [MEDIDO]:**
+**Four proofs that the path is right [MEASURED]:**
 
-| Prova | Resultado | Para que serve |
+| Proof | Result | What it is for |
 |---|---|---|
-| Candidata (a) a **1 thread**, 338 requisições | `Δp` máximo **0,0** (bit a bit) | a simulação do F16 é o próprio oráculo; é a prova do caminho |
-| Candidata (a) a **8 threads**, 338 requisições | `Δp` máximo **2,34e-05** | piso de medição da máquina (aritmética multithread); 4 ordens de grandeza abaixo do orçamento |
-| Candidata (b) contra a medição do **motor** com o artefato q8 (Dawn, RTX 4070, `C-04`) | máximo **0,0818396** simulado × **0,0818332** medido; diferença por requisição ≤ **6,6e-06** | a simulação de `q8` reproduz o motor real |
-| F16 simulado contra a avaliação gravada da `C-09` | acurácia **0,652733** e ECE **0,151960** idênticos aos gravados | o caminho da `C-09` é o mesmo |
+| Candidate (a) at **1 thread**, 338 requests | maximum `Δp` **0.0** (bit for bit) | the F16 simulation is the oracle itself; it is the proof of the path |
+| Candidate (a) at **8 threads**, 338 requests | maximum `Δp` **2.34e-05** | measurement floor of the machine (multithread arithmetic); 4 orders of magnitude below the budget |
+| Candidate (b) against the **engine** measurement with the q8 artifact (Dawn, RTX 4070, `C-04`) | maximum **0.0818396** simulated × **0.0818332** measured; difference per request ≤ **6.6e-06** | the `q8` simulation reproduces the real engine |
+| F16 simulated against the recorded `C-09` evaluation | accuracy **0.652733** and ECE **0.151960** identical to the recorded ones | the `C-09` path is the same |
 
-As probabilidades de referência do JSON do motor são iguais, byte a byte, às da fixture (diferença 0,0): os dois arquivos de `C-04` falam do mesmo oráculo.
+The reference probabilities in the engine's JSON are identical, byte for byte, to those of the fixture (difference 0.0): the two `C-04` files speak of the same oracle.
 
-**Tamanho do download** = soma dos tamanhos dos tensores do artefato que o conversor gravaria (`tools/convert/convert.py`: int8 nos blocos de 32, escalas F16, vetores em F32, cabeça como publicada). Para (a) e (b) o arquivo existe e o número é o do arquivo [MEDIDO]; para as outras o artefato ainda não foi gerado, e o número é a soma exata que o formato daria [HIPÓTESE, premissa: mesmas formas e dtypes].
+**Download size** = sum of the tensor sizes of the artifact the converter would write (`tools/convert/convert.py`: int8 in blocks of 32, F16 scales, vectors in F32, head as published). For (a) and (b) the file exists and the number is that of the file [MEASURED]; for the others the artifact has not been generated yet, and the number is the exact sum the format would give [HYPOTHESIS, premise: same shapes and dtypes].
 
-**Pico de GPU** = plano do motor, `packages/engine/src/residency.js` com a cabeça `laya`, sobre o cabeçalho que o artefato teria. O mesmo plano reproduz **byte a byte** o que o motor aloca: os 250.323.712 B de pesos e 393.216.000 B de tabela batem com o `models/catalog.json`, e os 355.816.192 B do q8 batem com o `weightBytesOnGpu` medido no motor. A tabela de embeddings fica **fora da GPU** nos modelos grandes ([`C-03`](laya-no-navegador.md#8-a-tabela-de-embeddings-fora-da-gpu-c-03)), então a coluna compara os **pesos residentes sem a tabela**; para o F16 a soma viva medida foi 269.533.056 B. Para (e) e (f4) o plano do motor não aceita o formato (mistura de dtypes por matriz e I4), e o número é estimativa pela soma dos tensores [HIPÓTESE].
+**GPU peak** = engine plan, `packages/engine/src/residency.js` with the `laya` head, over the header the artifact would have. The same plan reproduces **byte for byte** what the engine allocates: the 250,323,712 B of weights and 393,216,000 B of table match `models/catalog.json`, and the 355,816,192 B of q8 match the `weightBytesOnGpu` measured in the engine. The embeddings table stays **outside the GPU** in the large models ([`C-03`](laya-no-navegador.md#8-the-embedding-table-out-of-the-gpu-c-03)), so the column compares the **resident weights without the table**; for F16 the measured live sum was 269,533,056 B. For (e) and (f4) the engine plan does not accept the format (mixed dtypes per matrix and I4), and the number is an estimate from the sum of the tensors [HYPOTHESIS].
 
-**Latência** p50/p95 só aparece onde foi realmente medida: o motor (Dawn no Node) com o F16 e com o q8, nas 338 requisições, nesta máquina; os números vêm de [`…paridade-dawn-rtx-4070`](../../bench/results/2026-12-01-laya-multilingue-paridade-dawn-rtx-4070.json) e [`…multilingue-q8-paridade-dawn-rtx-4070`](../../bench/results/2026-12-01-laya-multilingue-q8-paridade-dawn-rtx-4070.json), recomputados por requisição. As variantes novas não têm artefato nem caminho no motor: **não medido**, e é a `A-07` que mede depois de implementá-las.
+**Latency** p50/p95 only appears where it was actually measured: the engine (Dawn in Node) with F16 and with q8, on the 338 requests, on this machine; the numbers come from [`…paridade-dawn-rtx-4070`](../../bench/results/2026-12-01-laya-multilingue-paridade-dawn-rtx-4070.json) and [`…multilingue-q8-paridade-dawn-rtx-4070`](../../bench/results/2026-12-01-laya-multilingue-q8-paridade-dawn-rtx-4070.json), recomputed per request. The new variants have no artifact and no path in the engine: **not measured**, and it is `A-07` that measures after implementing them.
 
-**Ambiente [MEDIDO]:** Acer Predator PHN16-72, Intel Core i9-14900HX (24 núcleos, 32 threads), Windows 11 26200, Python 3.12.10, PyTorch 2.15.0+cpu (8 threads), transformers 5.24.0, numpy 2.5.5, num total de 1.261 s de simulação. GPU da máquina: NVIDIA RTX 4070 Laptop e Intel UHD (é nelas que a `C-04` mediu a latência do motor).
+**Environment [MEASURED]:** Acer Predator PHN16-72, Intel Core i9-14900HX (24 cores, 32 threads), Windows 11 26200, Python 3.12.10, PyTorch 2.15.0+cpu (8 threads), transformers 5.24.0, numpy 2.5.5, for a total of 1,261 s of simulation. Machine GPUs: NVIDIA RTX 4070 Laptop and Intel UHD (it is on them that `C-04` measured the engine latency).
 
-## 3. As candidatas
+## 3. The candidates
 
-| id | Tabela de embeddings | Atenção (`Wqkv`, `Wo`) | MLP (`Wi`, `Wo`) | O que é |
+| id | Embeddings table | Attention (`Wqkv`, `Wo`) | MLP (`Wi`, `Wo`) | What it is |
 |---|---|---|---|---|
-| `a` | F16 | F16 | F16 | o arquivo publicado, sem quantização |
-| `b` | q8 bloco 32 | q8 bloco 32 | q8 bloco 32 | a grade de `tools/convert/convert.py`, a mesma do artefato q8 |
-| `d` | q8 bloco 32 | GPTQ 32 | GPTQ 32 | 8 bits calibrado, com os dados de calibração da seção 4 |
-| `e` | F16 | F16 | q8 bloco 32 | precisão mista: os grupos que a `C-04` mostrou sensíveis em F16 |
-| `f8` | q8 bloco 32 | F16 | F16 | só a tabela em 8 bits no host; o resto F16 |
-| `f4` | q4 bloco 32 | F16 | F16 | só a tabela em 4 bits no host; o resto F16 |
-| `ep` | F16 | GPTQ 32 | GPTQ 32 | **extra:** matrizes calibradas e tabela F16, a variante que o formato do motor já aceita |
+| `a` | F16 | F16 | F16 | the published file, without quantization |
+| `b` | q8 block 32 | q8 block 32 | q8 block 32 | the grid of `tools/convert/convert.py`, the same as the q8 artifact |
+| `d` | q8 block 32 | GPTQ 32 | GPTQ 32 | 8 bits calibrated, with the calibration data of section 4 |
+| `e` | F16 | F16 | q8 block 32 | mixed precision: the groups that `C-04` showed to be sensitive in F16 |
+| `f8` | q8 block 32 | F16 | F16 | only the table in 8 bits on the host; the rest F16 |
+| `f4` | q4 block 32 | F16 | F16 | only the table in 4 bits on the host; the rest F16 |
+| `ep` | F16 | GPTQ 32 | GPTQ 32 | **extra:** calibrated matrices and F16 table, the variant the engine format already accepts |
 
-A candidata (c) da ficha — o `laya-ml-wint8` que o Chrome usa — não tem arquivo público e está na seção 6.
+The brief's candidate (c) — the `laya-ml-wint8` that Chrome uses — has no public file and is in section 6.
 
-## 4. A calibração: dados próprios, separados do conjunto de avaliação
+## 4. The calibration: our own data, separate from the evaluation set
 
-O GPTQ precisa das ativações que as matrizes recebem para saber onde o arredondamento custa caro. Os textos de calibração **não podem vir do corpus nem da `C-09`**: a variante decoraria as respostas que a medem. O conjunto é [`tools/quant/calibration.json`](../../tools/quant/calibration.json): **16 requisições e 2.142 tokens**, escritas para esta análise, em português e inglês, no enquadramento do backend `laya` (três tipos de pergunta, opções de 2 a 6, entradas de 30 a 120 palavras, incluindo uma em japonês). A separação é conferida na CI: [`tests/tools/test_quant.py`](../../tests/tools/test_quant.py) falha se uma entrada ou uma pergunta da calibração for igual a uma do corpus ou da `C-09`.
+GPTQ needs the activations the matrices receive in order to know where rounding is expensive. The calibration texts **cannot come from the corpus or from `C-09`**: the variant would memorize the answers that measure it. The set is [`tools/quant/calibration.json`](../../tools/quant/calibration.json): **16 requests and 2,142 tokens**, written for this analysis, in Portuguese and English, in the framing of the `laya` backend (three question types, options from 2 to 6, inputs from 30 to 120 words, including one in Japanese). The separation is checked in CI: [`tests/tools/test_quant.py`](../../tests/tools/test_quant.py) fails if an input or a question from the calibration equals one from the corpus or from `C-09`.
 
-**O método [MEDIDO, com premissas escritas]:** para cada matriz do encoder `Σ x·xᵀ` é acumulada no modelo **F16** sobre esse conjunto; o GPTQ (Frantar et al., 2022) usa a inversa dessa Gram para compensar, coluna a coluna, o erro de arredondamento nas colunas seguintes. As escalas são **estáticas**, tiradas do peso original e arredondadas a F16 como o formato grava, para que a variante pudesse ser lida pelo motor **sem mudar o formato** (8 bits simétrico, bloco de 32). Duas premissas: as ativações de calibração de cada camada vêm do modelo F16 (sem realimentar o modelo com as camadas já quantizadas), e o conjunto tem 2.142 tokens, dos quais a `damp` de 0,01 cobre a correlação que falta. O GPTQ **não se aplica à tabela de embeddings** (uma consulta por linha, sem soma de produtos): em (d) ela fica na grade de (b), e é a candidata (f) que mede a tabela sozinha.
+**The method [MEASURED, with written premises]:** for each encoder matrix `Σ x·xᵀ` is accumulated in the **F16** model over that set; GPTQ (Frantar et al., 2022) uses the inverse of that Gram to compensate, column by column, the rounding error in the following columns. The scales are **static**, taken from the original weight and rounded to F16 as the format writes, so that the variant could be read by the engine **without changing the format** (symmetric 8 bits, block of 32). Two premises: the calibration activations of each layer come from the F16 model (without feeding the model back with the already quantized layers), and the set has 2,142 tokens, of which the `damp` of 0.01 covers the missing correlation. GPTQ **does not apply to the embeddings table** (one lookup per row, without a sum of products): in (d) it stays on the grid of (b), and it is candidate (f) that measures the table alone.
 
-## 5. Resultados
+## 5. Results
 
-### 5.1 Qualidade contra o oráculo F16 e a `C-09` — tudo [MEDIDO]
+### 5.1 Quality against the F16 oracle and `C-09` — all [MEASURED]
 
-| Candidata | `Δp` mediana | `Δp` p99 | `Δp` máximo | Top-1 (margem ≥ 0,01) | Requisições acima de 0,03 | Acurácia `C-09` | ECE `C-09` | Cabe? |
+| Candidate | `Δp` median | `Δp` p99 | `Δp` maximum | Top-1 (margin ≥ 0.01) | Requests above 0.03 | `C-09` accuracy | `C-09` ECE | Fits? |
 |---|---|---|---|---|---|---|---|---|
-| `a` F16 | 4,5e-09 | 3,7e-06 | 2,34e-05 | **326/326 (100,0%)** | 0 | 65,3% | 0,152 | base |
-| `b` q8 do conversor | 0,0047 | 0,0580 | **0,0818** | 322/326 (98,8%) | 21 | 65,9% | 0,151 | não |
-| `d` GPTQ | 0,0046 | 0,0599 | **0,0690** | 325/326 (99,7%) | 21 | 66,2% | 0,141 | não |
-| `e` mista | 0,0023 | 0,0310 | **0,0633** | 325/326 (99,7%) | 5 | 65,9% | 0,149 | não |
-| `f8` tabela 8 bits | 0,0012 | 0,0304 | **0,0492** | 325/326 (99,7%) | 4 | 65,0% | 0,155 | não |
-| `f4` tabela 4 bits | 0,0145 | 0,3277 | **0,4552** | 311/326 (95,4%) | 119 | 64,3% | 0,158 | não |
-| `ep` matrizes GPTQ | 0,0048 | 0,0500 | **0,0783** | 325/326 (99,7%) | 19 | 66,6% | 0,143 | não |
+| `a` F16 | 4.5e-09 | 3.7e-06 | 2.34e-05 | **326/326 (100.0%)** | 0 | 65.3% | 0.152 | base |
+| `b` q8 of the converter | 0.0047 | 0.0580 | **0.0818** | 322/326 (98.8%) | 21 | 65.9% | 0.151 | no |
+| `d` GPTQ | 0.0046 | 0.0599 | **0.0690** | 325/326 (99.7%) | 21 | 66.2% | 0.141 | no |
+| `e` mixed | 0.0023 | 0.0310 | **0.0633** | 325/326 (99.7%) | 5 | 65.9% | 0.149 | no |
+| `f8` 8-bit table | 0.0012 | 0.0304 | **0.0492** | 325/326 (99.7%) | 4 | 65.0% | 0.155 | no |
+| `f4` 4-bit table | 0.0145 | 0.3277 | **0.4552** | 311/326 (95.4%) | 119 | 64.3% | 0.158 | no |
+| `ep` GPTQ matrices | 0.0048 | 0.0500 | **0.0783** | 325/326 (99.7%) | 19 | 66.6% | 0.143 | no |
 
-Como ler a tabela:
+How to read the table:
 
-- **`a` é a base e o piso de medição.** O `Δp` máximo de 2,34e-05 não é do modelo (a 1 thread é 0,0): é a aritmética multithread do PyTorch. Nenhuma conclusão desta análise usa diferenças menores que isso.
-- **O critério que reprova todo mundo é o `Δp` máximo.** Quatro candidatas (`d`, `e`, `f8`, `ep`) já cumprem o top-1 ≥ 99%; todas passam de 0,03 no máximo, e (b) e (f4) também ficam abaixo de 99% no top-1. O top-1 quase não se mexe porque as trocas de opção são raras; o que muda são as probabilidades nas decisões já corretas — e o orçamento mede a probabilidade, não só o rótulo.
-- **O `Δp` máximo é um posto, não uma média.** As piores requisições **não** são quase-empates: as margens da referência nelas vão de 0,14 a 0,53. Em (b) são 21 requisições acima de 0,03, todas fora dos 12 quase-empates; em (f8), 4. Por isso o top-1 alto de (d), (e), (f8) e (ep) não compensa o máximo.
-- **O p99 depende do método do quantil.** Com interpolação linear, o p99 de (b) é 0,0580; com o posto mais próximo é **0,0604**, que é o 0,060 do relatório da `C-04`. Os dois estão certos; a diferença é a convenção. A máxima de (b) bate com a do motor a 6,6e-06 (seção 2), então a simulação não está subestimando.
-- **O GPTQ melhora a cauda, não o suficiente.** (d) contra (b): máximo 0,0818 → **0,0690** (−16%), top-1 98,8% → **99,7%**, mas a p99 fica em 0,0599. O erro que sobra é dominado pela tabela de embeddings — que em (d) é a mesma grade de (b) — e o GPTQ não age nela. (d) e (ep) quantizam **as mesmas matrizes** (mesma Gram, mesmo resultado): a diferença entre as duas é só a tabela, e o máximo de (ep) (0,0783) ser maior que o de (d) (0,0690) mostra que os erros não se somam de forma monotônica no posto máximo — são requisições diferentes que viram o pior caso.
-- **Onde cada grupo pesa.** A tabela de embeddings sozinha em 8 bits (`f8`) chega a 0,0492 e é a candidata mais próxima; só as matrizes (`ep`, GPTQ) chegam a 0,0783; só o MLP (`e`, com tabela e atenção em F16) a 0,0633. A atenção quantizada é o que separa (ep) de (e): 0,0783 contra 0,0633, com o mesmo MLP — os dois acima do orçamento.
-- **`C-09`:** a acurácia varia de 64,3% a 66,6% e o ECE de 0,141 a 0,158 (temperaturas publicadas). Com 311 itens e gabarito não revisto, essas diferenças são ruído: nenhuma candidata ganha ou perde acurácia de forma demonstrável. O ECE também não é comparável a 0,064 da `C-09` com temperaturas ajustadas (que é outra medida); a coluna serve para mostrar que a quantização não quebrou a calibração de forma visível.
-- **A candidata (a) reproduz exatamente a avaliação gravada da `C-09`** (65,2733% e ECE 0,151960), o que valida de novo o caminho.
+- **`a` is the base and the measurement floor.** The maximum `Δp` of 2.34e-05 is not from the model (at 1 thread it is 0.0): it is PyTorch's multithread arithmetic. No conclusion of this analysis uses differences smaller than that.
+- **The criterion that fails everyone is the maximum `Δp`.** Four candidates (`d`, `e`, `f8`, `ep`) already meet top-1 ≥ 99%; all exceed 0.03 at the maximum, and (b) and (f4) also fall below 99% in top-1. The top-1 barely moves because option swaps are rare; what changes are the probabilities in the already correct decisions — and the budget measures the probability, not just the label.
+- **The maximum `Δp` is a rank, not an average.** The worst requests are **not** near-ties: the reference margins in them range from 0.14 to 0.53. In (b) there are 21 requests above 0.03, all outside the 12 near-ties; in (f8), 4. That is why the high top-1 of (d), (e), (f8) and (ep) does not compensate for the maximum.
+- **The p99 depends on the quantile method.** With linear interpolation, the p99 of (b) is 0.0580; with the nearest rank it is **0.0604**, which is the 0.060 of the `C-04` report. Both are right; the difference is the convention. The maximum of (b) matches the engine's to 6.6e-06 (section 2), so the simulation is not underestimating.
+- **GPTQ improves the tail, not enough.** (d) against (b): maximum 0.0818 → **0.0690** (−16%), top-1 98.8% → **99.7%**, but the p99 stays at 0.0599. The remaining error is dominated by the embeddings table — which in (d) is the same grid as (b) — and GPTQ does not act on it. (d) and (ep) quantize **the same matrices** (same Gram, same result): the difference between the two is only the table, and the maximum of (ep) (0.0783) being larger than that of (d) (0.0690) shows that the errors do not add up monotonically at the maximum rank — they are different requests that become the worst case.
+- **Where each group weighs.** The embeddings table alone in 8 bits (`f8`) reaches 0.0492 and is the closest candidate; only the matrices (`ep`, GPTQ) reach 0.0783; only the MLP (`e`, with table and attention in F16) reaches 0.0633. Quantized attention is what separates (ep) from (e): 0.0783 against 0.0633, with the same MLP — both above the budget.
+- **`C-09`:** the accuracy ranges from 64.3% to 66.6% and the ECE from 0.141 to 0.158 (published temperatures). With 311 items and an unreviewed ground truth, these differences are noise: no candidate gains or loses accuracy demonstrably. The ECE is also not comparable to the 0.064 of `C-09` with adjusted temperatures (which is another measurement); the column serves to show that quantization did not visibly break the calibration.
+- **Candidate (a) reproduces exactly the recorded `C-09` evaluation** (65.2733% and ECE 0.151960), which validates the path again.
 
-### 5.2 Tamanho, GPU e latência
+### 5.2 Size, GPU and latency
 
-| Candidata | Download | GPU: pesos sem a tabela (C-03) | GPU: pesos + tabela | p50 / p95 medidas (RTX 4070, Dawn) | Fonte dos números |
+| Candidate | Download | GPU: weights without the table (C-03) | GPU: weights + table | measured p50 / p95 (RTX 4070, Dawn) | Source of the numbers |
 |---|---|---|---|---|---|
-| `a` F16 | **643.835.514 B (644 MB)** [MEDIDO] | 250.323.712 B (250 MB), **269.533.056 B vivos** [MEDIDO] | 643.539.712 B [MEDIDO no motor] | **13,5 / 24,6 ms** [MEDIDO] | arquivo do catálogo; `C-03`; `C-04` |
-| `b` q8 | **356.235.928 B (356 MB)** [MEDIDO] | 146.920.192 B (147 MB) [HIPÓTESE = plano validado] | **355.816.192 B** [MEDIDO no motor] | **10,1 / 24,5 ms** [MEDIDO] | artefato q8; motor |
-| `d` GPTQ | 356.235.928 B (356 MB) [HIPÓTESE: mesma forma de b] | 146.920.192 B (147 MB) [HIPÓTESE = plano validado] | 355.816.192 B [HIPÓTESE: mesmo cabeçalho de b] | igual a (b), mesmo formato [HIPÓTESE] | formato e plano |
-| `e` mista | 589.189.144 B (589 MB) [HIPÓTESE: soma dos tensores] | ~195.973.144 B (~196 MB) [HIPÓTESE] | — | **não medido** | soma dos tensores |
-| `f8` tabela q8 | 459.612.184 B (460 MB) [HIPÓTESE: soma dos tensores] | 250.323.712 B (250 MB), igual ao F16 [HIPÓTESE = plano] | 459.219.712 B [HIPÓTESE = plano] | **não medido** | plano do motor |
-| `f4` tabela q4 | 361.308.184 B (361 MB) [HIPÓTESE: soma dos tensores] | ~250.716.184 B (~251 MB) [HIPÓTESE] | — | **não medido** | soma dos tensores |
-| `ep` matrizes GPTQ | 540.528.664 B (541 MB) [HIPÓTESE: soma dos tensores] | 146.920.192 B (147 MB) [HIPÓTESE = plano validado] | 540.136.192 B [HIPÓTESE = plano] | **não medido** | plano do motor |
+| `a` F16 | **643,835,514 B (644 MB)** [MEASURED] | 250,323,712 B (250 MB), **269,533,056 B live** [MEASURED] | 643,539,712 B [MEASURED in the engine] | **13.5 / 24.6 ms** [MEASURED] | catalog file; `C-03`; `C-04` |
+| `b` q8 | **356,235,928 B (356 MB)** [MEASURED] | 146,920,192 B (147 MB) [HYPOTHESIS = validated plan] | **355,816,192 B** [MEASURED in the engine] | **10.1 / 24.5 ms** [MEASURED] | q8 artifact; engine |
+| `d` GPTQ | 356,235,928 B (356 MB) [HYPOTHESIS: same shape as b] | 146,920,192 B (147 MB) [HYPOTHESIS = validated plan] | 355,816,192 B [HYPOTHESIS: same header as b] | same as (b), same format [HYPOTHESIS] | format and plan |
+| `e` mixed | 589,189,144 B (589 MB) [HYPOTHESIS: sum of the tensors] | ~195,973,144 B (~196 MB) [HYPOTHESIS] | — | **not measured** | sum of the tensors |
+| `f8` q8 table | 459,612,184 B (460 MB) [HYPOTHESIS: sum of the tensors] | 250,323,712 B (250 MB), same as F16 [HYPOTHESIS = plan] | 459,219,712 B [HYPOTHESIS = plan] | **not measured** | engine plan |
+| `f4` q4 table | 361,308,184 B (361 MB) [HYPOTHESIS: sum of the tensors] | ~250,716,184 B (~251 MB) [HYPOTHESIS] | — | **not measured** | sum of the tensors |
+| `ep` GPTQ matrices | 540,528,664 B (541 MB) [HYPOTHESIS: sum of the tensors] | 146,920,192 B (147 MB) [HYPOTHESIS = validated plan] | 540,136,192 B [HYPOTHESIS = plan] | **not measured** | engine plan |
 
-O que esses números querem dizer:
+What these numbers mean:
 
-- **Download.** (b) e (d) têm o mesmo tamanho porque têm a mesma forma (int8 + escalas); só os valores mudam — e o GPTQ não muda o tamanho. (f8) tira 184 MB do F16 só com a tabela em 8 bits; (f4) tiraria 283 MB, mas o formato do motor não tem I4 (seria trabalho da `A-07`) e a qualidade não cabe. (e) e (ep) **gastam mais** que (b) porque mantêm a tabela em F16 (393,2 MB): precisão mista que segura a tabela economiza GPU, não download. O download por si não decide nada; o orçamento de qualidade decide.
-- **GPU.** O `Δp` e a GPU andam separados: (f8) não muda a memória da GPU (a tabela já fica fora dela, `C-03`) e só muda o download; (b), (d) e (ep) caem os pesos residentes de 250 MB para 147 MB; (e) fica em ~196 MB. (b)/(d)/(ep) cabem no formato atual do motor; (e) exigiria aceitar dtypes diferentes por matriz (hoje o motor exige o mesmo dtype para todas as matrizes) e (f4) exigiria um dtype de 4 bits — as duas coisas seriam da `A-07`.
-- **Latência.** Só (a) e (b) têm medição de motor (as mesmas 338 requisições, `C-04`): o q8 é ~25% mais rápido no p50 na RTX 4070 e igual no p95, o que é coerente com a GEMM de 8 bits e o mesmo número de passadas. Para (d) o p50/p95 deveria ser o mesmo de (b) (mesmo formato e mesmo kernel), mas isso é **[HIPÓTESE]**, não medida. Para (e), (f8), (f4) e (ep) **não foi medido**: não há artefato nem caminho do motor para essas variantes ainda; medir chute não entraria na tabela. A `A-07`, que implementa o artefato, mede então na RTX 4070, na Intel UHD, no emulador Android e sob o perfil do iPhone, como a `C-04` fez para o F16.
+- **Download.** (b) and (d) have the same size because they have the same shape (int8 + scales); only the values change — and GPTQ does not change the size. (f8) removes 184 MB from F16 just with the table in 8 bits; (f4) would remove 283 MB, but the engine format has no I4 (that would be `A-07`'s work) and the quality does not fit. (e) and (ep) **spend more** than (b) because they keep the table in F16 (393.2 MB): mixed precision that keeps the table saves GPU, not download. Download by itself decides nothing; the quality budget decides.
+- **GPU.** `Δp` and GPU move separately: (f8) does not change GPU memory (the table already stays outside it, `C-03`) and only changes the download; (b), (d) and (ep) drop the resident weights from 250 MB to 147 MB; (e) stays at ~196 MB. (b)/(d)/(ep) fit the engine's current format; (e) would require accepting different dtypes per matrix (today the engine requires the same dtype for all matrices) and (f4) would require a 4-bit dtype — both would be `A-07`'s.
+- **Latency.** Only (a) and (b) have an engine measurement (the same 338 requests, `C-04`): q8 is ~25% faster at p50 on the RTX 4070 and equal at p95, which is consistent with the 8-bit GEMM and the same number of passes. For (d) the p50/p95 should be the same as (b)'s (same format and same kernel), but that is **[HYPOTHESIS]**, not a measurement. For (e), (f8), (f4) and (ep) it **was not measured**: there is no artifact and no engine path for those variants yet; measuring a guess would not go into the table. `A-07`, which implements the artifact, then measures on the RTX 4070, on the Intel UHD, in the Android emulator and under the iPhone profile, as `C-04` did for F16.
 
-### 5.3 A conta do orçamento
+### 5.3 The budget arithmetic
 
-| Candidata | `Δp` máximo (orçamento ≤ 0,03) | Top-1 nas claras (orçamento ≥ 99%) | Veredito |
+| Candidate | maximum `Δp` (budget ≤ 0.03) | Top-1 on the clear ones (budget ≥ 99%) | Verdict |
 |---|---|---|---|
-| `a` F16 | 2,34e-05 (piso de medição) | 100,0% | base |
-| `b` | 0,0818 — 2,7× acima | 98,8% — abaixo | **não cabe** |
-| `d` | 0,0690 — 2,3× acima | 99,7% — cumpre | **não cabe** |
-| `e` | 0,0633 — 2,1× acima | 99,7% — cumpre | **não cabe** |
-| `f8` | 0,0492 — 1,6× acima | 99,7% — cumpre | **não cabe** |
-| `f4` | 0,4552 — 15× acima | 95,4% — abaixo | **não cabe** |
-| `ep` | 0,0783 — 2,6× acima | 99,7% — cumpre | **não cabe** |
+| `a` F16 | 2.34e-05 (measurement floor) | 100.0% | base |
+| `b` | 0.0818 — 2.7× above | 98.8% — below | **does not fit** |
+| `d` | 0.0690 — 2.3× above | 99.7% — meets | **does not fit** |
+| `e` | 0.0633 — 2.1× above | 99.7% — meets | **does not fit** |
+| `f8` | 0.0492 — 1.6× above | 99.7% — meets | **does not fit** |
+| `f4` | 0.4552 — 15× above | 95.4% — below | **does not fit** |
+| `ep` | 0.0783 — 2.6× above | 99.7% — meets | **does not fit** |
 
-**Nenhuma candidata cabe.** A mais próxima (f8) ainda passa 1,6× do máximo permitido; e o top-1 dela (99,7%) cumpre o outro critério. Não é "quase": o orçamento fala do pior caso de 338 requisições, e a `C-04` já tinha mostrado que o ruído de 8 bits por peso se acumula em 22 camadas e passa de 0,03 nas entradas sensíveis, com a mediana em 0,003–0,004 — esta análise reconfirma o número da `C-04` (0,0818 contra 0,082) e mostra o quanto a calibração e a precisão mista recuperam: **não o suficiente**.
+**No candidate fits.** The closest (f8) still exceeds 1.6× the allowed maximum; and its top-1 (99.7%) meets the other criterion. It is not "almost": the budget is about the worst case of 338 requests, and `C-04` had already shown that the 8-bit noise per weight accumulates over 22 layers and exceeds 0.03 in the sensitive inputs, with the median at 0.003–0.004 — this analysis reconfirms the `C-04` number (0.0818 against 0.082) and shows how much calibration and mixed precision recover: **not enough**.
 
-## 6. A candidata (c): o `laya-ml-wint8` do Chrome **[REPORTADO]**
+## 6. Candidate (c): Chrome's `laya-ml-wint8` **[REPORTED]**
 
-A ficha pede medir o `laya-ml-wint8` que o Chrome usa, com o interpretador LiteRT oficial, como referência do que o Google aceita. **Não foi medido, e o motivo não é o Windows:**
+The brief asks to measure the `laya-ml-wint8` that Chrome uses, with the official LiteRT interpreter, as a reference for what Google accepts. **It was not measured, and the reason is not Windows:**
 
-1. **O artefato não é um arquivo público com SHA-256.** O Chrome o entrega pelo *broker* de modelos do navegador, não por um endereço versionado que se possa fixar e conferir como o projeto faz com os pesos. O README do backend de decisão do Chromium (revisão `a9cb86f`) descreve o formato: **"Weights are quantized to int8"**, assinaturas `seq_N` de 8 a 8192 tokens, tokenizer e temperaturas embutidos no `.tflite` ([README do backend de decisão](https://chromium.googlesource.com/chromium/src/+/a9cb86f53b33e9e8e017f71230af03a963ba483f/services/on_device_model/decision/README.md), consultado em 2026-12-01). O nome `laya-ml-wint8` é o do backend no Beta 159, que ainda **falhava ao criar** até o CL 8797626 ([relatório 3 da pesquisa](../../research/03-modelos-maiores-sem-travas-de-memoria.md), fonte de segunda mão, CL 8600368).
-2. **O pacote público mais próximo não tem int8.** O repositório oficial [`litert-community/laya-LiteRT`](https://huggingface.co/litert-community/laya-LiteRT) publica os mesmos checkpoints em **fp32** e em **pesos float16** (`wfp16`), não em int8; a árvore de arquivos da API do Hugging Face em 2026-12-01 lista 7 `.tflite` e nenhum arquivo int8 ([API do modelo](https://huggingface.co/api/models/litert-community/laya-LiteRT/tree/main?recursive=true)). O multilíngue é `laya_ml_s256_wfp16.tflite` com **644.077.360 B (644 MB)** — o mesmo tamanho do nosso F16 —, e o cartão do modelo reporta paridade de 201 linhas com o fp32 do publicador: máximo `Δp` ≤ **1,5e-03** para os arquivos de pesos fp16 e ≤ **3e-05** para os fp32, rótulo idêntico em todas **[REPORTADO]**.
-3. **Rodar o arquivo público mediria outra coisa.** O `wfp16` é um grafo LiteRT reescrito (janelas fixas, Erf exato, tabela de embeddings dentro do grafo), de pesos **f16**, não o artefato int8 do Chrome; um número dele não responderia à candidata (c). O Windows, aliás, tem roda oficial do LiteRT: `ai-edge-litert` 2.2.0 publica *wheel* `cp312-win_amd64` ([PyPI](https://pypi.org/project/ai-edge-litert/2.2.0/), consultado em 2026-12-01) — a limitação é o artefato, não o sistema.
+1. **The artifact is not a public file with a SHA-256.** Chrome delivers it through the browser's model *broker*, not through a versioned address that one could pin and verify as the project does with the weights. The Chromium decision backend README (revision `a9cb86f`) describes the format: **"Weights are quantized to int8"**, `seq_N` signatures from 8 to 8192 tokens, tokenizer and temperatures embedded in the `.tflite` ([decision backend README](https://chromium.googlesource.com/chromium/src/+/a9cb86f53b33e9e8e017f71230af03a963ba483f/services/on_device_model/decision/README.md), consulted on 2026-12-01). The name `laya-ml-wint8` is that of the backend in Beta 159, which still **failed to create** until CL 8797626 ([research report 3](../../research/03-modelos-maiores-sem-travas-de-memoria.md), second-hand source, CL 8600368).
+2. **The nearest public package does not have int8.** The official repository [`litert-community/laya-LiteRT`](https://huggingface.co/litert-community/laya-LiteRT) publishes the same checkpoints in **fp32** and in **float16 weights** (`wfp16`), not in int8; the Hugging Face API file tree on 2026-12-01 lists 7 `.tflite` files and no int8 file ([model API](https://huggingface.co/api/models/litert-community/laya-LiteRT/tree/main?recursive=true)). The multilingual one is `laya_ml_s256_wfp16.tflite` with **644,077,360 B (644 MB)** — the same size as our F16 —, and the model card reports parity over 201 rows against the publisher's fp32: maximum `Δp` ≤ **1.5e-03** for the fp16 weight files and ≤ **3e-05** for the fp32 ones, identical label in all **[REPORTED]**.
+3. **Running the public file would measure something else.** `wfp16` is a rewritten LiteRT graph (fixed windows, exact Erf, embeddings table inside the graph), with **f16** weights, not Chrome's int8 artifact; a number from it would not answer candidate (c). Windows, by the way, has an official LiteRT wheel: `ai-edge-litert` 2.2.0 publishes a `cp312-win_amd64` *wheel* ([PyPI](https://pypi.org/project/ai-edge-litert/2.2.0/), consulted on 2026-12-01) — the limitation is the artifact, not the system.
 
-**Consequência para a `R-02`:** a referência do Chrome não entra na tabela como número medido. O que se sabe do formato dele **[REPORTADO]** é que é int8 em LiteRT/XNNPACK na CPU, com pesos mapeados em memória e temperaturas embutidas — o que é compatível com a conclusão desta análise: o Chrome aceita 8 bits porque **calibra e mede no aparelho dele**, e mesmo assim não publica o Δp do artefato contra o oráculo F16. Para o projeto, o critério continua o da [metodologia](../METHODOLOGY.md#paridade), não o do Google.
+**Consequence for `R-02`:** the Chrome reference does not enter the table as a measured number. What is known about its format **[REPORTED]** is that it is int8 in LiteRT/XNNPACK on the CPU, with weights mapped in memory and temperatures embedded — which is compatible with the conclusion of this analysis: Chrome accepts 8 bits because it **calibrates and measures on its own device**, and even so does not publish the artifact's Δp against the F16 oracle. For the project, the criterion remains the [methodology](../METHODOLOGY.md#paridade)'s, not Google's.
 
-## 7. A decisão: manter a F16
+## 7. The decision: keep F16
 
-A [ADR 0016](../adr/0016-manter-f16-na-r-02.md) mantém o F16 publicado. Em resumo:
+[ADR 0016](../adr/0016-manter-f16-na-r-02.md) keeps the published F16. In summary:
 
-- **Nenhuma das seis candidatas da ficha (e a variante extra) cabe no orçamento.** O critério que reprova todas é o `Δp` máximo; o top-1 já cumpre em quatro delas.
-- **O orçamento não muda** por causa desta análise: mudá-lo é decisão do dono, com a evidência na mão, e não do agente ([metodologia](../METHODOLOGY.md#paridade)).
-- **A quantização não está encerrada; está sem candidata que passe no portão.** O caminho de menor custo para a `A-07` é: (i) calibrar **a tabela de embeddings** — em (f8), só ela já responde por 0,0492, e é o grupo que o GPTQ não toca; (ii) se a precisão mista for a saída, o formato do motor precisa aceitar dtypes diferentes por matriz (hoje não aceita); (iii) medir de novo as candidatas na RTX 4070, na Intel UHD, no emulador e sob o perfil do iPhone, com o artefato de verdade, como a `C-04` fez.
-- **O artefato escolhido (o F16) continua onde está:** no repositório `convaiinnovations/laya` no Hugging Face, revisão fixada `44240c3b14f06c5559c20adeb61eb6aa89fa2007`, com o manifesto de blocos do projeto em `models/manifests/laya-multilingual/`. O download é medido e servido com CORS e `Range` de lá; o GitHub Pages não hospeda 644 MB. A ADR detalha a hospedagem de uma futura variante.
+- **None of the six candidates in the brief (and the extra variant) fits the budget.** The criterion that fails them all is the maximum `Δp`; the top-1 already meets it in four of them.
+- **The budget does not change** because of this analysis: changing it is the owner's decision, with the evidence in hand, and not the agent's ([methodology](../METHODOLOGY.md#paridade)).
+- **Quantization is not closed; it is without a candidate that passes the gate.** The lowest-cost path for `A-07` is: (i) calibrate **the embeddings table** — in (f8), it alone accounts for 0.0492, and it is the group GPTQ does not touch; (ii) if mixed precision is the way out, the engine format needs to accept different dtypes per matrix (today it does not); (iii) measure the candidates again on the RTX 4070, on the Intel UHD, in the emulator and under the iPhone profile, with the real artifact, as `C-04` did.
+- **The chosen artifact (F16) stays where it is:** in the `convaiinnovations/laya` repository on Hugging Face, pinned revision `44240c3b14f06c5559c20adeb61eb6aa89fa2007`, with the project's block manifest in `models/manifests/laya-multilingual/`. The download is measured and served with CORS and `Range` from there; GitHub Pages does not host 644 MB. The ADR details the hosting of a future variant.
 
-## 8. Limitações honestas
+## 8. Honest limitations
 
-- **`C-09` provisória:** 311 decisões com gabarito não revisto (`revisado: 0`). Acurácia e ECE das candidatas não são conclusivas; só a `C-09` revisada e a `R-08` (inglês) vão permitir uma afirmação de qualidade.
-- **Simulação, não GPU:** as probabilidades vêm do caminho F16 com os pesos desarredondados, como na `C-04`; o motor real com GEMM int8 pode diferir. Para (b) a diferença medida foi ≤ 6,6e-06 por requisição, o que dá confiança no método, mas (e) e (f4) não têm caminho no motor para conferir.
-- **GPTQ simplificado:** ativações de calibração do modelo F16 (sem realimentação camada a camada) e escalas estáticas; conjunto de 2.142 tokens. Uma calibração maior ou sequencial pode baixar o erro, mas o que falta é ~2,5× no máximo de (b) e o erro dominante é da tabela, que o GPTQ não quantiza. Dizê-lo é diferente de prometer que dá.
-- **Tamanho e GPU das variantes não medidas:** (d), (e), (f8), (f4) e (ep) não foram serializadas; o download é a soma exata dos tensores do formato e a GPU é o plano validado do motor (ou estimativa, quando o plano rejeita o formato). A `A-07` gera o artefato e mede o arquivo e a alocação de verdade.
-- **Latência:** p50/p95 medidos só para (a) e (b), no Dawn em Node nesta máquina — não em Chrome, nem no emulador Android, nem no iPhone. Para as variantes novas: **não medido**, porque não há artefato nem caminho no motor. A tabela do `C-10` é que vai consolidar isso depois da `A-07`.
-- **Precisão mista (e) e (f4) não são implementáveis hoje sem mudar o formato:** o motor exige o mesmo dtype em todas as matrizes do encoder e não tem I4; a tabela aceita F16 e int8. O relatório diz isso em cada linha em que aparece, para não vender como "pronto".
+- **Provisional `C-09`:** 311 decisions with an unreviewed ground truth (`revisado: 0`). The candidates' accuracy and ECE are not conclusive; only the reviewed `C-09` and `R-08` (English) will allow a quality claim.
+- **Simulation, not GPU:** the probabilities come from the F16 path with the de-rounded weights, as in `C-04`; the real engine with int8 GEMM may differ. For (b) the measured difference was ≤ 6.6e-06 per request, which gives confidence in the method, but (e) and (f4) have no engine path to check.
+- **Simplified GPTQ:** calibration activations from the F16 model (without layer-by-layer feedback) and static scales; a set of 2,142 tokens. A larger or sequential calibration may lower the error, but what is missing is ~2.5× in (b)'s maximum and the dominant error is from the table, which GPTQ does not quantize. Saying so is different from promising that it will work.
+- **Size and GPU of the unmeasured variants:** (d), (e), (f8), (f4) and (ep) were not serialized; the download is the exact sum of the format's tensors and the GPU is the validated engine plan (or an estimate, when the plan rejects the format). `A-07` generates the artifact and measures the file and the allocation for real.
+- **Latency:** p50/p95 measured only for (a) and (b), in Dawn in Node on this machine — not in Chrome, nor in the Android emulator, nor on the iPhone. For the new variants: **not measured**, because there is no artifact and no engine path. It is the `C-10` table that will consolidate this after `A-07`.
+- **Mixed precision (e) and (f4) are not implementable today without changing the format:** the engine requires the same dtype in all encoder matrices and has no I4; the table accepts F16 and int8. The report says this in every row where it appears, so as not to sell it as "ready".
 
-## 9. Arquivos
+## 9. Files
 
-| O que | Onde |
+| What | Where |
 |---|---|
-| Resultado bruto (por candidata, por requisição, validações, plano de GPU) | [`bench/results/2026-12-01-laya-r02-quantizacao.json`](../../bench/results/2026-12-01-laya-r02-quantizacao.json) |
-| Simulação e medição | [`tools/quant/simulate.py`](../../tools/quant/simulate.py) |
-| Quantizações (q8, q4, GPTQ) | [`tools/quant/quantize.py`](../../tools/quant/quantize.py) |
-| Plano de GPU pelo motor | [`tools/quant/residency.mjs`](../../tools/quant/residency.mjs) |
-| Conjunto de calibração (separado do corpus e da `C-09`) | [`tools/quant/calibration.json`](../../tools/quant/calibration.json) |
-| Testes da quantização e da separação da calibração | [`tests/tools/test_quant.py`](../../tests/tools/test_quant.py) |
-| Ferramentas, uso e as candidatas | [`tools/quant/README.md`](../../tools/quant/README.md) |
-| Decisão | [ADR 0016](../adr/0016-manter-f16-na-r-02.md) |
-| Medidas da `C-04` que esta análise reconfirma e cita | [relatório do Laya, seções 7 e 8](laya-no-navegador.md); [`…q8-paridade-dawn-rtx-4070`](../../bench/results/2026-12-01-laya-multilingue-q8-paridade-dawn-rtx-4070.json); [`…c03-multilingue-canary-intel`](../../bench/results/2026-12-01-c03-multilingue-canary-intel.json) |
+| Raw result (per candidate, per request, validations, GPU plan) | [`bench/results/2026-12-01-laya-r02-quantizacao.json`](../../bench/results/2026-12-01-laya-r02-quantizacao.json) |
+| Simulation and measurement | [`tools/quant/simulate.py`](../../tools/quant/simulate.py) |
+| Quantizations (q8, q4, GPTQ) | [`tools/quant/quantize.py`](../../tools/quant/quantize.py) |
+| GPU plan from the engine | [`tools/quant/residency.mjs`](../../tools/quant/residency.mjs) |
+| Calibration set (separate from the corpus and from `C-09`) | [`tools/quant/calibration.json`](../../tools/quant/calibration.json) |
+| Tests of the quantization and of the calibration separation | [`tests/tools/test_quant.py`](../../tests/tools/test_quant.py) |
+| Tools, usage and the candidates | [`tools/quant/README.md`](../../tools/quant/README.md) |
+| Decision | [ADR 0016](../adr/0016-manter-f16-na-r-02.md) |
+| `C-04` measurements that this analysis reconfirms and cites | [Laya report, sections 7 and 8](laya-no-navegador.md); [`…q8-paridade-dawn-rtx-4070`](../../bench/results/2026-12-01-laya-multilingue-q8-paridade-dawn-rtx-4070.json); [`…c03-multilingue-canary-intel`](../../bench/results/2026-12-01-c03-multilingue-canary-intel.json) |
