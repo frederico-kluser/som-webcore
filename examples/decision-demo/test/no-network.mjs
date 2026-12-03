@@ -157,9 +157,12 @@ if (first === 'unavailable' || first === 'error') {
   if (first === 'needs-download') await evaluate("document.getElementById('download').click()", true);
   else await evaluate("document.getElementById('decide').click()", true);
   const afterDownload = await waitFor((s) => s === 'decided' || s === 'error', 180);
-  result.phases.download = { state: afterDownload, requests: requests.filter((r) => r.phase === 'download').length, weights: requests.some((r) => r.phase === 'download' && r.url.endsWith('.safetensors')) };
+  const dialogOpened = Boolean(await evaluate("document.getElementById('run-dialog')?.open"));
+  result.phases.download = { state: afterDownload, dialog: dialogOpened, requests: requests.filter((r) => r.phase === 'download').length, weights: requests.some((r) => r.phase === 'download' && r.url.endsWith('.safetensors')) };
   if (afterDownload !== 'decided') result.failures.push(`the first decision did not finish: ${afterDownload}`);
   if (!result.phases.download.weights) result.failures.push('the download did not fetch the weights: the test would prove nothing');
+  if (!dialogOpened) result.failures.push('the results dialog did not open');
+  await evaluate("document.getElementById('run-dialog')?.open && document.getElementById('run-dialog').close()");
 
   // The measured part: other texts, then other questions (a new create(), the model loaded).
   await sleep(1000); // late responses of the download belong to it
@@ -167,6 +170,8 @@ if (first === 'unavailable' || first === 'error') {
   const texts = ['My parcel never arrived and the tracking page shows nothing since Monday.', 'How do I change the email of my account?', 'Thanks, the replacement arrived and works perfectly.', 'I want my money back for the broken charger, today please.'];
   const t0 = Date.now();
   for (let i = 0; i < decisions; i += 1) {
+    // The results dialog is modal: close it before touching the page again, as a user would.
+    await evaluate("document.getElementById('run-dialog')?.open && document.getElementById('run-dialog').close()");
     const before = Number(await evaluate('document.body.dataset.decisions ?? 0'));
     const text = JSON.stringify(texts[i % texts.length]);
     if (i === Math.floor(decisions / 2)) await evaluate("document.getElementById('add-boolean').click()"); // new questions: create() again

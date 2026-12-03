@@ -3,12 +3,24 @@
 // the download monitor), model.decide() and model.destroy(). The same code runs on the browser's own
 // DecisionModel; decisions.js gives one to browsers that have none.
 //
-// <body data-state> says where the page is (loading, unavailable, needs-download, downloading, ready,
-// deciding, decided, error) and <body data-decisions> how many decisions it made: the automated test
-// (test/no-network.mjs) reads them.
+// Interaction rules (the UX audit, docs/reports/ux-demo.md):
+//   - one decision at a time: every control is disabled while a run is in flight, a second request is
+//     queued (never dropped), and a run always waits for the previous one;
+//   - the run and its results live in a modal <dialog>: progress, errors, timing and answers are in
+//     one place, the page behind stays put, and none of the model/model-download detail is inline;
+//   - one session at a time: before a new session is created (different questions), the old one is
+//     destroyed and the page yields a task, so the GPU memory is actually released before the next
+//     model load; pagehide also destroys the session;
+//   - <body data-state> says where the page is (loading, unavailable, needs-download, downloading,
+//     ready, deciding, decided, error) and <body data-decisions> how many decisions it made: the
+//     automated tests (test/no-network.mjs, test/limits.mjs) read them.
 
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const status = $('status');
+const dialog = /** @type {HTMLDialogElement} */ ($('run-dialog'));
+const stage = $('stage');
+const progress = /** @type {HTMLProgressElement} */ ($('progress'));
+
 const setState = (/** @type {string} */ state, /** @type {string} */ text) => {
   document.body.dataset.state = state;
   status.textContent = text;
@@ -58,6 +70,20 @@ const SCORE_LEVELS = ['1', '2', '3', '4', '5'];
 /** @type {{ type: string, prompt: string, options?: string[][] }[]} */
 let questions = [];
 
+function syncQuestionCount() {
+  const count = problemsWithSchema();
+  $('question-count').textContent = `${questions.length} question${questions.length === 1 ? '' : 's'}${count ? ` · ${count}` : ''}`;
+}
+
+/** Human-readable problems the API would report, before a run: keeps the primary action honest. */
+function problemsWithSchema() {
+  if (questions.length === 0) return 'add one';
+  if (questions.length > 16) return 'too many (max 16)';
+  if (questions.some((q) => !q.prompt.trim())) return 'fill every prompt';
+  if (questions.some((q) => q.type === 'choice' && (q.options ?? []).filter(([label]) => label.trim()).length < 2)) return 'choice needs 2 options';
+  return '';
+}
+
 function renderQuestions() {
   const box = $('questions');
   box.replaceChildren();
@@ -69,7 +95,7 @@ function renderQuestions() {
     const prompt = document.createElement('input');
     prompt.type = 'text';
     prompt.value = q.prompt;
-    prompt.setAttribute('aria-label', `Question ${index + 1}`);
+    prompt.setAttribute('aria-label', `Question ${index + 1} prompt`);
     prompt.addEventListener('input', () => {
       q.prompt = prompt.value;
       changed();
@@ -77,7 +103,8 @@ function renderQuestions() {
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'link';
-    remove.textContent = 'remover';
+    remove.textContent = 'Remove';
+    remove.setAttribute('aria-label', `Remove question ${index + 1}`);
     remove.addEventListener('click', () => {
       questions.splice(index, 1);
       renderQuestions();
@@ -86,7 +113,7 @@ function renderQuestions() {
     card.append(legend, prompt);
     if (q.type === 'choice') {
       const options = document.createElement('textarea');
-      options.rows = Math.max(2, (q.options ?? []).length);
+      options.rows = Math.max(3, (q.options ?? []).length + 1);
       options.value = (q.options ?? []).map(([label, description]) => (description ? `${label}: ${description}` : label)).join('\n');
       options.setAttribute('aria-label', `Options for question ${index + 1}, one per line (label: description)`);
       options.addEventListener('input', () => {
@@ -103,6 +130,7 @@ function renderQuestions() {
     card.append(remove);
     box.append(card);
   });
+  syncQuestionCount();
 }
 
 /** The one model of the project (ADR 0014/0015): the multilingual Laya, from the catalog. */
@@ -135,52 +163,181 @@ function loadPreset(index) {
 /** @type {any} */
 let session = null;
 let sessionKey = '';
+/** 'unknown' | 'unavailable' | 'downloadable' | 'downloading' | 'available' */
+let modelState = 'unknown';
 let busy = false;
+let queued = false;
+/** @type {AbortController | null} */
+let controller = null;
+/** 'checking' | 'downloading' | 'loading' | 'deciding' | 'done' */
+let phase = 'checking';
+/** A sticky hint (waiting, rebuild) that the default hint must not overwrite. */
+let stickyHint = '';
 
-/** The questions changed: the next decision needs a new session. */
-function changed() {
-  $('results').replaceChildren(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'The answers appear here.' }));
+const form = /** @type {HTMLFormElement} */ ($('decide-form'));
+
+function setHint(/** @type {string} */ text, /** @type {boolean} */ sticky = false) {
+  $('hint').textContent = text;
+  stickyHint = sticky ? text : '';
 }
 
-/**
- * A session for the current questions; a new one when they changed. With `gesture`, a model that is
- * not here yet is downloaded (Chrome asks for a user gesture to start a download).
- * @param {boolean} gesture
- */
+/** Every control of the form, so a run can lock the page (and only the page) while it works. */
+function formControls() {
+  return /** @type {(HTMLButtonElement | HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement)[]} */ (
+    [...form.querySelectorAll('button, input, select, textarea')]
+  );
+}
+
+/** The primary action depends on the model and on the text: one visible primary at a time. */
+function applyButtons() {
+  const needsDownload = modelState === 'downloadable' || modelState === 'downloading';
+  const unavailable = modelState === 'unavailable';
+  const text = /** @type {HTMLTextAreaElement} */ ($('input')).value.trim();
+  const schemaProblem = problemsWithSchema();
+  $('download').hidden = !needsDownload;
+  $('decide').hidden = needsDownload;
+  $('decide').disabled = busy || unavailable || !text || Boolean(schemaProblem);
+  $('download').disabled = busy;
+  $('download').textContent = `Download the model (${SIZE}) and decide`;
+  if (stickyHint) return;
+  if (schemaProblem) setHint(`Fix the questions first: ${schemaProblem}.`);
+  else if (!text) setHint('Write a text first.');
+  else setHint('One decision at a time. The answers open in a dialog.');
+}
+
+function lock(locked) {
+  busy = locked;
+  form.setAttribute('aria-busy', String(locked));
+  for (const control of formControls()) control.disabled = locked;
+  if (!locked) applyButtons();
+}
+
+/** The questions or the text changed: the next decision needs a new session. */
+function changed() {
+  $('timing').textContent = '';
+  const missing = !/** @type {HTMLTextAreaElement} */ ($('input')).value.trim() || Boolean(problemsWithSchema());
+  if (session && !missing) setHint('Input changed — the next decision rebuilds the session.', true);
+  else setHint('');
+  syncQuestionCount();
+  if (!busy) applyButtons();
+}
+
+/** @param {boolean} gesture */
 async function sessionFor(gesture) {
   const options = schema();
   const key = JSON.stringify(options);
   if (session && key === sessionKey) return session;
-  session?.destroy();
-  session = null;
+  if (session) await releaseSession('Rebuilding the session to match the new questions…');
   const availability = await DecisionModel.availability(options);
+  modelState = availability;
   if (availability === 'unavailable') {
     setState('unavailable', 'The model is not available on this device (WebGPU is required).');
     return null;
   }
   if ((availability === 'downloadable' || availability === 'downloading') && !gesture) {
-    setState('needs-download', 'The model is not on this device yet: tap “Download the model”.');
-    $('download').hidden = false;
+    setState('needs-download', 'The model is not on this device yet: download it once and decide.');
     return null;
   }
-  const progress = /** @type {HTMLProgressElement} */ ($('progress'));
-  if (availability !== 'available') {
+  const downloading = availability !== 'available';
+  if (downloading) {
+    phase = 'downloading';
     setState('downloading', 'Downloading the model…');
+    setStage('Downloading the model…');
     progress.hidden = false;
+    progress.value = 0;
   }
-  session = await DecisionModel.create({
-    ...options,
-    monitor(m) {
-      m.addEventListener('downloadprogress', (/** @type {any} */ e) => {
-        progress.value = e.loaded;
-        if (availability !== 'available') status.textContent = `Downloading the model… ${Math.round(e.loaded * 100)}%`;
-      });
-    },
-  });
+  phase = 'loading';
+  setStage(downloading ? 'Starting the model…' : 'Loading the model…');
+  try {
+    session = await DecisionModel.create({
+      ...options,
+      ...(controller ? { signal: controller.signal } : {}),
+      monitor(m) {
+        m.addEventListener('downloadprogress', (/** @type {any} */ e) => {
+          progress.value = e.loaded;
+          const percent = Math.round(e.loaded * 100);
+          if (downloading) setStage(`Downloading the model… ${percent}%`);
+        });
+      },
+    });
+  } catch (error) {
+    progress.hidden = true;
+    throw error;
+  }
   sessionKey = key;
+  modelState = 'available';
   progress.hidden = true;
-  $('download').hidden = true;
+  phase = 'deciding';
   return session;
+}
+
+/**
+ * Destroys the current session and yields one task, so the engine has time to release the GPU
+ * memory before a new model load starts. Every session rebuild goes through here.
+ * @param {string} [what]
+ */
+async function releaseSession(what) {
+  if (!session) return;
+  if (what && phase !== 'done') setStage(what);
+  try {
+    session.destroy();
+  } catch {
+    /* the session is being dropped anyway */
+  }
+  session = null;
+  sessionKey = '';
+  progress.hidden = true;
+  // Let the worker process the unload before the next create() asks for the GPU again.
+  await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+function setStage(/** @type {string} */ text) {
+  stage.textContent = text;
+}
+
+function setTitle(/** @type {string} */ title, /** @type {string} */ eyebrow) {
+  $('run-title').textContent = title;
+  $('run-eyebrow').textContent = eyebrow;
+}
+
+function openDialog(/** @type {string} */ title, /** @type {string} */ text) {
+  setTitle(title, 'Decision');
+  setStage(text);
+  $('results').replaceChildren();
+  $('results-note').hidden = true;
+  $('timing').textContent = '';
+  progress.hidden = true;
+  progress.value = 0;
+  $('cancel-run').hidden = false;
+  $('cancel-run').disabled = false;
+  $('again').hidden = true;
+  $('close-run').disabled = true;
+  $('close-x').disabled = true;
+  document.body.classList.add('dialog-open');
+  if (!dialog.open) dialog.showModal();
+  /** @type {HTMLButtonElement} */ ($('cancel-run')).focus();
+}
+
+function finishDialog(/** @type {string} */ title, /** @type {string} */ eyebrow) {
+  setTitle(title, eyebrow);
+  $('cancel-run').hidden = true;
+  $('again').hidden = false;
+  $('close-run').disabled = false;
+  $('close-x').disabled = false;
+  /** @type {HTMLButtonElement} */ ($('close-run')).focus();
+}
+
+function closeDialog() {
+  if (busy || !dialog.open) return;
+  dialog.close();
+}
+
+function notice(/** @type {string} */ text, /** @type {string} */ kind) {
+  const box = $('results');
+  const p = document.createElement('p');
+  p.className = `notice ${kind}`;
+  p.textContent = text;
+  box.replaceChildren(p);
 }
 
 /** @param {Record<string, any>} result */
@@ -223,29 +380,86 @@ function showResults(result) {
   }
 }
 
+function isAbort(/** @type {any} */ error) {
+  return error?.name === 'AbortError';
+}
+
 /** @param {boolean} gesture */
 async function decide(gesture) {
-  if (busy) return;
-  busy = true;
-  /** @type {HTMLButtonElement} */ ($('decide')).disabled = true;
+  const input = /** @type {HTMLTextAreaElement} */ ($('input'));
+  const text = input.value.trim();
+  if (!text) {
+    applyButtons();
+    input.focus();
+    return;
+  }
+  if (busy) {
+    queued = true;
+    setHint('Waiting for the current decision to finish…', true);
+    return;
+  }
+  controller = new AbortController();
+  phase = 'checking';
+  lock(true);
+  openDialog('Running the decision', 'Checking the model…');
+  setState('deciding', 'Running the decision…');
   try {
     const model = await sessionFor(gesture);
-    if (!model) return;
+    if (!model) {
+      // No model on this device (or no gesture): the dialog explains what to do, no error is thrown.
+      phase = 'done';
+      notice(modelState === 'unavailable'
+        ? 'This device cannot run the model: WebGPU is required.'
+        : 'The model is not on this device yet. Close this dialog and use “Download the model”.', 'warning');
+      $('timing').textContent = '';
+      finishDialog('Model not ready', 'Decision');
+      setState(modelState === 'unavailable' ? 'unavailable' : 'needs-download', modelState === 'unavailable' ? 'The model is not available on this device (WebGPU is required).' : 'The model is not on this device yet: download it once and decide.');
+      progress.hidden = true;
+      return;
+    }
+    setStage('Deciding on this device…');
     setState('deciding', 'Deciding…');
-    const input = /** @type {HTMLTextAreaElement} */ ($('input')).value;
     const t0 = performance.now();
-    const result = await model.decide(input);
+    const result = await model.decide(text, controller ? { signal: controller.signal } : {});
     const ms = performance.now() - t0;
+    phase = 'done';
     showResults(result);
-    document.body.dataset.decisions = String(Number(document.body.dataset.decisions ?? 0) + 1);
+    $('results-note').hidden = false;
     $('timing').textContent = `Decided in ${ms.toFixed(0)} ms, on this device.`;
-    setState('decided', 'Ready. Change the text or the questions and decide again.');
+    document.body.dataset.decisions = String(Number(document.body.dataset.decisions ?? 0) + 1);
+    setState('decided', 'Decision finished. The results are in the dialog.');
+    setStage('Results are ready.');
+    finishDialog('Results', 'Decision');
   } catch (error) {
     const e = /** @type {any} */ (error);
-    setState('error', `${e?.name ?? 'Error'}: ${e?.message ?? e}`);
+    phase = 'done';
+    if (isAbort(e)) {
+      progress.hidden = true;
+      // A canceled download or model load cannot be reused: free it. A canceled decision keeps the
+      // loaded session, so "Run again" is cheap.
+      if (!session || sessionKey === '') await releaseSession();
+      notice('The decision was canceled. Nothing was kept from it.', 'warning');
+      $('timing').textContent = '';
+      finishDialog('Decision canceled', 'Decision');
+      setState(modelState === 'available' ? 'ready' : 'needs-download', 'Decision canceled.');
+    } else {
+      progress.hidden = true;
+      // Errors can be a GPU reset or an out-of-memory: free the session so the next attempt starts clean.
+      await releaseSession();
+      modelState = 'unknown';
+      notice(`The decision failed: ${e?.message ?? e}. The session was freed; try again.`, 'error');
+      $('timing').textContent = '';
+      finishDialog('Something went wrong', 'Decision');
+      setState('error', `Error: ${e?.message ?? e}`);
+    }
   } finally {
-    busy = false;
-    /** @type {HTMLButtonElement} */ ($('decide')).disabled = false;
+    controller = null;
+    stickyHint = '';
+    lock(false);
+    if (queued) {
+      queued = false;
+      setTimeout(() => decide(true), 0);
+    }
   }
 }
 
@@ -257,7 +471,9 @@ function addQuestion(/** @type {string} */ type) {
 
 async function main() {
   if (!('DecisionModel' in globalThis)) {
+    modelState = 'unavailable';
     setState('unavailable', 'This browser does not have the Decisions API and the library did not load.');
+    applyButtons();
     return;
   }
   const presets = /** @type {HTMLSelectElement} */ ($('presets'));
@@ -266,31 +482,64 @@ async function main() {
   $('add-boolean').addEventListener('click', () => addQuestion('boolean'));
   $('add-choice').addEventListener('click', () => addQuestion('choice'));
   $('add-score').addEventListener('click', () => addQuestion('score'));
-  $('input').addEventListener('input', changed);
+  /** @type {HTMLTextAreaElement} */ ($('input')).addEventListener('input', changed);
   $('download').addEventListener('click', () => decide(true));
-  $('decide').addEventListener('click', () => decide(false));
+  $('decide').addEventListener('click', () => decide(true));
+  $('cancel-run').addEventListener('click', () => {
+    if (!controller) return;
+    setStage('Canceling…');
+    $('cancel-run').disabled = true;
+    controller.abort();
+  });
+  $('close-run').addEventListener('click', closeDialog);
+  $('close-x').addEventListener('click', closeDialog);
+  $('again').addEventListener('click', () => {
+    // The session is already loaded and warm: run the same inputs again.
+    void decide(true);
+  });
+  dialog.addEventListener('cancel', (event) => {
+    if (busy) event.preventDefault();
+  });
+  dialog.addEventListener('close', () => {
+    document.body.classList.remove('dialog-open');
+    if (document.body.dataset.state === 'decided') {
+      setState('ready', 'Model ready on this device. Change the text or questions and decide again.');
+    }
+    if (!$('decide').hidden && !$('decide').disabled) $('decide').focus();
+    else if (!$('download').hidden) $('download').focus();
+  });
+  globalThis.addEventListener('pagehide', () => {
+    try {
+      session?.destroy();
+    } catch {
+      /* page is going away */
+    }
+  });
   loadPreset(0);
   await refresh();
 }
 
 /** The state of the chosen model on this device: ready, to download, or unavailable. */
 async function refresh() {
-  $('download').textContent = `Download the model (${SIZE}) and decide`;
-  const availability = await DecisionModel.availability(schema());
-  if (availability === 'unavailable') {
-    /** @type {HTMLButtonElement} */ ($('decide')).disabled = true;
-    $('download').hidden = true;
-    setState('unavailable', 'The model is not available on this device (WebGPU is required).');
+  try {
+    modelState = await DecisionModel.availability(schema());
+  } catch (error) {
+    setState('error', `Could not ask the browser for the model: ${/** @type {any} */ (error)?.message ?? error}`);
+    applyButtons();
     return;
   }
-  /** @type {HTMLButtonElement} */ ($('decide')).disabled = false;
-  if (availability === 'available') {
-    $('download').hidden = true;
-    setState('ready', 'Model on this device. Tap “Decide”.');
+  if (modelState === 'unavailable') {
+    setState('unavailable', 'The model is not available on this device (WebGPU is required).');
+  } else if (modelState === 'available') {
+    setState('ready', 'Model ready on this device. Write a text and decide.');
   } else {
-    $('download').hidden = false;
-    setState('needs-download', 'The model is not on this device yet: tap “Download the model”.');
+    setState('needs-download', `The model downloads once (${SIZE}) on the first decision.`);
   }
+  applyButtons();
 }
 
-main().catch((error) => setState('error', String(error)));
+main().catch((error) => {
+  modelState = 'unknown';
+  setState('error', String(error));
+  applyButtons();
+});

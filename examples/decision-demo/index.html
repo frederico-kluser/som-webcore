@@ -21,53 +21,86 @@
   <script type="module" src="./app.js"></script>
 </head>
 <body data-state="loading">
-  <header>
-    <h1>Decisions in the browser</h1>
-    <p class="lede">Write a text and the questions about it. The answer is computed <strong>on this device</strong>, by the GPU, with the <a href="https://github.com/webmachinelearning/decisions-api">Decisions API</a> — no server.</p>
-    <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
-  </header>
+  <div class="page">
+    <header class="hero">
+      <p class="eyebrow">Decisions API · live demo</p>
+      <h1>Decisions in the browser</h1>
+      <p class="lede">Write a text and ask questions. The answer is computed <strong>on this device</strong>, by the GPU, with the <a href="https://github.com/webmachinelearning/decisions-api">Decisions API</a> — no server.</p>
+      <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
+    </header>
 
-  <main>
-    <section aria-labelledby="h-input">
-      <h2 id="h-input">Text</h2>
-      <label for="presets">Example</label>
-      <select id="presets"></select>
-      <textarea id="input" rows="4" spellcheck="false" aria-label="Text to decide"></textarea>
-    </section>
+    <main id="main">
+      <form id="decide-form" class="card" novalidate>
+        <div class="field">
+          <label for="presets">Example</label>
+          <select id="presets"></select>
+        </div>
 
-    <section aria-labelledby="h-questions">
-      <h2 id="h-questions">Questions</h2>
-      <div id="questions"></div>
-      <div class="row">
-        <button type="button" id="add-boolean" class="secondary">+ yes or no</button>
-        <button type="button" id="add-choice" class="secondary">+ choice</button>
-        <button type="button" id="add-score" class="secondary">+ score from 1 to 5</button>
+        <div class="field">
+          <label for="input">Text to decide</label>
+          <textarea id="input" rows="5" spellcheck="false" required aria-describedby="input-hint"></textarea>
+          <p id="input-hint" class="field-hint">The text stays on this device. Nothing is uploaded.</p>
+        </div>
+
+        <section class="questions" aria-labelledby="h-questions">
+          <div class="section-head">
+            <h2 id="h-questions">Questions</h2>
+            <span id="question-count" class="count">3 questions</span>
+          </div>
+          <div id="questions"></div>
+          <div class="add-row" role="group" aria-label="Add a question">
+            <button type="button" id="add-boolean" class="chip">+ Yes or no</button>
+            <button type="button" id="add-choice" class="chip">+ Choice</button>
+            <button type="button" id="add-score" class="chip">+ Score 1–5</button>
+          </div>
+        </section>
+
+        <div class="actions">
+          <div class="action-copy">
+            <p id="hint" class="hint">One decision at a time. The answers open in a dialog.</p>
+            <p class="model-note">Model: multilingual Laya · ≈ 644 MB, downloaded once.</p>
+          </div>
+          <button type="button" id="download" class="button primary" hidden>Download the model and decide</button>
+          <button type="button" id="decide" class="button primary" disabled>Decide</button>
+        </div>
+      </form>
+
+      <details class="about">
+        <summary>About the model, privacy and requirements</summary>
+        <div class="about-body">
+          <h2>Privacy</h2>
+          <p>The text and the questions never leave this device: the decision runs in the browser, on the GPU (WebGPU). The only thing downloaded is the model, once, from this same site; it is kept in the browser, and later decisions make no network request at all — which the project's automated test verifies.</p>
+          <h2>Model and license</h2>
+          <p><a href="https://huggingface.co/convaiinnovations/laya">Multilingual Laya</a> model, by ConvAI Innovations, under the <a href="https://huggingface.co/convaiinnovations/laya">Apache-2.0 license</a> — the project's only model (ADR 0014). The weights come from Hugging Face's pinned revision and are verified by SHA-256, block by block (<a href="https://github.com/frederico-kluser/som-webcore/tree/main/models/manifests"><code>models/manifests</code></a>), before reaching the GPU. The model is multilingual; the examples are in English and in Portuguese.</p>
+          <h2>Requirements</h2>
+          <p>A browser with WebGPU (recent Chrome or Edge on desktop and Android; Safari 26 on iPhone and Mac). Without WebGPU, the page says the model is unavailable on this device.</p>
+        </div>
+      </details>
+
+      <footer class="footer">
+        <p>Code: <a href="https://github.com/frederico-kluser/som-webcore">github.com/frederico-kluser/som-webcore</a> · Apache-2.0</p>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="run-dialog" class="dialog" aria-labelledby="run-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow" id="run-eyebrow">Decision</p>
+        <h2 id="run-title">Running the decision</h2>
       </div>
-    </section>
-
-    <section aria-labelledby="h-run" class="run">
-      <h2 id="h-run" class="visually-hidden">Decide</h2>
-      <p class="muted">Model: <strong>multilingual Laya</strong> — the model behind Chrome's <code>laya</code> backend, in Portuguese, English and more than 100 languages (≈ 644 MB; best with a dedicated GPU).</p>
-      <button type="button" id="download" hidden>Download the model (≈ 644 MB) and decide</button>
-      <progress id="progress" max="1" value="0" hidden></progress>
-      <button type="button" id="decide" disabled>Decide</button>
-      <p id="timing" class="timing"></p>
-    </section>
-
-    <section aria-labelledby="h-results">
-      <h2 id="h-results">Answers</h2>
-      <div id="results"><p class="muted">The answers appear here.</p></div>
-    </section>
-  </main>
-
-  <footer>
-    <h2>Privacy</h2>
-    <p>The text and the questions never leave this device: the decision runs in the browser, on the GPU (WebGPU). The only thing downloaded is the model, once, from this same site; it is kept in the browser, and later decisions make no network request at all — which the project's automated test verifies.</p>
-    <h2>Model and license</h2>
-    <p><a href="https://huggingface.co/convaiinnovations/laya">Multilingual Laya</a> model, by ConvAI Innovations, under the <a href="https://huggingface.co/convaiinnovations/laya">Apache-2.0 license</a> — the project's only model (ADR 0014). The weights come from Hugging Face's pinned revision and are verified by SHA-256, block by block (<a href="https://github.com/frederico-kluser/som-webcore/tree/main/models/manifests"><code>models/manifests</code></a>), before reaching the GPU. The model is multilingual; the examples are in English and in Portuguese.</p>
-    <h2>Requirements</h2>
-    <p>A browser with WebGPU (recent Chrome or Edge on desktop and Android; Safari 26 on iPhone and Mac). Without WebGPU, the page says the model is unavailable on this device.</p>
-    <p class="muted">Code: <a href="https://github.com/frederico-kluser/som-webcore">github.com/frederico-kluser/som-webcore</a> · Apache-2.0</p>
-  </footer>
+      <button type="button" id="close-x" class="icon-button" aria-label="Close dialog" disabled>✕</button>
+    </div>
+    <p id="stage" class="stage" role="status" aria-live="polite"></p>
+    <progress id="progress" class="progress" max="1" value="0" hidden aria-label="Model download progress"></progress>
+    <div id="results" class="results" aria-live="polite"></div>
+    <p id="results-note" class="results-note" hidden>Probabilities come from a single pass on this device; confidence is the probability of the top option, and every bar is one option.</p>
+    <p id="timing" class="timing"></p>
+    <div class="dialog-actions">
+      <button type="button" id="cancel-run" class="button secondary">Cancel</button>
+      <button type="button" id="again" class="button secondary" hidden>Run again</button>
+      <button type="button" id="close-run" class="button primary" disabled>Close</button>
+    </div>
+  </dialog>
 </body>
 </html>

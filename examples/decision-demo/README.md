@@ -4,17 +4,33 @@ A static page that decides about a text **on the device itself**: the user write
 
 There is one model, as [ADR 0015](../../docs/adr/0015-sem-modelos-pequenos.md) requires: the **multilingual Laya** ([ADR 0014](../../docs/adr/0014-so-o-laya-multilingue.md)), the same one as Chrome's `laya` backend. There is no model selector and no small model.
 
+## What the page does
+
+- **One task, one primary action.** The example, the text, the question cards and a single action block
+  (Download **or** Decide); the privacy, model/license and requirement details live behind the
+  `About` disclosure so they do not compete with the task.
+- **The run and its answers live in a modal dialog.** The dialog shows the stage (checking, downloading
+  with a progress bar, loading, deciding), the error or canceled state, and the answer cards with the
+  timing. Focus moves into the dialog and returns to the page when it closes.
+- **One decision at a time.** Every form control is locked while a decision runs (`aria-busy`); a
+  second request is queued, never silently dropped, and the page says it is waiting.
+- **The session is rebuilt carefully.** The page keeps one session while the questions do not change.
+  When they do, the next decision destroys the old session, yields one task so the worker can release
+  the GPU memory, and only then creates the new session. Errors, canceled model loads and `pagehide`
+  also free the session. The active stage is visible in the dialog, so the wait is never silent.
+- The UX audit, with the before/after principles, is in [`docs/reports/ux-demo.md`](../../docs/reports/ux-demo.md).
+
 | File | What it does |
 |---|---|
-| [`index.html`](index.html) | the page, with the privacy and model-license notices and the library's *import map* |
-| [`app.js`](app.js) | the page's code: **only** the Decisions API (`DecisionModel.availability()`, `create()` with the download monitor, `decide()`, `destroy()`); no library name — the same code runs on Chrome's own `DecisionModel` |
+| [`index.html`](index.html) | the page: the single task card, the `About` disclosure and the run/results `<dialog>` |
+| [`app.js`](app.js) | the page's code: **only** the Decisions API (`DecisionModel.availability()`, `create()` with the download monitor, `decide()`, `destroy()`); the one-at-a-time lock/queue and the session lifecycle; no library name — the same code runs on Chrome's own `DecisionModel` |
 | [`decisions.js`](decisions.js) | the *polyfill*: when the browser has no `DecisionModel`, the library (`@som-web/core`) provides one, with this site's models |
 | [`build.mjs`](build.mjs) | builds the site: the page, the library and the engine as ES modules (no bundler), the tokenizer and the model from the runtime catalog (`models/catalog.json`), every file verified by SHA-256 |
-| [`test/no-network.mjs`](test/no-network.mjs) | the test: no network request during `decide()` |
+| [`test/no-network.mjs`](test/no-network.mjs) | the test: no network request during `decide()`, and the results dialog opens |
 
 ## How the model arrives
 
-The **multilingual Laya** (Apache-2.0, 644 MB in F16) is downloaded **once**, when the user taps “Download the model” — Chrome requires a user gesture to start a download, and the library follows the same rule. The bar shows the progress of the monitor passed to `create()`.
+The **multilingual Laya** (Apache-2.0, 644 MB in F16) is downloaded **once**, when the user taps “Download the model” — Chrome requires a user gesture to start a download, and the library follows the same rule. The dialog's progress bar shows the progress of the monitor passed to `create()`.
 
 The weights **are not on GitHub Pages**: they are served by Hugging Face, at the pinned revision, which answers with CORS and `Range`; the site publishes only this project's block manifest (`models/manifests/laya-multilingual/<revision>/original.manifest.json`), and every block is verified by SHA-256 before reaching the GPU. The weights never enter git ([`.github/workflows/pages.yml`](../../.github/workflows/pages.yml)).
 
@@ -49,3 +65,7 @@ node examples/decision-demo/build.mjs --out _site           # only builds the si
 ```
 
 The test opens the page in a Chrome with its own profile, records through the DevTools protocol every request **of the page and of the engine worker**, makes the first visit (the download, with a click with user activation) and then 20 decisions with different texts — and, in between, different questions (a new `create()`, with the model already loaded). It passes only with **zero** requests in that part, and only if the download actually brought the weights. Recorded result: [`bench/results/2026-11-30-demo-sem-rede-chrome-canary-rtx4070.json`](../../bench/results/2026-11-30-demo-sem-rede-chrome-canary-rtx4070.json).
+
+The tests drive the page's real UI, so they close the results dialog between decisions, as a user
+would, and read the answers from inside it. `test/limits.mjs` checks the 16-option question and the
+4,928-character input on a page already served by `test/no-network.mjs --serve 8395`.

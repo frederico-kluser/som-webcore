@@ -71,6 +71,8 @@ await until("['needs-download', 'ready'].includes(document.body.dataset.state)",
 // The first decision (download with a gesture when needed), with the preset questions.
 await evaluate("(document.getElementById('download').hidden ? document.getElementById('decide') : document.getElementById('download')).click()", true);
 await until("document.body.dataset.decisions === '1'", 180);
+// The results dialog is modal: close it before touching the page again, as a user would.
+await evaluate("document.getElementById('run-dialog')?.open && document.getElementById('run-dialog').close()");
 // A choice of 16 options, through the editor, and an input of 1,056 tokens.
 const options = Array.from({ length: 16 }, (_, i) => `option-${i + 1}: Reason number ${i + 1} for writing to support`).join('\\n');
 const paragraph = 'The customer wrote again about the order that arrived late, asked whether the invoice could be corrected, mentioned that the tracking page stopped updating on Monday, and said the support chat closed before anyone answered. ';
@@ -92,6 +94,7 @@ await evaluate(`(() => {
 await until("document.body.dataset.decisions === '2' || document.body.dataset.state === 'error'", 120);
 const read = await evaluate(`JSON.stringify({
   state: document.body.dataset.state,
+  dialogOpen: Boolean(document.getElementById('run-dialog')?.open),
   status: document.getElementById('status').textContent,
   timing: document.getElementById('timing').textContent,
   answers: [...document.querySelectorAll('.answer')].map((a) => ({ question: a.querySelector('h3').textContent, pick: a.querySelector('.pick').textContent, options: a.querySelectorAll('.bar').length, sum: [...a.querySelectorAll('meter')].reduce((s, m) => s + m.value, 0) })),
