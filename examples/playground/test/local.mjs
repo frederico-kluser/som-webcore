@@ -772,7 +772,11 @@ async function checkPicker(cdp, page, session, browserContextId) {
     const hinted = withCrivo.hints.map((/** @type {any} */ hint) => hint.index);
     check('picker: with Crivo, each yes/no question says to write a statement, tied to its field', withCrivo.booleans.length > 0 && JSON.stringify(hinted) === JSON.stringify(withCrivo.booleans) && withCrivo.hints.every((/** @type {any} */ hint) => hint.type === 'boolean' && hint.describes && /statement/.test(hint.text) && hint.text.includes('The customer is asking for a refund.')), withCrivo);
     check('picker: the hint does not rewrite the questions', JSON.stringify(withCrivo.prompts) === JSON.stringify(asWritten.prompts), { before: asWritten.prompts, after: withCrivo.prompts });
+    // The capture shows the hint under the question it belongs to.
+    await page.evaluate(`document.querySelector('[data-role="statement-hint"]')?.closest('[data-question-index]')?.scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    await sleep(300);
     await screenshot(page, 'picker-crivo-afirmacao');
+    await page.evaluate(`scrollTo({ top: 0, behavior: 'instant' })`);
     const glide = models.find((/** @type {any} */ m) => String(m.format ?? '').startsWith('glide'));
     if (glide) {
       await openPicker(page, models.length);
@@ -1655,7 +1659,13 @@ async function main() {
     browser?.kill();
     server?.child.kill();
     await sleep(300);
-    rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    // On Windows, Chrome's child processes can keep the profile's files locked for a few seconds after
+    // the browser is gone (EBUSY): a temporary folder left behind is not a failure of the test.
+    try {
+      rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+    } catch (error) {
+      console.warn(`warning: the temporary folder stays in ${temp} (${/** @type {any} */ (error)?.code ?? error})`);
+    }
   }
   if (result.status !== 'ok') process.exit(1);
   console.log(`OK: local demo (${modelKind}) — download states, animations, accessibility, resume and the playground (R-07) green`);
