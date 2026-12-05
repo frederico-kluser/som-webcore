@@ -20,7 +20,7 @@ export function modelCache() {
   return join(process.env.HOME ?? '.', '.cache', 'som-webcore', 'models');
 }
 
-/** A model of models/catalog.json (default: the catalog's only model). @param {string} [id] */
+/** A model of models/catalog.json (default: the multilingual Laya). @param {string} [id] */
 export function catalogEntry(id = 'laya-multilingual') {
   const catalog = JSON.parse(readFileSync(join(ROOT, 'models', 'catalog.json'), 'utf8'));
   return catalog.models.find((/** @type {any} */ m) => m.id === id);
