@@ -1,7 +1,8 @@
 // WGSL kernels of the Qwen3.5 hybrid decoder (GLiDE-0.8B, GLiDE-2B): see ../qwen35.js for the network.
 // Same rules as kernels.js: f32 arithmetic, weights as stored (F32, FP16, or BF16 widened exactly), no
 // optional feature, at most 256 invocations and 16 KiB of workgroup memory per kernel, the sequence
-// length read from the uniform `P`. The GEMMs are kernels.js gemmKernel.
+// length read from the uniform `P`, and no `var` without an initializer inside a loop or a branch
+// (test/wgsl-rules.test.js). The GEMMs are kernels.js gemmKernel.
 
 import { BF16_WGSL, PARAMS_WGSL } from './kernels.js';
 
@@ -333,12 +334,17 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
   }
   if (lid < BQ) { Ms[lid] = NEG; Ls[lid] = 0.0; }
   var o: array<vec4<f32>, 8>;
+  // Declared once, at the top of the function, and cleared by hand for each key tile: a var declared
+  // without an initializer inside the loop is not re-zeroed per iteration in Tint's SPIR-V output
+  // (Vulkan: Intel, NVIDIA, SwiftShader and lavapipe alike), so the scores of one tile leaked into
+  // the next one beyond 64 tokens.
+  var sc: array<f32, 8>;
   workgroupBarrier();
   let rr = lid / 8u;
   let lane = lid % 8u;
   for (var kt = 0u; kt < P.L; kt = kt + BK) {
     let kj = kt + lid;
-    var sc: array<f32, 8>;
+    for (var r = 0u; r < BQ; r = r + 1u) { sc[r] = 0.0; }
     if (kj < P.L) {
       let kb = (kj * KVH + kvh) * D4;
       for (var d = 0u; d < D4; d = d + 1u) {
