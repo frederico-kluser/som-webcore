@@ -1,5 +1,5 @@
 // Engine memory bench (K-03, K-04) in a browser: the decision engine of packages/engine, loaded
-// with the multilingual Laya from the local server (the repository's only model, ADR 0014), measured
+// with the multilingual Laya from the local server (the library's default model, ADR 0019), measured
 // the way the roadmap asks:
 //   K-03  `loads` loads in a row in one tab: time, the JS heap's peak above its baseline during each
 //         load (performance.memory, precise with --enable-precise-memory-info), live GPU bytes

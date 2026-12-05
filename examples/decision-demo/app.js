@@ -26,7 +26,7 @@ const setState = (/** @type {string} */ state, /** @type {string} */ text) => {
   status.textContent = text;
 };
 
-/** Examples in English and in Portuguese: the model is multilingual (ADR 0014). */
+/** Examples in English and in Portuguese: the default model is multilingual (ADR 0014). */
 const PRESETS = [
   {
     name: 'Customer support: refund request',
@@ -133,7 +133,7 @@ function renderQuestions() {
   syncQuestionCount();
 }
 
-/** The one model of the project (ADR 0014/0015): the multilingual Laya, from the catalog. */
+/** The library's default model (ADR 0019): the multilingual Laya, which the default licence policy picks from the catalog. */
 const SIZE = '≈ 644 MB';
 
 /** The create() options for the current questions. */

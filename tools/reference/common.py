@@ -4,7 +4,9 @@ question and Chrome's result decoder.
 The schema side is the one fixed in RFC-0003: the result labels in the API's order and the id of each
 question — what Chrome's decoder needs. Every "score" question carries its explicit options (2 to 11
 levels); there is no default "1"-"5" scale. The model-specific framings live in each oracle
-(tools/reference/laya.py: the laya backend's `[CLS] <type> question: …` sequence):
+(tools/reference/laya.py: the laya backend's `[CLS] <type> question: …` sequence; tools/reference/crivo.py:
+Crivo's `[CLS] instructions [SEP] state [SEP] [OPT] option …`; tools/reference/glide.py: GLiDE's chat prompt
+read at the final "("):
 
   boolean -> labels "true" (the prompt) then "false"
   choice  -> one label per option
@@ -73,6 +75,36 @@ def model_dir(entry: dict, files) -> Path:
         pin = entry["files"].get(name)
         if pin is None:
             raise OracleError(f"{name} is not in the catalog of {entry['id']}", "add the file and its hash to models/catalog.json")
+        path = directory / name
+        if not path.exists() or path.stat().st_size != pin["size"] or sha256_file(path) != pin["sha256"]:
+            raise OracleError(f"{name} missing or with a different hash in {directory}", f"python3 tools/fetch_model.py {entry['id']}")
+    return directory
+
+
+def catalog_model(model_id: str, catalog: Path = CATALOG) -> dict:
+    """One model's entry from a catalog file: models/catalog.json, or a draft with the same layout (the --catalog option
+    of tools/reference/crivo.py and glide.py, used while the catalog does not yet have the model)."""
+    try:
+        data = json.loads(Path(catalog).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise OracleError(f"unreadable catalog {catalog} ({exc})", "pass --catalog with a catalog file in the models/catalog.json layout")
+    for entry in data.get("models", []):
+        if entry.get("id") == model_id:
+            return entry
+    raise OracleError(f"{model_id} is not in {catalog}", "add the model to the catalog or pass --catalog with a catalog that has it")
+
+
+def pinned_dir(entry: dict, files) -> Path:
+    """The pinned revision in the local cache, every file checked by size and SHA-256 against the entry.
+
+    A file is pinned in the entry's `files` or, for a file only an oracle reads (a reference tokenizer, the chat
+    template), in its `referenceFiles`: the place a draft catalog keeps them. models/catalog.json lists such files in
+    `files` with the role "reference", as it does for Laya's rl_common.py."""
+    directory = cache_dir() / entry["repo"] / entry["revision"]
+    for name in files:
+        pin = entry.get("files", {}).get(name) or entry.get("referenceFiles", {}).get(name)
+        if pin is None:
+            raise OracleError(f"{name} is not in the catalog of {entry['id']}", "add the file, its size and its SHA-256 to the catalog")
         path = directory / name
         if not path.exists() or path.stat().st_size != pin["size"] or sha256_file(path) != pin["sha256"]:
             raise OracleError(f"{name} missing or with a different hash in {directory}", f"python3 tools/fetch_model.py {entry['id']}")

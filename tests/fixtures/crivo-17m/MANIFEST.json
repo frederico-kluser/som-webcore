@@ -1,0 +1,39 @@
+{
+ "kind": "crivo-fixtures-manifest",
+ "model": "crivo-17m",
+ "repo": "tardellirs/crivo-17m",
+ "revision": "8e42a0dbc309ca3360bfa94ebfd30061d6994ba7",
+ "weightsSha256": "f7fa05c95a905b140bdba722ba69297c48b8ed09737271dd950921ecea783346",
+ "tokenizerSha256": "858fe1cd418807d6c71c01e24b6d3239a224a1e3c995472fef20841e09eab056",
+ "corpus": "tests/fixtures/corpus/corpus.json",
+ "command": ".venv/Scripts/python.exe -I tools/reference/crivo.py --model crivo-17m",
+ "dtype": "float32",
+ "threads": 1,
+ "versions": {
+  "python": "3.12.10",
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.0",
+  "numpy": "2.5.5"
+ },
+ "stats": {
+  "requests": 344,
+  "apiInvalid": 6,
+  "tokens": [
+   8,
+   1037
+  ],
+  "truncated": 0,
+  "ties": 0,
+  "nearTies": 19,
+  "maxAbsLogit": 8.253058433532715,
+  "byType": {
+   "boolean": 89,
+   "choice": 158,
+   "score": 97
+  }
+ },
+ "files": {
+  "reference.json": "18a7233da59a860eb0c0c0ffce7150901c1090a542a27ee4e0e004d57f9f9636",
+  "layers.json": "be2f167e1da3a6d3ef91d48a6473ced459abfe581da4421a534c15901b8ce1c2"
+ }
+}

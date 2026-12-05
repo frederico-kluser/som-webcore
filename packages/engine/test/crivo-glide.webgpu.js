@@ -8,7 +8,9 @@
 // Tolerances: the G1 measures (METHODOLOGY §6) — Δp ≤ 1e-3, top-1 identical whenever the reference margin is
 // ≥ 0.01, score within 0.01, confidence within 1e-3.
 // SOM_WEBGPU_POWER=high-performance runs it on the discrete GPU; SOM_PARITY_MODELS=crivo-17m,glide-0.4b
-// runs only those models.
+// runs only those models; SOM_PARITY_MAX_TOKENS and SOM_PARITY_MAX_REQUESTS bound the run where the
+// adapter is slow (the scheduled routine's lavapipe); with SOM_REQUIRE_MODEL=1, weights without the
+// oracle's fixtures are a failure, not a skip.
 
 import assert from 'node:assert/strict';
 import { closeSync, openSync, readSync, writeFileSync } from 'node:fs';
@@ -24,7 +26,7 @@ import { loadWebGpuDecoder } from '../src/webgpu/decoder.js';
 import { loadWebGpuEncoder } from '../src/webgpu/encoder.js';
 import { agreement } from './helpers/agreement.js';
 import { requestDawnDevice, webgpuRequired } from './helpers/dawn.js';
-import { corpus, fixtures, needRealModel, realModel, streamFile } from './helpers/model.js';
+import { corpus, fixtures, needRealModel, realModel, requireModel, streamFile } from './helpers/model.js';
 
 const LIMITS = { dp: 1e-3, score: 0.01, confidence: 1e-3 };
 const ONLY = process.env.SOM_PARITY_MODELS ? process.env.SOM_PARITY_MODELS.split(',') : null;
@@ -48,7 +50,8 @@ function fileRows(path) {
 }
 
 for (const id of ['crivo-17m', 'crivo-68m', 'glide-0.4b', 'glide-0.8b', 'glide-2b']) {
-  test(`${id} on WebGPU agrees with its PyTorch oracle`, { timeout: 7_200_000 }, async (t) => {
+  // Up to 6 h: the scheduled routine runs GLiDE-2B on lavapipe; its job's timeout is the real bound.
+  test(`${id} on WebGPU agrees with its PyTorch oracle`, { timeout: 21_600_000 }, async (t) => {
     if (ONLY && !ONLY.includes(id)) {
       t.skip('not in SOM_PARITY_MODELS');
       return;
@@ -57,7 +60,9 @@ for (const id of ['crivo-17m', 'crivo-68m', 'glide-0.4b', 'glide-0.8b', 'glide-2
     if (!needRealModel(t, m)) return;
     const { reference } = fixtures(id);
     if (!reference) {
-      t.skip(`tests/fixtures/${id}/reference.json is missing (tools/reference/${id.startsWith('crivo') ? 'crivo' : 'glide'}.py --model ${id})`);
+      const reason = `tests/fixtures/${id}/reference.json is missing (tools/reference/${id.startsWith('crivo') ? 'crivo' : 'glide'}.py --model ${id})`;
+      if (requireModel) assert.fail(reason);
+      t.skip(reason);
       return;
     }
     const ctx = await requestDawnDevice();
@@ -101,11 +106,22 @@ for (const id of ['crivo-17m', 'crivo-68m', 'glide-0.4b', 'glide-0.8b', 'glide-2
       /** @type {number[]} */
       const times = [];
       let skipped = 0;
+      let longer = 0;
+      const maxTokens = Number(process.env.SOM_PARITY_MAX_TOKENS || Infinity);
+      /** @type {any[]} */
+      const eligible = [];
       for (const ref of reference.requests) {
-        if (ref.apiValid === false || ref.truncated || !ref.probabilities) {
-          skipped += 1;
-          continue;
-        }
+        if (ref.apiValid === false || ref.truncated || !ref.probabilities) skipped += 1;
+        else if (ref.ids.length > maxTokens) longer += 1;
+        else eligible.push(ref);
+      }
+      // SOM_PARITY_MAX_REQUESTS: an even sample across the corpus (every k-th request), for an adapter so
+      // slow that the decoders' time per request, not their length, bounds the run (lavapipe).
+      const maxRequests = Number(process.env.SOM_PARITY_MAX_REQUESTS || Infinity);
+      const stride = eligible.length > maxRequests ? Math.ceil(eligible.length / maxRequests) : 1;
+      const sample = eligible.filter((_, i) => i % stride === 0);
+      if (stride > 1) t.diagnostic(`SOM_PARITY_MAX_REQUESTS=${maxRequests}: ${sample.length} of ${eligible.length} requests, every ${stride}th`);
+      for (const ref of sample) {
         const request = byId.get(ref.id);
         assert.ok(request, `${ref.id} is not in the corpus`);
         const compiled = model.compile(request.question);
@@ -122,7 +138,7 @@ for (const id of ['crivo-17m', 'crivo-68m', 'glide-0.4b', 'glide-0.8b', 'glide-2
       const a = agreement(results);
       const sorted = [...times].sort((x, y) => x - y);
       const pct = (/** @type {number} */ q) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
-      t.diagnostic(`${a.n} requests (${skipped} not valid for the API or without an answer): max Δp ${a.maxDp.toExponential(2)} (${a.worst}), top-1 ${(a.top1 * 100).toFixed(2)}%, ` +
+      t.diagnostic(`${a.n} requests (${skipped} not valid for the API or without an answer${longer ? `, ${longer} above SOM_PARITY_MAX_TOKENS=${maxTokens}` : ''}): max Δp ${a.maxDp.toExponential(2)} (${a.worst}), top-1 ${(a.top1 * 100).toFixed(2)}%, ` +
         `top-1 with margin ≥ 0.01 ${a.top1Clear}/${a.clear}, max Δ score ${a.maxScore.toExponential(2)}, max Δ confidence ${a.maxConfidence.toExponential(2)}`);
       t.diagnostic(`time per question (one sequence, read back included): p50 ${pct(0.5).toFixed(1)} ms, p95 ${pct(0.95).toFixed(1)} ms, max ${sorted[sorted.length - 1].toFixed(1)} ms`);
       if (process.env.SOM_RESULTS) {
@@ -132,7 +148,7 @@ for (const id of ['crivo-17m', 'crivo-68m', 'glide-0.4b', 'glide-0.8b', 'glide-2
           requests: results.map((r, i) => ({ id: r.ref.id, tokens: r.ref.ids.length, ms: times[i], p: Array.from(r.p), ref: r.ref.probabilities, margin: r.ref.margin })),
         }, null, 1) + '\n');
       }
-      assert.ok(a.n > 0, 'no request compared');
+      assert.ok(a.n > 0, maxTokens < Infinity ? `no request fitted SOM_PARITY_MAX_TOKENS=${maxTokens}` : 'no request compared');
       assert.ok(a.maxDp <= LIMITS.dp, `max Δp ${a.maxDp} > ${LIMITS.dp} (${a.worst})`);
       assert.equal(a.top1Clear, a.clear, 'top-1 differs where the reference margin is ≥ 0.01');
       assert.ok(a.maxScore <= LIMITS.score, `max Δ score ${a.maxScore}`);

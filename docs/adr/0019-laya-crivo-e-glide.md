@@ -51,6 +51,6 @@ The owner decided, on 2026-12-05: *"quero que tenhamos as opções Crivo-17M, Cr
   | GLiDE-2B | 2.75 GB |
 
   Where the device's band is smaller, as on the iPhone (400 MiB), the model is `"unavailable"`, or runs out of core with `"capability"` when that fits. An application may raise `memoryBudgetBytes` at its own risk, and the playground offers that explicitly.
-- **CI still downloads no model.** It runs the synthetic Laya of `R-01`, the tiny ModernBERT in F32, F16, BF16 and 8 bits, and a tiny Qwen3.5 checkpoint checked against PyTorch. The real weights run on the bench and in the scheduled routines, with the oracles' fixtures under `tests/fixtures/<id>/`.
+- **CI still downloads no model.** It runs the synthetic Laya of `R-01`, the tiny ModernBERT in F32, F16, BF16 and 8 bits, and a tiny Qwen3.5 checkpoint checked against PyTorch. The real weights run on the bench and in the scheduled routines, with the oracles' fixtures under `tests/fixtures/<id>/` ([parity report](../reports/crivo-glide-in-the-browser.md)).
 - **The benchmark measures the six models:** the same corpus, the same gold answers, accuracy and calibration per type and language, with latency published and never a gate.
 - **The top rule of `CLAUDE.md` and `AGENTS.md` changes accordingly.** The English Laya and TS-Ettin stay out of the catalog; their measurements stay as a record in `bench/results/` and the reports.
