@@ -9,14 +9,18 @@
 //   - the QR code of the HTTPS address, in the terminal and in the page;
 //   - http://<LAN IP>:<ca port>/ca.crt — the one file a phone has to install and trust first.
 //
-// The model comes from the local model cache: the runtime catalog of scripts/runtime-catalog.mjs
+// The models come from the local model cache: the runtime catalog of scripts/runtime-catalog.mjs
 // (layout "cache") is built and served under /models/, and every file is checked by SHA-256 at
-// startup. With the cache full nothing goes to the network (least of all to the Hugging Face), and
-// the browser checks the same hashes again, file by file and block by block.
+// startup (model.mjs; an unchanged file's digest comes from the verification cache in the cache's
+// derived/ folder). A model whose files are not in the cache is skipped with the command that fetches
+// it; the page lists the models served and the user picks one (?model=<id>). With the cache full
+// nothing goes to the network (least of all to the Hugging Face), and the browser checks the same
+// hashes again, file by file and block by block.
 //
-// Options: --port, --ca-port, --lan-ip, --no-https, --synthetic, --model-seconds, --session-file,
-// --help. --model-seconds spreads the model over about N seconds, so the R-06 animations can be seen
-// (and tested) on a fast machine: the CI's synthetic model otherwise arrives before the first frame.
+// Options: --port, --ca-port, --lan-ip, --no-https, --synthetic (or --model synthetic),
+// --synthetic-variants, --rehash, --model-seconds, --session-file, --help. --model-seconds spreads
+// the default model over about N seconds, so the R-06 animations can be seen (and tested) on a fast
+// machine: the CI's synthetic model otherwise arrives before the first frame.
 // README: examples/playground/README.md · CSP: docs/guides/security.md.
 
 import { createReadStream, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -109,7 +113,10 @@ if (has('help')) {
 const PORT = Number(opt('port', '5173'));
 const CA_PORT = opt('ca-port', '');
 const HTTPS = !has('no-https');
-const SYNTHETIC = has('synthetic');
+const MODEL_OPTION = opt('model', '');
+const VARIANTS = has('synthetic-variants');
+const SYNTHETIC = has('synthetic') || MODEL_OPTION === 'synthetic' || VARIANTS;
+const REHASH = has('rehash');
 const MODEL_SECONDS = Number(opt('model-seconds', '0'));
 const SESSION_FILE = opt('session-file', '');
 if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) {
@@ -117,6 +124,9 @@ if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) {
 }
 if (!Number.isFinite(MODEL_SECONDS) || MODEL_SECONDS < 0) {
   fail(`invalid --model-seconds: ${opt('model-seconds')}`, 'pass a number of seconds >= 0 (0 = no limit)');
+}
+if (MODEL_OPTION !== '' && MODEL_OPTION !== 'synthetic') {
+  fail(`invalid --model: ${MODEL_OPTION}`, 'the server serves every model of the cache and the page picks one (?model=<id>); --model synthetic serves the synthetic test Laya');
 }
 
 /** @param {string} what @param {string} how @returns {never} */
@@ -132,8 +142,10 @@ function help() {
   --ca-port <n>       HTTP port that serves the local CA (default: the demo port + 1)
   --lan-ip <ip>       local network address (default: the first private IPv4 of this machine)
   --no-https          localhost only: no certificate, no local network and no QR code (CI)
-  --synthetic         serves the synthetic test Laya (R-01) instead of the product model
-  --model-seconds <s> serves the model spread over ~s seconds, to see the download animations (0 = no limit)
+  --synthetic         serves the synthetic test Laya (R-01) instead of the product models (also --model synthetic)
+  --synthetic-variants  the synthetic Laya plus two test fixtures over its files, for the model picker tests
+  --rehash            hashes every model file again (ignores the verification cache of the model cache)
+  --model-seconds <s> serves the default model spread over ~s seconds, to see the download animations (0 = no limit)
   --session-file <f>  writes the server state to JSON when it is listening (tests)
   --help              this help
 
@@ -193,7 +205,7 @@ function writeSessionFile(report) {
   writeFileSync(SESSION_FILE, `${JSON.stringify(report, null, 1)}\n`);
 }
 
-/** One entry per model file of the cache, as the page sees them. @param {Map<string, { size: number }>} files */
+/** One entry per model file served (every model), as the page sees them. @param {Map<string, { size: number }>} files */
 function fileList(files) {
   return [...files.entries()].map(([rel, file]) => ({ url: `/models/${rel}`, size: file.size })).sort((a, b) => a.url.localeCompare(b.url));
 }
@@ -204,11 +216,12 @@ async function main() {
   const catalogFile = join(temp, 'catalog.json');
 
   console.log('SOM WebCore · local demo (R-05)\n');
-  const model = await prepareModel({ synthetic: SYNTHETIC, catalogFile, log: (line) => console.log(`  ${line}`) });
-  if (SYNTHETIC) console.log('  warning: this is the CI SYNTHETIC test Laya (R-01), not the product model');
-  /** Bytes per second of a response when --model-seconds is set: the whole model over that time. */
-  const modelRate = MODEL_SECONDS > 0 && model.bytes > 0 ? model.bytes / MODEL_SECONDS : 0;
-  if (modelRate) console.log(`  download  ~${(modelRate / 1e6).toFixed(1)} MB/s (--model-seconds ${MODEL_SECONDS})`);
+  const model = await prepareModel({ synthetic: SYNTHETIC, variants: VARIANTS, rehash: REHASH, catalogFile, log: (line) => console.log(`  ${line}`) });
+  if (SYNTHETIC) console.log(`  warning: this is the CI SYNTHETIC test Laya (R-01)${VARIANTS ? ' and its two test fixtures' : ''}, not the product models`);
+  const defaultModel = model.models.find((m) => m.id === model.defaultId) ?? model.models[0];
+  /** Bytes per second of a response when --model-seconds is set: the default model over that time. */
+  const modelRate = MODEL_SECONDS > 0 && defaultModel.bytes > 0 ? defaultModel.bytes / MODEL_SECONDS : 0;
+  if (modelRate) console.log(`  download  ~${(modelRate / 1e6).toFixed(1)} MB/s (--model-seconds ${MODEL_SECONDS}: ${defaultModel.label} in ~${MODEL_SECONDS} s)`);
 
   const candidateLan = opt('lan-ip', '') || lanAddresses()[0] || '';
   const lanIp = HTTPS ? candidateLan : '';
@@ -250,12 +263,16 @@ async function main() {
     urls,
     qr: urls.lan ? { url: urls.lan, svg: '/api/qr.svg' } : null,
     model: {
+      // Every model served (the page's picker lists them), the one the page opens with, and the
+      // catalog models the cache cannot serve, each with the command that fetches it.
       models: model.models,
+      default: model.defaultId,
+      skipped: model.skipped,
       bytes: model.bytes,
-      source: model.models[0]?.source ?? 'local cache',
+      source: defaultModel.source ?? 'local cache',
       cache: model.cacheDisplay,
       catalog: '/models/catalog.json',
-      verified: { sha256: true, bytes: model.bytes, files: model.files.size },
+      verified: { sha256: true, bytes: model.bytes, files: model.files.size, hashed: model.verification.hashed, cached: model.verification.cached, ms: model.verification.ms },
       files: fileList(model.files),
     },
     ca: certificates
@@ -520,7 +537,9 @@ async function main() {
   console.log(`  computer        ${urls.localhost}          (secure context)`);
   if (urls.lan) console.log(`  phone (network) ${urls.lan}          ← QR code`);
   if (urls.ca) console.log(`  local CA        ${urls.ca}`);
-  console.log(`  model           ${model.models.map((m) => `${m.label} (${m.id})`).join(', ')}, ${(model.bytes / 1e6).toFixed(1)} MB — local cache, SHA-256 verified`);
+  console.log(`  models          ${model.models.length} served, SHA-256 verified — the page picks one (?model=<id>; default ${defaultModel.id})`);
+  for (const served of model.models) console.log(`                  ${served.id.padEnd(20)} ${served.label}, ${(served.bytes / 1e6).toFixed(1)} MB`);
+  for (const skipped of model.skipped) console.log(`                  ${skipped.id.padEnd(20)} not served — ${skipped.fix}`);
   if (certificates) console.log(`  certificates    ${displayPath(caDirectory())} (outside the repository)`);
   console.log('');
   if (urls.lan) {

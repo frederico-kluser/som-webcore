@@ -17,9 +17,9 @@
 export default function JsonTools({ jsonText, status, onJsonText, onExport, onImport, onShare }) {
   return (
     <div className="json-tools">
-      <details className="advanced" id="json-tools">
-        <summary>Advanced: JSON, import, export and share link</summary>
-        <label htmlFor="json">Schema and input JSON</label>
+      <details className="disclosure" id="json-tools">
+        <summary>JSON: export, import and share link</summary>
+        <label htmlFor="json" className="field-label">Schema and message as JSON</label>
         <textarea
           id="json"
           rows="8"
@@ -29,12 +29,12 @@ export default function JsonTools({ jsonText, status, onJsonText, onExport, onIm
           placeholder={'Click "Export" to see the JSON of the schema and the input, or paste a JSON and click "Import".'}
         />
         <div className="row">
-          <button id="export" type="button" onClick={onExport}>Export</button>
-          <button id="import" type="button" onClick={onImport}>Import</button>
-          <button id="share" type="button" onClick={onShare}>Copy schema link</button>
+          <button id="export" type="button" className="button-secondary" onClick={onExport}>Export</button>
+          <button id="import" type="button" className="button-secondary" onClick={onImport}>Import</button>
+          <button id="share" type="button" className="button-secondary" onClick={onShare}>Copy link</button>
         </div>
-        <p id="json-status" className="muted small" role="status" aria-live="polite">{status}</p>
-        <p className="muted small">
+        <p id="json-status" className="footnote" role="status" aria-live="polite">{status}</p>
+        <p className="footnote">
           The JSON and the link carry the schema and the message; nothing goes to any server. The link keeps
           the schema in the <code>#</code> of the page itself.
         </p>

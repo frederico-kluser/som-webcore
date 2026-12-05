@@ -1,0 +1,394 @@
+{
+ "kind": "playground-model-smoke",
+ "date": "2026-12-05",
+ "what": "Each of the six real models of the local cache through the playground page: opened with ?model=<id> in a new browser context with nothing stored (GLiDE 2B: the on-disk default context of a new profile; see browserContext), the English support example, \"Download and decide\" (a user gesture), then a second, warm decision. One run per model; a smoke run, not a benchmark.",
+ "branch": "feat/playground-model-picker",
+ "environment": {
+  "browser": "Chrome/160.0.8174.2",
+  "mode": "headless, --enable-unsafe-webgpu --ignore-gpu-blocklist, viewport 1280x860",
+  "os": "Windows 11",
+  "gpu": {
+   "vendor": "intel",
+   "architecture": "gen-12lp",
+   "device": "",
+   "description": ""
+  },
+  "server": "npm run playground (examples/playground/scripts/serve.mjs --no-https), the models from the local model cache over http://localhost"
+ },
+ "fields": {
+  "downloadMs": "from the click to the end of the download, as the page measures it (localhost, not the internet)",
+  "firstDecisionMs": "after the download: the load to the GPU and the first decide() of the three questions",
+  "warmDecisionMs": "a second decide() of the same three questions with the model loaded",
+  "clickToAnswerMs": "from the click to the answer on screen, as the test driver saw it"
+ },
+ "results": [
+  {
+   "id": "laya-multilingual",
+   "name": "Laya (multilingual)",
+   "license": "Apache-2.0",
+   "bytes": 678212936,
+   "languages": [
+    "mul"
+   ],
+   "questions": "English support example (3 questions: boolean, choice of 6, score of 5)",
+   "licensesConfigured": [
+    "permissive"
+   ],
+   "stateBeforeClick": "downloadable",
+   "runAnyway": false,
+   "outcome": "decided",
+   "downloadMs": 6804,
+   "firstDecisionMs": 1828,
+   "warmDecisionMs": 362,
+   "clickToAnswerMs": 8913,
+   "engineWhere": "page",
+   "tier": "laya-multilingual/original",
+   "band": {
+    "bytes": 17179869184,
+    "rule": "desktop-device-memory",
+    "outOfCore": {}
+   },
+   "output": "refund: yes (0.98) · topic: billing (1.00) · urgency: 5 (0.41)",
+   "probabilitySums": [
+    1.0000000298023224,
+    0.999999994471743,
+    0.9999999878928065
+   ],
+   "statusLine": "Decided in 1,828 ms by Laya (multilingual), with no network request.",
+   "attribution": "Multilingual Laya, by convaiinnovations (Apache-2.0), with the jhu-clsp/mmBERT-base encoder (MIT); “From Laya to Vega: Open Non-Autoregressive Decision Models with Calibrated Probabilities” (Preprints 2026, doi:10.20944/preprints202611.0781.v1).",
+   "pageErrors": [],
+   "browserContext": "new browser context (in-memory storage)",
+   "storageAfter": null
+  },
+  {
+   "id": "crivo-17m",
+   "name": "Crivo 17M",
+   "license": "CC-BY-NC-4.0",
+   "bytes": 71053832,
+   "languages": [
+    "en"
+   ],
+   "questions": "English support example (3 questions: boolean, choice of 6, score of 5)",
+   "licensesConfigured": [
+    "permissive",
+    "non-commercial"
+   ],
+   "stateBeforeClick": "downloadable",
+   "runAnyway": false,
+   "outcome": "decided",
+   "downloadMs": 1234,
+   "firstDecisionMs": 1329,
+   "warmDecisionMs": 81,
+   "clickToAnswerMs": 2654,
+   "engineWhere": "page",
+   "tier": "crivo-17m/original",
+   "band": {
+    "bytes": 17179869184,
+    "rule": "desktop-device-memory",
+    "outOfCore": {}
+   },
+   "output": "refund: no (0.57) · topic: billing (0.98) · urgency: 4 (0.30)",
+   "probabilitySums": [
+    1,
+    1.0000000088475645,
+    0.9999999925494194
+   ],
+   "statusLine": "Decided in 1,329 ms by Crivo 17M, with no network request.",
+   "attribution": "Crivo 17M, by tardellirs (CC BY-NC 4.0), fine-tuned from cross-encoder/ettin-reranker-17m-v1 (Apache-2.0); arXiv:2610.30970",
+   "pageErrors": [],
+   "browserContext": "new browser context (in-memory storage)",
+   "storageAfter": null
+  },
+  {
+   "id": "crivo-68m",
+   "name": "Crivo 68M",
+   "license": "CC-BY-NC-4.0",
+   "bytes": 277249872,
+   "languages": [
+    "en"
+   ],
+   "questions": "English support example (3 questions: boolean, choice of 6, score of 5)",
+   "licensesConfigured": [
+    "permissive",
+    "non-commercial"
+   ],
+   "stateBeforeClick": "downloadable",
+   "runAnyway": false,
+   "outcome": "decided",
+   "downloadMs": 3353,
+   "firstDecisionMs": 2162,
+   "warmDecisionMs": 568,
+   "clickToAnswerMs": 5579,
+   "engineWhere": "page",
+   "tier": "crivo-68m/original",
+   "band": {
+    "bytes": 17179869184,
+    "rule": "desktop-device-memory",
+    "outOfCore": {}
+   },
+   "output": "refund: no (0.69) · topic: billing (1.00) · urgency: 2 (0.76)",
+   "probabilitySums": [
+    1.0000000298023224,
+    1.0000000125510269,
+    0.9999999813735485
+   ],
+   "statusLine": "Decided in 2,162 ms by Crivo 68M, with no network request.",
+   "attribution": "Crivo 68M, by tardellirs (CC BY-NC 4.0), fine-tuned from cross-encoder/ettin-reranker-68m-v1 (Apache-2.0); arXiv:2610.30970",
+   "pageErrors": [],
+   "browserContext": "new browser context (in-memory storage)",
+   "storageAfter": null
+  },
+  {
+   "id": "glide-0.4b",
+   "name": "GLiDE 0.4B",
+   "license": "LicenseRef-Fastino-Community",
+   "bytes": 792276914,
+   "languages": [
+    "en"
+   ],
+   "questions": "English support example (3 questions: boolean, choice of 6, score of 5)",
+   "licensesConfigured": [
+    "permissive",
+    "custom"
+   ],
+   "stateBeforeClick": "downloadable",
+   "runAnyway": false,
+   "outcome": "decided",
+   "downloadMs": 9177,
+   "firstDecisionMs": 7981,
+   "warmDecisionMs": 4122,
+   "clickToAnswerMs": 17376,
+   "engineWhere": "page",
+   "tier": "glide-0.4b/original",
+   "band": {
+    "bytes": 17179869184,
+    "rule": "desktop-device-memory",
+    "outOfCore": {}
+   },
+   "output": "refund: yes (0.99) · topic: billing (0.99) · urgency: 3 (0.58)",
+   "probabilitySums": [
+    0.9999999864958227,
+    0.9999999871361069,
+    0.9999999962747097
+   ],
+   "statusLine": "Decided in 7,981 ms by GLiDE 0.4B, with no network request.",
+   "attribution": "Built with Fastino GLiDE. GLiDE 0.4B, by Fastino Inc. (Fastino Community License), a modified jhu-clsp/ettin-encoder-400m (MIT); arXiv:2611.26509",
+   "pageErrors": [],
+   "browserContext": "new browser context (in-memory storage)",
+   "storageAfter": null
+  },
+  {
+   "id": "glide-0.8b",
+   "name": "GLiDE 0.8B",
+   "license": "LicenseRef-Fastino-Community",
+   "bytes": 1525373279,
+   "languages": [
+    "en"
+   ],
+   "questions": "English support example (3 questions: boolean, choice of 6, score of 5)",
+   "licensesConfigured": [
+    "permissive",
+    "custom"
+   ],
+   "stateBeforeClick": "downloadable",
+   "runAnyway": false,
+   "outcome": "decided",
+   "downloadMs": 17894,
+   "firstDecisionMs": 10345,
+   "warmDecisionMs": 4682,
+   "clickToAnswerMs": 28406,
+   "engineWhere": "page",
+   "tier": "glide-0.8b/original",
+   "band": {
+    "bytes": 17179869184,
+    "rule": "desktop-device-memory",
+    "outOfCore": {}
+   },
+   "output": "refund: yes (1.00) · topic: billing (0.98) · urgency: 3 (0.73)",
+   "probabilitySums": [
+    0.9999999752035365,
+    1.0000000143045327,
+    1.000000026077032
+   ],
+   "statusLine": "Decided in 10,345 ms by GLiDE 0.8B, with no network request.",
+   "attribution": "Built with Fastino GLiDE. GLiDE 0.8B, by Fastino Inc. (Fastino Community License), a modified Qwen/Qwen3.5-0.8B (Apache-2.0); arXiv:2611.26509",
+   "pageErrors": [],
+   "browserContext": "new browser context (in-memory storage)",
+   "storageAfter": null
+  },
+  {
+   "id": "glide-2b",
+   "name": "GLiDE 2B",
+   "license": "LicenseRef-Fastino-Community",
+   "bytes": 3784797692,
+   "languages": [
+    "en"
+   ],
+   "questions": "English support example (3 questions: boolean, choice of 6, score of 5)",
+   "licensesConfigured": [
+    "permissive",
+    "custom"
+   ],
+   "stateBeforeClick": "downloadable",
+   "runAnyway": false,
+   "outcome": "decided",
+   "downloadMs": 38392,
+   "firstDecisionMs": 23311,
+   "warmDecisionMs": 10165,
+   "clickToAnswerMs": 61904,
+   "engineWhere": "page",
+   "tier": "glide-2b/original",
+   "band": {
+    "bytes": 17179869184,
+    "rule": "desktop-device-memory",
+    "outOfCore": {}
+   },
+   "output": "refund: yes (1.00) · topic: billing (1.00) · urgency: 3 (0.81)",
+   "probabilitySums": [
+    0.9999999887077138,
+    0.9999999736137397,
+    0.9999999715946615
+   ],
+   "statusLine": "Decided in 23,311 ms by GLiDE 2B, with no network request.",
+   "attribution": "Built with Fastino GLiDE. GLiDE 2B, by Fastino Inc. (Fastino Community License), a modified Qwen/Qwen3.5-2B (Apache-2.0); arXiv:2611.26509",
+   "pageErrors": [],
+   "browserContext": "default (on-disk profile)",
+   "storageAfter": {
+    "quota": 14522227873,
+    "usage": 3784809633
+   }
+  }
+ ],
+ "notes": [
+  "The first attempts of laya-multilingual and glide-2b were discarded: the page was reloaded under them by edits to its source made during the run (the development server reloads the page). Their records here are the reruns.",
+  "glide-2b in a new browser context (storage kept in memory) failed at once with QuotaExceededError (the browser refused the storage); in the on-disk default context of a fresh profile it downloaded and decided. The page now tells that storage error from an input too long.",
+  "The WebGPU adapter Chrome gave the page was the integrated Intel GPU (gen-12lp), not the NVIDIA GPU of the laptop.",
+  "crivoStatement: on this one example, neither Crivo model answered yes to the claim of the hint (\"The customer is asking for a refund.\"); Crivo 68M answered yes only to \"The customer wants their money back.\", which repeats the words of the message."
+ ],
+ "crivoStatement": {
+  "what": "Crivo's yes/no type scores a statement (its model card defines noul as the probability that the statement in the instructions is true). The refund question of the English support example asked of both Crivo models as the question and as three claims, the message unchanged (\"I was charged twice for my order and I want my money back.\"), with the hint on screen (hintsShown). One example, one run each: not an accuracy measure.",
+  "environment": "as above (Chrome Canary 160 headless, the Intel GPU), a new browser context per model, the page of the branch with the statement hint",
+  "results": [
+   {
+    "model": "crivo-17m",
+    "prompt": "Is the customer asking for a refund?",
+    "form": "question",
+    "refund": "refund: no (0.57)",
+    "output": "refund: no (0.57) · topic: billing (0.98) · urgency: 4 (0.30)",
+    "hintsShown": 1,
+    "outcome": "decided",
+    "probabilitySums": [
+     1,
+     1.0000000088475645,
+     0.9999999925494194
+    ],
+    "at": "2026-12-05T18:09:03.917Z"
+   },
+   {
+    "model": "crivo-68m",
+    "prompt": "Is the customer asking for a refund?",
+    "form": "question",
+    "refund": "refund: no (0.69)",
+    "output": "refund: no (0.69) · topic: billing (1.00) · urgency: 2 (0.76)",
+    "hintsShown": 1,
+    "outcome": "decided",
+    "probabilitySums": [
+     1.0000000298023224,
+     1.0000000125510269,
+     0.9999999813735485
+    ],
+    "at": "2026-12-05T18:09:03.917Z"
+   },
+   {
+    "model": "crivo-17m",
+    "prompt": "The customer is asking for a refund.",
+    "form": "statement",
+    "refund": "refund: no (0.69)",
+    "output": "refund: no (0.69) · topic: billing (0.98) · urgency: 4 (0.30)",
+    "hintsShown": 1,
+    "outcome": "decided",
+    "probabilitySums": [
+     1,
+     1.0000000088475645,
+     0.9999999925494194
+    ],
+    "at": "2026-12-05T18:09:16.473Z"
+   },
+   {
+    "model": "crivo-68m",
+    "prompt": "The customer is asking for a refund.",
+    "form": "statement",
+    "refund": "refund: no (0.68)",
+    "output": "refund: no (0.68) · topic: billing (1.00) · urgency: 2 (0.76)",
+    "hintsShown": 1,
+    "outcome": "decided",
+    "probabilitySums": [
+     1.0000000298023224,
+     1.0000000125510269,
+     0.9999999813735485
+    ],
+    "at": "2026-12-05T18:09:16.473Z"
+   },
+   {
+    "model": "crivo-17m",
+    "prompt": "The customer wants a refund.",
+    "form": "statement",
+    "refund": "refund: no (0.66)",
+    "output": "refund: no (0.66) · topic: billing (0.98) · urgency: 4 (0.30)",
+    "hintsShown": 1,
+    "outcome": "decided",
+    "probabilitySums": [
+     1.0000000298023224,
+     1.0000000088475645,
+     0.9999999925494194
+    ],
+    "at": "2026-12-05T18:10:20.359Z"
+   },
+   {
+    "model": "crivo-68m",
+    "prompt": "The customer wants a refund.",
+    "form": "statement",
+    "refund": "refund: no (0.64)",
+    "output": "refund: no (0.64) · topic: billing (1.00) · urgency: 2 (0.76)",
+    "hintsShown": 1,
+    "outcome": "decided",
+    "probabilitySums": [
+     1,
+     1.0000000125510269,
+     0.9999999813735485
+    ],
+    "at": "2026-12-05T18:10:20.359Z"
+   },
+   {
+    "model": "crivo-17m",
+    "prompt": "The customer wants their money back.",
+    "form": "statement",
+    "refund": "refund: no (0.50)",
+    "output": "refund: no (0.50) · topic: billing (0.98) · urgency: 4 (0.30)",
+    "hintsShown": 1,
+    "outcome": "decided",
+    "probabilitySums": [
+     1.0000000298023224,
+     1.0000000088475645,
+     0.9999999925494194
+    ],
+    "at": "2026-12-05T18:10:37.703Z"
+   },
+   {
+    "model": "crivo-68m",
+    "prompt": "The customer wants their money back.",
+    "form": "statement",
+    "refund": "refund: yes (0.78)",
+    "output": "refund: yes (0.78) · topic: billing (1.00) · urgency: 2 (0.76)",
+    "hintsShown": 1,
+    "outcome": "decided",
+    "probabilitySums": [
+     0.9999999850988388,
+     1.0000000125510269,
+     0.9999999813735485
+    ],
+    "at": "2026-12-05T18:10:37.703Z"
+   }
+  ]
+ }
+}

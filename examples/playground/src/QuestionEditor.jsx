@@ -1,17 +1,25 @@
 // The question editor of the playground (R-07): boolean, choice and score questions with id, prompt
 // and options (label and description), adding/removing/reordering both, and the limits of the API on
-// screen. The validation line is the Decisions API's own verdict — `DecisionModel.availability()`
-// over the schema being edited — so the message is exactly the library's, prefix included. Nothing
-// here decides whether a schema is valid by itself; it only offers the fields.
+// screen. The validation line is the Decisions API's own verdict — `availability()` of the library's
+// DecisionModel over the schema being edited — so the message is exactly the library's, prefix
+// included. Nothing here decides whether a schema is valid by itself; it only offers the fields.
+//
+// The layout keeps every question scannable: the type is a segmented control (three values, one tap),
+// the id and the prompt share a row, and each option is one row of two fields with its own icon
+// buttons. Going through the types with the arrow keys loses no option (schema.js changeType).
 //
 // The interface of the demo is in English, so the editor's own labels are English; the API's messages
 // (and the ready-made examples, which are data) stay exactly as the library and the data have them.
+//
+// With a Crivo model chosen, each yes/no question says to write a statement: Crivo's yes/no type
+// scores a claim (models.js statementHint). The text is never rewritten, and no other model shows it.
 import { useState } from 'react';
 
+import { statementHint } from './models.js';
 import { addQuestion, canAddOption, changeType, LIMITS, LAYA_MAX_OPTIONS, presetList, TYPES } from './schema.js';
 
-/** The line of a question, in English. */
-const TYPE_LABELS = Object.freeze({ boolean: 'boolean', choice: 'choice', score: 'score' });
+/** The names of the question types on screen. */
+const TYPE_LABELS = Object.freeze({ boolean: 'Yes / no', choice: 'Choice', score: 'Score' });
 
 /** @param {string} text */
 function slug(text) {
@@ -25,14 +33,19 @@ function slug(text) {
  *   validation: { ok: boolean, pending: boolean, message?: string, availability?: string },
  *   onPreset: (id: string) => void,
  *   onQuestions: (questions: any[]) => void,
+ *   model?: import('./models.js').ServedModel | null,
  * }} props
  */
-export default function QuestionEditor({ presetId, questions, validation, onPreset, onQuestions }) {
+export default function QuestionEditor({ presetId, questions, validation, onPreset, onQuestions, model = null }) {
   const [newType, setNewType] = useState('boolean');
 
   /** @param {number} index @param {any} patch */
   const patchQuestion = (index, patch) => {
     onQuestions(questions.map((question, i) => (i === index ? { ...question, ...patch } : question)));
+  };
+  /** @param {number} index @param {any} next */
+  const replaceQuestion = (index, next) => {
+    onQuestions(questions.map((question, i) => (i === index ? next : question)));
   };
   /** @param {number} questionIndex @param {number} optionIndex @param {any} patch */
   const patchOption = (questionIndex, optionIndex, patch) => {
@@ -60,26 +73,32 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
   };
 
   const questionLimitReached = questions.length >= LIMITS.questions;
+  const verdict = validation.pending ? 'pending' : validation.ok ? 'ok' : 'bad';
 
   return (
     <div className="editor">
       <div className="editor-toolbar">
-        <div>
-          <label htmlFor="preset">Ready-made examples (pt-BR and English)</label>
-          <select id="preset" value={presetId} onChange={(event) => onPreset(event.target.value)}>
-            {presetId === '' ? <option value="" disabled>Custom</option> : null}
-            {presetList().map((preset) => <option key={preset.id} value={preset.id}>{preset.label}</option>)}
-          </select>
+        <div className="field">
+          <label htmlFor="preset">Example</label>
+          <span className="select">
+            <select id="preset" value={presetId} onChange={(event) => onPreset(event.target.value)}>
+              {presetId === '' ? <option value="" disabled>Custom</option> : null}
+              {presetList().map((preset) => <option key={preset.id} value={preset.id}>{preset.label}</option>)}
+            </select>
+          </span>
         </div>
-        <div>
+        <div className="field">
           <label htmlFor="new-question-type">New question</label>
           <span className="inline">
-            <select id="new-question-type" value={newType} onChange={(event) => setNewType(event.target.value)}>
-              {TYPES.map((type) => <option key={type} value={type}>{TYPE_LABELS[type]}</option>)}
-            </select>
+            <span className="select">
+              <select id="new-question-type" value={newType} onChange={(event) => setNewType(event.target.value)}>
+                {TYPES.map((type) => <option key={type} value={type}>{TYPE_LABELS[type]}</option>)}
+              </select>
+            </span>
             <button
               id="add-question"
               type="button"
+              className="button-secondary"
               disabled={questionLimitReached}
               onClick={() => onQuestions(addQuestion(questions, newType))}
             >
@@ -89,54 +108,52 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
         </div>
       </div>
 
-      <details className="limits advanced">
-        <summary>API limits the editor enforces</summary>
-        <p className="muted small">
-          Up to {LIMITS.questions} questions · <code>choice</code> with {LIMITS.choiceMin}–{LIMITS.choiceMax} options ·
-          {' '}<code>score</code> with {LIMITS.scoreMin}–{LIMITS.scoreMax} explicit levels (there is no default scale) ·
-          unique ids · unique labels in each question · prompts and labels not empty. Laya scores at most
-          {' '}{LAYA_MAX_OPTIONS} options per question; above that <code>create()</code> refuses, even if the API accepts
-          {' '}the schema.
-        </p>
-      </details>
-
-      <p
-        id="validation"
-        className={validation.pending ? 'validation' : validation.ok ? 'validation ok' : 'validation bad'}
-        data-valid={validation.pending ? 'pending' : String(validation.ok)}
-        role="status"
-        aria-live="polite"
-      >
-        {validation.pending ? 'Checking the schema with the API…' : validation.ok
-          ? `Schema valid: ${questions.length} question(s). The API answered "${validation.availability ?? '—'}".`
-          : <><strong>The schema does not pass the API:</strong> <code id="validation-message">{validation.message}</code></>}
+      <p id="validation" className={`validation validation--${verdict}`} data-valid={validation.pending ? 'pending' : String(validation.ok)} role="status" aria-live="polite">
+        <span className="validation-icon" aria-hidden="true">{verdict === 'ok' ? '✓' : verdict === 'bad' ? '!' : '…'}</span>
+        <span className="validation-text">
+          {validation.pending ? 'Checking the schema with the API…' : validation.ok
+            ? `The schema passes the API: ${questions.length} question(s), and availability() answered "${validation.availability ?? '—'}".`
+            : <><strong>The schema does not pass the API:</strong> <code id="validation-message">{validation.message}</code></>}
+        </span>
       </p>
 
-      <p className="muted small" id="question-count">
-        Questions: {questions.length} of {LIMITS.questions} · the schema is validated by <code>DecisionModel.availability()</code> before
-        any decision.
-      </p>
-
-      {questions.length === 0 ? <p className="muted">No questions: add the first one above, or pick a ready-made example.</p> : null}
+      {questions.length === 0 ? <p className="empty">No questions yet: add one above, or pick an example.</p> : null}
 
       <ol className="questions" id="questions">
         {questions.map((question, index) => {
           const min = question.type === 'choice' ? LIMITS.choiceMin : question.type === 'score' ? LIMITS.scoreMin : 0;
           const max = question.type === 'choice' ? LIMITS.choiceMax : question.type === 'score' ? LIMITS.scoreMax : 0;
           const base = `q-${slug(question.key)}`;
+          const hint = statementHint(model, question.type);
           return (
             <li className="question" key={question.key} data-question-index={index} data-question-key={question.key} data-type={question.type}>
               <div className="question-head">
-                <span className="badge">{`Question ${index + 1} · ${TYPE_LABELS[question.type] ?? question.type}`}</span>
+                <span className="question-number">{`Question ${index + 1}`}</span>
                 <span className="question-actions">
-                  <button type="button" data-action="move-question-up" disabled={index === 0} aria-label={`Move question ${index + 1} up`} onClick={() => moveQuestion(index, -1)}>↑</button>
-                  <button type="button" data-action="move-question-down" disabled={index === questions.length - 1} aria-label={`Move question ${index + 1} down`} onClick={() => moveQuestion(index, 1)}>↓</button>
-                  <button type="button" data-action="remove-question" aria-label={`Remove question ${index + 1}`} onClick={() => onQuestions(questions.filter((_, i) => i !== index))}>Remove</button>
+                  <button type="button" className="icon-button" data-action="move-question-up" disabled={index === 0} aria-label={`Move question ${index + 1} up`} title="Move up" onClick={() => moveQuestion(index, -1)}>↑</button>
+                  <button type="button" className="icon-button" data-action="move-question-down" disabled={index === questions.length - 1} aria-label={`Move question ${index + 1} down`} title="Move down" onClick={() => moveQuestion(index, 1)}>↓</button>
+                  <button type="button" className="icon-button icon-button--remove" data-action="remove-question" aria-label={`Remove question ${index + 1}`} title="Remove" onClick={() => onQuestions(questions.filter((_, i) => i !== index))}>✕</button>
                 </span>
               </div>
 
-              <div className="grid-2">
-                <div>
+              <div className="segmented" role="radiogroup" aria-label={`Type of question ${index + 1}`}>
+                {TYPES.map((type) => (
+                  <label className="segment" key={type}>
+                    <input
+                      type="radio"
+                      name={`${base}-type`}
+                      value={type}
+                      data-field="type"
+                      checked={question.type === type}
+                      onChange={() => replaceQuestion(index, changeType(question, /** @type {any} */ (type)))}
+                    />
+                    <span>{TYPE_LABELS[type]}</span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="question-fields">
+                <div className="field field--id">
                   <label htmlFor={`${base}-id`}>id</label>
                   <input
                     id={`${base}-id`}
@@ -144,82 +161,99 @@ export default function QuestionEditor({ presetId, questions, validation, onPres
                     value={question.id}
                     onChange={(event) => patchQuestion(index, { id: event.target.value })}
                     spellCheck="false"
+                    autoCapitalize="off"
+                    autoCorrect="off"
                   />
                 </div>
-                <div>
-                  <label htmlFor={`${base}-type`}>type</label>
-                  <select
-                    id={`${base}-type`}
-                    data-field="type"
-                    value={question.type}
-                    onChange={(event) => patchQuestion(index, changeType(question, /** @type {any} */ (event.target.value)))}
-                  >
-                    {TYPES.map((type) => <option key={type} value={type}>{TYPE_LABELS[type]}</option>)}
-                  </select>
+                <div className="field field--prompt">
+                  <label htmlFor={`${base}-prompt`}>Question</label>
+                  <input
+                    id={`${base}-prompt`}
+                    data-field="prompt"
+                    aria-describedby={hint ? `${base}-statement` : undefined}
+                    value={question.prompt}
+                    onChange={(event) => patchQuestion(index, { prompt: event.target.value })}
+                  />
                 </div>
               </div>
 
-              <label htmlFor={`${base}-prompt`}>Prompt (the question)</label>
-              <input
-                id={`${base}-prompt`}
-                data-field="prompt"
-                value={question.prompt}
-                onChange={(event) => patchQuestion(index, { prompt: event.target.value })}
-              />
-
               {question.type === 'boolean' ? (
-                <p className="muted small"><code>boolean</code> question: the answers are <code>&quot;true&quot;</code> and <code>&quot;false&quot;</code>, as in Chrome —
-                  it has no options.</p>
+                <>
+                  {hint ? <p className="footnote statement-hint" id={`${base}-statement`} data-role="statement-hint">{hint}</p> : null}
+                  <p className="footnote">The answers are <code>true</code> and <code>false</code>, as in Chrome: a yes/no question has no options.</p>
+                </>
               ) : (
-                <fieldset className="options">
-                  <legend>Options ({question.options.length} of {min}–{max})</legend>
+                <div className="options" role="group" aria-labelledby={`${base}-options`}>
+                  <p className="options-head" id={`${base}-options`}>
+                    {question.type === 'score' ? 'Levels' : 'Options'}
+                    <span className="options-count">{`${question.options.length} of ${min}–${max}`}</span>
+                  </p>
+                  {question.options.length > 0 ? (
+                    <p className="option-columns" aria-hidden="true">
+                      <span>Label</span>
+                      <span>Description (optional)</span>
+                    </p>
+                  ) : null}
                   {question.options.map((candidate, optionIndex) => (
                     <div className="option-row" key={candidate.key} data-option-index={optionIndex}>
-                      <div>
-                        <label htmlFor={`${base}-option-${optionIndex}-label`}>label</label>
-                        <input
-                          id={`${base}-option-${optionIndex}-label`}
-                          data-field="label"
-                          value={candidate.label}
-                          onChange={(event) => patchOption(index, optionIndex, { label: event.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor={`${base}-option-${optionIndex}-description`}>description (optional)</label>
-                        <input
-                          id={`${base}-option-${optionIndex}-description`}
-                          data-field="description"
-                          value={candidate.description}
-                          onChange={(event) => patchOption(index, optionIndex, { description: event.target.value })}
-                        />
-                      </div>
+                      <input
+                        className="option-label"
+                        data-field="label"
+                        value={candidate.label}
+                        placeholder="Label"
+                        aria-label={`Option ${optionIndex + 1} of question ${index + 1}: label`}
+                        onChange={(event) => patchOption(index, optionIndex, { label: event.target.value })}
+                      />
+                      <input
+                        className="option-description"
+                        data-field="description"
+                        value={candidate.description}
+                        placeholder="Description (optional)"
+                        aria-label={`Option ${optionIndex + 1} of question ${index + 1}: description (optional)`}
+                        onChange={(event) => patchOption(index, optionIndex, { description: event.target.value })}
+                      />
                       <span className="option-actions">
-                        <button type="button" data-action="move-option-up" disabled={optionIndex === 0} aria-label={`Move option ${optionIndex + 1} up`} onClick={() => moveOption(index, optionIndex, -1)}>↑</button>
-                        <button type="button" data-action="move-option-down" disabled={optionIndex === question.options.length - 1} aria-label={`Move option ${optionIndex + 1} down`} onClick={() => moveOption(index, optionIndex, 1)}>↓</button>
-                        <button type="button" data-action="remove-option" aria-label={`Remove option ${optionIndex + 1}`} onClick={() => patchQuestion(index, { options: question.options.filter((_, j) => j !== optionIndex) })}>×</button>
+                        <button type="button" className="icon-button" data-action="move-option-up" disabled={optionIndex === 0} aria-label={`Move option ${optionIndex + 1} up`} title="Move up" onClick={() => moveOption(index, optionIndex, -1)}>↑</button>
+                        <button type="button" className="icon-button" data-action="move-option-down" disabled={optionIndex === question.options.length - 1} aria-label={`Move option ${optionIndex + 1} down`} title="Move down" onClick={() => moveOption(index, optionIndex, 1)}>↓</button>
+                        <button type="button" className="icon-button icon-button--remove" data-action="remove-option" aria-label={`Remove option ${optionIndex + 1}`} title="Remove" onClick={() => patchQuestion(index, { options: question.options.filter((_, j) => j !== optionIndex) })}>✕</button>
                       </span>
                     </div>
                   ))}
                   <button
                     type="button"
+                    className="button-plain add-option"
                     data-action="add-option"
                     disabled={!canAddOption(question)}
                     onClick={() => patchQuestion(index, {
                       options: [...question.options, {
-                        key: `${question.key}-option-${question.options.length + 1}`,
+                        key: `${question.key}-option-${question.options.length + 1}-${Date.now().toString(36)}`,
                         label: question.type === 'score' ? String(question.options.length + 1) : `option ${question.options.length + 1}`,
                         description: '',
                       }],
                     })}
                   >
-                    Add option
+                    + Add {question.type === 'score' ? 'level' : 'option'}
                   </button>
-                </fieldset>
+                </div>
               )}
             </li>
           );
         })}
       </ol>
+
+      <p className="footnote" id="question-count">
+        {`${questions.length} of ${LIMITS.questions} questions · validated by `}<code>availability()</code>{' before any decision.'}
+      </p>
+      <details className="disclosure limits">
+        <summary>API limits the editor follows</summary>
+        <p className="footnote">
+          Up to {LIMITS.questions} questions · <code>choice</code> with {LIMITS.choiceMin}–{LIMITS.choiceMax} options ·
+          {' '}<code>score</code> with {LIMITS.scoreMin}–{LIMITS.scoreMax} explicit levels (there is no default scale) ·
+          unique ids · unique labels in each question · prompts and labels not empty. Laya scores at most
+          {' '}{LAYA_MAX_OPTIONS} options per question; above that <code>create()</code> refuses, even if the API accepts
+          {' '}the schema.
+        </p>
+      </details>
     </div>
   );
 }
