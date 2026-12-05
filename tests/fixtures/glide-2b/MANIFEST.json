@@ -1,0 +1,41 @@
+{
+ "kind": "glide-fixtures-manifest",
+ "model": "glide-2b",
+ "repo": "fastino/GLiDE-2B",
+ "revision": "742ba093a930f229c0e01622aa1c421dc9e2b70b",
+ "weightsSha256": "a8cbacded9a4c3ef3cfeb357e010f6937a7b889b6b26845e3f7f264226f0ec39",
+ "readoutSha256": "b001b7ed4c5ca23464eda65efce92f6566dd5032c398c81f366097fd10e83a75",
+ "tokenizerSha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+ "corpus": "tests/fixtures/corpus/corpus.json",
+ "command": ".venv/Scripts/python.exe -I tools/reference/glide.py --model glide-2b",
+ "dtype": "float32",
+ "weightsDtype": "bfloat16",
+ "threads": 1,
+ "versions": {
+  "python": "3.12.10",
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.0",
+  "numpy": "2.5.5"
+ },
+ "stats": {
+  "requests": 344,
+  "apiInvalid": 6,
+  "tokens": [
+   46,
+   1097
+  ],
+  "truncated": 0,
+  "ties": 0,
+  "nearTies": 3,
+  "maxAbsLogit": 11.484148025512695,
+  "byType": {
+   "boolean": 89,
+   "choice": 158,
+   "score": 97
+  }
+ },
+ "files": {
+  "reference.json": "e2b69ac459530ffb9da1d79b69fcf4022ebddaec9cb935eceefb6be277e0d980",
+  "layers.json": "6740a7d289f26c73df558565c7c439cf7667946f3718a577434c3f623e06c1c0"
+ }
+}
