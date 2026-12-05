@@ -50,6 +50,8 @@ The catalog has six System One models ([ADR 0019](../../docs/adr/0019-laya-crivo
 | GLiDE-0.8B (`glide-0.8b`) | ≈ 1.5 GB | English | Fastino Community License (`custom`) | the same, with `glide-0.8b` |
 | GLiDE-2B (`glide-2b`) | ≈ 3.8 GB | English | Fastino Community License (`custom`) | the same, with `glide-2b` |
 
+Each model is framed as its own code frames it, and the engine's answers are checked against each one's PyTorch reference ([report](../../docs/reports/crivo-glide-in-the-browser.md)).
+
 GLiDE's licence asks any commercial use to display "Built with Fastino GLiDE", and commercial use in production by an entity above US$10M of annual revenue needs an agreement with Fastino. Crivo allows no commercial use. Each catalog entry carries its attribution text (`attribution`) for the page to show.
 
 The download includes the tokenizer and, for GLiDE, the decision readout. GLiDE-0.8B and GLiDE-2B read their embedding rows from the stored weights, so they need the OPFS.
