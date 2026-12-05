@@ -7,10 +7,10 @@
 //   node examples/decision-demo/build.mjs --out _site --synthetic DIR  # the tests' site (the synthetic
 //                                                                      # Laya of R-01, from generate.py)
 //
-// The catalog has one model (ADR 0014/0015), the multilingual Laya. On the real site its files are the
-// pinned ones served by Hugging Face at the revision (644 MB of weights do not fit GitHub Pages): the
-// site carries this project's block manifest of the weights, checked against models/manifests/ by
-// SHA-256. --synthetic publishes the CI's test model instead — the whole checkpoint is ~1.9 MB — so the
+// The catalog has six models (ADR 0019): the multilingual Laya (the library's default), Crivo and GLiDE.
+// On the real site their files are the pinned ones served by Hugging Face at each revision (hundreds of
+// MB to gigabytes of weights do not fit GitHub Pages): the site carries this project's block manifest of
+// each model's weights, checked against models/manifests/ by SHA-256. --synthetic publishes the CI's test model instead — the whole checkpoint is ~1.9 MB — so the
 // bundler and CSP tests download nothing from the network.
 //
 // (SOM_MODEL_CACHE: the model cache; default %LOCALAPPDATA%/som-webcore/models or ~/.cache/som-webcore/models)
