@@ -1,0 +1,41 @@
+{
+ "kind": "glide-fixtures-manifest",
+ "model": "glide-0.4b",
+ "repo": "fastino/GLiDE-0.4B",
+ "revision": "16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71",
+ "weightsSha256": "4540aa6d168fd15b06f7d6a61c34dd45523b5a0a1a72f98f1b2a81cf60774f34",
+ "readoutSha256": "0cb6da049081b05dc60dcf0c9f95dc4309c8849ab921f61f67f4658172b57f2a",
+ "tokenizerSha256": "9fd55248d51d33976b324fc11592e28071da7d41e0e9401dfb7082e30574b7b1",
+ "corpus": "tests/fixtures/corpus/corpus.json",
+ "command": ".venv/Scripts/python.exe -I tools/reference/glide.py --model glide-0.4b",
+ "dtype": "float32",
+ "weightsDtype": "bfloat16",
+ "threads": 1,
+ "versions": {
+  "python": "3.12.10",
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.0",
+  "numpy": "2.5.5"
+ },
+ "stats": {
+  "requests": 344,
+  "apiInvalid": 6,
+  "tokens": [
+   74,
+   1110
+  ],
+  "truncated": 0,
+  "ties": 0,
+  "nearTies": 6,
+  "maxAbsLogit": 7.139569282531738,
+  "byType": {
+   "boolean": 89,
+   "choice": 158,
+   "score": 97
+  }
+ },
+ "files": {
+  "reference.json": "ed967b9a0f0cf2eea1a3476cab220b39fe2157dfef956138c7a3a4a6726de5da",
+  "layers.json": "856e3e4fe7cf0e240753a9e297e6b2633191d30b99c82b49876c73dc0ce02112"
+ }
+}
