@@ -241,7 +241,7 @@
               <li><strong>Run:</strong> stage, elapsed time, decision counts, engine versions, corpus hash and budget.</li>
             </ul>
             <p><strong>What is never recorded:</strong> your IP address or any hash of it; the text you type (the corpus is public and fixed); cookies or accounts; request bodies or headers; URLs with query strings. No third-party analytics or advertising script is used.</p>
-            <p><strong>Transparency:</strong> press <strong>Download diagnostics</strong> in the results dialog to save exactly what this page sent. The aggregate of the last 24 hours is public at <a href="/api/benchmark/health">/api/benchmark/health</a>. Data is kept for 12 months; deletion requests go through the public issue tracker. The full metric definitions are in <a href="https://github.com/frederico-kluser/website/blob/main/docs/benchmark-metrics.md">docs/benchmark-metrics.md</a>.</p>
+            <p><strong>Transparency:</strong> press <strong>Download diagnostics</strong> in the results dialog to save exactly what this page sent. The aggregate of the last 24 hours is public at <a href="/api/benchmark/health">/api/benchmark/health</a>. Data is kept for 12 months; deletion requests go through the public issue tracker. The metric definitions are public: <a href="https://github.com/frederico-kluser/som-webcore/blob/main/examples/benchmark-demo/README.md#metrics">the metrics of the benchmark page</a>.</p>
             <p><strong>Opt out:</strong> add <code>?diag=off</code> to the page URL, or enable Do Not Track / Global Privacy Control. The benchmark still measures locally and shows the results; nothing is sent to the database. The status line under the run says “Diagnostics off · local only”.</p>
             <p><strong>Browser storage:</strong> the page keeps a short-lived run lock and a phase marker in <code>localStorage</code>, and the current attempt id and the run's results between its two pages in <code>sessionStorage</code> (IndexedDB only for a record too large for it, deleted after 7 days). The marker is what lets the next page load recognise a tab the browser closed; it is cleared when the run ends. With <code>?diag=off</code> the diagnostics id is not written; the lock and the marker remain, locally, to prevent two runs in two tabs and to keep SOM's results after a closed tab.</p>
           </div>
@@ -261,7 +261,7 @@
   <footer class="site-footer">
     <div class="container narrow">
       <p>SOM WebCore is Apache-2.0. The multilingual Laya model is by ConvAI Innovations and runs on-device; Google's MediaPipe Decision Maker is Google AI Edge. This is an independent benchmark, not an official Google page.</p>
-      <p class="footer-links"><a href="../som-webcore-playground/">Model playground</a><a href="https://github.com/frederico-kluser/som-webcore">Source and methodology</a><a href="https://github.com/frederico-kluser/website/blob/main/docs/benchmark-diagnostics.md">Run diagnostics</a><a href="/api/benchmark/health">API health</a><a href="#privacy">Privacy</a></p>
+      <p class="footer-links"><a href="../som-webcore-playground/">Model playground</a><a href="https://github.com/frederico-kluser/som-webcore">Source and methodology</a><a href="https://github.com/frederico-kluser/som-webcore/blob/main/examples/benchmark-demo/README.md#privacy">Run diagnostics</a><a href="/api/benchmark/health">API health</a><a href="#privacy">Privacy</a></p>
     </div>
   </footer>
 

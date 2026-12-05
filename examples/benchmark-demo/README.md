@@ -87,7 +87,8 @@ The website's `/api/benchmark/*` functions are not part of this repository. With
 - **Website-only links.** These links point at pages that only `frederico-kluser.com` serves, and lead nowhere on a static copy:
   - the model playground link (`../som-webcore-playground/`);
   - the raw `/api/benchmark/corpus` and `/api/benchmark/health` links;
-  - the links to the methodology and diagnostics notes in the website repository, which is private, so they do not resolve for the public on the deployed page either.
+
+The page's links to the metric definitions and to the run diagnostics point at this README ([Metrics](#metrics) and [Privacy](#privacy)), which is public, so they resolve on the deployed page and on a static copy.
 
 With the API and the database, run the page from the website repo instead (`vercel dev`; see its `docs/benchmark-demo.md`).
 
@@ -100,6 +101,26 @@ With the API and the database, run the page from the website repo instead (`verc
 - **Device gate:** the page checks HTTPS, the WebGPU API and adapter, WebAssembly, CPU cores and (when exposed) memory before enabling Start.
 - **One SOM model, one session per question:** all 14 question sessions are created once and kept open. The core shares the 644 MB weights, so the model is loaded once while every timed decision still answers one question.
 - **Submission (website only):** only with a server-issued signed session; the API recomputes the metrics from the raw samples and enforces corpus, ID, time and label invariants. A browser measurement is still a client claim.
+- **This library's engine:** the SOM WebCore column always runs this library's own engine (`LibraryDecisionModel`). In a browser that ships the Decisions API, `DecisionModel` is the browser's built-in one, and the column would otherwise measure the browser's engine.
+
+## Metrics
+
+The results table answers which engine decides faster and better. The system-impact table answers what the run cost the browser and the machine. All times are milliseconds from `performance.now()` in the page. A run is one self-reported measurement, not a replication.
+
+| Metric | Definition |
+|---|---|
+| Latency | p50, p95 and mean of the warm decisions; the model load and the first 3 decisions are outside the budget |
+| Accuracy and agreement | accuracy against the public answer key; agreement is the share of identical labels on the items both engines measured |
+| Long tasks and blocking time | main-thread tasks over 50 ms, and the sum of their time beyond 50 ms; Chrome and Edge only, and a missing value means not measurable, never zero |
+| Long animation frames | frames whose rendering was delayed by more than 50 ms (Chrome and Edge 123+) |
+| Event-loop lag | how late a 250 ms timer fires: p50, p95 and max; it also works in Safari |
+| Frames and jank | the gap between `requestAnimationFrame` callbacks: 50 ms or more is a jank frame, 100 ms or more a long frame |
+| JS heap peak | the largest `performance.memory.usedJSHeapSize`, sampled every 2 s; Chromium only, without workers or GPU memory |
+| CPU pressure | the worst `PressureObserver` state of the CPU during the run (Chrome desktop 125+) |
+| Network during decisions | `fetch` requests started while a decision runs, telemetry excluded; 0 is what an on-device model must show |
+| Download and cache | `transferSize`, `encodedBodySize` and `deliveryType` of each resource; a resource with a body and a `transferSize` of 0 came from the cache |
+| Load time | the engine load, cold (first visit: download and compile) or warm (cached), plus the page's navigation timing |
+| Errors | captured errors, deduplicated, with a cap per minute and per session; an `AbortError` is control flow and is dropped |
 
 ## Privacy
 
@@ -137,11 +158,10 @@ These are static and unit checks. The page itself was checked in Chrome Canary o
 
 ## Differences from the website copy
 
-The page files match the website's `public/som-webcore-benchmark/` and `public/som-webcore-shared/apple.css` at `54a1e85`, except:
+The page files match the website's `public/som-webcore-benchmark/` and `public/som-webcore-shared/apple.css` as of 2026-12-05, when both copies gained the engine pin, the public links and the final line on submission, except:
 
 | File | Difference | Why |
 |---|---|---|
-| `benchmark.js` | Without a signed session, the final line of a complete run says that submission is off and nothing is sent, and suggests downloading the JSON. The website's line says "Review the results and submit if you agree." even when *Send results* is hidden. | On a static copy, and on the website before its database is configured, the old line invited a submission that the page cannot make. Worth backporting. |
 | `model-cache.js` | The unused `attempt` parameter of `fetchOnce` is renamed `_attempt`; the re-download error keeps the cache error as its `cause`. | This repository's ESLint (`no-unused-vars`, `preserve-caught-error`); no change in behaviour. |
 | `monitor.js` | An event-timing counter that was written but never read is removed. | ESLint `no-unused-vars`; no change in behaviour. |
 

@@ -305,3 +305,18 @@ test('a second tab never recovers or races a run that is still alive', () => {
   assert.match(js, /addEventListener\('pageshow'/, 'a page restored from the back/forward cache must reload');
   assert.match(telemetryJs, /globalThis\.sessionStorage/, 'the diagnostics attempt must be kept per tab');
 });
+
+test('the SOM WebCore column measures the library, and the page links only public documents', () => {
+  // DecisionModel is the browser's built-in one where the browser ships the Decisions API: the column
+  // would then measure the browser's engine instead of SOM WebCore's.
+  assert.match(js, /const DecisionModel = libraryDecisionModel\(core\);/);
+  assert.match(js, /if \(core\.LibraryDecisionModel\) return core\.LibraryDecisionModel;/);
+  assert.match(js, /core\.DecisionModel === native && core\.createDecisionModelClass && core\.defaultBackend/);
+  // The website repository is private: a link into it is a 404 for every visitor.
+  assert.doesNotMatch(html, /github\.com\/frederico-kluser\/website\//, 'no link into the private website repository');
+  assert.match(html, /som-webcore\/blob\/main\/examples\/benchmark-demo\/README\.md#metrics/);
+  assert.match(html, /som-webcore\/blob\/main\/examples\/benchmark-demo\/README\.md#privacy/);
+  assert.match(readme, /^## Metrics$/m, 'the section the page links to');
+  // Without a signed session the Send button is hidden, so the last line must not invite a submission.
+  assert.match(js, /Submission is off for this run/);
+});
