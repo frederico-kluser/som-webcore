@@ -58,6 +58,7 @@ som-webcore/
 ├── conformance/                 public vectors and runner, engine-neutral                    B-09
 │
 ├── bench/
+│   ├── decision-table/          ✅ the versioned decision table: items, gold, builder, runner and metrics
 │   ├── spike-mobile/            ✅ milestone T test page, API types and lab         T-05
 │   ├── harness/                 ✅ measurement page and emulated device profiles (iphone.json)  P-11
 │   ├── baseline-ort/            ✅ the pinned ONNX Runtime Web 1.31.1 (lock.json) on the same protocol P-12
@@ -174,6 +175,7 @@ The product weights and the *fuzzing* of the weight reader do not enter the CI o
 | A test for a module | the package's `test/`: `*.test.js` without GPU, `*.webgpu.js` with GPU |
 | A golden vector | an entry in `tests/fixtures/corpus/corpus.json` and the answers in `tests/fixtures/<model>/` (`laya-multilingual/`, `laya-synthetic/`); if it is large, a command in `tools/reference/` that generates it |
 | A benchmark result | `bench/results/<date>-<machine>-<browser>.json`, validated by the schema |
+| A decision-table run | `bench/results/<date>-decision-table-v<version>-<model>.json`, written by `bench/decision-table/run.mjs`; the results and their evolution in `docs/reports/decision-table.md` |
 | A milestone or gate report | `docs/reports/` |
 | An architecture decision | `docs/adr/NNNN-titulo.md` |
 | An API or format proposal | `docs/rfcs/NNNN-titulo.md` |

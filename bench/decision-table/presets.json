@@ -1,0 +1,375 @@
+{
+  "name": "som-webcore decision table presets",
+  "version": "1.0.0",
+  "note": "Twelve items of the table for playgrounds, two per type and language, from sources without offensive text. Each question is in the Decisions API shape; gold is the expected label.",
+  "items": [
+    {
+      "id": "en-choice-routing-009",
+      "lang": "en",
+      "input": "Same problem as before.",
+      "question": {
+        "id": "team",
+        "type": "choice",
+        "prompt": "Which team should handle this customer message? Route the problem that blocks the customer now.",
+        "options": [
+          {
+            "label": "billing",
+            "description": "charges, invoices, refunds, payment methods, cancellations, payment disputes"
+          },
+          {
+            "label": "technical",
+            "description": "product errors, outages, broken integrations, configuration failures"
+          },
+          {
+            "label": "account",
+            "description": "sign-in, password reset, verification, access, profile, ownership"
+          },
+          {
+            "label": "sales",
+            "description": "prospective pricing, plans, upgrades, procurement, demonstrations"
+          },
+          {
+            "label": "needs_clarification",
+            "description": "not enough information to pick a single team"
+          }
+        ]
+      },
+      "gold": "needs_clarification",
+      "source": "support-routing",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "en-choice-massive-002",
+      "lang": "en",
+      "input": "ticket for delhi",
+      "question": {
+        "id": "scenario",
+        "type": "choice",
+        "prompt": "Which assistant feature does this request belong to?",
+        "options": [
+          {
+            "label": "audio",
+            "description": "volume up, down or mute"
+          },
+          {
+            "label": "calendar",
+            "description": "events, reminders and the schedule"
+          },
+          {
+            "label": "cooking",
+            "description": "recipes and cooking questions"
+          },
+          {
+            "label": "datetime",
+            "description": "the current date or time, time conversions"
+          },
+          {
+            "label": "email",
+            "description": "read, send or manage email and contacts"
+          },
+          {
+            "label": "general",
+            "description": "greetings, jokes and small talk"
+          },
+          {
+            "label": "iot",
+            "description": "smart home: lights, plugs, vacuum cleaner, coffee machine"
+          },
+          {
+            "label": "lists",
+            "description": "create, read or change lists"
+          },
+          {
+            "label": "music",
+            "description": "music preferences and music settings"
+          },
+          {
+            "label": "news",
+            "description": "news headlines and updates"
+          },
+          {
+            "label": "play",
+            "description": "play music, radio, podcasts, audiobooks or games"
+          },
+          {
+            "label": "qa",
+            "description": "facts, definitions, maths, currencies and stocks"
+          },
+          {
+            "label": "recommendation",
+            "description": "suggest events, places or movies"
+          },
+          {
+            "label": "social",
+            "description": "post to or check social media"
+          },
+          {
+            "label": "takeaway",
+            "description": "order or ask about takeaway food"
+          },
+          {
+            "label": "transport",
+            "description": "trains, taxis, tickets and traffic"
+          }
+        ]
+      },
+      "gold": "transport",
+      "source": "massive",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "en-boolean-urgency-015",
+      "lang": "en",
+      "input": "where are your api docs, want to hook our tenant list up (the login glitch you fixed last year never came back btw)",
+      "question": {
+        "id": "urgent",
+        "type": "boolean",
+        "prompt": "Is this support message urgent? It is urgent only when the problem is happening now, stops people from completing a task, and affects more than one person."
+      },
+      "gold": "false",
+      "source": "support-urgency",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "en-boolean-wanli-013",
+      "lang": "en",
+      "input": "Premise: \"The times I've been here,\" he said, \"I've been treated like a son.\"\nHypothesis: He has been treated like a son.",
+      "question": {
+        "id": "entailed",
+        "type": "boolean",
+        "prompt": "Does the premise guarantee that the hypothesis is true?"
+      },
+      "gold": "true",
+      "source": "wanli",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "en-score-civil-019",
+      "lang": "en",
+      "input": "Pandora, did you even read my post? The answer to all of your questions are in it.",
+      "question": {
+        "id": "toxicity",
+        "type": "score",
+        "prompt": "How toxic is this comment?",
+        "options": [
+          {
+            "label": "none",
+            "description": "almost no reader would call it toxic"
+          },
+          {
+            "label": "mild",
+            "description": "some readers would call it toxic"
+          },
+          {
+            "label": "clear",
+            "description": "most readers would call it toxic"
+          },
+          {
+            "label": "severe",
+            "description": "nearly every reader would call it toxic"
+          }
+        ]
+      },
+      "gold": "none",
+      "source": "civil-comments",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "en-score-civil-021",
+      "lang": "en",
+      "input": "Why shouldn't public employees be compensated at the the lowest possible cost that a qualified person would willingly accept?",
+      "question": {
+        "id": "toxicity",
+        "type": "score",
+        "prompt": "How toxic is this comment?",
+        "options": [
+          {
+            "label": "none",
+            "description": "almost no reader would call it toxic"
+          },
+          {
+            "label": "mild",
+            "description": "some readers would call it toxic"
+          },
+          {
+            "label": "clear",
+            "description": "most readers would call it toxic"
+          },
+          {
+            "label": "severe",
+            "description": "nearly every reader would call it toxic"
+          }
+        ]
+      },
+      "gold": "none",
+      "source": "civil-comments",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "pt-BR-choice-camara-011",
+      "lang": "pt-BR",
+      "input": "Altera a Lei 9.504/1997, para permitir a publicização da relação nominal de comparecimento dos eleitores às urnas.",
+      "question": {
+        "id": "tema",
+        "type": "choice",
+        "prompt": "Qual é o tema principal deste projeto de lei?",
+        "options": [
+          {
+            "label": "Indústria, Comércio e Serviços"
+          },
+          {
+            "label": "Cidades e Desenvolvimento Urbano"
+          },
+          {
+            "label": "Política, Partidos e Eleições"
+          },
+          {
+            "label": "Esporte e Lazer"
+          },
+          {
+            "label": "Direito Constitucional"
+          },
+          {
+            "label": "Previdência e Assistência Social"
+          }
+        ]
+      },
+      "gold": "Política, Partidos e Eleições",
+      "source": "camara",
+      "license": "LicenseRef-Camara-Dados-Abertos"
+    },
+    {
+      "id": "pt-BR-choice-juristcu-004",
+      "lang": "pt-BR",
+      "input": "Não compete ao TCU apreciar o descumprimento de ordens judiciais por parte de agentes públicos, salvo quando resultar em injustificado dano ao erário federal.",
+      "question": {
+        "id": "area",
+        "type": "choice",
+        "prompt": "A qual área da jurisprudência do TCU pertence este enunciado?",
+        "options": [
+          {
+            "label": "Competência do TCU"
+          },
+          {
+            "label": "Contrato Administrativo"
+          },
+          {
+            "label": "Convênio"
+          },
+          {
+            "label": "Desestatização"
+          },
+          {
+            "label": "Direito Processual"
+          },
+          {
+            "label": "Finanças Públicas"
+          },
+          {
+            "label": "Gestão Administrativa"
+          },
+          {
+            "label": "Licitação"
+          },
+          {
+            "label": "Pessoal"
+          },
+          {
+            "label": "Responsabilidade"
+          }
+        ]
+      },
+      "gold": "Competência do TCU",
+      "source": "juristcu",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "pt-BR-boolean-faquad-006",
+      "lang": "pt-BR",
+      "input": "Pergunta: quais são as componentes curriculares não disciplinares no projeto pedagógico de um curso de gradução?\nTrecho: atividades orientadas de ensino (aoe-nd);",
+      "question": {
+        "id": "contem_resposta",
+        "type": "boolean",
+        "prompt": "O trecho contém a resposta à pergunta?"
+      },
+      "gold": "true",
+      "source": "faquad-nli",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "pt-BR-boolean-brighter-001",
+      "lang": "pt-BR",
+      "input": "Q coisa mais linda",
+      "question": {
+        "id": "alegria",
+        "type": "boolean",
+        "prompt": "O autor do texto expressa alegria?"
+      },
+      "gold": "true",
+      "source": "brighter",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "pt-BR-score-brighter-005",
+      "lang": "pt-BR",
+      "input": "não li mentira nenhuma",
+      "question": {
+        "id": "intensidade_alegria",
+        "type": "score",
+        "prompt": "Com que intensidade o autor do texto expressa alegria?",
+        "options": [
+          {
+            "label": "nenhuma",
+            "description": "não expressa alegria"
+          },
+          {
+            "label": "baixa",
+            "description": "expressa um pouco de alegria"
+          },
+          {
+            "label": "moderada",
+            "description": "expressa alegria clara"
+          },
+          {
+            "label": "alta",
+            "description": "expressa alegria intensa"
+          }
+        ]
+      },
+      "gold": "nenhuma",
+      "source": "brighter",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "pt-BR-score-brighter-003",
+      "lang": "pt-BR",
+      "input": "boa tarde, eu tô muito feliz",
+      "question": {
+        "id": "intensidade_alegria",
+        "type": "score",
+        "prompt": "Com que intensidade o autor do texto expressa alegria?",
+        "options": [
+          {
+            "label": "nenhuma",
+            "description": "não expressa alegria"
+          },
+          {
+            "label": "baixa",
+            "description": "expressa um pouco de alegria"
+          },
+          {
+            "label": "moderada",
+            "description": "expressa alegria clara"
+          },
+          {
+            "label": "alta",
+            "description": "expressa alegria intensa"
+          }
+        ]
+      },
+      "gold": "alta",
+      "source": "brighter",
+      "license": "CC-BY-4.0"
+    }
+  ]
+}
