@@ -88,11 +88,12 @@ if (synthetic) {
   const pinned = JSON.parse(readFileSync(join(ROOT, 'models', 'catalog.json'), 'utf8')).models;
   for (const m of catalog.models) {
     const source = pinned.find((/** @type {any} */ p) => p.id === m.id);
-    // Laya's files are served by Hugging Face at the pinned revision (644 MB of weights do not fit
-    // GitHub Pages); the site carries only this project's block manifest of the weights.
+    // Each model's files are served by Hugging Face at the pinned revision (hundreds of megabytes of
+    // weights do not fit GitHub Pages); the site carries only this project's block manifest of the weights.
     const at = `https://huggingface.co/${source.repo}/resolve/${source.revision}/`;
-    for (const f of [m.files.config, m.files.agentConfig, m.files.tokenizer, m.files.tokenizerConfig, m.files.weights]) {
-  if (!f || !String(f.url).startsWith(at)) fail(`${m.id}: ${f?.url} does not point to ${at}`, 'generate the catalog with scripts/runtime-catalog.mjs --layout site');
+    const { weights, ...rest } = m.files;
+    for (const f of [...Object.values(rest), weights]) {
+      if (!f || !String(f.url).startsWith(at)) fail(`${m.id}: ${f?.url} does not point to ${at}`, 'generate the catalog with scripts/runtime-catalog.mjs --layout site');
     }
     const from = join(ROOT, 'models', 'manifests', m.id, source.revision, 'original.manifest.json');
     const got = sha256(from);
@@ -105,4 +106,4 @@ if (synthetic) {
 }
 
 const count = (/** @type {string} */ dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).length;
-  console.log(`site: ${out} — ${count(out)} files; model ${synthetic ? 'synthetic' : 'multilingual Laya'}, ${(bytes / 1e6).toFixed(2)} MB verified by SHA-256`);
+  console.log(`site: ${out} — ${count(out)} files; ${synthetic ? 'the synthetic model' : 'the catalog models (the library picks the multilingual Laya by default)'}, ${(bytes / 1e6).toFixed(2)} MB verified by SHA-256`);
