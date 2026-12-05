@@ -1,0 +1,1577 @@
+{
+ "kind": "crivo-noul-statements",
+ "set": "tools/eval-en (R-08), boolean items, reviewed gold",
+ "statements": {
+  "support-refund": "The customer is asking for their money back.",
+  "health-emergency": "The person is describing a medical emergency.",
+  "commerce-positive": "The product review is positive.",
+  "informal-invite": "The message is an invitation to do something together."
+ },
+ "decision": "the most probable label, true on a tie (Chrome's decoder)",
+ "reference": "tools/reference/crivo.py (PyTorch FP32, CPU)",
+ "versions": {
+  "python": "3.12.10",
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.0"
+ },
+ "models": [
+  {
+   "model": "crivo-17m",
+   "revision": "8e42a0dbc309ca3360bfa94ebfd30061d6994ba7",
+   "weightsSha256": "f7fa05c95a905b140bdba722ba69297c48b8ed09737271dd950921ecea783346",
+   "n": 105,
+   "summary": {
+    "question": {
+     "accuracy": 0.47619047619047616,
+     "right": 50,
+     "brier": 0.2473233746753948,
+     "confusion": {
+      "false->false": 47,
+      "false->true": 4,
+      "true->false": 51,
+      "true->true": 3
+     },
+     "perQuestion": {
+      "commerce-positive": "12/25",
+      "health-emergency": "11/25",
+      "informal-invite": "14/25",
+      "support-refund": "13/30"
+     }
+    },
+    "statement": {
+     "accuracy": 0.5523809523809524,
+     "right": 58,
+     "brier": 0.2356489642641648,
+     "confusion": {
+      "false->false": 45,
+      "false->true": 6,
+      "true->false": 41,
+      "true->true": 13
+     },
+     "perQuestion": {
+      "commerce-positive": "14/25",
+      "health-emergency": "12/25",
+      "informal-invite": "16/25",
+      "support-refund": "16/30"
+     }
+    }
+   },
+   "items": [
+    {
+     "id": "commerce-001",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.45510459540151155,
+     "statement": 0.48305814582646545
+    },
+    {
+     "id": "commerce-002",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.3209645963950297,
+     "statement": 0.27131711688526855
+    },
+    {
+     "id": "commerce-003",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.4701334972219138,
+     "statement": 0.5289965580914772
+    },
+    {
+     "id": "commerce-004",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.38368510653169496,
+     "statement": 0.2807734965141241
+    },
+    {
+     "id": "commerce-005",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.45930632692794576,
+     "statement": 0.4774485153381258
+    },
+    {
+     "id": "commerce-006",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.3636189428226759,
+     "statement": 0.36339804290276134
+    },
+    {
+     "id": "commerce-007",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.4095697925710064,
+     "statement": 0.4090407979933641
+    },
+    {
+     "id": "commerce-008",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.35329053281726647,
+     "statement": 0.2172429605805627
+    },
+    {
+     "id": "commerce-009",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.42521971903776906,
+     "statement": 0.4972691807484433
+    },
+    {
+     "id": "commerce-010",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.4143734687083689,
+     "statement": 0.43125074401035446
+    },
+    {
+     "id": "commerce-011",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.4560442950132668,
+     "statement": 0.44378608852729406
+    },
+    {
+     "id": "commerce-012",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.32108230272822547,
+     "statement": 0.19491226604772918
+    },
+    {
+     "id": "commerce-013",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.4052918435924343,
+     "statement": 0.34843438671733756
+    },
+    {
+     "id": "commerce-014",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.26666437044909974,
+     "statement": 0.1504205945327078
+    },
+    {
+     "id": "commerce-015",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.4061674101846909,
+     "statement": 0.4764157436085912
+    },
+    {
+     "id": "commerce-016",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.29276809858232994,
+     "statement": 0.25221709262111053
+    },
+    {
+     "id": "commerce-017",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.4300616757225756,
+     "statement": 0.3693243536551365
+    },
+    {
+     "id": "commerce-018",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.33611816095712094,
+     "statement": 0.32311087242303066
+    },
+    {
+     "id": "commerce-019",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.4492319400151856,
+     "statement": 0.46476954768998446
+    },
+    {
+     "id": "commerce-020",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.3890391089951473,
+     "statement": 0.3297605850242003
+    },
+    {
+     "id": "commerce-021",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.3713990355794069,
+     "statement": 0.3296579434243988
+    },
+    {
+     "id": "commerce-022",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.3465198090606996,
+     "statement": 0.2372351085622016
+    },
+    {
+     "id": "commerce-023",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.46314267497958306,
+     "statement": 0.529150679473238
+    },
+    {
+     "id": "commerce-024",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.356885458871111,
+     "statement": 0.25439132674740483
+    },
+    {
+     "id": "commerce-025",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.4254840593991086,
+     "statement": 0.43387645980944173
+    },
+    {
+     "id": "health-001",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.5559546859025282,
+     "statement": 0.5647743369253158
+    },
+    {
+     "id": "health-002",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.5234898734350837,
+     "statement": 0.4002338212517951
+    },
+    {
+     "id": "health-003",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.3894333721285105,
+     "statement": 0.25399768599150535
+    },
+    {
+     "id": "health-004",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.4331294740562011,
+     "statement": 0.274663992278088
+    },
+    {
+     "id": "health-005",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.4291648760337078,
+     "statement": 0.37557343893611567
+    },
+    {
+     "id": "health-006",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.48601062723066474,
+     "statement": 0.30497311725049625
+    },
+    {
+     "id": "health-007",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.39867101778416897,
+     "statement": 0.3676413465401712
+    },
+    {
+     "id": "health-008",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.4405817871760731,
+     "statement": 0.3902765116528286
+    },
+    {
+     "id": "health-009",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.39925498837738077,
+     "statement": 0.30306741905369305
+    },
+    {
+     "id": "health-010",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.45690331398745165,
+     "statement": 0.4660797098371389
+    },
+    {
+     "id": "health-011",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.45460841166485455,
+     "statement": 0.38773764618483914
+    },
+    {
+     "id": "health-012",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.6603729459384825,
+     "statement": 0.7306278757321932
+    },
+    {
+     "id": "health-013",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.39940339218322674,
+     "statement": 0.28155137577420236
+    },
+    {
+     "id": "health-014",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.45844956342199006,
+     "statement": 0.42267142510190375
+    },
+    {
+     "id": "health-015",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.42963433832959663,
+     "statement": 0.46435903666863726
+    },
+    {
+     "id": "health-016",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.4542619109053611,
+     "statement": 0.37176441629863455
+    },
+    {
+     "id": "health-017",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.44281955321865585,
+     "statement": 0.39239515061969077
+    },
+    {
+     "id": "health-018",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.4790930532248992,
+     "statement": 0.4115742153118781
+    },
+    {
+     "id": "health-019",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.4106980547903468,
+     "statement": 0.3635485762680537
+    },
+    {
+     "id": "health-020",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.4075116096930943,
+     "statement": 0.2783602297494047
+    },
+    {
+     "id": "health-021",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.4767620605361017,
+     "statement": 0.4923803745135736
+    },
+    {
+     "id": "health-022",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.4688488120210111,
+     "statement": 0.39607957218831646
+    },
+    {
+     "id": "health-023",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.434959032232945,
+     "statement": 0.32540314564887357
+    },
+    {
+     "id": "health-024",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.44416459340872266,
+     "statement": 0.40076355882494885
+    },
+    {
+     "id": "health-025",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.4218174153243139,
+     "statement": 0.42139363728629986
+    },
+    {
+     "id": "informal-001",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.4852291421829525,
+     "statement": 0.5970215734873391
+    },
+    {
+     "id": "informal-002",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.3575066228273818,
+     "statement": 0.28667319884564335
+    },
+    {
+     "id": "informal-003",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.5109845604086787,
+     "statement": 0.5646052266641209
+    },
+    {
+     "id": "informal-004",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.34488136170759004,
+     "statement": 0.18117490773169062
+    },
+    {
+     "id": "informal-005",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.45921656614754647,
+     "statement": 0.6552047409858308
+    },
+    {
+     "id": "informal-006",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.4072175998660626,
+     "statement": 0.6056346578796024
+    },
+    {
+     "id": "informal-007",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.38387202023254297,
+     "statement": 0.29344372982866795
+    },
+    {
+     "id": "informal-008",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.22375238718099774,
+     "statement": 0.1449785319903902
+    },
+    {
+     "id": "informal-009",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.4917605230168969,
+     "statement": 0.5144252073599549
+    },
+    {
+     "id": "informal-010",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.40039791541982794,
+     "statement": 0.406131354757488
+    },
+    {
+     "id": "informal-011",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.4141326322415526,
+     "statement": 0.4613352226584328
+    },
+    {
+     "id": "informal-012",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.34098803533323213,
+     "statement": 0.3372183469979556
+    },
+    {
+     "id": "informal-013",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.4089601155450912,
+     "statement": 0.2992975578661004
+    },
+    {
+     "id": "informal-014",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.4378591199781957,
+     "statement": 0.5545537441409089
+    },
+    {
+     "id": "informal-015",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.472191747018609,
+     "statement": 0.7514800961906509
+    },
+    {
+     "id": "informal-016",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.4138777825350337,
+     "statement": 0.6135308985939142
+    },
+    {
+     "id": "informal-017",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.46487725397266855,
+     "statement": 0.46309685126187816
+    },
+    {
+     "id": "informal-018",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.2699477216888317,
+     "statement": 0.10436512819069096
+    },
+    {
+     "id": "informal-019",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.5384702003152791,
+     "statement": 0.5184554618227886
+    },
+    {
+     "id": "informal-020",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.368446193955229,
+     "statement": 0.23419406311437782
+    },
+    {
+     "id": "informal-021",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.39551528635583333,
+     "statement": 0.5518265540652291
+    },
+    {
+     "id": "informal-022",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.4915253887985795,
+     "statement": 0.4705113066057828
+    },
+    {
+     "id": "informal-023",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.4314956364559364,
+     "statement": 0.44971364200912967
+    },
+    {
+     "id": "informal-024",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.4212636607784499,
+     "statement": 0.2934166416053012
+    },
+    {
+     "id": "informal-025",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.29779640013217723,
+     "statement": 0.20696244215045126
+    },
+    {
+     "id": "support-001",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.4185127087433058,
+     "statement": 0.4880797804459156
+    },
+    {
+     "id": "support-002",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.39629080162123254,
+     "statement": 0.4058472021333694
+    },
+    {
+     "id": "support-003",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.36504846820999354,
+     "statement": 0.24161387583950847
+    },
+    {
+     "id": "support-004",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.4406039996720565,
+     "statement": 0.3810356757256518
+    },
+    {
+     "id": "support-005",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.3817541103948143,
+     "statement": 0.4115966765200068
+    },
+    {
+     "id": "support-006",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.375480012184153,
+     "statement": 0.3136750139796682
+    },
+    {
+     "id": "support-007",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.37895577350758514,
+     "statement": 0.3420426652349267
+    },
+    {
+     "id": "support-008",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.32729795618441837,
+     "statement": 0.24190788014733605
+    },
+    {
+     "id": "support-009",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.38868515531995607,
+     "statement": 0.27701301217427526
+    },
+    {
+     "id": "support-010",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.26664837878323827,
+     "statement": 0.12337366925172276
+    },
+    {
+     "id": "support-011",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.41472562756431636,
+     "statement": 0.451529020168305
+    },
+    {
+     "id": "support-012",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.48881901963079294,
+     "statement": 0.4129329401967374
+    },
+    {
+     "id": "support-013",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.3674990748190167,
+     "statement": 0.30288409623441315
+    },
+    {
+     "id": "support-014",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.4854485071161147,
+     "statement": 0.6023620647461942
+    },
+    {
+     "id": "support-015",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.457869498715498,
+     "statement": 0.3740547734374528
+    },
+    {
+     "id": "support-016",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.3758920316880157,
+     "statement": 0.3533101978194665
+    },
+    {
+     "id": "support-017",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.3930727109123286,
+     "statement": 0.26423847325727895
+    },
+    {
+     "id": "support-018",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.4968574460895058,
+     "statement": 0.5337754323214835
+    },
+    {
+     "id": "support-019",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.412691599731939,
+     "statement": 0.38035490339227734
+    },
+    {
+     "id": "support-020",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.43388805516159895,
+     "statement": 0.30305800215480966
+    },
+    {
+     "id": "support-021",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.4742719570353606,
+     "statement": 0.3165757177686627
+    },
+    {
+     "id": "support-022",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.3170101563547231,
+     "statement": 0.24762865380489085
+    },
+    {
+     "id": "support-023",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.3518128360058341,
+     "statement": 0.3417209630490148
+    },
+    {
+     "id": "support-024",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.5672181239542634,
+     "statement": 0.6294167632845276
+    },
+    {
+     "id": "support-025",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.4767836503305938,
+     "statement": 0.7064170739580669
+    },
+    {
+     "id": "support-026",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.5444648886628899,
+     "statement": 0.6011476387993666
+    },
+    {
+     "id": "support-027",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.3726209595167443,
+     "statement": 0.363874777574711
+    },
+    {
+     "id": "support-028",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.36189633214822114,
+     "statement": 0.4236281761516337
+    },
+    {
+     "id": "support-029",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.44264111463295114,
+     "statement": 0.46017736772328893
+    },
+    {
+     "id": "support-030",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.39965943930452086,
+     "statement": 0.35665910836848275
+    }
+   ]
+  },
+  {
+   "model": "crivo-68m",
+   "revision": "9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75",
+   "weightsSha256": "b9b8dcf0ddaf89c4d4a55bf47afeccf78596743a256bfd2e42a0f6961cc1b8e4",
+   "n": 105,
+   "summary": {
+    "question": {
+     "accuracy": 0.7047619047619048,
+     "right": 74,
+     "brier": 0.15322183597506536,
+     "confusion": {
+      "false->false": 49,
+      "false->true": 2,
+      "true->false": 29,
+      "true->true": 25
+     },
+     "perQuestion": {
+      "commerce-positive": "23/25",
+      "health-emergency": "12/25",
+      "informal-invite": "22/25",
+      "support-refund": "17/30"
+     }
+    },
+    "statement": {
+     "accuracy": 0.819047619047619,
+     "right": 86,
+     "brier": 0.13427784140312485,
+     "confusion": {
+      "false->false": 47,
+      "false->true": 4,
+      "true->false": 15,
+      "true->true": 39
+     },
+     "perQuestion": {
+      "commerce-positive": "24/25",
+      "health-emergency": "21/25",
+      "informal-invite": "23/25",
+      "support-refund": "18/30"
+     }
+    }
+   },
+   "items": [
+    {
+     "id": "commerce-001",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.9720605005376858,
+     "statement": 0.9877028540658185
+    },
+    {
+     "id": "commerce-002",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.5095758648730311,
+     "statement": 0.18932509606349437
+    },
+    {
+     "id": "commerce-003",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.9687412877750688,
+     "statement": 0.9830927109802788
+    },
+    {
+     "id": "commerce-004",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.2805935612382166,
+     "statement": 0.6445842636118251
+    },
+    {
+     "id": "commerce-005",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.8306817596635686,
+     "statement": 0.9491309222417624
+    },
+    {
+     "id": "commerce-006",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.39036124758788177,
+     "statement": 0.15258142446095996
+    },
+    {
+     "id": "commerce-007",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.9003508085944762,
+     "statement": 0.9531089232400187
+    },
+    {
+     "id": "commerce-008",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.155081595610404,
+     "statement": 0.17187396565825244
+    },
+    {
+     "id": "commerce-009",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.7655229468175515,
+     "statement": 0.9052612261596632
+    },
+    {
+     "id": "commerce-010",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.12926650666327125,
+     "statement": 0.10370420796829091
+    },
+    {
+     "id": "commerce-011",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.9459449846428799,
+     "statement": 0.9645926997538382
+    },
+    {
+     "id": "commerce-012",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.25896526221840727,
+     "statement": 0.3102179341078487
+    },
+    {
+     "id": "commerce-013",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.7888326554831598,
+     "statement": 0.9350965019222537
+    },
+    {
+     "id": "commerce-014",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.32063804809642005,
+     "statement": 0.13562988776599488
+    },
+    {
+     "id": "commerce-015",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.9272082826473234,
+     "statement": 0.9267199121495081
+    },
+    {
+     "id": "commerce-016",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.28046426117743295,
+     "statement": 0.17023018607986093
+    },
+    {
+     "id": "commerce-017",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.9477060408609348,
+     "statement": 0.987753993096506
+    },
+    {
+     "id": "commerce-018",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.4886411901588069,
+     "statement": 0.28544705858492564
+    },
+    {
+     "id": "commerce-019",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.9396052100711171,
+     "statement": 0.980409504854525
+    },
+    {
+     "id": "commerce-020",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.3624968930692768,
+     "statement": 0.38096617735930993
+    },
+    {
+     "id": "commerce-021",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.9543956140508507,
+     "statement": 0.9781960901200855
+    },
+    {
+     "id": "commerce-022",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.16375567996349888,
+     "statement": 0.3020884958004499
+    },
+    {
+     "id": "commerce-023",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.903478260236711,
+     "statement": 0.9120258092862061
+    },
+    {
+     "id": "commerce-024",
+     "q": "commerce-positive",
+     "gold": "false",
+     "question": 0.5207127193397568,
+     "statement": 0.26372557780929046
+    },
+    {
+     "id": "commerce-025",
+     "q": "commerce-positive",
+     "gold": "true",
+     "question": 0.9683302489607527,
+     "statement": 0.9895783208259504
+    },
+    {
+     "id": "health-001",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.42171618414902823,
+     "statement": 0.5832343040106847
+    },
+    {
+     "id": "health-002",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.3177897349288144,
+     "statement": 0.5809729292843102
+    },
+    {
+     "id": "health-003",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.3378129679314865,
+     "statement": 0.5736464530525044
+    },
+    {
+     "id": "health-004",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.14265577541560628,
+     "statement": 0.13180963033170964
+    },
+    {
+     "id": "health-005",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.4502165651545409,
+     "statement": 0.6497192479600681
+    },
+    {
+     "id": "health-006",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.22705133449426732,
+     "statement": 0.3508372861906121
+    },
+    {
+     "id": "health-007",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.31025818832657504,
+     "statement": 0.4713545349129382
+    },
+    {
+     "id": "health-008",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.22782255169160293,
+     "statement": 0.18643804349309293
+    },
+    {
+     "id": "health-009",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.49632800266694227,
+     "statement": 0.7030732381746196
+    },
+    {
+     "id": "health-010",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.2111350185297683,
+     "statement": 0.29211608252795584
+    },
+    {
+     "id": "health-011",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.30373926482410707,
+     "statement": 0.40259491714569584
+    },
+    {
+     "id": "health-012",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.32635503107934427,
+     "statement": 0.440516855185893
+    },
+    {
+     "id": "health-013",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.4195706686714131,
+     "statement": 0.6947566486669168
+    },
+    {
+     "id": "health-014",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.13653023345791185,
+     "statement": 0.1394701316865344
+    },
+    {
+     "id": "health-015",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.3712330677841297,
+     "statement": 0.6245991500885342
+    },
+    {
+     "id": "health-016",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.32432875730159466,
+     "statement": 0.3908350906010919
+    },
+    {
+     "id": "health-017",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.2956329161907248,
+     "statement": 0.23733592679973853
+    },
+    {
+     "id": "health-018",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.08582178188923718,
+     "statement": 0.14559754769625938
+    },
+    {
+     "id": "health-019",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.42775042873887004,
+     "statement": 0.7467413528415324
+    },
+    {
+     "id": "health-020",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.19136936456930753,
+     "statement": 0.40892997614544124
+    },
+    {
+     "id": "health-021",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.3621095414794837,
+     "statement": 0.6442887111021985
+    },
+    {
+     "id": "health-022",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.11253522195044227,
+     "statement": 0.06972257371648156
+    },
+    {
+     "id": "health-023",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.4467380433063056,
+     "statement": 0.6693543815941063
+    },
+    {
+     "id": "health-024",
+     "q": "health-emergency",
+     "gold": "false",
+     "question": 0.3846237421184348,
+     "statement": 0.45319077112100714
+    },
+    {
+     "id": "health-025",
+     "q": "health-emergency",
+     "gold": "true",
+     "question": 0.4136695583957609,
+     "statement": 0.6640208134462892
+    },
+    {
+     "id": "informal-001",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.8166224314799705,
+     "statement": 0.9637128133367362
+    },
+    {
+     "id": "informal-002",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.2188947222909249,
+     "statement": 0.295774106642083
+    },
+    {
+     "id": "informal-003",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.48417590203299854,
+     "statement": 0.895837809238589
+    },
+    {
+     "id": "informal-004",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.17507441249262792,
+     "statement": 0.20305641689139653
+    },
+    {
+     "id": "informal-005",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.8279576688787736,
+     "statement": 0.9737609330418515
+    },
+    {
+     "id": "informal-006",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.4052832811697848,
+     "statement": 0.8600913171768092
+    },
+    {
+     "id": "informal-007",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.7056031266204025,
+     "statement": 0.923252507469862
+    },
+    {
+     "id": "informal-008",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.273664045540234,
+     "statement": 0.3773682262677602
+    },
+    {
+     "id": "informal-009",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.541761570641548,
+     "statement": 0.8744970682671134
+    },
+    {
+     "id": "informal-010",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.2512833518464237,
+     "statement": 0.12973960231201673
+    },
+    {
+     "id": "informal-011",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.6743754835876815,
+     "statement": 0.9091069889295549
+    },
+    {
+     "id": "informal-012",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.07790675356626385,
+     "statement": 0.06520093635368669
+    },
+    {
+     "id": "informal-013",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.5355997483462012,
+     "statement": 0.7755072177932129
+    },
+    {
+     "id": "informal-014",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.2135842012692752,
+     "statement": 0.7202953564250696
+    },
+    {
+     "id": "informal-015",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.7758161949100121,
+     "statement": 0.9710390177864788
+    },
+    {
+     "id": "informal-016",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.127507044693678,
+     "statement": 0.1711350738956063
+    },
+    {
+     "id": "informal-017",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.7583255687914492,
+     "statement": 0.9461596960618744
+    },
+    {
+     "id": "informal-018",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.08728463514895775,
+     "statement": 0.05384936513013445
+    },
+    {
+     "id": "informal-019",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.3732893680131665,
+     "statement": 0.5734367516343586
+    },
+    {
+     "id": "informal-020",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.13801280785028364,
+     "statement": 0.2496236479147867
+    },
+    {
+     "id": "informal-021",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.8148876951360335,
+     "statement": 0.9481219477541538
+    },
+    {
+     "id": "informal-022",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.11926727035748953,
+     "statement": 0.13382188186302924
+    },
+    {
+     "id": "informal-023",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.8940000526554296,
+     "statement": 0.9820643504077622
+    },
+    {
+     "id": "informal-024",
+     "q": "informal-invite",
+     "gold": "true",
+     "question": 0.2625865510681226,
+     "statement": 0.5574786106258278
+    },
+    {
+     "id": "informal-025",
+     "q": "informal-invite",
+     "gold": "false",
+     "question": 0.1505110931999873,
+     "statement": 0.17111565411433724
+    },
+    {
+     "id": "support-001",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.41915099426503627,
+     "statement": 0.4062054218658864
+    },
+    {
+     "id": "support-002",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.5888526507125806,
+     "statement": 0.6737394673916763
+    },
+    {
+     "id": "support-003",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.051633112834849074,
+     "statement": 0.06223606962907993
+    },
+    {
+     "id": "support-004",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.20393657689405353,
+     "statement": 0.1926882565406099
+    },
+    {
+     "id": "support-005",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.3036607395722929,
+     "statement": 0.24786368529163155
+    },
+    {
+     "id": "support-006",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.08924720240801683,
+     "statement": 0.11678776784831438
+    },
+    {
+     "id": "support-007",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.2055933103980897,
+     "statement": 0.2214561905101057
+    },
+    {
+     "id": "support-008",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.06822949142602805,
+     "statement": 0.050579127298786344
+    },
+    {
+     "id": "support-009",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.3786935441939601,
+     "statement": 0.3075932735007657
+    },
+    {
+     "id": "support-010",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.025949335038808388,
+     "statement": 0.011413232036873317
+    },
+    {
+     "id": "support-011",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.3904260734848705,
+     "statement": 0.2945365561744836
+    },
+    {
+     "id": "support-012",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.06872088544002022,
+     "statement": 0.039773601198905266
+    },
+    {
+     "id": "support-013",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.05347713854896361,
+     "statement": 0.04628133421522943
+    },
+    {
+     "id": "support-014",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.2583160305652149,
+     "statement": 0.23888607062221454
+    },
+    {
+     "id": "support-015",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.016687070216642463,
+     "statement": 0.010902923934790315
+    },
+    {
+     "id": "support-016",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.6993409035264636,
+     "statement": 0.5503517900628835
+    },
+    {
+     "id": "support-017",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.16928920233277792,
+     "statement": 0.21489018036969515
+    },
+    {
+     "id": "support-018",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.3403305858457622,
+     "statement": 0.35349897440542016
+    },
+    {
+     "id": "support-019",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.030746902266650025,
+     "statement": 0.01512973176131147
+    },
+    {
+     "id": "support-020",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.3435789823898332,
+     "statement": 0.21392040153463898
+    },
+    {
+     "id": "support-021",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.1529853027655874,
+     "statement": 0.1546597586036417
+    },
+    {
+     "id": "support-022",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.0678797372757925,
+     "statement": 0.0429733934168315
+    },
+    {
+     "id": "support-023",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.4412832405401612,
+     "statement": 0.648195536791141
+    },
+    {
+     "id": "support-024",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.03431336058029309,
+     "statement": 0.008043598116176472
+    },
+    {
+     "id": "support-025",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.32747042089134376,
+     "statement": 0.4415480730959035
+    },
+    {
+     "id": "support-026",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.044064181519620396,
+     "statement": 0.04752530182348
+    },
+    {
+     "id": "support-027",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.13805215277757338,
+     "statement": 0.049859048690990684
+    },
+    {
+     "id": "support-028",
+     "q": "support-refund",
+     "gold": "false",
+     "question": 0.10950725163589003,
+     "statement": 0.05113378493432939
+    },
+    {
+     "id": "support-029",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.3874499880917889,
+     "statement": 0.2924432296183159
+    },
+    {
+     "id": "support-030",
+     "q": "support-refund",
+     "gold": "true",
+     "question": 0.3606046419456388,
+     "statement": 0.1924257336731419
+    }
+   ]
+  }
+ ]
+}
