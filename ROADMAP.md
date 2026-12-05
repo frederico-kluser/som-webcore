@@ -44,6 +44,14 @@ Sibling documents: [README](README.md) (in English) · [methodology](docs/METHOD
    - download animations in React: `R-06`, done;
    - a playground to test it: `R-07`, done.
 
+**What the owner asked for on 2026-12-05** ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)):
+1. **Six models, and the user chooses:** the multilingual Laya (the default, the same model as Google's MediaPipe kit), Crivo-17M, Crivo-68M, GLiDE-0.4B, GLiDE-0.8B and GLiDE-2B. The English Laya and TS-Ettin leave the catalog. Each model is checked against its own PyTorch reference ([report](docs/reports/crivo-glide-in-the-browser.md)): #109, #110 and #111, done.
+   - Crivo's yes/no type checks a statement, so it reads a question worse. On the 105 yes/no items of `tools/eval-en`, statements raised Crivo-17M from 50 to 58 right answers and Crivo-68M from 74 to 86 ([§7](docs/reports/crivo-glide-in-the-browser.md#7-crivos-yesno-reads-a-statement)). The library never rewrites a question; the playgrounds say so under it.
+2. **The benchmark page that failed and restarted while Google's kit ran:** each engine now runs in its own page of the tab, and a tab the browser kills comes back with SOM WebCore's results and *Try Google again*. Done on the public page (website #35) and in [`examples/benchmark-demo/`](examples/benchmark-demo/) (#112). The SOM WebCore column always measures this library's engine, and the page links only public documents (#115, website #38).
+3. **An Apple-style layout, checked with the `uxui-evaluator` framework:** the public benchmark went from 22 to 91, the public model playground from 58 to 94 and the local playground from 46 to 97 ([report](docs/reports/ux-playground-2026-12-05.md), #113), done.
+4. **Two public pages:** the [benchmark](https://frederico-kluser.com/som-webcore-benchmark/) and the [model playground](https://frederico-kluser.com/som-webcore-playground/), where the user chooses any of the six models, accepts its licence and asks their own questions (website #35, #36, #37 and #39), done.
+5. **The definitive test table, with gold answers:** [`bench/decision-table/`](bench/decision-table/README.md) v1.0.0 has 300 items in English and Brazilian Portuguese, from 20 pinned public sources. The first scoring of the six models is in the [decision-table report](docs/reports/decision-table.md) (#114), and the public playground runs it in its step 3 (website #39), done. The human review of the gold answers is pending.
+
 <a id="indice-dos-prompts"></a>
 **The index of what is missing.** This table is generated: each open activity, whether it can already start and whether it already has a prompt. Rule: **every open activity has its own sheet, with the prompt and the acceptance criteria** ([section 8](#prompts)), and CI checks it. When an activity unblocks, the sheet is revised with what was learned.
 
