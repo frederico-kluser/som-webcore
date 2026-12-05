@@ -1,0 +1,41 @@
+{
+ "kind": "glide-prompt",
+ "promptFormat": "quick-empty-think-medium-v1",
+ "template": {
+  "add_generation_prompt": true,
+  "enable_thinking": true,
+  "reasoning_effort": "medium"
+ },
+ "identical": true,
+ "pre": "<|im_start|>user\n",
+ "post": "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nAnswer: (",
+ "bodyTail": "\n\nThink it through briefly, then answer with the option letter only.",
+ "answerCue": "Answer: (",
+ "body": "Context:\n{state}\n\nQuestion: {instructions}\n\nOptions:\n{lines}, right-stripped, then bodyTail; a line is \"({code}) {key}\" when the description equals the key, else \"({code}) {key}: {description}\"",
+ "sources": {
+  "glide-0.4b": {
+   "tokenizer": "render_tokenizer/tokenizer.json",
+   "tokenizerSha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+   "chatTemplate": "render_tokenizer/chat_template.jinja",
+   "chatTemplateSha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+   "pre": "<|im_start|>user\n",
+   "post": "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nAnswer: ("
+  },
+  "glide-0.8b": {
+   "tokenizer": "tokenizer.json",
+   "tokenizerSha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+   "chatTemplate": "chat_template.jinja",
+   "chatTemplateSha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+   "pre": "<|im_start|>user\n",
+   "post": "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nAnswer: ("
+  },
+  "glide-2b": {
+   "tokenizer": "tokenizer.json",
+   "tokenizerSha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+   "chatTemplate": "chat_template.jinja",
+   "chatTemplateSha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+   "pre": "<|im_start|>user\n",
+   "post": "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nAnswer: ("
+  }
+ }
+}

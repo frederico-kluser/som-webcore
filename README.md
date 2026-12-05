@@ -85,7 +85,7 @@
 >   - the model the CI runs is not a product model: it is the **synthetic Laya** of `R-01` ([`tools/synthetic/generate.py`](tools/synthetic/generate.py)), 1.9 MB and deterministic, never in the catalog. The product model's 644 MB run in the scheduled routine (`R-10`), not in every PR.
 > - **Device memory decides how the same model runs, not which model:**
 >   - the library computes the device's GPU band ([C-08](docs/reports/faixa-do-aparelho.md));
->   - `preference` (`"auto"`, `"speed"`, `"capability"`) does not pick between models ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)): `"auto"` and `"speed"` run the Laya whole in the band, and `"capability"` also accepts running it out of core, one layer at a time, when only that fits ([C-07](docs/reports/fora-do-nucleo.md));
+>   - `preference` (`"auto"`, `"speed"`, `"capability"`) does not pick between models — the application names one with `configure({ model })` ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)): `"auto"` and `"speed"` run the chosen model whole in the band, and `"capability"` also accepts running it out of core, one layer at a time, when only that fits ([C-07](docs/reports/fora-do-nucleo.md));
 >   - the embedding table stays off the GPU, and the multilingual Laya takes up 269.5 MB of GPU memory ([C-03](docs/reports/laya-no-navegador.md));
 >   - where it does not fit at all, `availability()` answers `"unavailable"`.
 > - **One download serves all sites:**
@@ -193,7 +193,7 @@ The full methodology, memory and quality tables, the iPhone-simulator limitation
     - [Ettin-150M](#ettin) · [Laya](#laya) · [Von-1.3](#von) · [d1-omni](#d1) · [DeBERTa-v3](#deberta)
   - [4.3 How to choose a model](#escolher)
   - [4.4 Model licenses](#licencas-modelos)
-  - [4.5 Device analysis: how the one model runs (v1.0.0)](#analise-dispositivo)
+  - [4.5 Device analysis: how the chosen model runs (v1.0.0)](#analise-dispositivo)
 - [5. Numbers: what the research measured](#numeros)
   - [5.1 Roofline: compute-bound, not memory-bound](#roofline)
   - [5.2 VRAM footprint by quantization](#vram)
@@ -891,13 +891,13 @@ d1-omni is a single-pass multimodal SOM with **587M** total parameters, split in
 <a id="escolher"></a>
 ### 4.3 How to choose a model
 
-**The product does not choose a model: it has one.** The catalog holds the multilingual Laya, and `preference` decides only how it runs — whole or out of core ([4.5](#analise-dispositivo), [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). The other families below exist in the ecosystem; choosing among them is what you do when you bring your own checkpoint.
+**The catalog offers six models, and the application (or its user) chooses** ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)): the multilingual Laya, Crivo-17M, Crivo-68M, GLiDE-0.4B, GLiDE-0.8B and GLiDE-2B. Without a choice, the default licence policy (`["permissive"]`) picks the multilingual Laya. `configure({ model })` names another one, and its licence category must also be admitted in `licenses`: `"non-commercial"` for Crivo, `"custom"` for GLiDE. `preference` decides only how the chosen model runs — whole or out of core ([4.5](#analise-dispositivo)). The other families below exist in the ecosystem; choosing among them is what you do when you bring your own checkpoint.
 
 ```mermaid
 flowchart TD
     A[Need multimodal?] -->|Yes| B[d1-omni-600M<br/>backbone first, towers later]
     A -->|No| C{Multilingual / large vocabulary?}
-    C -->|Yes| D[Laya-Multilingual 322M<br/>the catalog's only model<br/>embedding offload required]
+    C -->|Yes| D[Laya-Multilingual 322M<br/>the catalog's default model<br/>embedding offload required]
     C -->|No| E{What is the latency target?}
     E -->|"< 50 ms mobile"| F[Ettin-150M with a decision head<br/>backbone 112.8 MiB in Q8_0]
     E -->|"Maximum quality, desktop"| H[Ettin-400M / Laya-English 421M]
@@ -907,7 +907,7 @@ flowchart TD
 
 **Rules of thumb:**
 
-- **With one model, `preference` is about how it runs.** `"auto"` and `"speed"` run the Laya whole in the device's band; `"capability"` also accepts out-of-core execution when only that fits ([C-08](docs/reports/faixa-do-aparelho.md), [C-07](docs/reports/fora-do-nucleo.md)). It no longer chooses between checkpoints: the ladder was retired and no small model replaces the 17M one ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). Where it does not fit at all, `availability()` answers `"unavailable"`.
+- **`preference` is about how the chosen model runs.** `"auto"` and `"speed"` run it whole in the device's band; `"capability"` also accepts out-of-core execution when only that fits ([C-08](docs/reports/faixa-do-aparelho.md), [C-07](docs/reports/fora-do-nucleo.md)). It does not choose between checkpoints: the application names one with `configure({ model })` ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)). Where it does not fit at all, `availability()` answers `"unavailable"`.
 - **Bigger is not always better.** Measure on your task: reported quality varies more between families than between sizes.
 - **Only enable embedding offload if `vocab_size × H` is > ~15% of the weights.** In Ettin, the gain is modest (~39 MiB); in Laya, it is transformative (~199 MiB).
 - **Do not use Q4_K in the browser.** The cost of unpacking 6-bit scales in a compute-bound regime cancels out the memory gain. Prefer Q8_0 and, when needed, repacked Q4_0.
@@ -933,9 +933,9 @@ flowchart TD
 > **The repository does not distribute weights.** The `.sombin` is generated locally by the user from the original checkpoints; the model's license still applies to the derived artifact. This repository's Apache-2.0 license covers the runtime's code and documentation, not the weights.
 
 <a id="analise-dispositivo"></a>
-### 4.5 Device analysis: how the one model runs (v1.0.0)
+### 4.5 Device analysis: how the chosen model runs (v1.0.0)
 
-v1.0.0 does not ask the developer to choose a model: the product has **one**, the multilingual Laya ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). The flow is probe → memory band → microbenchmark → how it runs. Activities `C-08` (the band) and `C-07` (out of core) carry the mechanics; the numbers in this section are **[REPORTED]** or **[TARGET]** until the device matrix closes.
+The library does not choose among the six models by itself: without `configure({ model })`, the licence policy picks the multilingual Laya ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)). For the chosen model, the flow is probe → memory band → microbenchmark → how it runs. Activities `C-08` (the band) and `C-07` (out of core) carry the mechanics; the numbers in this section are **[REPORTED]** or **[TARGET]** until the device matrix closes.
 
 **1. Three ways to run the same model.**
 
@@ -2162,10 +2162,10 @@ A SOM does not generate free text, so it does not hallucinate in the classic sen
 Read [CONTRIBUTING.md](CONTRIBUTING.md), pick an issue labeled `good first issue`, and follow the branch/PR flow. For research, use the benchmark protocol in section 9.3. For security, [SECURITY.md](SECURITY.md).
 
 **21. Which model does the product use?**
-`convaiinnovations/laya`, the multilingual one (Apache-2.0): 322M parameters, 61% of which are the embedding table, which stays off the GPU. It is the catalog's only model. The proof of concept ran `typestrict/TS-Ettin-17M` until it left with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md).
+Six, and the application chooses ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)). The default is `convaiinnovations/laya`, the multilingual one (Apache-2.0): 322M parameters, 61% of which are the embedding table, which stays off the GPU. The others are Crivo-17M and Crivo-68M (CC BY-NC 4.0) and GLiDE-0.4B, GLiDE-0.8B and GLiDE-2B (Fastino Community License), named with `configure({ model })`. The proof of concept ran `typestrict/TS-Ettin-17M` until it left with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md).
 
 **22. How will the SDK choose the model in v1.0.0?**
-It does not choose a model — there is one. It reads the device's standard signals, runs a microbenchmark, and decides **how** the Laya runs: whole in the memory band, or out of core when only that fits; where it does not fit at all, `availability()` answers `"unavailable"` — see [4.5](#analise-dispositivo).
+It does not choose among the six by itself: the application names one with `configure({ model })`, and without a name the licence policy picks the multilingual Laya. Then it reads the device's standard signals, runs a microbenchmark, and decides **how** the model runs: whole in the memory band, or out of core when only that fits; where it does not fit at all, `availability()` answers `"unavailable"` — see [4.5](#analise-dispositivo).
 
 **23. Won't the browser have this natively?**
 That is the goal. There is the Decisions API proposal, with a prototype in Chromium and a preview in Edge. But neither the proposal nor the preview mentions mobile, and a polyfill for it already exists. This project covers what is missing — mobile first, automatic model choice per device — and remains useful afterward, for anyone who needs to choose or bring their own model.

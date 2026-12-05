@@ -39,13 +39,24 @@ npm install @som-web/core@alpha
 
 ## Models
 
-The catalog has a single model: the **multilingual Laya** ([ADR 0014](../../docs/adr/0014-so-o-laya-multilingue.md)); there are no small models ([ADR 0015](../../docs/adr/0015-sem-modelos-pequenos.md)). The application does not choose a model by name — as in Chrome —: the library uses that one on every `create()`, and the languages of `expectedInputs` decide whether it serves.
+The catalog has six System One models ([ADR 0019](../../docs/adr/0019-laya-crivo-e-glide.md)). Without a choice, the library uses the **multilingual Laya**, the only one whose licence is permissive. `configure({ model: '<id>' })` names another one; the licence policy still applies, so the application also admits its licence category in `licenses`.
 
-| Model | Download | Languages | When it is chosen |
-|---|---|---|---|
-| Multilingual Laya | ≈ 644 MB | 100+ languages, including Portuguese | always: it is the only model |
+| Model (`id`) | Download | Languages (declared) | Licence (category) | When it is chosen |
+|---|---|---|---|---|
+| Multilingual Laya (`laya-multilingual`) | ≈ 678 MB | 100+, including Portuguese | Apache-2.0 (`permissive`) | by default |
+| Crivo-17M (`crivo-17m`) | ≈ 71 MB | English | CC BY-NC 4.0 (`non-commercial`) | `configure({ model: 'crivo-17m', licenses: ['permissive', 'non-commercial'] })` |
+| Crivo-68M (`crivo-68m`) | ≈ 277 MB | English | CC BY-NC 4.0 (`non-commercial`) | the same, with `crivo-68m` |
+| GLiDE-0.4B (`glide-0.4b`) | ≈ 812 MB | English | Fastino Community License (`custom`) | `configure({ model: 'glide-0.4b', licenses: ['permissive', 'custom'] })` |
+| GLiDE-0.8B (`glide-0.8b`) | ≈ 1.5 GB | English | Fastino Community License (`custom`) | the same, with `glide-0.8b` |
+| GLiDE-2B (`glide-2b`) | ≈ 3.8 GB | English | Fastino Community License (`custom`) | the same, with `glide-2b` |
 
-- The `preference` option (`"auto"`, `"speed"` or `"capability"`) does not choose between models: with a single model, all three use the same Laya. What changes is **how** it runs in the device's memory band ([RFC-0004](../../docs/rfcs/0004-faixa-do-aparelho.md)):
+Each model is framed as its own code frames it, and the engine's answers are checked against each one's PyTorch reference ([report](../../docs/reports/crivo-glide-in-the-browser.md)).
+
+GLiDE's licence asks any commercial use to display "Built with Fastino GLiDE", and commercial use in production by an entity above US$10M of annual revenue needs an agreement with Fastino. Crivo allows no commercial use. Each catalog entry carries its attribution text (`attribution`) for the page to show.
+
+The download includes the tokenizer and, for GLiDE, the decision readout. GLiDE-0.8B and GLiDE-2B read their embedding rows from the stored weights, so they need the OPFS.
+
+- The `preference` option (`"auto"`, `"speed"` or `"capability"`) does not choose between models: it decides **how** the chosen model runs in the device's memory band ([RFC-0004](../../docs/rfcs/0004-faixa-do-aparelho.md)):
   - `"capability"` accepts running it **out of core** — one layer at a time, read from OPFS — when it does not fit entirely in the GPU, and it is the only one that does that;
   - `"speed"` and `"auto"` only run the whole model on the GPU;
   - where it does not fit even out of core, `availability()` responds `"unavailable"` — never a tab that dies.
@@ -103,7 +114,7 @@ Looking up never downloads anything, never asks for a user gesture and never spe
 | `catalog` | `https://frederico-kluser.github.io/som-webcore/models/catalog.json` | URL (or object) of the model catalog: files, sizes, SHA-256, license and languages |
 | `licenses` | `['permissive']` | the accepted model license categories |
 | `downloadBudgetBytes` | no limit | the largest accepted model download |
-| `memoryBudgetBytes` | the device band: 400 MiB on iOS; ¼ of `navigator.deviceMemory` on Android; ½ on the computer (1.5 GiB without it) | the GPU bytes a model may occupy; with a single model, the band decides whether it runs entirely, out of core (`"capability"`) or does not run, and a sequence is limited to the remaining space ([RFC-0004](../../docs/rfcs/0004-faixa-do-aparelho.md)) |
+| `memoryBudgetBytes` | the device band: 400 MiB on iOS; ¼ of `navigator.deviceMemory` on Android; ½ on the computer (1.5 GiB without it) | the GPU bytes a model may occupy; the band decides whether the chosen model runs entirely, out of core (`"capability"`) or does not run, and a sequence is limited to the remaining space ([RFC-0004](../../docs/rfcs/0004-faixa-do-aparelho.md)) |
 | `idleUnloadMs` | `60000` | after how long without decisions the model leaves the GPU (it comes back from local storage on the next decision) |
 
 ## Privacy and integrity

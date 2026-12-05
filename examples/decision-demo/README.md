@@ -2,7 +2,7 @@
 
 A static page that decides about a text **on the device itself**: the user writes the text and the questions (yes or no, choice between options, score from 1 to 5) and the answer comes from the GPU, through the [Decisions API](https://github.com/webmachinelearning/decisions-api). Published on GitHub Pages: **<https://frederico-kluser.github.io/som-webcore/>**.
 
-There is one model, as [ADR 0015](../../docs/adr/0015-sem-modelos-pequenos.md) requires: the **multilingual Laya** ([ADR 0014](../../docs/adr/0014-so-o-laya-multilingue.md)), the same one as Chrome's `laya` backend. There is no model selector and no small model.
+The page runs the library's default model: the **multilingual Laya** (Apache-2.0), the same one as Chrome's `laya` backend and Google's MediaPipe Decision Maker. The default licence policy (`["permissive"]`) picks it. The catalog also has Crivo-17M, Crivo-68M, GLiDE-0.4B, GLiDE-0.8B and GLiDE-2B ([ADR 0019](../../docs/adr/0019-laya-crivo-e-glide.md)). This page keeps one model and no selector; the [playground](../playground/) is where the user chooses among the six.
 
 ## What the page does
 
