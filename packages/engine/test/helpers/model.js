@@ -65,6 +65,40 @@ export function realLaya(variant = 'original', id = 'laya-multilingual') {
   };
 }
 
+/** The files each catalog format reads (scripts/runtime-catalog.mjs), the weights last. */
+const FORMAT_FILES = {
+  crivo: { config: 'config.json', tokenizer: 'tokenizer.json', tokenizerConfig: 'tokenizer_config.json', weights: 'model.safetensors' },
+  'glide-encoder': { config: 'config.json', decision: 'decision_config.json', readout: 'readout.safetensors', tokenizer: 'tokenizer.json', tokenizerConfig: 'tokenizer_config.json', weights: 'model-00001-of-00001.safetensors' },
+  'glide-decoder': { config: 'config.json', decision: 'decision_config.json', readout: 'readout.safetensors', tokenizer: 'tokenizer.json', tokenizerConfig: 'tokenizer_config.json', weights: 'model-00001-of-00001.safetensors' },
+};
+
+/**
+ * The pinned files of a real Crivo or GLiDE model (ADR 0019) and its committed block manifest, or why
+ * they are missing. Weights never enter git: without them the test skips.
+ * @param {string} id crivo-17m, crivo-68m, glide-0.4b, glide-0.8b or glide-2b
+ * @returns {any}
+ */
+export function realModel(id) {
+  const entry = catalogEntry(id);
+  if (!entry) return { reason: `${id} is not in models/catalog.json` };
+  const names = /** @type {Record<string, string>} */ (FORMAT_FILES[/** @type {keyof typeof FORMAT_FILES} */ (entry.format)]);
+  if (!names) return { reason: `${id} has the format ${entry.format}` };
+  const dir = join(modelCache(), entry.repo, entry.revision);
+  for (const f of Object.values(names)) if (!existsSync(join(dir, f))) return { reason: `${join(dir, f)} is missing (python3 tools/fetch_model.py ${id})` };
+  const json = (/** @type {string} */ f) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
+  return {
+    entry,
+    dir,
+    config: json(names.config),
+    tokenizerJson: json(names.tokenizer),
+    tokenizerConfig: json(names.tokenizerConfig),
+    decision: names.decision ? json(names.decision) : null,
+    readout: names.readout ? new Uint8Array(readFileSync(join(dir, names.readout))) : null,
+    weights: join(dir, names.weights),
+    manifest: JSON.parse(readFileSync(join(ROOT, 'models', 'manifests', id, entry.revision, 'original.manifest.json'), 'utf8')),
+  };
+}
+
 /**
  * A file as a stream of chunks (the shape of fetch().body).
  * @param {string} path
