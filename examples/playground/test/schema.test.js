@@ -1,7 +1,7 @@
 // The playground's schema module (R-07): the presets of the four themes in pt-BR and English, the JSON
 // document (schema and input) round-tripped through export/import, the share link, and — the point —
 // that the validation the page shows is the Decisions API's own: `validateDocument()` calls
-// `DecisionModel.availability()`, and these tests pin the exact messages the library returns.
+// `availability()` of the library's DecisionModel, and these tests pin the exact messages it returns.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -79,8 +79,11 @@ test('export and import are a faithful round trip (schema, input and results)', 
     },
     elapsedMs: 123.4,
     downloadMs: 0,
+    model: { id: 'laya-multilingual', name: 'Laya (multilingual)', tier: 'not exported' },
   };
   const first = documentFromEditor({ ...editor, results: [decision] });
+  assert.deepEqual(first.results[0].model, { id: 'laya-multilingual', name: 'Laya (multilingual)' }, 'each decision names the model that made it');
+  assert.equal('model' in documentFromEditor({ ...editor, results: [{ ...decision, model: undefined }] }).results[0], false, 'an older decision without a model stays without one');
   const firstText = serializeDocument(first);
   const parsed = parseDocument(firstText);
   assert.equal(parsed.ok, true);
@@ -184,6 +187,13 @@ test('type changes and additions keep the schema explicit and the ids unique', (
   const asScore = changeType(asChoice, 'score');
   assert.equal(asScore.options.length, 2, 'score starts with explicit levels, never the removed default scale');
   assert.equal(changeType(asScore, 'boolean').options.length, 0);
+  // Through boolean and back, the options a user wrote come back (the type control is a segmented
+  // control: the arrow keys go through every type), and the stash never reaches the document.
+  const written = { ...asChoice, options: [...asChoice.options, { key: 'o-extra', label: 'third', description: 'kept' }] };
+  const viaBoolean = changeType(changeType(written, 'boolean'), 'choice');
+  assert.deepEqual(viaBoolean.options.map((/** @type {any} */ option) => option.label), written.options.map((/** @type {any} */ option) => option.label));
+  assert.deepEqual(changeType(changeType(written, 'boolean'), 'score').options.length, 3);
+  assert.deepEqual(Object.keys(questionsFromEditor([changeType(written, 'boolean')])[0]).sort(), ['id', 'prompt', 'type']);
   let questions = addQuestion([], 'choice');
   assert.equal(questions[0].id, 'choice');
   questions = addQuestion(questions, 'choice');
