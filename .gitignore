@@ -34,6 +34,8 @@ build/
 .venv-*/
 # the demo site, built by examples/decision-demo/build.mjs (weights inside: never in git)
 _site/
+# the benchmark site, built by examples/benchmark-demo/build.mjs
+_site-benchmark/
 __pycache__/
 *.pyc
 
