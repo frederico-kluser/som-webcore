@@ -1,7 +1,7 @@
 {
   "name": "@som-web/engine",
   "version": "0.3.0",
-  "description": "The decision engine: a ModernBERT encoder in WGSL on a static plan (no allocation per decision), its CPU reference and Laya's decision head (K-02).",
+  "description": "The decision engine: a ModernBERT encoder and a Qwen3.5 hybrid decoder in WGSL on static plans (no allocation per decision), their CPU references (@som-web/engine/reference) and the heads of Laya, Crivo and GLiDE (K-02, ADR 0019).",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -27,7 +27,8 @@
     "test:laya-real": "node --test --test-concurrency=1 --test-name-pattern laya-multilingual test/laya.webgpu.js test/stream.webgpu.js test/residency.webgpu.js"
   },
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./reference": "./src/reference.js"
   },
   "dependencies": {
     "@huggingface/tokenizers": "0.2.0"
