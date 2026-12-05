@@ -49,5 +49,12 @@ export const watchDownloadProgress = progress.watchDownloadProgress;
  */
 export const observeDownload = progress.observeDownload;
 
+/**
+ * This library's DecisionModel, over the engine and the catalog, even where the browser has its own:
+ * for a page that lets the user choose among the catalog's models (configure({ model }), ADR 0019) —
+ * the browser's DecisionModel runs only the browser's model.
+ */
+export const LibraryDecisionModel = createDecisionModelClass(defaultBackend, { progress });
+
 /** The browser's DecisionModel when there is one; otherwise this library's, over the engine (K-05). */
-export const DecisionModel = getNativeDecisionModel() ?? createDecisionModelClass(defaultBackend, { progress });
+export const DecisionModel = getNativeDecisionModel() ?? LibraryDecisionModel;
