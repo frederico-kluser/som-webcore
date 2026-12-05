@@ -4,7 +4,7 @@
 // bases (one per layer kind), an MLP width that is not a multiple of 64, and sequences longer
 // than one 64-row tile.
 
-import { toHalfBits } from '../../src/half.js';
+import { toBf16Bits, toHalfBits } from '../../src/half.js';
 import { uniform } from './prng.js';
 
 export const TINY_CONFIG = Object.freeze({
@@ -52,8 +52,8 @@ export function quantizeRows(v, rows, cols) {
 }
 
 /**
- * @param {'f32' | 'f16' | 'q8' | 'q8all'} variant q8: 8-bit embeddings, F16 matrices; q8all: the
- *   embeddings and every layer matrix in 8 bits
+ * @param {'f32' | 'f16' | 'bf16' | 'q8' | 'q8all'} variant q8: 8-bit embeddings, F16 matrices; q8all: the
+ *   embeddings and every layer matrix in 8 bits; bf16: every tensor in BF16 (GLiDE-0.4B), norms widened while loading
  * @param {number} [seed]
  * @param {Record<string, any>} [config] TINY_CONFIG or TINY_CONFIG_192
  * @returns {Uint8Array} a safetensors file
@@ -72,8 +72,17 @@ export function tinyModel(variant, seed = 7, config = TINY_CONFIG) {
     for (let i = 0; i < v.length; i += 1) out[i] = toHalfBits(v[i]);
     return new Uint8Array(out.buffer);
   };
+  const bf16 = (/** @type {Float32Array} */ v) => {
+    const out = new Uint16Array(v.length);
+    for (let i = 0; i < v.length; i += 1) out[i] = toBf16Bits(v[i]);
+    return new Uint8Array(out.buffer);
+  };
   const matrix = (/** @type {string} */ name, /** @type {number[]} */ shape, /** @type {number} */ scale) => {
     const v = values(shape[0] * shape[1], scale);
+    if (variant === 'bf16') {
+      tensors.push([name, 'BF16', shape, bf16(v)]);
+      return;
+    }
     if (variant === 'q8all') {
       const { q, scales } = quantizeRows(v, shape[0], shape[1]);
       tensors.push([name, 'I8', shape, new Uint8Array(q.buffer)]);
@@ -82,7 +91,7 @@ export function tinyModel(variant, seed = 7, config = TINY_CONFIG) {
     }
     tensors.push(variant === 'f32' ? [name, 'F32', shape, f32(v)] : [name, 'F16', shape, f16(v)]);
   };
-  const norm = (/** @type {string} */ name) => tensors.push([name, 'F32', [H], f32(values(H, 0.2, 1))]);
+  const norm = (/** @type {string} */ name) => tensors.push(variant === 'bf16' ? [name, 'BF16', [H], bf16(values(H, 0.2, 1))] : [name, 'F32', [H], f32(values(H, 0.2, 1))]);
 
   const emb = values(c.vocab_size * H, 0.5);
   if (variant === 'q8' || variant === 'q8all') {
@@ -90,7 +99,7 @@ export function tinyModel(variant, seed = 7, config = TINY_CONFIG) {
     tensors.push(['encoder.embeddings.tok_embeddings.weight', 'I8', [c.vocab_size, H], new Uint8Array(q.buffer)]);
     tensors.push(['encoder.embeddings.tok_embeddings.weight_scale', 'F16', [c.vocab_size, H / 32], new Uint8Array(scales.buffer)]);
   } else {
-    tensors.push(['encoder.embeddings.tok_embeddings.weight', variant === 'f32' ? 'F32' : 'F16', [c.vocab_size, H], variant === 'f32' ? f32(emb) : f16(emb)]);
+    tensors.push(['encoder.embeddings.tok_embeddings.weight', variant === 'f32' ? 'F32' : variant === 'bf16' ? 'BF16' : 'F16', [c.vocab_size, H], variant === 'f32' ? f32(emb) : variant === 'bf16' ? bf16(emb) : f16(emb)]);
   }
   norm('encoder.embeddings.norm.weight');
   for (let l = 0; l < c.num_hidden_layers; l += 1) {

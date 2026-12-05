@@ -23,7 +23,11 @@ export async function requestDawnDevice() {
   let gpu;
   try {
     Object.assign(globalThis, globals);
-    gpu = create([]);
+    // SOM_WEBGPU_BACKEND=vulkan (or d3d12, metal) picks Dawn's backend: the kernels also run where
+    // Chrome uses Vulkan (Android, Linux) — Tint's SPIR-V output is not its HLSL or MSL output. On
+    // Windows, Dawn's Vulkan backend loads vulkan-1.dll from the folder of dawn.node.
+    const backend = process.env.SOM_WEBGPU_BACKEND;
+    gpu = create(backend ? [`backend=${backend}`] : []);
     keepAlive.push(gpu);
   } catch (error) {
     return { reason: `Dawn did not load: ${error instanceof Error ? error.message : String(error)}` };

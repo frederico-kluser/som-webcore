@@ -94,6 +94,13 @@ export function detectPrefix(names) {
 /** The default size of one matrix buffer: the WebGPU default of maxStorageBufferBindingSize. */
 export const MAX_CHUNK = 128 * 1024 * 1024;
 
+/**
+ * The stored dtypes a layer matrix may have, and the kernels' name for each: F32, FP16 and BF16
+ * (GLiDE) read as stored, I8 with its F16 block scales (the `q8` artifact).
+ * @type {Readonly<Record<string, 'f32' | 'f16' | 'bf16' | 'q8'>>}
+ */
+export const MATRIX_DTYPES = Object.freeze({ F32: 'f32', F16: 'f16', BF16: 'bf16', I8: 'q8' });
+
 /** The name of matrix buffer `i`: "mat", then "mat1", "mat2" … @param {number} i */
 export const chunkName = (i) => (i === 0 ? 'mat' : `mat${i}`);
 
@@ -121,11 +128,12 @@ export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
 
   const emb = get('embeddings.tok_embeddings.weight');
   if (!same(emb.shape, [s.vocab, s.H])) throw new TypeError(`embeddings: shape [${emb.shape}], want [${s.vocab}, ${s.H}]`);
-  /** @type {'f32' | 'f16' | 'q8'} */
+  /** @type {'f32' | 'f16' | 'bf16' | 'q8'} */
   let embDtype;
   let scale = null;
   if (emb.dtype === 'F32') embDtype = 'f32';
   else if (emb.dtype === 'F16') embDtype = 'f16';
+  else if (emb.dtype === 'BF16') embDtype = 'bf16';
   else if (emb.dtype === 'I8') {
     embDtype = 'q8';
     scale = header.byName.get(`${prefix}embeddings.tok_embeddings.weight_scale`);
@@ -147,7 +155,7 @@ export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
 
   const shapes = layerMatrixShapes(s);
   const q8Block = Number(header.metadata.q8Block ?? 32);
-  /** @type {'f32' | 'f16' | 'q8' | null} */
+  /** @type {'f32' | 'f16' | 'bf16' | 'q8' | null} */
   let matDtype = null;
   /** @type {Map<string, { buffer: string, offset: number, bytes: number, layer: number, which: string, scaleOffset?: number, scaleBytes?: number }>} */
   const matrices = new Map();
@@ -160,7 +168,7 @@ export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
     for (const which of LAYER_MATRICES) {
       const t = get(`layers.${l}.${which}`);
       if (!same(t.shape, /** @type {number[]} */ (shapes[/** @type {keyof typeof shapes} */ (which)]))) throw new TypeError(`${t.name}: shape [${t.shape}]`);
-      const dtype = t.dtype === 'F32' ? 'f32' : t.dtype === 'F16' ? 'f16' : t.dtype === 'I8' ? 'q8' : null;
+      const dtype = MATRIX_DTYPES[t.dtype] ?? null;
       if (!dtype) throw new TypeError(`${t.name}: unsupported dtype ${t.dtype}`);
       if (matDtype && dtype !== matDtype) throw new TypeError('every layer matrix must have the same dtype');
       matDtype = dtype;
@@ -188,7 +196,7 @@ export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
   const norms = new Map();
   for (const [name, slot] of slots) {
     const t = get(name);
-    if ((t.dtype !== 'F32' && t.dtype !== 'F16') || !same(t.shape, [s.H])) throw new TypeError(`${t.name}: norms must be F32 or F16 [${s.H}]`);
+    if (!['F32', 'F16', 'BF16'].includes(t.dtype) || !same(t.shape, [s.H])) throw new TypeError(`${t.name}: norms must be F32, F16 or BF16 [${s.H}]`);
     norms.set(t.name, slot);
   }
   const used = new Set([emb.name, ...(scale ? [scale.name] : []), ...matrices.keys(), ...scales.keys(), ...norms.keys()]);
@@ -201,7 +209,7 @@ export function planWeights(s, header, { maxChunk = MAX_CHUNK } = {}) {
     embRowsPerChunk,
     scale,
     q8Block,
-    matDtype: /** @type {'f32' | 'f16' | 'q8'} */ (matDtype),
+    matDtype: /** @type {'f32' | 'f16' | 'bf16' | 'q8'} */ (matDtype),
     matrices,
     scales,
     chunks,

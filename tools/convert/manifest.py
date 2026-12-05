@@ -3,6 +3,7 @@
 conversion (Laya: the F16 file of the pinned revision, streamed from its source).
 
     python3 tools/convert/manifest.py --model laya-multilingual
+    python3 tools/convert/manifest.py --model glide-2b --out models/manifests/glide-2b/<revision>
 
 Writes <cache>/derived/<repo>/<revision>/som/<model>/original.manifest.json (per model: two checkpoints
 can share a repository and a revision, as the two Laya checkpoints of convaiinnovations/laya do): the file's size and SHA-256 and
@@ -30,8 +31,9 @@ MANIFEST_BLOCK = 4 * 1024 * 1024
 
 
 def weights_of(entry: dict) -> str:
-    """The model's one weights file (model.safetensors, or multilingual/model.safetensors)."""
-    names = [name for name, f in entry["files"].items() if f["role"] == "weights" and name.endswith(".safetensors")]
+    """The model's one network weights file (model.safetensors, multilingual/model.safetensors or
+    model-00001-of-00001.safetensors) — not GLiDE's readout.safetensors, a small file the library reads whole."""
+    names = [name for name, f in entry["files"].items() if f["role"] == "weights" and name.endswith(".safetensors") and name.rsplit("/", 1)[-1].startswith("model")]
     if len(names) != 1:
         raise OracleError(f"{entry['id']}: {len(names)} safetensors weights files in the catalog", "the manifest needs exactly one")
     return names[0]

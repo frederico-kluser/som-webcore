@@ -12,8 +12,9 @@
 //                 Range: 644 MB of weights do not fit GitHub Pages) and the manifest under
 //                 <id>/<revision>/
 //
-// One model only (ADR 0014/0015): the multilingual Laya, read as published (F16) — only the block
-// manifest is this project's (tools/convert/manifest.py, committed under models/manifests/).
+// The models of ADR 0019 — the multilingual Laya, Crivo 17M and 68M, GLiDE 0.4B, 0.8B and 2B — each read
+// as published (F16, F32 or BF16): only the block manifest is this project's (tools/convert/manifest.py,
+// committed under models/manifests/<id>/<revision>/).
 
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -39,23 +40,45 @@ const models = source.models.map((/** @type {any} */ m) => {
   const dir = layout === 'site' ? `${m.id}/${m.revision}` : `${m.repo}/${m.revision}`;
   const artifactDir = layout === 'site' ? `${m.id}/${m.revision}` : `derived/${m.repo}/${m.revision}/som`;
   const pinned = (/** @type {string} */ name, where = dir) => ({ url: `${where}/${name}`, size: m.files[name].size, sha256: m.files[name].sha256 });
-  const agentKey = Object.keys(m.files).find((name) => name.endsWith('rl_agent_config.json'));
-  if (!agentKey) {
-    console.error(`Error: ${m.id} has no rl_agent_config.json in the catalog — Solution: only Laya is in the catalog (ADR 0014/0015)`);
+  const format = m.format ?? 'laya';
+  /** @type {Record<string, string>} the library's file keys → the pinned files of the revision */
+  let names;
+  if (format === 'laya') {
+    const agentKey = Object.keys(m.files).find((name) => name.endsWith('rl_agent_config.json'));
+    if (!agentKey) {
+      console.error(`Error: ${m.id} (laya) has no rl_agent_config.json in the catalog — Fix: pin the checkpoint's agent config in models/catalog.json`);
+      process.exit(1);
+    }
+    // The checkpoint's folder in the repository: "multilingual/" for laya-multilingual.
+    const folder = agentKey.slice(0, -'rl_agent_config.json'.length);
+    names = { config: `${folder}encoder/config.json`, agentConfig: agentKey, tokenizer: `${folder}tokenizer/tokenizer.json`, tokenizerConfig: `${folder}tokenizer/tokenizer_config.json`, weights: `${folder}model.safetensors` };
+  } else if (format === 'crivo') {
+    names = { config: 'config.json', tokenizer: 'tokenizer.json', tokenizerConfig: 'tokenizer_config.json', weights: 'model.safetensors' };
+  } else if (format === 'glide-encoder' || format === 'glide-decoder') {
+    names = { config: 'config.json', decisionConfig: 'decision_config.json', readout: 'readout.safetensors', tokenizer: 'tokenizer.json', tokenizerConfig: 'tokenizer_config.json', weights: 'model-00001-of-00001.safetensors' };
+  } else {
+    console.error(`Error: ${m.id} has the format ${format}, which the library does not read — Fix: use laya, crivo, glide-encoder or glide-decoder (ADR 0019)`);
     process.exit(1);
   }
-  // The checkpoint's folder in the repository: "multilingual/" for laya-multilingual.
-  const folder = agentKey.slice(0, -'rl_agent_config.json'.length);
-  // The engine reads the file as published (F16), so the weights are the pinned file itself — from its
-  // source on the site, from the model cache on the bench server.
+  for (const name of Object.values(names)) {
+    if (!m.files[name]) {
+      console.error(`Error: ${m.id} does not pin ${name} — Fix: add its size and SHA-256 to models/catalog.json`);
+      process.exit(1);
+    }
+  }
+  // The engine reads the files as published, so the weights are the pinned file itself — from its
+  // source on the site (Hugging Face, with CORS and Range), from the model cache on the bench server.
   const from = layout === 'site' ? `https://huggingface.co/${m.repo}/resolve/${m.revision}` : dir;
   // Per model: two checkpoints can share a repository and a revision (tools/convert/manifest.py).
   const manifestDir = layout === 'site' ? artifactDir : `${artifactDir}/${m.id}`;
   const manifestBytes = readFileSync(join(ROOT, 'models', 'manifests', m.id, m.revision, 'original.manifest.json'));
+  const { weights, ...rest } = names;
   return {
     id: m.id,
     tier: `${m.id}/original`,
-    format: 'laya',
+    format,
+    name: m.name,
+    attribution: m.attribution,
     languages: m.languages?.declared ?? ['mul'],
     license: { spdx: m.license.spdx, category: m.license.category },
     maxTokens: m.architecture.maxTokens,
@@ -63,12 +86,9 @@ const models = source.models.map((/** @type {any} */ m) => {
     // What the model holds on the GPU (C-08): the library checks it against the device's band.
     ...(m.memory?.variants?.original ? { memory: m.memory.variants.original } : {}),
     files: {
-      config: pinned(`${folder}encoder/config.json`, from),
-      agentConfig: pinned(`${folder}rl_agent_config.json`, from),
-      tokenizer: pinned(`${folder}tokenizer/tokenizer.json`, from),
-      tokenizerConfig: pinned(`${folder}tokenizer/tokenizer_config.json`, from),
+      ...Object.fromEntries(Object.entries(rest).map(([key, name]) => [key, pinned(name, from)])),
       weights: {
-        ...pinned(`${folder}model.safetensors`, from),
+        ...pinned(weights, from),
         manifest: { url: `${manifestDir}/original.manifest.json`, size: manifestBytes.length, sha256: sha256(manifestBytes) },
       },
     },

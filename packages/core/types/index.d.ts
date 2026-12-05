@@ -132,6 +132,12 @@ export declare class DecisionModel {
 /** The browser's own `DecisionModel`, when the scope exposes one. */
 export declare function getNativeDecisionModel(scope?: object): typeof DecisionModel | undefined;
 
+/**
+ * This library's `DecisionModel`, over the engine and the catalog, even where the browser has its own:
+ * for a page that lets the user choose among the catalog's models with `configure({ model })` (ADR 0019).
+ */
+export declare const LibraryDecisionModel: typeof DecisionModel;
+
 export { configure, getConfig } from './config.js';
 export type { DecisionModelLibraryConfig, LicenseCategory } from './config.js';
 export type { DecisionBackend, LoadedModel, NormalizedQuestion, QuestionLayout } from './backend.js';

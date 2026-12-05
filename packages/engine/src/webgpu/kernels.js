@@ -1,14 +1,21 @@
 // WGSL kernels of the decision engine (activity K-02): a ModernBERT encoder pass for one sequence.
 //
 // Rules (ROADMAP §6.2): arithmetic in f32 everywhere; weights read as stored — f32, or FP16 packed
-// two per u32 and decoded with `unpack2x16float`, or 8-bit with an FP16 scale per block of 32
-// (decoded with `extractBits`) — so no optional feature (`shader-f16`, `subgroups`) is needed; at
+// two per u32 and decoded with `unpack2x16float`, or BF16 packed two per u32 and widened exactly with
+// a shift (`bitcast<f32>(w << 16u)`, `bitcast<f32>(w & 0xffff0000u)`), or 8-bit with an FP16 scale per
+// block of 32 (decoded with `extractBits`) — so no optional feature (`shader-f16`, `subgroups`) is needed; at
 // most 256 invocations and 8 KiB of workgroup memory per kernel, inside the WebGPU defaults that
 // every adapter grants. Every kernel reads the sequence length from the per-sequence uniform `P`.
 //
 // The erf polynomial in ERF_WGSL is copied from @johnhenry/backend-webgpu 0.6.0, src/kernels.ts, and
 // the attention kernel is adapted from its sdpaFastKernel (MIT, Copyright (c) 2026 John Henry; see
 // packages/engine/ORIGIN.md); everything else is this project's (Apache-2.0).
+
+/** BF16 pairs in a u32 (the low half first, as stored little-endian): exact widening to f32. */
+export const BF16_WGSL = /* wgsl */ `
+fn bf16lo(w: u32) -> f32 { return bitcast<f32>(w << 16u); }
+fn bf16hi(w: u32) -> f32 { return bitcast<f32>(w & 0xffff0000u); }
+fn bf16at(w: u32, odd: bool) -> f32 { return bitcast<f32>(select(w << 16u, w & 0xffff0000u, odd)); }`;
 
 /** Per-sequence uniform: one struct, written once per sequence. */
 export const PARAMS_WGSL = /* wgsl */ `
@@ -112,7 +119,7 @@ function normApply(bias) {
  * Token embedding + LayerNorm, one workgroup per token.
  * Bindings: 0 P, 1 ids (u32), 2 table, 3 scales (q8 only: the binding does not exist otherwise), 4 norm weights (f32), 5 out x (f32),
  * and, when the table is in several buffers (`chunks` > 1, `rowsPerChunk` rows each), 6, 7 … its other parts.
- * @param {{ H: number, eps: number, dtype: 'f32' | 'f16' | 'q8', normOffset: number, block?: number, chunks?: number, rowsPerChunk?: number }} o
+ * @param {{ H: number, eps: number, dtype: 'f32' | 'f16' | 'bf16' | 'q8', normOffset: number, block?: number, chunks?: number, rowsPerChunk?: number }} o
  */
 export function embedLayerNormKernel({ H, eps, dtype, normOffset, block = 32, chunks = 1, rowsPerChunk = 0 }) {
   const T = normThreads(H);
@@ -132,6 +139,8 @@ export function embedLayerNormKernel({ H, eps, dtype, normOffset, block = 32, ch
     load = byChunk((t) => `let base = ${rowExpr} * H + c; vals = vec4<f32>(${t}[base], ${t}[base + 1u], ${t}[base + 2u], ${t}[base + 3u]);`);
   } else if (dtype === 'f16') {
     load = byChunk((t) => `let w = (${rowExpr} * H + c) / 2u; let a = unpack2x16float(${t}[w]); let b = unpack2x16float(${t}[w + 1u]); vals = vec4<f32>(a.x, a.y, b.x, b.y);`);
+  } else if (dtype === 'bf16') {
+    load = byChunk((t) => `let w = (${rowExpr} * H + c) / 2u; let a = ${t}[w]; let b = ${t}[w + 1u]; vals = vec4<f32>(bf16lo(a), bf16hi(a), bf16lo(b), bf16hi(b));`);
   } else {
     // 4 int8 in one u32 (little-endian), sign-extended by extractBits on an i32; one FP16 scale per block
     // (the scales of every row in one buffer, indexed by the row in the whole table).
@@ -143,6 +152,7 @@ export function embedLayerNormKernel({ H, eps, dtype, normOffset, block = 32, ch
     vals = vec4<f32>(f32(extractBits(q, 0u, 8u)), f32(extractBits(q, 8u, 8u)), f32(extractBits(q, 16u, 8u)), f32(extractBits(q, 24u, 8u))) * s;`;
   }
   return /* wgsl */ `${PARAMS_WGSL}
+${dtype === 'bf16' ? BF16_WGSL : ''}
 const H = ${H}u;
 const EPS = ${eps};
 const NOFF = ${normOffset}u;
@@ -216,19 +226,22 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
  * 8 KiB of workgroup memory. Function-scope vectors are written by component; workgroup memory
  * only by whole vec4. W is f32, FP16 packed two per u32 along K (`unpack2x16float`), or 8-bit (`q8`:
  * four int8 per u32 along K, sign-extended by `extractBits`, times the FP16 scale of their block of 32
- * values of the row, from binding 5: [N, K / 32] packed two per u32).
+ * values of the row, from binding 5: [N, K / 32] packed two per u32), or BF16 packed two per u32 along K
+ * (widened exactly by a shift).
  * With `residual`, Y is read and added in place (Y = R + X·W^T + b): each output is read and written
  * by the same thread. Bindings: 0 P, 1 X, 2 W, 3 Y, 4 bias (f32; only with `bias`). M = P.L rows (P.K
  * with rows 'K': the option rows of a head); N and K fixed. With `outBase`, output row r is written
  * at row P.outBase + r.
- * @param {{ N: number, K: number, wdtype: 'f32' | 'f16' | 'q8', residual: boolean, wOffset: number, bias?: boolean, act?: 'none' | 'relu' | 'gelu', rows?: 'L' | 'K', outBase?: boolean }} o
+ * With `mul`, Y is multiplied in place (Y = Y ⊙ (X·W^T)): the SwiGLU of a decoder, after Y = silu(X·Wg^T).
+ * @param {{ N: number, K: number, wdtype: 'f32' | 'f16' | 'bf16' | 'q8', residual: boolean, wOffset: number, bias?: boolean, act?: 'none' | 'relu' | 'gelu' | 'silu', rows?: 'L' | 'K', outBase?: boolean, mul?: boolean }} o
  *   wOffset: first element of W in its buffer (in f32 elements, or in u32 words for f16 and q8)
  */
-export function gemmKernel({ N, K, wdtype, residual, wOffset, bias = false, act = 'none', rows = 'L', outBase = false }) {
+export function gemmKernel({ N, K, wdtype, residual, wOffset, bias = false, act = 'none', rows = 'L', outBase = false, mul = false }) {
+  if (mul && residual) throw new RangeError('gemm: mul and residual are two different epilogues');
   if (K % 16 !== 0) throw new RangeError(`gemm: K = ${K} must be a multiple of 16`);
   if (wdtype === 'q8' && K % 32 !== 0) throw new RangeError(`gemm: K = ${K} must be a multiple of 32 for 8-bit weights (one scale per block of 32)`);
   if (residual && act !== 'none') throw new RangeError('gemm: an activation and a residual in the same epilogue are not supported');
-  const epilogue = [bias ? 'v = v + bv[c];' : '', act === 'relu' ? 'v = max(v, 0.0);' : act === 'gelu' ? 'v = gelu_(v);' : ''].join(' ');
+  const epilogue = [bias ? 'v = v + bv[c];' : '', act === 'relu' ? 'v = max(v, 0.0);' : act === 'gelu' ? 'v = gelu_(v);' : act === 'silu' ? 'v = silu_(v);' : ''].join(' ');
   const wArray = wdtype === 'f32' ? 'array<f32>' : 'array<u32>';
   // Thread lid loads column k = lid % 16 of rows 4·(lid / 16) … +3 of each tile — consecutive
   // threads read consecutive k of a row (coalesced) — and stores them as one vec4 (no partial writes).
@@ -248,6 +261,12 @@ export function gemmKernel({ N, K, wdtype, residual, wOffset, bias = false, act 
           wv[c] = f32(extractBits(bitcast<i32>(w[WOFF + e / 4u]), 8u * (e % 4u), 8u)) * unpack2x16float(ws[si / 2u])[si % 2u];
         }
       }`
+    : wdtype === 'bf16'
+    ? `var wv = vec4<f32>(0.0);
+      for (var c = 0u; c < 4u; c = c + 1u) {
+        let r = n0 + r4 * 4u + c;
+        if (r < N) { let e = r * K + k0 + kc; wv[c] = bf16at(w[WOFF + e / 2u], (e % 2u) == 1u); }
+      }`
     : `var wv = vec4<f32>(0.0);
       for (var c = 0u; c < 4u; c = c + 1u) {
         let r = n0 + r4 * 4u + c;
@@ -255,6 +274,8 @@ export function gemmKernel({ N, K, wdtype, residual, wOffset, bias = false, act 
       }`;
   return /* wgsl */ `${PARAMS_WGSL}
 ${act === 'gelu' ? ERF_WGSL : ''}
+${act === 'silu' ? 'fn silu_(x: f32) -> f32 { return x / (1.0 + exp(-x)); }' : ''}
+${wdtype === 'bf16' ? BF16_WGSL : ''}
 const N = ${N}u;
 const K = ${K}u;
 const WOFF = ${wOffset}u;
@@ -304,7 +325,7 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) l: 
       let o = ${outBase ? '(P.outBase + r)' : 'r'} * N + c;
       var v = acc[i][j];
       ${epilogue}
-      ${residual ? 'y[o] = y[o] + v;' : 'y[o] = v;'}
+      ${residual ? 'y[o] = y[o] + v;' : mul ? 'y[o] = y[o] * v;' : 'y[o] = v;'}
     }
   }
 }`;

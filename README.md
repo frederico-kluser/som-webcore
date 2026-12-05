@@ -22,9 +22,10 @@
 
 > ## The project's top rule
 >
-> **Run “System One” decision models, such as Laya, in the browser — for now, only Laya, and no LLMs.** A System One model answers questions in a single pass, with probabilities, without generating text. That is what decides what gets built and what gets measured — **not latency: up to 1 second per decision is acceptable, and going past that is no obstacle either — what matters is running Laya to validate the idea, even if a decision takes longer than a second.** When model capability and speed compete, capability wins: a stronger model that runs correctly is worth more than a smaller, faster one; latency is measured and published, never used as a gate. Correctness is not relaxed: parity with each model's reference, weights verified by SHA-256, and no network during `decide()`. — *the project owner, 2026-11-30 and 2026-12-01 ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md))*
+> **Run “System One” decision models in the browser — the multilingual Laya, Crivo and GLiDE, chosen by the user — and no LLMs.** A System One model answers questions in a single pass, with probabilities, without generating text. That is what decides what gets built and what gets measured — **not latency: up to 1 second per decision is acceptable, and going past that is no obstacle either — what matters is running the models to validate the idea, even if a decision takes longer than a second.** When model capability and speed compete, capability wins: a stronger model that runs correctly is worth more than a smaller, faster one; latency is measured and published, never used as a gate. Correctness is not relaxed: parity with each model's reference, weights verified by SHA-256, and no network during `decide()`. — *the project owner, 2026-11-30, 2026-12-01 and 2026-12-05 ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md), [ADR 0019](docs/adr/0019-laya-crivo-e-glide.md))*
 >
-> - **Laya** — the open-weights decision model from ConvAI Innovations (Apache-2.0): a ModernBERT encoder with a typed decision head, in an English version (ModernBERT-large, 421M parameters) and a multilingual one (mmBERT-base, 100+ languages). **This project uses only the multilingual one**, for all languages: the owner decided this on 2026-12-01 ([ADR 0014](docs/adr/0014-so-o-laya-multilingue.md)). Chromium adopted it as the `laya` backend of the Decisions API: the same model, repackaged as TFLite with int8 weights, on the computer's CPU (CLs 8600368 and 8797626, from November 2026, read at the source). It is the family that this project's engine already runs.
+> - **Laya** — the open-weights decision model from ConvAI Innovations (Apache-2.0): a ModernBERT encoder with a typed decision head, in an English version (ModernBERT-large, 421M parameters) and a multilingual one (mmBERT-base, 100+ languages). **This project uses only the multilingual one**, for all languages: the owner decided this on 2026-12-01 ([ADR 0014](docs/adr/0014-so-o-laya-multilingue.md)). It is the same model that Google's MediaPipe Decision Maker ships.
+> - **Crivo and GLiDE** — since 2026-12-05 the catalog also offers **Crivo-17M and Crivo-68M** (tardellirs; Ettin cross-encoders with an option scorer; CC BY-NC 4.0, non-commercial) and **GLiDE-0.4B, GLiDE-0.8B and GLiDE-2B** (Fastino; a 255-way decision readout on an Ettin encoder or on a Qwen3.5 hybrid decoder; Fastino Community License, “Built with Fastino GLiDE”). The user chooses the model, and the library takes the choice with `configure({ model })` ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)). Chromium adopted it as the `laya` backend of the Decisions API: the same model, repackaged as TFLite with int8 weights, on the computer's CPU (CLs 8600368 and 8797626, from November 2026, read at the source). It is the family that this project's engine already runs.
 > - **LFM3** — from Liquid AI, what the owner wants is **d1-Omni-2B**: a decision model (System One) on top of LFM3-Omni-2B, [studied here](docs/reports/pesquisa-lfm3-decisao.md) — out of scope for now. LFM3-1.7B, the language model of the same generation, is left out: the project does not run LLMs for now (the owner, 2026-12-01).
 
 <a id="um-download"></a>
@@ -78,12 +79,13 @@
 >
 > **What runs today:**
 > - **The same API as Chrome's:** the same surface, the same validations, and the same messages. Where the browser has the native API, the library uses it ([RFC-0001](docs/rfcs/0001-decision-contract.md)).
-> - **One model:**
->   - the **multilingual Laya** (644 MB, 100+ languages, English included) is the catalog's only model: the English Laya left with [ADR 0014](docs/adr/0014-so-o-laya-multilingue.md) and the small model with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md) (`R-01`);
+> - **Six models, chosen by the user** ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)):
+>   - the **multilingual Laya** (644 MB, 100+ languages, English included), the default under the library's permissive licence policy; the English Laya left with [ADR 0014](docs/adr/0014-so-o-laya-multilingue.md);
+>   - **Crivo-17M** and **Crivo-68M** (67 MB and 274 MB, English, non-commercial) and **GLiDE-0.4B**, **GLiDE-0.8B** and **GLiDE-2B** (790 MB, 1.5 GB and 3.8 GB, BF16), each read as published and checked against its own PyTorch oracle; GLiDE 0.8B and 2B run on a new Qwen3.5 hybrid decoder in WGSL;
 >   - the model the CI runs is not a product model: it is the **synthetic Laya** of `R-01` ([`tools/synthetic/generate.py`](tools/synthetic/generate.py)), 1.9 MB and deterministic, never in the catalog. The product model's 644 MB run in the scheduled routine (`R-10`), not in every PR.
 > - **Device memory decides how the same model runs, not which model:**
 >   - the library computes the device's GPU band ([C-08](docs/reports/faixa-do-aparelho.md));
->   - `preference` (`"auto"`, `"speed"`, `"capability"`) does not pick between models ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)): `"auto"` and `"speed"` run the Laya whole in the band, and `"capability"` also accepts running it out of core, one layer at a time, when only that fits ([C-07](docs/reports/fora-do-nucleo.md));
+>   - `preference` (`"auto"`, `"speed"`, `"capability"`) does not pick between models — the application names one with `configure({ model })` ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)): `"auto"` and `"speed"` run the chosen model whole in the band, and `"capability"` also accepts running it out of core, one layer at a time, when only that fits ([C-07](docs/reports/fora-do-nucleo.md));
 >   - the embedding table stays off the GPU, and the multilingual Laya takes up 269.5 MB of GPU memory ([C-03](docs/reports/laya-no-navegador.md));
 >   - where it does not fit at all, `availability()` answers `"unavailable"`.
 > - **One download serves all sites:**
@@ -97,7 +99,7 @@
 >   - one hour of *fuzzing* the reader, with no findings.
 > - **Download progress, two methods beyond Google's API** ([RFC-0006](docs/rfcs/0006-progresso-do-download.md), [section 9 of the surface](docs/spec/decisions-api-surface.md#9-library-extensions-accepted-by-rfc)): `downloadProgress()` returns the snapshot (state, fraction, bytes, rate, remaining time) and `watchDownloadProgress()` samples it at an interval, with and without the browser's native `DecisionModel` (`observeDownload()`).
 > - **`score` questions as in Chrome 160.0.8195** ([RFC-0003](docs/rfcs/0003-score-como-no-chrome-160-8195.md), `A-12`): 2 to 11 explicit options and `score` = Σ i·pᵢ replacing `expectedScore`.
-> - **A local playground:** `npm run playground` serves the demo over HTTP on `localhost` and HTTPS on the LAN with a local CA outside the repository, prints a QR code, and runs only the multilingual Laya from the local model cache, verified with SHA-256 ([R-05](examples/playground/README.md)); the download states are animated ([R-06](examples/playground/src/download/)). With `v0.3.0` the page is in English and passed an independent UX audit (score **67 → 91**; [the audit](docs/reports/ux-playground.md)); on the owner's **real iPhone** it served the 678 MB model over Wi-Fi and decided on device ([the iPhone report](docs/reports/iphone-real-2026-12-02.md)).
+> - **A local playground:** `npm run playground` serves the demo over HTTP on `localhost` and HTTPS on the LAN with a local CA outside the repository, prints a QR code, and runs the model the user picks among the six, from the local model cache, verified with SHA-256 ([R-05](examples/playground/README.md)); the download states are animated ([R-06](examples/playground/src/download/)). With `v0.3.0` the page is in English and passed an independent UX audit (score **67 → 91**; [the audit](docs/reports/ux-playground.md)); on the owner's **real iPhone** it served the 678 MB model over Wi-Fi and decided on device ([the iPhone report](docs/reports/iphone-real-2026-12-02.md)).
 > - **Ready to publish:** the alpha npm package, with examples for Vite, webpack, and Next.js ([A-08](docs/reports/sdk-alpha.md)). Publishing to npm is up to the owner and was **deferred on 2026-12-02** (`R-13`, see the [roadmap](ROADMAP.md#o-que-falta)).
 >
 > **Measured times for the multilingual Laya** **[MEASURED]**, 2026-12-01, on a computer with an Intel UHD and an RTX 4070. Latency is measured and published, never a gate ([top rule](#regra-maxima)):
@@ -191,7 +193,7 @@ The full methodology, memory and quality tables, the iPhone-simulator limitation
     - [Ettin-150M](#ettin) · [Laya](#laya) · [Von-1.3](#von) · [d1-omni](#d1) · [DeBERTa-v3](#deberta)
   - [4.3 How to choose a model](#escolher)
   - [4.4 Model licenses](#licencas-modelos)
-  - [4.5 Device analysis: how the one model runs (v1.0.0)](#analise-dispositivo)
+  - [4.5 Device analysis: how the chosen model runs (v1.0.0)](#analise-dispositivo)
 - [5. Numbers: what the research measured](#numeros)
   - [5.1 Roofline: compute-bound, not memory-bound](#roofline)
   - [5.2 VRAM footprint by quantization](#vram)
@@ -231,7 +233,7 @@ The full methodology, memory and quality tables, the iPhone-simulator limitation
 | **Why now?** | WebGPU has reached ~89% coverage; 150M–600M SOM models fit in 80–400 MB; the bottleneck has shifted from memory to **compute and driver stability**. |
 | **What is the latency target?** | **[TARGET, not measured yet]** **< 50 ms** per decision on mobile for 150M models on sequences of up to ~240 tokens; 15–40 ms on desktop; 380–395M models are limited to 80–88 tokens under the same p95 target. |
 | **How?** | Direct OPFS → VRAM streaming, embeddings off the GPU, Q8_0/Q4_0 quantization, 6 WGSL shaders, in-shader calibration, and a **micro-readback of 64–256 bytes**. |
-| **Status?** | **`v0.3.0`, alpha.** `DecisionModel` runs in the browser on our own WebGPU engine, with the multilingual Laya, at parity with the reference ([status](#status)). |
+| **Status?** | **`v0.3.0`, alpha.** `DecisionModel` runs in the browser on our own WebGPU engine, with the multilingual Laya, Crivo and GLiDE, at parity with each model's reference ([status](#status), [ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)). |
 | **Where does it start?** | With **milestone T of the [roadmap](ROADMAP.md#mt)**: lock down an API identical to Chrome's Decisions API and test the existing lightweight engine on Android — with the 17M checkpoint used at the time, the TS-Ettin that left the project with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md) — before deciding whether a WebGPU engine of our own was worth it. **Mobile is the priority.** |
 | **And v1.0.0?** | The SDK **analyzes the device** and runs the one model, the multilingual Laya: whole when it fits the device's memory band, out of core when only that fits, and `"unavailable"` where it does not fit at all ([section 4.5](#analise-dispositivo)). |
 | **License?** | **Apache-2.0** for the code/documentation. Model weights have their own licenses. |
@@ -804,7 +806,10 @@ A SOM is not “a BERT with a head.” The families below have different topolog
 | Model | Total parameters (embeddings / backbone) | Backbone and attention | Decision head / calibration | Status and license |
 |---|---:|---|---|---|
 | **ModernBERT-base / Ettin-150M** | **149.01M** (38.68M embeddings / 110.33M backbone; +~1M head) | 22 layers · H=768 · I=1,152 (GeGLU) · 12 heads (d_h=64) · RoPE θ=160,000 in all layers (ModernBERT-base uses 10,000 in the local ones) · vocab 50,368 · G-L-L: **8 global** (0,3,6,9,12,15,18,21) + **14 local** W=128 · context 7,999 in Ettin, 8,192 in ModernBERT | `[OPT]` head of the TS-Ettin family: one logit per option at the `[OPT]` marker, for `choice`, `noul`, `score` | **Reference only**: the family was the base of the model ladder, and the TS-Ettin checkpoints left the project with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md) · Ettin encoders: MIT; ModernBERT, rerankers and TS-Ettin: Apache-2.0 · sizes 17M, 32M, 68M, 150M, 400M, 1B |
-| **Laya-Multilingual (mmBERT-base)** | **321.94M** (196.61M / 125.33M) | 22 mmBERT-base layers · H=768 · I=1,152 · G-L-L 8 global / 14 local W=128 · **vocab 256,000** (Gemma 2) · +2 decision Transformer layers | Per-option `[MASK]` markers (`[CLS] question [SEP] [MASK] opt1 … [SEP] state [SEP]`) · `head_max_len=256` · `choice:11+` temperature = 0.1006 → **clamp [0.5, 5.0]** · `act_probability` saturated (issue #185; AUROC 0.30) | **Active — the catalog's only model** · Apache-2.0 · 100+ languages |
+| **Crivo-17M / Crivo-68M (Ettin rerankers)** | **16.87M** / **68.41M** | ModernBERT (Ettin) cross-encoders · H=256, 7 layers / H=512, 19 layers · vocab 50,369 (with `[OPT]`) · G-L-L, local W=128 · F32 | `[CLS] instructions [SEP] state [SEP] ([OPT] option)*`: one logit per `[OPT]` from LayerNorm → Linear → GELU → Linear over the row plus a question-type embedding; no temperature fitted | **Active — in the catalog since [ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)** · **CC BY-NC 4.0** (non-commercial) · English |
+| **GLiDE-0.4B (Ettin-encoder-400m)** | **0.40B** | ModernBERT (Ettin) encoder · H=1,024 · 28 layers · vocab 50,368 · context 7,999 · BF16 | The question becomes a chat prompt ending in `Answer: (`; a 255-way readout reads the final `(`; temperature 1.0 | **Active — [ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)** · Fastino Community License (custom) |
+| **GLiDE-0.8B / GLiDE-2B (Qwen3.5)** | **0.75B** / **1.88B** | Qwen3.5 hybrid decoder · 24 layers: gated DeltaNet linear attention ×3 + gated full attention (GQA 8/2, head 256, partial RoPE), **non-causal** · vocab 248,320 · BF16 | Same prompt and 255-way readout, at the last token; nothing generated | **Active — [ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)** · Fastino Community License (custom) |
+| **Laya-Multilingual (mmBERT-base)** | **321.94M** (196.61M / 125.33M) | 22 mmBERT-base layers · H=768 · I=1,152 · G-L-L 8 global / 14 local W=128 · **vocab 256,000** (Gemma 2) · +2 decision Transformer layers | Per-option `[MASK]` markers (`[CLS] question [SEP] [MASK] opt1 … [SEP] state [SEP]`) · `head_max_len=256` · `choice:11+` temperature = 0.1006 → **clamp [0.5, 5.0]** · `act_probability` saturated (issue #185; AUROC 0.30) | **Active — the default model** (the same as Google's MediaPipe Decision Maker) · Apache-2.0 · 100+ languages |
 | **Von-1.3 (ModernBERT-large)** | **395.83M** (51.58M / 343.20M; +~1.05M head) | 28 layers · H=1,024 · I=2,624 (GeGLU) · 16 heads (d_h=64) · vocab 50,368 · G-L-L: **10 global** + **18 local** W=128 · **training context 512**; the backbone supports 8,192 | Option-Marker (`[MASK]` before each option) · RLCD dual loss · post-training temperature scaling · entropy-based dynamic calibration | **Discontinued** · weights archived (`wfzyx/von`) · suffers mode collapse out of distribution |
 | **LiquidAI d1-omni-600M (backbone)** | **380.73M** in the backbone (67.11M / 313.62M); **587M** with vision+audio | LFM2.5-Encoder-350M · **16 layers** · H=1,024 · SwiGLU with `ff_dim=4608` · vocab 65,536 · context 16,384 · **10 LFM2BiShortConv** + **6 GQA** (8 KV heads) · qNorm/kNorm RMSNorm · 2 decision blocks | 2 dedicated blocks (`lfm2.decision.block_count=2`) · per-bucket temperatures in `config.json`: `choice:2=1.7465`, `choice:3-5=1.3999`, `choice:6-10=1.1751`, `choice:11+=1.3725`; `noul:2=1.6663`; `score:3-5=1.7301`, `score:6-10=1.0` · 0 tokens generated | **Active (multimodal SOTA)** · LFM Open License v1.0 · **does not support bfloat16** on GPU |
 | **DeBERTa-v3-base** | **183.83M** (98.77M / 85.06M) | 12 layers · H=768 · I=3,072 (GELU) · 12 heads · **disentangled attention** (c2p+p2c) · SentencePiece vocab 128,100 | Customizable head; relative attention requires gathers for each (i,j) pair | Viable, but **passed over** · MIT · 53.7% of the weights are embeddings |
@@ -886,13 +891,13 @@ d1-omni is a single-pass multimodal SOM with **587M** total parameters, split in
 <a id="escolher"></a>
 ### 4.3 How to choose a model
 
-**The product does not choose a model: it has one.** The catalog holds the multilingual Laya, and `preference` decides only how it runs — whole or out of core ([4.5](#analise-dispositivo), [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). The other families below exist in the ecosystem; choosing among them is what you do when you bring your own checkpoint.
+**The catalog offers six models, and the application (or its user) chooses** ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)): the multilingual Laya, Crivo-17M, Crivo-68M, GLiDE-0.4B, GLiDE-0.8B and GLiDE-2B. Without a choice, the default licence policy (`["permissive"]`) picks the multilingual Laya. `configure({ model })` names another one, and its licence category must also be admitted in `licenses`: `"non-commercial"` for Crivo, `"custom"` for GLiDE. `preference` decides only how the chosen model runs — whole or out of core ([4.5](#analise-dispositivo)). The other families below exist in the ecosystem; choosing among them is what you do when you bring your own checkpoint.
 
 ```mermaid
 flowchart TD
     A[Need multimodal?] -->|Yes| B[d1-omni-600M<br/>backbone first, towers later]
     A -->|No| C{Multilingual / large vocabulary?}
-    C -->|Yes| D[Laya-Multilingual 322M<br/>the catalog's only model<br/>embedding offload required]
+    C -->|Yes| D[Laya-Multilingual 322M<br/>the catalog's default model<br/>embedding offload required]
     C -->|No| E{What is the latency target?}
     E -->|"< 50 ms mobile"| F[Ettin-150M with a decision head<br/>backbone 112.8 MiB in Q8_0]
     E -->|"Maximum quality, desktop"| H[Ettin-400M / Laya-English 421M]
@@ -902,7 +907,7 @@ flowchart TD
 
 **Rules of thumb:**
 
-- **With one model, `preference` is about how it runs.** `"auto"` and `"speed"` run the Laya whole in the device's band; `"capability"` also accepts out-of-core execution when only that fits ([C-08](docs/reports/faixa-do-aparelho.md), [C-07](docs/reports/fora-do-nucleo.md)). It no longer chooses between checkpoints: the ladder was retired and no small model replaces the 17M one ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). Where it does not fit at all, `availability()` answers `"unavailable"`.
+- **`preference` is about how the chosen model runs.** `"auto"` and `"speed"` run it whole in the device's band; `"capability"` also accepts out-of-core execution when only that fits ([C-08](docs/reports/faixa-do-aparelho.md), [C-07](docs/reports/fora-do-nucleo.md)). It does not choose between checkpoints: the application names one with `configure({ model })` ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)). Where it does not fit at all, `availability()` answers `"unavailable"`.
 - **Bigger is not always better.** Measure on your task: reported quality varies more between families than between sizes.
 - **Only enable embedding offload if `vocab_size × H` is > ~15% of the weights.** In Ettin, the gain is modest (~39 MiB); in Laya, it is transformative (~199 MiB).
 - **Do not use Q4_K in the browser.** The cost of unpacking 6-bit scales in a compute-bound regime cancels out the memory gain. Prefer Q8_0 and, when needed, repacked Q4_0.
@@ -928,9 +933,9 @@ flowchart TD
 > **The repository does not distribute weights.** The `.sombin` is generated locally by the user from the original checkpoints; the model's license still applies to the derived artifact. This repository's Apache-2.0 license covers the runtime's code and documentation, not the weights.
 
 <a id="analise-dispositivo"></a>
-### 4.5 Device analysis: how the one model runs (v1.0.0)
+### 4.5 Device analysis: how the chosen model runs (v1.0.0)
 
-v1.0.0 does not ask the developer to choose a model: the product has **one**, the multilingual Laya ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md)). The flow is probe → memory band → microbenchmark → how it runs. Activities `C-08` (the band) and `C-07` (out of core) carry the mechanics; the numbers in this section are **[REPORTED]** or **[TARGET]** until the device matrix closes.
+The library does not choose among the six models by itself: without `configure({ model })`, the licence policy picks the multilingual Laya ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)). For the chosen model, the flow is probe → memory band → microbenchmark → how it runs. Activities `C-08` (the band) and `C-07` (out of core) carry the mechanics; the numbers in this section are **[REPORTED]** or **[TARGET]** until the device matrix closes.
 
 **1. Three ways to run the same model.**
 
@@ -2157,10 +2162,10 @@ A SOM does not generate free text, so it does not hallucinate in the classic sen
 Read [CONTRIBUTING.md](CONTRIBUTING.md), pick an issue labeled `good first issue`, and follow the branch/PR flow. For research, use the benchmark protocol in section 9.3. For security, [SECURITY.md](SECURITY.md).
 
 **21. Which model does the product use?**
-`convaiinnovations/laya`, the multilingual one (Apache-2.0): 322M parameters, 61% of which are the embedding table, which stays off the GPU. It is the catalog's only model. The proof of concept ran `typestrict/TS-Ettin-17M` until it left with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md).
+Six, and the application chooses ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)). The default is `convaiinnovations/laya`, the multilingual one (Apache-2.0): 322M parameters, 61% of which are the embedding table, which stays off the GPU. The others are Crivo-17M and Crivo-68M (CC BY-NC 4.0) and GLiDE-0.4B, GLiDE-0.8B and GLiDE-2B (Fastino Community License), named with `configure({ model })`. The proof of concept ran `typestrict/TS-Ettin-17M` until it left with [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md).
 
 **22. How will the SDK choose the model in v1.0.0?**
-It does not choose a model — there is one. It reads the device's standard signals, runs a microbenchmark, and decides **how** the Laya runs: whole in the memory band, or out of core when only that fits; where it does not fit at all, `availability()` answers `"unavailable"` — see [4.5](#analise-dispositivo).
+It does not choose among the six by itself: the application names one with `configure({ model })`, and without a name the licence policy picks the multilingual Laya. Then it reads the device's standard signals, runs a microbenchmark, and decides **how** the model runs: whole in the memory band, or out of core when only that fits; where it does not fit at all, `availability()` answers `"unavailable"` — see [4.5](#analise-dispositivo).
 
 **23. Won't the browser have this natively?**
 That is the goal. There is the Decisions API proposal, with a prototype in Chromium and a preview in Edge. But neither the proposal nor the preview mentions mobile, and a polyfill for it already exists. This project covers what is missing — mobile first, automatic model choice per device — and remains useful afterward, for anyone who needs to choose or bring their own model.

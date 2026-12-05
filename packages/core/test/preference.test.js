@@ -1,4 +1,4 @@
-// One model, three preferences (RFC-0001 §2.4, ADR 0014): the multilingual Laya is the only model, so
+// One model, three preferences (RFC-0001 §2.4, ADR 0014): the multilingual Laya is the only permissive model, so
 // "speed", "capability" and "auto" choose it alike; what the preference changes is how it runs within
 // the device's band (C-07, C-08) — whole on the GPU, or out of core when only that fits ("capability"
 // alone), or not at all ("unavailable", never a dead tab).

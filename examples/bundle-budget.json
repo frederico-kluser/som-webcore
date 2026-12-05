@@ -1,6 +1,6 @@
 {
-  "description": "The JavaScript of each example build, gzip, summing every .js file (the page, the worker and the chunks that only load when deciding). Measured on 2026-12-01 (Vite 82,218 B, webpack 47,553 B, Next 331,697 B, this one with React and Next); ceiling ~20% above.",
-  "vite": { "gzipBytes": 100000 },
-  "webpack": { "gzipBytes": 60000 },
+  "description": "The JavaScript of each example build, gzip, summing every .js file (the page, the worker and the chunks that only load when deciding). Measured on 2026-12-05, with the six models of ADR 0019 (the Crivo and GLiDE heads and the Qwen3.5 decoder) and the CPU references out of the bundle (@som-web/engine/reference): Vite 102,959 B, webpack 59,624 B, Next 345,358 B (this one with React and Next); ceiling ~20% above. Before those models (2026-12-01): Vite 82,218 B, webpack 47,553 B, Next 331,697 B.",
+  "vite": { "gzipBytes": 124000 },
+  "webpack": { "gzipBytes": 72000 },
   "next": { "gzipBytes": 400000 }
 }

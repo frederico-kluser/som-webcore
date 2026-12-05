@@ -8,10 +8,12 @@
 
 const LICENSE_CATEGORIES = /** @type {const} */ (['permissive', 'non-commercial', 'custom']);
 
-/** @type {Readonly<Required<Omit<DecisionModelLibraryConfig, 'catalog' | 'downloadBudgetBytes' | 'memoryBudgetBytes'>> & Pick<DecisionModelLibraryConfig, 'catalog' | 'downloadBudgetBytes' | 'memoryBudgetBytes'>>} */
+/** @type {Readonly<Required<Omit<DecisionModelLibraryConfig, 'catalog' | 'downloadBudgetBytes' | 'memoryBudgetBytes' | 'model'>> & Pick<DecisionModelLibraryConfig, 'catalog' | 'downloadBudgetBytes' | 'memoryBudgetBytes' | 'model'>>} */
 export const DEFAULT_CONFIG = Object.freeze({
   // The catalog bundled with the library (models/catalog.json); a URL or an object replaces it.
   catalog: undefined,
+  // No model named: the library chooses among the catalog's models the policy admits (ADR 0019).
+  model: undefined,
   // No budget of our own: the device's measured budget decides (C-01, B-07).
   downloadBudgetBytes: undefined,
   memoryBudgetBytes: undefined,
@@ -39,6 +41,10 @@ export function configure(options) {
           throw new TypeError('catalog must be a URL, a string or a catalog object');
         }
         next.catalog = value;
+        break;
+      case 'model':
+        if (value !== undefined && (typeof value !== 'string' || value === '')) throw new TypeError('model must be a catalog model id (a non-empty string)');
+        next.model = value;
         break;
       case 'downloadBudgetBytes':
         if (value !== undefined && !(Number.isSafeInteger(value) && value > 0)) throw new RangeError('downloadBudgetBytes must be a positive integer');

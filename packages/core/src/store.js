@@ -20,7 +20,7 @@
 /** @typedef {import('./catalog.js').CatalogFile} CatalogFile */
 
 /** Every file of a model, the weights last (their manifest is read before them). @param {CatalogModel} m */
-export const filesOf = (m) => [m.files.config, ...(m.files.agentConfig ? [m.files.agentConfig] : []), m.files.tokenizer, m.files.tokenizerConfig, m.files.weights.manifest, m.files.weights];
+export const filesOf = (m) => [m.files.config, ...(m.files.agentConfig ? [m.files.agentConfig] : []), ...(m.files.decisionConfig ? [m.files.decisionConfig] : []), ...(m.files.readout ? [m.files.readout] : []), m.files.tokenizer, m.files.tokenizerConfig, m.files.weights.manifest, m.files.weights];
 // The "complete" marker of a model. A query, not a fragment: Cache Storage ignores fragments when it
 // matches URLs, and a fragment here would overwrite the weights' own entry.
 const marker = (/** @type {CatalogModel} */ m) => `${m.files.weights.url}${m.files.weights.url.includes('?') ? '&' : '?'}som-complete=${m.files.weights.sha256}`;

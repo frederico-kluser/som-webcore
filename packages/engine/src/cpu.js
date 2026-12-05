@@ -3,7 +3,7 @@
 // the second link of the oracle chain (METHODOLOGY §6): PyTorch FP32 → this → WGSL → browser.
 // Made for Node tests, not for the browser: it decodes every weight to f64 (≈ 8 bytes per parameter).
 
-import { fromHalfBits } from './half.js';
+import { fromBf16Bits, fromHalfBits } from './half.js';
 import { gelu, layerNormInPlace, ropeTables } from './math.js';
 import { planWeights } from './modernbert.js';
 import { readSafetensors } from './safetensors.js';
@@ -24,6 +24,11 @@ export function decodeTensor(dtype, bytes) {
   if (dtype === 'F16') {
     const out = new Float64Array(bytes.byteLength / 2);
     for (let i = 0; i < out.length; i += 1) out[i] = fromHalfBits(view.getUint16(i * 2, true));
+    return out;
+  }
+  if (dtype === 'BF16') {
+    const out = new Float64Array(bytes.byteLength / 2);
+    for (let i = 0; i < out.length; i += 1) out[i] = fromBf16Bits(view.getUint16(i * 2, true));
     return out;
   }
   if (dtype === 'I8') {
