@@ -770,7 +770,7 @@ async function checkPicker(cdp, page, session, browserContextId) {
     await untilPicker(page, (view) => !view.open && view.selection?.id === crivo.id && ['unavailable', 'downloadable'].includes(view.phase ?? ''), 'a Crivo model chosen');
     const withCrivo = await page.evaluate(HINTS_EXPRESSION);
     const hinted = withCrivo.hints.map((/** @type {any} */ hint) => hint.index);
-    check('picker: with Crivo, each yes/no question says to write a statement, tied to its field', withCrivo.booleans.length > 0 && JSON.stringify(hinted) === JSON.stringify(withCrivo.booleans) && withCrivo.hints.every((/** @type {any} */ hint) => hint.type === 'boolean' && hint.describes && /statement/.test(hint.text) && hint.text.includes('The customer is asking for a refund.')), withCrivo);
+    check('picker: with Crivo, each yes/no question says to write a statement, tied to its field', withCrivo.booleans.length > 0 && JSON.stringify(hinted) === JSON.stringify(withCrivo.booleans) && withCrivo.hints.every((/** @type {any} */ hint) => hint.type === 'boolean' && hint.describes && /statement/.test(hint.text) && hint.text.includes('The customer is asking for their money back.')), withCrivo);
     check('picker: the hint does not rewrite the questions', JSON.stringify(withCrivo.prompts) === JSON.stringify(asWritten.prompts), { before: asWritten.prompts, after: withCrivo.prompts });
     // The capture shows the hint under the question it belongs to.
     await page.evaluate(`document.querySelector('[data-role="statement-hint"]')?.closest('[data-question-index]')?.scrollIntoView({ block: 'center', behavior: 'instant' })`);

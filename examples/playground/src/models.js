@@ -219,7 +219,7 @@ export function howItDecides(model) {
  */
 export function statementHint(model, type) {
   if (model?.format !== 'crivo' || type !== 'boolean') return null;
-  return 'Crivo checks a statement, not a question: write the claim, for example "The customer is asking for a refund."';
+  return 'Crivo checks a statement, not a question: write the claim, for example "The customer is asking for their money back."';
 }
 
 /**

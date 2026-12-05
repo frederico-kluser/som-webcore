@@ -210,8 +210,11 @@ The interface is in English, in the visual language of Apple's product pages (th
 - **Crivo's yes/no questions.** Crivo's yes/no type scores a statement (its model card defines it as
   the probability that the claim is true), so with a Crivo model chosen each yes/no question shows,
   under its field and tied to it, *Crivo checks a statement, not a question: write the claim, for
-  example "The customer is asking for a refund."* The page never rewrites the text, and no other model
-  shows the hint.
+  example "The customer is asking for their money back."* The page never rewrites the text, and no
+  other model shows the hint. On the 105 yes/no items of `tools/eval-en`, claims in place of the
+  questions raised Crivo 17M from 50 to 58 right answers and Crivo 68M from 74 to 86; the hint's
+  example is the claim measured there for the refund question
+  ([report, §7](../../docs/reports/crivo-glide-in-the-browser.md#7-crivos-yesno-reads-a-statement)).
 - **Feedback states.** The download state has one component per phase, the empty answers and
   history have their own text, and the server error and the import error are visible regions
   (`role="alert"`/`role="status"`).

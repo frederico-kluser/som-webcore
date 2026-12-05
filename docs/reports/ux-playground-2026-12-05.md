@@ -10,7 +10,7 @@ Apple's product pages. It follows the audit of 2026-12-02 ([`ux-playground.md`](
 67 → 91) with the same method, so the scores compare. Labels as in the
 [methodology](../METHODOLOGY.md#rotulos).
 
-**What was observed.** *Before*: commit `4f1a01b` (`main` with the six-model catalog). *After*: the
+**What was observed.** *Before*: commit `4f1a01b`, the six-model catalog of #109 (squashed on `main` as `7191b66`). *After*: the
 branch `feat/playground-model-picker`. Both in Chrome Canary 160 on Windows 11 (headless; desktop
 764×485 and 1280×860, light and dark), and in the E2E test's emulated iPhone (390×844, DPR 3, touch,
 the iPhone user agent). The picker flows use the synthetic models of the E2E test (the synthetic
@@ -172,7 +172,8 @@ question: its model card defines it as the probability that the statement in the
 **[REPORTED]** ([`tardellirs/crivo-68m`](https://huggingface.co/tardellirs/crivo-68m), at the revision
 the catalog pins, `9c93d5f`, read on 2026-12-05). With a Crivo model chosen, each yes/no question shows
 a hint under its field, tied to it with `aria-describedby`: *Crivo checks a statement, not a question:
-write the claim, for example "The customer is asking for a refund."* The page never rewrites the text,
+write the claim, for example "The customer is asking for their money back."* (the claim that the
+evaluation set measured; section 4). The page never rewrites the text,
 and the other models and question types show nothing (`statementHint` in `src/models.js`). Checks:
 `picker: with Crivo, each yes/no question says to write a statement, tied to its field`, `picker: the
 hint does not rewrite the questions`, `picker: with GLiDE, no yes/no question shows the statement
@@ -281,11 +282,17 @@ message unchanged, one run each **[MEASURED, PRELIMINARY]**:
 | The customer wants a refund. | no (0.66) | no (0.64) |
 | The customer wants their money back. | no (0.50) | yes (0.78) |
 
-On this one example, the claim of the hint did not change either answer, and Crivo 68M said yes only
-to the claim that repeats the words of the message. One example is not an accuracy measure: the hint
-follows the model card, and whether claims raise Crivo's accuracy is for the evaluation sets
-(`tools/eval-en`) to show, not this smoke run. The raw data is in the `crivoStatement` block of the
-same JSON file.
+On this one example, the hint's first claim ("…asking for a refund.") did not change either answer,
+and Crivo 68M said yes only to the claim that repeats the words of the message. One example is not an
+accuracy measure; the evaluation set is. On the 105 yes/no items of `tools/eval-en`, the same claims
+written as statements raised Crivo 17M from 50 to 58 right answers and Crivo 68M from 74 to 86, with
+the project's PyTorch reference of Crivo
+([§7 of the parity report](crivo-glide-in-the-browser.md#7-crivos-yesno-reads-a-statement)). So the
+hint now gives the claim measured there for the refund question, "The customer is asking for their
+money back." On this example the same reference answers it no (0.53) with Crivo 17M and yes (0.70)
+with Crivo 68M **[MEASURED]** (PyTorch FP32 on the CPU; on the three rows of the table that it also
+ran, it agrees with the browser to two decimals). The raw data of the browser run is in the
+`crivoStatement` block of the same JSON file.
 
 ## 5. Summary
 
@@ -299,8 +306,9 @@ same JSON file.
 The two critical findings (the server that did not start, and no way to choose the model) and the
 three warnings are fixed and covered by E2E checks. One suggestion remains for the next round: collapse
 the question cards of a long schema (it is also the one suggestion of 2026-12-02 still open). After the
-audit, Crivo's yes/no questions gained a hint to write a statement (section 2); on the one example
-measured, the claim of the hint did not change Crivo's answers (section 4).
+audit, Crivo's yes/no questions gained a hint to write a statement (section 2). Its example is the
+claim that raised Crivo's accuracy on the evaluation set, and on the page's own example it turns
+Crivo 68M's answer to yes (section 4).
 
 **Tests** on the branch **[MEASURED]**: the playground's unit tests, 40 passed and 0 failed
 (`npm test --workspace som-webcore-playground`); the E2E test with the synthetic model,

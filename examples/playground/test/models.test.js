@@ -254,7 +254,7 @@ test('the picker line of a model on this device', () => {
 });
 
 test('the statement hint shows only with Crivo, and only on yes/no questions', () => {
-  assert.equal(statementHint(CRIVO, 'boolean'), 'Crivo checks a statement, not a question: write the claim, for example "The customer is asking for a refund."');
+  assert.equal(statementHint(CRIVO, 'boolean'), 'Crivo checks a statement, not a question: write the claim, for example "The customer is asking for their money back."');
   assert.equal(statementHint({ ...CRIVO, id: 'crivo-68m', name: 'Crivo 68M' }, 'boolean'), statementHint(CRIVO, 'boolean'));
   for (const type of ['choice', 'score']) assert.equal(statementHint(CRIVO, type), null);
   for (const model of [LAYA, GLIDE_04, GLIDE_2, null]) {
