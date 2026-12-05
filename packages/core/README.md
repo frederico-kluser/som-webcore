@@ -46,11 +46,13 @@ The catalog has six System One models ([ADR 0019](../../docs/adr/0019-laya-crivo
 | Multilingual Laya (`laya-multilingual`) | ≈ 678 MB | 100+, including Portuguese | Apache-2.0 (`permissive`) | by default |
 | Crivo-17M (`crivo-17m`) | ≈ 71 MB | English | CC BY-NC 4.0 (`non-commercial`) | `configure({ model: 'crivo-17m', licenses: ['permissive', 'non-commercial'] })` |
 | Crivo-68M (`crivo-68m`) | ≈ 277 MB | English | CC BY-NC 4.0 (`non-commercial`) | the same, with `crivo-68m` |
-| GLiDE-0.4B (`glide-0.4b`) | ≈ 812 MB | English | Fastino Community License (`custom`) | `configure({ model: 'glide-0.4b', licenses: ['permissive', 'custom'] })` |
+| GLiDE-0.4B (`glide-0.4b`) | ≈ 792 MB | English | Fastino Community License (`custom`) | `configure({ model: 'glide-0.4b', licenses: ['permissive', 'custom'] })` |
 | GLiDE-0.8B (`glide-0.8b`) | ≈ 1.5 GB | English | Fastino Community License (`custom`) | the same, with `glide-0.8b` |
 | GLiDE-2B (`glide-2b`) | ≈ 3.8 GB | English | Fastino Community License (`custom`) | the same, with `glide-2b` |
 
 Each model is framed as its own code frames it, and the engine's answers are checked against each one's PyTorch reference ([report](../../docs/reports/crivo-glide-in-the-browser.md)).
+
+**Crivo's yes/no checks a statement.** Crivo answers a `boolean` question with the probability that its prompt, read as a statement, is true (the `noul` type of its model card), and the library passes the prompt unchanged. So write it as a claim, such as `'The customer is asking for their money back.'`, rather than as a question. On the English evaluation set, the statements take Crivo-68M from 74 to 86 right answers of 105, and Crivo-17M from 50 to 58 ([measurement](../../bench/results/2026-12-05-crivo-noul-statements.json)). Laya and GLiDE frame the prompt as a question.
 
 GLiDE's licence asks any commercial use to display "Built with Fastino GLiDE", and commercial use in production by an entity above US$10M of annual revenue needs an agreement with Fastino. Crivo allows no commercial use. Each catalog entry carries its attribution text (`attribution`) for the page to show.
 
@@ -116,6 +118,8 @@ Looking up never downloads anything, never asks for a user gesture and never spe
 | `downloadBudgetBytes` | no limit | the largest accepted model download |
 | `memoryBudgetBytes` | the device band: 400 MiB on iOS; ¼ of `navigator.deviceMemory` on Android; ½ on the computer (1.5 GiB without it) | the GPU bytes a model may occupy; the band decides whether the chosen model runs entirely, out of core (`"capability"`) or does not run, and a sequence is limited to the remaining space ([RFC-0004](../../docs/rfcs/0004-faixa-do-aparelho.md)) |
 | `idleUnloadMs` | `60000` | after how long without decisions the model leaves the GPU (it comes back from local storage on the next decision) |
+
+A loaded model stays on the GPU while at least one of its sessions is open, until `idleUnloadMs` passes without decisions. `destroy()` on its last session unloads it at once. To ask new questions of the same model without loading it again, create the new session before destroying the old one: the model stays loaded and nothing is downloaded.
 
 ## Privacy and integrity
 
