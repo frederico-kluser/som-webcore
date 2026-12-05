@@ -1,0 +1,4 @@
+{
+ "note": "Retired items of the decision table, skipped for every model. Each entry is {\"id\", \"reason\", \"date\", \"pr\"}. Retiring an item keeps its bytes in the table files, so the release hashes still identify the table; see README.md, Versioning.",
+ "items": []
+}

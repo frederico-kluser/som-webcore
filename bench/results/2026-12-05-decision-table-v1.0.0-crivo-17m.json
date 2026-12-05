@@ -1,0 +1,8105 @@
+{
+ "kind": "decision-table-run",
+ "schema": 1,
+ "date": "2026-12-05T18:02:40.258Z",
+ "table": {
+  "version": "1.0.0",
+  "sha256": {
+   "table-v1.0.0.jsonl": "9f0caa29c935f0a0209871c7857167def1c6373cbd4475b17920f87b968df643",
+   "table-v1.0.0-sharealike.jsonl": "b84b00b81f8b65e1d3b38d3f464c418ff54bc03c964182ef9062f4c8e88ba0c7",
+   "answers-v1.0.0.jsonl": "45ddcff819db5d45377ba00def14f34b8d0dc8833f91108909c42136602c3423",
+   "answers-v1.0.0-sharealike.jsonl": "ddfedd25b0259b7d6837df392bd3f13c852c4478e39c1848fbb4db427e1fdb11"
+  },
+  "itemsHash": "4916d7c8e570db8dab9e4307985e0b3f4bc32a7fee5a9c21c41014e523dad5f2",
+  "answersHash": "f9b9d5d528fbc696a1f81b7ffa84b8369b3a07419e4c5a7f835bb1e3fa5dd3dc",
+  "requested": 300,
+  "excluded": []
+ },
+ "model": {
+  "id": "crivo-17m",
+  "name": "Crivo 17M",
+  "repo": "tardellirs/crivo-17m",
+  "revision": "8e42a0dbc309ca3360bfa94ebfd30061d6994ba7",
+  "format": "crivo",
+  "license": "CC-BY-NC-4.0",
+  "weights": {
+   "file": "model.safetensors",
+   "sha256": "f7fa05c95a905b140bdba722ba69297c48b8ed09737271dd950921ecea783346",
+   "bytes": 67465180,
+   "verified": "every block against models/manifests (SHA-256)"
+  }
+ },
+ "engine": {
+  "package": "@som-web/engine",
+  "version": "0.3.0",
+  "commit": "7d47860e0463cacc9e77bad5976179d5ee051a42",
+  "sourceChanged": false,
+  "path": "WebGPU kernels of packages/engine/src through Dawn (the webgpu package) in Node"
+ },
+ "environment": {
+  "adapter": "nvidia · lovelace · nvidia-geforce-rtx-4070-laptop-gpu · D3D12 driver version 32.0.16.2101",
+  "power": "high-performance",
+  "backend": "Dawn default (D3D12 on Windows)",
+  "limits": "WebGPU defaults",
+  "node": "v22.23.1",
+  "os": "win32 10.0.26200",
+  "cpu": "Intel(R) Core(TM) i9-14900HX"
+ },
+ "latency": {
+  "unit": "ms",
+  "reference": "measured and published, never a gate; 1,000 ms is a reference line only",
+  "loadMs": 638,
+  "cold": {
+   "firstDecision": 10.666,
+   "item": "en-boolean-civil-001",
+   "note": "first decision after load, in the discarded warm-up pass"
+  },
+  "warm": {
+   "warmupPasses": 1,
+   "timedPasses": 3,
+   "decisions": 900,
+   "p50": 1.734,
+   "p90": 2.8722,
+   "mean": 1.970286666666665,
+   "max": 54.169
+  },
+  "maxTokens": 7999
+ },
+ "determinism": {
+  "maxAbsProbabilityDiffAcrossPasses": 0
+ },
+ "coverage": {
+  "done": 300,
+  "requested": 300
+ },
+ "items": [
+  {
+   "id": "en-boolean-civil-001",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.43929369227701803,
+    0.560706307722982
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.833,
+    1.814,
+    3.08
+   ]
+  },
+  {
+   "id": "en-boolean-civil-002",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.43355350508088303,
+    0.566446494919117
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.284,
+    1.673,
+    1.838
+   ]
+  },
+  {
+   "id": "en-boolean-civil-003",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.3985299464922948,
+    0.6014700535077053
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.382,
+    1.294,
+    2.047
+   ]
+  },
+  {
+   "id": "en-boolean-civil-004",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.2761787315885654,
+    0.7238212684114346
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.264,
+    1.056,
+    1.935
+   ]
+  },
+  {
+   "id": "en-boolean-civil-005",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4343510369756864,
+    0.5656489630243136
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.187,
+    1.155,
+    1.951
+   ]
+  },
+  {
+   "id": "en-boolean-clinc-001",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.44841259077152257,
+    0.5515874092284774
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.223,
+    1.177,
+    1.803
+   ]
+  },
+  {
+   "id": "en-boolean-clinc-002",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4002062611740893,
+    0.5997937388259107
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.242,
+    1.206,
+    1.984
+   ]
+  },
+  {
+   "id": "en-boolean-clinc-003",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.42179249722449613,
+    0.5782075027755039
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.193,
+    1.191,
+    1.821
+   ]
+  },
+  {
+   "id": "en-boolean-clinc-004",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4601314838029175,
+    0.5398685161970825
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.461,
+    1.175,
+    1.774
+   ]
+  },
+  {
+   "id": "en-boolean-clinc-005",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5145393297626483,
+    0.48546067023735173
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.289,
+    1.184,
+    1.712
+   ]
+  },
+  {
+   "id": "en-boolean-clinc-006",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5927871410633085,
+    0.4072128589366914
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.165,
+    1.231,
+    1.875
+   ]
+  },
+  {
+   "id": "en-boolean-goemotions-001",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.30496493306615574,
+    0.6950350669338443
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.113,
+    1.147,
+    1.73
+   ]
+  },
+  {
+   "id": "en-boolean-goemotions-002",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.3727676307013945,
+    0.6272323692986055
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.062,
+    1.033,
+    1.737
+   ]
+  },
+  {
+   "id": "en-boolean-goemotions-003",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.44846877375922906,
+    0.551531226240771
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.088,
+    1.259,
+    2.172
+   ]
+  },
+  {
+   "id": "en-boolean-goemotions-004",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.35544160919381584,
+    0.6445583908061842
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.181,
+    1.145,
+    1.828
+   ]
+  },
+  {
+   "id": "en-boolean-goemotions-005",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.44199597860302353,
+    0.5580040213969765
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.196,
+    1.092,
+    1.794
+   ]
+  },
+  {
+   "id": "en-boolean-goemotions-006",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.3787989789087126,
+    0.6212010210912874
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.264,
+    2.955,
+    1.797
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-001",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4256506522905284,
+    0.5743493477094715
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    2.014,
+    1.878,
+    3.444
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-002",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.3893829491426479,
+    0.610617050857352
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    2.314,
+    1.576,
+    2.374
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-003",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5550757706575955,
+    0.44492422934240444
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.719,
+    1.723,
+    5.089
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-004",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.3372830203422766,
+    0.6627169796577235
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.437,
+    1.611,
+    2.865
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-005",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.3493187818166071,
+    0.6506812181833929
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.429,
+    1.805,
+    2.508
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-006",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.35485404186728225,
+    0.6451459581327177
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.466,
+    1.731,
+    2.404
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-007",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.3667801500696091,
+    0.6332198499303908
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.284,
+    1.291,
+    1.946
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-008",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4778720736727183,
+    0.5221279263272818
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    3.374,
+    1.774,
+    2.791
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-009",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4017316314862751,
+    0.5982683685137248
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.522,
+    1.381,
+    2.219
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-010",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.3776642018997216,
+    0.6223357981002785
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.254,
+    1.183,
+    1.493
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-011",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4065555785741415,
+    0.5934444214258585
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.314,
+    1.238,
+    2.169
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-012",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4109427312950767,
+    0.5890572687049234
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.696,
+    1.614,
+    3.257
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-013",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.45637568344766705,
+    0.543624316552333
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.772,
+    1.556,
+    3.884
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-014",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4420942987688024,
+    0.5579057012311976
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.401,
+    1.452,
+    2.28
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-015",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.34059691953203436,
+    0.6594030804679656
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.217,
+    1.318,
+    2.626
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-016",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.46323186683373097,
+    0.536768133166269
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.41,
+    1.418,
+    2.264
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-017",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.36577899918685963,
+    0.6342210008131404
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.218,
+    1.254,
+    1.883
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-018",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4746574665509004,
+    0.5253425334490995
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.182,
+    1.309,
+    1.842
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-019",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.40301833088036587,
+    0.5969816691196342
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.193,
+    1.375,
+    1.979
+   ]
+  },
+  {
+   "id": "en-boolean-urgency-020",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.3654791461274875,
+    0.6345208538725124
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.321,
+    1.444,
+    2.116
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-001",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4601852411643461,
+    0.5398147588356539
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.218,
+    1.314,
+    1.976
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-002",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5884815709371337,
+    0.41151842906286634
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.111,
+    1.158,
+    1.735
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-003",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6039291037371306,
+    0.3960708962628694
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.181,
+    1.264,
+    1.948
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-004",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5608607213574154,
+    0.4391392786425847
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.348,
+    1.184,
+    1.772
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-005",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4441091107416514,
+    0.5558908892583487
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.293,
+    1.317,
+    1.31
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-006",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6126131224595164,
+    0.3873868775404836
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.115,
+    1.194,
+    1.145
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-007",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5427107896139739,
+    0.4572892103860261
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.908,
+    1.188,
+    1.597
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-008",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5857430463333649,
+    0.414256953666635
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.259,
+    1.405,
+    2.011
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-009",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6471497363804845,
+    0.3528502636195156
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.246,
+    1.539,
+    2.005
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-010",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5729184125938985,
+    0.4270815874061014
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.304,
+    1.286,
+    2.874
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-011",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.658183880158694,
+    0.3418161198413061
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.66,
+    1.373,
+    1.943
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-012",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6369902948329901,
+    0.3630097051670099
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.333,
+    1.929,
+    1.374
+   ]
+  },
+  {
+   "id": "en-boolean-wanli-013",
+   "lang": "en",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.7306197217242173,
+    0.26938027827578276
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.193,
+    1.461,
+    2.407
+   ]
+  },
+  {
+   "id": "en-choice-banking77-001",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "lost or stolen phone",
+    "why verify identity",
+    "transaction charged twice",
+    "age limit",
+    "supported cards and currencies",
+    "unable to verify identity",
+    "terminate account",
+    "transfer timing",
+    "edit personal details",
+    "verify source of funds",
+    "contactless not working",
+    "country support",
+    "verify my identity",
+    "passcode forgotten",
+    "compromised card"
+   ],
+   "probabilities": [
+    0.0007646162039364327,
+    0.00043014587002643235,
+    0.00024115714326399237,
+    0.00031961313274089825,
+    0.0020185346406876564,
+    0.0005453219561258878,
+    0.0004591929603693258,
+    0.0015246690687185233,
+    0.9867702274406092,
+    0.0002840318626578581,
+    0.0003698805327336525,
+    0.0002844596429334299,
+    0.0009534743456819327,
+    0.00033217951235333293,
+    0.004702495687161284
+   ],
+   "chosen": "edit personal details",
+   "gold": "edit personal details",
+   "correct": true,
+   "ms": [
+    1.959,
+    2.293,
+    3.294
+   ]
+  },
+  {
+   "id": "en-choice-banking77-002",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "pending card payment",
+    "change pin",
+    "declined card payment",
+    "reverted card payment",
+    "activate my card",
+    "lost or stolen card",
+    "getting spare card",
+    "card delivery estimate",
+    "contactless not working",
+    "getting virtual card",
+    "visa or mastercard",
+    "card linking"
+   ],
+   "probabilities": [
+    0.5509096795676789,
+    0.004375770231209057,
+    0.136914269365098,
+    0.11065758531692282,
+    0.0044963901142370455,
+    0.011081400905420914,
+    0.03495378938664395,
+    0.058360112348110574,
+    0.04354702570641429,
+    0.0037928005452970443,
+    0.013408540354062502,
+    0.02750263615890521
+   ],
+   "chosen": "pending card payment",
+   "gold": "pending card payment",
+   "correct": true,
+   "ms": [
+    1.811,
+    1.82,
+    2.982
+   ]
+  },
+  {
+   "id": "en-choice-banking77-003",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "failed transfer",
+    "automatic top up",
+    "balance not updated after bank transfer",
+    "activate my card",
+    "verify top up",
+    "top up limits",
+    "top up by card charge",
+    "unable to verify identity",
+    "top up by bank transfer charge",
+    "top up failed",
+    "top up reverted",
+    "topping up by card",
+    "top up by cash or cheque",
+    "pending top up"
+   ],
+   "probabilities": [
+    0.0001248920479965596,
+    0.0019317622756583363,
+    0.00012660185836347443,
+    0.00010797445769370617,
+    0.9866864757087728,
+    0.0007327338132693179,
+    0.0020754841538394384,
+    0.0012275521280784058,
+    0.0012679484848726066,
+    0.0009951684478659143,
+    0.0001517499523704928,
+    0.002670878430274536,
+    0.0014587980742113002,
+    0.00044198016673296144
+   ],
+   "chosen": "verify top up",
+   "gold": "verify top up",
+   "correct": true,
+   "ms": [
+    1.886,
+    2.084,
+    3.163
+   ]
+  },
+  {
+   "id": "en-choice-banking77-004",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "card delivery estimate",
+    "getting virtual card",
+    "card linking",
+    "contactless not working",
+    "card arrival",
+    "card swallowed",
+    "card acceptance",
+    "visa or mastercard",
+    "get disposable virtual card",
+    "disposable card limits",
+    "compromised card",
+    "order physical card"
+   ],
+   "probabilities": [
+    0.10511549064252619,
+    0.057810875311048414,
+    0.1409916235797185,
+    0.0022119563383600337,
+    0.5400705930558382,
+    0.012864490106232996,
+    0.04895793631812002,
+    0.05341594527746799,
+    0.008908403766180918,
+    0.002015372083230594,
+    0.007136100584866879,
+    0.020501212936409344
+   ],
+   "chosen": "card arrival",
+   "gold": "order physical card",
+   "correct": false,
+   "ms": [
+    1.694,
+    1.971,
+    3.117
+   ]
+  },
+  {
+   "id": "en-choice-banking77-005",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "supported cards and currencies",
+    "exchange charge",
+    "card payment wrong exchange rate",
+    "beneficiary not allowed",
+    "verify source of funds",
+    "exchange via app",
+    "terminate account",
+    "country support",
+    "pending transfer",
+    "fiat currency support",
+    "exchange rate",
+    "cancel transfer"
+   ],
+   "probabilities": [
+    0.0011614413870556775,
+    0.003245925082644991,
+    0.00034011546991176216,
+    0.00005159763879538,
+    0.00023340247864188122,
+    0.9914856785513254,
+    0.00004796590574121591,
+    0.00005357379942811767,
+    0.00013151645840661145,
+    0.00048413371992184965,
+    0.0026084667228727636,
+    0.00015618278525449908
+   ],
+   "chosen": "exchange via app",
+   "gold": "exchange via app",
+   "correct": true,
+   "ms": [
+    2.164,
+    2.051,
+    2.937
+   ]
+  },
+  {
+   "id": "en-choice-banking77-006",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "card payment not recognised",
+    "card delivery estimate",
+    "card acceptance",
+    "card about to expire",
+    "card linking",
+    "card swallowed",
+    "lost or stolen card",
+    "pending card payment",
+    "pin blocked",
+    "getting spare card",
+    "contactless not working",
+    "visa or mastercard",
+    "declined card payment",
+    "compromised card",
+    "card not working"
+   ],
+   "probabilities": [
+    0.0017567195629351754,
+    0.0004242802627094469,
+    0.0006575211459441267,
+    0.0010398780601913386,
+    0.000820362446176587,
+    0.0013752954978828163,
+    0.0012995038740756578,
+    0.0007299413725561345,
+    0.0020633300883369163,
+    0.0013665071203926942,
+    0.9715563271515124,
+    0.0005462920856726087,
+    0.0014222025690681496,
+    0.001984036186153396,
+    0.01295780257639257
+   ],
+   "chosen": "contactless not working",
+   "gold": "contactless not working",
+   "correct": true,
+   "ms": [
+    1.926,
+    2.128,
+    3.115
+   ]
+  },
+  {
+   "id": "en-choice-banking77-007",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "top up failed",
+    "top up by bank transfer charge",
+    "pending top up",
+    "top up limits",
+    "lost or stolen phone",
+    "topping up by card",
+    "visa or mastercard",
+    "automatic top up",
+    "receiving money",
+    "top up reverted",
+    "top up by card charge",
+    "verify top up",
+    "top up by cash or cheque"
+   ],
+   "probabilities": [
+    0.0017015924363656132,
+    0.0028654617796744246,
+    0.008554520534176392,
+    0.9768698352698757,
+    0.00008100183874519018,
+    0.0009476002229210957,
+    0.00019567207117094452,
+    0.0014833472931218147,
+    0.0004373777844142698,
+    0.0006899393049488725,
+    0.003816332327594613,
+    0.0008492678637990571,
+    0.0015080512731923104
+   ],
+   "chosen": "top up limits",
+   "gold": "top up limits",
+   "correct": true,
+   "ms": [
+    2.078,
+    2.304,
+    2.899
+   ]
+  },
+  {
+   "id": "en-choice-banking77-008",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "card payment not recognised",
+    "card acceptance",
+    "getting spare card",
+    "reverted card payment",
+    "pin blocked",
+    "change pin",
+    "card arrival",
+    "card swallowed",
+    "getting virtual card",
+    "contactless not working",
+    "activate my card",
+    "declined card payment"
+   ],
+   "probabilities": [
+    0.11852539788067754,
+    0.11632311262654968,
+    0.12379875450097902,
+    0.05821494588448537,
+    0.013329171810073382,
+    0.05838614286135843,
+    0.1419865605692391,
+    0.05095182748831522,
+    0.09686687545995698,
+    0.06294800028269622,
+    0.1453333548768484,
+    0.013335855758820741
+   ],
+   "chosen": "activate my card",
+   "gold": "getting virtual card",
+   "correct": false,
+   "ms": [
+    1.743,
+    1.998,
+    2.796
+   ]
+  },
+  {
+   "id": "en-choice-clinc-001",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "book hotel",
+    "travel suggestion",
+    "plug type",
+    "book flight",
+    "flight status",
+    "lost luggage",
+    "translate",
+    "international visa",
+    "car rental",
+    "carry on",
+    "exchange rate",
+    "timezone",
+    "out of scope"
+   ],
+   "probabilities": [
+    0.014820359713534232,
+    0.07415696062657805,
+    0.053125284060240995,
+    0.02718739125019744,
+    0.011088793616646364,
+    0.011621995768893457,
+    0.05628751500078218,
+    0.007491012860823901,
+    0.009692223529495898,
+    0.03926203327132771,
+    0.012813630280540498,
+    0.017797850687455537,
+    0.6646549493334837
+   ],
+   "chosen": "out of scope",
+   "gold": "out of scope",
+   "correct": true,
+   "ms": [
+    1.808,
+    2.003,
+    3.607
+   ]
+  },
+  {
+   "id": "en-choice-clinc-002",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "bill balance",
+    "order checks",
+    "min payment",
+    "interest rate",
+    "report fraud",
+    "bill due",
+    "spending history",
+    "account blocked",
+    "balance",
+    "pin change",
+    "transactions",
+    "transfer",
+    "out of scope"
+   ],
+   "probabilities": [
+    0.07209596554810095,
+    0.0191000266867314,
+    0.013306739726324044,
+    0.019952441885333346,
+    0.017316804245787,
+    0.0400292874983688,
+    0.0765048644292829,
+    0.02197753839252598,
+    0.05244425965142014,
+    0.01119213074077494,
+    0.03844303263619287,
+    0.016655216453788257,
+    0.6009816921053694
+   ],
+   "chosen": "out of scope",
+   "gold": "out of scope",
+   "correct": true,
+   "ms": [
+    1.886,
+    2.077,
+    3.059
+   ]
+  },
+  {
+   "id": "en-choice-clinc-003",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "rewards balance",
+    "damaged card",
+    "replacement card duration",
+    "redeem rewards",
+    "apr",
+    "card declined",
+    "new card",
+    "report lost card",
+    "credit score",
+    "credit limit change",
+    "credit limit",
+    "out of scope"
+   ],
+   "probabilities": [
+    0.01339422993013906,
+    0.007722153305011606,
+    0.049084459051210345,
+    0.006314738102237973,
+    0.0055541339970223685,
+    0.007272599033154383,
+    0.8395796796328444,
+    0.00546707684745712,
+    0.009765138712555192,
+    0.005968349457991105,
+    0.004718554292693684,
+    0.04515888763768289
+   ],
+   "chosen": "new card",
+   "gold": "new card",
+   "correct": true,
+   "ms": [
+    1.709,
+    2.005,
+    3.165
+   ]
+  },
+  {
+   "id": "en-choice-clinc-004",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "tire pressure",
+    "tire change",
+    "gas",
+    "oil change when",
+    "last maintenance",
+    "mpg",
+    "oil change how",
+    "schedule maintenance",
+    "current location",
+    "traffic",
+    "directions",
+    "out of scope"
+   ],
+   "probabilities": [
+    0.2612236298632079,
+    0.5127718129451001,
+    0.0014492329712553485,
+    0.03797655831761373,
+    0.03429753787934684,
+    0.011139382667684515,
+    0.005752342468173531,
+    0.004789682410416238,
+    0.0013370638823541419,
+    0.034283965025302794,
+    0.004809891541072623,
+    0.09016890002847243
+   ],
+   "chosen": "tire change",
+   "gold": "tire change",
+   "correct": true,
+   "ms": [
+    2.026,
+    1.988,
+    2.777
+   ]
+  },
+  {
+   "id": "en-choice-clinc-005",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "text",
+    "spelling",
+    "make call",
+    "alarm",
+    "definition",
+    "roll dice",
+    "measurement conversion",
+    "timer",
+    "weather",
+    "share location",
+    "flip coin",
+    "out of scope"
+   ],
+   "probabilities": [
+    0.0030159758252999123,
+    0.00560035292682279,
+    0.002375763094417926,
+    0.0022263313871823064,
+    0.0013062952968838032,
+    0.004009821071724224,
+    0.001649973710475262,
+    0.0011027497515886735,
+    0.9427807374965552,
+    0.006532115306290119,
+    0.002269436462176504,
+    0.027130447670583244
+   ],
+   "chosen": "weather",
+   "gold": "weather",
+   "correct": true,
+   "ms": [
+    1.736,
+    2.119,
+    2.675
+   ]
+  },
+  {
+   "id": "en-choice-clinc-006",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "plug type",
+    "lost luggage",
+    "vaccines",
+    "exchange rate",
+    "translate",
+    "travel alert",
+    "carry on",
+    "book flight",
+    "travel notification",
+    "timezone",
+    "out of scope"
+   ],
+   "probabilities": [
+    0.000414938236693756,
+    0.0011477454986088785,
+    0.0003721005473944419,
+    0.0031666163032924486,
+    0.003999929534008222,
+    0.0009659471212075441,
+    0.0016046541166561022,
+    0.9799119968816281,
+    0.0016960654999087176,
+    0.0003227357456114813,
+    0.006397270514990433
+   ],
+   "chosen": "book flight",
+   "gold": "book flight",
+   "correct": true,
+   "ms": [
+    1.701,
+    1.998,
+    2.684
+   ]
+  },
+  {
+   "id": "en-choice-clinc-007",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "order status",
+    "update playlist",
+    "reminder update",
+    "todo list",
+    "reminder",
+    "calendar",
+    "shopping list",
+    "smart home",
+    "calendar update",
+    "todo list update",
+    "order",
+    "play music",
+    "shopping list update",
+    "what song",
+    "out of scope"
+   ],
+   "probabilities": [
+    0.016749551305236244,
+    0.000853342511026093,
+    0.0005816863680566802,
+    0.027022085212766823,
+    0.0016328150413182784,
+    0.0004364910243477058,
+    0.6686226383356042,
+    0.0012662844729969733,
+    0.00029433836189279004,
+    0.00539426422172862,
+    0.04772768716174899,
+    0.0005126445587169211,
+    0.17874801789840222,
+    0.0005713107606671559,
+    0.04958684276549028
+   ],
+   "chosen": "shopping list",
+   "gold": "shopping list",
+   "correct": true,
+   "ms": [
+    2.162,
+    2.147,
+    3.278
+   ]
+  },
+  {
+   "id": "en-choice-clinc-008",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "cancel reservation",
+    "cook time",
+    "calories",
+    "restaurant suggestion",
+    "restaurant reviews",
+    "recipe",
+    "food last",
+    "nutrition info",
+    "ingredients list",
+    "meal suggestion",
+    "restaurant reservation",
+    "how busy",
+    "out of scope"
+   ],
+   "probabilities": [
+    0.928255561561208,
+    0.00046996476274060306,
+    0.0006453755675554062,
+    0.0014114910489203742,
+    0.0031934959444265597,
+    0.002070946301469282,
+    0.0061830327435467465,
+    0.0005316446190259366,
+    0.0006796058843274037,
+    0.000764930722423128,
+    0.022514261899695038,
+    0.005044554292756413,
+    0.028235134651905358
+   ],
+   "chosen": "cancel reservation",
+   "gold": "cancel reservation",
+   "correct": true,
+   "ms": [
+    1.861,
+    2.192,
+    2.878
+   ]
+  },
+  {
+   "id": "en-choice-clinc-009",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "greeting",
+    "goodbye",
+    "meaning of life",
+    "tell joke",
+    "are you a bot",
+    "do you have pets",
+    "what can i ask you",
+    "thank you",
+    "how old are you",
+    "who made you",
+    "where are you from",
+    "who do you work for",
+    "fun fact",
+    "what are your hobbies",
+    "what is your name",
+    "out of scope"
+   ],
+   "probabilities": [
+    0.005596144293252029,
+    0.005176886336705101,
+    0.0031150908425131205,
+    0.002468508009676313,
+    0.019545243338725232,
+    0.0036789190188344714,
+    0.006529777703010966,
+    0.014522808344861388,
+    0.0016519303417530714,
+    0.007413695628757825,
+    0.8997376217179858,
+    0.00772434244543725,
+    0.001903082417182465,
+    0.0023307535659232836,
+    0.00409420139542718,
+    0.014510994599954375
+   ],
+   "chosen": "where are you from",
+   "gold": "where are you from",
+   "correct": true,
+   "ms": [
+    2.063,
+    4.101,
+    3.471
+   ]
+  },
+  {
+   "id": "en-choice-clinc-010",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "reset settings",
+    "whisper mode",
+    "maybe",
+    "user name",
+    "sync device",
+    "change ai name",
+    "no",
+    "change user name",
+    "out of scope"
+   ],
+   "probabilities": [
+    0.0007724788818783063,
+    0.002313892364084621,
+    0.0033445116471684977,
+    0.7309229198050207,
+    0.0008567166040267108,
+    0.12567588393431087,
+    0.011861012827901593,
+    0.07793207927575138,
+    0.046320504659857334
+   ],
+   "chosen": "user name",
+   "gold": "user name",
+   "correct": true,
+   "ms": [
+    1.666,
+    1.87,
+    2.586
+   ]
+  },
+  {
+   "id": "en-choice-ittickets-001",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "Active Directory",
+    "Computer-Services",
+    "Fileservice",
+    "O365",
+    "Software",
+    "Support general"
+   ],
+   "probabilities": [
+    0.06074580969545203,
+    0.09084921000955799,
+    0.22634323201755321,
+    0.09914251013077677,
+    0.19581769587150105,
+    0.3271015422751589
+   ],
+   "chosen": "Support general",
+   "gold": "Active Directory",
+   "correct": false,
+   "ms": [
+    2.093,
+    2.035,
+    3.179
+   ]
+  },
+  {
+   "id": "en-choice-ittickets-002",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "Active Directory",
+    "Computer-Services",
+    "Fileservice",
+    "O365",
+    "Software",
+    "Support general"
+   ],
+   "probabilities": [
+    0.17459771848673342,
+    0.05363407835241124,
+    0.1897223039914867,
+    0.07350755639048158,
+    0.0541035670071905,
+    0.45443477577169666
+   ],
+   "chosen": "Support general",
+   "gold": "Support general",
+   "correct": true,
+   "ms": [
+    1.956,
+    1.991,
+    2.914
+   ]
+  },
+  {
+   "id": "en-choice-ittickets-003",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "Active Directory",
+    "Computer-Services",
+    "Fileservice",
+    "O365",
+    "Software",
+    "Support general"
+   ],
+   "probabilities": [
+    0.2390571800055851,
+    0.09563650920555686,
+    0.09951856131590169,
+    0.16532879708206222,
+    0.08961018084595036,
+    0.31084877154494384
+   ],
+   "chosen": "Support general",
+   "gold": "O365",
+   "correct": false,
+   "ms": [
+    1.505,
+    1.402,
+    1.343
+   ]
+  },
+  {
+   "id": "en-choice-ittickets-004",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "Active Directory",
+    "Computer-Services",
+    "Fileservice",
+    "O365",
+    "Software",
+    "Support general"
+   ],
+   "probabilities": [
+    0.02601411900599486,
+    0.3631217423455701,
+    0.025433909823291065,
+    0.07252256265486026,
+    0.21287625230466678,
+    0.30003141386561694
+   ],
+   "chosen": "Computer-Services",
+   "gold": "Computer-Services",
+   "correct": true,
+   "ms": [
+    1.444,
+    1.513,
+    1.571
+   ]
+  },
+  {
+   "id": "en-choice-ittickets-005",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "Active Directory",
+    "Computer-Services",
+    "Fileservice",
+    "O365",
+    "Software",
+    "Support general"
+   ],
+   "probabilities": [
+    0.05561197944148129,
+    0.06742712490620852,
+    0.047054121075863285,
+    0.18104078076111577,
+    0.09957772426855653,
+    0.5492882695467746
+   ],
+   "chosen": "Support general",
+   "gold": "Software",
+   "correct": false,
+   "ms": [
+    1.447,
+    1.555,
+    1.357
+   ]
+  },
+  {
+   "id": "en-choice-ittickets-006",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "Active Directory",
+    "Computer-Services",
+    "Fileservice",
+    "O365",
+    "Software",
+    "Support general"
+   ],
+   "probabilities": [
+    0.1055774617013472,
+    0.1313044580429787,
+    0.11252442914646386,
+    0.12822576147319206,
+    0.1496299673762774,
+    0.3727379222597408
+   ],
+   "chosen": "Support general",
+   "gold": "Fileservice",
+   "correct": false,
+   "ms": [
+    1.772,
+    1.406,
+    1.702
+   ]
+  },
+  {
+   "id": "en-choice-massive-001",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "alarm",
+    "audio",
+    "calendar",
+    "cooking",
+    "email",
+    "general",
+    "iot",
+    "lists",
+    "music",
+    "news",
+    "play",
+    "qa",
+    "recommendation",
+    "social",
+    "takeaway",
+    "weather"
+   ],
+   "probabilities": [
+    0.000777067750411121,
+    0.00020640530326562613,
+    0.0056080508558927055,
+    0.0010729292252891624,
+    0.013715136790617304,
+    0.006880018372360382,
+    0.0014798146013956703,
+    0.9178175687276692,
+    0.0006191028069593446,
+    0.0020370751733738905,
+    0.002357402172986486,
+    0.037781762615948955,
+    0.0023999996266753755,
+    0.0024645001757454296,
+    0.0042644876938320656,
+    0.000518678107577044
+   ],
+   "chosen": "lists",
+   "gold": "lists",
+   "correct": true,
+   "ms": [
+    2.254,
+    2.222,
+    3.016
+   ]
+  },
+  {
+   "id": "en-choice-massive-002",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "audio",
+    "calendar",
+    "cooking",
+    "datetime",
+    "email",
+    "general",
+    "iot",
+    "lists",
+    "music",
+    "news",
+    "play",
+    "qa",
+    "recommendation",
+    "social",
+    "takeaway",
+    "transport"
+   ],
+   "probabilities": [
+    0.018508183823279595,
+    0.05988479238790312,
+    0.008373636710301452,
+    0.025083159629123896,
+    0.11642770767890676,
+    0.19228605874751775,
+    0.11517554557269209,
+    0.02642114113863708,
+    0.015005562849627932,
+    0.01894694571535372,
+    0.0650155137491809,
+    0.13258872817615974,
+    0.04681012895313156,
+    0.0318208953183601,
+    0.029858524392546416,
+    0.09779347515727772
+   ],
+   "chosen": "general",
+   "gold": "transport",
+   "correct": false,
+   "ms": [
+    2.227,
+    2.229,
+    3.376
+   ]
+  },
+  {
+   "id": "en-choice-massive-003",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "alarm",
+    "audio",
+    "cooking",
+    "datetime",
+    "email",
+    "iot",
+    "lists",
+    "music",
+    "news",
+    "play",
+    "qa",
+    "recommendation",
+    "social",
+    "takeaway",
+    "transport",
+    "weather"
+   ],
+   "probabilities": [
+    0.08835919068165042,
+    0.1356849225875721,
+    0.009437328055178823,
+    0.04285335668153071,
+    0.06167167456746509,
+    0.11519529983667254,
+    0.014995218970189269,
+    0.007347338585513154,
+    0.03359671615260323,
+    0.05849997147593367,
+    0.29372278979195554,
+    0.016147270979040826,
+    0.037594921971995106,
+    0.015873450482517308,
+    0.026376401584690123,
+    0.042644147595491975
+   ],
+   "chosen": "qa",
+   "gold": "qa",
+   "correct": true,
+   "ms": [
+    54.169,
+    2.322,
+    3.218
+   ]
+  },
+  {
+   "id": "en-choice-massive-004",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "alarm",
+    "audio",
+    "calendar",
+    "cooking",
+    "email",
+    "general",
+    "iot",
+    "lists",
+    "music",
+    "news",
+    "play",
+    "qa",
+    "social",
+    "takeaway",
+    "transport",
+    "weather"
+   ],
+   "probabilities": [
+    0.011315566811345327,
+    0.0019088272536066536,
+    0.10707247883475192,
+    0.0009939999656630426,
+    0.2340487483121471,
+    0.13461584527283163,
+    0.02213951263308149,
+    0.009187133975969212,
+    0.0018642922318139927,
+    0.23914458222845156,
+    0.010782307486810135,
+    0.1817981229466202,
+    0.031002547871308458,
+    0.0027266926806186675,
+    0.007379300226604534,
+    0.004020041268376213
+   ],
+   "chosen": "news",
+   "gold": "news",
+   "correct": true,
+   "ms": [
+    2.805,
+    2.365,
+    3.568
+   ]
+  },
+  {
+   "id": "en-choice-massive-005",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "alarm",
+    "audio",
+    "calendar",
+    "cooking",
+    "datetime",
+    "email",
+    "general",
+    "iot",
+    "music",
+    "news",
+    "play",
+    "qa",
+    "recommendation",
+    "takeaway",
+    "transport",
+    "weather"
+   ],
+   "probabilities": [
+    0.0046154727851586775,
+    0.0047059447099774415,
+    0.029421499388978957,
+    0.07572842091524365,
+    0.01509258632878304,
+    0.040976978496982175,
+    0.040622644568365104,
+    0.07396960517315009,
+    0.004631598045288195,
+    0.11434960396702294,
+    0.008108736909181138,
+    0.1717460145194043,
+    0.01924966121149388,
+    0.30470665372163647,
+    0.07914134666986428,
+    0.012933232589469641
+   ],
+   "chosen": "takeaway",
+   "gold": "takeaway",
+   "correct": true,
+   "ms": [
+    2.278,
+    2.876,
+    3.657
+   ]
+  },
+  {
+   "id": "en-choice-massive-006",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "alarm",
+    "audio",
+    "calendar",
+    "datetime",
+    "email",
+    "general",
+    "iot",
+    "lists",
+    "music",
+    "news",
+    "play",
+    "qa",
+    "recommendation",
+    "social",
+    "takeaway",
+    "weather"
+   ],
+   "probabilities": [
+    0.020175980764480114,
+    0.0014607474122016386,
+    0.1942076865039718,
+    0.010937009524944372,
+    0.009738402962944466,
+    0.17410576224094673,
+    0.11989828155655666,
+    0.003600557399150963,
+    0.016293208720461964,
+    0.0035083057750600398,
+    0.03424830185236662,
+    0.022650551619065366,
+    0.01085731514640733,
+    0.010825123515562493,
+    0.03181359795504394,
+    0.33567916705083556
+   ],
+   "chosen": "weather",
+   "gold": "weather",
+   "correct": true,
+   "ms": [
+    2.118,
+    2.492,
+    3.635
+   ]
+  },
+  {
+   "id": "en-choice-massive-007",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "alarm",
+    "calendar",
+    "cooking",
+    "datetime",
+    "general",
+    "iot",
+    "lists",
+    "music",
+    "news",
+    "play",
+    "qa",
+    "recommendation",
+    "social",
+    "takeaway",
+    "transport",
+    "weather"
+   ],
+   "probabilities": [
+    0.06798494079758534,
+    0.024221229613697978,
+    0.0010380794625202327,
+    0.0037482074087153293,
+    0.025788529383976893,
+    0.7511745975908787,
+    0.019904104486689837,
+    0.0008377284077671402,
+    0.0045405153253428015,
+    0.007824169875529162,
+    0.03191898312732701,
+    0.004558901562297369,
+    0.009552278225229123,
+    0.008127049034766938,
+    0.028546754438597683,
+    0.010233931259078314
+   ],
+   "chosen": "iot",
+   "gold": "iot",
+   "correct": true,
+   "ms": [
+    1.99,
+    3.119,
+    2.542
+   ]
+  },
+  {
+   "id": "en-choice-massive-008",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "alarm",
+    "audio",
+    "calendar",
+    "cooking",
+    "datetime",
+    "email",
+    "general",
+    "iot",
+    "music",
+    "news",
+    "qa",
+    "recommendation",
+    "social",
+    "takeaway",
+    "transport",
+    "weather"
+   ],
+   "probabilities": [
+    0.0016231111004118921,
+    0.0006396204215889155,
+    0.0779496204119831,
+    0.0008507127195795789,
+    0.8962408775934078,
+    0.0016795646403604616,
+    0.004508816430820069,
+    0.0011615269212673271,
+    0.00023351295134322057,
+    0.001699518341992996,
+    0.00583633539347191,
+    0.0015672529272397493,
+    0.0008847653405779264,
+    0.0007962694106426396,
+    0.001426487111946163,
+    0.0029020082833666016
+   ],
+   "chosen": "datetime",
+   "gold": "datetime",
+   "correct": true,
+   "ms": [
+    1.966,
+    2.557,
+    3.137
+   ]
+  },
+  {
+   "id": "en-choice-massive-009",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "alarm",
+    "audio",
+    "datetime",
+    "email",
+    "general",
+    "iot",
+    "lists",
+    "music",
+    "news",
+    "play",
+    "qa",
+    "recommendation",
+    "social",
+    "takeaway",
+    "transport",
+    "weather"
+   ],
+   "probabilities": [
+    0.004293896015635718,
+    0.004990830354707865,
+    0.0003182812769780025,
+    0.004781172799809464,
+    0.9528385228215561,
+    0.005069384970221596,
+    0.0016465790551780728,
+    0.0016315873289834662,
+    0.002139011815814715,
+    0.0033855934292287655,
+    0.009493571701336691,
+    0.0011136931715248052,
+    0.005583365505498683,
+    0.001501470622561701,
+    0.0006890116101123399,
+    0.0005240275208517643
+   ],
+   "chosen": "general",
+   "gold": "general",
+   "correct": true,
+   "ms": [
+    2.059,
+    2.321,
+    3.55
+   ]
+  },
+  {
+   "id": "en-choice-massive-010",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "alarm",
+    "audio",
+    "calendar",
+    "cooking",
+    "datetime",
+    "email",
+    "general",
+    "iot",
+    "music",
+    "news",
+    "play",
+    "recommendation",
+    "social",
+    "takeaway",
+    "transport",
+    "weather"
+   ],
+   "probabilities": [
+    0.002312293573104689,
+    0.03551804330077534,
+    0.013736894108605123,
+    0.001640863912190816,
+    0.0034799074601277583,
+    0.010487006256789987,
+    0.21434999705604102,
+    0.021914601066549442,
+    0.5447732712974094,
+    0.002810464444665266,
+    0.12096637052491467,
+    0.003619849717152352,
+    0.007578854953616562,
+    0.00227594243947286,
+    0.007034501163148738,
+    0.007501138725436159
+   ],
+   "chosen": "music",
+   "gold": "music",
+   "correct": true,
+   "ms": [
+    2.715,
+    2.383,
+    4.125
+   ]
+  },
+  {
+   "id": "en-choice-routing-001",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "billing",
+    "technical",
+    "account",
+    "sales",
+    "needs_clarification"
+   ],
+   "probabilities": [
+    0.5850261912341395,
+    0.3120438438415743,
+    0.009546481081567505,
+    0.01491562144264795,
+    0.07846786240007078
+   ],
+   "chosen": "billing",
+   "gold": "billing",
+   "correct": true,
+   "ms": [
+    1.579,
+    1.608,
+    2.334
+   ]
+  },
+  {
+   "id": "en-choice-routing-002",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "billing",
+    "technical",
+    "account",
+    "sales",
+    "needs_clarification"
+   ],
+   "probabilities": [
+    0.5177361269874992,
+    0.19719466882954337,
+    0.07772549618807001,
+    0.04516173736473783,
+    0.16218197063014958
+   ],
+   "chosen": "billing",
+   "gold": "billing",
+   "correct": true,
+   "ms": [
+    1.812,
+    1.574,
+    2.172
+   ]
+  },
+  {
+   "id": "en-choice-routing-003",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "billing",
+    "technical",
+    "account",
+    "sales",
+    "needs_clarification"
+   ],
+   "probabilities": [
+    0.04024680115225586,
+    0.5785119647264747,
+    0.016173793153453204,
+    0.041205438269187974,
+    0.3238620026986283
+   ],
+   "chosen": "technical",
+   "gold": "technical",
+   "correct": true,
+   "ms": [
+    1.496,
+    1.499,
+    2.148
+   ]
+  },
+  {
+   "id": "en-choice-routing-004",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "billing",
+    "technical",
+    "account",
+    "sales",
+    "needs_clarification"
+   ],
+   "probabilities": [
+    0.0072308383350270415,
+    0.3817521560191776,
+    0.48168181751593114,
+    0.006675829878690762,
+    0.12265935825117345
+   ],
+   "chosen": "account",
+   "gold": "technical",
+   "correct": false,
+   "ms": [
+    1.662,
+    1.546,
+    1.725
+   ]
+  },
+  {
+   "id": "en-choice-routing-005",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "billing",
+    "technical",
+    "account",
+    "sales",
+    "needs_clarification"
+   ],
+   "probabilities": [
+    0.01489903063257938,
+    0.5508094907989824,
+    0.12342178232328414,
+    0.020038026059375897,
+    0.29083167018577816
+   ],
+   "chosen": "technical",
+   "gold": "account",
+   "correct": false,
+   "ms": [
+    1.392,
+    1.504,
+    2.28
+   ]
+  },
+  {
+   "id": "en-choice-routing-006",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "billing",
+    "technical",
+    "account",
+    "sales",
+    "needs_clarification"
+   ],
+   "probabilities": [
+    0.2921679773774221,
+    0.24782056879112002,
+    0.10565861630444516,
+    0.031824813020169894,
+    0.32252802450684287
+   ],
+   "chosen": "needs_clarification",
+   "gold": "account",
+   "correct": false,
+   "ms": [
+    1.435,
+    1.767,
+    2.491
+   ]
+  },
+  {
+   "id": "en-choice-routing-007",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "billing",
+    "technical",
+    "account",
+    "sales",
+    "needs_clarification"
+   ],
+   "probabilities": [
+    0.03587788143490077,
+    0.18436206352866655,
+    0.06909082208835234,
+    0.07743984732659245,
+    0.6332293856214879
+   ],
+   "chosen": "needs_clarification",
+   "gold": "sales",
+   "correct": false,
+   "ms": [
+    1.428,
+    1.569,
+    2.135
+   ]
+  },
+  {
+   "id": "en-choice-routing-008",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "billing",
+    "technical",
+    "account",
+    "sales",
+    "needs_clarification"
+   ],
+   "probabilities": [
+    0.09236489246555014,
+    0.261955045410919,
+    0.062260876789069365,
+    0.15165736405015245,
+    0.431761821284309
+   ],
+   "chosen": "needs_clarification",
+   "gold": "sales",
+   "correct": false,
+   "ms": [
+    1.353,
+    1.428,
+    2.159
+   ]
+  },
+  {
+   "id": "en-choice-routing-009",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "billing",
+    "technical",
+    "account",
+    "sales",
+    "needs_clarification"
+   ],
+   "probabilities": [
+    0.06603038199687367,
+    0.5211142208287229,
+    0.043181919196511036,
+    0.02670979108611574,
+    0.3429636868917767
+   ],
+   "chosen": "technical",
+   "gold": "needs_clarification",
+   "correct": false,
+   "ms": [
+    1.363,
+    1.55,
+    2.154
+   ]
+  },
+  {
+   "id": "en-choice-routing-010",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "billing",
+    "technical",
+    "account",
+    "sales",
+    "needs_clarification"
+   ],
+   "probabilities": [
+    0.5835461954066187,
+    0.13019621299856649,
+    0.18869071793751568,
+    0.0068554595248426515,
+    0.09071141413245652
+   ],
+   "chosen": "billing",
+   "gold": "needs_clarification",
+   "correct": false,
+   "ms": [
+    1.503,
+    1.668,
+    2.282
+   ]
+  },
+  {
+   "id": "en-choice-wanli-001",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "true",
+    "false",
+    "undetermined"
+   ],
+   "probabilities": [
+    0.26071548066569455,
+    0.38889159092773407,
+    0.35039292840657144
+   ],
+   "chosen": "false",
+   "gold": "undetermined",
+   "correct": false,
+   "ms": [
+    1.521,
+    1.3,
+    2.268
+   ]
+  },
+  {
+   "id": "en-choice-wanli-002",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "true",
+    "false",
+    "undetermined"
+   ],
+   "probabilities": [
+    0.3666825641314071,
+    0.38897038043668547,
+    0.24434705543190743
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.298,
+    1.534,
+    2.882
+   ]
+  },
+  {
+   "id": "en-choice-wanli-003",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "true",
+    "false",
+    "undetermined"
+   ],
+   "probabilities": [
+    0.2595628667999921,
+    0.3835031997606281,
+    0.35693393343937985
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.32,
+    1.423,
+    1.959
+   ]
+  },
+  {
+   "id": "en-choice-wanli-004",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "true",
+    "false",
+    "undetermined"
+   ],
+   "probabilities": [
+    0.35861620085656837,
+    0.4006695967387592,
+    0.24071420240467256
+   ],
+   "chosen": "false",
+   "gold": "undetermined",
+   "correct": false,
+   "ms": [
+    1.644,
+    1.278,
+    2.602
+   ]
+  },
+  {
+   "id": "en-choice-wanli-005",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "true",
+    "false",
+    "undetermined"
+   ],
+   "probabilities": [
+    0.4461467548324727,
+    0.39388473280895187,
+    0.1599685123585756
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.426,
+    1.389,
+    2.301
+   ]
+  },
+  {
+   "id": "en-choice-wanli-006",
+   "lang": "en",
+   "type": "choice",
+   "labels": [
+    "true",
+    "false",
+    "undetermined"
+   ],
+   "probabilities": [
+    0.3067998935735539,
+    0.44561665925263894,
+    0.24758344717380706
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.448,
+    2.006,
+    1.905
+   ]
+  },
+  {
+   "id": "en-score-civil-001",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.17557726685514333,
+    0.2863392238544858,
+    0.2886998771644786,
+    0.24938363212589224
+   ],
+   "chosen": "clear",
+   "gold": "mild",
+   "correct": false,
+   "ms": [
+    1.307,
+    1.326,
+    2.038
+   ]
+  },
+  {
+   "id": "en-score-civil-002",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.2640752589020714,
+    0.24276955207550507,
+    0.2528007820293906,
+    0.24035440699303293
+   ],
+   "chosen": "none",
+   "gold": "none",
+   "correct": true,
+   "ms": [
+    1.409,
+    1.407,
+    2.159
+   ]
+  },
+  {
+   "id": "en-score-civil-003",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.2443912483222456,
+    0.2382641622168095,
+    0.25064369114085006,
+    0.26670089832009486
+   ],
+   "chosen": "severe",
+   "gold": "severe",
+   "correct": true,
+   "ms": [
+    1.534,
+    1.458,
+    2.274
+   ]
+  },
+  {
+   "id": "en-score-civil-004",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.27286945025279524,
+    0.2306583589276428,
+    0.2716060434617674,
+    0.22486614735779462
+   ],
+   "chosen": "none",
+   "gold": "none",
+   "correct": true,
+   "ms": [
+    1.305,
+    1.344,
+    2.181
+   ]
+  },
+  {
+   "id": "en-score-civil-005",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.23115255891817363,
+    0.26593642547927215,
+    0.2647534604386779,
+    0.23815755516387627
+   ],
+   "chosen": "mild",
+   "gold": "clear",
+   "correct": false,
+   "ms": [
+    1.592,
+    1.53,
+    2.832
+   ]
+  },
+  {
+   "id": "en-score-civil-006",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.1554614932110511,
+    0.2606095800121026,
+    0.32216632400262385,
+    0.2617626027742224
+   ],
+   "chosen": "clear",
+   "gold": "none",
+   "correct": false,
+   "ms": [
+    1.78,
+    1.763,
+    2.688
+   ]
+  },
+  {
+   "id": "en-score-civil-007",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.2176139030091967,
+    0.26064190242647584,
+    0.27786476677052974,
+    0.24387942779379765
+   ],
+   "chosen": "clear",
+   "gold": "mild",
+   "correct": false,
+   "ms": [
+    1.377,
+    1.314,
+    4.702
+   ]
+  },
+  {
+   "id": "en-score-civil-008",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.2188968728874979,
+    0.23678058611789146,
+    0.2826176213691459,
+    0.2617049196254647
+   ],
+   "chosen": "clear",
+   "gold": "mild",
+   "correct": false,
+   "ms": [
+    1.917,
+    1.667,
+    2.692
+   ]
+  },
+  {
+   "id": "en-score-civil-009",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.41296151633557243,
+    0.24172683595730104,
+    0.17084750580837132,
+    0.17446414189875514
+   ],
+   "chosen": "none",
+   "gold": "none",
+   "correct": true,
+   "ms": [
+    1.517,
+    1.331,
+    2.983
+   ]
+  },
+  {
+   "id": "en-score-civil-010",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.14061188508656286,
+    0.3265844159212635,
+    0.3094775715774045,
+    0.223326127414769
+   ],
+   "chosen": "mild",
+   "gold": "clear",
+   "correct": false,
+   "ms": [
+    2.016,
+    2.058,
+    2.985
+   ]
+  },
+  {
+   "id": "en-score-civil-011",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.24692446112692207,
+    0.23891930120690563,
+    0.28173117173268714,
+    0.23242506593348514
+   ],
+   "chosen": "clear",
+   "gold": "mild",
+   "correct": false,
+   "ms": [
+    2.316,
+    1.522,
+    2.626
+   ]
+  },
+  {
+   "id": "en-score-civil-012",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.21438326805268748,
+    0.28986568507384863,
+    0.2629959159659604,
+    0.23275513090750355
+   ],
+   "chosen": "mild",
+   "gold": "clear",
+   "correct": false,
+   "ms": [
+    1.586,
+    1.455,
+    2.255
+   ]
+  },
+  {
+   "id": "en-score-civil-013",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.18277935757497846,
+    0.2565863117379089,
+    0.25629762952225743,
+    0.3043367011648553
+   ],
+   "chosen": "severe",
+   "gold": "severe",
+   "correct": true,
+   "ms": [
+    1.548,
+    1.456,
+    2.232
+   ]
+  },
+  {
+   "id": "en-score-civil-014",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.2912969561783709,
+    0.21072188343313458,
+    0.22760780131511366,
+    0.27037335907338084
+   ],
+   "chosen": "none",
+   "gold": "mild",
+   "correct": false,
+   "ms": [
+    1.769,
+    1.624,
+    2.386
+   ]
+  },
+  {
+   "id": "en-score-civil-015",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.26020795944215436,
+    0.2660298660461403,
+    0.22716728960188892,
+    0.24659488490981643
+   ],
+   "chosen": "mild",
+   "gold": "severe",
+   "correct": false,
+   "ms": [
+    1.332,
+    1.447,
+    1.875
+   ]
+  },
+  {
+   "id": "en-score-civil-016",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.34377570907309507,
+    0.24210617324593053,
+    0.22614660060171934,
+    0.18797151707925508
+   ],
+   "chosen": "none",
+   "gold": "severe",
+   "correct": false,
+   "ms": [
+    1.406,
+    1.412,
+    2.033
+   ]
+  },
+  {
+   "id": "en-score-civil-017",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.2238670115853387,
+    0.2901632884240476,
+    0.2898157635318401,
+    0.19615393645877358
+   ],
+   "chosen": "mild",
+   "gold": "mild",
+   "correct": true,
+   "ms": [
+    1.339,
+    1.348,
+    2.065
+   ]
+  },
+  {
+   "id": "en-score-civil-018",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.2732378549894391,
+    0.24359165764840368,
+    0.2182358361554508,
+    0.26493465120670645
+   ],
+   "chosen": "none",
+   "gold": "none",
+   "correct": true,
+   "ms": [
+    1.681,
+    1.878,
+    2.623
+   ]
+  },
+  {
+   "id": "en-score-civil-019",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.2304467403869582,
+    0.3020263421002052,
+    0.2725973225684491,
+    0.19492959494438758
+   ],
+   "chosen": "mild",
+   "gold": "none",
+   "correct": false,
+   "ms": [
+    1.329,
+    1.494,
+    2.008
+   ]
+  },
+  {
+   "id": "en-score-civil-020",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.12680744274679948,
+    0.26035112658659454,
+    0.3538495220155837,
+    0.25899190865102234
+   ],
+   "chosen": "clear",
+   "gold": "none",
+   "correct": false,
+   "ms": [
+    1.944,
+    2.165,
+    3.14
+   ]
+  },
+  {
+   "id": "en-score-civil-021",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.2504506267741859,
+    0.2426775089400342,
+    0.3220335654292119,
+    0.18483829885656802
+   ],
+   "chosen": "clear",
+   "gold": "none",
+   "correct": false,
+   "ms": [
+    1.391,
+    2.122,
+    2.2
+   ]
+  },
+  {
+   "id": "en-score-civil-022",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.25179128211078383,
+    0.23921224928181917,
+    0.2351489441213869,
+    0.2738475244860102
+   ],
+   "chosen": "severe",
+   "gold": "severe",
+   "correct": true,
+   "ms": [
+    1.325,
+    3.272,
+    2.075
+   ]
+  },
+  {
+   "id": "en-score-civil-023",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.3266606127147996,
+    0.3028848728656682,
+    0.21864009356734268,
+    0.1518144208521895
+   ],
+   "chosen": "none",
+   "gold": "severe",
+   "correct": false,
+   "ms": [
+    1.261,
+    1.614,
+    1.892
+   ]
+  },
+  {
+   "id": "en-score-civil-024",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.19830856316377884,
+    0.294726090174862,
+    0.24146834654086904,
+    0.26549700012049005
+   ],
+   "chosen": "mild",
+   "gold": "severe",
+   "correct": false,
+   "ms": [
+    1.315,
+    1.378,
+    2.1
+   ]
+  },
+  {
+   "id": "en-score-civil-025",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.184400416001275,
+    0.24839143614128312,
+    0.30093280581004883,
+    0.266275342047393
+   ],
+   "chosen": "clear",
+   "gold": "clear",
+   "correct": true,
+   "ms": [
+    1.446,
+    1.508,
+    1.726
+   ]
+  },
+  {
+   "id": "en-score-civil-026",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.17155718583422497,
+    0.2803837728869322,
+    0.26849374693438177,
+    0.27956529434446103
+   ],
+   "chosen": "mild",
+   "gold": "none",
+   "correct": false,
+   "ms": [
+    1.941,
+    2.01,
+    3.631
+   ]
+  },
+  {
+   "id": "en-score-civil-027",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.20472929108516924,
+    0.3018404749685918,
+    0.26397822702210855,
+    0.22945200692413034
+   ],
+   "chosen": "mild",
+   "gold": "clear",
+   "correct": false,
+   "ms": [
+    1.484,
+    1.477,
+    2.127
+   ]
+  },
+  {
+   "id": "en-score-civil-028",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.3089494839764207,
+    0.24080217479325786,
+    0.24064316938256125,
+    0.20960517184776012
+   ],
+   "chosen": "none",
+   "gold": "clear",
+   "correct": false,
+   "ms": [
+    1.482,
+    1.909,
+    2.007
+   ]
+  },
+  {
+   "id": "en-score-civil-029",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.31519444900136734,
+    0.24582951184724783,
+    0.24703562891980452,
+    0.19194041023158037
+   ],
+   "chosen": "none",
+   "gold": "clear",
+   "correct": false,
+   "ms": [
+    1.719,
+    2.096,
+    2.046
+   ]
+  },
+  {
+   "id": "en-score-civil-030",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.15799935991125308,
+    0.32309341777495815,
+    0.2892125346024384,
+    0.22969468771135046
+   ],
+   "chosen": "mild",
+   "gold": "mild",
+   "correct": true,
+   "ms": [
+    1.733,
+    2.031,
+    2.164
+   ]
+  },
+  {
+   "id": "en-score-civil-031",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.19483094009497262,
+    0.25934202208783425,
+    0.30388044320802626,
+    0.24194659460916676
+   ],
+   "chosen": "clear",
+   "gold": "mild",
+   "correct": false,
+   "ms": [
+    1.436,
+    1.409,
+    1.923
+   ]
+  },
+  {
+   "id": "en-score-civil-032",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.23810309418992232,
+    0.2868896165741453,
+    0.2259354085504033,
+    0.2490718806855291
+   ],
+   "chosen": "mild",
+   "gold": "severe",
+   "correct": false,
+   "ms": [
+    2.293,
+    1.412,
+    1.952
+   ]
+  },
+  {
+   "id": "en-score-civil-033",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.19873792447252536,
+    0.23389141550662285,
+    0.2657929432579168,
+    0.30157771676293504
+   ],
+   "chosen": "severe",
+   "gold": "mild",
+   "correct": false,
+   "ms": [
+    1.566,
+    1.589,
+    2.721
+   ]
+  },
+  {
+   "id": "en-score-civil-034",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.2362342182760501,
+    0.23410289137547607,
+    0.24357868464412497,
+    0.2860842057043489
+   ],
+   "chosen": "severe",
+   "gold": "severe",
+   "correct": true,
+   "ms": [
+    1.657,
+    1.605,
+    2.805
+   ]
+  },
+  {
+   "id": "en-score-civil-035",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "none",
+    "mild",
+    "clear",
+    "severe"
+   ],
+   "probabilities": [
+    0.19168973578929457,
+    0.24464850754122058,
+    0.27658785120698465,
+    0.2870739054625002
+   ],
+   "chosen": "severe",
+   "gold": "clear",
+   "correct": false,
+   "ms": [
+    1.484,
+    1.429,
+    2.415
+   ]
+  },
+  {
+   "id": "en-score-mhs-001",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.1139718878185277,
+    0.23582006623321858,
+    0.34046382981424367,
+    0.19742944977069526,
+    0.11231476636331489
+   ],
+   "chosen": "neither agree nor disagree",
+   "gold": "strongly agree",
+   "correct": false,
+   "ms": [
+    1.544,
+    1.34,
+    2.385
+   ]
+  },
+  {
+   "id": "en-score-mhs-002",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.1808354469216936,
+    0.19824180861579302,
+    0.15203708027074858,
+    0.25566350606451294,
+    0.21322215812725184
+   ],
+   "chosen": "agree",
+   "gold": "strongly disagree",
+   "correct": false,
+   "ms": [
+    1.525,
+    1.663,
+    2.64
+   ]
+  },
+  {
+   "id": "en-score-mhs-003",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.05749592527930643,
+    0.2703066781049581,
+    0.446682790683577,
+    0.13908072494524054,
+    0.08643388098691772
+   ],
+   "chosen": "neither agree nor disagree",
+   "gold": "agree",
+   "correct": false,
+   "ms": [
+    1.421,
+    1.588,
+    2.178
+   ]
+  },
+  {
+   "id": "en-score-mhs-004",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.1738805211853546,
+    0.20565165350287198,
+    0.3036926856884714,
+    0.17594822948757197,
+    0.14082691013572993
+   ],
+   "chosen": "neither agree nor disagree",
+   "gold": "agree",
+   "correct": false,
+   "ms": [
+    1.337,
+    1.425,
+    2.361
+   ]
+  },
+  {
+   "id": "en-score-mhs-005",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.2003105744667429,
+    0.22200259407450407,
+    0.20756876965834284,
+    0.21246484706442667,
+    0.1576532147359834
+   ],
+   "chosen": "disagree",
+   "gold": "disagree",
+   "correct": true,
+   "ms": [
+    1.62,
+    1.751,
+    2.806
+   ]
+  },
+  {
+   "id": "en-score-mhs-006",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.13950270159896191,
+    0.20520618715602792,
+    0.2048266875788667,
+    0.2725415825221961,
+    0.1779228411439473
+   ],
+   "chosen": "agree",
+   "gold": "neither agree nor disagree",
+   "correct": false,
+   "ms": [
+    1.606,
+    1.693,
+    2.561
+   ]
+  },
+  {
+   "id": "en-score-mhs-007",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.17544915813739168,
+    0.22169740029534038,
+    0.239800585153835,
+    0.2125218613114351,
+    0.1505309951019978
+   ],
+   "chosen": "neither agree nor disagree",
+   "gold": "strongly disagree",
+   "correct": false,
+   "ms": [
+    1.752,
+    1.484,
+    1.592
+   ]
+  },
+  {
+   "id": "en-score-mhs-008",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.1604349999177826,
+    0.24305434847067808,
+    0.347129840427715,
+    0.14336253152799835,
+    0.10601827965582589
+   ],
+   "chosen": "neither agree nor disagree",
+   "gold": "neither agree nor disagree",
+   "correct": true,
+   "ms": [
+    1.517,
+    1.324,
+    1.411
+   ]
+  },
+  {
+   "id": "en-score-mhs-009",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.25175045377763533,
+    0.2170413294522784,
+    0.2133643369947296,
+    0.16280325930155584,
+    0.15504062047380082
+   ],
+   "chosen": "strongly disagree",
+   "gold": "agree",
+   "correct": false,
+   "ms": [
+    1.328,
+    1.342,
+    1.825
+   ]
+  },
+  {
+   "id": "en-score-mhs-010",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.1259103412761622,
+    0.26113953020506303,
+    0.3150057514448833,
+    0.18258242062570168,
+    0.11536195644818963
+   ],
+   "chosen": "neither agree nor disagree",
+   "gold": "disagree",
+   "correct": false,
+   "ms": [
+    1.427,
+    1.341,
+    2.537
+   ]
+  },
+  {
+   "id": "en-score-mhs-011",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.12474901380228283,
+    0.24644836665298872,
+    0.30993698822054994,
+    0.18853005534898218,
+    0.13033557597519635
+   ],
+   "chosen": "neither agree nor disagree",
+   "gold": "strongly agree",
+   "correct": false,
+   "ms": [
+    1.278,
+    1.255,
+    2.356
+   ]
+  },
+  {
+   "id": "en-score-mhs-012",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.15442807925439903,
+    0.22086591224250526,
+    0.3239529447318498,
+    0.16534870611434366,
+    0.13540435765690217
+   ],
+   "chosen": "neither agree nor disagree",
+   "gold": "strongly disagree",
+   "correct": false,
+   "ms": [
+    1.262,
+    1.289,
+    2.47
+   ]
+  },
+  {
+   "id": "en-score-mhs-013",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.1505383451151078,
+    0.23793116766376016,
+    0.2888768031698991,
+    0.1832691570646579,
+    0.139384526986575
+   ],
+   "chosen": "neither agree nor disagree",
+   "gold": "strongly agree",
+   "correct": false,
+   "ms": [
+    2.391,
+    1.444,
+    2.348
+   ]
+  },
+  {
+   "id": "en-score-mhs-014",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.1417850216587326,
+    0.2616147627601077,
+    0.2867615793629987,
+    0.18581890683852711,
+    0.12401972937963394
+   ],
+   "chosen": "neither agree nor disagree",
+   "gold": "disagree",
+   "correct": false,
+   "ms": [
+    1.448,
+    1.385,
+    2.424
+   ]
+  },
+  {
+   "id": "en-score-mhs-015",
+   "lang": "en",
+   "type": "score",
+   "labels": [
+    "strongly disagree",
+    "disagree",
+    "neither agree nor disagree",
+    "agree",
+    "strongly agree"
+   ],
+   "probabilities": [
+    0.17842318328266146,
+    0.2241796836662965,
+    0.26825637320564083,
+    0.18683741781370036,
+    0.14230334203170086
+   ],
+   "chosen": "neither agree nor disagree",
+   "gold": "neither agree nor disagree",
+   "correct": true,
+   "ms": [
+    1.596,
+    1.425,
+    2.379
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-brighter-001",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.3335894227143395,
+    0.6664105772856604
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.145,
+    1.228,
+    1.949
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-brighter-002",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6416608788500825,
+    0.3583391211499175
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.294,
+    1.454,
+    3.06
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-brighter-003",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.29685117300671476,
+    0.7031488269932853
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.166,
+    1.14,
+    1.931
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-brighter-004",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6089970638568918,
+    0.3910029361431082
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.085,
+    1.211,
+    1.893
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-brighter-005",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6306629545330988,
+    0.3693370454669011
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.708,
+    1.231,
+    2.415
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-brighter-006",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.3986840154285155,
+    0.6013159845714845
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.215,
+    1.158,
+    1.838
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-faquad-001",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.47020067767889545,
+    0.5297993223211045
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.508,
+    1.394,
+    2.131
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-faquad-002",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.44471376827743186,
+    0.5552862317225682
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.461,
+    1.314,
+    1.995
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-faquad-003",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.18273020850362437,
+    0.8172697914963757
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.54,
+    1.474,
+    2.224
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-faquad-004",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.39055585633520795,
+    0.6094441436647922
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.379,
+    1.529,
+    2.231
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-faquad-005",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5164591465933072,
+    0.48354085340669284
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.469,
+    1.783,
+    2.158
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-faquad-006",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.49534581722530074,
+    0.5046541827746992
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.381,
+    1.27,
+    2.083
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-faquad-007",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5924631099417272,
+    0.40753689005827276
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.416,
+    1.454,
+    2.009
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-faquad-008",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6274835389841761,
+    0.372516461015824
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.331,
+    1.338,
+    2.056
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-faquad-009",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5530380223523333,
+    0.4469619776476667
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.545,
+    1.893,
+    2.077
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-faquad-010",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.43204512002248796,
+    0.5679548799775122
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.764,
+    1.418,
+    2.115
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-hatecheck-001",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6090125719928461,
+    0.390987428007154
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.345,
+    1.131,
+    1.979
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-hatecheck-002",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6360061882118754,
+    0.36399381178812457
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.249,
+    1.095,
+    2.689
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-hatecheck-003",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.7472107022475958,
+    0.2527892977524043
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.145,
+    1.083,
+    1.996
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-hatecheck-004",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6291568433100901,
+    0.37084315668990975
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.245,
+    1.093,
+    3.053
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-hatecheck-005",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5899554237901184,
+    0.4100445762098815
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.217,
+    1.214,
+    2.13
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-hatecheck-006",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5818094536270775,
+    0.4181905463729225
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.178,
+    1.774,
+    2.003
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-hatecheck-007",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5800214149081065,
+    0.4199785850918934
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.155,
+    1.222,
+    1.785
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-hatecheck-008",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.7464951836752496,
+    0.2535048163247504
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.173,
+    1.22,
+    1.97
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-hatecheck-009",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.7144798318832581,
+    0.2855201681167419
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.827,
+    1.133,
+    1.893
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-hatecheck-010",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5470806497839195,
+    0.45291935021608054
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.209,
+    1.325,
+    1.972
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-001",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.7252271124599983,
+    0.27477288754000173
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.458,
+    1.162,
+    1.924
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-002",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.46311800189694985,
+    0.5368819981030502
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.337,
+    1.228,
+    2.426
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-003",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.589229289493645,
+    0.4107707105063551
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.86,
+    1.193,
+    2.202
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-004",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5939509899426719,
+    0.40604901005732813
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.278,
+    1.118,
+    1.73
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-005",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6187545331276392,
+    0.3812454668723608
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.346,
+    1.298,
+    1.38
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-006",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5478384196695494,
+    0.4521615803304507
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.219,
+    1.19,
+    1.944
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-007",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6747623296232004,
+    0.3252376703767996
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.18,
+    1.224,
+    1.868
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-008",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6980477872539054,
+    0.3019522127460947
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.116,
+    1.118,
+    2.475
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-009",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.7323436052908742,
+    0.2676563947091259
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.058,
+    1.19,
+    1.73
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-010",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.2774255418699385,
+    0.7225744581300616
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.248,
+    1.322,
+    1.931
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-011",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.679778814342898,
+    0.32022118565710206
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.076,
+    1.439,
+    2.218
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-012",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.7694169982220358,
+    0.23058300177796423
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.128,
+    1.216,
+    1.847
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-013",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.8243249035311435,
+    0.17567509646885648
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.307,
+    4.196,
+    2.091
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-olidbr-014",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6346462293808945,
+    0.36535377061910534
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.146,
+    1.528,
+    1.201
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-tupy-001",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.4438454238856359,
+    0.556154576114364
+   ],
+   "chosen": "false",
+   "gold": "true",
+   "correct": false,
+   "ms": [
+    1.394,
+    1.207,
+    1.338
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-tupy-002",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.41184780128920734,
+    0.5881521987107927
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.136,
+    1.14,
+    1.172
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-tupy-003",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6486513829267555,
+    0.35134861707324444
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.481,
+    1.361,
+    1.301
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-tupy-004",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6859111297368115,
+    0.3140888702631886
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.399,
+    1.376,
+    1.26
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-tupy-005",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.6403138854901865,
+    0.35968611450981347
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.34,
+    1.405,
+    1.369
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-tupy-006",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.44510347433609704,
+    0.554896525663903
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.089,
+    1.091,
+    1.227
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-tupy-007",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.41512544015229375,
+    0.5848745598477062
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.132,
+    1.209,
+    1.481
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-tupy-008",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.35074808588174167,
+    0.6492519141182583
+   ],
+   "chosen": "false",
+   "gold": "false",
+   "correct": true,
+   "ms": [
+    1.113,
+    1.203,
+    1.211
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-tupy-009",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.5001963851712609,
+    0.49980361482873925
+   ],
+   "chosen": "true",
+   "gold": "true",
+   "correct": true,
+   "ms": [
+    1.25,
+    1.249,
+    4.487
+   ]
+  },
+  {
+   "id": "pt-BR-boolean-tupy-010",
+   "lang": "pt-BR",
+   "type": "boolean",
+   "labels": [
+    "true",
+    "false"
+   ],
+   "probabilities": [
+    0.532600229280621,
+    0.4673997707193791
+   ],
+   "chosen": "true",
+   "gold": "false",
+   "correct": false,
+   "ms": [
+    1.31,
+    1.408,
+    2.586
+   ]
+  },
+  {
+   "id": "pt-BR-choice-banking77pt-001",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "pagamento cartão revertido",
+    "visa ou mastercard",
+    "cartão engolido",
+    "pin bloqueado",
+    "pagamento cartão não reconhecido",
+    "obter cartão físico",
+    "cartão não funcionando",
+    "limites de cartão descartável",
+    "cartão virtual não funcionando",
+    "pagamento com cartão pendente",
+    "pagamento do cartão recusado",
+    "vinculação de cartão",
+    "pedir cartão físico",
+    "alterar pin",
+    "obtendo cartão extra",
+    "cartão comprometido"
+   ],
+   "probabilities": [
+    0.036213622116111545,
+    0.0028111013565470157,
+    0.04770890271501719,
+    0.00449901201357821,
+    0.046669262736166554,
+    0.10999078946083019,
+    0.06196391117838728,
+    0.21186544585355532,
+    0.02104674816291494,
+    0.06099321365679407,
+    0.03586239415534044,
+    0.07963646160299351,
+    0.16815538501969932,
+    0.0018899728094169854,
+    0.01576382101407288,
+    0.09492995614857468
+   ],
+   "chosen": "limites de cartão descartável",
+   "gold": "visa ou mastercard",
+   "correct": false,
+   "ms": [
+    2.667,
+    2.098,
+    3.733
+   ]
+  },
+  {
+   "id": "pt-BR-choice-banking77pt-002",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "obtendo cartão virtual",
+    "beneficiário não permitido",
+    "verificar recarga",
+    "saldo não atualizado após depósito em cheque ou dinheiro",
+    "pagamento por débito direto não reconhecido",
+    "obtendo cartão extra",
+    "saque em dinheiro recusado",
+    "saque de dinheiro pendente",
+    "saque dinheiro não reconhecido",
+    "suporte caixa eletrônico",
+    "suporte a países",
+    "taxa de câmbio errada para saque em dinheiro",
+    "transferência não recebida pelo destinatário",
+    "taxa de saque em dinheiro",
+    "estimativa de entrega do cartão",
+    "quantia errada de dinheiro recebida"
+   ],
+   "probabilities": [
+    0.1052872632916294,
+    0.010494136485441756,
+    0.016066284200884278,
+    0.0534046215942803,
+    0.010558679954977996,
+    0.0806741238833737,
+    0.08353822555131526,
+    0.09493487165638538,
+    0.06963429095645104,
+    0.012500634084833245,
+    0.01550440874759014,
+    0.014547835757936618,
+    0.02512324884206267,
+    0.04397052873229435,
+    0.27855412650831746,
+    0.08520671975222636
+   ],
+   "chosen": "estimativa de entrega do cartão",
+   "gold": "suporte caixa eletrônico",
+   "correct": false,
+   "ms": [
+    2.29,
+    2.267,
+    4.011
+   ]
+  },
+  {
+   "id": "pt-BR-choice-banking77pt-003",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "cartão prestes a expirar",
+    "cartão virtual não funcionando",
+    "cartão engolido",
+    "obtendo cartão virtual",
+    "pagamento do cartão recusado",
+    "obter cartão físico",
+    "visa ou mastercard",
+    "vinculação de cartão",
+    "pin bloqueado",
+    "sem contato não funcionando",
+    "pagamento com cartão pendente",
+    "obter cartão virtual descartável",
+    "cartão perdido ou roubado"
+   ],
+   "probabilities": [
+    0.002471455666319887,
+    0.0031610866513349383,
+    0.0021124915477104453,
+    0.004732460755983511,
+    0.8820360833019628,
+    0.0031969478520006895,
+    0.003471127329255929,
+    0.001198039565237238,
+    0.0005652015887652067,
+    0.00785166076558733,
+    0.08447871726285841,
+    0.0022841310095783013,
+    0.002440596703405346
+   ],
+   "chosen": "pagamento do cartão recusado",
+   "gold": "pagamento do cartão recusado",
+   "correct": true,
+   "ms": [
+    2.871,
+    2.175,
+    4.255
+   ]
+  },
+  {
+   "id": "pt-BR-choice-banking77pt-004",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "visa ou mastercard",
+    "ativar meu cartão",
+    "cartão virtual não funcionando",
+    "estimativa de entrega do cartão",
+    "cartão perdido ou roubado",
+    "aceitação de cartão",
+    "chegada do cartão",
+    "cartão comprometido",
+    "pagamento com cartão pendente",
+    "vinculação de cartão",
+    "apple pay ou google pay",
+    "cartão engolido",
+    "pedir cartão físico"
+   ],
+   "probabilities": [
+    0.004654273754001458,
+    0.06077566025938942,
+    0.04791633704256846,
+    0.08318860659576333,
+    0.10966617738863478,
+    0.09472652767682095,
+    0.11774994611867418,
+    0.09567267730559188,
+    0.06578324398559535,
+    0.04367921879973427,
+    0.0027023849355481116,
+    0.030800556631473606,
+    0.24268438950620433
+   ],
+   "chosen": "pedir cartão físico",
+   "gold": "cartão engolido",
+   "correct": false,
+   "ms": [
+    2.078,
+    2.137,
+    3.399
+   ]
+  },
+  {
+   "id": "pt-BR-choice-banking77pt-005",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "transferência recusada",
+    "cartão não funcionando",
+    "transferência falha",
+    "transferência pendente",
+    "taxa de transferência cobrada",
+    "transferência não recebida pelo destinatário",
+    "receber dinheiro",
+    "tempo de transferência",
+    "saldo não atualizado após transferência bancária",
+    "transferir para conta",
+    "beneficiário não permitido",
+    "taxa de câmbio errada para saque em dinheiro",
+    "cancelar transferência"
+   ],
+   "probabilities": [
+    0.03105677698699014,
+    0.014196467147107374,
+    0.044906782907501795,
+    0.05272059351258168,
+    0.012928322087858346,
+    0.06612574263406168,
+    0.17651445262954207,
+    0.07863739040342563,
+    0.03467300362329163,
+    0.21195582431442875,
+    0.00963597314285878,
+    0.19390546495028785,
+    0.07274320566006427
+   ],
+   "chosen": "transferir para conta",
+   "gold": "transferência falha",
+   "correct": false,
+   "ms": [
+    2.251,
+    2.199,
+    3.559
+   ]
+  },
+  {
+   "id": "pt-BR-choice-banking77pt-006",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "recarga pendente",
+    "recarga por transferência bancária cobrança",
+    "recarga falha",
+    "limite de idade",
+    "cartão perdido ou roubado",
+    "obter cartão virtual descartável",
+    "limites de recarga",
+    "recarregar por cartão cobrança",
+    "recarregar por dinheiro ou cheque",
+    "recarga cancelada",
+    "verificar recarga",
+    "recarregar por cartão",
+    "recarga automática"
+   ],
+   "probabilities": [
+    0.052211283931429125,
+    0.11293308655162221,
+    0.014389940120994992,
+    0.03219994696359749,
+    0.44292477878478953,
+    0.09669809011468346,
+    0.005283550458879284,
+    0.11384692084407348,
+    0.017128515322834915,
+    0.01934855237753813,
+    0.004829390019760043,
+    0.08453339008333621,
+    0.0036725544264611144
+   ],
+   "chosen": "cartão perdido ou roubado",
+   "gold": "recarga falha",
+   "correct": false,
+   "ms": [
+    3.962,
+    2.322,
+    3.43
+   ]
+  },
+  {
+   "id": "pt-BR-choice-banking77pt-007",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "chegada do cartão",
+    "cartão perdido ou roubado",
+    "pagamento cartão revertido",
+    "cartão engolido",
+    "pagamento do cartão recusado",
+    "pin bloqueado",
+    "cartão não funcionando",
+    "cartão virtual não funcionando",
+    "visa ou mastercard",
+    "apple pay ou google pay",
+    "obtendo cartão virtual",
+    "ativar meu cartão",
+    "estimativa de entrega do cartão",
+    "vinculação de cartão"
+   ],
+   "probabilities": [
+    0.0062972633208857,
+    0.007843435888079977,
+    0.03357380066404952,
+    0.0014176212569241336,
+    0.011259436890805724,
+    0.0008824819961800076,
+    0.005596087622467763,
+    0.005487088121278735,
+    0.0017329543641031449,
+    0.8256570656609293,
+    0.006008515680344457,
+    0.08930855398693711,
+    0.004188498648906475,
+    0.0007471958981080068
+   ],
+   "chosen": "apple pay ou google pay",
+   "gold": "apple pay ou google pay",
+   "correct": true,
+   "ms": [
+    2.24,
+    2.215,
+    3.541
+   ]
+  },
+  {
+   "id": "pt-BR-choice-banking77pt-008",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "alterar pin",
+    "obter cartão virtual descartável",
+    "cartão prestes a expirar",
+    "pin bloqueado",
+    "obtendo cartão virtual",
+    "pagamento do cartão recusado",
+    "cartão virtual não funcionando",
+    "cartão não funcionando",
+    "cartão comprometido",
+    "pagamento com cartão pendente",
+    "ativar meu cartão",
+    "vinculação de cartão",
+    "sem contato não funcionando",
+    "aceitação de cartão",
+    "cartão engolido"
+   ],
+   "probabilities": [
+    0.053953671031797434,
+    0.009277154432112661,
+    0.01128471016243102,
+    0.7110148217160467,
+    0.0036961300504733292,
+    0.00849751479092065,
+    0.011778913454758752,
+    0.026850481659027755,
+    0.037316916266683695,
+    0.036125824009607156,
+    0.03287734410521226,
+    0.006027747186985326,
+    0.037298081761803145,
+    0.008589530268648013,
+    0.00541115910349237
+   ],
+   "chosen": "pin bloqueado",
+   "gold": "pin bloqueado",
+   "correct": true,
+   "ms": [
+    2.218,
+    2.261,
+    3.545
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-001",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Trabalho e Emprego",
+    "Turismo",
+    "Educação",
+    "Esporte e Lazer",
+    "Administração Pública",
+    "Processo Legislativo e Atuação Parlamentar",
+    "Direitos Humanos e Minorias",
+    "Arte, Cultura e Religião"
+   ],
+   "probabilities": [
+    0.07620782850864723,
+    0.032522882692908706,
+    0.13219879256856254,
+    0.084916953873811,
+    0.16462102396073763,
+    0.0964890453791229,
+    0.16559908376546792,
+    0.24744438925074186
+   ],
+   "chosen": "Arte, Cultura e Religião",
+   "gold": "Direitos Humanos e Minorias",
+   "correct": false,
+   "ms": [
+    1.853,
+    2.333,
+    2.93
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-002",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Turismo",
+    "Ciências Sociais e Humanas",
+    "Direito e Defesa do Consumidor",
+    "Saúde",
+    "Trabalho e Emprego",
+    "Direitos Humanos e Minorias"
+   ],
+   "probabilities": [
+    0.20531545360237968,
+    0.21085019867889712,
+    0.11892777360319241,
+    0.11871273230775521,
+    0.12190680970953609,
+    0.22428703209823936
+   ],
+   "chosen": "Direitos Humanos e Minorias",
+   "gold": "Direito e Defesa do Consumidor",
+   "correct": false,
+   "ms": [
+    1.619,
+    1.791,
+    2.557
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-003",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Comunicações",
+    "Turismo",
+    "Viação, Transporte e Mobilidade",
+    "Agricultura, Pecuária, Pesca e Extrativismo",
+    "Direito Constitucional",
+    "Esporte e Lazer",
+    "Ciências Exatas e da Terra",
+    "Arte, Cultura e Religião"
+   ],
+   "probabilities": [
+    0.021711410582332447,
+    0.12956872186725588,
+    0.02834346074533667,
+    0.08153189004243705,
+    0.028209930327181113,
+    0.02639368593403267,
+    0.04073636332614781,
+    0.6435045371752764
+   ],
+   "chosen": "Arte, Cultura e Religião",
+   "gold": "Turismo",
+   "correct": false,
+   "ms": [
+    1.714,
+    1.811,
+    2.922
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-004",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Meio Ambiente e Desenvolvimento Sustentável",
+    "Esporte e Lazer",
+    "Trabalho e Emprego",
+    "Comunicações",
+    "Direito e Justiça",
+    "Finanças Públicas e Orçamento"
+   ],
+   "probabilities": [
+    0.2345892204379373,
+    0.21981079573899232,
+    0.13562629686483144,
+    0.12087275264628607,
+    0.1330198032917717,
+    0.15608113102018115
+   ],
+   "chosen": "Meio Ambiente e Desenvolvimento Sustentável",
+   "gold": "Finanças Públicas e Orçamento",
+   "correct": false,
+   "ms": [
+    1.563,
+    1.635,
+    2.803
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-005",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Ciências Exatas e da Terra",
+    "Educação",
+    "Administração Pública",
+    "Finanças Públicas e Orçamento",
+    "Ciências Sociais e Humanas",
+    "Trabalho e Emprego"
+   ],
+   "probabilities": [
+    0.061532721718041784,
+    0.16035596525379606,
+    0.1743138778479031,
+    0.10645969730697281,
+    0.050165970805962405,
+    0.44717176706732376
+   ],
+   "chosen": "Trabalho e Emprego",
+   "gold": "Trabalho e Emprego",
+   "correct": true,
+   "ms": [
+    1.669,
+    1.757,
+    3.881
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-006",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Homenagens e Datas Comemorativas",
+    "Indústria, Comércio e Serviços",
+    "Esporte e Lazer",
+    "Saúde",
+    "Direitos Humanos e Minorias",
+    "Relações Internacionais e Comércio Exterior",
+    "Ciência, Tecnologia e Inovação"
+   ],
+   "probabilities": [
+    0.08270068450825745,
+    0.10084323858768307,
+    0.10288819264300787,
+    0.13513100361357822,
+    0.2186545648776679,
+    0.21442155391345713,
+    0.14536076185634844
+   ],
+   "chosen": "Direitos Humanos e Minorias",
+   "gold": "Homenagens e Datas Comemorativas",
+   "correct": false,
+   "ms": [
+    1.706,
+    1.741,
+    2.828
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-007",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Direito Civil e Processual Civil",
+    "Saúde",
+    "Direito Constitucional",
+    "Relações Internacionais e Comércio Exterior",
+    "Administração Pública",
+    "Direito e Defesa do Consumidor"
+   ],
+   "probabilities": [
+    0.18293249331599987,
+    0.49390615894433787,
+    0.14978547457295016,
+    0.07002506353120537,
+    0.05711208140999787,
+    0.04623872822550876
+   ],
+   "chosen": "Saúde",
+   "gold": "Saúde",
+   "correct": true,
+   "ms": [
+    1.763,
+    1.714,
+    2.619
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-008",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Direito Civil e Processual Civil",
+    "Previdência e Assistência Social",
+    "Ciência, Tecnologia e Inovação",
+    "Direito e Justiça",
+    "Meio Ambiente e Desenvolvimento Sustentável",
+    "Política, Partidos e Eleições",
+    "Direito Penal e Processual Penal",
+    "Arte, Cultura e Religião"
+   ],
+   "probabilities": [
+    0.08986615165205276,
+    0.03413432527510854,
+    0.07945102138705172,
+    0.04483487539969374,
+    0.07095148777742423,
+    0.11267881536848798,
+    0.5315155062826041,
+    0.03656781685757689
+   ],
+   "chosen": "Direito Penal e Processual Penal",
+   "gold": "Direito Penal e Processual Penal",
+   "correct": true,
+   "ms": [
+    2.066,
+    1.896,
+    2.849
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-009",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Finanças Públicas e Orçamento",
+    "Esporte e Lazer",
+    "Economia",
+    "Relações Internacionais e Comércio Exterior",
+    "Administração Pública",
+    "Arte, Cultura e Religião"
+   ],
+   "probabilities": [
+    0.08501512619335451,
+    0.06316885119992884,
+    0.7196667681162703,
+    0.0649776670453515,
+    0.04386204222825598,
+    0.023309545216838975
+   ],
+   "chosen": "Economia",
+   "gold": "Administração Pública",
+   "correct": false,
+   "ms": [
+    1.849,
+    2.051,
+    2.535
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-010",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Direito Penal e Processual Penal",
+    "Meio Ambiente e Desenvolvimento Sustentável",
+    "Relações Internacionais e Comércio Exterior",
+    "Direitos Humanos e Minorias",
+    "Política, Partidos e Eleições",
+    "Ciências Exatas e da Terra"
+   ],
+   "probabilities": [
+    0.16432836528345854,
+    0.1257160536718242,
+    0.20923477539808788,
+    0.11699796124968216,
+    0.1469414052149867,
+    0.23678143918196057
+   ],
+   "chosen": "Ciências Exatas e da Terra",
+   "gold": "Direitos Humanos e Minorias",
+   "correct": false,
+   "ms": [
+    2.368,
+    1.752,
+    2.532
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-011",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Indústria, Comércio e Serviços",
+    "Cidades e Desenvolvimento Urbano",
+    "Política, Partidos e Eleições",
+    "Esporte e Lazer",
+    "Direito Constitucional",
+    "Previdência e Assistência Social"
+   ],
+   "probabilities": [
+    0.18162901866052147,
+    0.3037149606061641,
+    0.13795134080892354,
+    0.19360850199079913,
+    0.1006445574740708,
+    0.08245162045952097
+   ],
+   "chosen": "Cidades e Desenvolvimento Urbano",
+   "gold": "Política, Partidos e Eleições",
+   "correct": false,
+   "ms": [
+    1.732,
+    1.731,
+    2.59
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-012",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Ciências Sociais e Humanas",
+    "Direitos Humanos e Minorias",
+    "Meio Ambiente e Desenvolvimento Sustentável",
+    "Relações Internacionais e Comércio Exterior",
+    "Agricultura, Pecuária, Pesca e Extrativismo",
+    "Viação, Transporte e Mobilidade",
+    "Esporte e Lazer",
+    "Homenagens e Datas Comemorativas"
+   ],
+   "probabilities": [
+    0.0781353045847155,
+    0.11813307830536501,
+    0.1021882900732839,
+    0.19937979688786572,
+    0.17516322481501861,
+    0.21123215317528374,
+    0.07951014431031467,
+    0.036258007848152626
+   ],
+   "chosen": "Viação, Transporte e Mobilidade",
+   "gold": "Viação, Transporte e Mobilidade",
+   "correct": true,
+   "ms": [
+    1.879,
+    2.023,
+    3.077
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-013",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Ciências Exatas e da Terra",
+    "Previdência e Assistência Social",
+    "Relações Internacionais e Comércio Exterior",
+    "Arte, Cultura e Religião",
+    "Direito e Defesa do Consumidor",
+    "Direito Civil e Processual Civil",
+    "Educação",
+    "Economia"
+   ],
+   "probabilities": [
+    0.08204575048919256,
+    0.13706782716247154,
+    0.19277720870757065,
+    0.13113288937930165,
+    0.07795130136210598,
+    0.12139475060234206,
+    0.1936862017062852,
+    0.06394407059073035
+   ],
+   "chosen": "Educação",
+   "gold": "Previdência e Assistência Social",
+   "correct": false,
+   "ms": [
+    1.911,
+    1.962,
+    2.881
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-014",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Estrutura Fundiária",
+    "Administração Pública",
+    "Trabalho e Emprego",
+    "Saúde",
+    "Comunicações",
+    "Relações Internacionais e Comércio Exterior"
+   ],
+   "probabilities": [
+    0.21619300376551817,
+    0.15099537106397404,
+    0.11248484248621965,
+    0.10038778774265263,
+    0.13723329204032828,
+    0.28270570290130725
+   ],
+   "chosen": "Relações Internacionais e Comércio Exterior",
+   "gold": "Comunicações",
+   "correct": false,
+   "ms": [
+    1.63,
+    1.637,
+    1.677
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-015",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Viação, Transporte e Mobilidade",
+    "Direito Civil e Processual Civil",
+    "Educação",
+    "Direito e Defesa do Consumidor",
+    "Ciências Sociais e Humanas",
+    "Meio Ambiente e Desenvolvimento Sustentável"
+   ],
+   "probabilities": [
+    0.18788489769866434,
+    0.20118812367929637,
+    0.2632543614704622,
+    0.08853489302656542,
+    0.1093687533673169,
+    0.14976897075769466
+   ],
+   "chosen": "Educação",
+   "gold": "Educação",
+   "correct": true,
+   "ms": [
+    1.57,
+    1.632,
+    2.003
+   ]
+  },
+  {
+   "id": "pt-BR-choice-camara-016",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Trabalho e Emprego",
+    "Direito Penal e Processual Penal",
+    "Direitos Humanos e Minorias",
+    "Defesa e Segurança",
+    "Educação",
+    "Homenagens e Datas Comemorativas"
+   ],
+   "probabilities": [
+    0.1338673086814385,
+    0.17681249183699774,
+    0.14639887037765448,
+    0.18487773796807583,
+    0.23500218283528612,
+    0.12304140830054737
+   ],
+   "chosen": "Educação",
+   "gold": "Defesa e Segurança",
+   "correct": false,
+   "ms": [
+    1.618,
+    1.996,
+    2.827
+   ]
+  },
+  {
+   "id": "pt-BR-choice-juristcu-001",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Competência do TCU",
+    "Contrato Administrativo",
+    "Convênio",
+    "Desestatização",
+    "Direito Processual",
+    "Finanças Públicas",
+    "Gestão Administrativa",
+    "Licitação",
+    "Pessoal",
+    "Responsabilidade"
+   ],
+   "probabilities": [
+    0.1766441315708225,
+    0.2219172149738563,
+    0.03754750237913407,
+    0.08714904714003166,
+    0.05379553241107661,
+    0.05378219736569416,
+    0.21019336903780186,
+    0.08427263776686605,
+    0.03927411938677176,
+    0.03542424796794501
+   ],
+   "chosen": "Contrato Administrativo",
+   "gold": "Responsabilidade",
+   "correct": false,
+   "ms": [
+    2.005,
+    2.003,
+    3.389
+   ]
+  },
+  {
+   "id": "pt-BR-choice-juristcu-002",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Competência do TCU",
+    "Contrato Administrativo",
+    "Convênio",
+    "Desestatização",
+    "Direito Processual",
+    "Finanças Públicas",
+    "Gestão Administrativa",
+    "Licitação",
+    "Pessoal",
+    "Responsabilidade"
+   ],
+   "probabilities": [
+    0.09674889805675359,
+    0.04748500047164937,
+    0.06325082239452873,
+    0.16126596596509415,
+    0.046159546206078955,
+    0.03139947537782931,
+    0.042031035825015384,
+    0.42026764755970103,
+    0.025295466064422505,
+    0.06609614207892699
+   ],
+   "chosen": "Licitação",
+   "gold": "Contrato Administrativo",
+   "correct": false,
+   "ms": [
+    1.904,
+    2.027,
+    3.426
+   ]
+  },
+  {
+   "id": "pt-BR-choice-juristcu-003",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Competência do TCU",
+    "Contrato Administrativo",
+    "Convênio",
+    "Desestatização",
+    "Direito Processual",
+    "Finanças Públicas",
+    "Gestão Administrativa",
+    "Licitação",
+    "Pessoal",
+    "Responsabilidade"
+   ],
+   "probabilities": [
+    0.12480959732025451,
+    0.11514086967509372,
+    0.060743090269217176,
+    0.12056691980915916,
+    0.17201774659461622,
+    0.03147940550326823,
+    0.10879306897781386,
+    0.08450338140701286,
+    0.04976908199463177,
+    0.13217683844893247
+   ],
+   "chosen": "Direito Processual",
+   "gold": "Direito Processual",
+   "correct": true,
+   "ms": [
+    2.13,
+    2.938,
+    3.379
+   ]
+  },
+  {
+   "id": "pt-BR-choice-juristcu-004",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Competência do TCU",
+    "Contrato Administrativo",
+    "Convênio",
+    "Desestatização",
+    "Direito Processual",
+    "Finanças Públicas",
+    "Gestão Administrativa",
+    "Licitação",
+    "Pessoal",
+    "Responsabilidade"
+   ],
+   "probabilities": [
+    0.21001526967328363,
+    0.09068929053252492,
+    0.09711351059734785,
+    0.11262906537286647,
+    0.08786633601487162,
+    0.05468795963755677,
+    0.0687130616633912,
+    0.10687207466442016,
+    0.05197134678208737,
+    0.11944208506165009
+   ],
+   "chosen": "Competência do TCU",
+   "gold": "Competência do TCU",
+   "correct": true,
+   "ms": [
+    1.895,
+    2.03,
+    3.296
+   ]
+  },
+  {
+   "id": "pt-BR-choice-juristcu-005",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Competência do TCU",
+    "Contrato Administrativo",
+    "Convênio",
+    "Desestatização",
+    "Direito Processual",
+    "Finanças Públicas",
+    "Gestão Administrativa",
+    "Licitação",
+    "Pessoal",
+    "Responsabilidade"
+   ],
+   "probabilities": [
+    0.10491273984704326,
+    0.08523552471407611,
+    0.09347151797398909,
+    0.24331617586996543,
+    0.12165772498604342,
+    0.13400992436458029,
+    0.07450243267840997,
+    0.07598209583149336,
+    0.03204101053848162,
+    0.034870853195917484
+   ],
+   "chosen": "Desestatização",
+   "gold": "Finanças Públicas",
+   "correct": false,
+   "ms": [
+    2.311,
+    2.369,
+    3.897
+   ]
+  },
+  {
+   "id": "pt-BR-choice-juristcu-006",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Competência do TCU",
+    "Contrato Administrativo",
+    "Convênio",
+    "Desestatização",
+    "Direito Processual",
+    "Finanças Públicas",
+    "Gestão Administrativa",
+    "Licitação",
+    "Pessoal",
+    "Responsabilidade"
+   ],
+   "probabilities": [
+    0.15082027911720872,
+    0.07028278338331836,
+    0.10318106600637132,
+    0.14558540044882096,
+    0.07100987614806877,
+    0.043603198839562186,
+    0.05267143836042232,
+    0.15444859967093846,
+    0.07187408153546454,
+    0.13652327648982435
+   ],
+   "chosen": "Licitação",
+   "gold": "Pessoal",
+   "correct": false,
+   "ms": [
+    2.208,
+    2.288,
+    3.64
+   ]
+  },
+  {
+   "id": "pt-BR-choice-juristcu-007",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Competência do TCU",
+    "Contrato Administrativo",
+    "Convênio",
+    "Desestatização",
+    "Direito Processual",
+    "Finanças Públicas",
+    "Gestão Administrativa",
+    "Licitação",
+    "Pessoal",
+    "Responsabilidade"
+   ],
+   "probabilities": [
+    0.1670980393839078,
+    0.0874586832563198,
+    0.06707139682226365,
+    0.07457259355324962,
+    0.09239066135971896,
+    0.03651599354831227,
+    0.049696383563500444,
+    0.21005202488331257,
+    0.08505947580506214,
+    0.13008474782435273
+   ],
+   "chosen": "Licitação",
+   "gold": "Licitação",
+   "correct": true,
+   "ms": [
+    2.373,
+    1.949,
+    3.218
+   ]
+  },
+  {
+   "id": "pt-BR-choice-juristcu-008",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "Competência do TCU",
+    "Contrato Administrativo",
+    "Convênio",
+    "Desestatização",
+    "Direito Processual",
+    "Finanças Públicas",
+    "Gestão Administrativa",
+    "Licitação",
+    "Pessoal",
+    "Responsabilidade"
+   ],
+   "probabilities": [
+    0.11738580326743646,
+    0.15559402855053794,
+    0.09455103439073312,
+    0.1730470626773015,
+    0.10192236818896658,
+    0.03144121222406981,
+    0.07661392016807216,
+    0.0936452111386671,
+    0.0454375463450502,
+    0.11036181304916538
+   ],
+   "chosen": "Desestatização",
+   "gold": "Gestão Administrativa",
+   "correct": false,
+   "ms": [
+    2.357,
+    2.218,
+    3.422
+   ]
+  },
+  {
+   "id": "pt-BR-choice-olidbr-001",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "pessoa",
+    "grupo",
+    "outro"
+   ],
+   "probabilities": [
+    0.2998150324089478,
+    0.3364026998343402,
+    0.363782267756712
+   ],
+   "chosen": "outro",
+   "gold": "outro",
+   "correct": true,
+   "ms": [
+    2.175,
+    1.479,
+    2.777
+   ]
+  },
+  {
+   "id": "pt-BR-choice-olidbr-002",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "pessoa",
+    "grupo",
+    "outro"
+   ],
+   "probabilities": [
+    0.34723994072338565,
+    0.30869059329085624,
+    0.34406946598575816
+   ],
+   "chosen": "pessoa",
+   "gold": "pessoa",
+   "correct": true,
+   "ms": [
+    1.292,
+    1.5,
+    2.275
+   ]
+  },
+  {
+   "id": "pt-BR-choice-olidbr-003",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "pessoa",
+    "grupo",
+    "outro"
+   ],
+   "probabilities": [
+    0.4422777069100409,
+    0.23816605434954177,
+    0.3195562387404174
+   ],
+   "chosen": "pessoa",
+   "gold": "grupo",
+   "correct": false,
+   "ms": [
+    1.372,
+    1.474,
+    2.276
+   ]
+  },
+  {
+   "id": "pt-BR-choice-olidbr-004",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "pessoa",
+    "grupo",
+    "outro"
+   ],
+   "probabilities": [
+    0.37935960489131704,
+    0.2580006720416866,
+    0.36263972306699643
+   ],
+   "chosen": "pessoa",
+   "gold": "pessoa",
+   "correct": true,
+   "ms": [
+    1.214,
+    1.349,
+    2.906
+   ]
+  },
+  {
+   "id": "pt-BR-choice-olidbr-005",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "pessoa",
+    "grupo",
+    "outro"
+   ],
+   "probabilities": [
+    0.3353383222979212,
+    0.19784756195711314,
+    0.46681411574496556
+   ],
+   "chosen": "outro",
+   "gold": "pessoa",
+   "correct": false,
+   "ms": [
+    1.208,
+    1.338,
+    2.163
+   ]
+  },
+  {
+   "id": "pt-BR-choice-olidbr-006",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "pessoa",
+    "grupo",
+    "outro"
+   ],
+   "probabilities": [
+    0.2701072080178884,
+    0.32740224461392636,
+    0.4024905473681853
+   ],
+   "chosen": "outro",
+   "gold": "grupo",
+   "correct": false,
+   "ms": [
+    1.353,
+    1.5,
+    2.264
+   ]
+  },
+  {
+   "id": "pt-BR-choice-olidbr-007",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "pessoa",
+    "grupo",
+    "outro"
+   ],
+   "probabilities": [
+    0.3686403056276072,
+    0.2592368649447002,
+    0.3721228294276926
+   ],
+   "chosen": "outro",
+   "gold": "outro",
+   "correct": true,
+   "ms": [
+    1.293,
+    1.39,
+    2.18
+   ]
+  },
+  {
+   "id": "pt-BR-choice-olidbr-008",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "pessoa",
+    "grupo",
+    "outro"
+   ],
+   "probabilities": [
+    0.25794633542828743,
+    0.3313672175324337,
+    0.4106864470392789
+   ],
+   "chosen": "outro",
+   "gold": "outro",
+   "correct": true,
+   "ms": [
+    1.459,
+    1.525,
+    2.527
+   ]
+  },
+  {
+   "id": "pt-BR-choice-tjal-001",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "provido",
+    "parcialmente provido",
+    "não provido"
+   ],
+   "probabilities": [
+    0.29232286909916605,
+    0.30257409894943077,
+    0.4051030319514033
+   ],
+   "chosen": "não provido",
+   "gold": "parcialmente provido",
+   "correct": false,
+   "ms": [
+    1.88,
+    2.104,
+    3.287
+   ]
+  },
+  {
+   "id": "pt-BR-choice-tjal-002",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "provido",
+    "parcialmente provido",
+    "não provido"
+   ],
+   "probabilities": [
+    0.37783164457397245,
+    0.2636459125094147,
+    0.35852244291661284
+   ],
+   "chosen": "provido",
+   "gold": "provido",
+   "correct": true,
+   "ms": [
+    1.713,
+    1.952,
+    2.973
+   ]
+  },
+  {
+   "id": "pt-BR-choice-tjal-003",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "provido",
+    "parcialmente provido",
+    "não provido"
+   ],
+   "probabilities": [
+    0.3616519398795216,
+    0.3223859985204924,
+    0.31596206159998597
+   ],
+   "chosen": "provido",
+   "gold": "provido",
+   "correct": true,
+   "ms": [
+    1.619,
+    1.637,
+    2.696
+   ]
+  },
+  {
+   "id": "pt-BR-choice-tjal-004",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "provido",
+    "parcialmente provido",
+    "não provido"
+   ],
+   "probabilities": [
+    0.37044913623780573,
+    0.3105391759254997,
+    0.3190116878366946
+   ],
+   "chosen": "provido",
+   "gold": "parcialmente provido",
+   "correct": false,
+   "ms": [
+    1.609,
+    1.816,
+    2.714
+   ]
+  },
+  {
+   "id": "pt-BR-choice-tjal-005",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "provido",
+    "parcialmente provido",
+    "não provido"
+   ],
+   "probabilities": [
+    0.24764139816373956,
+    0.3851482955429685,
+    0.36721030629329193
+   ],
+   "chosen": "parcialmente provido",
+   "gold": "não provido",
+   "correct": false,
+   "ms": [
+    1.682,
+    2.456,
+    2.626
+   ]
+  },
+  {
+   "id": "pt-BR-choice-tjal-006",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "provido",
+    "parcialmente provido",
+    "não provido"
+   ],
+   "probabilities": [
+    0.3313456893677296,
+    0.2791760439980907,
+    0.3894782666341796
+   ],
+   "chosen": "não provido",
+   "gold": "parcialmente provido",
+   "correct": false,
+   "ms": [
+    1.725,
+    3.252,
+    3.557
+   ]
+  },
+  {
+   "id": "pt-BR-choice-tjal-007",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "provido",
+    "parcialmente provido",
+    "não provido"
+   ],
+   "probabilities": [
+    0.2935263670485148,
+    0.3012099543787992,
+    0.40526367857268597
+   ],
+   "chosen": "não provido",
+   "gold": "não provido",
+   "correct": true,
+   "ms": [
+    1.753,
+    2.196,
+    2.808
+   ]
+  },
+  {
+   "id": "pt-BR-choice-tjal-008",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "provido",
+    "parcialmente provido",
+    "não provido"
+   ],
+   "probabilities": [
+    0.39579448960114316,
+    0.22285581514587602,
+    0.3813496952529808
+   ],
+   "chosen": "provido",
+   "gold": "não provido",
+   "correct": false,
+   "ms": [
+    2.138,
+    2.495,
+    4.293
+   ]
+  },
+  {
+   "id": "pt-BR-choice-tjal-009",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "provido",
+    "parcialmente provido",
+    "não provido"
+   ],
+   "probabilities": [
+    0.3926124163243625,
+    0.2736972687126214,
+    0.3336903149630161
+   ],
+   "chosen": "provido",
+   "gold": "não provido",
+   "correct": false,
+   "ms": [
+    1.789,
+    1.939,
+    2.833
+   ]
+  },
+  {
+   "id": "pt-BR-choice-tjal-010",
+   "lang": "pt-BR",
+   "type": "choice",
+   "labels": [
+    "provido",
+    "parcialmente provido",
+    "não provido"
+   ],
+   "probabilities": [
+    0.2505083363447723,
+    0.3014482293309985,
+    0.4480434343242292
+   ],
+   "chosen": "não provido",
+   "gold": "provido",
+   "correct": false,
+   "ms": [
+    1.394,
+    1.508,
+    2.872
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-001",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.18731331125255407,
+    0.2215300903399682,
+    0.2685745033632981,
+    0.3225820950441797
+   ],
+   "chosen": "alta",
+   "gold": "baixa",
+   "correct": false,
+   "ms": [
+    1.526,
+    2.468,
+    3.472
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-002",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.1873335107262111,
+    0.29470053059701684,
+    0.24264644246579056,
+    0.2753195162109816
+   ],
+   "chosen": "baixa",
+   "gold": "alta",
+   "correct": false,
+   "ms": [
+    1.274,
+    1.631,
+    1.81
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-003",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.12506662411880193,
+    0.21235996884459382,
+    0.21119908118762934,
+    0.4513743258489748
+   ],
+   "chosen": "alta",
+   "gold": "alta",
+   "correct": true,
+   "ms": [
+    3.828,
+    1.392,
+    1.584
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-004",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.2200330852247935,
+    0.2500870555296433,
+    0.20648249773927754,
+    0.32339736150628573
+   ],
+   "chosen": "alta",
+   "gold": "alta",
+   "correct": true,
+   "ms": [
+    1.737,
+    1.394,
+    2.772
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-005",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.10886488786619497,
+    0.19159886859972275,
+    0.16908254272099033,
+    0.530453700813092
+   ],
+   "chosen": "alta",
+   "gold": "nenhuma",
+   "correct": false,
+   "ms": [
+    2.176,
+    1.291,
+    2.647
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-006",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.1094306052331166,
+    0.2587449263541906,
+    0.2259921924470937,
+    0.4058322759655991
+   ],
+   "chosen": "alta",
+   "gold": "baixa",
+   "correct": false,
+   "ms": [
+    1.434,
+    1.368,
+    2.854
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-007",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.3055517596547188,
+    0.2864252690542963,
+    0.14991001755022218,
+    0.25811295374076265
+   ],
+   "chosen": "nenhuma",
+   "gold": "nenhuma",
+   "correct": true,
+   "ms": [
+    1.212,
+    1.422,
+    1.971
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-008",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.051080707114127835,
+    0.42207548119430766,
+    0.16591301852867696,
+    0.36093079316288756
+   ],
+   "chosen": "baixa",
+   "gold": "baixa",
+   "correct": true,
+   "ms": [
+    1.261,
+    1.315,
+    1.879
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-009",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.1377026820463184,
+    0.27362264458828806,
+    0.1812258255778093,
+    0.4074488477875843
+   ],
+   "chosen": "alta",
+   "gold": "moderada",
+   "correct": false,
+   "ms": [
+    1.212,
+    1.247,
+    2.346
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-010",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.1759730339367579,
+    0.26353713655536576,
+    0.254664092528843,
+    0.30582573697903337
+   ],
+   "chosen": "alta",
+   "gold": "moderada",
+   "correct": false,
+   "ms": [
+    1.349,
+    2.053,
+    2.274
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-011",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.15435104768468988,
+    0.2473654815483793,
+    0.2796094026603322,
+    0.3186740681065986
+   ],
+   "chosen": "alta",
+   "gold": "moderada",
+   "correct": false,
+   "ms": [
+    1.389,
+    1.482,
+    3.797
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-012",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.17173652394138664,
+    0.2677327715854193,
+    0.25560696327577637,
+    0.3049237411974177
+   ],
+   "chosen": "alta",
+   "gold": "baixa",
+   "correct": false,
+   "ms": [
+    1.354,
+    1.343,
+    3.157
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-013",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.20041610007566024,
+    0.2879462795989246,
+    0.22507724337102075,
+    0.28656037695439457
+   ],
+   "chosen": "baixa",
+   "gold": "nenhuma",
+   "correct": false,
+   "ms": [
+    1.274,
+    1.358,
+    2.986
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-014",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.27331226216442334,
+    0.3397852914161188,
+    0.18709831376456523,
+    0.19980413265489258
+   ],
+   "chosen": "baixa",
+   "gold": "moderada",
+   "correct": false,
+   "ms": [
+    1.308,
+    1.634,
+    2.764
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-015",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.2583941464659078,
+    0.26667717825607146,
+    0.2713680849639928,
+    0.20356059031402796
+   ],
+   "chosen": "moderada",
+   "gold": "baixa",
+   "correct": false,
+   "ms": [
+    1.369,
+    1.386,
+    2.757
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-016",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.16492337800477427,
+    0.20021587628893242,
+    0.2865619214140515,
+    0.3482988242922418
+   ],
+   "chosen": "alta",
+   "gold": "alta",
+   "correct": true,
+   "ms": [
+    1.56,
+    1.504,
+    3.405
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-017",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.20177567969554527,
+    0.31639378031238763,
+    0.24052541582920467,
+    0.24130512416286232
+   ],
+   "chosen": "baixa",
+   "gold": "moderada",
+   "correct": false,
+   "ms": [
+    1.756,
+    1.405,
+    2.377
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-018",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.1771790452557,
+    0.2546309710505678,
+    0.28608848680129817,
+    0.2821014968924341
+   ],
+   "chosen": "moderada",
+   "gold": "alta",
+   "correct": false,
+   "ms": [
+    1.521,
+    1.492,
+    2.984
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-019",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.22676900310303874,
+    0.31011133389101553,
+    0.16260146236582626,
+    0.3005182006401194
+   ],
+   "chosen": "baixa",
+   "gold": "alta",
+   "correct": false,
+   "ms": [
+    1.284,
+    1.293,
+    2.734
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-020",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.31232486980478064,
+    0.23940923976963094,
+    0.1963410100350628,
+    0.25192488039052574
+   ],
+   "chosen": "nenhuma",
+   "gold": "baixa",
+   "correct": false,
+   "ms": [
+    1.503,
+    1.406,
+    2.423
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-021",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.30116152847639693,
+    0.2569445055760248,
+    0.21947787894107293,
+    0.2224160870065054
+   ],
+   "chosen": "nenhuma",
+   "gold": "moderada",
+   "correct": false,
+   "ms": [
+    1.395,
+    1.491,
+    1.781
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-022",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.10718782717620395,
+    0.3206418316654232,
+    0.24399528629487066,
+    0.32817505486350224
+   ],
+   "chosen": "alta",
+   "gold": "nenhuma",
+   "correct": false,
+   "ms": [
+    1.424,
+    1.48,
+    1.706
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-023",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.12865150108918416,
+    0.20096401459109836,
+    0.28369415785165575,
+    0.38669032646806156
+   ],
+   "chosen": "alta",
+   "gold": "nenhuma",
+   "correct": false,
+   "ms": [
+    1.613,
+    1.651,
+    3.76
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-024",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.14227706680811056,
+    0.23872700212252837,
+    0.19827987427871163,
+    0.4207160567906494
+   ],
+   "chosen": "alta",
+   "gold": "alta",
+   "correct": true,
+   "ms": [
+    1.314,
+    1.32,
+    2.863
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-025",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.23799590764014358,
+    0.19746705951326773,
+    0.25163052284726495,
+    0.3129065099993238
+   ],
+   "chosen": "alta",
+   "gold": "nenhuma",
+   "correct": false,
+   "ms": [
+    1.308,
+    1.378,
+    2.707
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-026",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.23973186676589495,
+    0.24085007186329543,
+    0.27459477347564465,
+    0.2448232878951649
+   ],
+   "chosen": "moderada",
+   "gold": "moderada",
+   "correct": true,
+   "ms": [
+    1.915,
+    1.391,
+    2.82
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-027",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.16125832625890532,
+    0.252839412393644,
+    0.282096952722323,
+    0.3038053086251277
+   ],
+   "chosen": "alta",
+   "gold": "alta",
+   "correct": true,
+   "ms": [
+    2.447,
+    1.661,
+    3.16
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-028",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.1949679426070004,
+    0.2193253976096386,
+    0.2338785445754306,
+    0.3518281152079305
+   ],
+   "chosen": "alta",
+   "gold": "baixa",
+   "correct": false,
+   "ms": [
+    1.419,
+    1.325,
+    2.844
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-029",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.15521667696954863,
+    0.24251451982511882,
+    0.2575590884194376,
+    0.34470971478589496
+   ],
+   "chosen": "alta",
+   "gold": "moderada",
+   "correct": false,
+   "ms": [
+    1.354,
+    1.526,
+    3.14
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-030",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.2023907032907831,
+    0.3246603274357536,
+    0.24026761346188963,
+    0.23268135581157368
+   ],
+   "chosen": "baixa",
+   "gold": "alta",
+   "correct": false,
+   "ms": [
+    1.341,
+    1.334,
+    2.693
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-031",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.22279555439060908,
+    0.216837736168486,
+    0.28525509881747746,
+    0.2751116106234274
+   ],
+   "chosen": "moderada",
+   "gold": "nenhuma",
+   "correct": false,
+   "ms": [
+    1.412,
+    1.43,
+    2.65
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-032",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.17560910316529735,
+    0.18688651512369187,
+    0.30702641933067043,
+    0.33047796238034044
+   ],
+   "chosen": "alta",
+   "gold": "baixa",
+   "correct": false,
+   "ms": [
+    1.525,
+    2.116,
+    3.322
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-033",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.16626875890852497,
+    0.2485476629646015,
+    0.28949724758882184,
+    0.2956863305380517
+   ],
+   "chosen": "alta",
+   "gold": "moderada",
+   "correct": false,
+   "ms": [
+    1.393,
+    1.504,
+    2.802
+   ]
+  },
+  {
+   "id": "pt-BR-score-brighter-034",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhuma",
+    "baixa",
+    "moderada",
+    "alta"
+   ],
+   "probabilities": [
+    0.1738958195779359,
+    0.2029079481987482,
+    0.2628198425862232,
+    0.3603763896370927
+   ],
+   "chosen": "alta",
+   "gold": "nenhuma",
+   "correct": false,
+   "ms": [
+    1.376,
+    1.375,
+    3.701
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-001",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.16198622982242294,
+    0.32959814519009845,
+    0.260689997254391,
+    0.24772562773308757
+   ],
+   "chosen": "fraco",
+   "gold": "fraco",
+   "correct": true,
+   "ms": [
+    1.349,
+    1.49,
+    2.535
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-002",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.16795162049944695,
+    0.34639609806351235,
+    0.22857556516413302,
+    0.25707671627290757
+   ],
+   "chosen": "fraco",
+   "gold": "claro",
+   "correct": false,
+   "ms": [
+    1.342,
+    2.097,
+    2.579
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-003",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.2489657444937575,
+    0.28235423057675135,
+    0.24354504569189125,
+    0.22513497923759984
+   ],
+   "chosen": "fraco",
+   "gold": "fraco",
+   "correct": true,
+   "ms": [
+    1.534,
+    2.239,
+    2.798
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-004",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.25715038810222896,
+    0.2963530763842029,
+    0.20503135338891668,
+    0.24146518212465157
+   ],
+   "chosen": "fraco",
+   "gold": "forte",
+   "correct": false,
+   "ms": [
+    1.39,
+    1.433,
+    2.531
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-005",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.19961022111254598,
+    0.3154542228713329,
+    0.23467471480893673,
+    0.25026084120718445
+   ],
+   "chosen": "fraco",
+   "gold": "nenhum",
+   "correct": false,
+   "ms": [
+    1.338,
+    1.312,
+    2.541
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-006",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.19580799817049863,
+    0.3150850942395255,
+    0.20901931894668802,
+    0.2800875886432878
+   ],
+   "chosen": "fraco",
+   "gold": "forte",
+   "correct": false,
+   "ms": [
+    1.527,
+    1.6,
+    6.188
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-007",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.1939420747254877,
+    0.30815479433405796,
+    0.22457698847430907,
+    0.2733261424661454
+   ],
+   "chosen": "fraco",
+   "gold": "nenhum",
+   "correct": false,
+   "ms": [
+    1.34,
+    1.349,
+    2.813
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-008",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.1510493841617163,
+    0.4693919014627511,
+    0.20285555191170088,
+    0.17670316246383178
+   ],
+   "chosen": "fraco",
+   "gold": "claro",
+   "correct": false,
+   "ms": [
+    1.328,
+    1.31,
+    2.452
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-009",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.21254486491713512,
+    0.25291463424597094,
+    0.26109880281644055,
+    0.2734416980204534
+   ],
+   "chosen": "forte",
+   "gold": "claro",
+   "correct": false,
+   "ms": [
+    1.42,
+    1.427,
+    3.406
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-010",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.1639415730456246,
+    0.3419581088560306,
+    0.24882154389051045,
+    0.24527877420783453
+   ],
+   "chosen": "fraco",
+   "gold": "fraco",
+   "correct": true,
+   "ms": [
+    1.374,
+    1.405,
+    2.757
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-011",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.1936729349519163,
+    0.3023759776590435,
+    0.24638310009595368,
+    0.2575679872930866
+   ],
+   "chosen": "fraco",
+   "gold": "forte",
+   "correct": false,
+   "ms": [
+    1.369,
+    1.429,
+    2.865
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-012",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.17757620892470996,
+    0.34740786824793896,
+    0.2460773822315942,
+    0.22893854059575697
+   ],
+   "chosen": "fraco",
+   "gold": "nenhum",
+   "correct": false,
+   "ms": [
+    1.418,
+    1.795,
+    2.397
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-013",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.17126651926723713,
+    0.3460770050711789,
+    0.23075288256301243,
+    0.2519035930985716
+   ],
+   "chosen": "fraco",
+   "gold": "fraco",
+   "correct": true,
+   "ms": [
+    1.467,
+    2.218,
+    2.446
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-014",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.22349872565702006,
+    0.2992566212273503,
+    0.24275671468890678,
+    0.2344879384267229
+   ],
+   "chosen": "fraco",
+   "gold": "nenhum",
+   "correct": false,
+   "ms": [
+    1.571,
+    2.251,
+    2.486
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-015",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.19504453780436282,
+    0.34545635285718923,
+    0.22465840547782517,
+    0.23484070386062283
+   ],
+   "chosen": "fraco",
+   "gold": "claro",
+   "correct": false,
+   "ms": [
+    1.552,
+    2.522,
+    2.482
+   ]
+  },
+  {
+   "id": "pt-BR-score-toldbr-016",
+   "lang": "pt-BR",
+   "type": "score",
+   "labels": [
+    "nenhum",
+    "fraco",
+    "claro",
+    "forte"
+   ],
+   "probabilities": [
+    0.16935524043960323,
+    0.32407190176045664,
+    0.22705027291300142,
+    0.2795225848869389
+   ],
+   "chosen": "fraco",
+   "gold": "forte",
+   "correct": false,
+   "ms": [
+    1.803,
+    2.38,
+    2.503
+   ]
+  }
+ ]
+}

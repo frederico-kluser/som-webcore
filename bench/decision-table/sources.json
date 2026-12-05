@@ -1,0 +1,428 @@
+{
+  "table": "som-webcore decision table",
+  "version": "1.0.0",
+  "checked_on": "2026-12-05",
+  "note": "Every source is pinned to a revision and to the SHA-256 of each raw file the build reads. Licenses were read at the origin (the publisher's own repository, card or terms page) on the date above. Raw files are downloaded into %LOCALAPPDATA%/som-webcore/datasets (or SOM_DATASET_CACHE) and never committed, except the small Câmara snapshot, because the portal rewrites its yearly files every day.",
+  "sources": [
+    {
+      "id": "support-routing",
+      "name": "DecisionModelHub Support Routing v1",
+      "lang": "en",
+      "hf_id": "decisionmodelhub/support-routing",
+      "config": null,
+      "split": "test",
+      "revision": "6785eb1acbd2c551deaacda1b32ad29f89b16b0b",
+      "files": [
+        { "role": "test", "path": "cases_test.jsonl", "url": "https://huggingface.co/datasets/decisionmodelhub/support-routing/resolve/6785eb1acbd2c551deaacda1b32ad29f89b16b0b/cases_test.jsonl", "sha256": "5ddc8e925da6469b564015688534164d164856ed4fe423fd4768fcf2f03288cb", "bytes": 54524 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://huggingface.co/datasets/decisionmodelhub/support-routing/blob/6785eb1acbd2c551deaacda1b32ad29f89b16b0b/README.md",
+      "attribution": "DecisionModelHub, \"Support Routing v1\" (2026), https://huggingface.co/datasets/decisionmodelhub/support-routing, CC BY 4.0.",
+      "items": { "choice": 10 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "no", "di_public_suite": false, "post_release": false },
+      "notes": "Fictional cases drafted with AI assistance and human-reviewed against LABEL-POLICY.md (support-routing-v1). Option descriptions quote that policy."
+    },
+    {
+      "id": "support-urgency",
+      "name": "DecisionModelHub Support Urgency v1",
+      "lang": "en",
+      "hf_id": "decisionmodelhub/support-urgency",
+      "config": null,
+      "split": "test",
+      "revision": "31a87caf63c0b8087c550ff5d411deb8c70e1aef",
+      "files": [
+        { "role": "test", "path": "cases_test.jsonl", "url": "https://huggingface.co/datasets/decisionmodelhub/support-urgency/resolve/31a87caf63c0b8087c550ff5d411deb8c70e1aef/cases_test.jsonl", "sha256": "ef200f492cda5893acb65380754b634310f62315151bb21dd7a8c97e92c255e5", "bytes": 566044 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://huggingface.co/datasets/decisionmodelhub/support-urgency/blob/31a87caf63c0b8087c550ff5d411deb8c70e1aef/README.md",
+      "attribution": "DecisionModelHub, \"Support Urgency v1\" (2026), https://huggingface.co/datasets/decisionmodelhub/support-urgency, CC BY 4.0.",
+      "items": { "boolean": 20 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "no", "di_public_suite": false, "post_release": false },
+      "notes": "Labels computed from a fact sheet by a three-fact rule (happening now, stops a task, more than one person) and read back by two models; no human gold review. Takes the 4 items the report gave to the dropped clothing reviews."
+    },
+    {
+      "id": "wanli",
+      "name": "WANLI",
+      "lang": "en",
+      "hf_id": "alisawuffles/WANLI",
+      "config": null,
+      "split": "test",
+      "revision": "61c95318fd71c55b6ba355d76253254615f387ec",
+      "files": [
+        { "role": "test", "path": "test.jsonl", "url": "https://huggingface.co/datasets/alisawuffles/WANLI/resolve/61c95318fd71c55b6ba355d76253254615f387ec/test.jsonl", "sha256": "4276e0af7fcdf657d1ab7beb54eaf025fda592a76c9ee86b63b7871953fc74fd", "bytes": 1233111 },
+        { "role": "train", "path": "train.jsonl", "url": "https://huggingface.co/datasets/alisawuffles/WANLI/resolve/61c95318fd71c55b6ba355d76253254615f387ec/train.jsonl", "sha256": "85058cf017a911e89242dc29fa0a4ddaad3664cb923dc0a82145fdda14b694e5", "bytes": 25438383 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://huggingface.co/datasets/alisawuffles/WANLI/blob/61c95318fd71c55b6ba355d76253254615f387ec/README.md",
+      "attribution": "Alisa Liu, Swabha Swayamdipta, Noah A. Smith and Yejin Choi, \"WANLI: Worker and AI Collaboration for Natural Language Inference Dataset Creation\", Findings of EMNLP 2022, CC BY 4.0.",
+      "items": { "choice": 6, "boolean": 13 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "train split only", "di_public_suite": false, "post_release": false },
+      "notes": "GPT-3-generated pairs revised by crowd workers. The authors publish the dataset on this Hugging Face repository. The boolean slot takes 5 items moved from Civil Comments to keep Civil Comments at 40."
+    },
+    {
+      "id": "massive",
+      "name": "MASSIVE 1.1 (en-US)",
+      "lang": "en",
+      "url": "https://github.com/alexa/massive",
+      "config": "en-US",
+      "split": "test",
+      "revision": "amazon-massive-dataset-1.1.tar.gz",
+      "files": [
+        { "role": "archive", "path": "1.1/data/en-US.jsonl", "url": "https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz", "sha256": "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577", "bytes": 40251390 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://github.com/alexa/massive/blob/f966f21846043aabef9b0f974fa7970027f43738/NOTICE.md",
+      "attribution": "Jack FitzGerald et al., \"MASSIVE: A 1M-Example Multilingual Natural Language Understanding Dataset with 51 Typologically-Diverse Languages\", ACL 2023; en-US utterances from SLURP (Bastianelli et al., EMNLP 2020). CC BY 4.0.",
+      "items": { "choice": 10 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "train split only", "tasksource_jev": "train split only", "di_public_suite": false, "post_release": false },
+      "notes": "The archive is the official release named in the alexa/massive README; the pin is the archive's SHA-256. Items use the test partition; the train partition is used only to drop test utterances that also occur in train."
+    },
+    {
+      "id": "clinc150",
+      "name": "CLINC150 (oos-eval, data_oos_plus)",
+      "lang": "en",
+      "url": "https://github.com/clinc/oos-eval",
+      "config": "plus",
+      "split": "test + oos_test",
+      "revision": "828f8093932c8fe6ca7936c3d2e52903b1c523de",
+      "files": [
+        { "role": "data", "path": "data/data_oos_plus.json", "url": "https://raw.githubusercontent.com/clinc/oos-eval/828f8093932c8fe6ca7936c3d2e52903b1c523de/data/data_oos_plus.json", "sha256": "bfcca9ae515623541dc1983c94c4ed7cae9d26b42ae47d74b972e51bb6f7a21f", "bytes": 2509789 },
+        { "role": "domains", "path": "data/domains.json", "url": "https://raw.githubusercontent.com/clinc/oos-eval/828f8093932c8fe6ca7936c3d2e52903b1c523de/data/domains.json", "sha256": "b947b579d3b8e74b06f93b01083d8efaff2888b43a3e362533bd88a6e1211b3a", "bytes": 3818 }
+      ],
+      "license": "CC-BY-3.0",
+      "license_checked_at": "https://github.com/clinc/oos-eval/blob/828f8093932c8fe6ca7936c3d2e52903b1c523de/LICENSE",
+      "attribution": "Stefan Larson et al., \"An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction\", EMNLP-IJCNLP 2019, CC BY 3.0.",
+      "items": { "choice": 10, "boolean": 6 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "train split only", "tasksource_jev": "train split only", "di_public_suite": true, "post_release": false },
+      "notes": "The Decision Index public suite runs this test split (CLINC150+OOS), so these items are the most widely run in the table."
+    },
+    {
+      "id": "it-tickets",
+      "name": "Classification of IT Support Tickets",
+      "lang": "en",
+      "hf_id": "tasksource/it-support-tickets",
+      "config": null,
+      "split": "test",
+      "revision": "e0bbdcb96c84feaa394aaae9c48f8ba4b818451b",
+      "files": [
+        { "role": "test", "path": "data/test-00000-of-00001.parquet", "url": "https://huggingface.co/datasets/tasksource/it-support-tickets/resolve/e0bbdcb96c84feaa394aaae9c48f8ba4b818451b/data/test-00000-of-00001.parquet", "sha256": "988dbef79ea053389d17b32dcb5bccf510112e01356660f30969c0e728e176a8", "bytes": 40513 },
+        { "role": "train", "path": "data/train-00000-of-00001.parquet", "url": "https://huggingface.co/datasets/tasksource/it-support-tickets/resolve/e0bbdcb96c84feaa394aaae9c48f8ba4b818451b/data/train-00000-of-00001.parquet", "sha256": "4d5ba276d4c4c7b2d0990a408630112df8467c57112173d39c6029b18efccc97", "bytes": 57297 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://doi.org/10.5281/zenodo.7648117",
+      "attribution": "Leonardo Santiago Benitez Pereira, \"Classification of IT Support Tickets\" (2022), Zenodo, doi:10.5281/zenodo.7648117, CC BY 4.0; Hugging Face copy by tasksource.",
+      "items": { "choice": 6 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "train split only", "di_public_suite": false, "post_release": false },
+      "notes": "English rows only: a stop-word test on the text without the ticket system's own template lines (\"A Support Ticket was forwarded to you\" and the like), so a template around a Spanish or German subject does not pass. The EOL queue is left out because its meaning is not documented; options are the six other queue names as published."
+    },
+    {
+      "id": "banking77",
+      "name": "BANKING77",
+      "lang": "en",
+      "url": "https://github.com/PolyAI-LDN/task-specific-datasets",
+      "config": null,
+      "split": "test",
+      "revision": "57ec275d8078af65b7731c2a98be812d844a6d6b",
+      "files": [
+        { "role": "test", "path": "banking_data/test.csv", "url": "https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data/test.csv", "sha256": "d12d6e3bc4c3103966ae786dc435913c0c563dfa328f5a3646d0e62cfeeb474d", "bytes": 239961 },
+        { "role": "train", "path": "banking_data/train.csv", "url": "https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data/train.csv", "sha256": "b06e26ac675513959a63135f11b94ea7786ed02da65db93a5650d8838cbc664b", "bytes": 839073 },
+        { "role": "categories", "path": "banking_data/categories.json", "url": "https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/57ec275d8078af65b7731c2a98be812d844a6d6b/banking_data/categories.json", "sha256": "53261da888122daf2d120d925458631d9619e15d82e56052e7a42e535ce32b63", "bytes": 2036 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://github.com/PolyAI-LDN/task-specific-datasets/blob/57ec275d8078af65b7731c2a98be812d844a6d6b/LICENSE",
+      "attribution": "Iñigo Casanueva, Tadas Temčinas, Daniela Gerz, Matthew Henderson and Ivan Vulić, \"Efficient Intent Detection with Dual Sentence Encoders\", NLP4ConvAI 2020, CC BY 4.0.",
+      "items": { "choice": 8 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "train split only", "tasksource_jev": "train split only", "di_public_suite": true, "post_release": false },
+      "notes": "Each item lists the gold intent and 11 to 15 distractors, same-family intents first. The Decision Index public suite runs this test split."
+    },
+    {
+      "id": "goemotions",
+      "name": "GoEmotions",
+      "lang": "en",
+      "url": "https://github.com/google-research/google-research/tree/7951440944924ac61b6e2f9a2a3c715834005c40/goemotions",
+      "config": "simplified (data/*.tsv)",
+      "split": "test",
+      "revision": "7951440944924ac61b6e2f9a2a3c715834005c40",
+      "files": [
+        { "role": "test", "path": "goemotions/data/test.tsv", "url": "https://raw.githubusercontent.com/google-research/google-research/7951440944924ac61b6e2f9a2a3c715834005c40/goemotions/data/test.tsv", "sha256": "0587b2dd8b27b97352adbfc3fb083d46005c8946657fdc2b1ca8b1cc7f1f8be4", "bytes": 436706 },
+        { "role": "train", "path": "goemotions/data/train.tsv", "url": "https://raw.githubusercontent.com/google-research/google-research/7951440944924ac61b6e2f9a2a3c715834005c40/goemotions/data/train.tsv", "sha256": "1c254a142be5c00e80d819b9ae1bbd36d94b2eeb8f4b1271846508d57e57d9c5", "bytes": 3519053 },
+        { "role": "emotions", "path": "goemotions/data/emotions.txt", "url": "https://raw.githubusercontent.com/google-research/google-research/7951440944924ac61b6e2f9a2a3c715834005c40/goemotions/data/emotions.txt", "sha256": "45c3ef86782d2a4d7fedcd6d8c111aa0d0e94720689bd164fac94fefb4495a89", "bytes": 248 }
+      ],
+      "license": "Apache-2.0",
+      "license_checked_at": "https://github.com/google-research/google-research/blob/7951440944924ac61b6e2f9a2a3c715834005c40/LICENSE",
+      "attribution": "Dorottya Demszky et al., \"GoEmotions: A Dataset of Fine-Grained Emotions\", ACL 2020, Apache License 2.0.",
+      "items": { "boolean": 6 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "train split only", "tasksource_jev": "train split only", "di_public_suite": false, "post_release": false },
+      "notes": "The TSV files quote fields that contain quotes (CSV style), so they are read with a CSV reader. Single-label comments only; negatives are comments whose only label is neutral. A vendor audit estimated about 30% of GoEmotions labels wrong."
+    },
+    {
+      "id": "civil-comments",
+      "name": "Civil Comments",
+      "lang": "en",
+      "hf_id": "google/civil_comments",
+      "config": null,
+      "split": "test",
+      "revision": "f2970eb3a55777454c94069077cc8d9b5866312d",
+      "files": [
+        { "role": "test", "path": "data/test-00000-of-00001.parquet", "url": "https://huggingface.co/datasets/google/civil_comments/resolve/f2970eb3a55777454c94069077cc8d9b5866312d/data/test-00000-of-00001.parquet", "sha256": "410f803ff161e7c4ba005db7de5b444cac413f4861bf056b0fd69d670d75aa08", "bytes": 20800265 },
+        { "role": "train", "path": "data/train-00000-of-00002.parquet", "url": "https://huggingface.co/datasets/google/civil_comments/resolve/f2970eb3a55777454c94069077cc8d9b5866312d/data/train-00000-of-00002.parquet", "sha256": "c20f01c3aecbdd942886cacb0ee67e995df33bc712a622fde75927ed3d6ccefe", "bytes": 193527147 },
+        { "role": "train", "path": "data/train-00001-of-00002.parquet", "url": "https://huggingface.co/datasets/google/civil_comments/resolve/f2970eb3a55777454c94069077cc8d9b5866312d/data/train-00001-of-00002.parquet", "sha256": "a76af69d7b24758bc38b196bc422d4767935c1dd7d3c1465554649c546d99ccb", "bytes": 186778090 }
+      ],
+      "license": "CC0-1.0",
+      "license_checked_at": "https://huggingface.co/datasets/google/civil_comments/blob/f2970eb3a55777454c94069077cc8d9b5866312d/README.md",
+      "attribution": "Daniel Borkan, Lucas Dixon, Jeffrey Sorensen, Nithum Thain and Lucy Vasserman, \"Nuanced Metrics for Measuring Unintended Bias with Real Data for Text Classification\", 2019 (Civil Comments, Jigsaw), CC0 1.0.",
+      "items": { "boolean": 5, "score": 35 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "train split only", "tasksource_jev": "train split only", "di_public_suite": false, "post_release": false },
+      "notes": "Offensive text. Boolean: toxic at a rater fraction >= 0.5, non-toxic at <= 0.1. Score: none <= 0.1, mild 0.2-0.4, clear 0.5-0.7, severe >= 0.8, values between bands dropped. Takes the 15 score items the report gave to the dropped clothing reviews; the boolean slot gave 5 items to WANLI to keep this source at 40."
+    },
+    {
+      "id": "measuring-hate-speech",
+      "name": "Measuring Hate Speech",
+      "lang": "en",
+      "hf_id": "ucberkeley-dlab/measuring-hate-speech",
+      "config": null,
+      "split": "train (the only split)",
+      "revision": "5468f6e118396646b02a2f691e771f6b6d9502ea",
+      "files": [
+        { "role": "data", "path": "data/train-00000-of-00001.parquet", "url": "https://huggingface.co/datasets/ucberkeley-dlab/measuring-hate-speech/resolve/5468f6e118396646b02a2f691e771f6b6d9502ea/data/train-00000-of-00001.parquet", "sha256": "0d65ce8cfb857f5db90e74ce295067bba7473fe12115715f9dd18d2a5f87e976", "bytes": 20097387 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://huggingface.co/datasets/ucberkeley-dlab/measuring-hate-speech/blob/5468f6e118396646b02a2f691e771f6b6d9502ea/README.md",
+      "attribution": "Chris J. Kennedy, Geoff Bacon, Alexander Sahn and Claudia von Vacano, \"Constructing interval variables via faceted Rasch measurement and multitask deep learning: a hate speech application\", 2020; Pratik Sachdeva et al., \"The Measuring Hate Speech Corpus\", NLPerspectives 2022. UC Berkeley D-Lab, CC BY 4.0.",
+      "items": { "score": 15 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no (comment not among Bekko's 30,000 measuring_hate rows)", "tasksource_jev": "no", "di_public_suite": false, "post_release": false },
+      "notes": "Offensive text. Gold is the median of at least three raters on the insult item (0-4), kept only when every rater is within one level of the median. Comments that Bekko's measuring_hate subset trained on are excluded (see auxiliary bekko-indices)."
+    },
+    {
+      "id": "camara",
+      "name": "Câmara dos Deputados open data: bills (PL) filed after 2026-11-04",
+      "lang": "pt-BR",
+      "url": "https://dadosabertos.camara.leg.br/swagger/api.html",
+      "config": "PL bills with exactly one official topic",
+      "split": "filed 2026-11-05 to 2026-12-04",
+      "revision": "snapshot 2026-12-05",
+      "files": [
+        { "role": "snapshot", "path": "snapshots/camara-pl-2026-11-05--2026-12-04.json", "url": "bench/decision-table/snapshots/camara-pl-2026-11-05--2026-12-04.json", "sha256": "49c9f84b7a9b9ff0ce5ff782df3de52384dddc5b0db69442078698ef61c595fd", "bytes": 135525 }
+      ],
+      "snapshot_inputs": [
+        { "path": "proposicoes-2026.csv", "url": "https://dadosabertos.camara.leg.br/arquivos/proposicoes/csv/proposicoes-2026.csv", "sha256": "46909bdd12f694f13b561338e0a31307d22d98811396f845cfb2e5220a585c7d", "bytes": 48883130 },
+        { "path": "proposicoesTemas-2026.csv", "url": "https://dadosabertos.camara.leg.br/arquivos/proposicoesTemas/csv/proposicoesTemas-2026.csv", "sha256": "e4fc8f3fcb3e70e74c3d8410ac939aaea3fccb39046cfd9c0d9bd06b473f9afa", "bytes": 3353454 },
+        { "path": "codTema", "url": "https://dadosabertos.camara.leg.br/api/v2/referencias/proposicoes/codTema", "sha256": "e20d8aeb7b88d8c4668e21d9aca9c0d07dd6805da481e69b012a20d3a4ec4807", "bytes": 2642 }
+      ],
+      "license": "LicenseRef-Camara-Dados-Abertos",
+      "license_checked_at": "https://dadosabertos.camara.leg.br/faq/faq-home.html",
+      "attribution": "Câmara dos Deputados, Dados Abertos (https://dadosabertos.camara.leg.br): bill summaries (ementas) and official topics. Official acts are not protected by copyright in Brazil (Lei 9.610/1998, art. 8, IV); the portal's FAQ states there is no restriction on use, including commercial use.",
+      "items": { "choice": 16 },
+      "exposure": { "laya_mix": "no (filed after every model's weights)", "bekko_train": "no", "tasksource_jev": "no", "di_public_suite": false, "post_release": true },
+      "notes": "Every bill was filed after 2026-11-04T15:37:25Z, the newest weights date among the six catalog models (GLiDE-0.4B), so no model can have trained on them. The portal rewrites its yearly files daily, so the build reads a committed snapshot; build.py camara-snapshot regenerates it from the pinned inputs. Takes the 4 choice items the report gave to BRIGHTER."
+    },
+    {
+      "id": "olid-br",
+      "name": "OLID-BR",
+      "lang": "pt-BR",
+      "hf_id": "dougtrajano/olid-br",
+      "config": null,
+      "split": "test",
+      "revision": "84b0d7dd4309be677a47c535632a9398ff1897bd",
+      "files": [
+        { "role": "test", "path": "data/test-00000-of-00001-914dbee7561d2266.parquet", "url": "https://huggingface.co/datasets/dougtrajano/olid-br/resolve/84b0d7dd4309be677a47c535632a9398ff1897bd/data/test-00000-of-00001-914dbee7561d2266.parquet", "sha256": "db0cf7b590513745d6ed5d74badcb2f062ce764ad2860e79a99bc7869dc6c7e3", "bytes": 256495 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://github.com/DougTrajano/olid-br/blob/32ca39f8752b650b1784542a8bf49b4e01cb85a4/README.md",
+      "attribution": "Douglas Trajano, Rafael H. Bordini and Renata Vieira, \"OLID-BR: offensive language identification dataset for Brazilian Portuguese\", Language Resources and Evaluation 58(4), 2024, doi:10.1007/s10579-023-09657-0, CC BY 4.0.",
+      "items": { "choice": 8, "boolean": 14 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "no", "di_public_suite": false, "post_release": false },
+      "notes": "Offensive text. The dataset's anonymizer wrote USER over mentions but also inside words and over ordinary words, so only texts whose USER placeholders are all leading reply mentions (at most 3) are kept. The test split also holds Spanish tweets, which are dropped. The test split is 85% offensive; the boolean slot is balanced 7/7. The boolean slot takes 2 items from BRIGHTER to keep BRIGHTER at 40."
+    },
+    {
+      "id": "tjal",
+      "name": "Brazilian court decisions (TJAL)",
+      "lang": "pt-BR",
+      "hf_id": "joelniklaus/brazilian_court_decisions",
+      "config": null,
+      "split": "test",
+      "revision": "e937c2db8eab109cafc4f5279a396957d38251c5",
+      "files": [
+        { "role": "test", "path": "test.jsonl", "url": "https://huggingface.co/datasets/joelniklaus/brazilian_court_decisions/resolve/e937c2db8eab109cafc4f5279a396957d38251c5/test.jsonl", "sha256": "43a9159188d08ab7ca947ee17314570c9ee6bf2656f8b2b5e40923e9e9cf701c", "bytes": 841330 }
+      ],
+      "license": "LicenseRef-BR-Official-Acts",
+      "license_checked_at": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "attribution": "Tribunal de Justiça de Alagoas rulings as collected by André Lage-Freitas, Héctor Allende-Cid, Orivaldo Santana and Lívia Oliveira-Lage, \"Predicting Brazilian Court Decisions\", PeerJ Computer Science 8:e904, 2022; Hugging Face copy by Joel Niklaus. Court decisions are official acts without copyright (Lei 9.610/1998, art. 8, IV).",
+      "items": { "choice": 10 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "no", "di_public_suite": false, "post_release": false },
+      "notes": "The card declares no license; the redistribution basis is the Brazilian copyright law's exclusion of judicial decisions. The input is the published ementa without the judgment sentence (decision_description); rulings that still mention provimento in the input are dropped so the answer is not verbatim. Takes 2 choice items the report gave to BRIGHTER."
+    },
+    {
+      "id": "banking77-ptbr",
+      "name": "BANKING77-PTBR",
+      "lang": "pt-BR",
+      "hf_id": "c2d-usp/banking77-pt-br",
+      "config": null,
+      "split": "test",
+      "revision": "85f51c4a36c69482fae32ec31afec784f9722a7e",
+      "files": [
+        { "role": "test", "path": "test.csv", "url": "https://huggingface.co/datasets/c2d-usp/banking77-pt-br/resolve/85f51c4a36c69482fae32ec31afec784f9722a7e/test.csv", "sha256": "37a6f37ceae0d342e15d71cbd944c68d4e26278c396b31587d5eb2a557eeafca", "bytes": 325683 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://huggingface.co/datasets/c2d-usp/banking77-pt-br/blob/85f51c4a36c69482fae32ec31afec784f9722a7e/README.md",
+      "attribution": "C2D-USP, \"BANKING77-PTBR\" (Portuguese translation of BANKING77 by Casanueva et al. 2020), https://huggingface.co/datasets/c2d-usp/banking77-pt-br, CC BY 4.0.",
+      "items": { "choice": 8 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "no", "di_public_suite": false, "post_release": false },
+      "notes": "Machine-translated (gpt 4o-mini per the modelo_tradutor column) and row-aligned with the English BANKING77 test split, which the Decision Index public suite runs in English. Rows whose English original is also in this table are skipped."
+    },
+    {
+      "id": "juristcu",
+      "name": "JurisTCU",
+      "lang": "pt-BR",
+      "hf_id": "LeandroRibeiro/JurisTCU",
+      "config": null,
+      "split": "doc.csv (document collection)",
+      "revision": "3315ff726bd0870cf857623a4c88860c9c60ec6a",
+      "files": [
+        { "role": "documents", "path": "doc.csv", "url": "https://huggingface.co/datasets/LeandroRibeiro/JurisTCU/resolve/3315ff726bd0870cf857623a4c88860c9c60ec6a/doc.csv", "sha256": "5edd78a7e34457a015c345bbdca6b8fee3530423b29cdebfa9a907ce254300a8", "bytes": 94482415 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://huggingface.co/datasets/LeandroRibeiro/JurisTCU/blob/3315ff726bd0870cf857623a4c88860c9c60ec6a/README.md",
+      "attribution": "Leandro Carísio Fernandes et al., \"JurisTCU: a Brazilian Portuguese information retrieval dataset with query relevance judgments\", Language Resources and Evaluation, 2026, doi:10.1007/s10579-025-09881-w, CC BY 4.0. Texts from the Tribunal de Contas da União.",
+      "items": { "choice": 8 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "no", "di_public_suite": false, "post_release": false },
+      "notes": "The question asks for the official AREA of a short ENUNCIADO (headnote). Takes 2 choice items the report gave to BRIGHTER."
+    },
+    {
+      "id": "brighter",
+      "name": "BRIGHTER emotion intensities (ptbr)",
+      "lang": "pt-BR",
+      "hf_id": "brighter-dataset/BRIGHTER-emotion-intensities",
+      "config": "ptbr",
+      "split": "test",
+      "revision": "08a5d61d3fc33036f97c8c76a61ff8d6f02f5157",
+      "files": [
+        { "role": "test", "path": "ptbr/test-00000-of-00001.parquet", "url": "https://huggingface.co/datasets/brighter-dataset/BRIGHTER-emotion-intensities/resolve/08a5d61d3fc33036f97c8c76a61ff8d6f02f5157/ptbr/test-00000-of-00001.parquet", "sha256": "3d6e43488d32114244e9fa08b6e97dd93fc0f06cc3f7285dca372981c69bf5d1", "bytes": 206206 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://huggingface.co/datasets/brighter-dataset/BRIGHTER-emotion-intensities/blob/08a5d61d3fc33036f97c8c76a61ff8d6f02f5157/README.md",
+      "attribution": "Shamsuddeen Hassan Muhammad et al., \"BRIGHTER: BRIdging the Gap in Human-Annotated Textual Emotion Recognition Datasets for 28 Languages\", ACL 2025; SemEval-2025 Task 11. CC BY 4.0.",
+      "items": { "boolean": 6, "score": 34 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "no", "di_public_suite": false, "post_release": false },
+      "notes": "Intensity 0-3 (none, low, moderate, high) for anger, joy and sadness. Takes the 10 score items the report gave to the dropped narrative essays; its choice slot moved to Câmara, TJAL and JurisTCU to keep BRIGHTER at 40."
+    },
+    {
+      "id": "faquad-nli",
+      "name": "FaQuAD-NLI",
+      "lang": "pt-BR",
+      "hf_id": "ruanchaves/faquad-nli",
+      "config": null,
+      "split": "test",
+      "revision": "5d6a423bb6045d0c986351c6da0f912a38c8b0e0",
+      "files": [
+        { "role": "spans", "path": "spans.csv", "url": "https://huggingface.co/datasets/ruanchaves/faquad-nli/resolve/5d6a423bb6045d0c986351c6da0f912a38c8b0e0/spans.csv", "sha256": "8b49292d59b05d9402cba03130ada4f9737716b8d7976f30c9e8e28da2fecf59", "bytes": 22562 },
+        { "role": "data", "path": "data/dataset.json", "url": "https://raw.githubusercontent.com/liafacom/faquad/6ad978f20672bb41625b3b71fbe4a88b893d0a86/data/dataset.json", "sha256": "bd515d8890a9ff02a50aeb07ce76be408be54e9e384ce989caec1045a8e04588", "bytes": 674778 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://github.com/liafacom/faquad/blob/6ad978f20672bb41625b3b71fbe4a88b893d0a86/LICENSE.txt",
+      "attribution": "Hélio Fonseca Sayama, Anderson Viçoso Araujo and Eraldo Rezende Fernandes, \"FaQuAD: Reading Comprehension Dataset in the Domain of Brazilian Higher Education\", BRACIS 2019, CC BY 4.0; NLI version by Ruan Chaves Rodrigues (ruanchaves/faquad-nli, CC BY 4.0).",
+      "items": { "boolean": 10 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "no", "di_public_suite": false, "post_release": false },
+      "notes": "The NLI pairs are rebuilt as data from dataset.json and spans.csv with the published loader's rule (label 1 when an answer span overlaps the sentence); the loader script is never run. Positives whose overlap is only a shared boundary are dropped."
+    },
+    {
+      "id": "hatecheck-pt",
+      "name": "Multilingual HateCheck (Portuguese)",
+      "lang": "pt-BR",
+      "hf_id": "Paul/hatecheck-portuguese",
+      "config": null,
+      "split": "test",
+      "revision": "323bdf67e0fbd3d7f8086fad0971b5bd5a62524b",
+      "files": [
+        { "role": "test", "path": "test.csv", "url": "https://huggingface.co/datasets/Paul/hatecheck-portuguese/resolve/323bdf67e0fbd3d7f8086fad0971b5bd5a62524b/test.csv", "sha256": "839bcd08e59efb9a659ab3c7e82022844a57ae5babe705323a7956d2d9461ea8", "bytes": 996703 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://github.com/rewire-online/multilingual-hatecheck/tree/a03f2caf2023a402d85064bda243e46d280408f0",
+      "attribution": "Paul Röttger, Haitham Seelawi, Debora Nozza, Zeerak Talat and Bertie Vidgen, \"Multilingual HateCheck: Functional Tests for Multilingual Hate Speech Detection Models\", WOAH 2022, CC BY 4.0.",
+      "items": { "boolean": 10 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "no", "di_public_suite": false, "post_release": false },
+      "notes": "Offensive text. Templated, expert-written test cases; cases with annotator disagreement are dropped. The authors' GitHub repository declares CC BY 4.0."
+    },
+    {
+      "id": "tupy",
+      "name": "TuPy-Dataset",
+      "lang": "pt-BR",
+      "hf_id": "Silly-Machine/TuPy-Dataset",
+      "config": "multilabel",
+      "split": "test",
+      "revision": "baa868b943141b48656bdce15722171df6c2c1a5",
+      "files": [
+        { "role": "test", "path": "multilabel/multilabel_test.csv", "url": "https://huggingface.co/datasets/Silly-Machine/TuPy-Dataset/resolve/baa868b943141b48656bdce15722171df6c2c1a5/multilabel/multilabel_test.csv", "sha256": "cc7e645bc4147a5c4444f64548f47f4ba246adce07f783ff8134fab20fc1b891", "bytes": 204108 }
+      ],
+      "license": "CC-BY-4.0",
+      "license_checked_at": "https://huggingface.co/datasets/Silly-Machine/TuPy-Dataset/blob/baa868b943141b48656bdce15722171df6c2c1a5/README.md",
+      "attribution": "Silly-Machine (Felipe Oliveira et al.), \"TuPy-Dataset\" (2023), doi:10.57967/hf/1529, CC BY 4.0.",
+      "items": { "boolean": 10 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "no", "di_public_suite": false, "post_release": false },
+      "notes": "Offensive text. The hate column is a majority vote. The authors' GitHub repository is MIT-licensed; the Hugging Face card declares CC BY 4.0."
+    },
+    {
+      "id": "told-br",
+      "name": "ToLD-Br",
+      "lang": "pt-BR",
+      "url": "https://github.com/JAugusto97/ToLD-Br",
+      "config": null,
+      "split": "full (ToLD-BR.csv has no official test split)",
+      "revision": "6b325d26a9d25b321a3e9ba98ef98832b56729f5",
+      "files": [
+        { "role": "data", "path": "ToLD-BR.csv", "url": "https://raw.githubusercontent.com/JAugusto97/ToLD-Br/6b325d26a9d25b321a3e9ba98ef98832b56729f5/ToLD-BR.csv", "sha256": "a905b90d5886b9c80d737aa26c41dd29077155f23b9b857080634a78f8203c90", "bytes": 2430416 }
+      ],
+      "license": "CC-BY-SA-4.0",
+      "license_checked_at": "https://github.com/JAugusto97/ToLD-Br/blob/6b325d26a9d25b321a3e9ba98ef98832b56729f5/LICENSE_ToLD-Br.txt",
+      "attribution": "João Augusto Leite, Diego F. Silva, Kalina Bontcheva and Carolina Scarton, \"Toxic Language Detection in Social Media for Brazilian Portuguese: New Dataset and Multilingual Analysis\", AACL-IJCNLP 2020, CC BY-SA 4.0.",
+      "sharealike": true,
+      "items": { "score": 16 },
+      "exposure": { "laya_mix": "unknown", "bekko_train": "no", "tasksource_jev": "no", "di_public_suite": false, "post_release": false },
+      "notes": "Offensive text. ShareAlike: its items and answers live in their own files under CC BY-SA 4.0. Score levels are the number of the three annotators who marked the category (insult or obscene), used as an intensity proxy. About 1,100 texts of the CSV carry mojibake (UTF-8 read as GBK, as in \"ser\u8c29\" for \"será\") and are dropped, as are a few Spanish ones. Takes the 6 score items the report gave to the dropped narrative essays."
+    }
+  ],
+  "auxiliary": [
+    {
+      "id": "bekko-indices",
+      "use": "Exposure filter only: excludes Measuring Hate Speech comments that Bekko's measuring_hate subset trained on. Nothing is copied into the table.",
+      "hf_id": "hotchpotch/bekko-system-one-dataset-v0",
+      "revision": "9c673a09c31e145684ab9915871afa72ba40a383",
+      "files": [
+        { "role": "indices", "path": "_cap/indices/measuring_hate.json", "url": "https://huggingface.co/datasets/hotchpotch/bekko-system-one-dataset-v0/resolve/9c673a09c31e145684ab9915871afa72ba40a383/_cap/indices/measuring_hate.json", "sha256": "6313533c49ba787a4aab5140363150723377b9a7aed6ea5494c9b8362ad811ed", "bytes": 261568 }
+      ],
+      "notes": "Each index is a position among the unique comment_id values of data/train-00000-of-00001.parquet in first-appearance order; checked against 90 rows of Bekko's own data on 2026-12-05 (90 of 90 texts matched)."
+    },
+    {
+      "id": "tasksource-jev-sources",
+      "use": "Exposure tags only (tasksource_jev).",
+      "hf_id": "tasksource/tasksource-jev-typed-decisions",
+      "revision": "8df2e5c9a33f19a2c2b8febf291c3acb0a91a8a8",
+      "files": [
+        { "role": "sources", "path": "sources.yaml", "url": "https://huggingface.co/datasets/tasksource/tasksource-jev-typed-decisions/resolve/8df2e5c9a33f19a2c2b8febf291c3acb0a91a8a8/sources.yaml", "sha256": "18e75d957ce8a2d3c6d46a54402a162f425d9779c9c7954c04edba4156bbcc75", "bytes": 278352 }
+      ],
+      "notes": "Lists PolyAI/banking77, clinc/clinc_oos, AmazonScience/massive, alisawuffles/WANLI, google-research-datasets/go_emotions, google/civil_comments and tasksource/it-support-tickets; none of the pt-BR sources."
+    },
+    {
+      "id": "decision-index-kit",
+      "use": "Exposure tags only (di_public_suite).",
+      "url": "https://github.com/apolinario/decision-index",
+      "revision": "25c6ec7b6b5f44a216c63c3a700de3a9c6d6699d",
+      "license": "MIT",
+      "notes": "Of this table's sources, the public suite runs only BANKING77 (3,080 test rows) and CLINC150+OOS (5,500 test rows)."
+    }
+  ],
+  "dropped": [
+    {
+      "id": "womens-clothing-reviews",
+      "hf_id": "chibifire/kaggle-womens-ecom-clothing-reviews",
+      "revision": "e84927fc6858015e012e01b252065d428e381def",
+      "reason": "The CC0 statement rests on a Kaggle uploader; the provenance of the reviews could not be verified at the origin. Its 19 items went to Civil Comments (15 score) and support-urgency (4 boolean), as the report's substitution table says."
+    },
+    {
+      "id": "narrative-essays",
+      "hf_id": "MTEB-BR/narrative-essays",
+      "revision": "84aa4d71ca5f0ed65ac7f0d81def54ba46c60754",
+      "reason": "The Kaggle origin (moesiof/portuguese-narrative-essays) could not be read (API 403) and DataCite lists no rights, so the license is unconfirmed at the origin. Its 16 items went to BRIGHTER (10) and ToLD-Br (6), as the report's substitution table says."
+    }
+  ]
+}
