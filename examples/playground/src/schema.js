@@ -2,13 +2,17 @@
 // (schema and input) and the sharing of a schema through the URL.
 //
 // The validation is NOT reimplemented here: `validateDocument()` asks the Decisions API itself
-// (`DecisionModel.availability`) with the schema being edited, so every message the page shows is the
-// library's/Chrome's — same wording, same prefix, same order (docs/spec/decisions-api-surface.md §4).
-// The limits below only drive the editor's hints and buttons; the API still has the final word.
+// (`availability()` of the library's DecisionModel) with the schema being edited, so every message the
+// page shows is the library's — the same wording, prefix and order as Chrome's
+// (docs/spec/decisions-api-surface.md §4). The limits below only drive the editor's hints and
+// buttons; the API still has the final word.
+//
+// It is the library's class (`LibraryDecisionModel`), not the browser's: the playground runs the
+// catalog model the user picked, and the verdict must be about that model (configure({ model })).
 //
 // Nothing here talks to a server: a document is a JSON object and a share link is its hash.
 
-import { DecisionModel } from '@som-web/core';
+import { LibraryDecisionModel } from '@som-web/core';
 
 /** The limits of the Decisions API (packages/core/src/validate.js, LIMITS): the editor shows them. */
 export const LIMITS = Object.freeze({ questions: 16, choiceMin: 2, choiceMax: 26, scoreMin: 2, scoreMax: 11 });
@@ -68,11 +72,17 @@ export function addQuestion(questions, type) {
   return [...questions, { key: nextKey('q'), id: uniqueId(questions, base), type, prompt: '', options: initialOptions(type) }];
 }
 
-/** The question with another type, keeping what still makes sense. @param {any} question @param {'boolean'|'choice'|'score'} type */
+/**
+ * The question with another type, keeping what still makes sense. A boolean question has no options,
+ * so the ones it drops are kept aside (`stash`, an editor-only key) and come back if the type returns
+ * to choice or score: going through the type control with the arrow keys loses nothing.
+ * @param {any} question @param {'boolean'|'choice'|'score'} type
+ */
 export function changeType(question, type) {
   if (question.type === type) return question;
-  if (type === 'boolean') return { ...question, type, options: [] };
+  if (type === 'boolean') return { ...question, type, options: [], stash: question.options.length > 0 ? question.options : question.stash };
   if (question.options.length > 0) return { ...question, type };
+  if (Array.isArray(question.stash) && question.stash.length > 0) return { ...question, type, options: question.stash, stash: undefined };
   return { ...question, type, options: initialOptions(type) };
 }
 
@@ -144,6 +154,8 @@ export function documentFromEditor({ name, expectedInputs, questions, input, res
       questions: entry.questions ?? [],
       result: entry.result,
       elapsedMs: entry.elapsedMs,
+      // The model that decided (the playground lets the user pick one): id and name.
+      ...(entry.model && typeof entry.model === 'object' ? { model: { id: String(entry.model.id ?? ''), name: String(entry.model.name ?? entry.model.id ?? '') } } : {}),
     }));
   }
   return document;
@@ -209,7 +221,7 @@ export function parseDocument(text) {
  */
 export async function validateDocument(document) {
   try {
-    const availability = await DecisionModel.availability({ expectedInputs: document.expectedInputs, questions: document.questions });
+    const availability = await LibraryDecisionModel.availability({ expectedInputs: document.expectedInputs, questions: document.questions });
     return { ok: /** @type {const} */ (true), availability };
   } catch (error) {
     return {

@@ -18,10 +18,15 @@ export default function DownloadingState({ progress }) {
   const doneDownloading = progress?.state === 'complete';
   return (
     <div className="dl dl--downloading" data-download-component="downloading">
-      <p className="dl-kicker">
-        <span className="dl-dot" aria-hidden="true" />
-        {doneDownloading ? 'Download complete, loading the model into the GPU…' : 'Downloading the model from the local cache…'}
-      </p>
+      <div className="dl-headline">
+        <p className="dl-percent">
+          <span id="progress-pct" data-percent={percent}>{percent}%</span>
+        </p>
+        <p className="dl-kicker">
+          <span className="dl-dot" aria-hidden="true" />
+          {doneDownloading ? 'Stored — loading it into the GPU…' : 'Downloading from this computer…'}
+        </p>
+      </div>
       <div
         id="progress"
         className="dl-progress"
@@ -38,11 +43,7 @@ export default function DownloadingState({ progress }) {
           <div className="dl-sheen" aria-hidden="true" />
         </div>
       </div>
-      <p className="dl-percent">
-        <span id="progress-pct" data-percent={percent}>{percent}%</span>
-        <span className="muted small">{doneDownloading ? ' bytes stored' : ' of the model'}</span>
-      </p>
-      <dl className="dl-facts dl-facts--download">
+      <dl className="dl-facts">
         <div>
           <dt>Bytes</dt>
           <dd id="progress-bytes">{bytes ? `${loaded} of ${total}` : 'the browser only reports the percentage'}</dd>
@@ -56,9 +57,9 @@ export default function DownloadingState({ progress }) {
           <dd id="progress-remaining">{remaining ?? 'calculating…'}</dd>
         </div>
       </dl>
-      <p className="muted small">
-        Percentage, bytes, speed and time left come from <code>watchDownloadProgress()</code> of the
-        library (RFC-0006), sampled every 150 ms. Nothing here is estimated by the page.
+      <p className="footnote">
+        Every number comes from the library&apos;s <code>watchDownloadProgress()</code> (RFC-0006), every 150 ms;
+        none is estimated by the page.
       </p>
     </div>
   );

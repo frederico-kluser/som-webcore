@@ -1,0 +1,4070 @@
+{
+ "kind": "playground-e2e",
+ "schemaVersion": 1,
+ "startedAt": "2026-12-05T18:15:42.281Z",
+ "model": "real",
+ "browser": "Chrome/160.0.8174.2",
+ "flags": [
+  "--headless=new",
+  "--enable-unsafe-webgpu",
+  "--ignore-gpu-blocklist",
+  "--ignore-certificate-errors"
+ ],
+ "modelSeconds": 6,
+ "node": "v22.23.1",
+ "platform": "win32 x64",
+ "checks": [
+  {
+   "name": "R-06: the server spreads the download (--model-seconds), so the states are observable",
+   "ok": true,
+   "detail": {
+    "modelSeconds": 6,
+    "bytesPerSecond": 113035489
+   }
+  },
+  {
+   "name": "session: computer at http://localhost",
+   "ok": true,
+   "detail": "http://localhost:58188/"
+  },
+  {
+   "name": "session: network at https://<ip>:<port>",
+   "ok": true,
+   "detail": "https://192.168.100.75:58189/"
+  },
+  {
+   "name": "session: the QR code is the HTTPS address of the network",
+   "ok": true,
+   "detail": {
+    "url": "https://192.168.100.75:58189/",
+    "svg": "/api/qr.svg"
+   }
+  },
+  {
+   "name": "session: local CA outside the repository",
+   "ok": true,
+   "detail": "~\\AppData\\Local\\Temp\\som-playground-e2e-3JKXED\\ca"
+  },
+  {
+   "name": "session: the CA has a SHA-256 fingerprint",
+   "ok": true,
+   "detail": "B1:E0:8C:3C:97:57:DC:F2:D4:04:CC:9C:07:BE:FF:6E:F1:DA:9D:19:9B:5A:5F:3B:CC:7D:29:58:22:F3:1D:16"
+  },
+  {
+   "name": "model: comes from the local cache",
+   "ok": true,
+   "detail": "local cache (runtime catalog, cache layout)"
+  },
+  {
+   "name": "model: verified by SHA-256",
+   "ok": true,
+   "detail": {
+    "sha256": true,
+    "bytes": 7128964525,
+    "files": 37,
+    "hashed": 0,
+    "cached": 37,
+    "ms": 20
+   }
+  },
+  {
+   "name": "model: bytes > 0",
+   "ok": true,
+   "detail": {
+    "served": 7128964525,
+    "model": 678212936
+   }
+  },
+  {
+   "name": "terminal: prints the network address",
+   "ok": true,
+   "detail": "https://192.168.100.75:58189/"
+  },
+  {
+   "name": "terminal: prints the QR code",
+   "ok": true,
+   "detail": "half-block characters found"
+  },
+  {
+   "name": "CA: served over http for the phone",
+   "ok": true,
+   "detail": "200 application/x-x509-ca-cert"
+  },
+  {
+   "name": "HTTPS: /api/session responds",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "HTTPS: the page responds",
+   "ok": true,
+   "detail": 200
+  },
+  {
+   "name": "page: secure context on localhost",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "name": "page: WebGPU present",
+   "ok": true,
+   "detail": "object"
+  },
+  {
+   "name": "page: the QR code loaded in the page",
+   "ok": true,
+   "detail": "264 px"
+  },
+  {
+   "name": "page: the network address is the server address",
+   "ok": true,
+   "detail": "https://192.168.100.75:58189/"
+  },
+  {
+   "name": "page: the initial state is \"downloadable\" (nothing stored)",
+   "ok": true,
+   "detail": "downloadable"
+  },
+  {
+   "name": "page: the declared language is English (lang=\"en\")",
+   "ok": true,
+   "detail": "en"
+  },
+  {
+   "name": "R-06: the \"downloadable\" state has its component",
+   "ok": true,
+   "detail": "downloadable"
+  },
+  {
+   "name": "R-06: every availability() state has its animation",
+   "ok": true,
+   "detail": "state-in"
+  },
+  {
+   "name": "R-06: the download button is a <button> operable by the keyboard",
+   "ok": true,
+   "detail": {
+    "tag": "BUTTON",
+    "disabled": false,
+    "tabIndex": 0,
+    "focused": true,
+    "outlineWidth": "3px",
+    "outlineStyle": "solid"
+   }
+  },
+  {
+   "name": "R-06: the focus is visible (3 px outline)",
+   "ok": true,
+   "detail": {
+    "tag": "BUTTON",
+    "disabled": false,
+    "tabIndex": 0,
+    "focused": true,
+    "outlineWidth": "3px",
+    "outlineStyle": "solid"
+   }
+  },
+  {
+   "name": "R-06: the progress has a dedicated aria-live region",
+   "ok": true,
+   "detail": {
+    "role": "status",
+    "live": "polite",
+    "atomic": "true"
+   }
+  },
+  {
+   "name": "R-06: the page status message is announced too",
+   "ok": true,
+   "detail": "polite"
+  },
+  {
+   "name": "UX: the visible interface is in English (no pt-BR interface text)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "UX: the primary button comes before the text field and above the fold",
+   "ok": true,
+   "detail": {
+    "before": true,
+    "aboveFold": true
+   }
+  },
+  {
+   "name": "UX: the main card joins the model state and the message",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "name": "UX: the page numbers the steps (decide, questions, answers)",
+   "ok": true,
+   "detail": [
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "name": "UX: the trust panel says what never leaves the device",
+   "ok": true,
+   "detail": "Runs on this device: the message and the questions never leave it.The model downloads once, from this computer; no network request per decision.The weights are checked by SHA-256 before they reach the GPU."
+  },
+  {
+   "name": "UX: the advanced JSON is behind a disclosure",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "name": "UX: the heading order follows the task (decide → questions → answers)",
+   "ok": true,
+   "detail": [
+    "Decisions in your browser",
+    "1 Decide a message",
+    "2 Questions",
+    "3 Answers",
+    "Open on another device",
+    "About this demo",
+    "Privacy",
+    "Model and license",
+    "Requirements",
+    "Choose a model"
+   ]
+  },
+  {
+   "name": "R-06: the download starts from the keyboard (Enter on the focused button)",
+   "ok": true,
+   "detail": {
+    "activation": "enter"
+   }
+  },
+  {
+   "name": "R-06: the download goes through the \"downloading\" state",
+   "ok": true,
+   "detail": [
+    "downloading",
+    "downloading",
+    "downloading",
+    "downloading",
+    "downloading",
+    "downloading",
+    "downloading",
+    "downloading",
+    "downloading",
+    "downloading",
+    "downloading",
+    "downloading"
+   ]
+  },
+  {
+   "name": "R-06: the download is seen midway (0 < bytes < total)",
+   "ok": true,
+   "detail": [
+    {
+     "atMs": 45,
+     "phase": "downloading",
+     "component": "downloading",
+     "pct": 0,
+     "pctText": "0%",
+     "bytesText": "2.4 kB of 678 MB",
+     "rateText": "calculating…",
+     "remainingText": "calculating…",
+     "loaded": 2410,
+     "total": 678212936,
+     "fraction": 0.0000035534562555144185,
+     "barFraction": 0.0000035534562555144185,
+     "progressState": "downloading",
+     "rate": null,
+     "remainingMs": null,
+     "valueText": "0% · 2.4 kB of 678 MB",
+     "animation": "state-in",
+     "out": "",
+     "sent": 34365598,
+     "requests": 3
+    },
+    {
+     "atMs": 218,
+     "phase": "downloading",
+     "component": "downloading",
+     "pct": 4,
+     "pctText": "4%",
+     "bytesText": "29.4 MB of 678 MB",
+     "rateText": "140 MB/s",
+     "remainingText": "5 s left",
+     "loaded": 29362538,
+     "total": 678212936,
+     "fraction": 0.04329398105140242,
+     "barFraction": 0.04329398105140242,
+     "progressState": "downloading",
+     "rate": 139714924.465397,
+     "remainingMs": 4644,
+     "valueText": "4% · 29.4 MB of 678 MB · 140 MB/s · 5 s left",
+     "animation": "state-in",
+     "out": "",
+     "sent": 41159552,
+     "requests": 6
+    },
+    {
+     "atMs": 355,
+     "phase": "downloading",
+     "component": "downloading",
+     "pct": 5,
+     "pctText": "5%",
+     "bytesText": "38.6 MB of 678 MB",
+     "rateText": "89.2 MB/s",
+     "remainingText": "7 s left",
+     "loaded": 38571726,
+     "total": 678212936,
+     "fraction": 0.05687258964343906,
+     "barFraction": 0.05687258964343906,
+     "progressState": "downloading",
+     "rate": 89191381.34439662,
+     "remainingMs": 7172,
+     "valueText": "5% · 38.6 MB of 678 MB · 89.2 MB/s · 7 s left",
+     "animation": "state-in",
+     "out": "",
+     "sent": 56984522,
+     "requests": 6
+    }
+   ]
+  },
+  {
+   "name": "R-06: the download ends in the \"available\" state",
+   "ok": true,
+   "detail": "available"
+  },
+  {
+   "name": "decision: the model ran on the device",
+   "ok": true,
+   "detail": "decided"
+  },
+  {
+   "name": "decision: the output has the labels and the confidence",
+   "ok": true,
+   "detail": "refund: yes (1.00) · topic: cobrança (1.00) · urgency: 3 (0.30)"
+  },
+  {
+   "name": "UX: the answer at a glance shows in the decide card, under the button, with a link to the bars",
+   "ok": true,
+   "detail": {
+    "gap": 260,
+    "link": true
+   }
+  },
+  {
+   "name": "R-06: the percentage shown is the fraction of downloadProgress() (nothing estimated)",
+   "ok": true,
+   "detail": {
+    "wrongPercent": [],
+    "notFromSnapshot": [],
+    "wrongText": []
+   }
+  },
+  {
+   "name": "R-06: the bytes on screen are the bytes of the snapshot",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "R-06: the speed and the time left are the ones of R-04 (and they show)",
+   "ok": true,
+   "detail": {
+    "samples": 46,
+    "wrong": []
+   }
+  },
+  {
+   "name": "R-06: the page never shows more bytes than the server sent",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "R-06: the server never sent more than the whole model",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "R-06: the bytes shown reach the total of the model",
+   "ok": true,
+   "detail": {
+    "loaded": 678212936,
+    "total": 678212936
+   }
+  },
+  {
+   "name": "R-06: 100% when the server served exactly every byte",
+   "ok": true,
+   "detail": {
+    "sent": 678212936,
+    "total": 678212936,
+    "fraction": 1
+   }
+  },
+  {
+   "name": "R-06: every model file was downloaded once (the whole download)",
+   "ok": true,
+   "detail": {
+    "requests": 10,
+    "expected": 10
+   }
+  },
+  {
+   "name": "R-06: the progress of watchDownloadProgress() never goes back",
+   "ok": true,
+   "detail": [
+    0.0000035534562555144185,
+    0.0000035534562555144185,
+    0.0000035534562555144185,
+    0.04329398105140242,
+    0.05687258964343906,
+    0.07542563004135916,
+    0.10016301723858596,
+    0.11871605763650607,
+    0.13726909803442616,
+    0.15582213843234627,
+    0.17437517883026638,
+    0.19292821922818648,
+    0.21766560642541327,
+    0.23621864682333338,
+    0.2547716872212535,
+    0.26714038081986685,
+    0.28569342121778696,
+    0.30424646161570706,
+    0.32898384881293385,
+    0.34753688921085396,
+    0.36608992960877407,
+    0.39082731680600086,
+    0.4155647040032277,
+    0.4403020912004545,
+    0.45267078479906786,
+    0.4774081719962947,
+    0.4959612123942148,
+    0.5206985995914416,
+    0.5392516399893617,
+    0.5578046803872818,
+    0.5825420675845085,
+    0.6072794547817354,
+    0.6320168419789622,
+    0.6443855355775756,
+    0.6691229227748023,
+    0.6876759631727225,
+    0.7124133503699493,
+    0.7371507375671761,
+    0.7557037779650962,
+    0.780441165162323,
+    0.8113628991588565,
+    0.8361002863560834,
+    0.8484689799546967,
+    0.8732063671519235,
+    0.8979437543491503,
+    0.9226811415463771,
+    0.9474185287436039,
+    0.9721559159408307
+   ]
+  },
+  {
+   "name": "R-06: the screen reader is told without a flood",
+   "ok": true,
+   "detail": [
+    "Model download started.",
+    "Model download: 10% complete.",
+    "Model download: 20% complete.",
+    "Model download: 30% complete.",
+    "Model download: 40% complete.",
+    "Model download: 50% complete.",
+    "Model download: 60% complete.",
+    "Model download: 70% complete.",
+    "Model download: 80% complete.",
+    "Model download: 90% complete.",
+    "Model download complete."
+   ]
+  },
+  {
+   "name": "R-06: the announcements do not repeat",
+   "ok": true,
+   "detail": [
+    "Model download started.",
+    "Model download: 10% complete.",
+    "Model download: 20% complete.",
+    "Model download: 30% complete.",
+    "Model download: 40% complete.",
+    "Model download: 50% complete.",
+    "Model download: 60% complete.",
+    "Model download: 70% complete.",
+    "Model download: 80% complete.",
+    "Model download: 90% complete.",
+    "Model download complete."
+   ]
+  },
+  {
+   "name": "R-06: the last announcement is the download completion",
+   "ok": true,
+   "detail": "Model download complete."
+  },
+  {
+   "name": "R-06: the page aria-live region is the one that announced",
+   "ok": true,
+   "detail": {
+    "live": "polite",
+    "text": "Model download complete."
+   }
+  },
+  {
+   "name": "R-06: the \"available\" state has its component and its animation",
+   "ok": true,
+   "detail": {
+    "component": "available",
+    "animation": "state-in"
+   }
+  },
+  {
+   "name": "R-06: without prefers-reduced-motion, the progress is animated",
+   "ok": true,
+   "detail": {
+    "frozen": {
+     "animation": "none",
+     "dotAnimation": "none",
+     "sheenAnimation": "none",
+     "fillTransition": "0s",
+     "pct": 10,
+     "valueText": "10% · 67.9 MB of 678 MB · 99.3 MB/s · 6 s left"
+    },
+    "moving": "state-in",
+    "sampleAtMs": 355
+   }
+  },
+  {
+   "name": "R-06: with prefers-reduced-motion, nothing moves (the progress stays readable)",
+   "ok": true,
+   "detail": {
+    "frozen": {
+     "animation": "none",
+     "dotAnimation": "none",
+     "sheenAnimation": "none",
+     "fillTransition": "0s",
+     "pct": 10,
+     "valueText": "10% · 67.9 MB of 678 MB · 99.3 MB/s · 6 s left"
+    },
+    "moving": "state-in",
+    "sampleAtMs": 355
+   }
+  },
+  {
+   "name": "network: every request is to the server itself",
+   "ok": true,
+   "detail": [
+    "http://localhost:58188"
+   ]
+  },
+  {
+   "name": "network: no request to Hugging Face",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "model: served from the local cache, no network",
+   "ok": true,
+   "detail": {
+    "requests": 10,
+    "bytes": 678212936,
+    "expected": 678212936
+   }
+  },
+  {
+   "name": "engine: runs in the library worker",
+   "ok": true,
+   "detail": [
+    "worker som-decisions http://localhost:58188/@fs/C:/Users/kluse/Projects/som-webcore/.claude/worktrees/agent-a063764016976174c/packages/core/src/worker.js?worker_file&type=module"
+   ]
+  },
+  {
+   "name": "CSP: no violation in the page",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "page: no exception",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "R-07: the page opens with the customer support example (pt-BR)",
+   "ok": true,
+   "detail": {
+    "presetId": "atendimento",
+    "languages": [
+     "pt"
+    ],
+    "questions": 3
+   }
+  },
+  {
+   "name": "R-07: the example has the three question types",
+   "ok": true,
+   "detail": [
+    "boolean",
+    "choice",
+    "score"
+   ]
+  },
+  {
+   "name": "R-07: the schema of the example is valid in the API",
+   "ok": true,
+   "detail": {
+    "valid": true,
+    "message": ""
+   }
+  },
+  {
+   "name": "R-07: the English examples fill the editor",
+   "ok": true,
+   "detail": {
+    "languages": [
+     "en"
+    ],
+    "prompts": [
+     "Is the customer asking for a refund?",
+     "What is the message about?",
+     "How urgent is the message?"
+    ]
+   }
+  },
+  {
+   "name": "R-07: the pt-BR examples fill the editor",
+   "ok": true,
+   "detail": {
+    "languages": [
+     "pt"
+    ],
+    "questions": 4
+   }
+  },
+  {
+   "name": "R-07: duplicate id — the real API message on screen",
+   "ok": true,
+   "detail": {
+    "text": "!The schema does not pass the API: Failed to execute 'availability' on 'DecisionModel': Duplicate DecisionModelQuestion id: 'refund'.",
+    "valid": "false"
+   }
+  },
+  {
+   "name": "R-07: blank prompt — the real API message on screen",
+   "ok": true,
+   "detail": {
+    "text": "!The schema does not pass the API: Failed to execute 'availability' on 'DecisionModel': Each DecisionModelQuestion must have a non-empty prompt.",
+    "valid": "false"
+   }
+  },
+  {
+   "name": "R-07: choice requires 2 to 26 options — the real API message",
+   "ok": true,
+   "detail": {
+    "text": "!The schema does not pass the API: Failed to execute 'availability' on 'DecisionModel': Choice DecisionModelQuestion requires between 2 and 26 options.",
+    "valid": "false"
+   }
+  },
+  {
+   "name": "R-07: score requires 2 to 11 explicit levels — the real API message",
+   "ok": true,
+   "detail": {
+    "text": "!The schema does not pass the API: Failed to execute 'availability' on 'DecisionModel': Score DecisionModelQuestion requires between 2 and 11 levels.",
+    "valid": "false"
+   }
+  },
+  {
+   "name": "R-07: import validates with the API (17 questions refused)",
+   "ok": true,
+   "detail": {
+    "status": "The JSON does not pass the API: Failed to execute 'availability' on 'DecisionModel': DecisionModel supports at most 16 questions per schema.",
+    "questions": 3
+   }
+  },
+  {
+   "name": "R-07: the editor builds the schema (new question, new option and a reorder)",
+   "ok": true,
+   "detail": {
+    "cards": [
+     {
+      "id": "refund",
+      "type": "boolean",
+      "options": 0
+     },
+     {
+      "id": "topic",
+      "type": "choice",
+      "options": 7
+     },
+     {
+      "id": "urgente",
+      "type": "boolean",
+      "options": 0
+     },
+     {
+      "id": "urgency",
+      "type": "score",
+      "options": 5
+     }
+    ]
+   }
+  },
+  {
+   "name": "R-07: the result has one decision per question",
+   "ok": true,
+   "detail": [
+    "refund",
+    "topic",
+    "urgente",
+    "urgency"
+   ]
+  },
+  {
+   "name": "R-07: the probabilities of each question sum to 1",
+   "ok": true,
+   "detail": [
+    1,
+    1.0000000174471495,
+    1,
+    1.0000000298023224
+   ]
+  },
+  {
+   "name": "R-07: label is the most likely option and confidence is its probability",
+   "ok": true,
+   "detail": {
+    "refund": {
+     "confidence": 0.658566951751709,
+     "id": "refund",
+     "label": "true",
+     "probabilities": {
+      "true": 0.658566951751709,
+      "false": 0.341433048248291
+     }
+    },
+    "topic": {
+     "confidence": 0.9999876022338867,
+     "id": "topic",
+     "label": "cobrança",
+     "probabilities": {
+      "cobrança": 0.9999876022338867,
+      "entrega": 2.670331298304518e-7,
+      "defeito no produto": 4.452589905667992e-7,
+      "cancelamento": 3.2858565646165516e-8,
+      "troca": 2.984555180773896e-8,
+      "outro": 2.1802404148729693e-7,
+      "assinatura": 0.000011422192983445711
+     }
+    },
+    "urgente": {
+     "confidence": 0.6209191679954529,
+     "id": "urgente",
+     "label": "true",
+     "probabilities": {
+      "true": 0.6209191679954529,
+      "false": 0.3790808320045471
+     }
+    },
+    "urgency": {
+     "confidence": 0.5740615725517273,
+     "id": "urgency",
+     "label": "5",
+     "probabilities": {
+      "1": 0.014255952090024948,
+      "2": 0.0510680191218853,
+      "3": 0.23624317348003387,
+      "4": 0.12437131255865097,
+      "5": 0.5740615725517273
+     },
+     "score": 3.1929144859313965
+    }
+   }
+  },
+  {
+   "name": "R-07: the score is Σ i·pᵢ over the 0-based positions (RFC-0003)",
+   "ok": true,
+   "detail": {
+    "score": 3.1929144859313965,
+    "expected": 3.192914593964815
+   }
+  },
+  {
+   "name": "R-07: the score has 2 to 11 explicit levels in the schema",
+   "ok": true,
+   "detail": 5
+  },
+  {
+   "name": "R-07: the screen shows the bars, the label and the confidence",
+   "ok": true,
+   "detail": [
+    {
+     "id": "refund",
+     "type": "boolean",
+     "label": "yes",
+     "confidence": "65.9%",
+     "score": null,
+     "bars": 2
+    },
+    {
+     "id": "topic",
+     "type": "choice",
+     "label": "cobrança",
+     "confidence": "100.0%",
+     "score": null,
+     "bars": 7
+    },
+    {
+     "id": "urgente",
+     "type": "boolean",
+     "label": "yes",
+     "confidence": "62.1%",
+     "score": null,
+     "bars": 2
+    },
+    {
+     "id": "urgency",
+     "type": "score",
+     "label": "5",
+     "confidence": "57.4%",
+     "score": "3.19",
+     "bars": 5
+    }
+   ]
+  },
+  {
+   "name": "R-07: the screen shows the score of the score question",
+   "ok": true,
+   "detail": {
+    "id": "urgency",
+    "type": "score",
+    "label": "5",
+    "confidence": "57.4%",
+    "score": "3.19",
+    "bars": 5
+   }
+  },
+  {
+   "name": "R-07: the decision time is measured and shown",
+   "ok": true,
+   "detail": {
+    "elapsedMs": 1020.6999999992549,
+    "timing": "Decision in 1,021 ms · 4 question(s) · on this device · Laya (multilingual) · model ready in 34 ms"
+   }
+  },
+  {
+   "name": "R-07: the page output has the ids of the built schema",
+   "ok": true,
+   "detail": "refund: yes (0.66) · topic: cobrança (1.00) · urgente: yes (0.62) · urgency: 5 (0.57)"
+  },
+  {
+   "name": "R-07: the diagnostic carries availability(), the model and the variant",
+   "ok": true,
+   "detail": {
+    "availability": "available",
+    "where": "page",
+    "tier": "laya-multilingual/original",
+    "band": {
+     "bytes": 17179869184,
+     "rule": "desktop-device-memory",
+     "outOfCore": {}
+    },
+    "gpu": {
+     "vendor": "intel",
+     "architecture": "gen-12lp",
+     "device": "",
+     "description": ""
+    },
+    "questions": 4,
+    "model": {
+     "id": "laya-multilingual",
+     "label": "Laya (multilingual)",
+     "tier": "laya-multilingual/original",
+     "bytes": 678212936,
+     "weightsSha256": "9d628fd971b700382ac6f65920a86f149777b2e748e0c955fb3b19695aa8f204",
+     "license": {
+      "spdx": "Apache-2.0",
+      "category": "permissive"
+     },
+     "attribution": "Multilingual Laya, by convaiinnovations (Apache-2.0), with the jhu-clsp/mmBERT-base encoder (MIT); “From Laya to Vega: Open Non-Autoregressive Decision Models with Calibrated Probabilities” (Preprints 2026, doi:10.20944/preprints202611.0781.v1).",
+     "memoryBudgetBytes": null
+    }
+   }
+  },
+  {
+   "name": "R-07: the diagnostic says where the engine ran",
+   "ok": true,
+   "detail": {
+    "where": "page",
+    "text": "availability()availableModelLaya (multilingual) (laya-multilingual) · variant laya-multilingual/originalEnginethe pageDevice band17.2 GB (rule: desktop-device-memory)Out of corenoGPUintel · gen-12lpWeightsSHA-256 9d628fd971b70038… checked by the browser"
+   }
+  },
+  {
+   "name": "R-07: the device band comes from the library (bytes and rule)",
+   "ok": true,
+   "detail": {
+    "bytes": 17179869184,
+    "rule": "desktop-device-memory",
+    "outOfCore": {}
+   }
+  },
+  {
+   "name": "R-07: the GPU adapter shows up when the page sees it",
+   "ok": true,
+   "detail": {
+    "vendor": "intel",
+    "architecture": "gen-12lp",
+    "device": "",
+    "description": ""
+   }
+  },
+  {
+   "name": "UX: the technical diagnostic is behind a disclosure",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "name": "R-07: export brings the schema, the input and the decisions",
+   "ok": true,
+   "detail": {
+    "questions": 4,
+    "input": "Fui cobrado duas vezes e a assinatura continua sendo cobrada; preciso de resposta hoje.",
+    "results": 2
+   }
+  },
+  {
+   "name": "R-07: the schema JSON has no editor internal keys",
+   "ok": true,
+   "detail": [
+    [
+     "id",
+     "type",
+     "prompt"
+    ],
+    [
+     "id",
+     "type",
+     "prompt",
+     "options"
+    ],
+    [
+     "id",
+     "type",
+     "prompt"
+    ],
+    [
+     "id",
+     "type",
+     "prompt",
+     "options"
+    ]
+   ]
+  },
+  {
+   "name": "R-07: the editor stays editable after exporting",
+   "ok": true,
+   "detail": 5
+  },
+  {
+   "name": "R-07: import restores the schema, the input and the decisions",
+   "ok": true,
+   "detail": {
+    "questions": 4,
+    "input": "Fui cobrado duas vezes e a assinatura continua sendo cobrada; preciso de resposta hoje.",
+    "decisions": 2
+   }
+  },
+  {
+   "name": "R-07: exporting again gives exactly the same JSON (faithful round trip)",
+   "ok": true,
+   "detail": {
+    "antes": 9238,
+    "depois": 9238
+   }
+  },
+  {
+   "name": "R-07: import refuses invalid JSON with the fix",
+   "ok": true,
+   "detail": "Error: Invalid JSON: Unexpected token 'h', \"this is not JSON\" is not valid JSON — Solution: paste the JSON exported by the playground itself."
+  },
+  {
+   "name": "R-07: the schema link goes in the page # (nothing to a server)",
+   "ok": true,
+   "detail": "#s=%7B%22schemaVersion%22%3A1%2C%22name%22%3A%22Atendimento%22%2C%22expectedInputs%22%3A%5B%7B%22type%22%3A%22text%22%2C"
+  },
+  {
+   "name": "R-07: opening the link restores the schema and the text",
+   "ok": true,
+   "detail": {
+    "questions": 4,
+    "input": "Fui cobrado duas vezes e a assinatura continua sendo cobrada; preciso de resposta hoje."
+   }
+  },
+  {
+   "name": "R-07: the link page decides the text with the same schema",
+   "ok": true,
+   "detail": {
+    "out": "refund: yes (0.66) · topic: cobrança (1.00) · urgente: yes (0.62) · urgency: 5 (0.57)"
+   }
+  },
+  {
+   "name": "R-07: the link page has no exception and no CSP violation",
+   "ok": true,
+   "detail": {
+    "exceptions": [],
+    "logs": [
+     "console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+     "warning: The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127"
+    ]
+   }
+  },
+  {
+   "name": "picker: the server lists the models it serves and the default one",
+   "ok": true,
+   "detail": {
+    "models": [
+     "laya-multilingual",
+     "crivo-17m",
+     "crivo-68m",
+     "glide-0.4b",
+     "glide-0.8b",
+     "glide-2b"
+    ],
+    "skipped": [],
+    "sheet": {
+     "rows": [
+      {
+       "id": "laya-multilingual",
+       "stored": "stored",
+       "notes": []
+      },
+      {
+       "id": "crivo-17m",
+       "stored": "missing",
+       "notes": [
+        "language"
+       ]
+      },
+      {
+       "id": "crivo-68m",
+       "stored": "missing",
+       "notes": [
+        "language"
+       ]
+      },
+      {
+       "id": "glide-0.4b",
+       "stored": "missing",
+       "notes": [
+        "language"
+       ]
+      },
+      {
+       "id": "glide-0.8b",
+       "stored": "missing",
+       "notes": [
+        "language"
+       ]
+      },
+      {
+       "id": "glide-2b",
+       "stored": "missing",
+       "notes": [
+        "language"
+       ]
+      }
+     ]
+    },
+    "statementHint": {
+     "crivo": "crivo-17m",
+     "glide": "glide-0.4b",
+     "booleans": [
+      0
+     ],
+     "hinted": [
+      0
+     ],
+     "text": "Crivo checks a statement, not a question: write the claim, for example \"The customer is asking for a refund.\""
+    }
+   }
+  },
+  {
+   "name": "picker: with a Laya model, no yes/no question shows the statement hint of Crivo",
+   "ok": true,
+   "detail": {
+    "hints": [],
+    "booleans": [
+     0
+    ],
+    "prompts": [
+     "O cliente está pedindo reembolso?",
+     "Sobre o que é a mensagem?",
+     "Qual é a urgência da mensagem?"
+    ]
+   }
+  },
+  {
+   "name": "picker: the sheet lists every model the server serves",
+   "ok": true,
+   "detail": [
+    "laya-multilingual",
+    "crivo-17m",
+    "crivo-68m",
+    "glide-0.4b",
+    "glide-0.8b",
+    "glide-2b"
+   ]
+  },
+  {
+   "name": "picker: the chosen model is marked and takes the focus",
+   "ok": true,
+   "detail": {
+    "current": "laya-multilingual",
+    "focus": "model-option-laya-multilingual"
+   }
+  },
+  {
+   "name": "picker: each row says the size, the languages, the licence and the GPU memory",
+   "ok": true,
+   "detail": [
+    "Laya (multilingual)DefaultOn this deviceMultilingual · 678 MB download · about 270 MB of GPU memoryLast decision here: 1,021 msApache-2.0 — Commercial use allowed",
+    "Crivo 17MNot downloadedEnglish only · 71.1 MB download · about 73.7 MB of GPU memoryCC BY-NC 4.0 — Non-commercial use onlyDoes not read Portuguese: use English questions",
+    "Crivo 68MNot downloadedEnglish only · 277 MB download · about 183 MB of GPU memoryCC BY-NC 4.0 — Non-commercial use onlyDoes not read Portuguese: use English questions",
+    "GLiDE 0.4BNot downloadedEnglish only · 792 MB download · about 720 MB of GPU memoryFastino Community License — Commercial use must show “Built with Fastino GLiDE”; production use above US$10M of yearly revenue needs an a",
+    "GLiDE 0.8BNot downloadedEnglish only · 1.5 GB download · about 1.0 GB of GPU memoryFastino Community License — Commercial use must show “Built with Fastino GLiDE”; production use above US$10M of yearly revenue needs an a",
+    "GLiDE 2BNot downloadedEnglish only · 3.8 GB download · about 2.8 GB of GPU memoryFastino Community License — Commercial use must show “Built with Fastino GLiDE”; production use above US$10M of yearly revenue needs an agr"
+   ]
+  },
+  {
+   "name": "picker: the stored model says it is on this device",
+   "ok": true,
+   "detail": [
+    {
+     "id": "laya-multilingual",
+     "stored": "stored"
+    },
+    {
+     "id": "crivo-17m",
+     "stored": "missing"
+    },
+    {
+     "id": "crivo-68m",
+     "stored": "missing"
+    },
+    {
+     "id": "glide-0.4b",
+     "stored": "missing"
+    },
+    {
+     "id": "glide-0.8b",
+     "stored": "missing"
+    },
+    {
+     "id": "glide-2b",
+     "stored": "missing"
+    }
+   ]
+  },
+  {
+   "name": "picker: every row is a 44 px target at least",
+   "ok": true,
+   "detail": [
+    125,
+    123,
+    123,
+    141,
+    141,
+    141
+   ]
+  },
+  {
+   "name": "picker: Esc closes the sheet and the focus goes back to the button",
+   "ok": true,
+   "detail": {
+    "open": false,
+    "focus": "change-model"
+   }
+  },
+  {
+   "name": "picker: with Crivo, each yes/no question says to write a statement, tied to its field",
+   "ok": true,
+   "detail": {
+    "hints": [
+     {
+      "index": 0,
+      "type": "boolean",
+      "text": "Crivo checks a statement, not a question: write the claim, for example \"The customer is asking for a refund.\"",
+      "describes": true
+     }
+    ],
+    "booleans": [
+     0
+    ],
+    "prompts": [
+     "O cliente está pedindo reembolso?",
+     "Sobre o que é a mensagem?",
+     "Qual é a urgência da mensagem?"
+    ]
+   }
+  },
+  {
+   "name": "picker: the hint does not rewrite the questions",
+   "ok": true,
+   "detail": {
+    "before": [
+     "O cliente está pedindo reembolso?",
+     "Sobre o que é a mensagem?",
+     "Qual é a urgência da mensagem?"
+    ],
+    "after": [
+     "O cliente está pedindo reembolso?",
+     "Sobre o que é a mensagem?",
+     "Qual é a urgência da mensagem?"
+    ]
+   }
+  },
+  {
+   "name": "picker: with GLiDE, no yes/no question shows the statement hint",
+   "ok": true,
+   "detail": {
+    "hints": [],
+    "booleans": [
+     0
+    ],
+    "prompts": [
+     "O cliente está pedindo reembolso?",
+     "Sobre o que é a mensagem?",
+     "Qual é a urgência da mensagem?"
+    ]
+   }
+  },
+  {
+   "name": "picker: back on the default model, the hint is gone",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "picker: choosing a model downloads nothing before the click",
+   "ok": true,
+   "detail": {
+    "before": 678212936,
+    "after": 678212936
+   }
+  },
+  {
+   "name": "UX: with the decide card out of view, the top bar offers Decide",
+   "ok": true,
+   "detail": "Decide"
+  },
+  {
+   "name": "UX: the Decide of the top bar decides and brings the decide card back into view",
+   "ok": true,
+   "detail": {
+    "top": 68,
+    "bottom": 836,
+    "height": 485,
+    "bar": false,
+    "focus": "h-decide"
+   }
+  },
+  {
+   "name": "accessibility: after the Decide of the top bar, the focus is on the decide card title",
+   "ok": true,
+   "detail": "h-decide"
+  },
+  {
+   "name": "accessibility: the texts keep the WCAG AA contrast in the light scheme",
+   "ok": true,
+   "detail": {
+    "measured": 40,
+    "lowest": [
+     {
+      "node": "lede",
+      "ratio": 4.66,
+      "need": 4.5
+     },
+     {
+      "node": "eyebrow",
+      "ratio": 4.66,
+      "need": 4.5
+     },
+     {
+      "node": "model-row-facts",
+      "ratio": 4.66,
+      "need": 4.5
+     }
+    ],
+    "low": []
+   }
+  },
+  {
+   "name": "accessibility: the texts keep the WCAG AA contrast in the dark scheme",
+   "ok": true,
+   "detail": {
+    "measured": 40,
+    "lowest": [
+     {
+      "node": "eyebrow",
+      "ratio": 5.42,
+      "need": 4.5
+     },
+     {
+      "node": "model-row-facts",
+      "ratio": 5.42,
+      "need": 4.5
+     },
+     {
+      "node": "footnote",
+      "ratio": 5.42,
+      "need": 4.5
+     }
+    ],
+    "low": []
+   }
+  },
+  {
+   "name": "resume: the download gets to store part of the model",
+   "ok": true,
+   "detail": {
+    "reloadAt": 176983758,
+    "samples": [
+     {
+      "atMs": 1840,
+      "phase": "downloading",
+      "component": "downloading",
+      "state": "downloading",
+      "loaded": 135040718,
+      "total": 678212936,
+      "fraction": 0.19911256602749317,
+      "live": "Model download: 10% complete."
+     },
+     {
+      "atMs": 1951,
+      "phase": "downloading",
+      "component": "downloading",
+      "state": "downloading",
+      "loaded": 135040718,
+      "total": 678212936,
+      "fraction": 0.19911256602749317,
+      "live": "Model download: 10% complete."
+     },
+     {
+      "atMs": 2054,
+      "phase": "downloading",
+      "component": "downloading",
+      "state": "downloading",
+      "loaded": 156012238,
+      "total": 678212936,
+      "fraction": 0.23003430002402667,
+      "live": "Model download: 20% complete."
+     },
+     {
+      "atMs": 2154,
+      "phase": "downloading",
+      "component": "downloading",
+      "state": "downloading",
+      "loaded": 168595150,
+      "total": 678212936,
+      "fraction": 0.24858734042194677,
+      "live": "Model download: 20% complete."
+     },
+     {
+      "atMs": 2260,
+      "phase": "downloading",
+      "component": "downloading",
+      "state": "downloading",
+      "loaded": 168595150,
+      "total": 678212936,
+      "fraction": 0.24858734042194677,
+      "live": "Model download: 20% complete."
+     },
+     {
+      "atMs": 2364,
+      "phase": "downloading",
+      "component": "downloading",
+      "state": "downloading",
+      "loaded": 185372366,
+      "total": 678212936,
+      "fraction": 0.2733247276191736,
+      "live": "Model download: 20% complete."
+     }
+    ]
+   }
+  },
+  {
+   "name": "resume: reloading midway brings the page back to the \"downloadable\" state",
+   "ok": true,
+   "detail": {
+    "state": "downloadable",
+    "hint": true,
+    "status": "Laya (multilingual) is not on this device yet: it downloads once (678 MB)."
+   }
+  },
+  {
+   "name": "resume: the page says it will resume from what is already stored",
+   "ok": true,
+   "detail": {
+    "state": "downloadable",
+    "hint": true,
+    "status": "Laya (multilingual) is not on this device yet: it downloads once (678 MB)."
+   }
+  },
+  {
+   "name": "resume: the resumed download ends in \"available\" and decides",
+   "ok": true,
+   "detail": "decided"
+  },
+  {
+   "name": "resume: the decision runs after the resumed download",
+   "ok": true,
+   "detail": "refund: yes (1.00) · topic: cobrança (1.00) · urgency: 3 (0.30)"
+  },
+  {
+   "name": "resume: the progress shows the stored bytes, not a download from zero",
+   "ok": true,
+   "detail": {
+    "smallBytes": 34377422,
+    "samples": [
+     {
+      "atMs": 291,
+      "phase": "downloading",
+      "component": "downloading",
+      "pct": 25,
+      "pctText": "25%",
+      "bytesText": "173 MB of 678 MB",
+      "rateText": "1.6 GB/s",
+      "remainingText": "less than 1 s left",
+      "loaded": 172789454,
+      "total": 678212936,
+      "fraction": 0.2547716872212535,
+      "barFraction": 0.2547716872212535,
+      "progressState": "downloading",
+      "rate": 1570813218.1818182,
+      "remainingMs": 322,
+      "valueText": "25% · 173 MB of 678 MB · 1.6 GB/s · less than 1 s left",
+      "animation": "state-in",
+      "out": "",
+      "sent": 950800746,
+      "requests": 18
+     },
+     {
+      "atMs": 421,
+      "phase": "downloading",
+      "component": "downloading",
+      "pct": 27,
+      "pctText": "27%",
+      "bytesText": "185 MB of 678 MB",
+      "rateText": "608 MB/s",
+      "remainingText": "1 s left",
+      "loaded": 185372366,
+      "total": 678212936,
+      "fraction": 0.2733247276191736,
+      "barFraction": 0.2733247276191736,
+      "progressState": "downloading",
+      "rate": 608365435.6771364,
+      "remainingMs": 810,
+      "valueText": "27% · 185 MB of 678 MB · 608 MB/s · 1 s left",
+      "animation": "state-in",
+      "out": "",
+      "sent": 964365006,
+      "requests": 18
+     },
+     {
+      "atMs": 558,
+      "phase": "downloading",
+      "component": "downloading",
+      "pct": 29,
+      "pctText": "29%",
+      "bytesText": "202 MB of 678 MB",
+      "rateText": "281 MB/s",
+      "remainingText": "2 s left",
+      "loaded": 202149582,
+      "total": 678212936,
+      "fraction": 0.2980621148164004,
+      "barFraction": 0.2980621148164004,
+      "progressState": "downloading",
+      "rate": 280611160.5153916,
+      "remainingMs": 1697,
+      "valueText": "29% · 202 MB of 678 MB · 281 MB/s · 2 s left",
+      "animation": "state-in",
+      "out": "",
+      "sent": 973407846,
+      "requests": 18
+     },
+     {
+      "atMs": 697,
+      "phase": "downloading",
+      "component": "downloading",
+      "pct": 31,
+      "pctText": "31%",
+      "bytesText": "215 MB of 678 MB",
+      "rateText": "168 MB/s",
+      "remainingText": "3 s left",
+      "loaded": 214732494,
+      "total": 678212936,
+      "fraction": 0.3166151552143205,
+      "barFraction": 0.3166151552143205,
+      "progressState": "downloading",
+      "rate": 167826052.23378384,
+      "remainingMs": 2762,
+      "valueText": "31% · 215 MB of 678 MB · 168 MB/s · 3 s left",
+      "animation": "state-in",
+      "out": "",
+      "sent": 991493526,
+      "requests": 18
+     }
+    ]
+   }
+  },
+  {
+   "name": "resume: the resumed download completes the model",
+   "ok": true,
+   "detail": {
+    "loaded": 678212936,
+    "total": 678212936
+   }
+  },
+  {
+   "name": "resume: the stored files are not downloaded again",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "resume: the large file is requested again (only what was missing)",
+   "ok": true,
+   "detail": [
+    "http://localhost:58188/models/catalog.json",
+    "http://localhost:58188/@fs/C:/Users/kluse/Projects/som-webcore/.claude/worktrees/agent-a063764016976174c/packages/engine/src/models/crivo.js",
+    "http://localhost:58188/@fs/C:/Users/kluse/Projects/som-webcore/.claude/worktrees/agent-a063764016976174c/packages/engine/src/models/glide.js",
+    "http://localhost:58188/@fs/C:/Users/kluse/Projects/som-webcore/.claude/worktrees/agent-a063764016976174c/packages/engine/src/models/laya.js",
+    "http://localhost:58188/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+    "http://localhost:58188/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors"
+   ]
+  },
+  {
+   "name": "resume: the server does not resend what was already stored",
+   "ok": true,
+   "detail": {
+    "resumedBytes": 509617786,
+    "remaining": 643835514,
+    "startedAt": "2026-12-05T18:15:42.589Z",
+    "catalog": 3,
+    "modelRequests": 17,
+    "modelBytes": 981025814,
+    "modelBytesSent": 880718736,
+    "session": 98,
+    "results": 0
+   }
+  },
+  {
+   "name": "resume: the download resumes after the stored parts",
+   "ok": true,
+   "detail": {
+    "resumedBytes": 509617786,
+    "remaining": 643835514,
+    "parts": 5
+   }
+  },
+  {
+   "name": "R-06: the \"unavailable\" state has its component",
+   "ok": true,
+   "detail": "unavailable"
+  },
+  {
+   "name": "R-06: the \"unavailable\" state has its animation",
+   "ok": true,
+   "detail": "state-in"
+  },
+  {
+   "name": "R-06: the reason (no WebGPU) and what to do show up",
+   "ok": true,
+   "detail": {
+    "component": "unavailable",
+    "animation": "state-in",
+    "reason": "This browser has no WebGPU",
+    "steps": [
+     "Use a recent Chrome or Edge on the computer or on Android, or Safari 26 on the iPhone.",
+     "Check chrome://gpu to see whether WebGPU is available on this device."
+    ],
+    "buttons": 0,
+    "status": "This browser has no WebGPU, so no model runs here."
+   }
+  },
+  {
+   "name": "R-06: without WebGPU there is no download button",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "HTTPS: the page can decide over the network",
+   "ok": true,
+   "detail": {
+    "state": "downloadable",
+    "logs": [
+     "console.info: %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+     "warning: The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127"
+    ],
+    "exceptions": []
+   }
+  },
+  {
+   "name": "HTTPS: the page is a secure context",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "name": "HTTPS: the page shows the QR code",
+   "ok": true,
+   "detail": "264 px"
+  },
+  {
+   "name": "HTTPS: no CSP violation",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "iPhone: secure context on the network HTTPS",
+   "ok": true,
+   "detail": true
+  },
+  {
+   "name": "iPhone: WebGPU present in the page",
+   "ok": true,
+   "detail": "object"
+  },
+  {
+   "name": "iPhone: the QR code loaded",
+   "ok": true,
+   "detail": "264 px"
+  },
+  {
+   "name": "iPhone: the initial state is \"downloadable\"",
+   "ok": true,
+   "detail": "downloadable"
+  },
+  {
+   "name": "iPhone: viewport of 390×844 with DPR 3",
+   "ok": true,
+   "detail": {
+    "width": 390,
+    "height": 844,
+    "dpr": 3,
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "touch": 5,
+    "meta": "width=device-width, initial-scale=1",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "title": "SOM WebCore — local demo",
+    "lang": "en"
+   }
+  },
+  {
+   "name": "iPhone: the page declares English (lang=\"en\")",
+   "ok": true,
+   "detail": "en"
+  },
+  {
+   "name": "iPhone: meta viewport with width=device-width",
+   "ok": true,
+   "detail": "width=device-width, initial-scale=1"
+  },
+  {
+   "name": "iPhone: iPhone Safari user agent",
+   "ok": true,
+   "detail": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+  },
+  {
+   "name": "iPhone: emulated touch (maxTouchPoints > 0)",
+   "ok": true,
+   "detail": 5
+  },
+  {
+   "name": "iPhone: no horizontal scrolling",
+   "ok": true,
+   "detail": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+   }
+  },
+  {
+   "name": "iPhone: the QR code is large enough to read on screen",
+   "ok": true,
+   "detail": {
+    "x": 30,
+    "y": 4440,
+    "width": 168,
+    "height": 168,
+    "visible": true
+   }
+  },
+  {
+   "name": "iPhone: the network address shows in the page",
+   "ok": true,
+   "detail": {
+    "x": 83,
+    "y": 4651,
+    "width": 186,
+    "height": 20,
+    "visible": true
+   }
+  },
+  {
+   "name": "iPhone: the primary button has a touch target ≥ 44 px",
+   "ok": true,
+   "detail": {
+    "x": 30,
+    "y": 494,
+    "width": 229,
+    "height": 47,
+    "visible": true
+   }
+  },
+  {
+   "name": "iPhone: the primary button is above the fold",
+   "ok": true,
+   "detail": {
+    "x": 30,
+    "y": 494,
+    "width": 229,
+    "height": 47,
+    "visible": true
+   }
+  },
+  {
+   "name": "iPhone: every visible button has a touch target ≥ 44×44 px",
+   "ok": true,
+   "detail": [
+    {
+     "text": "Laya (multilingual)",
+     "width": 158,
+     "height": 44
+    },
+    {
+     "text": "Change",
+     "width": 83,
+     "height": 44
+    },
+    {
+     "text": "Download and decide↓",
+     "width": 229,
+     "height": 47
+    },
+    {
+     "text": "Add question",
+     "width": 122,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "+ Add option",
+     "width": 98,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "+ Add level",
+     "width": 84,
+     "height": 44
+    },
+    {
+     "text": "Export",
+     "width": 76,
+     "height": 44
+    },
+    {
+     "text": "Import",
+     "width": 78,
+     "height": 44
+    },
+    {
+     "text": "Copy link",
+     "width": 94,
+     "height": 44
+    }
+   ]
+  },
+  {
+   "name": "iPhone: the centered content does not overflow the screen",
+   "ok": true,
+   "detail": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 5965,
+    "visible": true
+   }
+  },
+  {
+   "name": "iPhone: no element outside the viewport",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "iPhone: the base text is at least 14 px",
+   "ok": true,
+   "detail": 17
+  },
+  {
+   "name": "iPhone: the model picker opens as a sheet inside the screen",
+   "ok": true,
+   "detail": {
+    "x": 0,
+    "y": 68,
+    "width": 390,
+    "height": 776
+   }
+  },
+  {
+   "name": "iPhone: every model row is a touch target ≥ 44 px inside the width",
+   "ok": true,
+   "detail": [
+    {
+     "id": "laya-multilingual",
+     "width": 358,
+     "height": 148
+    },
+    {
+     "id": "crivo-17m",
+     "width": 358,
+     "height": 144
+    },
+    {
+     "id": "crivo-68m",
+     "width": 358,
+     "height": 144
+    },
+    {
+     "id": "glide-0.4b",
+     "width": 358,
+     "height": 237
+    },
+    {
+     "id": "glide-0.8b",
+     "width": 358,
+     "height": 237
+    },
+    {
+     "id": "glide-2b",
+     "width": 358,
+     "height": 237
+    }
+   ]
+  },
+  {
+   "name": "iPhone: the tap starts the download, seen in flight",
+   "ok": true,
+   "detail": {
+    "phase": "decided",
+    "component": "available",
+    "pct": null,
+    "pctText": null,
+    "bytesText": null,
+    "rateText": null,
+    "remainingText": null,
+    "loaded": 678212936,
+    "total": 678212936,
+    "fraction": 1,
+    "barFraction": null,
+    "progressState": "complete",
+    "rate": null,
+    "remainingMs": null,
+    "valueText": null,
+    "live": "Model download complete.",
+    "animation": "state-in",
+    "out": "refund: yes (1.00) · topic: cobrança (1.00) · urgency: 3 (0.30)",
+    "button": null
+   }
+  },
+  {
+   "name": "iPhone: the decision runs on the emulated iPhone",
+   "ok": true,
+   "detail": "decided"
+  },
+  {
+   "name": "iPhone: the decision output shows on screen",
+   "ok": true,
+   "detail": "refund: yes (1.00) · topic: cobrança (1.00) · urgency: 3 (0.30)"
+  },
+  {
+   "name": "iPhone: the progress reaches 1 (model stored)",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "name": "iPhone: the page stays free of horizontal scrolling after the decision",
+   "ok": true,
+   "detail": {
+    "progress": {
+     "state": "complete",
+     "fraction": 1,
+     "bytes": {
+      "loaded": 678212936,
+      "total": 678212936
+     },
+     "model": "laya-multilingual"
+    },
+    "out": "refund: yes (1.00) · topic: cobrança (1.00) · urgency: 3 (0.30)",
+    "secure": true,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "elapsedMs": 4580.79999999702
+   }
+  },
+  {
+   "name": "iPhone: the English example fills the editor on the iPhone",
+   "ok": true,
+   "detail": {
+    "languages": [
+     "en"
+    ],
+    "cards": 3
+   }
+  },
+  {
+   "name": "iPhone: with the editor in view, the top bar offers Decide (≥ 44 px, on screen, no label cut)",
+   "ok": true,
+   "detail": {
+    "right": 374,
+    "width": 390,
+    "height": 44,
+    "pillCut": false,
+    "titleShown": false,
+    "titleCut": false
+   }
+  },
+  {
+   "name": "landscape iPhone: viewport of 844×390 with DPR 3",
+   "ok": true,
+   "detail": {
+    "width": 844,
+    "height": 390,
+    "dpr": 3,
+    "scrollWidth": 844,
+    "clientWidth": 844,
+    "qr": {
+     "width": 168,
+     "height": 168
+    }
+   }
+  },
+  {
+   "name": "landscape iPhone: no horizontal scrolling",
+   "ok": true,
+   "detail": {
+    "width": 844,
+    "height": 390,
+    "dpr": 3,
+    "scrollWidth": 844,
+    "clientWidth": 844,
+    "qr": {
+     "width": 168,
+     "height": 168
+    }
+   }
+  },
+  {
+   "name": "landscape iPhone: the QR code stays on screen",
+   "ok": true,
+   "detail": {
+    "width": 168,
+    "height": 168
+   }
+  }
+ ],
+ "status": "ok",
+ "server": {
+  "startedAt": "2026-12-05T18:15:42.589Z",
+  "startupMs": 745,
+  "urls": {
+   "localhost": "http://localhost:58188/",
+   "lan": "https://192.168.100.75:58189/",
+   "ca": "http://192.168.100.75:58190/ca.crt"
+  },
+  "ports": {
+   "http": 58188,
+   "https": 58189,
+   "ca": 58190
+  },
+  "serve": {
+   "modelSeconds": 6,
+   "bytesPerSecond": 113035489
+  },
+  "model": {
+   "models": [
+    {
+     "id": "laya-multilingual",
+     "tier": "laya-multilingual/original",
+     "label": "Laya (multilingual)",
+     "name": "Laya (multilingual)",
+     "attribution": "Multilingual Laya, by convaiinnovations (Apache-2.0), with the jhu-clsp/mmBERT-base encoder (MIT); “From Laya to Vega: Open Non-Autoregressive Decision Models with Calibrated Probabilities” (Preprints 2026, doi:10.20944/preprints202611.0781.v1).",
+     "format": "laya",
+     "languages": [
+      "mul"
+     ],
+     "license": {
+      "spdx": "Apache-2.0",
+      "category": "permissive"
+     },
+     "maxTokens": 8192,
+     "memory": {
+      "weights": 250323712,
+      "table": 393216000,
+      "token": 35588,
+      "row": 1536,
+      "fixed": 201856,
+      "layer": 10027008,
+      "layers": 22
+     },
+     "bytes": 678212936,
+     "weightsSha256": "9d628fd971b700382ac6f65920a86f149777b2e748e0c955fb3b19695aa8f204",
+     "repo": "convaiinnovations/laya",
+     "revision": "44240c3b14f06c5559c20adeb61eb6aa89fa2007",
+     "source": "local cache (runtime catalog, cache layout)",
+     "files": [
+      {
+       "url": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/encoder/config.json",
+       "size": 1938
+      },
+      {
+       "url": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+       "size": 643835514
+      },
+      {
+       "url": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/rl_agent_config.json",
+       "size": 472
+      },
+      {
+       "url": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/tokenizer/tokenizer_config.json",
+       "size": 524
+      },
+      {
+       "url": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/tokenizer/tokenizer.json",
+       "size": 34363188
+      },
+      {
+       "url": "/models/derived/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/som/laya-multilingual/original.manifest.json",
+       "size": 11300
+      }
+     ]
+    },
+    {
+     "id": "crivo-17m",
+     "tier": "crivo-17m/original",
+     "label": "Crivo 17M",
+     "name": "Crivo 17M",
+     "attribution": "Crivo 17M, by tardellirs (CC BY-NC 4.0), fine-tuned from cross-encoder/ettin-reranker-17m-v1 (Apache-2.0); arXiv:2610.30970",
+     "format": "crivo",
+     "languages": [
+      "en"
+     ],
+     "license": {
+      "spdx": "CC-BY-NC-4.0",
+      "category": "non-commercial"
+     },
+     "maxTokens": 7999,
+     "memory": {
+      "weights": 15612928,
+      "table": 51577856,
+      "token": 11012,
+      "row": 1024,
+      "fixed": 853888,
+      "layer": 2228224,
+      "layers": 7
+     },
+     "bytes": 71053832,
+     "weightsSha256": "f7fa05c95a905b140bdba722ba69297c48b8ed09737271dd950921ecea783346",
+     "repo": "tardellirs/crivo-17m",
+     "revision": "8e42a0dbc309ca3360bfa94ebfd30061d6994ba7",
+     "source": "local cache (runtime catalog, cache layout)",
+     "files": [
+      {
+       "url": "/models/derived/tardellirs/crivo-17m/8e42a0dbc309ca3360bfa94ebfd30061d6994ba7/som/crivo-17m/original.manifest.json",
+       "size": 1673
+      },
+      {
+       "url": "/models/tardellirs/crivo-17m/8e42a0dbc309ca3360bfa94ebfd30061d6994ba7/config.json",
+       "size": 2937
+      },
+      {
+       "url": "/models/tardellirs/crivo-17m/8e42a0dbc309ca3360bfa94ebfd30061d6994ba7/model.safetensors",
+       "size": 67465180
+      },
+      {
+       "url": "/models/tardellirs/crivo-17m/8e42a0dbc309ca3360bfa94ebfd30061d6994ba7/tokenizer_config.json",
+       "size": 534
+      },
+      {
+       "url": "/models/tardellirs/crivo-17m/8e42a0dbc309ca3360bfa94ebfd30061d6994ba7/tokenizer.json",
+       "size": 3583508
+      }
+     ]
+    },
+    {
+     "id": "crivo-68m",
+     "tier": "crivo-68m/original",
+     "label": "Crivo 68M",
+     "name": "Crivo 68M",
+     "attribution": "Crivo 68M, by tardellirs (CC BY-NC 4.0), fine-tuned from cross-encoder/ettin-reranker-68m-v1 (Apache-2.0); arXiv:2610.30970",
+     "format": "crivo",
+     "languages": [
+      "en"
+     ],
+     "license": {
+      "spdx": "CC-BY-NC-4.0",
+      "category": "non-commercial"
+     },
+     "maxTokens": 7999,
+     "memory": {
+      "weights": 169424896,
+      "table": 103155712,
+      "token": 21764,
+      "row": 2048,
+      "fixed": 1705856,
+      "layer": 8912896,
+      "layers": 19
+     },
+     "bytes": 277249872,
+     "weightsSha256": "b9b8dcf0ddaf89c4d4a55bf47afeccf78596743a256bfd2e42a0f6961cc1b8e4",
+     "repo": "tardellirs/crivo-68m",
+     "revision": "9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75",
+     "source": "local cache (runtime catalog, cache layout)",
+     "files": [
+      {
+       "url": "/models/derived/tardellirs/crivo-68m/9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75/som/crivo-68m/original.manifest.json",
+       "size": 5104
+      },
+      {
+       "url": "/models/tardellirs/crivo-68m/9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75/config.json",
+       "size": 4434
+      },
+      {
+       "url": "/models/tardellirs/crivo-68m/9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75/model.safetensors",
+       "size": 273656292
+      },
+      {
+       "url": "/models/tardellirs/crivo-68m/9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75/tokenizer_config.json",
+       "size": 534
+      },
+      {
+       "url": "/models/tardellirs/crivo-68m/9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75/tokenizer.json",
+       "size": 3583508
+      }
+     ]
+    },
+    {
+     "id": "glide-0.4b",
+     "tier": "glide-0.4b/original",
+     "label": "GLiDE 0.4B",
+     "name": "GLiDE 0.4B",
+     "attribution": "Built with Fastino GLiDE. GLiDE 0.4B, by Fastino Inc. (Fastino Community License), a modified jhu-clsp/ettin-encoder-400m (MIT); arXiv:2611.26509",
+     "format": "glide-encoder",
+     "languages": [
+      "en"
+     ],
+     "license": {
+      "spdx": "LicenseRef-Fastino-Community",
+      "category": "custom"
+     },
+     "maxTokens": 7999,
+     "memory": {
+      "weights": 686526464,
+      "table": 103153664,
+      "token": 56324,
+      "row": 2048,
+      "fixed": 3409792,
+      "layer": 24510464,
+      "layers": 28
+     },
+     "bytes": 792276914,
+     "weightsSha256": "4540aa6d168fd15b06f7d6a61c34dd45523b5a0a1a72f98f1b2a81cf60774f34",
+     "repo": "fastino/GLiDE-0.4B",
+     "revision": "16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71",
+     "source": "local cache (runtime catalog, cache layout)",
+     "files": [
+      {
+       "url": "/models/derived/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/som/glide-0.4b/original.manifest.json",
+       "size": 13743
+      },
+      {
+       "url": "/models/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/config.json",
+       "size": 1243
+      },
+      {
+       "url": "/models/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/decision_config.json",
+       "size": 4487
+      },
+      {
+       "url": "/models/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/model-00001-of-00001.safetensors",
+       "size": 789581344
+      },
+      {
+       "url": "/models/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/readout.safetensors",
+       "size": 522320
+      },
+      {
+       "url": "/models/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/tokenizer_config.json",
+       "size": 20810
+      },
+      {
+       "url": "/models/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/tokenizer.json",
+       "size": 2132967
+      }
+     ]
+    },
+    {
+     "id": "glide-0.8b",
+     "tier": "glide-0.8b/original",
+     "label": "GLiDE 0.8B",
+     "name": "GLiDE 0.8B",
+     "attribution": "Built with Fastino GLiDE. GLiDE 0.8B, by Fastino Inc. (Fastino Community License), a modified Qwen/Qwen3.5-0.8B (Apache-2.0); arXiv:2611.26509",
+     "format": "glide-decoder",
+     "languages": [
+      "en"
+     ],
+     "license": {
+      "spdx": "LicenseRef-Fastino-Community",
+      "category": "custom"
+     },
+     "maxTokens": 39992,
+     "memory": {
+      "weights": 997230592,
+      "table": 0,
+      "token": 94592,
+      "row": 0,
+      "fixed": 524544
+     },
+     "bytes": 1525373279,
+     "weightsSha256": "9c69993e877d713d6daf175681d56c1bdc2524eb8753f0ec6d3772f81bcb107a",
+     "repo": "fastino/GLiDE-0.8B",
+     "revision": "34f575d63c5c8fdc608e59cd8bcc649064904835",
+     "source": "local cache (runtime catalog, cache layout)",
+     "files": [
+      {
+       "url": "/models/derived/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/som/glide-0.8b/original.manifest.json",
+       "size": 25644
+      },
+      {
+       "url": "/models/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/config.json",
+       "size": 2907
+      },
+      {
+       "url": "/models/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/decision_config.json",
+       "size": 4351
+      },
+      {
+       "url": "/models/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/model-00001-of-00001.safetensors",
+       "size": 1504827608
+      },
+      {
+       "url": "/models/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/readout.safetensors",
+       "size": 522320
+      },
+      {
+       "url": "/models/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/tokenizer_config.json",
+       "size": 1124
+      },
+      {
+       "url": "/models/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/tokenizer.json",
+       "size": 19989325
+      }
+     ]
+    },
+    {
+     "id": "glide-2b",
+     "tier": "glide-2b/original",
+     "label": "GLiDE 2B",
+     "name": "GLiDE 2B",
+     "attribution": "Built with Fastino GLiDE. GLiDE 2B, by Fastino Inc. (Fastino Community License), a modified Qwen/Qwen3.5-2B (Apache-2.0); arXiv:2611.26509",
+     "format": "glide-decoder",
+     "languages": [
+      "en"
+     ],
+     "license": {
+      "spdx": "LicenseRef-Fastino-Community",
+      "category": "custom"
+     },
+     "maxTokens": 39992,
+     "memory": {
+      "weights": 2747635712,
+      "table": 0,
+      "token": 115072,
+      "row": 0,
+      "fixed": 1048832
+     },
+     "bytes": 3784797692,
+     "weightsSha256": "a8cbacded9a4c3ef3cfeb357e010f6937a7b889b6b26845e3f7f264226f0ec39",
+     "repo": "fastino/GLiDE-2B",
+     "revision": "742ba093a930f229c0e01622aa1c421dc9e2b70b",
+     "source": "local cache (runtime catalog, cache layout)",
+     "files": [
+      {
+       "url": "/models/derived/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/som/glide-2b/original.manifest.json",
+       "size": 63370
+      },
+      {
+       "url": "/models/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/config.json",
+       "size": 2908
+      },
+      {
+       "url": "/models/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/decision_config.json",
+       "size": 4349
+      },
+      {
+       "url": "/models/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/model-00001-of-00001.safetensors",
+       "size": 3763692048
+      },
+      {
+       "url": "/models/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/readout.safetensors",
+       "size": 1044568
+      },
+      {
+       "url": "/models/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/tokenizer_config.json",
+       "size": 1124
+      },
+      {
+       "url": "/models/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/tokenizer.json",
+       "size": 19989325
+      }
+     ]
+    }
+   ],
+   "bytes": 7128964525,
+   "source": "local cache (runtime catalog, cache layout)",
+   "verified": {
+    "sha256": true,
+    "bytes": 7128964525,
+    "files": 37,
+    "hashed": 0,
+    "cached": 37,
+    "ms": 20
+   },
+   "files": [
+    {
+     "url": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/encoder/config.json",
+     "size": 1938
+    },
+    {
+     "url": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/model.safetensors",
+     "size": 643835514
+    },
+    {
+     "url": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/rl_agent_config.json",
+     "size": 472
+    },
+    {
+     "url": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/tokenizer/tokenizer_config.json",
+     "size": 524
+    },
+    {
+     "url": "/models/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/multilingual/tokenizer/tokenizer.json",
+     "size": 34363188
+    },
+    {
+     "url": "/models/derived/convaiinnovations/laya/44240c3b14f06c5559c20adeb61eb6aa89fa2007/som/laya-multilingual/original.manifest.json",
+     "size": 11300
+    },
+    {
+     "url": "/models/derived/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/som/glide-0.4b/original.manifest.json",
+     "size": 13743
+    },
+    {
+     "url": "/models/derived/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/som/glide-0.8b/original.manifest.json",
+     "size": 25644
+    },
+    {
+     "url": "/models/derived/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/som/glide-2b/original.manifest.json",
+     "size": 63370
+    },
+    {
+     "url": "/models/derived/tardellirs/crivo-17m/8e42a0dbc309ca3360bfa94ebfd30061d6994ba7/som/crivo-17m/original.manifest.json",
+     "size": 1673
+    },
+    {
+     "url": "/models/derived/tardellirs/crivo-68m/9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75/som/crivo-68m/original.manifest.json",
+     "size": 5104
+    },
+    {
+     "url": "/models/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/config.json",
+     "size": 1243
+    },
+    {
+     "url": "/models/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/decision_config.json",
+     "size": 4487
+    },
+    {
+     "url": "/models/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/model-00001-of-00001.safetensors",
+     "size": 789581344
+    },
+    {
+     "url": "/models/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/readout.safetensors",
+     "size": 522320
+    },
+    {
+     "url": "/models/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/tokenizer_config.json",
+     "size": 20810
+    },
+    {
+     "url": "/models/fastino/GLiDE-0.4B/16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71/tokenizer.json",
+     "size": 2132967
+    },
+    {
+     "url": "/models/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/config.json",
+     "size": 2907
+    },
+    {
+     "url": "/models/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/decision_config.json",
+     "size": 4351
+    },
+    {
+     "url": "/models/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/model-00001-of-00001.safetensors",
+     "size": 1504827608
+    },
+    {
+     "url": "/models/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/readout.safetensors",
+     "size": 522320
+    },
+    {
+     "url": "/models/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/tokenizer_config.json",
+     "size": 1124
+    },
+    {
+     "url": "/models/fastino/GLiDE-0.8B/34f575d63c5c8fdc608e59cd8bcc649064904835/tokenizer.json",
+     "size": 19989325
+    },
+    {
+     "url": "/models/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/config.json",
+     "size": 2908
+    },
+    {
+     "url": "/models/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/decision_config.json",
+     "size": 4349
+    },
+    {
+     "url": "/models/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/model-00001-of-00001.safetensors",
+     "size": 3763692048
+    },
+    {
+     "url": "/models/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/readout.safetensors",
+     "size": 1044568
+    },
+    {
+     "url": "/models/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/tokenizer_config.json",
+     "size": 1124
+    },
+    {
+     "url": "/models/fastino/GLiDE-2B/742ba093a930f229c0e01622aa1c421dc9e2b70b/tokenizer.json",
+     "size": 19989325
+    },
+    {
+     "url": "/models/tardellirs/crivo-17m/8e42a0dbc309ca3360bfa94ebfd30061d6994ba7/config.json",
+     "size": 2937
+    },
+    {
+     "url": "/models/tardellirs/crivo-17m/8e42a0dbc309ca3360bfa94ebfd30061d6994ba7/model.safetensors",
+     "size": 67465180
+    },
+    {
+     "url": "/models/tardellirs/crivo-17m/8e42a0dbc309ca3360bfa94ebfd30061d6994ba7/tokenizer_config.json",
+     "size": 534
+    },
+    {
+     "url": "/models/tardellirs/crivo-17m/8e42a0dbc309ca3360bfa94ebfd30061d6994ba7/tokenizer.json",
+     "size": 3583508
+    },
+    {
+     "url": "/models/tardellirs/crivo-68m/9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75/config.json",
+     "size": 4434
+    },
+    {
+     "url": "/models/tardellirs/crivo-68m/9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75/model.safetensors",
+     "size": 273656292
+    },
+    {
+     "url": "/models/tardellirs/crivo-68m/9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75/tokenizer_config.json",
+     "size": 534
+    },
+    {
+     "url": "/models/tardellirs/crivo-68m/9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75/tokenizer.json",
+     "size": 3583508
+    }
+   ]
+  },
+  "ca": {
+   "path": "~\\AppData\\Local\\Temp\\som-playground-e2e-3JKXED\\ca",
+   "fingerprint": "B1:E0:8C:3C:97:57:DC:F2:D4:04:CC:9C:07:BE:FF:6E:F1:DA:9D:19:9B:5A:5F:3B:CC:7D:29:58:22:F3:1D:16",
+   "url": "http://192.168.100.75:58190/ca.crt",
+   "leafCreated": true,
+   "caCreated": true,
+   "names": [
+    "localhost"
+   ],
+   "ips": [
+    "127.0.0.1",
+    "::1",
+    "192.168.100.75"
+   ]
+  }
+ },
+ "download": {
+  "model": "laya-multilingual",
+  "total": 678212936,
+  "expectedRequests": 10,
+  "weightsBytes": 643835514,
+  "weightsParts": 5,
+  "smallBytes": 34377422,
+  "rateBytesPerSecond": 113035489,
+  "firstRun": {
+   "served": 678212936,
+   "requests": 10
+  }
+ },
+ "page": {
+  "initial": {
+   "state": "downloadable",
+   "status": "Laya (multilingual) is not on this device yet: it downloads once (678 MB).",
+   "secure": true,
+   "webgpu": "object",
+   "qr": 264,
+   "lan": "https://192.168.100.75:58189/",
+   "lang": "en"
+  },
+  "pageMs": 1008,
+  "ui": {
+   "component": "downloadable",
+   "animation": "state-in",
+   "focus": {
+    "tag": "BUTTON",
+    "disabled": false,
+    "tabIndex": 0,
+    "focused": true,
+    "outlineWidth": "3px",
+    "outlineStyle": "solid"
+   },
+   "announcer": {
+    "role": "status",
+    "live": "polite",
+    "atomic": "true"
+   },
+   "hierarchy": {
+    "primaryBeforeInput": true,
+    "primaryAboveFold": true,
+    "steps": [
+     "1",
+     "2",
+     "3"
+    ]
+   }
+  },
+  "keyboard": {
+   "activation": "enter"
+  },
+  "download": {
+   "samples": 90,
+   "intermediate": 47,
+   "last": {
+    "atMs": 14307,
+    "phase": "decided",
+    "component": "available",
+    "pct": null,
+    "pctText": null,
+    "bytesText": null,
+    "rateText": null,
+    "remainingText": null,
+    "loaded": 678212936,
+    "total": 678212936,
+    "fraction": 1,
+    "barFraction": null,
+    "progressState": "complete",
+    "rate": null,
+    "remainingMs": null,
+    "valueText": null,
+    "animation": "state-in",
+    "out": "refund: yes (1.00) · topic: cobrança (1.00) · urgency: 3 (0.30)",
+    "sent": 678212936,
+    "requests": 10
+   },
+   "final": {
+    "state": "complete",
+    "fraction": 1,
+    "bytes": {
+     "loaded": 678212936,
+     "total": 678212936
+    },
+    "model": "laya-multilingual"
+   },
+   "announcements": 11
+  },
+  "decision": {
+   "state": "decided",
+   "out": "refund: yes (1.00) · topic: cobrança (1.00) · urgency: 3 (0.30)",
+   "elapsedMs": 4157.599999997765,
+   "downloadMs": 10474.89999999851
+  },
+  "reducedMotion": {
+   "frozen": {
+    "animation": "none",
+    "dotAnimation": "none",
+    "sheenAnimation": "none",
+    "fillTransition": "0s",
+    "pct": 10,
+    "valueText": "10% · 67.9 MB of 678 MB · 99.3 MB/s · 6 s left"
+   },
+   "moving": "state-in",
+   "sampleAtMs": 355
+  },
+  "history": [
+   {
+    "state": "none",
+    "fraction": 0,
+    "loaded": null,
+    "total": null,
+    "bytesPerSecond": null,
+    "remainingMs": null
+   },
+   {
+    "state": "none",
+    "fraction": 0,
+    "loaded": null,
+    "total": null,
+    "bytesPerSecond": null,
+    "remainingMs": null
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.0000035534562555144185,
+    "loaded": 2410,
+    "total": 678212936,
+    "bytesPerSecond": null,
+    "remainingMs": null
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.0000035534562555144185,
+    "loaded": 2410,
+    "total": 678212936,
+    "bytesPerSecond": null,
+    "remainingMs": null
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.0000035534562555144185,
+    "loaded": 2410,
+    "total": 678212936,
+    "bytesPerSecond": null,
+    "remainingMs": null
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.04329398105140242,
+    "loaded": 29362538,
+    "total": 678212936,
+    "bytesPerSecond": 139714924.465397,
+    "remainingMs": 4644
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.05687258964343906,
+    "loaded": 38571726,
+    "total": 678212936,
+    "bytesPerSecond": 89191381.34439662,
+    "remainingMs": 7172
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.07542563004135916,
+    "loaded": 51154638,
+    "total": 678212936,
+    "bytesPerSecond": 102144440.40084088,
+    "remainingMs": 6139
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.10016301723858596,
+    "loaded": 67931854,
+    "total": 678212936,
+    "bytesPerSecond": 99342257.67686826,
+    "remainingMs": 6143
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.11871605763650607,
+    "loaded": 80514766,
+    "total": 678212936,
+    "bytesPerSecond": 91100650.15294996,
+    "remainingMs": 6561
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.13726909803442616,
+    "loaded": 93097678,
+    "total": 678212936,
+    "bytesPerSecond": 95939877.19309574,
+    "remainingMs": 6099
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.15582213843234627,
+    "loaded": 105680590,
+    "total": 678212936,
+    "bytesPerSecond": 81035063.29338086,
+    "remainingMs": 7065
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.17437517883026638,
+    "loaded": 118263502,
+    "total": 678212936,
+    "bytesPerSecond": 84701072.38463065,
+    "remainingMs": 6611
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.19292821922818648,
+    "loaded": 130846414,
+    "total": 678212936,
+    "bytesPerSecond": 92056799.20124641,
+    "remainingMs": 5946
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.21766560642541327,
+    "loaded": 147623630,
+    "total": 678212936,
+    "bytesPerSecond": 91841419.55612686,
+    "remainingMs": 5777
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.23621864682333338,
+    "loaded": 160206542,
+    "total": 678212936,
+    "bytesPerSecond": 93791335.6394723,
+    "remainingMs": 5523
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.2547716872212535,
+    "loaded": 172789454,
+    "total": 678212936,
+    "bytesPerSecond": 78314277.74620543,
+    "remainingMs": 6454
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.26714038081986685,
+    "loaded": 181178062,
+    "total": 678212936,
+    "bytesPerSecond": 70618448.3378641,
+    "remainingMs": 7038
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.28569342121778696,
+    "loaded": 193760974,
+    "total": 678212936,
+    "bytesPerSecond": 76815667.10640354,
+    "remainingMs": 6307
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.30424646161570706,
+    "loaded": 206343886,
+    "total": 678212936,
+    "bytesPerSecond": 79644784.08054656,
+    "remainingMs": 5925
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.32898384881293385,
+    "loaded": 223121102,
+    "total": 678212936,
+    "bytesPerSecond": 89812704.98302692,
+    "remainingMs": 5067
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.34753688921085396,
+    "loaded": 235704014,
+    "total": 678212936,
+    "bytesPerSecond": 94314649.49584025,
+    "remainingMs": 4692
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.36608992960877407,
+    "loaded": 248286926,
+    "total": 678212936,
+    "bytesPerSecond": 99394836.84955838,
+    "remainingMs": 4325
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.39082731680600086,
+    "loaded": 265064142,
+    "total": 678212936,
+    "bytesPerSecond": 106332485.47096923,
+    "remainingMs": 3885
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.4155647040032277,
+    "loaded": 281841358,
+    "total": 678212936,
+    "bytesPerSecond": 106647207.5402224,
+    "remainingMs": 3717
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.4403020912004545,
+    "loaded": 298618574,
+    "total": 678212936,
+    "bytesPerSecond": 111142683.1416085,
+    "remainingMs": 3415
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.45267078479906786,
+    "loaded": 307007182,
+    "total": 678212936,
+    "bytesPerSecond": 82799493.69343929,
+    "remainingMs": 4483
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.4774081719962947,
+    "loaded": 323784398,
+    "total": 678212936,
+    "bytesPerSecond": 85171124.36355674,
+    "remainingMs": 4161
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.4959612123942148,
+    "loaded": 336367310,
+    "total": 678212936,
+    "bytesPerSecond": 94121177.18223661,
+    "remainingMs": 3632
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.5206985995914416,
+    "loaded": 353144526,
+    "total": 678212936,
+    "bytesPerSecond": 93492085.33854637,
+    "remainingMs": 3477
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.5392516399893617,
+    "loaded": 365727438,
+    "total": 678212936,
+    "bytesPerSecond": 103618820.68139087,
+    "remainingMs": 3016
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.5578046803872818,
+    "loaded": 378310350,
+    "total": 678212936,
+    "bytesPerSecond": 77898083.87762788,
+    "remainingMs": 3850
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.5825420675845085,
+    "loaded": 395087566,
+    "total": 678212936,
+    "bytesPerSecond": 96312080.48730406,
+    "remainingMs": 2940
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.6072794547817354,
+    "loaded": 411864782,
+    "total": 678212936,
+    "bytesPerSecond": 108599350.98456189,
+    "remainingMs": 2453
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.6320168419789622,
+    "loaded": 428641998,
+    "total": 678212936,
+    "bytesPerSecond": 110330672.62569003,
+    "remainingMs": 2262
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.6443855355775756,
+    "loaded": 437030606,
+    "total": 678212936,
+    "bytesPerSecond": 101894607.83073317,
+    "remainingMs": 2367
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.6691229227748023,
+    "loaded": 453807822,
+    "total": 678212936,
+    "bytesPerSecond": 95392038.85989693,
+    "remainingMs": 2352
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.6876759631727225,
+    "loaded": 466390734,
+    "total": 678212936,
+    "bytesPerSecond": 104604688.17759709,
+    "remainingMs": 2025
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.7124133503699493,
+    "loaded": 483167950,
+    "total": 678212936,
+    "bytesPerSecond": 111462220.7144565,
+    "remainingMs": 1750
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.7371507375671761,
+    "loaded": 499945166,
+    "total": 678212936,
+    "bytesPerSecond": 115062776.06306392,
+    "remainingMs": 1549
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.7557037779650962,
+    "loaded": 512528078,
+    "total": 678212936,
+    "bytesPerSecond": 101301542.56091528,
+    "remainingMs": 1636
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.780441165162323,
+    "loaded": 529305294,
+    "total": 678212936,
+    "bytesPerSecond": 104029192.58019143,
+    "remainingMs": 1431
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.8113628991588565,
+    "loaded": 550276814,
+    "total": 678212936,
+    "bytesPerSecond": 118960124.92810822,
+    "remainingMs": 1075
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.8361002863560834,
+    "loaded": 567054030,
+    "total": 678212936,
+    "bytesPerSecond": 120509239.05896744,
+    "remainingMs": 922
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.8484689799546967,
+    "loaded": 575442638,
+    "total": 678212936,
+    "bytesPerSecond": 97534439.67598197,
+    "remainingMs": 1054
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.8732063671519235,
+    "loaded": 592219854,
+    "total": 678212936,
+    "bytesPerSecond": 103819092.3785916,
+    "remainingMs": 828
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.8979437543491503,
+    "loaded": 608997070,
+    "total": 678212936,
+    "bytesPerSecond": 108078854.9705787,
+    "remainingMs": 640
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.9226811415463771,
+    "loaded": 625774286,
+    "total": 678212936,
+    "bytesPerSecond": 112805164.14521895,
+    "remainingMs": 465
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.9474185287436039,
+    "loaded": 642551502,
+    "total": 678212936,
+    "bytesPerSecond": 105867660.4574027,
+    "remainingMs": 337
+   },
+   {
+    "state": "downloading",
+    "fraction": 0.9721559159408307,
+    "loaded": 659328718,
+    "total": 678212936,
+    "bytesPerSecond": 125142593.68670397,
+    "remainingMs": 151
+   },
+   {
+    "state": "complete",
+    "fraction": 1,
+    "loaded": 678212936,
+    "total": 678212936,
+    "bytesPerSecond": null,
+    "remainingMs": null
+   },
+   {
+    "state": "complete",
+    "fraction": 1,
+    "loaded": 678212936,
+    "total": 678212936,
+    "bytesPerSecond": null,
+    "remainingMs": null
+   }
+  ],
+  "announcements": [
+   "Model download started.",
+   "Model download: 10% complete.",
+   "Model download: 20% complete.",
+   "Model download: 30% complete.",
+   "Model download: 40% complete.",
+   "Model download: 50% complete.",
+   "Model download: 60% complete.",
+   "Model download: 70% complete.",
+   "Model download: 80% complete.",
+   "Model download: 90% complete.",
+   "Model download complete."
+  ],
+  "workers": [
+   "worker som-decisions http://localhost:58188/@fs/C:/Users/kluse/Projects/som-webcore/.claude/worktrees/agent-a063764016976174c/packages/core/src/worker.js?worker_file&type=module"
+  ],
+  "lan": {
+   "state": "downloadable",
+   "secure": true,
+   "qr": 264,
+   "title": "SOM WebCore — local demo"
+  }
+ },
+ "device": {
+  "gpu": {
+   "vendor": "intel",
+   "architecture": "gen-12lp",
+   "device": "",
+   "description": ""
+  },
+  "deviceMemory": 32,
+  "hardwareConcurrency": 32,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.0.0 Safari/537.36"
+ },
+ "stats": {
+  "startedAt": "2026-12-05T18:15:42.589Z",
+  "catalog": 4,
+  "modelRequests": 21,
+  "modelBytes": 1490643600,
+  "modelBytesSent": 1437811432,
+  "session": 199,
+  "results": 0
+ },
+ "network": {
+  "requests": 75,
+  "origins": [
+   "http://localhost:58188"
+  ]
+ },
+ "r07": {
+  "activity": "R-07",
+  "label": "Decisions API playground: the question editor, the API validation, the result with the diagnostic, the export/import and the link",
+  "initial": {
+   "presetId": "atendimento",
+   "questions": 3,
+   "types": [
+    "boolean",
+    "choice",
+    "score"
+   ]
+  },
+  "schema": {
+   "questions": [
+    {
+     "id": "refund",
+     "type": "boolean",
+     "prompt": "O cliente está pedindo reembolso?"
+    },
+    {
+     "id": "topic",
+     "type": "choice",
+     "prompt": "Sobre o que é a mensagem?",
+     "options": [
+      {
+       "label": "cobrança",
+       "description": "cobrança indevida, pagamento duplicado ou problema com a fatura"
+      },
+      {
+       "label": "entrega",
+       "description": "prazo, rastreio ou pedido que não chegou"
+      },
+      {
+       "label": "defeito no produto",
+       "description": "produto com defeito, danificado ou incompleto"
+      },
+      {
+       "label": "cancelamento",
+       "description": "o cliente quer cancelar o pedido ou a assinatura"
+      },
+      {
+       "label": "troca",
+       "description": "o cliente quer trocar o produto"
+      },
+      {
+       "label": "outro"
+      },
+      {
+       "label": "assinatura",
+       "description": "cobrança da assinatura"
+      }
+     ]
+    },
+    {
+     "id": "urgente",
+     "type": "boolean",
+     "prompt": "A mensagem pede resposta imediata?"
+    },
+    {
+     "id": "urgency",
+     "type": "score",
+     "prompt": "Qual é a urgência da mensagem?",
+     "options": [
+      {
+       "label": "1",
+       "description": "pode esperar, é só uma dúvida ou um elogio"
+      },
+      {
+       "label": "2",
+       "description": "pouca urgência"
+      },
+      {
+       "label": "3",
+       "description": "precisa de resposta nos próximos dias"
+      },
+      {
+       "label": "4",
+       "description": "urgente, o cliente está prejudicado"
+      },
+      {
+       "label": "5",
+       "description": "precisa de resposta imediata, há prejuízo grave ou risco"
+      }
+     ]
+    }
+   ],
+   "input": "Fui cobrado duas vezes e a assinatura continua sendo cobrada; preciso de resposta hoje."
+  },
+  "decision": {
+   "elapsedMs": 1020.6999999992549,
+   "downloadMs": 33.899999998509884,
+   "result": {
+    "refund": {
+     "confidence": 0.658566951751709,
+     "id": "refund",
+     "label": "true",
+     "probabilities": {
+      "true": 0.658566951751709,
+      "false": 0.341433048248291
+     }
+    },
+    "topic": {
+     "confidence": 0.9999876022338867,
+     "id": "topic",
+     "label": "cobrança",
+     "probabilities": {
+      "cobrança": 0.9999876022338867,
+      "entrega": 2.670331298304518e-7,
+      "defeito no produto": 4.452589905667992e-7,
+      "cancelamento": 3.2858565646165516e-8,
+      "troca": 2.984555180773896e-8,
+      "outro": 2.1802404148729693e-7,
+      "assinatura": 0.000011422192983445711
+     }
+    },
+    "urgente": {
+     "confidence": 0.6209191679954529,
+     "id": "urgente",
+     "label": "true",
+     "probabilities": {
+      "true": 0.6209191679954529,
+      "false": 0.3790808320045471
+     }
+    },
+    "urgency": {
+     "confidence": 0.5740615725517273,
+     "id": "urgency",
+     "label": "5",
+     "probabilities": {
+      "1": 0.014255952090024948,
+      "2": 0.0510680191218853,
+      "3": 0.23624317348003387,
+      "4": 0.12437131255865097,
+      "5": 0.5740615725517273
+     },
+     "score": 3.1929144859313965
+    }
+   }
+  },
+  "diagnostic": {
+   "availability": "available",
+   "where": "page",
+   "tier": "laya-multilingual/original",
+   "band": {
+    "bytes": 17179869184,
+    "rule": "desktop-device-memory",
+    "outOfCore": {}
+   },
+   "gpu": {
+    "vendor": "intel",
+    "architecture": "gen-12lp",
+    "device": "",
+    "description": ""
+   },
+   "questions": 4,
+   "model": {
+    "id": "laya-multilingual",
+    "label": "Laya (multilingual)",
+    "tier": "laya-multilingual/original",
+    "bytes": 678212936,
+    "weightsSha256": "9d628fd971b700382ac6f65920a86f149777b2e748e0c955fb3b19695aa8f204",
+    "license": {
+     "spdx": "Apache-2.0",
+     "category": "permissive"
+    },
+    "attribution": "Multilingual Laya, by convaiinnovations (Apache-2.0), with the jhu-clsp/mmBERT-base encoder (MIT); “From Laya to Vega: Open Non-Autoregressive Decision Models with Calibrated Probabilities” (Preprints 2026, doi:10.20944/preprints202611.0781.v1).",
+    "memoryBudgetBytes": null
+   }
+  },
+  "validation": {
+   "duplicateId": "!The schema does not pass the API: Failed to execute 'availability' on 'DecisionModel': Duplicate DecisionModelQuestion id: 'refund'.",
+   "blankPrompt": "!The schema does not pass the API: Failed to execute 'availability' on 'DecisionModel': Each DecisionModelQuestion must have a non-empty prompt.",
+   "choiceOptions": "!The schema does not pass the API: Failed to execute 'availability' on 'DecisionModel': Choice DecisionModelQuestion requires between 2 and 26 options.",
+   "scoreLevels": "!The schema does not pass the API: Failed to execute 'availability' on 'DecisionModel': Score DecisionModelQuestion requires between 2 and 11 levels.",
+   "tooManyQuestions": "The JSON does not pass the API: Failed to execute 'availability' on 'DecisionModel': DecisionModel supports at most 16 questions per schema."
+  },
+  "exportImport": {
+   "exportedBytes": 9238,
+   "results": 2,
+   "roundTripEqual": true
+  },
+  "share": {
+   "hashLength": 2257,
+   "restored": true,
+   "decidedAnswers": 4,
+   "out": "refund: yes (0.66) · topic: cobrança (1.00) · urgente: yes (0.62) · urgency: 5 (0.57)"
+  },
+  "checks": 34
+ },
+ "picker": {
+  "models": [
+   "laya-multilingual",
+   "crivo-17m",
+   "crivo-68m",
+   "glide-0.4b",
+   "glide-0.8b",
+   "glide-2b"
+  ],
+  "skipped": [],
+  "sheet": {
+   "rows": [
+    {
+     "id": "laya-multilingual",
+     "stored": "stored",
+     "notes": []
+    },
+    {
+     "id": "crivo-17m",
+     "stored": "missing",
+     "notes": [
+      "language"
+     ]
+    },
+    {
+     "id": "crivo-68m",
+     "stored": "missing",
+     "notes": [
+      "language"
+     ]
+    },
+    {
+     "id": "glide-0.4b",
+     "stored": "missing",
+     "notes": [
+      "language"
+     ]
+    },
+    {
+     "id": "glide-0.8b",
+     "stored": "missing",
+     "notes": [
+      "language"
+     ]
+    },
+    {
+     "id": "glide-2b",
+     "stored": "missing",
+     "notes": [
+      "language"
+     ]
+    }
+   ]
+  },
+  "statementHint": {
+   "crivo": "crivo-17m",
+   "glide": "glide-0.4b",
+   "booleans": [
+    0
+   ],
+   "hinted": [
+    0
+   ],
+   "text": "Crivo checks a statement, not a question: write the claim, for example \"The customer is asking for a refund.\""
+  }
+ },
+ "resume": {
+  "reloadAtBytes": 176983758,
+  "reached": {
+   "loaded": 185372366,
+   "total": 678212936,
+   "pct": 27
+  },
+  "beforeReload": {
+   "startedAt": "2026-12-05T18:15:42.589Z",
+   "catalog": 3,
+   "modelRequests": 17,
+   "modelBytes": 981025814,
+   "modelBytesSent": 880718736,
+   "session": 98,
+   "results": 0
+  },
+  "afterReload": {
+   "state": "downloadable",
+   "hint": true,
+   "status": "Laya (multilingual) is not on this device yet: it downloads once (678 MB)."
+  },
+  "firstResumeLoaded": 172789454,
+  "resumedBytes": 509617786,
+  "resumedRequests": 7,
+  "smallRefetched": 0,
+  "final": {
+   "state": "complete",
+   "fraction": 1,
+   "bytes": {
+    "loaded": 678212936,
+    "total": 678212936
+   },
+   "model": "laya-multilingual"
+  },
+  "announcements": [
+   "Model download started.",
+   "Model download: 30% complete.",
+   "Model download: 40% complete.",
+   "Model download: 50% complete.",
+   "Model download: 60% complete.",
+   "Model download: 70% complete.",
+   "Model download: 80% complete.",
+   "Model download: 90% complete.",
+   "Model download complete."
+  ],
+  "samples": 98
+ },
+ "unavailable": {
+  "component": "unavailable",
+  "animation": "state-in",
+  "reason": "This browser has no WebGPU",
+  "steps": [
+   "Use a recent Chrome or Edge on the computer or on Android, or Safari 26 on the iPhone.",
+   "Check chrome://gpu to see whether WebGPU is available on this device."
+  ],
+  "buttons": 0,
+  "status": "This browser has no WebGPU, so no model runs here."
+ },
+ "iphone": {
+  "viewport": {
+   "width": 390,
+   "height": 844,
+   "dpr": 3,
+   "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+   "touch": 5,
+   "meta": "width=device-width, initial-scale=1",
+   "scrollWidth": 390,
+   "clientWidth": 390,
+   "title": "SOM WebCore — local demo",
+   "lang": "en"
+  },
+  "layout": {
+   "qr": {
+    "x": 30,
+    "y": 4440,
+    "width": 168,
+    "height": 168,
+    "visible": true
+   },
+   "lan": {
+    "x": 83,
+    "y": 4651,
+    "width": 186,
+    "height": 20,
+    "visible": true
+   },
+   "primary": {
+    "x": 30,
+    "y": 494,
+    "width": 229,
+    "height": 47,
+    "visible": true
+   },
+   "main": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 5965,
+    "visible": true
+   },
+   "buttons": [
+    {
+     "text": "Laya (multilingual)",
+     "width": 158,
+     "height": 44
+    },
+    {
+     "text": "Change",
+     "width": 83,
+     "height": 44
+    },
+    {
+     "text": "Download and decide↓",
+     "width": 229,
+     "height": 47
+    },
+    {
+     "text": "Add question",
+     "width": 122,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "+ Add option",
+     "width": 98,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↑",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "↓",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "✕",
+     "width": 44,
+     "height": 44
+    },
+    {
+     "text": "+ Add level",
+     "width": 84,
+     "height": 44
+    },
+    {
+     "text": "Export",
+     "width": 76,
+     "height": 44
+    },
+    {
+     "text": "Import",
+     "width": 78,
+     "height": 44
+    },
+    {
+     "text": "Copy link",
+     "width": 94,
+     "height": 44
+    }
+   ],
+   "headings": [
+    {
+     "text": "Decisions in your browser",
+     "size": 34
+    },
+    {
+     "text": "1 Decide a message",
+     "size": 22
+    },
+    {
+     "text": "2 Questions",
+     "size": 22
+    },
+    {
+     "text": "3 Answers",
+     "size": 22
+    },
+    {
+     "text": "Open on another device",
+     "size": 22
+    },
+    {
+     "text": "About this demo",
+     "size": 13
+    },
+    {
+     "text": "Privacy",
+     "size": 13
+    },
+    {
+     "text": "Model and license",
+     "size": 13
+    },
+    {
+     "text": "Requirements",
+     "size": 13
+    },
+    {
+     "text": "Choose a model",
+     "size": 22
+    }
+   ],
+   "fontSize": 17,
+   "overflow": []
+  },
+  "picker": {
+   "sheet": {
+    "x": 0,
+    "y": 68,
+    "width": 390,
+    "height": 776
+   },
+   "rows": [
+    {
+     "id": "laya-multilingual",
+     "height": 148
+    },
+    {
+     "id": "crivo-17m",
+     "height": 144
+    },
+    {
+     "id": "crivo-68m",
+     "height": 144
+    },
+    {
+     "id": "glide-0.4b",
+     "height": 237
+    },
+    {
+     "id": "glide-0.8b",
+     "height": 237
+    },
+    {
+     "id": "glide-2b",
+     "height": 237
+    }
+   ]
+  },
+  "decision": {
+   "elapsedMs": 4580.79999999702,
+   "out": "refund: yes (1.00) · topic: cobrança (1.00) · urgency: 3 (0.30)",
+   "progress": {
+    "state": "complete",
+    "fraction": 1,
+    "bytes": {
+     "loaded": 678212936,
+     "total": 678212936
+    },
+    "model": "laya-multilingual"
+   }
+  },
+  "landscape": {
+   "width": 844,
+   "height": 390,
+   "dpr": 3,
+   "scrollWidth": 844,
+   "clientWidth": 844,
+   "qr": {
+    "width": 168,
+    "height": 168
+   }
+  }
+ },
+ "finishedAt": "2026-12-05T18:17:13.196Z",
+ "captures": [
+  {
+   "file": "bench\\resultados-visuais-picker-real\\00-qr-code.svg",
+   "label": "qr-code"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\01-pagina-inicial-390x844.png",
+   "label": "pagina-inicial-390x844"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\02-download-em-curso.png",
+   "label": "download-em-curso"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\03-modelo-disponivel-com-decisao.png",
+   "label": "modelo-disponivel-com-decisao"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\04-playground-editor.png",
+   "label": "playground-editor"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\05-playground-resultado.png",
+   "label": "playground-resultado"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\06-playground-export-import.png",
+   "label": "playground-export-import"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\07-picker-aberto.png",
+   "label": "picker-aberto"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\08-picker-crivo-afirmacao.png",
+   "label": "picker-crivo-afirmacao"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\09-https-na-rede.png",
+   "label": "https-na-rede"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\10-iphone-inicial.png",
+   "label": "iphone-inicial"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\11-iphone-seletor-de-modelo.png",
+   "label": "iphone-seletor-de-modelo"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\12-iphone-download-em-curso.png",
+   "label": "iphone-download-em-curso"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\13-iphone-decisao.png",
+   "label": "iphone-decisao"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\14-iphone-playground.png",
+   "label": "iphone-playground"
+  },
+  {
+   "file": "bench\\resultados-visuais-picker-real\\15-iphone-deitado.png",
+   "label": "iphone-deitado"
+  }
+ ]
+}

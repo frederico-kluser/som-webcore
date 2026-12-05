@@ -29,6 +29,16 @@
 //   - export, import and the share link round-trip the schema and the input exactly, validated by
 //     the API on the way in, and a fresh page of the same browser context decides from the link.
 //
+// The model picker, on the same page (the synthetic run serves two more fixtures over the same files,
+// --synthetic-variants, so nothing is downloaded again):
+//   - the sheet lists every served model with its size, languages, licence and storage, marks the
+//     chosen one, takes the focus and gives it back on Esc;
+//   - choosing a model configures the library (its licence admitted) and keeps the choice in the
+//     address (?model=); an English-only model with pt-BR questions says why and offers the English
+//     example; a model over the device's memory budget runs only after the explicit "Run anyway";
+//   - each decision names its model, and the model's attribution shows under the answers and in the
+//     footer; an unknown ?model= falls back to the default with a notice.
+//
 //   node examples/playground/test/local.mjs [--model synthetic|real] [--browser canary|stable|<path>]
 //        [--flags "<chrome flags>"] [--seconds 4] [--timeout 900] [--result <bench/results name>]
 //
@@ -226,7 +236,7 @@ async function startServer(temp) {
   const child = spawn(process.execPath, [
     join(EXAMPLE, 'scripts', 'serve.mjs'), '--port', '0', '--ca-port', '0', '--session-file', sessionFile,
     '--model-seconds', String(modelSeconds),
-    ...(modelKind === 'synthetic' ? ['--synthetic'] : []),
+    ...(modelKind === 'synthetic' ? ['--synthetic-variants'] : []),
   ], {
     cwd: ROOT,
     env: { ...process.env, SOM_PLAYGROUND_CA: join(temp, 'ca') },
@@ -397,9 +407,15 @@ const READY_EXPRESSION = `(() => {
   return { state, status, secure: isSecureContext, webgpu: typeof navigator.gpu, qr, lan, lang: document.documentElement.lang || null };
 })()`;
 
+/** The model the page opens with (the server's default): the one the download checks measure. @param {any} session */
+function defaultModel(session) {
+  const models = session.model.models ?? [];
+  return models.find((/** @type {any} */ m) => m.id === session.model.default) ?? models[0];
+}
+
 /** The small files of the model, already stored once the big weights file starts: the resume boundary. */
 function modelFiles(session) {
-  const files = session.model.files ?? [];
+  const files = defaultModel(session)?.files ?? session.model.files ?? [];
   const weights = files.reduce((big, file) => (file.size > big.size ? file : big), files[0]);
   const small = files.filter((file) => file !== weights);
   const smallBytes = small.reduce((n, file) => n + file.size, 0);
@@ -580,6 +596,269 @@ async function untilPlayground(page, done, what) {
   throw new Error(`timed out waiting for ${what} (last state: ${JSON.stringify(snapshot)?.slice(0, 1200)})`);
 }
 
+/** The model picker and the chosen model as the tests see them. */
+// WCAG 1.4.3: the contrast of the visible texts that carry meaning, against the surface they sit on
+// (the backgrounds of the ancestors composited over the page). 4.5:1, or 3:1 for large text.
+const CONTRAST_EXPRESSION = `(() => {
+  const parse = (value) => {
+    const match = /rgba?\\(([^)]+)\\)/.exec(value);
+    if (!match) return null;
+    const parts = match[1].split(/[\\s,\\/]+/).filter(Boolean).map(Number);
+    return { r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1 };
+  };
+  const over = (top, bottom) => ({ r: top.r * top.a + bottom.r * (1 - top.a), g: top.g * top.a + bottom.g * (1 - top.a), b: top.b * top.a + bottom.b * (1 - top.a), a: 1 });
+  const surface = (node) => {
+    const layers = [];
+    for (let n = node; n; n = n.parentElement) {
+      const color = parse(getComputedStyle(n).backgroundColor);
+      if (color && color.a > 0) { layers.push(color); if (color.a >= 1) break; }
+    }
+    let base = { r: 255, g: 255, b: 255, a: 1 };
+    for (const layer of layers.reverse()) base = over(layer, base);
+    return base;
+  };
+  const channel = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const luminance = ({ r, g, b }) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  const ratio = (x, y) => { const [hi, lo] = [luminance(x), luminance(y)].sort((p, q) => q - p); return (hi + 0.05) / (lo + 0.05); };
+  const selector = '.lede, .section-lede, .footnote, .field-label, .eyebrow, .option-columns, .status, .trust li, .nav-sub, .glossary dd, .model-row p, .summary, .question-head, .options-head, .validation, .history li, .footer p, .footer li';
+  const out = [];
+  for (const node of document.querySelectorAll(selector)) {
+    const box = node.getBoundingClientRect();
+    if (box.width <= 1 || box.height <= 1 || node.closest('.sr-only, [hidden], details:not([open]) > :not(summary)')) continue;
+    const style = getComputedStyle(node);
+    if (style.visibility === 'hidden' || style.display === 'none' || !node.textContent.trim()) continue;
+    const back = surface(node);
+    const fore = parse(style.color);
+    if (!fore) continue;
+    const size = parseFloat(style.fontSize);
+    const large = size >= 24 || (Number(style.fontWeight) >= 700 && size >= 18.66);
+    out.push({ node: node.className || node.tagName.toLowerCase(), ratio: Math.round(ratio(over(fore, back), back) * 100) / 100, need: large ? 3 : 4.5 });
+  }
+  return out;
+})()`;
+
+// Crivo's yes/no hint: the hints on screen, the question each belongs to and whether the question's
+// field points at it (aria-describedby); the yes/no questions; and the prompts as written.
+const HINTS_EXPRESSION = `(() => ({
+  hints: [...document.querySelectorAll('[data-role="statement-hint"]')].map((hint) => {
+    const card = hint.closest('[data-question-index]');
+    return {
+      index: Number(card?.dataset.questionIndex ?? -1),
+      type: card?.dataset.type ?? null,
+      text: hint.textContent.trim(),
+      describes: Boolean(hint.id) && card?.querySelector('[data-field="prompt"]')?.getAttribute('aria-describedby') === hint.id,
+    };
+  }),
+  booleans: [...document.querySelectorAll('[data-question-index][data-type="boolean"]')].map((card) => Number(card.dataset.questionIndex)),
+  prompts: [...document.querySelectorAll('[data-question-index] [data-field="prompt"]')].map((input) => input.value),
+}))()`;
+
+const PICKER_EXPRESSION = `(() => {
+  const dialog = document.querySelector('#model-picker');
+  const playground = globalThis.__playground ?? null;
+  const action = document.querySelector('[data-action-id]');
+  const rect = dialog?.getBoundingClientRect();
+  return {
+    open: Boolean(dialog?.open),
+    settled: dialog ? dialog.getAnimations().every((animation) => animation.playState !== 'running') : true,
+    focusInside: Boolean(dialog && dialog.contains(document.activeElement)),
+    focusId: document.activeElement?.id ?? null,
+    sheet: rect ? { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) } : null,
+    rows: [...document.querySelectorAll('[data-model-option]')].map((row) => ({
+      id: row.dataset.modelOption,
+      current: row.getAttribute('aria-current') === 'true',
+      disabled: row.disabled,
+      text: row.textContent.trim(),
+      stored: row.querySelector('[data-stored]')?.dataset.stored ?? null,
+      notes: [...row.querySelectorAll('[data-note]')].map((note) => note.dataset.note),
+      width: Math.round(row.getBoundingClientRect().width),
+      height: Math.round(row.getBoundingClientRect().height),
+    })),
+    skipped: [...document.querySelectorAll('[data-model-skipped]')].map((row) => row.dataset.modelSkipped),
+    selection: playground?.model ?? null,
+    presetId: playground?.editor?.presetId ?? null,
+    valid: playground?.validation ? playground.validation.pending === false && playground.validation.ok !== false : null,
+    phase: playground?.state?.phase ?? null,
+    reason: document.querySelector('[data-download-component="unavailable"]')?.dataset.reason ?? null,
+    action: action ? { id: action.dataset.actionId, text: action.textContent.trim(), warning: document.querySelector('#action-warning')?.textContent ?? '' } : null,
+    search: location.search,
+    pill: document.querySelector('#model-pill')?.textContent.trim() ?? '',
+    name: document.querySelector('#model-name')?.textContent.trim() ?? '',
+    notice: document.querySelector('[data-role="model-notice"]')?.textContent ?? '',
+    runAnyway: document.querySelector('[data-run-anyway="true"]') !== null,
+    attribution: document.querySelector('#attribution')?.textContent ?? '',
+    license: document.querySelector('#model-license')?.textContent ?? '',
+    decisions: (playground?.decisions ?? []).length,
+    lastModel: playground?.decisions?.at(-1)?.model ?? null,
+    historyModel: document.querySelector('#history li:last-child')?.dataset.model ?? null,
+    out: (document.querySelector('#out')?.textContent ?? '').trim(),
+  };
+})()`;
+
+/** Polls the picker view until `done(view)`. @param {any} page @param {(view: any) => boolean} done @param {string} what */
+async function untilPicker(page, done, what) {
+  const started = Date.now();
+  let view = null;
+  while (Date.now() - started < timeoutMs) {
+    view = await page.evaluate(PICKER_EXPRESSION).catch(() => null);
+    if (view && done(view)) return view;
+    await sleep(120);
+  }
+  throw new Error(`timed out waiting for ${what} (last state: ${JSON.stringify(view)?.slice(0, 1500)})`);
+}
+
+/** Presses Escape on whatever has the focus. @param {any} page */
+async function pressEscape(page) {
+  const base = { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 };
+  await page.send('Input.dispatchKeyEvent', { ...base, type: 'keyDown' });
+  await page.send('Input.dispatchKeyEvent', { ...base, type: 'keyUp' });
+}
+
+/** Opens the picker from the card's "Change" button, focused first as a keyboard user would. @param {any} page @param {number} rows */
+async function openPicker(page, rows) {
+  await page.evaluate(`document.querySelector('#change-model')?.focus()`);
+  await click(page, '#change-model');
+  return untilPicker(page, (view) => view.open && view.settled && view.rows.length === rows, 'the model picker open');
+}
+
+/**
+ * The model picker (the owner's "the user chooses whichever model they want"), on the page that has
+ * already downloaded the default model. With the synthetic fixtures (--synthetic-variants) the whole
+ * flow runs — the English-only model and its language reason, the oversized model and "Run anyway",
+ * a decision with each, the address and the fallback of an unknown ?model=; with the real models it
+ * checks the sheet and, with a Crivo and a GLiDE model chosen, the statement hint of the yes/no
+ * questions — choosing downloads nothing —, so the run does not download gigabytes of other models.
+ * @param {any} cdp @param {any} page @param {any} session @param {string} browserContextId
+ */
+async function checkPicker(cdp, page, session, browserContextId) {
+  const models = session.model.models ?? [];
+  const defaultId = session.model.default;
+  /** @type {any} */
+  const record = { models: models.map((/** @type {any} */ m) => m.id), skipped: (session.model.skipped ?? []).map((/** @type {any} */ m) => m.id) };
+  check('picker: the server lists the models it serves and the default one', models.length >= 1 && models.some((/** @type {any} */ m) => m.id === defaultId), record);
+  if (models.length < 2) return record;
+
+  await setField(page, '#preset', 'atendimento');
+  await untilPlayground(page, (snapshot) => snapshot.presetId === 'atendimento' && snapshot.valid === true, 'the customer support example before the picker');
+  const layaHints = await page.evaluate(HINTS_EXPRESSION);
+  check('picker: with a Laya model, no yes/no question shows the statement hint of Crivo', layaHints.booleans.length > 0 && layaHints.hints.length === 0, layaHints);
+  const sheet = await openPicker(page, models.length);
+  check('picker: the sheet lists every model the server serves', JSON.stringify(sheet.rows.map((/** @type {any} */ row) => row.id).sort()) === JSON.stringify(models.map((/** @type {any} */ m) => m.id).sort()), sheet.rows.map((/** @type {any} */ row) => row.id));
+  check('picker: the chosen model is marked and takes the focus', sheet.rows.find((/** @type {any} */ row) => row.current)?.id === defaultId && sheet.focusInside, { current: sheet.rows.find((/** @type {any} */ row) => row.current)?.id, focus: sheet.focusId });
+  const described = sheet.rows.every((/** @type {any} */ row) => {
+    const m = models.find((/** @type {any} */ candidate) => candidate.id === row.id);
+    return row.text.includes(formatBytes(m.bytes)) && /Multilingual|English only|Reads /.test(row.text) && /commercial|licen/i.test(row.text) && /GPU memory/.test(row.text);
+  });
+  check('picker: each row says the size, the languages, the licence and the GPU memory', described, sheet.rows.map((/** @type {any} */ row) => row.text.slice(0, 220)));
+  check('picker: the stored model says it is on this device', sheet.rows.find((/** @type {any} */ row) => row.id === defaultId)?.stored === 'stored', sheet.rows.map((/** @type {any} */ row) => ({ id: row.id, stored: row.stored })));
+  check('picker: every row is a 44 px target at least', sheet.rows.every((/** @type {any} */ row) => row.height >= 44), sheet.rows.map((/** @type {any} */ row) => row.height));
+  await screenshot(page, 'picker-aberto');
+  await pressEscape(page);
+  const closed = await untilPicker(page, (view) => !view.open, 'the picker closed by Esc');
+  check('picker: Esc closes the sheet and the focus goes back to the button', !closed.open && closed.focusId === 'change-model', { open: closed.open, focus: closed.focusId });
+  record.sheet = { rows: sheet.rows.map((/** @type {any} */ row) => ({ id: row.id, stored: row.stored, notes: row.notes })) };
+
+  // Crivo's yes/no type scores a statement (its model card: the probability that the claim is true):
+  // with a Crivo model chosen, each yes/no question says to write the claim, tied to its field, and the
+  // questions stay as written; with a GLiDE model and back on the default, no hint. No download.
+  const crivo = models.find((/** @type {any} */ m) => m.format === 'crivo');
+  if (crivo) {
+    const sentBeforeChoice = (await serverStats(session)).stats.modelBytesSent;
+    const asWritten = await page.evaluate(HINTS_EXPRESSION);
+    await openPicker(page, models.length);
+    await click(page, `[data-model-option="${crivo.id}"]`);
+    await untilPicker(page, (view) => !view.open && view.selection?.id === crivo.id && ['unavailable', 'downloadable'].includes(view.phase ?? ''), 'a Crivo model chosen');
+    const withCrivo = await page.evaluate(HINTS_EXPRESSION);
+    const hinted = withCrivo.hints.map((/** @type {any} */ hint) => hint.index);
+    check('picker: with Crivo, each yes/no question says to write a statement, tied to its field', withCrivo.booleans.length > 0 && JSON.stringify(hinted) === JSON.stringify(withCrivo.booleans) && withCrivo.hints.every((/** @type {any} */ hint) => hint.type === 'boolean' && hint.describes && /statement/.test(hint.text) && hint.text.includes('The customer is asking for their money back.')), withCrivo);
+    check('picker: the hint does not rewrite the questions', JSON.stringify(withCrivo.prompts) === JSON.stringify(asWritten.prompts), { before: asWritten.prompts, after: withCrivo.prompts });
+    // The capture shows the hint under the question it belongs to.
+    await page.evaluate(`document.querySelector('[data-role="statement-hint"]')?.closest('[data-question-index]')?.scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    await sleep(300);
+    await screenshot(page, 'picker-crivo-afirmacao');
+    await page.evaluate(`scrollTo({ top: 0, behavior: 'instant' })`);
+    const glide = models.find((/** @type {any} */ m) => String(m.format ?? '').startsWith('glide'));
+    if (glide) {
+      await openPicker(page, models.length);
+      await click(page, `[data-model-option="${glide.id}"]`);
+      await untilPicker(page, (view) => !view.open && view.selection?.id === glide.id && ['unavailable', 'downloadable'].includes(view.phase ?? ''), 'a GLiDE model chosen');
+      const withGlide = await page.evaluate(HINTS_EXPRESSION);
+      check('picker: with GLiDE, no yes/no question shows the statement hint', withGlide.booleans.length > 0 && withGlide.hints.length === 0, withGlide);
+    }
+    await openPicker(page, models.length);
+    await click(page, `[data-model-option="${defaultId}"]`);
+    await untilPicker(page, (view) => !view.open && view.selection?.id === defaultId && view.phase === 'available', 'the default model chosen again');
+    const back = await page.evaluate(HINTS_EXPRESSION);
+    check('picker: back on the default model, the hint is gone', back.hints.length === 0, back.hints);
+    const sentAfterChoice = (await serverStats(session)).stats.modelBytesSent;
+    check('picker: choosing a model downloads nothing before the click', sentAfterChoice === sentBeforeChoice, { before: sentBeforeChoice, after: sentAfterChoice });
+    record.statementHint = { crivo: crivo.id, glide: glide?.id ?? null, booleans: withCrivo.booleans, hinted, text: withCrivo.hints[0]?.text ?? null };
+  }
+
+  const english = models.find((/** @type {any} */ m) => m.id === 'laya-synthetic-en');
+  const oversized = models.find((/** @type {any} */ m) => m.id === 'laya-synthetic-big');
+  if (!english || !oversized) return record;
+  const sheetRow = (/** @type {string} */ id) => sheet.rows.find((/** @type {any} */ row) => row.id === id);
+  check('picker: the English-only model warns that it does not read the questions', sheetRow(english.id)?.notes.includes('language') === true, sheetRow(english.id));
+  check('picker: the oversized model warns that it is over the memory budget', sheetRow(oversized.id)?.notes.includes('memory') === true, sheetRow(oversized.id));
+
+  // The English-only, non-commercial fixture with the pt-BR questions: the reason and its action.
+  const sentBefore = (await serverStats(session)).stats.modelBytesSent;
+  await openPicker(page, models.length);
+  await click(page, `[data-model-option="${english.id}"]`);
+  const chosen = await untilPicker(page, (view) => !view.open && view.selection?.id === english.id && view.phase === 'unavailable', 'the English-only model chosen');
+  check('picker: choosing a model keeps it in the address (?model=)', new URLSearchParams(chosen.search).get('model') === english.id, chosen.search);
+  check('picker: a non-commercial model is configured with its licence admitted', JSON.stringify(chosen.selection?.licenses) === JSON.stringify(['permissive', 'non-commercial']), chosen.selection);
+  check('picker: the card and the top bar name the chosen model', chosen.name === english.name && chosen.pill.includes(english.name), { name: chosen.name, pill: chosen.pill });
+  check('picker: an English-only model with pt-BR questions says why, with the English example', chosen.reason === 'language' && chosen.action?.id === 'english' && chosen.action.text === 'Use the English example', { reason: chosen.reason, action: chosen.action });
+  await screenshot(page, 'picker-modelo-so-ingles');
+  await click(page, '#action-english');
+  const englishReady = await untilPicker(page, (view) => view.presetId === 'support' && view.valid === true && ['available', 'downloadable'].includes(view.phase ?? ''), 'the English example on the English-only model');
+  check('picker: the English example makes the English-only model ready (its files are already stored)', englishReady.phase === 'available', englishReady.phase);
+  const decisionsBefore = englishReady.decisions;
+  await page.evaluate(`document.querySelector('#decide').click()`, true);
+  const englishDecided = await untilPicker(page, (view) => view.decisions > decisionsBefore && view.phase === 'decided', 'the decision of the English-only model');
+  check('picker: the decision names its model (result and history)', englishDecided.lastModel?.id === english.id && englishDecided.historyModel === english.id && /refund: \w+ \(\d\.\d\d\)/.test(englishDecided.out), { model: englishDecided.lastModel, history: englishDecided.historyModel, out: englishDecided.out });
+  check('picker: the attribution of the model shows under the answers', englishDecided.attribution === english.attribution, englishDecided.attribution);
+
+  // The oversized fixture: it does not fit the device band, and runs only after "Run anyway".
+  await openPicker(page, models.length);
+  await click(page, `[data-model-option="${oversized.id}"]`);
+  const tooBig = await untilPicker(page, (view) => !view.open && view.selection?.id === oversized.id && view.phase === 'unavailable', 'the oversized model chosen');
+  check('picker: a model over the memory budget says so and offers "Run anyway" with its risk', tooBig.reason === 'memory' && tooBig.action?.id === 'run-anyway' && /crash|7 days/i.test(tooBig.action.warning), { reason: tooBig.reason, action: tooBig.action });
+  check('picker: a custom-licence model is configured with its licence admitted', JSON.stringify(tooBig.selection?.licenses) === JSON.stringify(['permissive', 'custom']), tooBig.selection);
+  await click(page, '#action-run-anyway');
+  const anyway = await untilPicker(page, (view) => view.selection?.id === oversized.id && view.selection?.runAnyway === true && ['available', 'downloadable'].includes(view.phase ?? ''), 'the oversized model after "Run anyway"');
+  check('picker: "Run anyway" raises the memory budget to what the model needs', anyway.phase === 'available' && Number(anyway.selection?.memoryBudgetBytes) >= 64 * 1024 ** 3 && anyway.runAnyway === true, { phase: anyway.phase, selection: anyway.selection, warning: anyway.runAnyway });
+  const beforeBig = anyway.decisions;
+  await page.evaluate(`document.querySelector('#decide').click()`, true);
+  const bigDecided = await untilPicker(page, (view) => view.decisions > beforeBig && view.phase === 'decided', 'the decision of the oversized model');
+  check('picker: the oversized model decides after "Run anyway"', bigDecided.lastModel?.id === oversized.id && bigDecided.historyModel === oversized.id, { model: bigDecided.lastModel, history: bigDecided.historyModel });
+  check('picker: its attribution shows under the answers and in the footer', bigDecided.attribution === oversized.attribution && bigDecided.license.includes(oversized.attribution), { attribution: bigDecided.attribution, footer: bigDecided.license });
+  const sentAfter = (await serverStats(session)).stats.modelBytesSent;
+  check('picker: the fixtures share the stored files: nothing was downloaded again', sentAfter === sentBefore, { before: sentBefore, after: sentAfter });
+  await screenshot(page, 'picker-run-anyway-decisao', { full: true });
+
+  // The address: ?model= opens that model; an unknown id falls back to the default with a notice.
+  const linked = await openPage(cdp, `${session.urls.localhost}?model=${encodeURIComponent(english.id)}`, 'picker-link', { browserContextId });
+  await linked.waitFor(READY_EXPRESSION, { what: 'the page opened with ?model=' });
+  const linkedView = await untilPicker(linked, (view) => view.selection?.id === english.id && view.phase === 'unavailable', 'the model of the address');
+  check('picker: ?model= opens the page on that model', linkedView.selection?.id === english.id && linkedView.reason === 'language', { selection: linkedView.selection, reason: linkedView.reason });
+  await linked.close();
+  const unknown = await openPage(cdp, `${session.urls.localhost}?model=no-such-model`, 'picker-unknown', { browserContextId });
+  await unknown.waitFor(READY_EXPRESSION, { what: 'the page opened with an unknown ?model=' });
+  const unknownView = await untilPicker(unknown, (view) => view.selection?.id === defaultId, 'the default model after an unknown ?model=');
+  check('picker: an unknown ?model= falls back to the default, with a notice', unknownView.selection?.id === defaultId && unknownView.notice.includes('no-such-model'), { selection: unknownView.selection?.id, notice: unknownView.notice });
+  check('picker: the pages of the picker have no exception', page.exceptions.length === 0 && linked.exceptions.length === 0 && unknown.exceptions.length === 0, { page: page.exceptions, linked: linked.exceptions, unknown: unknown.exceptions });
+  await unknown.close();
+  record.flow = {
+    english: { reason: chosen.reason, action: chosen.action?.text, decided: englishDecided.lastModel },
+    oversized: { reason: tooBig.reason, warning: tooBig.action?.warning, budget: anyway.selection?.memoryBudgetBytes, decided: bigDecided.lastModel },
+    unknownNotice: unknownView.notice,
+  };
+  return record;
+}
+
 async function main() {
   const startedAt = new Date().toISOString();
   const temp = mkdtempSync(join(tmpdir(), 'som-playground-e2e-'));
@@ -606,6 +885,8 @@ async function main() {
     server = await startServer(temp);
     const session = server.session;
     const files = modelFiles(session);
+    /** The bytes of the model the page downloads (the default; the server may serve more models). */
+    const total = files.files.reduce((/** @type {number} */ n, /** @type {any} */ file) => n + file.size, 0);
     result.server = {
       startedAt: session.startedAt,
       startupMs: server.startupMs,
@@ -621,7 +902,8 @@ async function main() {
       ca: session.ca,
     };
     result.download = {
-      total: session.model.bytes,
+      model: defaultModel(session)?.id ?? null,
+      total,
       expectedRequests: files.expectedRequests,
       weightsBytes: files.weights.size,
       weightsParts: files.weightsParts,
@@ -638,7 +920,7 @@ async function main() {
     check('session: the CA has a SHA-256 fingerprint', /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(session.ca?.fingerprint ?? ''), session.ca?.fingerprint);
     check('model: comes from the local cache', /local cache/.test(session.model.source), session.model.source);
     check('model: verified by SHA-256', session.model.verified?.sha256 === true && session.model.verified.files >= 6, session.model.verified);
-    check('model: bytes > 0', session.model.bytes > 0, session.model.bytes);
+    check('model: bytes > 0', session.model.bytes > 0 && total > 0, { served: session.model.bytes, model: total });
     result.server.model.files = session.model.files;
     if (captureDir) {
       mkdirSync(captureDir, { recursive: true });
@@ -809,6 +1091,9 @@ async function main() {
     check('R-06: the download ends in the "available" state', decided?.component === 'available' || decided?.phase === 'decided', decided?.component);
     check('decision: the model ran on the device', decided?.phase === 'decided', decided?.phase);
     check('decision: the output has the labels and the confidence', /refund: \w+ \(\d\.\d\d\)/.test(decided?.out ?? ''), decided?.out);
+    // Fitts: the outcome of the main action shows next to it, not only after the editor.
+    const glance = await page.evaluate(`(() => { const out = document.querySelector('#decide-card #out'); const button = document.querySelector('#decide'); if (!out || !button) return null; return { gap: Math.round(out.getBoundingClientRect().top - button.getBoundingClientRect().bottom), link: document.querySelector('#decide-card a[href="#h-answers"]') !== null }; })()`);
+    check('UX: the answer at a glance shows in the decide card, under the button, with a link to the bars', glance !== null && glance.link && glance.gap > 0 && glance.gap < 600, glance);
     const finalPage = await page.evaluate(`(() => ({
       component: document.querySelector('[data-download-component]')?.dataset.downloadComponent ?? null,
       animation: (() => { const node = document.querySelector('[data-download-component]'); return node ? getComputedStyle(node).animationName : null; })(),
@@ -839,9 +1124,9 @@ async function main() {
     check('R-06: the speed and the time left are the ones of R-04 (and they show)', withRate.length > 0 && wrongRate.length === 0, { samples: withRate.length, wrong: wrongRate.slice(0, 3) });
     const ahead = shown.filter((sample) => sample.loaded !== null && sample.sent !== null && sample.loaded > sample.sent);
     check('R-06: the page never shows more bytes than the server sent', ahead.length === 0, ahead.slice(0, 3));
-    check('R-06: the server never sent more than the whole model', samples.every((sample) => sample.sent === null || sample.sent <= session.model.bytes), samples.filter((sample) => sample.sent !== null && sample.sent > session.model.bytes).slice(0, 3));
-    check('R-06: the bytes shown reach the total of the model', finalPage.progress?.bytes?.loaded === session.model.bytes && finalPage.progress?.bytes?.total === session.model.bytes, finalPage.progress?.bytes);
-    check('R-06: 100% when the server served exactly every byte', finalStats.stats.modelBytesSent === session.model.bytes && finalPage.progress?.fraction === 1, { sent: finalStats.stats.modelBytesSent, total: session.model.bytes, fraction: finalPage.progress?.fraction });
+    check('R-06: the server never sent more than the whole model', samples.every((sample) => sample.sent === null || sample.sent <= total), samples.filter((sample) => sample.sent !== null && sample.sent > total).slice(0, 3));
+    check('R-06: the bytes shown reach the total of the model', finalPage.progress?.bytes?.loaded === total && finalPage.progress?.bytes?.total === total, finalPage.progress?.bytes);
+    check('R-06: 100% when the server served exactly every byte', finalStats.stats.modelBytesSent === total && finalPage.progress?.fraction === 1, { sent: finalStats.stats.modelBytesSent, total, fraction: finalPage.progress?.fraction });
     check('R-06: every model file was downloaded once (the whole download)', finalStats.stats.modelRequests === files.expectedRequests, { requests: finalStats.stats.modelRequests, expected: files.expectedRequests });
     const fractions = finalPage.history.filter((snapshot) => snapshot.state === 'downloading').map((snapshot) => snapshot.fraction);
     check('R-06: the progress of watchDownloadProgress() never goes back', fractions.every((fraction, i) => i === 0 || fraction >= fractions[i - 1]), fractions);
@@ -883,7 +1168,7 @@ async function main() {
     const origins = new Set(page.requests.filter((/** @type {string} */ url) => /^https?:/.test(url)).map((/** @type {string} */ url) => new URL(url).origin));
     check('network: every request is to the server itself', external.length === 0, [...origins]);
     check('network: no request to Hugging Face', !page.requests.some((/** @type {string} */ url) => /^https?:\/\/([^/]*\.)?(huggingface\.co|hf\.co)\//i.test(url)), page.requests.filter((/** @type {string} */ url) => /^https?:\/\/([^/]*\.)?(huggingface\.co|hf\.co)\//i.test(url)));
-    check('model: served from the local cache, no network', finalStats.stats.modelBytes >= session.model.bytes * 0.9, { requests: finalStats.stats.modelRequests, bytes: finalStats.stats.modelBytes, expected: session.model.bytes });
+    check('model: served from the local cache, no network', finalStats.stats.modelBytes >= total * 0.9, { requests: finalStats.stats.modelRequests, bytes: finalStats.stats.modelBytes, expected: total });
     result.stats = finalStats.stats;
     result.network = { requests: page.requests.length, origins: [...origins] };
 
@@ -1015,7 +1300,7 @@ async function main() {
     check('R-07: the decision time is measured and shown', entry.elapsedMs > 0 && afterDecision.timing.includes(`Decision in ${formatMs(entry.elapsedMs)}`), { elapsedMs: entry.elapsedMs, timing: afterDecision.timing });
     check('R-07: the page output has the ids of the built schema', afterDecision.out.includes('urgente:') && afterDecision.out.includes('refund:'), afterDecision.out);
     const diagnostic = afterDecision.diagnostic;
-    const model = session.model.models[0];
+    const model = defaultModel(session);
     check('R-07: the diagnostic carries availability(), the model and the variant', diagnostic?.availability === 'available' && diagnostic.model?.id === model.id && diagnostic.model?.tier === model.tier, diagnostic);
     check('R-07: the diagnostic says where the engine ran', ['worker', 'page'].includes(diagnostic?.where) && afterDecision.diagnosticText.includes(diagnostic.where === 'worker' ? 'engine worker' : 'the page'), { where: diagnostic?.where, text: afterDecision.diagnosticText });
     check('R-07: the device band comes from the library (bytes and rule)', diagnostic?.band?.bytes > 0 && typeof diagnostic.band.rule === 'string' && afterDecision.diagnosticText.includes('Device band'), diagnostic?.band);
@@ -1089,6 +1374,33 @@ async function main() {
       checks: checks.checks.filter((item) => item.name.startsWith('R-07')).length,
     };
 
+    // 9c. The model picker, on the same page and the same stored files.
+    result.picker = await checkPicker(cdp, page, session, downloadContext);
+
+    // 9d. The Decide of the top bar: with the decide card scrolled away (editing the questions), the
+    //     bar offers "Decide"; it decides and brings the card back into view (Fitts).
+    await page.evaluate(`document.querySelector('#h-schema').scrollIntoView({ block: 'start' })`);
+    const barReady = await page.waitFor(`(() => { const b = document.querySelector('#nav-decide'); return b && !b.disabled ? b.textContent.trim() : null; })()`, { what: 'the Decide of the top bar', timeout: 15000 }).catch(() => null);
+    check('UX: with the decide card out of view, the top bar offers Decide', barReady === 'Decide', barReady);
+    const beforeBar = await page.evaluate('globalThis.__playground.decisions.length');
+    await page.evaluate(`document.querySelector('#nav-decide').click()`, true);
+    await untilPlayground(page, (snapshot) => snapshot.decisions > beforeBar && snapshot.phase === 'decided', 'the decision from the top bar');
+    await sleep(900);
+    const cardBack = await page.evaluate(`(() => { const r = document.querySelector('#decide-card').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), height: innerHeight, bar: document.querySelector('#nav-decide') !== null, focus: document.activeElement?.id ?? null }; })()`);
+    check('UX: the Decide of the top bar decides and brings the decide card back into view', cardBack.top < cardBack.height && cardBack.bottom > 0, cardBack);
+    check('accessibility: after the Decide of the top bar, the focus is on the decide card title', cardBack.focus === 'h-decide', cardBack.focus);
+    await page.evaluate('scrollTo(0, 0)');
+
+    // 9e. Contrast (WCAG 1.4.3) of the texts that carry meaning, in both colour schemes.
+    for (const scheme of ['light', 'dark']) {
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+      await sleep(200);
+      const contrast = await page.evaluate(CONTRAST_EXPRESSION);
+      const low = contrast.filter((entry) => entry.ratio < entry.need);
+      check(`accessibility: the texts keep the WCAG AA contrast in the ${scheme} scheme`, contrast.length >= 20 && low.length === 0, { measured: contrast.length, lowest: [...contrast].sort((a, b) => a.ratio - b.ratio).slice(0, 3), low: low.slice(0, 6) });
+    }
+    await page.send('Emulation.setEmulatedMedia', { features: [] });
+
     await page.close();
     await disposeContext(cdp, downloadContext);
     result.download.firstRun = { served: finalStats.stats.modelBytesSent, requests: finalStats.stats.modelRequests };
@@ -1146,19 +1458,19 @@ async function main() {
     check('resume: the decision runs after the resumed download', /refund: \w+ \(\d\.\d\d\)/.test(resumeFinal.out ?? ''), resumeFinal.out);
     const afterResume = await serverStats(session);
     const downloadingResume = resumeSamples.filter((sample) => sample.component === 'downloading' && sample.loaded !== null);
-    const resumedFromStored = downloadingResume.filter((sample) => sample.loaded >= files.smallBytes && sample.loaded < session.model.bytes);
+    const resumedFromStored = downloadingResume.filter((sample) => sample.loaded >= files.smallBytes && sample.loaded < total);
     check('resume: the progress shows the stored bytes, not a download from zero', resumedFromStored.length > 0, { smallBytes: files.smallBytes, samples: downloadingResume.slice(0, 4) });
     const firstResumeLoaded = resumedFromStored.length ? resumedFromStored[0].loaded : null;
-    check('resume: the resumed download completes the model', resumeFinal.progress?.bytes?.loaded === session.model.bytes && resumeFinal.progress?.fraction === 1, resumeFinal.progress?.bytes);
+    check('resume: the resumed download completes the model', resumeFinal.progress?.bytes?.loaded === total && resumeFinal.progress?.fraction === 1, resumeFinal.progress?.bytes);
     const requestsAfterReload = resumePage.requests.slice(requestsBeforeReload);
     const smallUrls = files.small.map((/** @type {any} */ file) => file.url);
     const smallRefetched = requestsAfterReload.filter((/** @type {string} */ url) => smallUrls.some((small) => url.endsWith(small)));
     check('resume: the stored files are not downloaded again', smallRefetched.length === 0, smallRefetched);
     check('resume: the large file is requested again (only what was missing)', requestsAfterReload.some((/** @type {string} */ url) => url.endsWith(files.weights.url)), requestsAfterReload.filter((/** @type {string} */ url) => url.includes('/models/')).slice(0, 6));
     const resumedBytes = afterResume.stats.modelBytesSent - resumeClickedAt;
-    check('resume: the server does not resend what was already stored', resumedBytes > 0 && resumedBytes <= session.model.bytes - files.smallBytes + 512 * 1024, { resumedBytes, remaining: session.model.bytes - files.smallBytes, ...result.resume.beforeReload });
+    check('resume: the server does not resend what was already stored', resumedBytes > 0 && resumedBytes <= total - files.smallBytes + 512 * 1024, { resumedBytes, remaining: total - files.smallBytes, ...result.resume.beforeReload });
     if (files.weightsParts > 1) {
-      check('resume: the download resumes after the stored parts', resumedBytes < session.model.bytes - files.smallBytes - 1024 * 1024, { resumedBytes, remaining: session.model.bytes - files.smallBytes, parts: files.weightsParts });
+      check('resume: the download resumes after the stored parts', resumedBytes < total - files.smallBytes - 1024 * 1024, { resumedBytes, remaining: total - files.smallBytes, parts: files.weightsParts });
     }
     result.resume = {
       ...result.resume,
@@ -1264,6 +1576,15 @@ async function main() {
       check('iPhone: the base text is at least 14 px', layout.fontSize >= 14, layout.fontSize);
       result.iphone = { viewport, layout };
       await screenshot(iphonePage, 'iphone-inicial');
+      // The model picker on the phone: a bottom sheet inside the screen, with rows of 44 px or more.
+      await tap(iphonePage, '#change-model');
+      const phoneSheet = await untilPicker(iphonePage, (view) => view.open && view.settled && view.rows.length === (session.model.models ?? []).length, 'the model picker on the iPhone');
+      check('iPhone: the model picker opens as a sheet inside the screen', phoneSheet.sheet !== null && phoneSheet.sheet.x >= 0 && phoneSheet.sheet.x + phoneSheet.sheet.width <= 390 && phoneSheet.sheet.y + phoneSheet.sheet.height <= 845, phoneSheet.sheet);
+      check('iPhone: every model row is a touch target ≥ 44 px inside the width', phoneSheet.rows.every((/** @type {any} */ row) => row.height >= 44 && row.width <= 390), phoneSheet.rows.map((/** @type {any} */ row) => ({ id: row.id, width: row.width, height: row.height })));
+      await screenshot(iphonePage, 'iphone-seletor-de-modelo');
+      await tap(iphonePage, '.sheet-done');
+      await untilPicker(iphonePage, (view) => !view.open, 'the picker closed on the iPhone');
+      result.iphone.picker = { sheet: phoneSheet.sheet, rows: phoneSheet.rows.map((/** @type {any} */ row) => ({ id: row.id, height: row.height })) };
       await tap(iphonePage, '#download');
       await sleep(800);
       // A browser that did not take the synthetic touch as activation: the keyboard does it, as in the
@@ -1302,6 +1623,8 @@ async function main() {
       await iphonePage.evaluate(`document.querySelector('.editor-toolbar')?.scrollIntoView({ block: 'start' })`);
       await sleep(250);
       await screenshot(iphonePage, 'iphone-playground');
+      const iphoneBar = await iphonePage.waitFor(`(() => { const b = document.querySelector('#nav-decide'); if (!b) return null; const r = b.getBoundingClientRect(); const pill = document.querySelector('#model-pill .pill-label'); const title = document.querySelector('.nav-title'); return { right: Math.round(r.right), width: innerWidth, height: Math.round(r.height), pillCut: pill ? pill.scrollWidth > pill.clientWidth + 1 : null, titleShown: title ? getComputedStyle(title).display !== 'none' : null, titleCut: title ? title.scrollWidth > title.clientWidth + 1 : null }; })()`, { what: 'the Decide of the top bar on the iPhone', timeout: 15000 }).catch(() => null);
+      check('iPhone: with the editor in view, the top bar offers Decide (≥ 44 px, on screen, no label cut)', iphoneBar !== null && iphoneBar.right <= iphoneBar.width && iphoneBar.height >= 44 && iphoneBar.pillCut === false && (iphoneBar.titleShown === false || iphoneBar.titleCut === false), iphoneBar);
       await iphonePage.send('Emulation.setDeviceMetricsOverride', IPHONE_LANDSCAPE);
       await sleep(350);
       const landscape = await iphonePage.evaluate(`(() => ({ width: innerWidth, height: innerHeight, dpr: devicePixelRatio, scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth, qr: (() => { const r = document.querySelector('#qr-img')?.getBoundingClientRect(); return r ? { width: Math.round(r.width), height: Math.round(r.height) } : null; })() }))()`);
@@ -1336,7 +1659,13 @@ async function main() {
     browser?.kill();
     server?.child.kill();
     await sleep(300);
-    rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    // On Windows, Chrome's child processes can keep the profile's files locked for a few seconds after
+    // the browser is gone (EBUSY): a temporary folder left behind is not a failure of the test.
+    try {
+      rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+    } catch (error) {
+      console.warn(`warning: the temporary folder stays in ${temp} (${/** @type {any} */ (error)?.code ?? error})`);
+    }
   }
   if (result.status !== 'ok') process.exit(1);
   console.log(`OK: local demo (${modelKind}) — download states, animations, accessibility, resume and the playground (R-07) green`);
