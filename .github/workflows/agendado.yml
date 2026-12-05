@@ -1,9 +1,9 @@
 # =============================================================================
-# Scheduled — the Laya weights and the fuzzing (R-10)
+# Scheduled — the models' weights and the fuzzing (R-10)
 #
-# The CI of every PR (ci.yml) does not download the 644 MB of the multilingual Laya:
-# the `webgpu` job runs the synthetic test Laya (R-01). What is left out runs here, once a
-# week and by manual dispatch:
+# The CI of every PR (ci.yml) downloads no model: the `webgpu` job runs the synthetic test
+# Laya (R-01) and the tiny Qwen3.5 checkpoint of the GLiDE decoder. What is left out runs
+# here, once a week and by manual dispatch:
 #
 #   weights   the engine's three tests with the published checkpoint — laya.webgpu.js,
 #             stream.webgpu.js and residency.webgpu.js — with SOM_REQUIRE_WEBGPU=1 on the
@@ -15,10 +15,18 @@
 #             models/catalog.json and tools/fetch_model.py; only the pinned revision is
 #             downloaded and each file is checked against the catalog's SHA-256. A skipped
 #             test is an error: the step requires the three tests in the TAP, all passing.
+#   models    the parity of Crivo-17M, Crivo-68M, GLiDE-0.4B, GLiDE-0.8B and GLiDE-2B
+#             (ADR 0019) against their PyTorch oracles (crivo-glide.webgpu.js, fixtures in
+#             tests/fixtures/<id>/), one job per model on lavapipe, each with its pinned
+#             weights (fetch_model.py <id>, checked by SHA-256) and its own cache. The
+#             matrix gives each model its SOM_PARITY_MAX_TOKENS (128: most of the corpus, and
+#             sequences beyond one 64-key attention tile), its SOM_PARITY_MAX_REQUESTS (an even
+#             sample, for GLiDE-2B only) and its time. The whole corpus runs on the bench, with
+#             a GPU (crivo-glide.webgpu.js, no cap).
 #   fuzzing   the weights format v1 reader (packages/engine/scripts/fuzz-weights.mjs)
 #             for a fixed time (10 min) and a fixed seed (20261201); the findings, if any,
 #             become an artifact of the run next to the summary.
-#   alert     if `weights` or `fuzzing` fail, opens an issue with the summary and the link to
+#   alert     if `weights`, `models` or `fuzzing` fail, opens an issue with the summary and the link to
 #             the run; if there is already an open issue with the same title, comments on it
 #             instead of duplicating. The token with `issues: write` exists only in this job.
 #
@@ -104,31 +112,10 @@ jobs:
       # The same checker as fetch_model.py, with the evidence in sight: the size and the
       # SHA-256 of each catalog file, in the cache, against what models/catalog.json
       # pins. Without this the test could run with a tampered file in the cache.
+      # Only the model this job downloaded: the catalog has six (ADR 0019), and checking the
+      # others would read files that are not in this cache.
       - name: SHA-256 of each catalog file
-        run: |
-          python3 - <<'PY'
-          import json
-          import sys
-          from pathlib import Path
-
-          sys.path.insert(0, "tools")
-          from fetch_model import cache_dir, sha256
-
-          catalog = json.loads(Path("models/catalog.json").read_text(encoding="utf-8"))
-          failures = 0
-          for model in catalog["models"]:
-              folder = cache_dir() / model["repo"] / model["revision"]
-              for name, pin in model["files"].items():
-                  path = folder / name
-                  size, digest = path.stat().st_size, sha256(path)
-                  ok = size == pin["size"] and digest == pin["sha256"]
-                  print(f"{'ok ' if ok else 'DIFFERENT'} {name} {size} B sha256={digest}")
-                  failures += 0 if ok else 1
-          if failures:
-              print(f"Error: {failures} file(s) outside the catalog — Fix: rebuild the cache with python3 tools/fetch_model.py laya-multilingual", file=sys.stderr)
-              sys.exit(1)
-          print(f"OK: {len(catalog['models'])} model(s), every file with the catalog's SHA-256")
-          PY
+        run: python3 tools/check_cache.py laya-multilingual
 
       # The three families with the real model: the TAP standard and the check right below
       # prevent a false green from a silent skip (model outside the cache, no adapter).
@@ -158,6 +145,88 @@ jobs:
         with:
           name: laya-real-tap
           path: ${{ runner.temp }}/laya-real.tap
+          if-no-files-found: ignore
+
+  models:
+    name: ${{ matrix.model }} weights (WebGPU on software)
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.minutes }}
+    # The simulated failure serves the alert, not the models: skip the hours of parity.
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.simulate_failure != true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Sized on this runner's lavapipe, where the Laya ran at ~12 GFLOPS (1.2 s per request of
+          # up to 64 tokens, run 46769718722): GLiDE-0.4B ~7 s, GLiDE-0.8B ~11 s and GLiDE-2B ~30 s
+          # per request of up to 128 tokens, so GLiDE-2B runs an even sample of 120 of its 241
+          # requests (max_requests); the whole corpus runs on the bench, with a GPU.
+          - { model: crivo-17m, max_tokens: "128", max_requests: "", minutes: 60 }
+          - { model: crivo-68m, max_tokens: "128", max_requests: "", minutes: 60 }
+          - { model: glide-0.4b, max_tokens: "128", max_requests: "", minutes: 120 }
+          - { model: glide-0.8b, max_tokens: "128", max_requests: "", minutes: 180 }
+          - { model: glide-2b, max_tokens: "128", max_requests: "120", minutes: 300 }
+    env:
+      # Without a WebGPU adapter, the model or its oracle's fixtures, it fails instead of skipping.
+      SOM_REQUIRE_WEBGPU: "1"
+      SOM_REQUIRE_MODEL: "1"
+      SOM_PARITY_MODELS: ${{ matrix.model }}
+      SOM_PARITY_MAX_TOKENS: ${{ matrix.max_tokens }}
+      SOM_PARITY_MAX_REQUESTS: ${{ matrix.max_requests }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Node (version from .nvmrc)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Weights cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/som-webcore/models
+          key: weights-${{ matrix.model }}-${{ runner.os }}-${{ hashFiles('models/catalog.json', 'tools/fetch_model.py') }}
+
+      - name: Vulkan on the CPU (lavapipe)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends mesa-vulkan-drivers libvulkan1
+
+      - name: Install (lockfile)
+        run: npm ci
+
+      - name: Weights (pinned revision only)
+        run: python3 tools/fetch_model.py ${{ matrix.model }}
+
+      - name: SHA-256 of each catalog file
+        run: python3 tools/check_cache.py ${{ matrix.model }}
+
+      # One test, this model's: the TAP and the check right below prevent a false green
+      # from a silent skip (model outside the cache, no fixtures, no adapter).
+      - name: Parity with the real weights
+        run: |
+          set -o pipefail
+          tap="$RUNNER_TEMP/${{ matrix.model }}.tap"
+          node --test --test-reporter=tap --test-concurrency=1 \
+            --test-name-pattern "^${{ matrix.model }} on WebGPU" \
+            packages/engine/test/crivo-glide.webgpu.js | tee "$tap"
+          if ! grep -Eq '^# tests 1$' "$tap" || ! grep -Eq '^# pass 1$' "$tap" || ! grep -Eq '^# fail 0$' "$tap"; then
+            echo "Error: the parity of ${{ matrix.model }} did not run and pass — Fix: see the TAP above (weights, fixtures, WebGPU adapter?)"
+            exit 1
+          fi
+          if grep -q '# SKIP' "$tap"; then
+            echo "Error: the test was skipped — Fix: the weights or the fixtures of ${{ matrix.model }} are missing, or the WebGPU adapter is"
+            exit 1
+          fi
+
+      - name: TAP of the run (artifact)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ matrix.model }}-tap
+          path: ${{ runner.temp }}/${{ matrix.model }}.tap
           if-no-files-found: ignore
 
   fuzzing:
@@ -213,8 +282,8 @@ jobs:
 
   alert:
     name: issue alert
-    needs: [weights, fuzzing]
-    if: ${{ always() && (needs.weights.result == 'failure' || needs.fuzzing.result == 'failure') }}
+    needs: [weights, models, fuzzing]
+    if: ${{ always() && (needs.weights.result == 'failure' || needs.models.result == 'failure' || needs.fuzzing.result == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # The only job with write access: open or comment on the issue of the run that failed.
@@ -224,12 +293,13 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TITLE: "R-10: the scheduled routine failed (Laya weights or fuzzing)"
+      TITLE: "R-10: the scheduled routine failed (model weights or fuzzing)"
     steps:
       - name: Open the issue, or comment on the open one (no duplicates)
         run: |
           RUN="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           WEIGHTS="${{ needs.weights.result }}"
+          MODELS="${{ needs.models.result }}"
           FUZZING="${{ needs.fuzzing.result }}"
           BODY="$RUNNER_TEMP/issue.md"
           cat > "$BODY" <<EOF
@@ -239,6 +309,7 @@ jobs:
           |---|---|
           | Run | $RUN |
           | Laya weights | $WEIGHTS |
+          | Crivo and GLiDE weights | $MODELS |
           | Weights reader fuzzing | $FUZZING |
           | Ref | \`${GITHUB_REF}\` (${GITHUB_EVENT_NAME}) |
           | Simulated failure | ${{ github.event_name == 'workflow_dispatch' && inputs.simulate_failure == true }} |
@@ -247,7 +318,9 @@ jobs:
 
           1. \`laya.webgpu.js\`, \`stream.webgpu.js\` and \`residency.webgpu.js\` with the 644 MB
              of the multilingual Laya, checked by the SHA-256 of \`models/catalog.json\`;
-          2. the fuzzing of the weights format v1 reader (\`packages/engine/scripts/fuzz-weights.mjs\`)
+          2. the parity of Crivo-17M, Crivo-68M, GLiDE-0.4B, GLiDE-0.8B and GLiDE-2B against
+             their PyTorch oracles (\`crivo-glide.webgpu.js\`), one job per model;
+          3. the fuzzing of the weights format v1 reader (\`packages/engine/scripts/fuzz-weights.mjs\`)
              for 10 minutes with the seed 20261201.
 
           To reproduce locally (with the model cache, \`npm ci\` first):
@@ -257,6 +330,8 @@ jobs:
           node --test --test-concurrency=1 --test-name-pattern laya-multilingual \\
             packages/engine/test/laya.webgpu.js packages/engine/test/stream.webgpu.js \\
             packages/engine/test/residency.webgpu.js
+          python3 tools/fetch_model.py crivo-17m
+          SOM_PARITY_MODELS=crivo-17m node --test packages/engine/test/crivo-glide.webgpu.js
           node packages/engine/scripts/fuzz-weights.mjs --minutes 10 --seed 20261201
           \`\`\`
 

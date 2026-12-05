@@ -1,9 +1,11 @@
 # Roadmap — SOM WebCore
 
+> **Revision of 2026-12-05 ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)).** The catalog has six System One models and the user chooses: the multilingual Laya (the default), Crivo-17M, Crivo-68M, GLiDE-0.4B, GLiDE-0.8B and GLiDE-2B. Each one is checked against its own PyTorch reference, with its weights verified by SHA-256. Where the text below still says "a single model" or "only the multilingual Laya" (the revisions of 2026-12-01 and 2026-12-02), ADR 0019 supersedes it: read "each catalog model", with the multilingual Laya as the default.
+>
 > **Revision of 2026-12-02, after `G2`.** The `v0.3.0` is delivered and `G2` was decided on 2026-12-02 ([ADR 0017](docs/adr/0017-g2-seguir-com-ressalvas.md)): **proceed with caveats**, with macOS Safari measured on the Mac mini ([ADR 0018](docs/adr/0018-bancada-mac-mini.md)) and with physical Android and npm out of this cycle by the owner's decision. What is missing now is the ground-truth review (`C-09`/`R-08`), `C-10` (in progress), npm (`R-13`, postponed) and M3/M4. The full plan up to `v0.2.0` is in the [`v0.2.0`](https://github.com/frederico-kluser/som-webcore/blob/v0.2.0/ROADMAP.md) tag: the milestones, the forks, the research corrections and the prompts for everything that was done.
 >
 > **The owner's top rule:**
-> - run **System One** decision models in the browser: **only the multilingual Laya**, without the English Laya ([ADR 0014](docs/adr/0014-so-o-laya-multilingue.md)) and without small models ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md));
+> - run **System One** decision models in the browser: the **multilingual Laya, Crivo and GLiDE**, chosen by the user, and no other model: not the English Laya ([ADR 0014](docs/adr/0014-so-o-laya-multilingue.md)) and not TS-Ettin ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md), which supersedes [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md));
 > - no LLM;
 > - latency is measured and published, with 1 s as a reference, and it is never a gate;
 > - correctness is not loosened: parity with the reference, weights verified by SHA-256 and no network during `decide()` ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md)).
@@ -24,7 +26,7 @@ Sibling documents: [README](README.md) (in English) · [methodology](docs/METHOD
 
 **Where we are (`v0.3.0` and `G2`, 2026-12-02).**
 - **The API:** the [`@som-web/core`](packages/core/) library gives any page Chrome's Decisions API (`DecisionModel`), with the same surface, the same validations and the same messages. Where the browser has the native API, it uses it.
-- **The model:** the **multilingual Laya** runs on the project's own engine in WebGPU ([`@som-web/engine`](packages/engine/)), with parity with the reference. It occupies 269.5 MB of GPU, with the embedding table out of it. Above the device band, it runs out of core.
+- **The models:** the **multilingual Laya** runs on the project's own engine in WebGPU ([`@som-web/engine`](packages/engine/)), with parity with the reference. It occupies 269.5 MB of GPU, with the embedding table out of it. Above the device band, it runs out of core. Since 2026-12-05 the engine also runs **Crivo-17M, Crivo-68M, GLiDE-0.4B, GLiDE-0.8B and GLiDE-2B**: a ModernBERT encoder without a GPU head and a Qwen3.5 hybrid decoder, each model checked against its own PyTorch reference ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)).
 - **The final stretch on `main`, in `v0.3.0`:** `R-01` (one model only, with the **synthetic test Laya** in CI), **RFC-0006** and the **two download progress methods** (`R-03` and `R-04`), the **local demo with QR code** (`R-05`), the **download animations** (`R-06`), the **Decisions API playground** (`R-07`), the **scheduled routines with the real weights and the *fuzzing*** (`R-10`), **`score` as in Chrome 160** (`A-12`), the **quantization analysis** (`R-02`, which kept F16) and the **Laya browser matrix** (`R-09`, now with Safari 27.2 on the Mac mini). `G2` closes the alpha with the [alpha report](docs/reports/alpha.md) and the caveats of [ADR 0017](docs/adr/0017-g2-seguir-com-ressalvas.md). Missing are the ground-truth review (`C-09` and `R-08`), which is with the owner, and `C-10`.
 - **The weights:** they live in OPFS, are verified block by block by SHA-256 and follow format v1, with a specification and conformance vectors. Wherever Cross-Origin Storage exists, one download serves every site.
 - **Robustness:** a decision survives GPU loss and downgrades its mode when memory runs short. The library runs under a strict CSP.
@@ -104,7 +106,7 @@ Sibling documents: [README](README.md) (in English) · [methodology](docs/METHOD
 <a id="fora"></a>
 **Out of scope now:**
 - LLMs;
-- other models: the English Laya and the small models are gone, and activities `C-02`, `C-05` and `C-06` were canceled;
+- models outside the six of [ADR 0019](docs/adr/0019-laya-crivo-e-glide.md): the English Laya and TS-Ettin are gone, and activities `C-02`, `C-05` and `C-06` were canceled;
 - the d1-Omni-2B, which is left for later ([ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md));
 - the Mac mini outside Safari/WebKit: it became the Safari bench ([ADR 0018](docs/adr/0018-bancada-mac-mini.md)), but it is not a development machine.
 

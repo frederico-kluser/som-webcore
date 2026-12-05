@@ -97,7 +97,7 @@ The numbered research texts in `research/` describe the from-scratch engine desi
 
 Three folders changed content with [ADR 0015](adr/0015-sem-modelos-pequenos.md) and activity `R-01`:
 
-- **`models/`** has **one model**, `laya-multilingual`: with no small models, the catalog has no steps ([ADR 0014](adr/0014-so-o-laya-multilingue.md), [ADR 0015](adr/0015-sem-modelos-pequenos.md)).
+- **`models/`** has **six models** since [ADR 0019](adr/0019-laya-crivo-e-glide.md): `laya-multilingual` (the default), `crivo-17m`, `crivo-68m`, `glide-0.4b`, `glide-0.8b` and `glide-2b`, each pinned by revision with a block manifest under `models/manifests/<id>/<revision>/`. Under [ADR 0015](adr/0015-sem-modelos-pequenos.md), now superseded, it had only the multilingual Laya.
 - **`tools/synthetic/`** is new: the generator of the CI's **synthetic test Laya** (`generate.py`, fixed seed, 1.9 MB). It never enters the catalog and is never offered to anyone — it exists so that CI can run the Laya architecture in software, without downloading the 644 MB of the product model.
 - **`tests/fixtures/`** keeps the golden corpus in a neutral path, `corpus/corpus.json`, and one folder per model: `laya-multilingual/` (the product model's fixtures) and `laya-synthetic/` (the test model's). The `ts-ettin-17m/` folder no longer exists.
 
