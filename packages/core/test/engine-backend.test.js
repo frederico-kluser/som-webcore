@@ -8,7 +8,7 @@ import { covers, downloadBytes, loadCatalog, pickTier } from '../src/catalog.js'
 import { unsupportedReason } from '../src/validate.js';
 import { createDecisionModelClass } from '../src/decision-model.js';
 import { createEngineBackend } from '../src/engine-backend.js';
-import { resetConfig } from '../src/config.js';
+import { configure, getConfig, resetConfig } from '../src/config.js';
 
 const sha = (/** @type {string} */ c) => c.repeat(64);
 const file = (/** @type {string} */ url, /** @type {number} */ size, /** @type {string} */ c) => ({ url, size, sha256: sha(c) });
@@ -63,6 +63,50 @@ test('a catalog entry is a Laya: its agent config (temperatures) is required and
   const all = await loadCatalog({ schemaVersion: 1, models: [...catalog.models, laya] });
   assert.equal(pickTier(all, { preference: 'capability', resident: [], licenses: ['permissive'] })?.id, 'laya-en');
   assert.equal(pickTier(all, { preference: 'speed', resident: [], licenses: ['permissive'] })?.id, 'small');
+});
+
+test('Crivo and GLiDE entries (ADR 0019): each format requires its own files, the agent config only Laya', async () => {
+  const c = model('crivo-17m', 1, 'non-commercial', 67465180);
+  const crivo = { ...c, format: 'crivo', files: /** @type {Record<string, any>} */ ({ ...c.files }) };
+  delete crivo.files.agentConfig;
+  const g = model('glide-0.8b', 5, 'custom', 1504827608);
+  const glide = { ...g, format: 'glide-decoder', name: 'GLiDE-0.8B', attribution: 'Built with Fastino GLiDE', files: /** @type {Record<string, any>} */ ({ ...g.files, decisionConfig: file('glide-0.8b/decision_config.json', 4351, '1'), readout: file('glide-0.8b/readout.safetensors', 522320, '2') }) };
+  delete glide.files.agentConfig;
+  const [mc, mg] = await loadCatalog({ schemaVersion: 1, models: [crivo, glide] });
+  assert.equal(mc.format, 'crivo');
+  assert.equal(mc.files.agentConfig, undefined);
+  assert.equal(mg.name, 'GLiDE-0.8B');
+  assert.equal(mg.attribution, 'Built with Fastino GLiDE');
+  assert.equal(downloadBytes(mg), 10 + 4351 + 522320 + 20 + 5 + 1504827608 + 7);
+  const noReadout = { ...glide, files: { ...glide.files } };
+  delete noReadout.files.readout;
+  await assert.rejects(loadCatalog({ schemaVersion: 1, models: [noReadout] }), /readout needs url, size and sha256/);
+  const noDecision = { ...glide, format: 'glide-encoder', files: { ...glide.files } };
+  delete noDecision.files.decisionConfig;
+  await assert.rejects(loadCatalog({ schemaVersion: 1, models: [noDecision] }), /decisionConfig needs url, size and sha256/);
+});
+
+test('configure({ model }) names the one candidate, and the licence policy, languages and budget still apply', async () => {
+  const c = model('crivo-17m', 1, 'non-commercial');
+  const g = model('glide-2b', 9, 'custom');
+  const models = await loadCatalog({ schemaVersion: 1, models: [c, g, { ...model('laya-multilingual', 3), languages: ['mul'] }] });
+  const pick = (/** @type {any} */ r) => pickTier(models, { preference: 'speed', resident: [], licenses: ['permissive'], ...r })?.id ?? null;
+  assert.equal(pick({}), 'laya-multilingual');
+  assert.equal(pick({ model: 'glide-2b' }), null, 'a custom licence the policy does not admit');
+  assert.equal(pick({ model: 'glide-2b', licenses: ['permissive', 'custom'] }), 'glide-2b');
+  assert.equal(pick({ model: 'crivo-17m', licenses: ['non-commercial'] }), 'crivo-17m');
+  assert.equal(pick({ model: 'crivo-17m', licenses: ['non-commercial'], languages: ['pt'] }), null, 'Crivo is English only here');
+  assert.equal(pick({ model: 'glide-2b', licenses: ['custom'], downloadBudgetBytes: 500 }), null);
+  assert.equal(pick({ model: 'none', licenses: ['permissive', 'non-commercial', 'custom'] }), null);
+  try {
+    assert.equal(configure({ model: 'glide-2b', licenses: ['permissive', 'custom'] }).model, 'glide-2b');
+    assert.equal(getConfig().model, 'glide-2b');
+    assert.equal(configure({ model: undefined }).model, undefined);
+    assert.throws(() => configure({ model: '' }), /model must be a catalog model id/);
+    assert.throws(() => configure({ model: /** @type {any} */ (7) }), /model must be a catalog model id/);
+  } finally {
+    resetConfig();
+  }
 });
 
 test('the tier covers the expected languages: Portuguese goes to a multilingual ("mul") model', async () => {

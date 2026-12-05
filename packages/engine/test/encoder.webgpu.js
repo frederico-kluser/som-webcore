@@ -35,7 +35,7 @@ async function device(t) {
   return ctx.device;
 }
 
-for (const variant of /** @type {const} */ (['f32', 'f16', 'q8', 'q8all'])) {
+for (const variant of /** @type {const} */ (['f32', 'f16', 'bf16', 'q8', 'q8all'])) {
   test(`encoder (${variant} weights) matches the CPU reference within 1e-4`, async (t) => {
     const dev = await device(t);
     if (!dev) return;
@@ -56,7 +56,7 @@ for (const variant of /** @type {const} */ (['f32', 'f16', 'q8', 'q8all'])) {
   });
 }
 
-for (const variant of /** @type {const} */ (['f32', 'f16', 'q8all'])) {
+for (const variant of /** @type {const} */ (['f32', 'f16', 'bf16', 'q8all'])) {
   test(`H/4 not a power of two and the embedding table in several buffers (${variant}) match the CPU reference`, async (t) => {
     const dev = await device(t);
     if (!dev) return;
@@ -157,7 +157,7 @@ test('the streamed load puts every tensor on the GPU bit for bit', async (t) => 
   }
 });
 
-for (const variant of /** @type {const} */ (['f16', 'q8all'])) {
+for (const variant of /** @type {const} */ (['f16', 'bf16', 'q8all'])) {
   test(`the embedding table off the GPU (${variant}) gives the same rows, without its GPU memory`, async (t) => {
     const dev = await device(t);
     if (!dev) return;
@@ -197,7 +197,7 @@ for (const variant of /** @type {const} */ (['f16', 'q8all'])) {
     });
     const table = /** @type {import('../src/webgpu/encoder.js').EmbeddingTable} */ (/** @type {unknown} */ (seen));
     assert.equal(table.rows, TINY_CONFIG_192.vocab_size);
-    assert.equal(table.dtype, variant === 'q8all' ? 'q8' : 'f16');
+    assert.equal(table.dtype, variant === 'q8all' ? 'q8' : variant);
     const got = await encoder.run(sequences);
     assert.deepEqual(Array.from(got), Array.from(want), 'the same values, bit for bit');
     assert.equal(reads, sequences.length, 'one read per sequence');

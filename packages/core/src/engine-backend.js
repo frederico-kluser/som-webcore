@@ -231,6 +231,7 @@ export function createEngineBackend(options = {}) {
       languages: request.languages,
       resident: request.resident,
       licenses: request.config.licenses ?? ['permissive'],
+      model: request.config.model,
       downloadBudgetBytes: request.config.downloadBudgetBytes,
       exclude: request.exclude,
       bandBytes: band.bytes,

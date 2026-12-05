@@ -17,9 +17,11 @@
 //   }]
 // }
 // URLs are resolved against the catalog's own URL. `rank` orders the models from the smallest.
-// The product has one model, the multilingual Laya (ADR 0014); this version reads only the "laya"
-// format (convaiinnovations/laya: the encoder's config.json as `config`, plus `agentConfig`, its
-// rl_agent_config.json with the temperatures).
+// Formats (ADR 0019): "laya" (the multilingual Laya, the model Google's MediaPipe Decision Maker ships:
+// the encoder's config.json as `config`, plus `agentConfig`, its rl_agent_config.json); "crivo"
+// (tardellirs/crivo-17m and crivo-68m: config.json with its "decision" block); "glide-encoder"
+// (fastino/GLiDE-0.4B) and "glide-decoder" (GLiDE-0.8B and 2B), both with `decisionConfig`
+// (decision_config.json) and `readout` (readout.safetensors, the 255-way decision readout).
 
 /** The catalog of the project's demo site (P-13), the default when the application sets none. */
 export const DEFAULT_CATALOG_URL = 'https://frederico-kluser.github.io/som-webcore/models/catalog.json';
@@ -29,12 +31,14 @@ export const DEFAULT_CATALOG_URL = 'https://frederico-kluser.github.io/som-webco
  * @typedef {object} CatalogModel
  * @property {string} id
  * @property {string} tier
- * @property {string} format always "laya", the only format this version reads
+ * @property {'laya' | 'crivo' | 'glide-encoder' | 'glide-decoder'} format
+ * @property {string} [name] the model's display name
+ * @property {string} [attribution] the notice its license asks for (GLiDE: "Built with Fastino GLiDE")
  * @property {string[]} languages primary subtags, lower case
  * @property {{ spdx: string, category: 'permissive' | 'non-commercial' | 'custom' }} license
  * @property {number} maxTokens
  * @property {number} rank
- * @property {{ config: CatalogFile, agentConfig: CatalogFile, tokenizer: CatalogFile, tokenizerConfig: CatalogFile, weights: CatalogFile & { manifest: CatalogFile } }} files
+ * @property {{ config: CatalogFile, agentConfig?: CatalogFile, decisionConfig?: CatalogFile, readout?: CatalogFile, tokenizer: CatalogFile, tokenizerConfig: CatalogFile, weights: CatalogFile & { manifest: CatalogFile } }} files
  * @property {Residency | null} memory what the model holds on the GPU (C-08), when the catalog says
  * @property {number} [bandTokens] the longest sequence the device's band leaves room for (set at load)
  */
@@ -50,8 +54,11 @@ export const OFF_GPU_TABLE_BYTES = 64 * 1024 * 1024;
 /** The tokens a model must hold within the band to be chosen: a typical decision (C-08). */
 export const BAND_CHECK_TOKENS = 512;
 
-/** The model formats this version reads. */
-export const FORMATS = Object.freeze(['laya']);
+/** The model formats this version reads (ADR 0019). */
+export const FORMATS = Object.freeze(['laya', 'crivo', 'glide-encoder', 'glide-decoder']);
+
+/** The files each format needs besides config, tokenizer, tokenizerConfig and weights. */
+const FORMAT_FILES = Object.freeze({ laya: ['agentConfig'], crivo: [], 'glide-encoder': ['decisionConfig', 'readout'], 'glide-decoder': ['decisionConfig', 'readout'] });
 
 /**
  * Loads and checks a catalog: an object, or the URL of a JSON file. File URLs come back absolute.
@@ -93,10 +100,13 @@ export async function loadCatalog(source, fetcher = globalThis.fetch) {
         Object.assign(memory, { layer: r.layer, layers: r.layers });
       }
     }
+    const extra = Object.fromEntries(/** @type {string[]} */ (FORMAT_FILES[/** @type {keyof typeof FORMAT_FILES} */ (m.format)]).map((key) => [key, file(m.files?.[key], key)]));
     return {
       id: String(m.id),
       tier: String(m.tier ?? m.id),
       format: m.format,
+      ...(typeof m.name === 'string' ? { name: m.name } : {}),
+      ...(typeof m.attribution === 'string' ? { attribution: m.attribution } : {}),
       languages: (m.languages ?? []).map((/** @type {string} */ l) => String(l).toLowerCase()),
       license: { spdx: String(m.license?.spdx ?? 'NOASSERTION'), category: m.license?.category ?? 'custom' },
       maxTokens: Number(m.maxTokens ?? 8192),
@@ -104,8 +114,8 @@ export async function loadCatalog(source, fetcher = globalThis.fetch) {
       files: {
         config: file(m.files?.config, 'config'),
         tokenizer: file(m.files?.tokenizer, 'tokenizer'),
-        agentConfig: file(m.files?.agentConfig, 'agentConfig'),
         tokenizerConfig: file(m.files?.tokenizerConfig, 'tokenizerConfig'),
+        ...extra,
         weights: { ...file(m.files?.weights, 'weights'), manifest: file(m.files?.weights?.manifest, 'weights.manifest') },
       },
       memory,
@@ -164,7 +174,7 @@ export function bandTokens(m, bandBytes, offGpu, slots) {
 /** Bytes a model downloads (all its files). @param {CatalogModel} m */
 export function downloadBytes(m) {
   const f = m.files;
-  return f.config.size + (f.agentConfig?.size ?? 0) + f.tokenizer.size + f.tokenizerConfig.size + f.weights.size + f.weights.manifest.size;
+  return f.config.size + (f.agentConfig?.size ?? 0) + (f.decisionConfig?.size ?? 0) + (f.readout?.size ?? 0) + f.tokenizer.size + f.tokenizerConfig.size + f.weights.size + f.weights.manifest.size;
 }
 
 /** Whether a model covers every requested language ("mul": a model that covers any). @param {CatalogModel} m @param {readonly string[]} [languages] */
@@ -178,16 +188,21 @@ export function covers(m, languages) {
  * the smallest, "capability" the largest, "auto" the one already loaded, else the smallest. A model
  * whose residency the catalog does not give is not held to the band.
  *
- * With one model — the multilingual Laya (ADR 0014) — the three preferences choose that same model;
- * what changes is how it runs: "capability" still counts it when it is too large for the band but fits
- * out of core (C-07, fitOf), while "speed" and "auto" never go out of core. Where it fits neither way
- * it is not chosen (null), and availability() answers "unavailable" instead of risking a dead tab.
+ * Within the default license policy (["permissive"]) the multilingual Laya is the one candidate, and the
+ * three preferences choose that same model; what changes is how it runs: "capability" still counts it
+ * when it is too large for the band but fits out of core (C-07, fitOf), while "speed" and "auto" never
+ * go out of core. Where no model fits it is not chosen (null), and availability() answers
+ * "unavailable" instead of risking a dead tab.
  * @param {CatalogModel[]} models
- * @param {{ preference: string, resident: string[], licenses: readonly string[], downloadBudgetBytes?: number, languages?: readonly string[], exclude?: readonly string[], bandBytes?: number, offGpuTable?: boolean }} request
+ *
+ * With `model` (configure({ model }), ADR 0019), only that catalog id is a candidate: the application
+ * chose it; the license policy, the languages, the download budget and the band still apply.
+ * @param {{ preference: string, resident: string[], licenses: readonly string[], downloadBudgetBytes?: number, languages?: readonly string[], exclude?: readonly string[], bandBytes?: number, offGpuTable?: boolean, model?: string }} request
  * @returns {CatalogModel | null}
  */
 export function pickTier(models, request) {
   const allowed = models
+    .filter((m) => !request.model || m.id === request.model)
     .filter((m) => !request.exclude?.includes(m.tier))
     .filter((m) => covers(m, request.languages))
     .filter((m) => request.licenses.includes(m.license.category))

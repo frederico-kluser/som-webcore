@@ -17,6 +17,13 @@ export interface DecisionModelLibraryConfig {
    * band decides how it runs: whole, out of core ("capability" only), or not at all ("unavailable").
    */
   memoryBudgetBytes?: number;
+  /**
+   * The catalog model to run (its id: "laya-multilingual", "crivo-17m", "crivo-68m", "glide-0.4b",
+   * "glide-0.8b", "glide-2b"). Default: none — the library chooses among the models the license policy
+   * admits (with ["permissive"], the multilingual Laya). The license policy still applies: naming a
+   * non-commercial (Crivo) or custom-licensed (GLiDE) model also needs its category in `licenses`.
+   */
+  model?: string;
   /** Licence categories the library may pick a model from. Default: ["permissive"]. */
   licenses?: readonly LicenseCategory[];
   /** Milliseconds without a decision before the model leaves the GPU. Default: 60000, as Chrome. */

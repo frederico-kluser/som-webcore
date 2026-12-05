@@ -1,11 +1,12 @@
 {
   "$schema": "./catalog.schema.json",
   "schemaVersion": 1,
-  "checked": "2026-12-01",
+  "checked": "2026-12-05",
   "models": [
     {
       "id": "laya-multilingual",
       "name": "Laya (multilingual)",
+      "format": "laya",
       "repo": "convaiinnovations/laya",
       "revision": "44240c3b14f06c5559c20adeb61eb6aa89fa2007",
       "revisionDate": "2026-11-30",
@@ -19,7 +20,7 @@
         "maxTokens": 8192,
         "parameters": 321710593,
         "embeddingParameters": 196608000,
-          "source": "multilingual/encoder/config.json at the pinned revision (max_position_embeddings for maxTokens: Chromium's laya backend accepts up to the largest seq_N signature, 8,192, in laya_model.cc; laya-multilingual was trained with max_len 1024, multilingual/rl_agent_config.json); parameters summed from the encoder tensor shapes, the head (2 layers), type_emb and the scorer in the model.safetensors header (without act_head), read on 2026-12-01"
+        "source": "multilingual/encoder/config.json at the pinned revision (max_position_embeddings for maxTokens: Chromium's laya backend accepts up to the largest seq_N signature, 8,192, in laya_model.cc; laya-multilingual was trained with max_len 1024, multilingual/rl_agent_config.json); parameters summed from the encoder tensor shapes, the head (2 layers), type_emb and the scorer in the model.safetensors header (without act_head), read on 2026-12-01"
       },
       "memory": {
         "variants": {
@@ -33,7 +34,7 @@
             "layers": 22
           }
         },
-          "source": "computed by packages/engine/src/residency.js (the engine's own plans: planWeights and planLayaHead) over the pinned revision's configuration and weights-file header; checked byte by byte against what the encoder allocates in Dawn (packages/engine/test/residency.webgpu.js), 2026-12-01"
+        "source": "computed by packages/engine/src/residency.js (the engine's own plans: planWeights and planLayaHead) over the pinned revision's configuration and weights-file header; checked byte by byte against what the encoder allocates in Dawn (packages/engine/test/residency.webgpu.js), 2026-12-01"
       },
       "files": {
         "multilingual/encoder/config.json": {
@@ -82,7 +83,7 @@
       "license": {
         "spdx": "Apache-2.0",
         "category": "permissive",
-          "source": "model card (README.md, license metadata: apache-2.0; commercial-use tag) at the pinned revision; the repository carries no LICENSE file"
+        "source": "model card (README.md, license metadata: apache-2.0; commercial-use tag) at the pinned revision; the repository carries no LICENSE file"
       },
       "provenance": [
         {
@@ -95,15 +96,15 @@
       ],
       "calibration": {
         "status": "uncalibrated",
-          "detail": "temperature 1.0 in the three types and none by number of options (multilingual/rl_agent_config.json: temperature [1, 1, 1], empty temperature_by_options); the model card warns that the model comes out overconfident (mean ECE 0.314 as published)",
-          "source": "multilingual/rl_agent_config.json at the pinned revision"
+        "detail": "temperature 1.0 in the three types and none by number of options (multilingual/rl_agent_config.json: temperature [1, 1, 1], empty temperature_by_options); the model card warns that the model comes out overconfident (mean ECE 0.314 as published)",
+        "source": "multilingual/rl_agent_config.json at the pinned revision"
       },
       "languages": {
         "declared": [
           "mul"
         ],
-          "note": "the card declares 100+ languages, without a list; the encoder is mmBERT-base; this project's parity corpus covers English and Portuguese",
-          "source": "README.md at the pinned revision (checkpoint table: laya-multilingual, mmBERT-base, 100+ languages)"
+        "note": "the card declares 100+ languages, without a list; the encoder is mmBERT-base; this project's parity corpus covers English and Portuguese",
+        "source": "README.md at the pinned revision (checkpoint table: laya-multilingual, mmBERT-base, 100+ languages)"
       },
       "questionTypes": {
         "boolean": "noul",
@@ -120,6 +121,881 @@
         }
       ],
       "attribution": "Multilingual Laya, by convaiinnovations (Apache-2.0), with the jhu-clsp/mmBERT-base encoder (MIT); “From Laya to Vega: Open Non-Autoregressive Decision Models with Calibrated Probabilities” (Preprints 2026, doi:10.20944/preprints202611.0781.v1)."
+    },
+    {
+      "id": "crivo-17m",
+      "name": "Crivo 17M",
+      "format": "crivo",
+      "repo": "tardellirs/crivo-17m",
+      "revision": "8e42a0dbc309ca3360bfa94ebfd30061d6994ba7",
+      "revisionDate": "2026-10-23",
+      "architecture": {
+        "family": "modernbert",
+        "layers": 7,
+        "hidden": 256,
+        "intermediate": 384,
+        "heads": 4,
+        "vocab": 50369,
+        "maxTokens": 7999,
+        "parameters": 16865025,
+        "embeddingParameters": 12894464,
+        "source": "config.json at the pinned revision (max_position_embeddings for maxTokens; crivo.py itself refuses above max_length 32768); parameters summed from the model.safetensors header (encoder, type_embedding, scorer)"
+      },
+      "memory": {
+        "variants": {
+          "original": {
+            "weights": 15612928,
+            "table": 51577856,
+            "token": 11012,
+            "row": 1024,
+            "fixed": 853888,
+            "layer": 2228224,
+            "layers": 7
+          }
+        },
+        "source": "computed by packages/engine/src/residency.js (planWeights, no decision head on the GPU: the head runs on the CPU) over the pinned revision's config.json and weights-file header, 2026-12-05"
+      },
+      "files": {
+        "config.json": {
+          "size": 2937,
+          "sha256": "6b1c25ceb2f1c1463a499ac5ffb10938dc751269a246b05bbab47e3b3438523f",
+          "role": "config"
+        },
+        "tokenizer.json": {
+          "size": 3583508,
+          "sha256": "858fe1cd418807d6c71c01e24b6d3239a224a1e3c995472fef20841e09eab056",
+          "role": "tokenizer"
+        },
+        "tokenizer_config.json": {
+          "size": 534,
+          "sha256": "5907f8c83c2f11d3e00bb5eda5d5e0c0046db901e4dbf0ab3060a08cbfe2b0f3",
+          "role": "tokenizer"
+        },
+        "model.safetensors": {
+          "size": 67465180,
+          "sha256": "f7fa05c95a905b140bdba722ba69297c48b8ed09737271dd950921ecea783346",
+          "role": "weights",
+          "dtype": "F32",
+          "lfs": true
+        },
+        "README.md": {
+          "size": 24456,
+          "sha256": "e2395dd8671dae181a511822aad8648f03e93542dada84f5f8a353d46e2be827",
+          "role": "card"
+        },
+        "crivo.py": {
+          "size": 5010,
+          "sha256": "79b23b01138f0dd00f43eb809b73a5405f00d189570db38fef6cb19c51b81321",
+          "role": "reference"
+        },
+        "decision_index_engine.py": {
+          "size": 6515,
+          "sha256": "7802b712b812e2c2b4ed96fb9faf9c75796dd42f3524ca5f7f5e5f6cd1c48c9c",
+          "role": "reference"
+        },
+        "model.py": {
+          "size": 7042,
+          "sha256": "1cc321658747e71d7bb05ee2a5b12dbba2fa7957894c921371551615d3a008cc",
+          "role": "reference"
+        }
+      },
+      "license": {
+        "spdx": "CC-BY-NC-4.0",
+        "category": "non-commercial",
+        "source": "model card (README.md, license metadata: cc-by-nc-4.0) at the pinned revision; the repository carries no LICENSE file"
+      },
+      "provenance": [
+        {
+          "repo": "cross-encoder/ettin-reranker-17m-v1",
+          "relation": "base_model (fine-tuned from it: config.json decision.base)",
+          "license": "Apache-2.0",
+          "revisionChecked": "9e4aa35321a6dd1a43ca313f500c4b4f7cfb5cc6",
+          "source": "the pinned revision (config.json or NOTICE and licenses/) and the Hugging Face API license metadata of the base, 2026-12-05"
+        }
+      ],
+      "calibration": {
+        "status": "uncalibrated",
+        "detail": "the card: \"No temperature fitted: treat probabilities as scores to threshold on your own data\"; the board measures ECE 0.0801 over 34,411 answers",
+        "source": "README.md at the pinned revision (limitations) and Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run"
+      },
+      "languages": {
+        "declared": [
+          "en"
+        ],
+        "note": "the card says \"English only\" (intended use and limitations)",
+        "source": "README.md at the pinned revision (language: en; limitations: English only)"
+      },
+      "questionTypes": {
+        "boolean": "noul",
+        "choice": "choice",
+        "score": "score"
+      },
+      "quality": [
+        {
+          "metric": "Decision Index 0.4 Full score (maintainer-run private tests), as the card states",
+          "value": 11.11,
+          "label": "REPORTED",
+          "source": "README.md at the pinned revision",
+          "date": "2026-10-23"
+        },
+        {
+          "metric": "Decision Index 0.3 public index (self-run, complete public suite), as the card states",
+          "value": 22.15,
+          "label": "REPORTED",
+          "source": "README.md at the pinned revision",
+          "date": "2026-10-23"
+        },
+        {
+          "metric": "Decision Index 0.4.1 Full score (board)",
+          "value": 11.65,
+          "label": "REPORTED",
+          "source": "Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run",
+          "date": "2026-12-04"
+        },
+        {
+          "metric": "expected calibration error over the board's public answers (board)",
+          "value": 0.0801,
+          "label": "REPORTED",
+          "source": "Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run",
+          "date": "2026-12-04"
+        }
+      ],
+      "attribution": "Crivo 17M, by tardellirs (CC BY-NC 4.0), fine-tuned from cross-encoder/ettin-reranker-17m-v1 (Apache-2.0); arXiv:2610.30970"
+    },
+    {
+      "id": "crivo-68m",
+      "name": "Crivo 68M",
+      "format": "crivo",
+      "repo": "tardellirs/crivo-68m",
+      "revision": "9c93d5f78dbe2ff0aed00d82fcb7a4cc8c908a75",
+      "revisionDate": "2026-10-23",
+      "architecture": {
+        "family": "modernbert",
+        "layers": 19,
+        "hidden": 512,
+        "intermediate": 768,
+        "heads": 8,
+        "vocab": 50369,
+        "maxTokens": 7999,
+        "parameters": 68410881,
+        "embeddingParameters": 25788928,
+        "source": "config.json at the pinned revision (max_position_embeddings for maxTokens; crivo.py itself refuses above max_length 32768); parameters summed from the model.safetensors header (encoder, type_embedding, scorer)"
+      },
+      "memory": {
+        "variants": {
+          "original": {
+            "weights": 169424896,
+            "table": 103155712,
+            "token": 21764,
+            "row": 2048,
+            "fixed": 1705856,
+            "layer": 8912896,
+            "layers": 19
+          }
+        },
+        "source": "computed by packages/engine/src/residency.js (planWeights, no decision head on the GPU: the head runs on the CPU) over the pinned revision's config.json and weights-file header, 2026-12-05"
+      },
+      "files": {
+        "config.json": {
+          "size": 4434,
+          "sha256": "d7f552e79dc482178d38b86113a733a97657d7d69452083c7dfca63e1147105f",
+          "role": "config"
+        },
+        "tokenizer.json": {
+          "size": 3583508,
+          "sha256": "858fe1cd418807d6c71c01e24b6d3239a224a1e3c995472fef20841e09eab056",
+          "role": "tokenizer"
+        },
+        "tokenizer_config.json": {
+          "size": 534,
+          "sha256": "5907f8c83c2f11d3e00bb5eda5d5e0c0046db901e4dbf0ab3060a08cbfe2b0f3",
+          "role": "tokenizer"
+        },
+        "model.safetensors": {
+          "size": 273656292,
+          "sha256": "b9b8dcf0ddaf89c4d4a55bf47afeccf78596743a256bfd2e42a0f6961cc1b8e4",
+          "role": "weights",
+          "dtype": "F32",
+          "lfs": true
+        },
+        "README.md": {
+          "size": 23835,
+          "sha256": "796e428b33feb3d2c9a45345bb394690b090d5ef44228554afc70d6fcbf72385",
+          "role": "card"
+        },
+        "crivo.py": {
+          "size": 5010,
+          "sha256": "79b23b01138f0dd00f43eb809b73a5405f00d189570db38fef6cb19c51b81321",
+          "role": "reference"
+        },
+        "decision_index_engine.py": {
+          "size": 6515,
+          "sha256": "7802b712b812e2c2b4ed96fb9faf9c75796dd42f3524ca5f7f5e5f6cd1c48c9c",
+          "role": "reference"
+        },
+        "model.py": {
+          "size": 7042,
+          "sha256": "1cc321658747e71d7bb05ee2a5b12dbba2fa7957894c921371551615d3a008cc",
+          "role": "reference"
+        }
+      },
+      "license": {
+        "spdx": "CC-BY-NC-4.0",
+        "category": "non-commercial",
+        "source": "model card (README.md, license metadata: cc-by-nc-4.0) at the pinned revision; the repository carries no LICENSE file"
+      },
+      "provenance": [
+        {
+          "repo": "cross-encoder/ettin-reranker-68m-v1",
+          "relation": "base_model (fine-tuned from it: config.json decision.base)",
+          "license": "Apache-2.0",
+          "revisionChecked": "d166fa88ddde3c42bc3ee92f7df476d941c8204a",
+          "source": "the pinned revision (config.json or NOTICE and licenses/) and the Hugging Face API license metadata of the base, 2026-12-05"
+        }
+      ],
+      "calibration": {
+        "status": "uncalibrated",
+        "detail": "the card: \"No temperature fitted: treat probabilities as scores to threshold on your own data\"; the board measures ECE 0.1033 over 34,411 answers",
+        "source": "README.md at the pinned revision (limitations) and Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run"
+      },
+      "languages": {
+        "declared": [
+          "en"
+        ],
+        "note": "the card says \"English only\" (intended use and limitations)",
+        "source": "README.md at the pinned revision (language: en; limitations: English only)"
+      },
+      "questionTypes": {
+        "boolean": "noul",
+        "choice": "choice",
+        "score": "score"
+      },
+      "quality": [
+        {
+          "metric": "Decision Index 0.4 Full score (maintainer-run private tests), as the card states",
+          "value": 17.69,
+          "label": "REPORTED",
+          "source": "README.md at the pinned revision",
+          "date": "2026-10-23"
+        },
+        {
+          "metric": "Decision Index 0.3 public index (self-run, complete public suite), as the card states",
+          "value": 32.82,
+          "label": "REPORTED",
+          "source": "README.md at the pinned revision",
+          "date": "2026-10-23"
+        },
+        {
+          "metric": "Decision Index 0.4.1 Full score (board)",
+          "value": 19.51,
+          "label": "REPORTED",
+          "source": "Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run",
+          "date": "2026-12-04"
+        },
+        {
+          "metric": "expected calibration error over the board's public answers (board)",
+          "value": 0.1033,
+          "label": "REPORTED",
+          "source": "Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run",
+          "date": "2026-12-04"
+        }
+      ],
+      "attribution": "Crivo 68M, by tardellirs (CC BY-NC 4.0), fine-tuned from cross-encoder/ettin-reranker-68m-v1 (Apache-2.0); arXiv:2610.30970"
+    },
+    {
+      "id": "glide-0.4b",
+      "name": "GLiDE 0.4B",
+      "format": "glide-encoder",
+      "repo": "fastino/GLiDE-0.4B",
+      "revision": "16fb9d63cc34d1b4b5a1fb7cbf2d9d4a3dd5ad71",
+      "revisionDate": "2026-11-20",
+      "architecture": {
+        "family": "modernbert",
+        "layers": 28,
+        "hidden": 1024,
+        "intermediate": 2624,
+        "heads": 16,
+        "vocab": 50368,
+        "maxTokens": 7999,
+        "parameters": 395042816,
+        "embeddingParameters": 51576832,
+        "source": "config.json and decision_config.json (max_len; longer prompts keep the first trunc_head and the last max_len - 2 - trunc_head tokens) at the pinned revision; parameters summed from the model-00001-of-00001.safetensors and readout.safetensors headers"
+      },
+      "memory": {
+        "variants": {
+          "original": {
+            "weights": 686526464,
+            "table": 103153664,
+            "token": 56324,
+            "row": 2048,
+            "fixed": 3409792,
+            "layer": 24510464,
+            "layers": 28
+          }
+        },
+        "source": "computed by packages/engine/src/residency.js (planWeights, no decision head on the GPU: the head runs on the CPU) over the pinned revision's config.json and weights-file header, 2026-12-05"
+      },
+      "files": {
+        "config.json": {
+          "size": 1243,
+          "sha256": "778102ed6dca61fe4258ca87cd302927cc991c239d218e57f33ae272d7324b38",
+          "role": "config"
+        },
+        "decision_config.json": {
+          "size": 4487,
+          "sha256": "33e58b79cf4228abff85153ee630a80461dff5c97f7aed9d26abd1738be3b5b5",
+          "role": "config"
+        },
+        "tokenizer.json": {
+          "size": 2132967,
+          "sha256": "9fd55248d51d33976b324fc11592e28071da7d41e0e9401dfb7082e30574b7b1",
+          "role": "tokenizer"
+        },
+        "tokenizer_config.json": {
+          "size": 20810,
+          "sha256": "3cd2017ff46d0a527e5d39cae39272eccfa1f19bb9f89b05d166aab2e38354e2",
+          "role": "tokenizer"
+        },
+        "special_tokens_map.json": {
+          "size": 694,
+          "sha256": "ea97ecdbcc73713039d8d64dbb05e3689495c96657fbd9a18f5bed381be81049",
+          "role": "reference"
+        },
+        "model-00001-of-00001.safetensors": {
+          "size": 789581344,
+          "sha256": "4540aa6d168fd15b06f7d6a61c34dd45523b5a0a1a72f98f1b2a81cf60774f34",
+          "role": "weights",
+          "dtype": "BF16",
+          "lfs": true
+        },
+        "readout.safetensors": {
+          "size": 522320,
+          "sha256": "0cb6da049081b05dc60dcf0c9f95dc4309c8849ab921f61f67f4658172b57f2a",
+          "role": "weights",
+          "dtype": "BF16",
+          "lfs": true
+        },
+        "LICENSE": {
+          "size": 5182,
+          "sha256": "7381146597b418d6fa4c1345c43ca2450ccccd6c6322257356efabfece9ebb9a",
+          "role": "license"
+        },
+        "NOTICE": {
+          "size": 579,
+          "sha256": "54576106686e7b0c3796ac7d81a5df94cf471b24d747feee22d257adf5edbbfd",
+          "role": "license"
+        },
+        "README.md": {
+          "size": 14045,
+          "sha256": "1971b7bdc57360467884f3f06176df67f6b5ca4f4b3d8e3765b91c1da6f01466",
+          "role": "card"
+        },
+        "glide/__init__.py": {
+          "size": 255,
+          "sha256": "7e807d7d94895d436c43c2b2add0521608e208c5dde7e0016549c5b8ee5d7192",
+          "role": "reference"
+        },
+        "glide/encoder.py": {
+          "size": 5129,
+          "sha256": "e2767770c3cc645c0a61eb4580e39e215406083ef5d9ba01bc91d0af33d3127d",
+          "role": "reference"
+        },
+        "glide/images.py": {
+          "size": 2785,
+          "sha256": "4858f30b92819abe463d845886f3240145c532fd0dfc725f5a08586e7591c616",
+          "role": "reference"
+        },
+        "glide/model.py": {
+          "size": 24245,
+          "sha256": "8efc9a72b26b3b05885ce1d34fccb94b1139d3c43511ec52f598fedd3f2a662c",
+          "role": "reference"
+        },
+        "glide/nvfp4.py": {
+          "size": 8765,
+          "sha256": "d6b5633e24c8702055ec05a98e63d718948e43fa1cb14c6555bd0285fa2ea497",
+          "role": "reference"
+        },
+        "glide/prompt.py": {
+          "size": 6434,
+          "sha256": "e47149ac980fe12c3cb24ea0ee63822d5bcde71f32d4a5cc9f37499853948338",
+          "role": "reference"
+        },
+        "glide/server.py": {
+          "size": 8583,
+          "sha256": "6d7819d09756f7dc65eb468e6f48fc544560a6c54aa130674ecf8aabcf1b99d3",
+          "role": "reference"
+        },
+        "licenses/Ettin-encoder-400m-LICENSE": {
+          "size": 1106,
+          "sha256": "9cec9e5a835df0bdc65cc3405c1177763c87da63a99d650b75cc288e046ac9f3",
+          "role": "license"
+        },
+        "model.safetensors.index.json": {
+          "size": 12329,
+          "sha256": "911f8dfccf8af55999c6cb14d08f72e86b3450a123be4add338d77b47eb4b613",
+          "role": "reference"
+        },
+        "render_tokenizer/chat_template.jinja": {
+          "size": 8952,
+          "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+          "role": "reference"
+        },
+        "render_tokenizer/tokenizer.json": {
+          "size": 19989325,
+          "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+          "role": "reference",
+          "lfs": true
+        },
+        "render_tokenizer/tokenizer_config.json": {
+          "size": 1124,
+          "sha256": "66e427c470fe580fe8c7b5725d857af23d8417e37fae62667ec698306a19987b",
+          "role": "reference"
+        },
+        "requirements.txt": {
+          "size": 465,
+          "sha256": "16b3db96b1fc595622f259a3d41ab50962a940aa561396096d02bfec4745c064",
+          "role": "reference"
+        }
+      },
+      "license": {
+        "spdx": "LicenseRef-Fastino-Community",
+        "category": "custom",
+        "file": "LICENSE",
+        "source": "LICENSE (Fastino Community License) and model card metadata (license: other, license_name: fastino-community) at the pinned revision",
+        "terms": "free use, modification and redistribution with the license, NOTICE and upstream license kept; Commercial Use in Production by an entity with annual revenue above 10,000,000 USD needs a written agreement with Fastino; any Commercial Use must display \"Built with Fastino GLiDE\"; derivative works stay under the same license (LICENSE sections 1-6; evaluation, testing, benchmarking and research are not Production)"
+      },
+      "provenance": [
+        {
+          "repo": "jhu-clsp/ettin-encoder-400m",
+          "relation": "base_model (GLiDE 0.4B is a modified Ettin-encoder-400m: NOTICE)",
+          "license": "MIT",
+          "revisionChecked": "7662476d60abb071a5bd319c9f3074f3072c062d",
+          "source": "the pinned revision (config.json or NOTICE and licenses/) and the Hugging Face API license metadata of the base, 2026-12-05"
+        }
+      ],
+      "calibration": {
+        "status": "calibrated",
+        "detail": "decision_config.json applies temperature 1.0 to the 255-way readout; the paper (arXiv:2611.26509, \"A Fast, Calibrated Decision Model Distilled from Reasoning Teachers\") trains for calibration; the board measures ECE 0.0487 over 34,411 answers",
+        "source": "decision_config.json and README.md at the pinned revision, arXiv:2611.26509, and Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run"
+      },
+      "languages": {
+        "declared": [
+          "en"
+        ],
+        "note": "the card declares no language; the encoder is Ettin-encoder-400m, trained on English; this project's benchmark table (bench/decision-table) measures English and Brazilian Portuguese",
+        "source": "README.md and licenses/Ettin-encoder-400m-LICENSE at the pinned revision"
+      },
+      "questionTypes": {
+        "boolean": "noul",
+        "choice": "choice",
+        "score": "score"
+      },
+      "quality": [
+        {
+          "metric": "Decision Index 0.3.1 public suite (official kit, one RTX PRO 6000), as the card states",
+          "value": 51.1,
+          "label": "REPORTED",
+          "source": "README.md at the pinned revision",
+          "date": "2026-11-20"
+        },
+        {
+          "metric": "Decision Index 0.4.1 Full score (board)",
+          "value": 33.59,
+          "label": "REPORTED",
+          "source": "Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run",
+          "date": "2026-12-04"
+        },
+        {
+          "metric": "expected calibration error over the board's public answers (board)",
+          "value": 0.0487,
+          "label": "REPORTED",
+          "source": "Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run",
+          "date": "2026-12-04"
+        }
+      ],
+      "attribution": "Built with Fastino GLiDE. GLiDE 0.4B, by Fastino Inc. (Fastino Community License), a modified jhu-clsp/ettin-encoder-400m (MIT); arXiv:2611.26509"
+    },
+    {
+      "id": "glide-0.8b",
+      "name": "GLiDE 0.8B",
+      "format": "glide-decoder",
+      "repo": "fastino/GLiDE-0.8B",
+      "revision": "34f575d63c5c8fdc608e59cd8bcc649064904835",
+      "revisionDate": "2026-11-20",
+      "architecture": {
+        "family": "qwen3_5",
+        "layers": 24,
+        "hidden": 1024,
+        "intermediate": 3584,
+        "heads": 8,
+        "vocab": 248320,
+        "maxTokens": 39992,
+        "parameters": 752654144,
+        "embeddingParameters": 254279680,
+        "source": "config.json text_config at the pinned revision; maxTokens from glide/model.py (DEFAULT_MAX_LEN 40000; a prompt with len + 8 > 40000 tokens is refused), max_position_embeddings 262144; parameters summed from the model.language_model.* tensors and readout.safetensors (no vision tower, no MTP head in the weights file)"
+      },
+      "memory": {
+        "variants": {
+          "original": {
+            "weights": 997230592,
+            "table": 0,
+            "token": 94592,
+            "row": 0,
+            "fixed": 524544
+          }
+        },
+        "source": "computed by packages/engine/src/qwen35.js decoderResidency (the decoder's own plan; the embedding table never goes to the GPU), checked byte for byte against what webgpu/decoder.js allocates in Dawn (packages/engine/test/qwen35.webgpu.js) over the pinned revision's config.json and weights-file header, 2026-12-05"
+      },
+      "files": {
+        "config.json": {
+          "size": 2907,
+          "sha256": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204",
+          "role": "config"
+        },
+        "decision_config.json": {
+          "size": 4351,
+          "sha256": "9b3e416bbcaf8eb180b76a1b83706d679777d9df159f04ddda0973451dcdf002",
+          "role": "config"
+        },
+        "tokenizer.json": {
+          "size": 19989325,
+          "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+          "role": "tokenizer",
+          "lfs": true
+        },
+        "tokenizer_config.json": {
+          "size": 1124,
+          "sha256": "66e427c470fe580fe8c7b5725d857af23d8417e37fae62667ec698306a19987b",
+          "role": "tokenizer"
+        },
+        "model-00001-of-00001.safetensors": {
+          "size": 1504827608,
+          "sha256": "9c69993e877d713d6daf175681d56c1bdc2524eb8753f0ec6d3772f81bcb107a",
+          "role": "weights",
+          "dtype": "BF16",
+          "lfs": true
+        },
+        "model.safetensors.index.json": {
+          "size": 30846,
+          "sha256": "e317f1c88e830e95dcd2841fe0b9284fcc92a813b4ac10391dc4acfcbce027bf",
+          "role": "reference"
+        },
+        "readout.safetensors": {
+          "size": 522320,
+          "sha256": "063bbfcc74526c02bd9112698e62012739155c051155675be07721627f3beb20",
+          "role": "weights",
+          "dtype": "BF16",
+          "lfs": true
+        },
+        "LICENSE": {
+          "size": 5180,
+          "sha256": "1a608d1b75be6447a067e1b91f263da6827fe9e9fb5ee865fef2c45f68325b63",
+          "role": "license"
+        },
+        "NOTICE": {
+          "size": 508,
+          "sha256": "aaca636936a2909ec4c7e3fc9bcfcf497c81ef879281359182a015f8aabd2dbd",
+          "role": "license"
+        },
+        "README.md": {
+          "size": 14623,
+          "sha256": "0834826d7fcd50ac9f5fc7674b26db13edd9db8349b6c059dff30e329f1bfd7b",
+          "role": "card"
+        },
+        "chat_template.jinja": {
+          "size": 8952,
+          "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+          "role": "reference"
+        },
+        "glide/__init__.py": {
+          "size": 255,
+          "sha256": "7e807d7d94895d436c43c2b2add0521608e208c5dde7e0016549c5b8ee5d7192",
+          "role": "reference"
+        },
+        "glide/images.py": {
+          "size": 2785,
+          "sha256": "4858f30b92819abe463d845886f3240145c532fd0dfc725f5a08586e7591c616",
+          "role": "reference"
+        },
+        "glide/model.py": {
+          "size": 25507,
+          "sha256": "cb055a03322ce48265342ab0361605ba20d1331215d10fb109f5d5fea4676220",
+          "role": "reference"
+        },
+        "glide/nvfp4.py": {
+          "size": 8765,
+          "sha256": "d6b5633e24c8702055ec05a98e63d718948e43fa1cb14c6555bd0285fa2ea497",
+          "role": "reference"
+        },
+        "glide/prompt.py": {
+          "size": 6434,
+          "sha256": "e47149ac980fe12c3cb24ea0ee63822d5bcde71f32d4a5cc9f37499853948338",
+          "role": "reference"
+        },
+        "glide/server.py": {
+          "size": 8583,
+          "sha256": "6d7819d09756f7dc65eb468e6f48fc544560a6c54aa130674ecf8aabcf1b99d3",
+          "role": "reference"
+        },
+        "licenses/Qwen3.5-0.8B-LICENSE": {
+          "size": 11343,
+          "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+          "role": "license"
+        },
+        "requirements.txt": {
+          "size": 465,
+          "sha256": "16b3db96b1fc595622f259a3d41ab50962a940aa561396096d02bfec4745c064",
+          "role": "reference"
+        }
+      },
+      "license": {
+        "spdx": "LicenseRef-Fastino-Community",
+        "category": "custom",
+        "file": "LICENSE",
+        "source": "LICENSE (Fastino Community License) and model card metadata (license: other, license_name: fastino-community) at the pinned revision",
+        "terms": "free use, modification and redistribution with the license, NOTICE and upstream license kept; Commercial Use in Production by an entity with annual revenue above 10,000,000 USD needs a written agreement with Fastino; any Commercial Use must display \"Built with Fastino GLiDE\"; derivative works stay under the same license (LICENSE sections 1-6; evaluation, testing, benchmarking and research are not Production)"
+      },
+      "provenance": [
+        {
+          "repo": "Qwen/Qwen3.5-0.8B",
+          "relation": "base_model (GLiDE 0.8B is a modified Qwen3.5-0.8B: NOTICE)",
+          "license": "Apache-2.0",
+          "revisionChecked": "2fc06364715b967f1860aea9cf38778875588b17",
+          "source": "the pinned revision (config.json or NOTICE and licenses/) and the Hugging Face API license metadata of the base, 2026-12-05"
+        }
+      ],
+      "calibration": {
+        "status": "calibrated",
+        "detail": "decision_config.json applies temperature 1.0 to the 255-way readout; the paper (arXiv:2611.26509, \"A Fast, Calibrated Decision Model Distilled from Reasoning Teachers\") trains for calibration; the board measures ECE 0.076 over 34,411 answers",
+        "source": "decision_config.json and README.md at the pinned revision, arXiv:2611.26509, and Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run"
+      },
+      "languages": {
+        "declared": [
+          "en"
+        ],
+        "note": "the card declares no language; the backbone (Qwen3.5) is multilingual, but GLiDE's decision training and the Decision Index are English; this project's benchmark table (bench/decision-table) measures English and Brazilian Portuguese",
+        "source": "README.md at the pinned revision (no language metadata) and NOTICE (base model Qwen3.5)"
+      },
+      "questionTypes": {
+        "boolean": "noul",
+        "choice": "choice",
+        "score": "score"
+      },
+      "quality": [
+        {
+          "metric": "Decision Index 0.3.1 public suite (official kit, one RTX PRO 6000), as the card states",
+          "value": 54.32,
+          "label": "REPORTED",
+          "source": "README.md at the pinned revision",
+          "date": "2026-11-20"
+        },
+        {
+          "metric": "Decision Index 0.4.1 Full score (board)",
+          "value": 35.91,
+          "label": "REPORTED",
+          "source": "Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run",
+          "date": "2026-12-04"
+        },
+        {
+          "metric": "expected calibration error over the board's public answers (board)",
+          "value": 0.076,
+          "label": "REPORTED",
+          "source": "Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run",
+          "date": "2026-12-04"
+        }
+      ],
+      "attribution": "Built with Fastino GLiDE. GLiDE 0.8B, by Fastino Inc. (Fastino Community License), a modified Qwen/Qwen3.5-0.8B (Apache-2.0); arXiv:2611.26509"
+    },
+    {
+      "id": "glide-2b",
+      "name": "GLiDE 2B",
+      "format": "glide-decoder",
+      "repo": "fastino/GLiDE-2B",
+      "revision": "742ba093a930f229c0e01622aa1c421dc9e2b70b",
+      "revisionDate": "2026-11-20",
+      "architecture": {
+        "family": "qwen3_5",
+        "layers": 24,
+        "hidden": 2048,
+        "intermediate": 6144,
+        "heads": 8,
+        "vocab": 248320,
+        "maxTokens": 39992,
+        "parameters": 1882347328,
+        "embeddingParameters": 508559360,
+        "source": "config.json text_config at the pinned revision; maxTokens from glide/model.py (DEFAULT_MAX_LEN 40000; a prompt with len + 8 > 40000 tokens is refused), max_position_embeddings 262144; parameters summed from the model.language_model.* tensors and readout.safetensors (no vision tower, no MTP head in the weights file)"
+      },
+      "memory": {
+        "variants": {
+          "original": {
+            "weights": 2747635712,
+            "table": 0,
+            "token": 115072,
+            "row": 0,
+            "fixed": 1048832
+          }
+        },
+        "source": "computed by packages/engine/src/qwen35.js decoderResidency (the decoder's own plan; the embedding table never goes to the GPU), checked byte for byte against what webgpu/decoder.js allocates in Dawn (packages/engine/test/qwen35.webgpu.js) over the pinned revision's config.json and weights-file header, 2026-12-05"
+      },
+      "files": {
+        "config.json": {
+          "size": 2908,
+          "sha256": "ed1c1723241f23f7f4e23430759cbd7dcfb4103cbdfe052bfe7626b57c2615b4",
+          "role": "config"
+        },
+        "decision_config.json": {
+          "size": 4349,
+          "sha256": "04727e2c89b481306613fb906e32b6b4e89600281403964fb7ac9503042c032a",
+          "role": "config"
+        },
+        "tokenizer.json": {
+          "size": 19989325,
+          "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+          "role": "tokenizer",
+          "lfs": true
+        },
+        "tokenizer_config.json": {
+          "size": 1124,
+          "sha256": "66e427c470fe580fe8c7b5725d857af23d8417e37fae62667ec698306a19987b",
+          "role": "tokenizer"
+        },
+        "model-00001-of-00001.safetensors": {
+          "size": 3763692048,
+          "sha256": "a8cbacded9a4c3ef3cfeb357e010f6937a7b889b6b26845e3f7f264226f0ec39",
+          "role": "weights",
+          "dtype": "BF16",
+          "lfs": true
+        },
+        "model.safetensors.index.json": {
+          "size": 30846,
+          "sha256": "98985f7ff223938e37c0b469006a85044b1b251b876aba0a9a8b02a41ff68b54",
+          "role": "reference"
+        },
+        "readout.safetensors": {
+          "size": 1044568,
+          "sha256": "b001b7ed4c5ca23464eda65efce92f6566dd5032c398c81f366097fd10e83a75",
+          "role": "weights",
+          "dtype": "BF16",
+          "lfs": true
+        },
+        "LICENSE": {
+          "size": 5174,
+          "sha256": "9dc03aba2ccefa2e94231195b34b08c14e9e3471947e12ac67a6c8d35d68839a",
+          "role": "license"
+        },
+        "NOTICE": {
+          "size": 498,
+          "sha256": "53f6ef527e2bf15bf2eb7f6e51b5dcbbd6a67442739a29a6df68284199532766",
+          "role": "license"
+        },
+        "README.md": {
+          "size": 14587,
+          "sha256": "9b08e36775d7667d5f0e9c96ed903bda7c7591b80c2c6367412f7016b546fd87",
+          "role": "card"
+        },
+        "chat_template.jinja": {
+          "size": 8952,
+          "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+          "role": "reference"
+        },
+        "glide/__init__.py": {
+          "size": 255,
+          "sha256": "7e807d7d94895d436c43c2b2add0521608e208c5dde7e0016549c5b8ee5d7192",
+          "role": "reference"
+        },
+        "glide/images.py": {
+          "size": 2785,
+          "sha256": "4858f30b92819abe463d845886f3240145c532fd0dfc725f5a08586e7591c616",
+          "role": "reference"
+        },
+        "glide/model.py": {
+          "size": 23888,
+          "sha256": "7b3d560dea424f7e252d95c0e4a7015a3614da9767ee4d8681a1f9454f54f466",
+          "role": "reference"
+        },
+        "glide/nvfp4.py": {
+          "size": 8765,
+          "sha256": "d6b5633e24c8702055ec05a98e63d718948e43fa1cb14c6555bd0285fa2ea497",
+          "role": "reference"
+        },
+        "glide/prompt.py": {
+          "size": 6434,
+          "sha256": "e47149ac980fe12c3cb24ea0ee63822d5bcde71f32d4a5cc9f37499853948338",
+          "role": "reference"
+        },
+        "glide/server.py": {
+          "size": 8583,
+          "sha256": "6d7819d09756f7dc65eb468e6f48fc544560a6c54aa130674ecf8aabcf1b99d3",
+          "role": "reference"
+        },
+        "licenses/Qwen3.5-2B-LICENSE": {
+          "size": 11343,
+          "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+          "role": "license"
+        },
+        "requirements.txt": {
+          "size": 465,
+          "sha256": "16b3db96b1fc595622f259a3d41ab50962a940aa561396096d02bfec4745c064",
+          "role": "reference"
+        }
+      },
+      "license": {
+        "spdx": "LicenseRef-Fastino-Community",
+        "category": "custom",
+        "file": "LICENSE",
+        "source": "LICENSE (Fastino Community License) and model card metadata (license: other, license_name: fastino-community) at the pinned revision",
+        "terms": "free use, modification and redistribution with the license, NOTICE and upstream license kept; Commercial Use in Production by an entity with annual revenue above 10,000,000 USD needs a written agreement with Fastino; any Commercial Use must display \"Built with Fastino GLiDE\"; derivative works stay under the same license (LICENSE sections 1-6; evaluation, testing, benchmarking and research are not Production)"
+      },
+      "provenance": [
+        {
+          "repo": "Qwen/Qwen3.5-2B",
+          "relation": "base_model (GLiDE 2B is a modified Qwen3.5-2B: NOTICE)",
+          "license": "Apache-2.0",
+          "revisionChecked": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+          "source": "the pinned revision (config.json or NOTICE and licenses/) and the Hugging Face API license metadata of the base, 2026-12-05"
+        }
+      ],
+      "calibration": {
+        "status": "calibrated",
+        "detail": "decision_config.json applies temperature 1.0 to the 255-way readout; the paper (arXiv:2611.26509, \"A Fast, Calibrated Decision Model Distilled from Reasoning Teachers\") trains for calibration; the board measures ECE 0.066 over 34,411 answers",
+        "source": "decision_config.json and README.md at the pinned revision, arXiv:2611.26509, and Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run"
+      },
+      "languages": {
+        "declared": [
+          "en"
+        ],
+        "note": "the card declares no language; the backbone (Qwen3.5) is multilingual, but GLiDE's decision training and the Decision Index are English; this project's benchmark table (bench/decision-table) measures English and Brazilian Portuguese",
+        "source": "README.md at the pinned revision (no language metadata) and NOTICE (base model Qwen3.5)"
+      },
+      "questionTypes": {
+        "boolean": "noul",
+        "choice": "choice",
+        "score": "score"
+      },
+      "quality": [
+        {
+          "metric": "Decision Index 0.3.1 public suite (official kit, one RTX PRO 6000), as the card states",
+          "value": 60.64,
+          "label": "REPORTED",
+          "source": "README.md at the pinned revision",
+          "date": "2026-11-20"
+        },
+        {
+          "metric": "Decision Index 0.4.1 Full score (board)",
+          "value": 43.22,
+          "label": "REPORTED",
+          "source": "Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run",
+          "date": "2026-12-04"
+        },
+        {
+          "metric": "expected calibration error over the board's public answers (board)",
+          "value": 0.066,
+          "label": "REPORTED",
+          "source": "Decision Index board (huggingface.co/spaces/multimodalart/jev-decision-index, data/v03.json and data/index.json, data generated 2026-12-04T00:03:13Z; edition 0.4.1), maintainer-run",
+          "date": "2026-12-04"
+        }
+      ],
+      "attribution": "Built with Fastino GLiDE. GLiDE 2B, by Fastino Inc. (Fastino Community License), a modified Qwen/Qwen3.5-2B (Apache-2.0); arXiv:2611.26509"
     }
   ]
 }

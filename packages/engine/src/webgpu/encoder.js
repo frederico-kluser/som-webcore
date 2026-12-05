@@ -12,7 +12,7 @@
 //   - destroy() frees every buffer, and the stats say how many bytes are alive.
 
 import { blocksOf } from '../blocks.js';
-import { fromHalfBits } from '../half.js';
+import { fromHalfBits, widenBf16 } from '../half.js';
 import { verifiedBlocks } from '../integrity.js';
 import { planLayaHead } from '../models/laya.js';
 import { LAYER_MATRICES, MAX_CHUNK, planWeights } from '../modernbert.js';
@@ -102,7 +102,7 @@ function widenHalf(bytes) {
  * @property {number} offset byte offset of row 0 in the file
  * @property {number} rowBytes
  * @property {number} rows
- * @property {'f32' | 'f16' | 'q8'} dtype
+ * @property {'f32' | 'f16' | 'bf16' | 'q8'} dtype
  * @property {{ offset: number, rowBytes: number } | null} scale where the rows of an 8-bit table's scales sit
  */
 
@@ -220,7 +220,7 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
    */
   const destination = (t, within) => {
     const pl = /** @type {NonNullable<typeof plan>} */ (plan);
-    const widen = t.dtype === 'F16';
+    const widen = t.dtype === 'F16' || t.dtype === 'BF16';
     if (t.name === pl.emb.name) return hostRows ? null : { buffer: weights.emb, offset: within, widen: false };
     if (pl.scale && t.name === pl.scale.name) return hostRows ? null : { buffer: weights.scale, offset: within, widen: false };
     if (layerWin?.streamed.has(t.name)) return null;
@@ -335,8 +335,8 @@ export async function loadWebGpuEncoder({ device, spec, source, onProgress, maxR
           const d = /** @type {{ buffer: GPUBuffer, offset: number, widen: boolean }} */ (destination(t, within));
           if (d.widen) {
             // F16 values are whole in every piece (tensors and blocks start on even bytes); widened, the write is 4-byte aligned.
-            if (bytes.length % 2 !== 0 || within % 2 !== 0) throw new RangeError(`${t.name}: a piece of ${bytes.length} bytes at ${within} splits an F16 value`);
-            device.queue.writeBuffer(d.buffer, d.offset, widenHalf(bytes));
+            if (bytes.length % 2 !== 0 || within % 2 !== 0) throw new RangeError(`${t.name}: a piece of ${bytes.length} bytes at ${within} splits a 16-bit value`);
+            device.queue.writeBuffer(d.buffer, d.offset, t.dtype === 'BF16' ? widenBf16(bytes) : widenHalf(bytes));
             stats.uploadWrites += 1;
             onProgress?.(total ? delivered / total : 0);
             return;

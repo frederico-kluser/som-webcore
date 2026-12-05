@@ -23,8 +23,12 @@
       "required": ["id", "name", "repo", "revision", "architecture", "files", "license", "provenance", "calibration", "languages", "quality", "attribution"],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" },
         "name": { "type": "string", "minLength": 1 },
+        "format": {
+          "description": "How the engine reads the model (ADR 0016): laya (ModernBERT and Laya's typed head), crivo (ModernBERT and Crivo's option scorer), glide-encoder (GLiDE 0.4B: ModernBERT and the 255-way readout), glide-decoder (GLiDE 0.8B and 2B: a Qwen3.5 hybrid decoder and the readout). Absent: laya.",
+          "enum": ["laya", "crivo", "glide-encoder", "glide-decoder"]
+        },
         "repo": { "type": "string", "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$" },
         "revision": { "$ref": "#/$defs/revision" },
         "revisionDate": { "$ref": "#/$defs/date" },
@@ -99,6 +103,7 @@
               "enum": ["permissive", "non-commercial", "custom"]
             },
             "file": { "type": "string", "minLength": 1 },
+            "terms": { "type": "string", "minLength": 1, "description": "a custom license's conditions, in short" },
             "source": { "$ref": "#/$defs/source" }
           }
         },

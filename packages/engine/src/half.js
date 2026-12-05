@@ -63,3 +63,42 @@ export function packHalfPairs(values) {
   }
   return out;
 }
+
+// bfloat16 (GLiDE's weights): the upper 16 bits of a binary32. Widening is exact — the bits move up
+// 16 places — so the kernels read BF16 weights with `bitcast<f32>(w << 16u)` (the low half of a u32)
+// and `bitcast<f32>(w & 0xffff0000u)` (the high half), with no optional feature and no rounding.
+const BF16_VIEW = new DataView(new ArrayBuffer(4));
+
+/**
+ * The value of a bfloat16 bit pattern (exact).
+ * @param {number} bits
+ * @returns {number}
+ */
+export function fromBf16Bits(bits) {
+  BF16_VIEW.setUint32(0, (bits & 0xffff) << 16 >>> 0);
+  return BF16_VIEW.getFloat32(0);
+}
+
+/**
+ * The nearest bfloat16 bit pattern to a value (round to nearest, ties to even; NaN stays NaN) —
+ * what PyTorch's `.to(torch.bfloat16)` does. Test helpers only.
+ * @param {number} value
+ * @returns {number}
+ */
+export function toBf16Bits(value) {
+  BF16_VIEW.setFloat32(0, value);
+  const u = BF16_VIEW.getUint32(0);
+  if ((u & 0x7f800000) === 0x7f800000 && (u & 0x7fffff) !== 0) return ((u >>> 16) | 0x40) & 0xffff;
+  return ((u + 0x7fff + ((u >>> 16) & 1)) >>> 16) & 0xffff;
+}
+
+/**
+ * BF16 bytes widened to F32 bytes (norms and small vectors kept in F32 on the GPU).
+ * @param {Uint8Array} bytes little-endian BF16 values
+ * @returns {Uint8Array}
+ */
+export function widenBf16(bytes) {
+  const out = new Uint32Array(bytes.length / 2);
+  for (let i = 0; i < out.length; i += 1) out[i] = ((bytes[2 * i] | (bytes[2 * i + 1] << 8)) << 16) >>> 0;
+  return new Uint8Array(out.buffer);
+}

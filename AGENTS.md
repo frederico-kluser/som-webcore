@@ -5,18 +5,19 @@
 > follows them WITHOUT needing to invoke the skill. The commands below live in the
 > skill installation (`C:/Users/kluse/.dsh/skills/opensource-project`) and are enough for the whole life cycle.
 
-## Project top rule (from the owner, 2026-11-30; refined and corrected on 2026-12-01) — above all other priorities
+## Project top rule (from the owner, 2026-11-30; refined on 2026-12-01; model line-up of 2026-12-05) — above all other priorities
 
-**The goal is to run System One decision models in the browser, like Laya — for now, only Laya; no LLMs now. Latency is not the ruling criterion — not even 1 second is a ceiling: going over 1 s does not prevent it either. The important thing is to run Laya to validate the idea, even if a decision takes more than one second** (the owner, 2026-12-01).
+**The goal is to run System One decision models in the browser — the multilingual Laya, Crivo and GLiDE; no LLMs. Latency is not the ruling criterion — not even 1 second is a ceiling: going over 1 s does not prevent it either. The important thing is to run the models to validate the idea, even if a decision takes more than one second** (the owner, 2026-12-01 and 2026-12-05).
 
-- **System One** is a decision model that answers questions in a single pass, with probabilities, without generating text: Laya, Liquid AI's d1 models. **LLMs** (chat models that generate text, such as LFM3-1.7B) **are not run now** — not even by scoring the letters of the options in a single pass, as Chrome's `language-model` backend does.
-- **For now, only Laya.** The other models are canceled (`C-05`, `C-06`). From LFM3, what the owner wants is **d1-Omni-2B** (a decision model, on top of LFM3-Omni-2B) — and not now.
-- **Only the multilingual Laya** (from the owner, 2026-12-01): the catalog and the library use only the multilingual model, in all languages, English included; the English Laya is out ([ADR 0014](docs/adr/0014-so-o-laya-multilingue.md)).
-- **No small models** (from the owner, 2026-12-01): TS-Ettin-17M leaves the catalog, the library and the demo, and CI now uses a synthetic Laya for tests ([ADR 0015](docs/adr/0015-sem-modelos-pequenos.md); activity `R-01` of the [roadmap](ROADMAP.md#o-que-falta)).
+- **System One** is a decision model that answers typed questions in a single pass, with probabilities, without generating text: Laya, Crivo, GLiDE, Liquid AI's d1 models. **LLMs** (chat models that generate text, such as LFM3-1.7B) **are not run** — not even by scoring the letters of the options in a single pass, as Chrome's `language-model` backend does. GLiDE 0.8B and 2B are built on a decoder (Qwen3.5), but they are decision models: trained for typed decisions and read by their own 255-way readout over non-causal attention, with nothing generated ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)).
+- **The model line-up** (from the owner, 2026-12-05): **the multilingual Laya** (the same model as Google's MediaPipe Decision Maker; Apache-2.0), **Crivo-17M and Crivo-68M** (CC BY-NC 4.0: non-commercial) and **GLiDE-0.4B, GLiDE-0.8B and GLiDE-2B** (Fastino Community License: commercial use in production by an entity above US$10M of annual revenue needs an agreement with Fastino; commercial use displays "Built with Fastino GLiDE"). Every other model is out: the English Laya, TS-Ettin and the LLMs. [ADR 0019](docs/adr/0019-laya-crivo-e-glide.md) supersedes [ADR 0015](docs/adr/0015-sem-modelos-pequenos.md) and the "only Laya" of [ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md) and [ADR 0014](docs/adr/0014-so-o-laya-multilingue.md).
+- **The user chooses the model** (from the owner, 2026-12-05): the playground offers the six, and the library takes the choice with `configure({ model })`. Without a choice, the library's licence policy (`["permissive"]`) picks the multilingual Laya; Crivo and GLiDE run when the application admits their licence category.
+- CI downloads no model: it runs the synthetic Laya of `R-01` and the tiny Qwen3.5 checkpoint of the GLiDE decoder; the real weights run in the scheduled routines and on the bench.
 - When choosing what to do, when planning and when measuring, the first question is: **does model X run correctly in the browser?** Latency is measured and published, with 1 s as a reference line, never as a gate.
 - Never discard, downgrade or postpone a stronger model, a device or a test for being slower — not for the old latency goals (the 150 ms of `GT`, `G1` and `A-03`), nor for 1 s per decision.
 - Correctness is not relaxed: parity with each model's reference, weights verified by SHA-256, no network during `decide()`.
 - **Laya**: ConvAI Innovations' open-weight decision model (Apache-2.0; ModernBERT with a typed decision head; English and multilingual), which Chromium adopted as the `laya` backend of the Decisions API. Details and consequences: [ADR 0011](docs/adr/0011-regra-maxima-laya-e-lfm3.md).
+- **Crivo** (tardellirs; Ettin cross-encoders with an option scorer) and **GLiDE** (Fastino; a 255-way readout on an Ettin encoder or a Qwen3.5 hybrid decoder): read as published, with the PyTorch oracles of `tools/reference/crivo.py` and `glide.py` ([ADR 0019](docs/adr/0019-laya-crivo-e-glide.md)).
 
 ## One download serves all sites (from the owner, 2026-12-01)
 
@@ -34,7 +35,7 @@ The operational rules below (merge, branch names, commits, gates) still apply: t
 
 ## Comparison with the MediaPipe Decision Maker (2026-12-03)
 
-The full report, with methodology, raw data, limitations and the collaboration decision, is in [`docs/reports/kit-google-vs-som-2026-12-03.md`](docs/reports/kit-google-vs-som-2026-12-03.md); the study of the causes of the discrepancy in the iOS simulator is in [`docs/reports/ios-simulator-webgpu-2026-12-03.md`](docs/reports/ios-simulator-webgpu-2026-12-03.md). The values are **[MEASURED, PRELIMINARY]**, self-measured and from one run per environment; they are not independent replication and do not replace the top rule (Laya/System One only, no LLM; latency measured and published, never a gate). The README presents the values as marketing and cites the report; **the source is the report**.
+The full report, with methodology, raw data, limitations and the collaboration decision, is in [`docs/reports/kit-google-vs-som-2026-12-03.md`](docs/reports/kit-google-vs-som-2026-12-03.md); the study of the causes of the discrepancy in the iOS simulator is in [`docs/reports/ios-simulator-webgpu-2026-12-03.md`](docs/reports/ios-simulator-webgpu-2026-12-03.md). The values are **[MEASURED, PRELIMINARY]**, self-measured and from one run per environment; they are not independent replication and do not replace the top rule (System One only, no LLM; latency measured and published, never a gate). The README presents the values as marketing and cites the report; **the source is the report**.
 
 <!-- oss:merge-policy:begin -->
 ## Integration policy: merge, never rebase

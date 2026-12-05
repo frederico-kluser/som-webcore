@@ -131,6 +131,38 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
     return devicePromise;
   }
 
+  /**
+   * The decision model over a loaded network, per catalog format (ADR 0019).
+   * @param {string} format
+   * @param {{ m: import('./catalog.js').CatalogModel, config: any, spec: { H: number }, tokenizer: any, network: any, extra: any, agentBytes: Uint8Array | null, decisionBytes: Uint8Array | null, readoutBytes: Uint8Array | null, decoder: TextDecoder }} parts
+   */
+  async function modelOf(format, { m, config, spec, tokenizer, network, extra, agentBytes, decisionBytes, readoutBytes, decoder }) {
+    const need = (/** @type {Uint8Array | null} */ bytes, /** @type {string} */ what) => {
+      if (!bytes) throw new TypeError(`catalog: ${m.id} (${format}) has no ${what}`);
+      return bytes;
+    };
+    switch (format) {
+      case 'laya': {
+        // Chrome frames the question within the model's longest sequence (maxSeqLen); the engine runs
+        // at most encoder.maxTokens, which WebGPU's default limits may set lower (6,393 for Laya).
+        const codec = new engine.LayaCodec(JSON.parse(decoder.decode(need(agentBytes, 'agentConfig'))), tokenizer, { maxSeqLen: m.maxTokens, maxTokens: network.maxTokens });
+        return engine.createLayaModel({ codec, encoder: network });
+      }
+      case 'crivo': {
+        const codec = new engine.CrivoCodec(config, tokenizer, { maxTokens: network.maxTokens });
+        return engine.createCrivoModel({ codec, encoder: network, head: engine.crivoHead(extra, spec.H), H: spec.H });
+      }
+      case 'glide-encoder':
+      case 'glide-decoder': {
+        const codec = new engine.GlideCodec(JSON.parse(decoder.decode(need(decisionBytes, 'decisionConfig'))), tokenizer, { maxTokens: network.maxTokens });
+        const readout = await engine.glideReadout(need(readoutBytes, 'readout'), spec.H);
+        return engine.createGlideModel({ codec, network, readout, H: spec.H });
+      }
+      default:
+        throw new TypeError(`catalog: ${m.id} has the format ${format}, which this version does not read`);
+    }
+  }
+
   return {
     store,
 
@@ -176,15 +208,20 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
       mark(`som:load:stored:${m.tier}`);
       const dev = await device();
       mark(`som:load:device:${m.tier}`);
-      const [configBytes, tokBytes, tokConfigBytes, manifestBytes, agentBytes] = await Promise.all([
+      const format = m.format ?? 'laya';
+      const optional = (/** @type {import('./catalog.js').CatalogFile | undefined} */ f) => (f ? store.bytes(f) : Promise.resolve(null));
+      const [configBytes, tokBytes, tokConfigBytes, manifestBytes, agentBytes, decisionBytes, readoutBytes] = await Promise.all([
         store.bytes(m.files.config), store.bytes(m.files.tokenizer), store.bytes(m.files.tokenizerConfig), store.bytes(m.files.weights.manifest),
-        store.bytes(m.files.agentConfig),
+        optional(m.files.agentConfig), optional(m.files.decisionConfig), optional(m.files.readout),
       ]);
       const decoder = new TextDecoder();
       const config = JSON.parse(decoder.decode(configBytes));
       const manifest = JSON.parse(decoder.decode(manifestBytes));
       if (manifest.sha256 !== m.files.weights.sha256 || manifest.size !== m.files.weights.size) throw Object.assign(new Error('the weights manifest does not match the catalog'), { name: 'IntegrityError' });
-      const spec = engine.modernBertSpec(config);
+      // GLiDE-0.8B and 2B are Qwen3.5 hybrid decoders (engine webgpu/decoder.js); the others ModernBERT
+      // encoders (ADR 0019).
+      const isDecoder = format === 'glide-decoder';
+      const spec = isDecoder ? engine.qwen35Spec(config) : engine.modernBertSpec(config);
       mark(`som:load:files:${m.tier}`);
       let loaded;
       // C-03: with the weights in the folder (OPFS), a large embedding table stays off the GPU; its
@@ -197,27 +234,43 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
       // Out of core reads the layers from the OPFS. Without it (the browser refused it, or there was no
       // room to move an older copy), the model does not fit this device: one step down (A-04).
       if (stream && !reader) throw Object.assign(new Error("The model does not fit in this device's GPU memory, and running it out of core needs its weights in the OPFS."), { name: 'GPUOutOfMemoryError' });
+      // The decoders' embedding table (half a gigabyte and more) never goes to the GPU: its rows are read
+      // from the stored weights, so the decoders need the OPFS.
+      if (isDecoder && !reader) {
+        throw Object.assign(new Error(`${m.name ?? m.id} reads its embedding rows from the stored weights, and this browser gave no random access to them (the OPFS).`), { name: 'NotSupportedError' });
+      }
       try {
-        loaded = await engine.loadWebGpuEncoder({
+        const common = {
           device: dev,
           spec,
           source: await store.stream(m.files.weights),
           manifest,
           // The device's band caps one sequence (C-08): the arena never takes the model past it.
           maxTokens: Math.min(m.maxTokens, m.bandTokens ?? Infinity),
-          // Laya's decision head runs on the GPU, after the encoder (engine models/laya.js).
-          head: /** @type {const} */ ('laya'),
-          ...(reader ? {
-            embeddingRows: (/** @type {{ offset: number, rowBytes: number, rows: number, scale: { offset: number, rowBytes: number } | null }} */ table) => {
-              const bytes = table.rows * (table.rowBytes + (table.scale ? table.scale.rowBytes : 0));
-              if (bytes < OFF_GPU_TABLE_BYTES) return null;
-              return tableRows(/** @type {NonNullable<typeof reader>} */ (reader).use(), table);
-            },
-          } : {}),
-          // Out of core (C-07): the layer matrices read from the stored file at every pass.
-          ...(stream && reader ? { layerSource: reader.use(), layerSlots: stream.slots } : {}),
           onProgress: (/** @type {number} */ f) => onProgress(downloadShare + f * (1 - downloadShare)),
-        });
+        };
+        if (isDecoder) {
+          loaded = await engine.loadWebGpuDecoder({
+            ...common,
+            embeddingRows: (/** @type {{ offset: number, rowBytes: number, rows: number, scale: null }} */ table) => tableRows(/** @type {NonNullable<typeof reader>} */ (reader).use(), table),
+          });
+        } else {
+          loaded = await engine.loadWebGpuEncoder({
+            ...common,
+            // Laya's decision head runs on the GPU, after the encoder (engine models/laya.js); Crivo's
+            // head and GLiDE's readout run on the CPU over the rows the encoder returns.
+            ...(format === 'laya' ? { head: /** @type {const} */ ('laya') } : {}),
+            ...(reader ? {
+              embeddingRows: (/** @type {{ offset: number, rowBytes: number, rows: number, scale: { offset: number, rowBytes: number } | null }} */ table) => {
+                const bytes = table.rows * (table.rowBytes + (table.scale ? table.scale.rowBytes : 0));
+                if (bytes < OFF_GPU_TABLE_BYTES) return null;
+                return tableRows(/** @type {NonNullable<typeof reader>} */ (reader).use(), table);
+              },
+            } : {}),
+            // Out of core (C-07): the layer matrices read from the stored file at every pass.
+            ...(stream && reader ? { layerSource: reader.use(), layerSlots: stream.slots } : {}),
+          });
+        }
       } catch (error) {
         reader?.release();
         if (/** @type {Error} */ (error)?.name === 'IntegrityError') await store.forget(m); // corrupt: download again next time
@@ -226,11 +279,14 @@ export function createEngineHost({ engine, Tokenizer, fetcher, store = createMod
       reader?.release();
       mark(`som:load:weights:${m.tier}`);
       const tokenizer = new Tokenizer(JSON.parse(decoder.decode(tokBytes)), JSON.parse(decoder.decode(tokConfigBytes)));
-      if (!agentBytes) throw new TypeError(`catalog: ${m.id} (laya) has no agentConfig`);
-      // Chrome frames the question within the model's longest sequence (maxSeqLen); the engine runs
-      // at most encoder.maxTokens, which WebGPU's default limits may set lower (6,393 for Laya).
-      const codec = new engine.LayaCodec(JSON.parse(decoder.decode(agentBytes)), tokenizer, { maxSeqLen: m.maxTokens, maxTokens: loaded.encoder.maxTokens });
-      const model = engine.createLayaModel({ codec, encoder: loaded.encoder });
+      const network = loaded.decoder ?? loaded.encoder;
+      let model;
+      try {
+        model = await modelOf(format, { m, config, spec, tokenizer, network, extra: loaded.extra, agentBytes, decisionBytes, readoutBytes, decoder });
+      } catch (error) {
+        network.destroy();
+        throw error;
+      }
       if (gone.has(dev)) {
         // The device was lost while the model loaded: its buffers are gone with it.
         try {
