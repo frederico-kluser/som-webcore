@@ -683,6 +683,22 @@ function holdRunLock(id, attemptId, runId) {
   };
 }
 
+/**
+ * This library's own DecisionModel. The `DecisionModel` export is the browser's built-in one wherever the
+ * browser ships the Decisions API, and the SOM WebCore column would then measure the browser's engine.
+ * Newer builds export `LibraryDecisionModel`; older ones export the class factory and the default
+ * backend, which build the same class.
+ * @param {any} core the `@som-web/core` module
+ */
+function libraryDecisionModel(core) {
+  if (core.LibraryDecisionModel) return core.LibraryDecisionModel;
+  const native = core.getNativeDecisionModel?.();
+  if (native && core.DecisionModel === native && core.createDecisionModelClass && core.defaultBackend) {
+    return core.createDecisionModelClass(core.defaultBackend);
+  }
+  return core.DecisionModel;
+}
+
 /** Best-effort cross-tab guard. It is synchronous so the first model download keeps the click's activation. */
 function acquireRunLock(attemptId, runId = null) {
   const existing = readRunLock();
@@ -977,9 +993,11 @@ async function runSom(corpus, budgetMs, onProgress, shouldCancel, signal) {
     const imported = (somCore ?? import('@som-web/core')).catch((error) => {
       throw new StageError('som-import', `SOM WebCore import failed: ${error?.message ?? error}`, { cause: error });
     });
-    const { configure, DecisionModel } = await withTimeout(imported, GOOGLE_IMPORT_TIMEOUT_MS, {
+    const core = await withTimeout(imported, GOOGLE_IMPORT_TIMEOUT_MS, {
       stage: 'som-import', label: 'SOM WebCore import', signal: runSignal,
     });
+    const { configure } = core;
+    const DecisionModel = libraryDecisionModel(core);
     configure({ catalog: SOM_CATALOG });
     const t0 = performance.now();
     for (const [key, question] of Object.entries(corpus.questions)) {
