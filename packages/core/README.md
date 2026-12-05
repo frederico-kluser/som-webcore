@@ -46,11 +46,13 @@ The catalog has six System One models ([ADR 0019](../../docs/adr/0019-laya-crivo
 | Multilingual Laya (`laya-multilingual`) | ≈ 678 MB | 100+, including Portuguese | Apache-2.0 (`permissive`) | by default |
 | Crivo-17M (`crivo-17m`) | ≈ 71 MB | English | CC BY-NC 4.0 (`non-commercial`) | `configure({ model: 'crivo-17m', licenses: ['permissive', 'non-commercial'] })` |
 | Crivo-68M (`crivo-68m`) | ≈ 277 MB | English | CC BY-NC 4.0 (`non-commercial`) | the same, with `crivo-68m` |
-| GLiDE-0.4B (`glide-0.4b`) | ≈ 812 MB | English | Fastino Community License (`custom`) | `configure({ model: 'glide-0.4b', licenses: ['permissive', 'custom'] })` |
+| GLiDE-0.4B (`glide-0.4b`) | ≈ 792 MB | English | Fastino Community License (`custom`) | `configure({ model: 'glide-0.4b', licenses: ['permissive', 'custom'] })` |
 | GLiDE-0.8B (`glide-0.8b`) | ≈ 1.5 GB | English | Fastino Community License (`custom`) | the same, with `glide-0.8b` |
 | GLiDE-2B (`glide-2b`) | ≈ 3.8 GB | English | Fastino Community License (`custom`) | the same, with `glide-2b` |
 
 Each model is framed as its own code frames it, and the engine's answers are checked against each one's PyTorch reference ([report](../../docs/reports/crivo-glide-in-the-browser.md)).
+
+**Crivo's yes/no checks a statement.** Crivo answers a `boolean` question with the probability that its prompt, read as a statement, is true (the `noul` type of its model card), and the library passes the prompt unchanged. So write it as a claim, such as `'The customer is asking for their money back.'`, rather than as a question. On the English evaluation set, the statements take Crivo-68M from 74 to 86 right answers of 105, and Crivo-17M from 50 to 58 ([measurement](../../bench/results/2026-12-05-crivo-noul-statements.json)). Laya and GLiDE frame the prompt as a question.
 
 GLiDE's licence asks any commercial use to display "Built with Fastino GLiDE", and commercial use in production by an entity above US$10M of annual revenue needs an agreement with Fastino. Crivo allows no commercial use. Each catalog entry carries its attribution text (`attribution`) for the page to show.
 

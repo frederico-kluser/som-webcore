@@ -97,3 +97,24 @@ SOM_WEBGPU_POWER=high-performance SOM_PARITY_MODELS=crivo-17m,glide-0.8b SOM_RES
 - **Dawn in Node, not a browser tab.** The kernels and the library are the same code that Chrome runs. The playground's runs in Chrome, Edge and Safari are the next evidence.
 - **Parity, not quality.** Parity says the engine computes what each model computes. How well each model decides is a separate measurement: the definitive decision table, with gold answers, measures that.
 - **Licences travel with the models.** Crivo is CC BY-NC 4.0, so it allows no commercial use. GLiDE is under the Fastino Community License: production use by an entity above US$10M of annual revenue needs an agreement with Fastino, and commercial use displays "Built with Fastino GLiDE". The library applies the licence policy before loading any of them ([ADR 0019](../adr/0019-laya-crivo-e-glide.md)).
+
+## 7. Crivo's yes/no reads a statement
+
+Crivo's `noul` type answers the probability that the statement in its instructions is true. Its model card gives the form: `"instructions": "The customer needs a fast response."`. A Decisions API `boolean` prompt is usually a question, and the library passes it to Crivo unchanged. Asked as questions, Crivo-17M answers "false" to 98 of the 105 English yes/no items below, so it misses almost every item whose gold answer is "true".
+
+**Method:**
+- the 105 `boolean` items of the English evaluation set (`tools/eval-en`, `R-08`, the owner's reviewed gold answers);
+- each item asked twice: with the set's question ("Is the customer asking for their money back?"), and with the same claim written as a statement ("The customer is asking for their money back.");
+- the answers come from the PyTorch reference, which the engine matches (section 3);
+- the decision is Chrome's: the most probable label.
+
+The measurement is in [`bench/results/2026-12-05-crivo-noul-statements.json`](../../bench/results/2026-12-05-crivo-noul-statements.json), and the script is [`bench/crivo-statements/measure.py`](../../bench/crivo-statements/measure.py) **[MEASURED]**.
+
+| Model | Right with the questions | Right with the statements | Brier, questions → statements |
+|---|---:|---:|---:|
+| Crivo-17M | 50/105 (47.6%) | 58/105 (55.2%) | 0.247 → 0.236 |
+| Crivo-68M | 74/105 (70.5%) | 86/105 (81.9%) | 0.153 → 0.134 |
+
+- **This is how the model reads the prompt, not an error in the engine.** The engine computes what the reference computes. The library does not rewrite the application's prompt: rewriting a question into a statement is generation, which this project does not do.
+- **The library's documentation and the public playground say so.** With Crivo and a yes/no question, the playground suggests the statement form. For its own examples it offers the example's statement, and the gold answer stays.
+- **A comparison asks every model the same items.** The decision table and the playground's test table ask yes/no items as questions, the form the Decisions API and the other models expect. So Crivo's yes/no figures there are its figures for questions.
