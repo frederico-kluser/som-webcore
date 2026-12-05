@@ -68,7 +68,13 @@ export default function ModelPicker({ open, models, skipped, selectedId, default
       className="sheet"
       aria-labelledby="model-picker-title"
       aria-describedby="model-picker-lede"
-      onClose={onClose}
+      // Esc fires `cancel` and closes the dialog at once, but its `close` event comes a task later
+      // (about 300 ms later on a slow GPU). The state follows `cancel`, so a "Change" pressed in
+      // between opens the sheet again, and a late `close` of a sheet that is open again is ignored.
+      onCancel={onClose}
+      onClose={(event) => {
+        if (!event.currentTarget.open) onClose();
+      }}
       onClick={(event) => {
         // A click on the backdrop (the dialog itself, outside its content) closes the sheet.
         if (event.target === dialog.current) onClose();
