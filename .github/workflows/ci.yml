@@ -61,6 +61,11 @@ jobs:
       - name: Unit tests (Node, CPU)
         run: npm test
 
+      # The decision table's metrics (bench/decision-table/metrics.mjs) against hand-computed cases;
+      # its files against MANIFEST.json run with the Python tool tests (tests/tools).
+      - name: Decision table metrics
+        run: node --test bench/decision-table/metrics.test.mjs
+
       # The weights format v1 (A-06, docs/spec/weights-format.md): the vectors are what their generator
       # writes, and the independent Python reader passes them (the engine's reader does in npm test).
       - name: Weights format conformance

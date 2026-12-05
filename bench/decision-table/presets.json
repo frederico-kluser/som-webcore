@@ -131,9 +131,9 @@
       "license": "CC-BY-4.0"
     },
     {
-      "id": "en-boolean-wanli-002",
+      "id": "en-boolean-wanli-013",
       "lang": "en",
-      "input": "Premise: Is it really so important?\nHypothesis: Is it really so important to you?",
+      "input": "Premise: \"The times I've been here,\" he said, \"I've been treated like a son.\"\nHypothesis: He has been treated like a son.",
       "question": {
         "id": "entailed",
         "type": "boolean",

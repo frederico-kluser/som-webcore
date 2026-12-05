@@ -1237,6 +1237,8 @@ PRESET_SOURCES = {
     ("pt-BR", "score"): ["brighter", "brighter"],
 }
 PRESET_GOLD = {("en", "score"): ["none", "none"]}
+# A premise or hypothesis that is a question makes a poor entailment example, so WANLI presets are statements.
+PRESET_FILTER = {"wanli": lambda it: "?" not in it["input"]}
 
 
 def presets(items: list[dict]) -> dict:
@@ -1249,6 +1251,8 @@ def presets(items: list[dict]) -> dict:
             pool = [it for it in items if it["lang"] == lang and it["question"]["type"] == qtype and it["source"]["id"] == sid and it["id"] not in used]
             if gold:
                 pool = [it for it in pool if it["gold"] == gold]
+            if sid in PRESET_FILTER:
+                pool = [it for it in pool if PRESET_FILTER[sid](it)]
             pool.sort(key=lambda it: (len(it["input"]), it["id"]))
             pick = pool[0]
             used.add(pick["id"])

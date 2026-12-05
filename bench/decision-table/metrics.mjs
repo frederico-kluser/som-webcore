@@ -4,7 +4,11 @@
 // comparisons. The functions are pure and unit-tested (metrics.test.mjs); main() reads the run files
 // of bench/results and prints the report's tables.
 //
-//   node bench/decision-table/metrics.mjs [--results <file> ...] [--baseline laya-multilingual] [--markdown <file>] [--json <file>]
+//   node bench/decision-table/metrics.mjs [--results <file> ...] [--previous <file> ...]
+//     [--baseline laya-multilingual] [--draws 10000] [--markdown <file>] [--json <file>]
+//
+// Without --results, each model's latest run of this table version is its current release and the
+// run before it, when there is one, its previous release; --results and --previous name the files.
 //
 // Definitions (the report "Tabela definitiva de benchmark", 2026-12-05):
 // - choice: accuracy and chance-corrected accuracy κc = (acc − c̄)/(1 − c̄), c̄ = mean of 1/K.
@@ -23,6 +27,11 @@
 // - Intervals: percentile bootstrap, B = 10,000, seed 20261205, items resampled within each
 //   type × language cell. Paired comparisons: McNemar mid-p on correctness, Benjamini–Hochberg at
 //   q = 0.05, paired bootstrap interval of Δ accuracy, MDE δ ≈ 2.80·√(p_disc/n).
+// - Release deltas: each type's headline, current release − previous release, on the same items, per
+//   language row; the row's deltas are one family. A delta is marked ▲ or ▼ only when its mid-p
+//   survives Benjamini–Hochberg at q = 0.05 and its false-coverage-rate interval (level 1 − R·q/m,
+//   Benjamini–Yekutieli) excludes 0; otherwise ≈. The model-vs-baseline comparisons are marked the
+//   same way.
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -73,7 +82,7 @@ export function argmax(p) {
 }
 
 /**
- * @typedef {{ id: string, lang: string, type: 'boolean' | 'choice' | 'score', K: number, gold: number, p: number[] | null }} Rec
+ * @typedef {{ id: string, lang: string, type: 'boolean' | 'choice' | 'score', K: number, gold: number, p: number[] | null, source?: string }} Rec
  */
 
 /** A record's probabilities, uniform when the model gave none (an unanswered item). @param {Rec} r */
@@ -559,7 +568,7 @@ export function recordsOf(run, table) {
     if (r?.probabilities && (r.labels.length !== labels.length || r.labels.some((/** @type {string} */ l, /** @type {number} */ k) => l !== labels[k]))) {
       throw new Error(`${it.id}: the run's labels differ from the table's — Fix: rerun run.mjs on this table version`);
     }
-    return { id: it.id, lang: it.lang, type: it.question.type, K: labels.length, gold, p: r?.probabilities ?? null };
+    return { id: it.id, lang: it.lang, type: it.question.type, K: labels.length, gold, p: r?.probabilities ?? null, source: it.source.id };
   });
 }
 
@@ -662,6 +671,8 @@ export function compare(a, b, { draws = BOOTSTRAP } = {}) {
 const f = (x, d = 3) => (x === null || x === undefined ? '—' : x.toFixed(d));
 /** @param {number | null | undefined} x */
 const pct = (x) => (x === null || x === undefined ? '—' : (100 * x).toFixed(1));
+/** A percentage with its sign, or a dash. @param {number | null | undefined} x */
+const pc = (x) => (x === null || x === undefined ? '—' : `${(100 * x).toFixed(1)}%`);
 /** @param {number | null | undefined} x @param {number} [d] */
 const signed = (x, d = 3) => (x === null || x === undefined ? '—' : `${x >= 0 ? '+' : ''}${x.toFixed(d)}`);
 /** @param {[number, number] | null | undefined} c @param {(x: number) => string} fmt */
@@ -734,6 +745,17 @@ async function main() {
   out.push('');
   out.push(`Paired MDE at 10% discordant items (δ ≈ 2.80·√(p_disc/n), α = 0.05, 80% power): 50 items ${pct(mde(0.1, 50))} pts · 100 items ${pct(mde(0.1, 100))} pts · 150 items ${pct(mde(0.1, 150))} pts · 300 items ${pct(mde(0.1, 300))} pts`);
   out.push('');
+  out.push('Evolution rows (both languages): one row per model and release, to append to the evolution table of docs/reports/decision-table.md.');
+  out.push('');
+  out.push('| Date | Table | Model @ revision | Weights SHA-256 | Engine | Adapter · backend | DQI [95% CI] | `choice` κc | `boolean` AUROC | `score` κlin | Accuracy [95% CI] | NLL shipped / re-fitted | ECE-10 mass shipped / re-fitted | Warm p50 / cold first (ms) | Δ vs previous release |');
+  out.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+  for (const r of results) {
+    const row = r.rows.all;
+    const run = r.run;
+    const marks = r.deltas ? r.deltas.filter((/** @type {any} */ d) => d.lang === 'all').map((/** @type {any} */ d) => `${d.type} ${d.mark}`).join(', ') : 'first run';
+    out.push(`| ${run.date.slice(0, 10)} | v${version} | ${run.model.id} @ ${run.model.revision.slice(0, 7)} | ${run.model.weights.sha256.slice(0, 12)}… | ${run.engine.version} (${run.engine.commit?.slice(0, 7) ?? '?'}${run.engine.sourceChanged ? ', modified' : ''}) | ${run.environment.adapter.split(' · ').slice(2, 3).join('') || run.environment.adapter} · ${run.environment.backend.startsWith('Dawn default') ? (String(run.environment.os).startsWith('win32') ? 'D3D12 (Dawn default)' : 'Dawn default') : run.environment.backend} | ${f(row.dqi, 1)} ${ciText(row.dqiCi, (x) => f(x, 1))} | ${f(row.types.choice?.kappaC)} | ${f(row.types.boolean?.auroc)} | ${f(row.types.score?.kappaLinear)} | ${pc(row.accuracy)} ${ciText(row.accuracyCi, (x) => pct(x))} | ${f(row.shipped.nll)} / ${f(row.refitted.nll)} | ${f(row.shipped.ece10mass)} / ${f(row.refitted.ece10mass)} | ${f(run.latency.warm.p50, 1)} / ${f(run.latency.cold?.firstDecision, 1)} | ${marks} |`);
+  }
+  out.push('');
   out.push('Quality: one row per release × language. Δ is against the model\'s previous release on this table version (paired; b/c = items only the previous / only the current release got right; mid-p = McNemar; mark after Benjamini–Hochberg at q = 0.05 over the row and a false-coverage-rate interval).');
   out.push('');
   out.push('| Release | Lang | `choice` κc, acc [95% CI] | Δ κc (b/c, mid-p, mark) | `boolean` AUROC [95% CI] | Δ AUROC (b/c, mid-p, mark) | `score` κlin [95% CI] | Δ κlin (b/c, mid-p, mark) | DQI [95% CI] | NLL shipped / re-fitted | ECE-10 equal-mass shipped / re-fitted (floor) | Coverage |');
@@ -749,7 +771,7 @@ async function main() {
         const x = r.deltas.find((/** @type {any} */ y) => y.lang === lang && y.type === t);
         return x ? `${signed(x.delta)} ${ciText(x.deltaCi, (v) => signed(v))} (${x.onlyA}/${x.onlyB}, ${f(x.midP, 3)}, ${x.mark})` : '—';
       };
-      out.push(`| ${release(r.run)} | ${lang} | ${f(c?.kappaC)}, ${pct(c?.accuracy)}% ${ciText(c?.kappaCCi, (x) => f(x))} | ${d('choice')} | ${f(b?.auroc)} ${ciText(b?.aurocCi, (x) => f(x))} | ${d('boolean')} | ${f(s?.kappaLinear)} ${ciText(s?.kappaLinearCi, (x) => f(x))} | ${d('score')} | ${f(row.dqi, 1)} ${ciText(row.dqiCi, (x) => f(x, 1))} | ${f(row.shipped.nll)} / ${f(row.refitted.nll)} | ${f(row.shipped.ece10mass)} / ${f(row.refitted.ece10mass)} (${f(row.shipped.floor10mass)}) | ${row.answered}/${row.n} |`);
+      out.push(`| ${release(r.run)} | ${lang} | ${f(c?.kappaC)}, ${pc(c?.accuracy)} ${ciText(c?.kappaCCi, (x) => f(x))} | ${d('choice')} | ${f(b?.auroc)} ${ciText(b?.aurocCi, (x) => f(x))} | ${d('boolean')} | ${f(s?.kappaLinear)} ${ciText(s?.kappaLinearCi, (x) => f(x))} | ${d('score')} | ${f(row.dqi, 1)} ${ciText(row.dqiCi, (x) => f(x, 1))} | ${f(row.shipped.nll)} / ${f(row.refitted.nll)} | ${f(row.shipped.ece10mass)} / ${f(row.refitted.ece10mass)} (${f(row.shipped.floor10mass)}) | ${row.answered}/${row.n} |`);
     }
   }
   out.push('');
@@ -762,8 +784,8 @@ async function main() {
       for (const t of ['choice', 'boolean', 'score']) {
         const x = r.rows[lang].types[t];
         if (!x) continue;
-        const extras = t === 'choice' ? `κc ${f(x.kappaC)} (chance ${pct(x.chance)}%)` : t === 'boolean' ? `AUROC ${f(x.auroc)} · bal. acc ${pct(x.balancedAccuracy)}% · true ${pct(x.shareTrue)}%` : `κlin ${f(x.kappaLinear)} · QWK ${f(x.kappaQuadratic)} · MAE ${f(x.maeExpected)} · within-one (K ≥ 5, n = ${x.withinOneItems}) ${pct(x.withinOne)}%`;
-        out.push(`| ${r.run.model.id} | ${lang} | ${t} | ${x.n} | ${pct(x.accuracy)}% ${ciText(x.accuracyCi, (y) => pct(y))} | ${extras} | ${f(x.shipped.nll)} / ${f(x.refitted.nll)} / ${f(x.global.nll)} | ${f(x.shipped.brier)} / ${f(x.refitted.brier)} | ${f(x.shipped.ece10mass)} / ${f(x.refitted.ece10mass)} (${f(x.shipped.floor10mass)}) | ${f(x.shipped.ece10width)} | ${f(x.shipped.ece15width)} | ${signed(x.shipped.signedGap)} / ${signed(x.refitted.signedGap)} |`);
+        const extras = t === 'choice' ? `κc ${f(x.kappaC)} (chance ${pc(x.chance)})` : t === 'boolean' ? `AUROC ${f(x.auroc)} · bal. acc ${pc(x.balancedAccuracy)} · true ${pc(x.shareTrue)}` : `κlin ${f(x.kappaLinear)} · QWK ${f(x.kappaQuadratic)} · MAE ${f(x.maeExpected)} · within-one (K ≥ 5, n = ${x.withinOneItems}) ${pc(x.withinOne)}`;
+        out.push(`| ${r.run.model.id} | ${lang} | ${t} | ${x.n} | ${pc(x.accuracy)} ${ciText(x.accuracyCi, (y) => pct(y))} | ${extras} | ${f(x.shipped.nll)} / ${f(x.refitted.nll)} / ${f(x.global.nll)} | ${f(x.shipped.brier)} / ${f(x.refitted.brier)} | ${f(x.shipped.ece10mass)} / ${f(x.refitted.ece10mass)} (${f(x.shipped.floor10mass)}) | ${f(x.shipped.ece10width)} | ${f(x.shipped.ece15width)} | ${signed(x.shipped.signedGap)} / ${signed(x.refitted.signedGap)} |`);
       }
     }
   }
@@ -790,6 +812,24 @@ async function main() {
     for (const c of comparisons) out.push(`| ${c.model} | ${c.lang} | ${signed(c.delta === null ? null : 100 * c.delta, 1)} pts ${ciText(c.deltaCi, (y) => signed(100 * y, 1))} | ${c.onlyA} / ${c.onlyB} | ${f(c.midP, 4)} | ${f(c.q, 4)} | ${pct(c.mde)} pts | ${c.mark} |`);
     out.push('');
   }
+  // Accuracy per source (descriptive: small cells carry wide intervals, so no marks).
+  /** @type {Map<string, Rec[]>} */
+  const bySource = new Map();
+  for (const rec of results[0].records) {
+    const k = `${rec.lang} · ${rec.type} · ${rec.source}`;
+    if (!bySource.has(k)) bySource.set(k, []);
+    /** @type {Rec[]} */ (bySource.get(k)).push(rec);
+  }
+  const sizes = [...bySource.values()].map((rs) => rs.length);
+  out.push(`Accuracy per source, as shipped (descriptive: ${Math.min(...sizes)} to ${Math.max(...sizes)} items per cell, so no intervals or marks).`);
+  out.push('');
+  out.push(`| Lang · type · source | n | ${results.map((r) => r.run.model.id).join(' | ')} |`);
+  out.push(`|---|---|${results.map(() => '---').join('|')}|`);
+  for (const k of [...bySource.keys()].sort()) {
+    const ids = new Set(/** @type {Rec[]} */ (bySource.get(k)).map((rec) => rec.id));
+    out.push(`| ${k} | ${ids.size} | ${results.map((r) => `${pc(accuracy(r.records.filter((rec) => ids.has(rec.id))))}`).join(' | ')} |`);
+  }
+  out.push('');
   out.push('Latency is measured and published, never a gate; 1,000 ms is a reference line only. Warm: one discarded warm-up pass, then the timed passes; cold: the first decision after loading.');
   out.push('');
   out.push('| Model | Adapter | Backend | Load (s) | Cold first decision (ms) | Warm p50 (ms) | Warm p90 (ms) | Warm decisions | Max tokens per sequence | Max Δp across passes | Engine commit | Weights SHA-256 | Date |');
