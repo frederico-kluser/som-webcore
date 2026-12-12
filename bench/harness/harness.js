@@ -151,8 +151,20 @@ let profileLocks = null;
   };
   const megabytes = (/** @type {number} */ n) => `${(n / 1e6).toFixed(1)} MB`;
   const minutes = (/** @type {number} */ ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  // The page runs for minutes with the model already stored (create, first pass, warm): with no
+  // download to show, the line is a clock plus the stage and its counter, so the screen is never
+  // silent. A download owns the line while it lasts (showProgress) and the clock stays out of it.
+  let downloading = false;
+  let stageNote = '';
+  const clock = setInterval(() => {
+    if (!ui.box || !ui.line || downloading) return;
+    ui.box.hidden = false;
+    const elapsed = minutes(performance.now() - started);
+    ui.line.textContent = `${elapsed} · ${stage.stage}${stage.session ? ` ${stage.session}` : ''}${stageNote ? ` · ${stageNote}` : ''}`;
+  }, 500);
   const showProgress = (/** @type {any} */ p) => {
     if (!ui.box || !ui.fill || !ui.line) return;
+    downloading = p.state === 'downloading';
     ui.box.hidden = false;
     ui.fill.style.width = `${Math.round(Math.min(1, Math.max(0, p.fraction ?? 0)) * 100)}%`;
     if (p.state === 'none') {
@@ -398,6 +410,7 @@ async function main(report) {
   setStage('first-pass');
   const first = [];
   for (const item of items) {
+    stageNote = `${first.length + 1}/${items.length}`;
     try {
       const { ms, result } = await decide(item);
       if (report.timings.firstDecisionMs === undefined) report.timings.firstDecisionMs = performance.now() - started;
@@ -428,6 +441,7 @@ async function main(report) {
   const warm = [];
   const watched = await watchFrames(async () => {
     for (let i = 0; i < config.warm; i += 1) {
+      stageNote = `${i + 1}/${config.warm}`;
       const hiddenBefore = document.visibilityState === 'hidden';
       const { ms } = await decide(runnable[i % runnable.length]);
       warm.push(ms);
@@ -449,6 +463,7 @@ async function main(report) {
   const pick = runnable.slice(0, Math.max(1, config.sessionDecisions));
   const perSession = [];
   let firstFailure = null;
+  stageNote = `${config.sessions} sessions`;
   for (let n = 1; n <= config.sessions; n += 1) {
     const t0 = performance.now();
     setStage('sessions:create', n);
