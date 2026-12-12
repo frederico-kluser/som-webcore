@@ -15,7 +15,9 @@
 import { probeEnvironment } from '/env.js';
 import { getDecisionModel } from '/engines/registry.js';
 
-const params = new URLSearchParams(location.search);
+// A URL copied out of an HTML page arrives with its separators escaped (`&amp;`), which turns
+// `engine=…` into `amp;engine=…` and loses every parameter after the first: read both spellings.
+const params = new URLSearchParams([...new URLSearchParams(location.search)].map(([key, value]) => [key.startsWith('amp;') ? key.slice(4) : key, value]));
 const config = {
   engine: params.get('engine'),
   model: params.get('model') ?? 'ts-ettin-17m',
@@ -153,6 +155,10 @@ let profileLocks = null;
     if (!ui.box || !ui.fill || !ui.line) return;
     ui.box.hidden = false;
     ui.fill.style.width = `${Math.round(Math.min(1, Math.max(0, p.fraction ?? 0)) * 100)}%`;
+    if (p.state === 'none') {
+      ui.line.textContent = 'waiting for the button…';
+      return;
+    }
     if (p.state === 'error') {
       ui.line.textContent = `download failed: ${p.error ?? 'error'}`;
       return;
@@ -331,16 +337,26 @@ async function main(report) {
   const firstSchema = /** @type {any} */ (Object.values(corpus.schemas)[0]);
   report.availabilityAtStart = await DecisionModel.availability(withPreference(firstSchema));
   // The bar follows the model availability() chose, with the same options it was asked with.
-  /** @type {(() => void) | null} */
-  let stopProgress = null;
+  // A consult every 300 ms, not watchDownloadProgress(): the watch stops when the download has not
+  // started yet, and here it starts inside create(), after the gesture.
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let progressTimer = null;
   const progressRegistry = /** @type {any} */ (binding).progress;
   if (progressRegistry && (report.availabilityAtStart === 'downloadable' || report.availabilityAtStart === 'downloading')) {
-    if (ui.line) ui.line.textContent = 'waiting for the button…';
-    try {
-      stopProgress = progressRegistry.watchDownloadProgress(showProgress, { intervalMs: 250, ...withPreference(firstSchema) });
-    } catch (error) {
-      log(`download progress unavailable: ${describeError(error)}`);
-    }
+    const options = withPreference(firstSchema);
+    progressTimer = setInterval(() => {
+      /** @type {Promise<any>} */ (progressRegistry.downloadProgress(options)).then((snapshot) => {
+        showProgress(snapshot);
+        if ((snapshot.state === 'complete' || snapshot.state === 'error') && progressTimer) {
+          clearInterval(progressTimer);
+          progressTimer = null;
+        }
+      }).catch((error) => {
+        if (progressTimer) clearInterval(progressTimer);
+        progressTimer = null;
+        log(`download progress unavailable: ${describeError(error)}`);
+      });
+    }, 300);
   }
   const asksForGesture = config.engine === 'native' || String(config.engine).startsWith('core-');
   const labNoGesture = new URLSearchParams(location.search).get('lab') === 'no-gesture';
@@ -367,7 +383,7 @@ async function main(report) {
       report.failures.push({ stage: 'create', item: id, error: describeError(error) });
     }
   }
-  stopProgress?.();
+  if (progressTimer) { clearInterval(progressTimer); progressTimer = null; }
   if (ui.line && ui.box && !ui.box.hidden) ui.line.textContent = 'model loaded';
   await snapshot('after-create');
   const decide = async (/** @type {any} */ item) => {
