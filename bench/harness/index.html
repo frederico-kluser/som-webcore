@@ -22,12 +22,26 @@
     }
   }
   </script>
-  <style>body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; } pre { white-space: pre-wrap; font-size: 12px; }</style>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; }
+    pre { white-space: pre-wrap; font-size: 12px; }
+    #go { font: inherit; font-size: 16px; padding: 14px 18px; }
+    #progress { margin: 12px 0 16px; font-variant-numeric: tabular-nums; }
+    #progress .bar { height: 14px; border-radius: 7px; background: #e4e4e7; overflow: hidden; }
+    #progress .fill { height: 100%; width: 0%; background: #2563eb; transition: width .2s linear; }
+    #progress .line { margin-top: 8px; font-size: 16px; font-weight: 600; }
+    #progress .stage { margin-top: 2px; font-size: 13px; color: #52525b; }
+  </style>
 </head>
 <body>
   <h1>Benchmark harness (P-11)</h1>
   <p>One protocol for every engine behind the Decisions API: cold start, first pass, warm latency, worst frame, bytes, memory, consecutive sessions and pages. Query: <code>?engine=core-som&amp;warm=200&amp;sessions=20&amp;name=&lt;file&gt;</code>.</p>
   <button id="go" type="button" hidden>Download the model and start</button>
+  <div id="progress" hidden>
+    <div class="bar"><div class="fill" id="progress-fill"></div></div>
+    <div class="line" id="progress-line">preparing…</div>
+    <div class="stage" id="progress-stage"></div>
+  </div>
   <pre id="out">running…</pre>
   <script type="module" src="harness.js"></script>
 </body>
