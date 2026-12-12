@@ -156,11 +156,18 @@ let profileLocks = null;
   // silent. A download owns the line while it lasts (showProgress) and the clock stays out of it.
   let downloading = false;
   let stageNote = '';
+  // Which browser this is: on a phone the same URL lands in the default browser (or in Safari), and
+  // the run is attributed to whoever opened it. It is on screen so nobody has to guess.
+  const browserName = /Brave/.test(navigator.userAgent) ? 'Brave'
+    : /Edg\//.test(navigator.userAgent) ? 'Edge'
+      : /Firefox\//.test(navigator.userAgent) ? 'Firefox'
+        : /Chrome\//.test(navigator.userAgent) ? 'Chrome'
+          : /Safari\//.test(navigator.userAgent) ? 'Safari' : 'unknown';
   const clock = setInterval(() => {
     if (!ui.box || !ui.line || downloading) return;
     ui.box.hidden = false;
     const elapsed = minutes(performance.now() - started);
-    ui.line.textContent = `${elapsed} · ${stage.stage}${stage.session ? ` ${stage.session}` : ''}${stageNote ? ` · ${stageNote}` : ''}`;
+    ui.line.textContent = `${elapsed} · ${browserName} · ${stage.stage}${stage.session ? ` ${stage.session}` : ''}${stageNote ? ` · ${stageNote}` : ''}`;
   }, 500);
   const showProgress = (/** @type {any} */ p) => {
     if (!ui.box || !ui.fill || !ui.line) return;
