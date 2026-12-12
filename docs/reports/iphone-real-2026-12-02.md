@@ -1,5 +1,7 @@
 # Laya on a real iPhone — 2026-12-02
 
+> **Superseded in part:** the measured run of [2026-12-11](iphone-2026-12-11.md) repeats this one with the harness and publishes the parity (8.47e-6), the timings (205.5/897 ms p50/p95) and the memory (269.5 MB of live GPU) in Safari and in Brave. This record stays as the first end-to-end run, and as the download measurements of that evening.
+
 **Label: [MEASURED] on the local server; the decision on the device is confirmed by the owner.**
 The test was done by the owner, on his iPhone, with the page served by the computer on the local network
 (`https://192.168.100.75:5173/`), the local CA installed and trusted on the device, and the multilingual Laya

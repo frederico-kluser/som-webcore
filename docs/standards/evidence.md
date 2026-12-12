@@ -2,7 +2,7 @@
 
 This document collects the measurements behind the SOM WebCore claim: the Decisions API can run a decision model in the browser, on the device, across engines, with published parity and cost. It is written for browser implementers and standards participants. Every number is labeled per the project [methodology](../METHODOLOGY.md#rotulos) and points to the command or raw result that reproduces it.
 
-**Status at 2026-12-02.** The browser matrix has six combinations and three engines (Chromium, WebKit and Gecko). The Safari measurement runs on a Mac mini M1 with macOS 27.2 and Safari 27.2. The quality numbers are still provisional: the answer keys await the owner's review (`C-09`/`R-08`). A physical Android device is out of this cycle by the owner's decision, and the iOS numbers are functional only. These gaps are listed in [Limitations](#7-limitations).
+**Status at 2026-12-11.** The browser matrix has six combinations and three engines (Chromium, WebKit and Gecko), and the multilingual Laya now has a measured row on a physical iPhone, in Safari and in Brave ([the report](../reports/iphone-2026-12-11.md)). The Safari measurement of the matrix runs on a Mac mini M1 with macOS 27.2 and Safari 27.2. The quality numbers are still provisional: the answer keys await the owner's review (`C-09`/`R-08`). A physical Android device is out of this cycle by the owner's decision. The gaps are listed in [Limitations](#7-limitations).
 
 ## 1. Where it runs
 
@@ -14,6 +14,7 @@ The model is the multilingual Laya (`laya-multilingual`, revision `44240c3`, F16
 | Chromium 160 (Chrome Canary), Windows, Intel UHD | Tint / D3D12 | 1.10e-5 | 156/156 | 293 / 1.21 s | [`…-chrome-canary-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-chrome-canary-r1.json) |
 | Gecko 160 (Firefox), Windows | Naga / GPU chosen by Firefox | 1.24e-5 | 156/156 | 402 / 1.41 s | [`…-firefox-160-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-firefox-160-r1.json) |
 | WebKit (Safari 27.2), Mac mini M1, Metal | WebKit MSL / Apple M1 | 7.22e-6 | 156/156 | 198 / 757 ms | [`…-safari-27.2-r1`](../../bench/results/2026-12-02-r09-laya-multilingue-safari-27.2-r1.json) |
+| WebKit 26.6.3 (Safari) and 26.7.3 (Brave), **iPhone** | WebKit MSL / Apple GPU | 8.47e-6 | 156/156 | 205.5 / 897 ms | [`…-iphone-webkit-safari-r1`](../../bench/results/2026-12-11-iphone-webkit-safari-r1.json), [`…-brave-r1`](../../bench/results/2026-12-11-iphone-webkit-brave-r1.json) |
 | Chromium 160 on the Android emulator (host GPU via Vulkan) | Tint / Vulkan | 1.24e-5 | 156/156 | 27.6 / 62.2 ms | [`…-emulador-chromium160-r1`](../../bench/results/2026-12-01-r09-laya-multilingue-emulador-chromium160-r1.json) |
 
 The parity budget is Δp ≤ 1e-3 for the F16 model, with top-1 equal whenever the reference margin is ≥ 0.01. All combinations meet it; 153/153 is the count restricted to that margin. The full matrix, the repetitions and the negatives (`availability() === "unavailable"` without WebGPU) are in the [compatibility matrix](../reports/compat-matrix.md). **[MEASURED]**
@@ -24,7 +25,7 @@ The same table in the other direction: the same WGSL runs through Tint (Chromium
 
 - **Mac mini M1, 16 GB [MEASURED]:** Safari 27.2, macOS 27.2, WebGPU over Metal; `navigator.gpu` and `requestAdapter()` confirmed in the [probe](../../bench/results/2026-12-02-a05-sonda-safari-macmini.json). Warm p50/p95 198/757 ms; the model occupies 269.5 MB of GPU; the second run reuses the OPFS copy. This is a low-power desktop, not a server.
 - **Android emulator [MEASURED]:** Chromium 160 on the Android 16 emulator, host GPU via Vulkan; p50/p95 27.6/62.2 ms. It measures the engine and the device band, not a phone GPU.
-- **Real iPhone [MEASURED, functional only]:** the owner's iPhone ran the multilingual Laya in Safari 26 with WebGPU: 678.21 MB served from the local cache, 10 requests, decision on the device ([record](../reports/iphone-real-2026-12-02.md)). Device-side timing, memory peak and 20-session soak are not measured on iOS.
+- **Real iPhone [MEASURED]:** the owner's iPhone runs the multilingual Laya in Safari and in Brave over WebGPU: parity **8.47e-6**, top-1 **156/156**, warm `decide()` **205.5 / 897 ms** p50/p95, **269.5 MB** of live GPU returned by `destroy()`, and 3/3 create/decide/destroy sessions in both browsers; the 678 MB catalog is downloaded and verified block by block in ~60 s over the local Wi-Fi ([report](../reports/iphone-2026-12-11.md), raw results in [`bench/results/`](../../bench/results/)). The first functional run, without timings, is the [record of 2026-12-02](../reports/iphone-real-2026-12-02.md).
 
 The owner decided on 2026-12-02 not to add a physical Android device in this cycle; the capacity report ([`C-10`](../reports/capacidade.md)) records the gap. **[REPORTED: owner decision]**
 
@@ -72,7 +73,7 @@ The exact commands for the Safari run, including the model cache, the block mani
 ## 7. Limitations
 
 - **No physical Android device:** the emulator covers the engine and the device band, not a phone GPU or thermal envelope.
-- **iOS:** functional run only; no parity, p50/p95 or 20-session soak.
+- **iOS:** measured in two browsers on one phone (Safari and Brave), one run each, with `lab=no-gesture` on Safari; no 20-session soak, no frame watching, and the device model is not exposed to the page.
 - **Quality:** provisional until the owner reviews the 622 answer-key items.
 - **Safari automation:** the matrix uses the harness's `lab=no-gesture` mode because the Mac mini has no authorized Safari WebDriver session; the production path still requires the user gesture.
 - **Third-party integrations:** none yet; the three above are the project's own.
