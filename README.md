@@ -120,7 +120,7 @@
 > **The local demo, in English, and on a real iPhone** **[MEASURED]**, 2026-12-02:
 >
 > - **On a computer** (headless Chrome against the live local server): the English page has one primary action in step 1, the question editor in step 2 and the answers in step 3 — the full-page screenshot below.
-> - **On a real iPhone** (Safari with WebGPU, same Wi-Fi): the **678.21 MB** model came from the local server in **~4.5 minutes** (**~2.5 MB/s**, **10 requests**, no retries) and the decision ran **on the device**. The device-side timings and versions are in [the iPhone report](docs/reports/iphone-real-2026-12-02.md) (pending the on-screen diagnostic).
+> - **On a real iPhone** (Safari with WebGPU, same Wi-Fi): the **678.21 MB** model came from the local server and the decision ran **on the device** ([the run of 2026-12-02](docs/reports/iphone-real-2026-12-02.md)). The measured run of **2026-12-11**, in **Safari and Brave** on the same phone, gives **parity 8.47e-6**, **top-1 156/156**, **205.5 / 897 ms** warm p50/p95 and **269.5 MB** of live GPU ([the iPhone report](docs/reports/iphone-2026-12-11.md)).
 >
 > ![The local demo in English, desktop, full page](docs/figures/demo-desktop-english.png)
 >

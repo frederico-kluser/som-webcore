@@ -62,11 +62,11 @@ The parity budget is the one from the methodology. For the Laya's F16: Δp ≤ 1
 |---|---|---|
 | Tint (Dawn) | Chrome, Edge, Canary, Android Chromium and CI (`webgpu` in Node) | all of the engine's WGSL, in every pipeline of the tests **[MEASURED]**; the multilingual Laya gave the parity of section 1 on every GPU **[MEASURED]** |
 | Naga (wgpu) | Firefox 160 | the TS-Ettin and Laya kernels (encoder, head, embeddings in parts) compile and give the oracle's answers; the multilingual Laya gave parity of 1.24e-5 and top-1 156/156 **[MEASURED]**. The 8-bit ones in the matrices were not exercised, because no model in the catalog uses them |
-| WebKit (Safari) | Safari 27.2 of the Mac mini M1 (Metal) | the multilingual Laya compiles and gives the parity and timings of section 1 **[MEASURED]**; iOS Safari still has no parity/timings (only the functional run on the owner's iPhone) |
+| WebKit (Safari and Brave) | Safari 27.2 of the Mac mini M1 (Metal), and Safari 26.6.3 with Brave 26.7.3 on the owner's iPhone | the multilingual Laya compiles and gives the parity and timings of section 1 **[MEASURED]**; on the iPhone, parity 8.47e-6, top-1 156/156 and 205.5/897 ms warm p50/p95 in both browsers ([the iPhone report](iphone-2026-12-11.md)) |
 
 ## 5. What was not measured
 
-- **iOS Safari with parity and timings:** the owner's iPhone ran the Laya on 2026-12-02 (Safari 26, WebGPU, 678.21 MB served and a decision on the device), but without the parity/p50/p95 numbers; iPhone automation is not available on this bench. The functional run is recorded in [`iphone-real-2026-12-02.md`](iphone-real-2026-12-02.md) and in the 2026-12-02 plan.
+- **iOS automation:** the iPhone has no remote automation on this bench, so the iOS rows are run by hand, one run per browser, with `lab=no-gesture` on Safari; the functional run of 2026-12-02 is in [`iphone-real-2026-12-02.md`](iphone-real-2026-12-02.md) and the measured rows of 2026-12-11 in [`iphone-2026-12-11.md`](iphone-2026-12-11.md).
 - **Mac Chrome (Metal):** not measured; the Mac mini is available for that in a future round.
 - **Android with a phone GPU:** by the owner's decision, Android stays in the emulator; there will be no physical device in this cycle.
 - **Firefox outside Windows:** not measured.
