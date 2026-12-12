@@ -132,9 +132,42 @@ function installProfileLocks(profile) {
 }
 /** @type {any} */
 let profileLocks = null;
-const setStage = (/** @type {string} */ name, /** @type {number | null} */ session = null) => Object.assign(stage, { stage: name, session, since: Math.round(performance.now()) });
-const out = document.getElementById('out');
-const log = (/** @type {string} */ line) => { out.textContent += `\n${line}`; };
+  const setStage = (/** @type {string} */ name, /** @type {number | null} */ session = null) => {
+    Object.assign(stage, { stage: name, session, since: Math.round(performance.now()) });
+    const el = document.getElementById('progress-stage');
+    if (el) el.textContent = `stage: ${name}${session ? ` ${session}` : ''}`;
+  };
+  const out = document.getElementById('out');
+  const log = (/** @type {string} */ line) => { out.textContent += `\n${line}`; };
+  // The model download on the screen: a run started by hand on a phone downloads 678 MB over Wi-Fi,
+  // so the page shows the bytes as they are stored (the library's RFC-0006 registry: bytes, rate and
+  // remaining time; the native path only has the monitor's fraction, and then only "%" is shown).
+  const ui = {
+    box: /** @type {HTMLElement | null} */ (document.getElementById('progress')),
+    fill: /** @type {HTMLElement | null} */ (document.getElementById('progress-fill')),
+    line: /** @type {HTMLElement | null} */ (document.getElementById('progress-line')),
+  };
+  const megabytes = (/** @type {number} */ n) => `${(n / 1e6).toFixed(1)} MB`;
+  const minutes = (/** @type {number} */ ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const showProgress = (/** @type {any} */ p) => {
+    if (!ui.box || !ui.fill || !ui.line) return;
+    ui.box.hidden = false;
+    ui.fill.style.width = `${Math.round(Math.min(1, Math.max(0, p.fraction ?? 0)) * 100)}%`;
+    if (p.state === 'error') {
+      ui.line.textContent = `download failed: ${p.error ?? 'error'}`;
+      return;
+    }
+    if (p.state === 'complete') {
+      ui.line.textContent = `downloaded${p.bytes ? `: ${megabytes(p.bytes.total)}` : ''} — loading the model into the GPU…`;
+      return;
+    }
+    /** @type {string[]} */
+    const parts = [`${Math.round((p.fraction ?? 0) * 100)}%`];
+    if (p.bytes) parts.push(`${megabytes(p.bytes.loaded)} of ${megabytes(p.bytes.total)}`);
+    if (p.bytesPerSecond) parts.push(`${(p.bytesPerSecond / 1e6).toFixed(1)} MB/s`);
+    if (p.remainingMs !== undefined) parts.push(`${minutes(p.remainingMs)} left`);
+    ui.line.textContent = parts.join(' · ');
+  };
 const started = performance.now();
 // The page's visibility (A-04, a tab in the background): when it changed, and the warm decisions made
 // with the page hidden from start to end.
@@ -297,6 +330,18 @@ async function main(report) {
   // (--click "#go"). The T-milestone polyfill of the other engines does not ask for one.
   const firstSchema = /** @type {any} */ (Object.values(corpus.schemas)[0]);
   report.availabilityAtStart = await DecisionModel.availability(withPreference(firstSchema));
+  // The bar follows the model availability() chose, with the same options it was asked with.
+  /** @type {(() => void) | null} */
+  let stopProgress = null;
+  const progressRegistry = /** @type {any} */ (binding).progress;
+  if (progressRegistry && (report.availabilityAtStart === 'downloadable' || report.availabilityAtStart === 'downloading')) {
+    if (ui.line) ui.line.textContent = 'waiting for the button…';
+    try {
+      stopProgress = progressRegistry.watchDownloadProgress(showProgress, { intervalMs: 250, ...withPreference(firstSchema) });
+    } catch (error) {
+      log(`download progress unavailable: ${describeError(error)}`);
+    }
+  }
   const asksForGesture = config.engine === 'native' || String(config.engine).startsWith('core-');
   const labNoGesture = new URLSearchParams(location.search).get('lab') === 'no-gesture';
   if (!labNoGesture && asksForGesture && (report.availabilityAtStart === 'downloadable' || report.availabilityAtStart === 'downloading')) {
@@ -322,6 +367,8 @@ async function main(report) {
       report.failures.push({ stage: 'create', item: id, error: describeError(error) });
     }
   }
+  stopProgress?.();
+  if (ui.line && ui.box && !ui.box.hidden) ui.line.textContent = 'model loaded';
   await snapshot('after-create');
   const decide = async (/** @type {any} */ item) => {
     const session = sessions.get(item.schemaId);
