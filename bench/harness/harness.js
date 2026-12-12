@@ -15,7 +15,9 @@
 import { probeEnvironment } from '/env.js';
 import { getDecisionModel } from '/engines/registry.js';
 
-const params = new URLSearchParams(location.search);
+// A URL copied out of an HTML page arrives with its separators escaped (`&amp;`), which turns
+// `engine=…` into `amp;engine=…` and loses every parameter after the first: read both spellings.
+const params = new URLSearchParams([...new URLSearchParams(location.search)].map(([key, value]) => [key.startsWith('amp;') ? key.slice(4) : key, value]));
 const config = {
   engine: params.get('engine'),
   model: params.get('model') ?? 'ts-ettin-17m',
@@ -149,10 +151,26 @@ let profileLocks = null;
   };
   const megabytes = (/** @type {number} */ n) => `${(n / 1e6).toFixed(1)} MB`;
   const minutes = (/** @type {number} */ ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  // The page runs for minutes with the model already stored (create, first pass, warm): with no
+  // download to show, the line is a clock plus the stage and its counter, so the screen is never
+  // silent. A download owns the line while it lasts (showProgress) and the clock stays out of it.
+  let downloading = false;
+  let stageNote = '';
+  const clock = setInterval(() => {
+    if (!ui.box || !ui.line || downloading) return;
+    ui.box.hidden = false;
+    const elapsed = minutes(performance.now() - started);
+    ui.line.textContent = `${elapsed} · ${stage.stage}${stage.session ? ` ${stage.session}` : ''}${stageNote ? ` · ${stageNote}` : ''}`;
+  }, 500);
   const showProgress = (/** @type {any} */ p) => {
     if (!ui.box || !ui.fill || !ui.line) return;
+    downloading = p.state === 'downloading';
     ui.box.hidden = false;
     ui.fill.style.width = `${Math.round(Math.min(1, Math.max(0, p.fraction ?? 0)) * 100)}%`;
+    if (p.state === 'none') {
+      ui.line.textContent = 'waiting for the button…';
+      return;
+    }
     if (p.state === 'error') {
       ui.line.textContent = `download failed: ${p.error ?? 'error'}`;
       return;
@@ -331,16 +349,26 @@ async function main(report) {
   const firstSchema = /** @type {any} */ (Object.values(corpus.schemas)[0]);
   report.availabilityAtStart = await DecisionModel.availability(withPreference(firstSchema));
   // The bar follows the model availability() chose, with the same options it was asked with.
-  /** @type {(() => void) | null} */
-  let stopProgress = null;
+  // A consult every 300 ms, not watchDownloadProgress(): the watch stops when the download has not
+  // started yet, and here it starts inside create(), after the gesture.
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let progressTimer = null;
   const progressRegistry = /** @type {any} */ (binding).progress;
   if (progressRegistry && (report.availabilityAtStart === 'downloadable' || report.availabilityAtStart === 'downloading')) {
-    if (ui.line) ui.line.textContent = 'waiting for the button…';
-    try {
-      stopProgress = progressRegistry.watchDownloadProgress(showProgress, { intervalMs: 250, ...withPreference(firstSchema) });
-    } catch (error) {
-      log(`download progress unavailable: ${describeError(error)}`);
-    }
+    const options = withPreference(firstSchema);
+    progressTimer = setInterval(() => {
+      /** @type {Promise<any>} */ (progressRegistry.downloadProgress(options)).then((snapshot) => {
+        showProgress(snapshot);
+        if ((snapshot.state === 'complete' || snapshot.state === 'error') && progressTimer) {
+          clearInterval(progressTimer);
+          progressTimer = null;
+        }
+      }).catch((error) => {
+        if (progressTimer) clearInterval(progressTimer);
+        progressTimer = null;
+        log(`download progress unavailable: ${describeError(error)}`);
+      });
+    }, 300);
   }
   const asksForGesture = config.engine === 'native' || String(config.engine).startsWith('core-');
   const labNoGesture = new URLSearchParams(location.search).get('lab') === 'no-gesture';
@@ -367,7 +395,7 @@ async function main(report) {
       report.failures.push({ stage: 'create', item: id, error: describeError(error) });
     }
   }
-  stopProgress?.();
+  if (progressTimer) { clearInterval(progressTimer); progressTimer = null; }
   if (ui.line && ui.box && !ui.box.hidden) ui.line.textContent = 'model loaded';
   await snapshot('after-create');
   const decide = async (/** @type {any} */ item) => {
@@ -382,6 +410,7 @@ async function main(report) {
   setStage('first-pass');
   const first = [];
   for (const item of items) {
+    stageNote = `${first.length + 1}/${items.length}`;
     try {
       const { ms, result } = await decide(item);
       if (report.timings.firstDecisionMs === undefined) report.timings.firstDecisionMs = performance.now() - started;
@@ -412,6 +441,7 @@ async function main(report) {
   const warm = [];
   const watched = await watchFrames(async () => {
     for (let i = 0; i < config.warm; i += 1) {
+      stageNote = `${i + 1}/${config.warm}`;
       const hiddenBefore = document.visibilityState === 'hidden';
       const { ms } = await decide(runnable[i % runnable.length]);
       warm.push(ms);
@@ -433,6 +463,7 @@ async function main(report) {
   const pick = runnable.slice(0, Math.max(1, config.sessionDecisions));
   const perSession = [];
   let firstFailure = null;
+  stageNote = `${config.sessions} sessions`;
   for (let n = 1; n <= config.sessions; n += 1) {
     const t0 = performance.now();
     setStage('sessions:create', n);
